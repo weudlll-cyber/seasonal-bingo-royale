@@ -1,5 +1,28 @@
 # Morning sheet
 
+## Phone card: 44 px cells (owner decision of 2026-11-30, D68; same branch, draft PR #78, NOT merged)
+
+The open question about 35 px cells is decided: **44 px**. The room comes from the match head and, on the smallest phone, from the hint line.
+
+| Live round, who | Window  | Cells before → after | Last row ends  | Card ends before → after | Hint                    |
+| --------------- | ------- | -------------------- | -------------- | ------------------------ | ----------------------- |
+| Host who plays  | 320×568 | 35.2 → 44            | 601 (33 below) | 674 → 615 (47 below)     | out of sight            |
+| Player          | 320×568 | 35.2 → 44            | 582 (14 below) | 633 → 597 (29 below)     | out of sight            |
+| Host who plays  | 360×640 | 35.2 → 44            | 586            | 638 → 634                | shown                   |
+| Player          | 360×640 | 35.2 → 44            | 568            | 596 → 616                | shown                   |
+| Host who plays  | 390×844 | 57.4 → 57.4          | 632            | 704 → 680                | shown                   |
+| Player          | 390×844 | 57.4 → 57.4          | 614            | 686 → 662                | shown                   |
+| Both            | 959×600 | 35.2 → 44            | 599            | 603 → 647 (47 below)     | shown, below the window |
+
+- 360×640: all 25 cells and the hint are in the window, as host and as player.
+- 320×568: the hint is out of sight; the card still ends below the window (47 px as host, 29 px as player; its last row 33 and 14 px). The page scrolls; the cells stay 44 px.
+- 959×600: all 25 cells whole, the hint 47 px below the window (the hint is dropped only at 568 px and lower).
+- 32 px root font at 320×568: cells 44.7 px, no finding.
+- Website mode, player (not asked for, checked once): cells 44 px, no finding; the chat bar takes the bottom of the window, so the card ends below the game area there: last row 133 px below at 320×568, 46 px at 360×640, 131 px at 959×600 (visible down to 488, 560 and 468 px); the game area scrolls.
+- Choice at a fork: the smaller head applies up to 640 px wide, the one-form host link to every stacked screen; the wide page's CSS is unchanged.
+
+Checks: typecheck, lint, 322 web unit tests (the two new ones failed first); the kit's checks (no axe, light) on the screens with the own card or the head, narrowed to the sizes asked, re-run after each of two corrections; website mode once. No full suite on this PC; CI does the rest.
+
 ## Kit v0.42.1 (owner decision of 2026-11-30; branch `feat/kit-0.42`, draft PR #78, NOT merged)
 
 ### What to open
@@ -39,17 +62,16 @@ What stays Bingo's own and why: [kit-adoption.md](concepts/kit-adoption.md) §15
 
 ### Last check of the final card
 
-Player screens at five sizes after the last change: only the known 35 px cells at 320×568 and 959×600; at 32 px a season cell's content reaches 2 px past the border on the 42 px cells of the result (1920×950), whole.
+Player screens at five sizes after the last change: only the 35 px cells of that time at 320×568 and 959×600 (decided since: D68, above); at 32 px a season cell's content reaches 2 px past the border on the 42 px cells of the result (1920×950), whole.
 
 ### Still open
 
-| What                                                   | Where                                                                   | Why, and proposal                                                                                                                                       |
-| ------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Own card cells 35 px (44 asked)                        | 320×568, 959×600                                                        | 44 px cells push the card 41 px out of a 360×640 phone, against your decision of 2026-11-20 (`playerFit` failed on it); kept as today. Proposal: below. |
-| Development badge over the test page's tiles           | quicktest, mostly 32 px                                                 | Fixed badge by 08 §1.1; not in a production build.                                                                                                      |
-| A result line under the chat dock                      | website result console, 641×844, 32 px                                  | Kit `css/dock.css`.                                                                                                                                     |
-| Page "covered" by the open menu                        | website mode                                                            | Kit `css/header.css`.                                                                                                                                   |
-| A name link at a scroll edge reported as small (24 px) | website results at 390×844, standings at 1920×950, in the full run only | Depends on where the own row falls; not seen again in the re-checks, not fixed.                                                                         |
+| What                                                   | Where                                                                   | Why, and proposal                                                               |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Development badge over the test page's tiles           | quicktest, mostly 32 px                                                 | Fixed badge by 08 §1.1; not in a production build.                              |
+| A result line under the chat dock                      | website result console, 641×844, 32 px                                  | Kit `css/dock.css`.                                                             |
+| Page "covered" by the open menu                        | website mode                                                            | Kit `css/header.css`.                                                           |
+| A name link at a scroll edge reported as small (24 px) | website results at 390×844, standings at 1920×950, in the full run only | Depends on where the own row falls; not seen again in the re-checks, not fixed. |
 
 ### Checks: how many full runs, and why
 
@@ -62,7 +84,7 @@ Player screens at five sizes after the last change: only the known 35 px cells a
 
 ### Choices at forks (today's behaviour kept)
 
-- The phone card's cells (above).
+- The phone card's cells stayed at 35 px (decided since: D68, above).
 - Piece 7: `useWideScreen` already watches a rem-wide box with a `ResizeObserver`; a `sk-root-font` listener would not hear a reader's own change.
 - The big rem buttons at 32 px stay.
 - `sbr_preview` dropped as asked; `CONTRIBUTING.md` still tells how to make it for a preview.
@@ -74,12 +96,11 @@ Player screens at five sizes after the last change: only the known 35 px cells a
 
 ### Needs the owner's word
 
-| Question                                                                                                           | Proposal                                                                     |
-| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Merge draft PR #78?                                                                                                | After your look: yes, as a merge commit.                                     |
-| Phone card: 44 px cells (the page scrolls to the card's last row on 360×640), or 35 px and the whole card in view? | 44 px: a target that can be hit counts more than the last row being in view. |
-| "Draw next" 176 px high at a 32 px font: keep?                                                                     | Yes: it is the console's main action; its text doubles too.                  |
-| Development badge over text on the test page?                                                                      | Declare it to the sweep with your word; players never see it.                |
+| Question                                       | Proposal                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| Merge draft PR #78?                            | After your look: yes, as a merge commit.                      |
+| "Draw next" 176 px high at a 32 px font: keep? | Yes: it is the console's main action; its text doubles too.   |
+| Development badge over text on the test page?  | Declare it to the sweep with your word; players never see it. |
 
 ### Kit findings
 

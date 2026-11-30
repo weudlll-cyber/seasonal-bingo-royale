@@ -519,3 +519,25 @@ One full run of the audit with the kit's walk and Bingo's edges (16 and 32 px ro
 | "Text covered": the console ball's number under its letter at 32 px                                 | A fault of Bingo's own check: only a sliver of the number was in sight, at the edge of the game area, and its glyph box reaches into the letter's line. A text is judged where a fragment's middle is in sight (`e2e/acceptance/fitProbe.ts`). |
 
 **Left, each with its reason:** the own card's cells are 35 px at 320×568 and 959×600 (44 px cells push the card 41 px out of a 360×640 phone, against the owner's decision of 2026-11-20 that it is whole there; `playerFit`); under the open menu and the chat bar the page counts as covered (kit `css/header.css`, `css/dock.css`); the development badge lies over the test page's tiles (the badge is fixed, 08 §1.1, and not in a production build); one result line under the chat dock at 641×844, 32 px (kit `css/dock.css`).
+
+## 15. The own card's cells are 44 px (owner decision of 2026-11-30, D68)
+
+Outside the wide page (phones, and a low narrow window such as 959×600) the own card's cells keep the kit's 44 px target. The room comes from the match head, and on the smallest phone from the hint line, never from the cells. This replaces the 2026-11-20 aim of the whole card with its hint in a 360×640 phone at the price of 35 px cells.
+
+- **Cells** (`game/liveCard.css`): at least `--sk-floor-target`; 2.2rem still keeps the numbers apart at a large font. The wide page keeps its 42 px under the chat strip (K18).
+- **Match head** (`game/HostLink.tsx`, `arena.css`): the host link is the small secondary "Host console" of the wide page, beside the title with LIVE (up to 640 px wide, the title wraps in the room left); the head and the ball stand closer.
+- **Hint** (`game/LiveCard.tsx`, `liveCard.css`): in a narrow window 568 px high or lower the line "Tap a drawn number on your card." is out of sight, still there for a screen reader; the answers to taps show as everywhere.
+
+Measured in a live royale round, 16 px root font, standalone (px from the window's top; "below": past the window's lower edge, the page scrolls there):
+
+| Live round, who | Window  | Cells before → after | Last row ends  | Card ends before → after | Hint                    |
+| --------------- | ------- | -------------------- | -------------- | ------------------------ | ----------------------- |
+| Host who plays  | 320×568 | 35.2 → 44            | 601 (33 below) | 674 → 615 (47 below)     | out of sight            |
+| Player          | 320×568 | 35.2 → 44            | 582 (14 below) | 633 → 597 (29 below)     | out of sight            |
+| Host who plays  | 360×640 | 35.2 → 44            | 586            | 638 → 634                | shown                   |
+| Player          | 360×640 | 35.2 → 44            | 568            | 596 → 616                | shown                   |
+| Host who plays  | 390×844 | 57.4 → 57.4          | 632            | 704 → 680                | shown                   |
+| Player          | 390×844 | 57.4 → 57.4          | 614            | 686 → 662                | shown                   |
+| Both            | 959×600 | 35.2 → 44            | 599            | 603 → 647 (47 below)     | shown, below the window |
+
+Between rounds and at the result the card stands below the recap and the placement, as before; its cells are 44 px there too (35.2 before). At 320×568 with a 32 px root font the cells are 44.7 px, nothing cut, covered or sideways.

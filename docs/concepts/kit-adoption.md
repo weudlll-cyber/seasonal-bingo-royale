@@ -320,6 +320,6 @@ Pin `v0.42.1` (`ada705c`), the reusable workflows too; `ops/kit/` did not change
 - **The hidden pattern names of a watched card** (`.watch-togo__names`): they are how the words are hidden, not a rule for the fit.
 - **The spare pixels of the one row of drawn numbers** (`game/wideLow.css`): a real overflow of the row, no hidden text.
 
-The cells' declaration is scoped to the wide page above the strip: a smaller cell elsewhere (the phones' 35 px, BACKLOG) stays a finding. The target floor does not size the phone's card: at 44 px the card no longer fits a 360×640 phone (owner decision of 2026-11-20).
+The cells' declaration is scoped to the wide page above the strip: a smaller cell elsewhere stays a finding. Since D68 (owner decision of 2026-11-30) the target floor sizes the phone's cells too (fit-audit.md §15).
 
 What the sweep after the move found, and its fixes: fit-audit.md §14.

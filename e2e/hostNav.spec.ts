@@ -4,7 +4,7 @@
  * @brief  The host finds the console again; a player window shows no Manage; the top bar (POLISH-1).
  *
  * Responsibility: the host creates a match, goes to the lobby, returns via "Manage", fills it with
- *                 bots and starts it; opens the match screen and returns via "Open host console";
+ *                 bots and starts it; opens the match screen and returns via "Host console";
  *                 as a player the window shows no "Manage" and no host link. The top bar never
  *                 covers a field at the top edge on a wide screen and scrolls away on a phone; on a
  *                 phone (360 and 390 px) it is one row with one Menu button for links and account (at
@@ -52,7 +52,7 @@ test.afterEach(async ({ browser }) => {
   await closeContexts(browser);
 });
 
-test('the host returns via Manage and Open host console; a player sees no Manage', async ({
+test('the host returns via Manage and Host console; a player sees no Manage', async ({
   browser,
 }, info) => {
   // Mobile WebKit waits seconds for every click to settle; the journey has about 25 steps.
@@ -86,7 +86,7 @@ test('the host returns via Manage and Open host console; a player sees no Manage
     await expect(page.getByTestId('host-console')).toBeVisible();
     await fillAndStart(page, 6);
 
-    // The match screen; Open host console opens the console in a new tab (a first load: 20 s,
+    // The match screen; Host console opens the console in a new tab (a first load: 20 s,
     // like the suite's others) and the player screen stays (D25).
     await page.goto(`/#/match/${code}`);
     await expect(page.getByTestId('arena')).toBeVisible({ timeout: 20_000 });
