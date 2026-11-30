@@ -1,5 +1,16 @@
 # Morning sheet
 
+## Owner decisions of 2026-11-30 (evening)
+
+| What                                                   | Decision                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------- |
+| The phone card's 44 px cells (D68)                     | Accepted as built in `1fd0516`.                                |
+| 320×568: the card's last row below the window          | The page may scroll for it.                                    |
+| Website mode on a phone: the card below the chat strip | The play area may scroll; the strip stays as it is.            |
+| "Draw next" 176 px high at a 32 px root font           | Stays as it is.                                                |
+| The development badge over the test page's text        | Allowed; declared in the sweep (`e2e/acceptance/kitSweep.ts`). |
+| PR #78                                                 | Merge as a merge commit once every check on its head is green. |
+
 ## Phone card: 44 px cells (owner decision of 2026-11-30, D68; same branch, draft PR #78, NOT merged)
 
 The open question about 35 px cells is decided: **44 px**. The room comes from the match head and, on the smallest phone, from the hint line.
@@ -68,7 +79,6 @@ Player screens at five sizes after the last change: only the 35 px cells of that
 
 | What                                                   | Where                                                                   | Why, and proposal                                                               |
 | ------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Development badge over the test page's tiles           | quicktest, mostly 32 px                                                 | Fixed badge by 08 §1.1; not in a production build.                              |
 | A result line under the chat dock                      | website result console, 641×844, 32 px                                  | Kit `css/dock.css`.                                                             |
 | Page "covered" by the open menu                        | website mode                                                            | Kit `css/header.css`.                                                           |
 | A name link at a scroll edge reported as small (24 px) | website results at 390×844, standings at 1920×950, in the full run only | Depends on where the own row falls; not seen again in the re-checks, not fixed. |
@@ -96,11 +106,9 @@ Player screens at five sizes after the last change: only the 35 px cells of that
 
 ### Needs the owner's word
 
-| Question                                       | Proposal                                                      |
-| ---------------------------------------------- | ------------------------------------------------------------- |
-| Merge draft PR #78?                            | After your look: yes, as a merge commit.                      |
-| "Draw next" 176 px high at a 32 px font: keep? | Yes: it is the console's main action; its text doubles too.   |
-| Development badge over text on the test page?  | Declare it to the sweep with your word; players never see it. |
+| Question            | Proposal                                 |
+| ------------------- | ---------------------------------------- |
+| Merge draft PR #78? | After your look: yes, as a merge commit. |
 
 ### Kit findings
 

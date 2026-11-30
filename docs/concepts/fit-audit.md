@@ -518,7 +518,7 @@ One full run of the audit with the kit's walk and Bingo's edges (16 and 32 px ro
 | At 32 px a season cell's number and icon reached past the cell                                      | The own card's icon takes the room the number leaves, 8 px at least; the star's line no taller than its glyph; on a wide page the number leaves 12 px (`game/liveCard.css`, `wideCards.css`, `components/CellFace.tsx`).                       |
 | "Text covered": the console ball's number under its letter at 32 px                                 | A fault of Bingo's own check: only a sliver of the number was in sight, at the edge of the game area, and its glyph box reaches into the letter's line. A text is judged where a fragment's middle is in sight (`e2e/acceptance/fitProbe.ts`). |
 
-**Left, each with its reason:** the own card's cells are 35 px at 320×568 and 959×600 (44 px cells push the card 41 px out of a 360×640 phone, against the owner's decision of 2026-11-20 that it is whole there; `playerFit`); under the open menu and the chat bar the page counts as covered (kit `css/header.css`, `css/dock.css`); the development badge lies over the test page's tiles (the badge is fixed, 08 §1.1, and not in a production build); one result line under the chat dock at 641×844, 32 px (kit `css/dock.css`).
+**Left, each with its reason:** the own card's cells are 35 px at 320×568 and 959×600 (44 px cells push the card 41 px out of a 360×640 phone, against the owner's decision of 2026-11-20 that it is whole there; `playerFit`); under the open menu and the chat bar the page counts as covered (kit `css/header.css`, `css/dock.css`); the development badge lies over the test page's tiles (fixed, 08 §1.1, in no production build; allowed by the owner on 2026-11-30, §15); one result line under the chat dock at 641×844, 32 px (kit `css/dock.css`).
 
 ## 15. The own card's cells are 44 px (owner decision of 2026-11-30, D68)
 
@@ -541,3 +541,5 @@ Measured in a live royale round, 16 px root font, standalone (px from the window
 | Both            | 959×600 | 35.2 → 44            | 599            | 603 → 647 (47 below)     | shown, below the window |
 
 Between rounds and at the result the card stands below the recap and the placement, as before; its cells are 44 px there too (35.2 before). At 320×568 with a 32 px root font the cells are 44.7 px, nothing cut, covered or sideways.
+
+**The owner's decisions on what is left (2026-11-30, evening):** the cells are accepted as built (`1fd0516`); at 320×568 the page may scroll for the card's last row; in website mode on a phone the play area may scroll because of the chat strip, which stays as it is; "Draw next" stays as it is at a 32 px root font; the development badge may lie over the test page's text (declared in `e2e/acceptance/kitSweep.ts`).

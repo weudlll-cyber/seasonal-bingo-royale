@@ -15,5 +15,5 @@ Full list: [BACKLOG.md](BACKLOG.md).
 - Later: "Verify this match" recomputed in the player's own browser (the server recomputes today).
 - Before the move: the game's own admin area (D58, D63), an "Admin" menu item inside the game; build order in docs/concepts/admin-area.md §9.
 - Built on branch docs/fit-audit (PR #55, open): fit and minimum text size on every screen (decisions of 2026-11-20: 14 px text, 16 px card numbers, one menu button on phones); docs/concepts/fit-audit.md §6, what remains for the owner in its §6.3.
-- On master since 2026-11-30 (PR #76, D65 to D67): the match screens, console and lobby in the layouts the owner chose, kit v0.41.0; on a wide page only the long lists scroll. On phones the card's cells are 44 px since D68 (branch feat/kit-0.42).
+- On master since 2026-11-30 (PR #76, D65 to D67): the match screens, console and lobby in the layouts the owner chose, kit v0.41.0; on a wide page only the long lists scroll. On phones the card's cells are 44 px since D68 (branch feat/kit-0.42; accepted by the owner on 2026-11-30, with the page's scroll at 320×568 and under the website's chat strip).
 - Later: sounds (at the very end, D56); an app icon.

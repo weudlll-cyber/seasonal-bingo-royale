@@ -7,7 +7,8 @@
  * Responsibility: look at one screen with the kit's `sweep`: its default walk (K128) and Bingo's
  *                 `edges` (the owner's window and each side of every width and height where
  *                 Bingo's layout switches); the kit's probe, told what is meant (the sizes that
- *                 follow their component, the 42 px cells of K18); axe (WCAG 2 A and AA; the website's
+ *                 follow their component, the 42 px cells of K18, the development badge over the
+ *                 test page's text); axe (WCAG 2 A and AA; the website's
  *                 chat page in its frame left out), Bingo's text floor and overlap check
  *                 (./fitProbe), and on a match screen or a lobby in a desktop window at 16 px that
  *                 neither the page nor the game area scrolls (K127). The owner's floors: the
@@ -113,6 +114,11 @@ async function scrollLines(page: Page, screen: string): Promise<string[]> {
   return scrolls;
 }
 
+// The development badge may lie over the test page's text (owner decision of 2026-11-30): it is
+// fixed (08 §1.1) and in no production build. Anywhere else a cover by it is still a finding.
+const badgeOnTestPage = (screen: string, o: { a: string; b: string }): boolean =>
+  screen.endsWith('-quicktest') && `${o.a} ${o.b}`.includes('[data-testid="dev-badge"]');
+
 // The screen's axe run (the kit's rules, in a narrowed re-check none or contrast alone), then
 // Bingo's own rules (the sweep takes one finder).
 const finderOf = (screen: string): AxeFinder => {
@@ -123,7 +129,9 @@ const finderOf = (screen: string): AxeFinder => {
       ...(await scrollLines(page, screen)),
       ...(axe === null ? [] : await axe(page)),
       ...own.smallText.map((t) => `text below 14 px: ${t.sel} "${t.text}" ${String(t.px)} px`),
-      ...own.overlaps.map((o) => `text covered: ${o.a} / ${o.b}`),
+      ...own.overlaps
+        .filter((o) => !badgeOnTestPage(screen, o))
+        .map((o) => `text covered: ${o.a} / ${o.b}`),
     ];
   };
 };
