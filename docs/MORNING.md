@@ -1,5 +1,20 @@
 # Morning sheet
 
+## For you: require two more checks on `master` (2026-11-30)
+
+GitHub's own setting; nothing in the repository changes it (`gh api` is blocked for it in `.claude/settings.json`).
+
+1. Open <https://github.com/weudlll-cyber/seasonal-bingo-royale/settings/branches>.
+2. Under "Branch protection rules", the rule for `master`: **Edit**.
+3. "Require status checks to pass before merging" is on. In its search field ("Search for status checks in the last week for this repository") add, one after the other, exactly:
+   - `e2e (chromium)`
+   - `coverage-integration`
+4. **Save changes**.
+
+If that page shows no rule for `master`, the checks come from a ruleset: <https://github.com/weudlll-cyber/seasonal-bingo-royale/settings/rules>, the ruleset that targets `master`, "Require status checks to pass", **Add checks**, the same two names, **Save changes**. The labels are GitHub's as known; the settings pages themselves were not read.
+
+Required afterwards: `analyze`, `docs`, `image`, `security`, `verify`, `e2e (chromium)`, `coverage-integration`. Both new names are jobs of `.github/workflows/ci.yml` that run on every pull request (checked on PR #78). The nightly workflow has a job of the same name `e2e (chromium)`; it does not run on pull requests. `scan / scan` stays out: it reports and does not block (kit K108).
+
 ## PR #76 merged (owner decisions of 2026-11-30)
 
 ### What was merged
