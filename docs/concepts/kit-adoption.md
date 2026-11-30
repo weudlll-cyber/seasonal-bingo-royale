@@ -295,3 +295,5 @@ Pin `v0.41.0` (`a360957`), workflows too; `ops/kit/` did not change. The six mig
 4. **"A screen meant to fit"** (K127) stands in `CLAUDE.md` "How we check".
 5. **Text sizes:** every match screen and the lobby use the kit's four tokens (fit-audit.md §12).
 6. **Floors:** `first: true` for the standings' top 3.
+
+**Gone with D66:** the docked and common-window stylesheets named in §8 and §10 to §13 (`shell/dockSide.css`, `dockWatch.css`, `dockResults.css` among them). One layout, `game/wide.css` and `widePanels.css`, stands standalone and above the chat strip; `shell/dock.css`, `scrollHint.css`, `useScrollHint.ts` and `ScrollBox.tsx` stay Bingo's own.

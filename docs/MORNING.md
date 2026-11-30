@@ -1,5 +1,438 @@
 # Morning sheet
 
+## Match layouts and kit v0.41.0 (owner decisions of 2026-11-28; branch `feat/kit-0.22`, draft PR #76, NOT merged: the owner looks first)
+
+### What to open
+
+Both servers run while this PC session lives. Look at **1278x629 and 1280x720** (the browser window without its bars), in **light and dark** (the last item of the header). Phones should look as before (390x844), apart from headings (see "Choices").
+
+- **Website mode:** open <http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite> first (it signs "Preview Member" in), then the addresses below.
+- **Normal (standalone):** <http://localhost:5390/>, build badge "Bingo · dev · 5390"; a match of its own at `#/quicktest` (**Sign in as host**, **Battle royale**, **Create test match**).
+
+| Screen                                        | Address (website mode)                                                 | Look for                                                                                                                    |
+| --------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Lobby                                         | <http://127.0.0.1:4490/games/bingo/>                                   | Title and sentence on one line, "My matches" with a small Open, two cards a row.                                            |
+| Test match **you play**, held between rounds  | <http://127.0.0.1:4490/games/bingo/#/match/XHA33P>                     | Strip "You're through", recap, your card, standings.                                                                        |
+| Its console                                   | <http://127.0.0.1:4490/games/bingo/#/host/XHA33P>                      | "Start next round" in its own column. Press it, then **Draw next**: your round (own card, short status over the standings). |
+| Test match **you watch**, held between rounds | <http://127.0.0.1:4490/games/bingo/#/match/FTMJ77>                     | Four followed cards, final strip. Console: <http://127.0.0.1:4490/games/bingo/#/host/FTMJ77>.                               |
+| Result                                        | <http://127.0.0.1:4490/games/bingo/#/match/UAXPFZ> and `#/host/UAXPFZ` | List with "More below", your card, status and patterns.                                                                     |
+
+New test matches whenever these are used up: `pnpm preview-matches` (docs/operator-guide.md §8b).
+
+### Done
+
+1. **Test matches** for the preview: `pnpm preview-matches` (one you play, one you watch, both held between rounds; the second waits one round after your cut).
+2. **Kit v0.41.0** (`a360957`), all six Bingo lines: the 100 px strip and the 0.6 scale floor come with the kit; the fit audit is the kit's sweep with its default walk, Bingo's `edges` (1278x629 among them) and floors (`first: true` for the standings' top 3); Bingo's own size lists and measurements are gone; "A screen meant to fit" is in `CLAUDE.md`; text sizes below.
+3. **The new layouts** (D66, fit-audit.md §12): G1 to G7 and S1 to S6, one layout for normal and website mode on a wide page (from 960 px and 52 root-font steps). The stylesheets it replaces (seven) are gone.
+4. **G7** (the podium over "Start next round"): the console's controls have a column of their own.
+
+### Floors
+
+All met in the last look at each screen: lobby without page scroll; the spectators' four cards whole at 1280x720 and 1278x629; the standings' first 3 whole; the docked result at least 7 places at 1280x720, also with the "Out of the match" divider among them.
+
+Website mode, the held matches (root font 16 px; whole standings rows, the pinned own row among them):
+
+| Screen                          | 1920x950 | 1280x720 | 1278x629 | 1024x600 |
+| ------------------------------- | -------- | -------- | -------- | -------- |
+| Pause, player / watcher         | 14 / 14  | 10 / 9   | 8 / 7    | 6 / 6    |
+| Pause, console of each          | 14 / 14  | 10 / 10  | 8 / 7    | 7 / 6    |
+| Result places, player / console | 18 / 15  | 13 / 11  | 10 / 8   | 8 / 7    |
+
+### What still does not fit
+
+Each scrolls in one column of its own; the page and the game area do not scroll.
+
+| Screen                           | Where            | What                                                                           | Proposal                                  |
+| -------------------------------- | ---------------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
+| Website pause, player            | 1024x600         | the card's column 19 px (cells kept at 42 px)                                  | The kit's fit there (below).              |
+| Website pause and round, watcher | 1024x600         | left column ~55 px; two of the four cards whole, the cards' column 30 to 50 px | The kit's fit there.                      |
+| Website console between rounds   | 1024x600         | left column ~65 px                                                             | The kit's fit there.                      |
+| Phone card                       | 320x568, 959x600 | cells 35 px (44 asked)                                                         | A small task: size the card by its width. |
+| Player and spectator screens     | 320x568 at 32 px | 32 px sideways scroll                                                          | Same task.                                |
+
+**The kit's fit** (`useFitScale('bingo')`) is not used yet. Everything else fits by layout; for the rows at 1024x600 it is the next step the task allows, and it was not built or tried.
+
+### Choices that keep today's behaviour
+
+- Phones and large fonts keep their stacked screens (rules line, event lines, notice buttons). **One change reaches them:** headings now have the kit's sizes on every page (the check reports the browser's own).
+- The Quick Test keeps its notices with buttons and its event lines.
+- A player cut in the round just played sees their own card in that pause.
+- The patterns' line between rounds shows only where all of it fits one line; with five patterns it does not at 1278x629.
+- Where title and progress do not fit one row beside the actions (1278 px with a long progress text), the progress goes to the second line with the waiting text.
+- "1 to go" stands in a watched card's head; the pattern names are its hint and are read out.
+- The console's lobby and the waiting room keep the arrangement of D65.
+- When a window crosses the wide switch, the recap starts again at its first card.
+
+### Exemptions (what the sweep still reports)
+
+| Finding                                                                                  | Where                  | Reason                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ball number and letter, card numbers outside the four text sizes                         | phones, large fonts    | Declared `allow` in `e2e/acceptance/kitSweep.ts`: the ball's text follows the ball (owner decision of 2026-11-01), card numbers follow their cells, 16 px at least (owner decision of 2026-11-20). |
+| Own card cells 42 or 43 px                                                               | website mode, desktop  | Owner decision of 2026-11-27 (K18).                                                                                                                                                                |
+| Development badge "covered"                                                              | test page              | The badge ignores the pointer (spec 08 §1.1).                                                                                                                                                      |
+| Covers by the open menu and the phone chat dock; a line under the dock at 641x844, 32 px | website mode           | Kit `css/header.css`, `css/dock.css`.                                                                                                                                                              |
+| The ball's number "covered" by its letter                                                | website console, 32 px | Kit `css/dock.css:40`, as before.                                                                                                                                                                  |
+
+### Checks: how many full runs, and why
+
+- **One** full sweep (7 tests): 5 passed; 2 stopped at a selector of the old result screen, so their screens (the docked results and the classic round) were walked in full in a second run (2 passed).
+- Re-checks, narrowed, without axe: six screens after the sweep's fixes, four after the watched cards' fix. All floors met at the end.
+- After them two small spacing changes (the patterns' line from 620 px, the waiting room at 1024x600) were checked by my own look alone, without the kit's sweep.
+- Browser specs that cover the changes (23 files, 41 tests): 36 passed, 5 failed on real faults (ball number outside a small ball, headings outside the sizes, the wide switch not following a new root font, "While you were away" lost at the switch); fixed, the 4 files again: 12 passed. Later fixes ran the specs on GitHub only.
+- Unit tests: all packages at the kit move (986 passed), web after each change (321 passed). The 4 new tests failed without the layout.
+- No ops rehearsal: no ops script changed. No local `pnpm verify`. The development database was not written.
+
+### Where the task's text and the kit's differ
+
+- Nothing contradicts. The kit's migration line lets screens "shrink to 0.6"; the task allows that only where the layout cannot fit by itself, and no screen uses it yet.
+- G1 asks for the four text sizes on desktop screens; the kit's probe also judges phones and large fonts, where two decided sizes are exempted (above).
+
+### Needs the owner's word
+
+| Question                                                                                                     | Proposal                                                                               |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Merge draft PR #76?                                                                                          | When you have looked: yes, without squashing (the update path needs commit `ff6d090`). |
+| Use the kit's fit for the website columns at 1024x600?                                                       | Yes, as a small task; your window (1278x629) does not need it.                         |
+| The watched cards at 1278x629 above the chat are small (cells about 21 px, season icons crowd them). Enough? | Look first; if not, the kit's fit or a lower head row there.                           |
+| Keep the ball's and the cards' own text sizes on phones and large fonts?                                     | Yes.                                                                                   |
+| Phone cards under 44 px at 320x568 and 959x600?                                                              | A task of its own.                                                                     |
+
+Still open from below: the fixed seed for real-match journeys, deleting the old test database, the blocking security scan, the `v1.0.0` tag. The questions of "Fit to common windows" about its website pause and the chat strip are settled by this task and kit v0.41.0.
+
+### Kit findings (this task)
+
+1. The text-size rule judges text that is sized from its own part (a ball, a card cell); only a text `allow` exempts it. Wish: a declared exemption by selector with a decision, like `intendedOverlaps`.
+2. A decided smaller target (Bingo's 42 px cells, K18) cannot be declared; every look lists 25 cells. Wish: the same kind of declaration for target sizes.
+3. The sweep changes the root font without an event a script hears: a layout switched in script must watch a box sized in rem. Wish: a line in the handbook's "The sweep, five things to know".
+
+### Noticed, left alone
+
+- The kit's CHANGELOG [0.41.0] says the website's chat frame needs about 136 px and gets 90 in the low strip: the real website's chat will be cut there until the website changes it. The preview's chat is a stand-in.
+
+### Lines against master `d7d841e`
+
+309 text files (this sheet and binary files left out): 37513 lines before, 41969 after.
+
+**Removed**, each replaced by a kit part: `db/roles.ts` (kit `grantAppRole`), `league/useApiGet.ts` and `shell/http.test.ts` (`useApiGet`, `createApiClient`), `seasonIcons.ts` and the four optimized season files (`seasons.css`), `useSecondsUntil.ts` (`useCountdown`), `ops/lib/uninstall.sh` (the admin command), `ops/lib/websiteRoute.sh` (`website-route.sh`).
+
+**Moved out** into the kit: the screen and load test helpers, the website stand-in proxy, the backup, admin, route, roles, host and operator scripts (`ops/kit/` is the pinned kit's folder, byte for byte, test `kitOpsCopy.test.ts`), the base button, panel, field and chip rules, the Trivy scan and the image release steps.
+
+<details><summary>Per file</summary>
+
+| File                                                | Before | After   |
+| --------------------------------------------------- | ------ | ------- |
+| `.github/actions/setup/action.yml`                  | 21     | 21      |
+| `.github/workflows/browsers.yml`                    | new    | 112     |
+| `.github/workflows/ci.yml`                          | 229    | 214     |
+| `.github/workflows/release.yml`                     | 89     | 70      |
+| `CLAUDE.md`                                         | 61     | 96      |
+| `CONTRIBUTING.md`                                   | 45     | 71      |
+| `apps/server/demo-league.mjs`                       | 49     | 48      |
+| `apps/server/package.json`                          | 49     | 49      |
+| `apps/server/src/auth/rateLimit.ts`                 | 60     | 104     |
+| `apps/server/src/auth/sessionPlugin.test.ts`        | new    | 70      |
+| `apps/server/src/auth/sessionPlugin.ts`             | 154    | 151     |
+| `apps/server/src/cli.ts`                            | 250    | 256     |
+| `apps/server/src/config/env.test.ts`                | 92     | 105     |
+| `apps/server/src/config/env.ts`                     | 212    | 215     |
+| `apps/server/src/db/appRole.ts`                     | new    | 23      |
+| `apps/server/src/db/roles.ts`                       | 40     | removed |
+| `apps/server/src/http/app.ts`                       | 282    | 297     |
+| `apps/server/src/http/plugins/securityHeaders.ts`   | 59     | 53      |
+| `apps/server/src/http/routes/auth.ts`               | 276    | 276     |
+| `apps/server/src/http/routes/devSignIn.ts`          | 79     | 82      |
+| `apps/server/src/http/routes/health.ts`             | 42     | 33      |
+| `apps/server/src/http/routes/loginBrake.test.ts`    | new    | 115     |
+| `apps/server/src/http/routes/websiteSignIn.ts`      | 124    | 123     |
+| `apps/server/src/http/sessionStart.ts`              | new    | 70      |
+| `apps/server/src/http/signIn.ts`                    | 90     | 89      |
+| `apps/server/src/kitOpsCopy.test.ts`                | new    | 38      |
+| `apps/server/src/loadOrigin.test.ts`                | new    | 50      |
+| `apps/server/src/olderUpdate.test.ts`               | new    | 25      |
+| `apps/server/test/containers.integration.test.ts`   | new    | 50      |
+| `apps/server/test/dbRoles.integration.test.ts`      | 187    | 195     |
+| `apps/server/test/harness.ts`                       | 105    | 123     |
+| `apps/server/test/installNextSteps.test.ts`         | 48     | 48      |
+| `apps/server/test/releaseImage.test.ts`             | new    | 83      |
+| `apps/server/test/restoreDrill.test.ts`             | new    | 35      |
+| `apps/server/test/routeTrusted.test.ts`             | new    | 45      |
+| `apps/server/test/websiteLogin.integration.test.ts` | 242    | 247     |
+| `apps/server/test/websiteRoute.integration.test.ts` | 242    | 247     |
+| `apps/web/package.json`                             | 30     | 30      |
+| `apps/web/src/App.tsx`                              | 68     | 68      |
+| `apps/web/src/account/AccountPage.tsx`              | 224    | 224     |
+| `apps/web/src/account/PasswordReset.tsx`            | 147    | 149     |
+| `apps/web/src/account/Register.tsx`                 | 81     | 81      |
+| `apps/web/src/account/SignIn.tsx`                   | 64     | 68      |
+| `apps/web/src/account/TwoFactor.tsx`                | 167    | 167     |
+| `apps/web/src/account/WebsiteSignIn.tsx`            | 86     | 86      |
+| `apps/web/src/account/account.css`                  | 64     | 64      |
+| `apps/web/src/account/formParts.tsx`                | 90     | 90      |
+| `apps/web/src/admin/AccountCard.tsx`                | 122    | 122     |
+| `apps/web/src/admin/AdminAccounts.tsx`              | 149    | 149     |
+| `apps/web/src/admin/AdminHistory.tsx`               | 118    | 118     |
+| `apps/web/src/admin/AdminNav.tsx`                   | 47     | 47      |
+| `apps/web/src/admin/AdminOverview.tsx`              | 181    | 182     |
+| `apps/web/src/admin/AdminPresets.tsx`               | 186    | 186     |
+| `apps/web/src/admin/AdminSwitches.tsx`              | 115    | 115     |
+| `apps/web/src/admin/LeagueCorrections.tsx`          | 125    | 125     |
+| `apps/web/src/admin/PresetEditor.tsx`               | 121    | 121     |
+| `apps/web/src/admin/SettingsValues.tsx`             | 70     | 70      |
+| `apps/web/src/admin/StepUp.tsx`                     | 66     | 66      |
+| `apps/web/src/admin/ValueField.tsx`                 | 139    | 142     |
+| `apps/web/src/admin/admin.css`                      | 140    | 155     |
+| `apps/web/src/admin/adminOverview.test.tsx`         | 134    | 153     |
+| `apps/web/src/changedSpecs.test.ts`                 | new    | 46      |
+| `apps/web/src/components/BingoHeader.tsx`           | 31     | 31      |
+| `apps/web/src/components/CellFace.tsx`              | 69     | 69      |
+| `apps/web/src/components/CutScreen.tsx`             | 83     | 107     |
+| `apps/web/src/components/DevBadge.tsx`              | 41     | 41      |
+| `apps/web/src/components/DrawControls.tsx`          | 86     | 86      |
+| `apps/web/src/components/DrawTicker.tsx`            | 102    | 130     |
+| `apps/web/src/components/FinalNotice.tsx`           | 72     | 81      |
+| `apps/web/src/components/FinalPlacement.tsx`        | 174    | 212     |
+| `apps/web/src/components/GameTypeField.tsx`         | 45     | 45      |
+| `apps/web/src/components/MatchLogLink.tsx`          | new    | 88      |
+| `apps/web/src/components/OwnerArea.tsx`             | 140    | 144     |
+| `apps/web/src/components/OwnerStatusPanel.tsx`      | 178    | 237     |
+| `apps/web/src/components/PatternsLine.tsx`          | new    | 53      |
+| `apps/web/src/components/PatternsPanel.tsx`         | 66     | 66      |
+| `apps/web/src/components/Playback.tsx`              | 129    | 130     |
+| `apps/web/src/components/Podium.tsx`                | 59     | 59      |
+| `apps/web/src/components/RankRow.tsx`               | 95     | 92      |
+| `apps/web/src/components/RecentEvents.tsx`          | 93     | 102     |
+| `apps/web/src/components/SeasonIcon.tsx`            | 77     | 87      |
+| `apps/web/src/components/Standings.tsx`             | 160    | 160     |
+| `apps/web/src/components/StartDrawField.tsx`        | 69     | 69      |
+| `apps/web/src/components/StartForm.tsx`             | 221    | 221     |
+| `apps/web/src/components/StartMarkingField.tsx`     | 113    | 113     |
+| `apps/web/src/components/StepBadges.test.tsx`       | 57     | 53      |
+| `apps/web/src/components/StepBadges.tsx`            | 67     | 36      |
+| `apps/web/src/components/cardView.test.tsx`         | 73     | 73      |
+| `apps/web/src/components/matchSide.css`             | 221    | 224     |
+| `apps/web/src/components/noNameBadges.test.tsx`     | new    | 138     |
+| `apps/web/src/components/playerView.test.tsx`       | 249    | 257     |
+| `apps/web/src/components/podium.css`                | 140    | 140     |
+| `apps/web/src/components/results.css`               | 221    | 195     |
+| `apps/web/src/components/results.test.tsx`          | 103    | 105     |
+| `apps/web/src/components/scrollBox.test.tsx`        | 66     | 76      |
+| `apps/web/src/components/seasonMark.css`            | 25     | 25      |
+| `apps/web/src/components/seasonMarks.test.tsx`      | 70     | 70      |
+| `apps/web/src/components/segmented.css`             | 35     | 38      |
+| `apps/web/src/designTokens.test.ts`                 | 192    | 105     |
+| `apps/web/src/game/ArenaCards.tsx`                  | 72     | 72      |
+| `apps/web/src/game/ArenaNotice.tsx`                 | 80     | 87      |
+| `apps/web/src/game/AwaySummary.tsx`                 | 119    | 123     |
+| `apps/web/src/game/EndActions.tsx`                  | 39     | 39      |
+| `apps/web/src/game/FittedNames.tsx`                 | new    | 63      |
+| `apps/web/src/game/HostLink.tsx`                    | 32     | 40      |
+| `apps/web/src/game/Interlude.tsx`                   | 165    | 260     |
+| `apps/web/src/game/InterludeCards.tsx`              | 136    | 175     |
+| `apps/web/src/game/Lobby.tsx`                       | 211    | 229     |
+| `apps/web/src/game/MatchCancelled.tsx`              | 50     | 50      |
+| `apps/web/src/game/MatchHead.tsx`                   | new    | 80      |
+| `apps/web/src/game/MatchScreen.tsx`                 | 216    | 211     |
+| `apps/web/src/game/MyMatches.tsx`                   | 84     | 109     |
+| `apps/web/src/game/Registration.tsx`                | 105    | 105     |
+| `apps/web/src/game/VerifyMatch.tsx`                 | 161    | 166     |
+| `apps/web/src/game/WaitingRoom.tsx`                 | 127    | 122     |
+| `apps/web/src/game/WatchCards.tsx`                  | 116    | 122     |
+| `apps/web/src/game/WideArena.tsx`                   | new    | 239     |
+| `apps/web/src/game/WideBall.tsx`                    | new    | 57      |
+| `apps/web/src/game/arena.css`                       | 275    | 163     |
+| `apps/web/src/game/asyncMatch.test.tsx`             | 190    | 195     |
+| `apps/web/src/game/ball.css`                        | 91     | 91      |
+| `apps/web/src/game/game.css`                        | 188    | 261     |
+| `apps/web/src/game/interlude.css`                   | 74     | 75      |
+| `apps/web/src/game/interlude.test.tsx`              | 247    | 248     |
+| `apps/web/src/game/liveCard.css`                    | 79     | 77      |
+| `apps/web/src/game/lobbyWide.css`                   | new    | 90      |
+| `apps/web/src/game/registration.test.tsx`           | 157    | 160     |
+| `apps/web/src/game/seasonText.ts`                   | 123    | 136     |
+| `apps/web/src/game/seasonsOverview.css`             | 80     | 82      |
+| `apps/web/src/game/serverClock.test.tsx`            | new    | 46      |
+| `apps/web/src/game/watch.css`                       | 118    | 103     |
+| `apps/web/src/game/wide.css`                        | new    | 300     |
+| `apps/web/src/game/widePanels.css`                  | new    | 255     |
+| `apps/web/src/game/wideScreens.test.tsx`            | new    | 97      |
+| `apps/web/src/host/AbortMatch.tsx`                  | 55     | 55      |
+| `apps/web/src/host/HostConsole.tsx`                 | 248    | 210     |
+| `apps/web/src/host/HostDrawControls.tsx`            | 237    | 237     |
+| `apps/web/src/host/HostLobby.tsx`                   | 205    | 211     |
+| `apps/web/src/host/JumpAhead.tsx`                   | 74     | 74      |
+| `apps/web/src/host/StartMatch.tsx`                  | 152    | 152     |
+| `apps/web/src/host/StartNextRound.tsx`              | new    | 59      |
+| `apps/web/src/host/StartSteps.tsx`                  | 110    | 110     |
+| `apps/web/src/host/ThisMatchFields.tsx`             | 185    | 185     |
+| `apps/web/src/host/TimingFields.tsx`                | 229    | 229     |
+| `apps/web/src/host/WideConsole.tsx`                 | new    | 170     |
+| `apps/web/src/host/YourMatches.tsx`                 | 49     | 49      |
+| `apps/web/src/host/host.css`                        | 280    | 256     |
+| `apps/web/src/host/hostLobby.css`                   | new    | 29      |
+| `apps/web/src/host/rules.test.tsx`                  | 171    | 172     |
+| `apps/web/src/league/LeaderboardPage.tsx`           | 195    | 195     |
+| `apps/web/src/league/ProfilePage.tsx`               | 161    | 161     |
+| `apps/web/src/league/league.css`                    | 196    | 196     |
+| `apps/web/src/league/useApiGet.ts`                  | 46     | removed |
+| `apps/web/src/main.tsx`                             | 43     | 51      |
+| `apps/web/src/minTextSize.test.ts`                  | 121    | 118     |
+| `apps/web/src/noFixedColours.test.ts`               | 43     | 24      |
+| `apps/web/src/privacyData.test.ts`                  | new    | 22      |
+| `apps/web/src/quicktest/Simulation.tsx`             | 152    | 152     |
+| `apps/web/src/quicktest/TestMatch.tsx`              | 260    | 260     |
+| `apps/web/src/quicktest/TestMatchReady.tsx`         | 117    | 117     |
+| `apps/web/src/quicktest/quicktest.css`              | 97     | 100     |
+| `apps/web/src/scrollHint.css`                       | 37     | 37      |
+| `apps/web/src/seasonIcons.ts`                       | 24     | removed |
+| `apps/web/src/shell/DevTools.tsx`                   | 67     | 67      |
+| `apps/web/src/shell/DockedChat.tsx`                 | 63     | 67      |
+| `apps/web/src/shell/Header.tsx`                     | 124    | 135     |
+| `apps/web/src/shell/Maintenance.tsx`                | 39     | 39      |
+| `apps/web/src/shell/dock.css`                       | 51     | 51      |
+| `apps/web/src/shell/dockResults.css`                | 127    | removed |
+| `apps/web/src/shell/dockSide.css`                   | 233    | removed |
+| `apps/web/src/shell/dockWatch.css`                  | 62     | removed |
+| `apps/web/src/shell/header.css`                     | 167    | 24      |
+| `apps/web/src/shell/headerDevReady.test.tsx`        | new    | 78      |
+| `apps/web/src/shell/headerSteps.test.tsx`           | new    | 75      |
+| `apps/web/src/shell/http.test.ts`                   | 21     | removed |
+| `apps/web/src/shell/http.ts`                        | 81     | 53      |
+| `apps/web/src/shell/session.tsx`                    | 169    | 198     |
+| `apps/web/src/shell/sharedCall.test.tsx`            | new    | 91      |
+| `apps/web/src/shell/sharedCall.tsx`                 | new    | 21      |
+| `apps/web/src/shell/shell.css`                      | 70     | 109     |
+| `apps/web/src/test/matchFixture.tsx`                | 167    | 170     |
+| `apps/web/src/types.ts`                             | 64     | 64      |
+| `apps/web/src/useScrollHint.ts`                     | 44     | 56      |
+| `apps/web/src/useSecondsUntil.ts`                   | 29     | removed |
+| `apps/web/src/useWideScreen.ts`                     | new    | 51      |
+| `apps/web/vite.config.ts`                           | 59     | 63      |
+| `assets/README.md`                                  | 29     | 28      |
+| `assets/seasons/autumn.svg`                         | 1      | removed |
+| `assets/seasons/spring.svg`                         | 1      | removed |
+| `assets/seasons/summer.svg`                         | 1      | removed |
+| `assets/seasons/winter.svg`                         | 1      | removed |
+| `docs/BACKLOG.md`                                   | 175    | 181     |
+| `docs/GO-LIVE.md`                                   | 179    | 189     |
+| `docs/OPEN.md`                                      | 18     | 19      |
+| `docs/PRIVACY-DATA.md`                              | 54     | 59      |
+| `docs/concepts/admin-mockups/admin-history.html`    | 121    | 121     |
+| `docs/concepts/admin-mockups/admin-overview.html`   | 145    | 145     |
+| `docs/concepts/admin-mockups/admin-section.html`    | 186    | 184     |
+| `docs/concepts/admin-mockups/mockup.css`            | 366    | 367     |
+| `docs/concepts/admin-mockups/organizer-start.html`  | 180    | 180     |
+| `docs/concepts/fit-audit.md`                        | 418    | 491     |
+| `docs/concepts/kit-adoption.md`                     | 207    | 297     |
+| `docs/operator-guide.md`                            | 196    | 219     |
+| `docs/spec/01-game-design.md`                       | 426    | 436     |
+| `docs/spec/03-security-architecture.md`             | 271    | 272     |
+| `docs/spec/04-database-design.md`                   | 208    | 209     |
+| `docs/spec/05-api-design.md`                        | 181    | 181     |
+| `docs/spec/07-integration-architecture.md`          | 179    | 181     |
+| `docs/spec/08-devops-architecture.md`               | 140    | 150     |
+| `docs/spec/09-deployment-architecture.md`           | 133    | 133     |
+| `docs/spec/10-repository-structure.md`              | 171    | 171     |
+| `docs/spec/12-testing-strategy.md`                  | 175    | 176     |
+| `docs/spec/README.md`                               | 130    | 133     |
+| `e2e/acceptance/asyncScreens.spec.ts`               | 119    | 120     |
+| `e2e/acceptance/fitAudit.spec.ts`                   | 571    | 475     |
+| `e2e/acceptance/fitMeasure.ts`                      | 85     | removed |
+| `e2e/acceptance/interludeScreens.spec.ts`           | 130    | 131     |
+| `e2e/acceptance/kitSweep.ts`                        | new    | 244     |
+| `e2e/acceptance/leagueScreens.spec.ts`              | 79     | 81      |
+| `e2e/acceptance/pauseScreens.spec.ts`               | 87     | 88      |
+| `e2e/acceptance/realGame.spec.ts`                   | 304    | 305     |
+| `e2e/acceptance/testPageScreens.spec.ts`            | 217    | 216     |
+| `e2e/acceptance/websiteSweep.ts`                    | 260    | 50      |
+| `e2e/account.spec.ts`                               | 128    | 131     |
+| `e2e/adminAccounts.spec.ts`                         | 96     | 79      |
+| `e2e/adminHistory.spec.ts`                          | 79     | 61      |
+| `e2e/adminLeague.spec.ts`                           | 107    | 90      |
+| `e2e/adminMaintenance.spec.ts`                      | 53     | 54      |
+| `e2e/adminOverview.spec.ts`                         | 86     | 61      |
+| `e2e/adminPresets.spec.ts`                          | 103    | 81      |
+| `e2e/adminScreens.spec.ts`                          | 87     | 66      |
+| `e2e/adminTechnical.spec.ts`                        | 84     | 65      |
+| `e2e/asyncMatch.spec.ts`                            | 99     | 100     |
+| `e2e/backToWebsite.spec.ts`                         | 228    | 223     |
+| `e2e/changedSpecs.ts`                               | new    | 68      |
+| `e2e/chatEmbed.spec.ts`                             | 153    | 328     |
+| `e2e/createFormPhone.spec.ts`                       | 51     | 51      |
+| `e2e/devStack.ts`                                   | 70     | 82      |
+| `e2e/fits.ts`                                       | new    | 59      |
+| `e2e/fromThisSite.ts`                               | new    | 12      |
+| `e2e/globalSetup.ts`                                | 36     | removed |
+| `e2e/globalTeardown.ts`                             | new    | 17      |
+| `e2e/hostNav.spec.ts`                               | 223    | 242     |
+| `e2e/leaderboard.spec.ts`                           | 158    | 162     |
+| `e2e/maintenance.spec.ts`                           | 150    | 149     |
+| `e2e/myMatches.spec.ts`                             | 107    | 108     |
+| `e2e/passwordReset.spec.ts`                         | 93     | 97      |
+| `e2e/playwright.config.ts`                          | 101    | 95      |
+| `e2e/previewMatches.ts`                             | new    | 181     |
+| `e2e/realGame.spec.ts`                              | 163    | 164     |
+| `e2e/realGame.ts`                                   | 172    | 176     |
+| `e2e/screens.ts`                                    | 72     | 44      |
+| `e2e/startMatch.spec.ts`                            | 90     | 69      |
+| `e2e/startScreens.spec.ts`                          | 190    | 191     |
+| `e2e/testDatabase.ts`                               | new    | 46      |
+| `e2e/testMatch.spec.ts`                             | 78     | 79      |
+| `e2e/testServer.ts`                                 | new    | 68      |
+| `e2e/topBar.spec.ts`                                | 100    | 101     |
+| `e2e/verifyMatch.spec.ts`                           | 81     | 82      |
+| `e2e/websiteIdle.spec.ts`                           | 75     | 69      |
+| `e2e/websiteLogin.spec.ts`                          | 167    | 167     |
+| `e2e/websiteStack.ts`                               | 300    | 206     |
+| `eslint.config.js`                                  | 133    | 139     |
+| `load/asyncJump.mjs`                                | 99     | 95      |
+| `load/common.mjs`                                   | 130    | 81      |
+| `load/devDefaults.mjs`                              | 17     | 16      |
+| `load/drawLatency.mjs`                              | 64     | 66      |
+| `load/drawRun.mjs`                                  | 208    | 204     |
+| `load/loadcheck.mjs`                                | 66     | 68      |
+| `load/package.json`                                 | 13     | 14      |
+| `load/spectatorStream.mjs`                          | 138    | 136     |
+| `load/testDefaults.mjs`                             | new    | 17      |
+| `ops/compose.dev.yml`                               | 41     | 41      |
+| `ops/compose.yml`                                   | 160    | 175     |
+| `ops/install.sh`                                    | 205    | 249     |
+| `ops/kit/backup.sh`                                 | new    | 99      |
+| `ops/kit/lib/admin-uninstall.sh`                    | new    | 84      |
+| `ops/kit/lib/admin-update.sh`                       | new    | 198     |
+| `ops/kit/lib/admin.sh`                              | new    | 264     |
+| `ops/kit/lib/backup-core.sh`                        | new    | 201     |
+| `ops/kit/lib/backup-restore.sh`                     | new    | 221     |
+| `ops/kit/lib/db-roles.sh`                           | new    | 42      |
+| `ops/kit/lib/db-roles.sql`                          | new    | 105     |
+| `ops/kit/lib/host-baseline.sh`                      | new    | 148     |
+| `ops/kit/lib/image.sh`                              | new    | 116     |
+| `ops/kit/lib/operator.sh`                           | new    | 103     |
+| `ops/kit/lib/website-route.sh`                      | new    | 240     |
+| `ops/kit/pull-backups.ps1`                          | new    | 60      |
+| `ops/kit/pull-backups.sh`                           | new    | 43      |
+| `ops/lib/backup.sh`                                 | 247    | 234     |
+| `ops/lib/common.sh`                                 | 165    | 142     |
+| `ops/lib/config.sh`                                 | 246    | 237     |
+| `ops/lib/db-roles.sql`                              | 105    | 12      |
+| `ops/lib/hooks.sh`                                  | new    | 174     |
+| `ops/lib/release.sh`                                | new    | 46      |
+| `ops/lib/uninstall.sh`                              | 49     | removed |
+| `ops/lib/website.sh`                                | 241    | 245     |
+| `ops/lib/websiteApply.sh`                           | 141    | 145     |
+| `ops/lib/websiteRoute.sh`                           | 137    | removed |
+| `ops/sbr`                                           | 324    | 57      |
+| `ops/test/real-site-drill.sh`                       | 112    | 115     |
+| `ops/test/real-site.exp`                            | 30     | 30      |
+| `ops/test/realSite.spec.ts`                         | 277    | 278     |
+| `ops/test/website-vps.sh`                           | 230    | 230     |
+| `package.json`                                      | 44     | 47      |
+| `packages/ui/src/base.css`                          | 207    | 86      |
+| `packages/ui/src/motion.css`                        | 92     | 92      |
+| `packages/ui/src/tokens.css`                        | 32     | 31      |
+| `pnpm-lock.yaml`                                    | 5694   | 5705    |
+
+</details>
+
 ## Fit to common windows (owner decision of 2026-11-28; branch `feat/kit-0.22`, draft PR #76)
 
 ### Step 1: what did not fit before (head `836b860`, measured 2026-11-28, no product code changed)
@@ -161,316 +594,9 @@ The other questions of "Kit 0.40.0" below stay open; its "More below" and pages-
 3. The planned size 1024x630 is 1 px taller than the owner's window; the kit's size list should take 1024x600.
 4. The sweep has no way to declare "the first 3 rows of this list are whole"; Bingo found such a loss only by its own measurement.
 
-### Lines against master `d7d841e`
+### Lines against master
 
-296 text files (this sheet and binary files left out): 37034 lines before, 41230 after.
-
-**Removed**, each replaced by a kit part: `db/roles.ts` (kit `grantAppRole`), `league/useApiGet.ts` and `shell/http.test.ts` (`useApiGet`, `createApiClient`), `seasonIcons.ts` and the four optimized season files (`seasons.css`), `useSecondsUntil.ts` (`useCountdown`), `ops/lib/uninstall.sh` (the admin command), `ops/lib/websiteRoute.sh` (`website-route.sh`).
-
-**Moved out** into the kit: the screen and load test helpers, the website stand-in proxy, the backup, admin, route, roles, host and operator scripts (`ops/kit/` is the pinned kit's folder, byte for byte, test `kitOpsCopy.test.ts`), the base button, panel, field and chip rules, the Trivy scan and the image release steps.
-
-<details><summary>Per file</summary>
-
-| File                                                | Before | After   |
-| --------------------------------------------------- | ------ | ------- |
-| `.github/actions/setup/action.yml`                  | 21     | 21      |
-| `.github/workflows/browsers.yml`                    | new    | 112     |
-| `.github/workflows/ci.yml`                          | 229    | 214     |
-| `.github/workflows/release.yml`                     | 89     | 70      |
-| `CLAUDE.md`                                         | 61     | 86      |
-| `CONTRIBUTING.md`                                   | 45     | 71      |
-| `apps/server/demo-league.mjs`                       | 49     | 48      |
-| `apps/server/package.json`                          | 49     | 49      |
-| `apps/server/src/auth/rateLimit.ts`                 | 60     | 104     |
-| `apps/server/src/auth/sessionPlugin.test.ts`        | new    | 70      |
-| `apps/server/src/auth/sessionPlugin.ts`             | 154    | 151     |
-| `apps/server/src/cli.ts`                            | 250    | 256     |
-| `apps/server/src/config/env.test.ts`                | 92     | 105     |
-| `apps/server/src/config/env.ts`                     | 212    | 215     |
-| `apps/server/src/db/appRole.ts`                     | new    | 23      |
-| `apps/server/src/db/roles.ts`                       | 40     | removed |
-| `apps/server/src/http/app.ts`                       | 282    | 297     |
-| `apps/server/src/http/plugins/securityHeaders.ts`   | 59     | 53      |
-| `apps/server/src/http/routes/auth.ts`               | 276    | 276     |
-| `apps/server/src/http/routes/devSignIn.ts`          | 79     | 82      |
-| `apps/server/src/http/routes/health.ts`             | 42     | 33      |
-| `apps/server/src/http/routes/loginBrake.test.ts`    | new    | 115     |
-| `apps/server/src/http/routes/websiteSignIn.ts`      | 124    | 123     |
-| `apps/server/src/http/sessionStart.ts`              | new    | 70      |
-| `apps/server/src/http/signIn.ts`                    | 90     | 89      |
-| `apps/server/src/kitOpsCopy.test.ts`                | new    | 38      |
-| `apps/server/src/loadOrigin.test.ts`                | new    | 50      |
-| `apps/server/src/olderUpdate.test.ts`               | new    | 25      |
-| `apps/server/test/containers.integration.test.ts`   | new    | 50      |
-| `apps/server/test/dbRoles.integration.test.ts`      | 187    | 195     |
-| `apps/server/test/harness.ts`                       | 105    | 123     |
-| `apps/server/test/installNextSteps.test.ts`         | 48     | 48      |
-| `apps/server/test/releaseImage.test.ts`             | new    | 83      |
-| `apps/server/test/restoreDrill.test.ts`             | new    | 35      |
-| `apps/server/test/routeTrusted.test.ts`             | new    | 45      |
-| `apps/server/test/websiteLogin.integration.test.ts` | 242    | 247     |
-| `apps/server/test/websiteRoute.integration.test.ts` | 242    | 247     |
-| `apps/web/package.json`                             | 30     | 30      |
-| `apps/web/src/App.tsx`                              | 68     | 68      |
-| `apps/web/src/account/AccountPage.tsx`              | 224    | 224     |
-| `apps/web/src/account/PasswordReset.tsx`            | 147    | 149     |
-| `apps/web/src/account/Register.tsx`                 | 81     | 81      |
-| `apps/web/src/account/SignIn.tsx`                   | 64     | 68      |
-| `apps/web/src/account/TwoFactor.tsx`                | 167    | 167     |
-| `apps/web/src/account/WebsiteSignIn.tsx`            | 86     | 86      |
-| `apps/web/src/account/account.css`                  | 64     | 64      |
-| `apps/web/src/account/formParts.tsx`                | 90     | 90      |
-| `apps/web/src/admin/AccountCard.tsx`                | 122    | 122     |
-| `apps/web/src/admin/AdminAccounts.tsx`              | 149    | 149     |
-| `apps/web/src/admin/AdminHistory.tsx`               | 118    | 118     |
-| `apps/web/src/admin/AdminNav.tsx`                   | 47     | 47      |
-| `apps/web/src/admin/AdminOverview.tsx`              | 181    | 182     |
-| `apps/web/src/admin/AdminPresets.tsx`               | 186    | 186     |
-| `apps/web/src/admin/AdminSwitches.tsx`              | 115    | 115     |
-| `apps/web/src/admin/LeagueCorrections.tsx`          | 125    | 125     |
-| `apps/web/src/admin/PresetEditor.tsx`               | 121    | 121     |
-| `apps/web/src/admin/SettingsValues.tsx`             | 70     | 70      |
-| `apps/web/src/admin/StepUp.tsx`                     | 66     | 66      |
-| `apps/web/src/admin/ValueField.tsx`                 | 139    | 142     |
-| `apps/web/src/admin/admin.css`                      | 140    | 155     |
-| `apps/web/src/admin/adminOverview.test.tsx`         | 134    | 153     |
-| `apps/web/src/changedSpecs.test.ts`                 | new    | 46      |
-| `apps/web/src/components/BingoHeader.tsx`           | 31     | 31      |
-| `apps/web/src/components/CellFace.tsx`              | 69     | 69      |
-| `apps/web/src/components/CutScreen.tsx`             | 83     | 83      |
-| `apps/web/src/components/DevBadge.tsx`              | 41     | 41      |
-| `apps/web/src/components/DrawControls.tsx`          | 86     | 86      |
-| `apps/web/src/components/DrawTicker.tsx`            | 102    | 102     |
-| `apps/web/src/components/FinalNotice.tsx`           | 72     | 72      |
-| `apps/web/src/components/FinalPlacement.tsx`        | 174    | 175     |
-| `apps/web/src/components/GameTypeField.tsx`         | 45     | 45      |
-| `apps/web/src/components/OwnerArea.tsx`             | 140    | 140     |
-| `apps/web/src/components/PatternsPanel.tsx`         | 66     | 66      |
-| `apps/web/src/components/Playback.tsx`              | 129    | 130     |
-| `apps/web/src/components/Podium.tsx`                | 59     | 59      |
-| `apps/web/src/components/RankRow.tsx`               | 95     | 92      |
-| `apps/web/src/components/SeasonIcon.tsx`            | 77     | 87      |
-| `apps/web/src/components/Standings.tsx`             | 160    | 160     |
-| `apps/web/src/components/StartDrawField.tsx`        | 69     | 69      |
-| `apps/web/src/components/StartForm.tsx`             | 221    | 221     |
-| `apps/web/src/components/StartMarkingField.tsx`     | 113    | 113     |
-| `apps/web/src/components/StepBadges.test.tsx`       | 57     | 53      |
-| `apps/web/src/components/StepBadges.tsx`            | 67     | 36      |
-| `apps/web/src/components/cardView.test.tsx`         | 73     | 73      |
-| `apps/web/src/components/matchSide.css`             | 221    | 224     |
-| `apps/web/src/components/noNameBadges.test.tsx`     | new    | 138     |
-| `apps/web/src/components/playerView.test.tsx`       | 249    | 257     |
-| `apps/web/src/components/podium.css`                | 140    | 140     |
-| `apps/web/src/components/results.css`               | 221    | 195     |
-| `apps/web/src/components/results.test.tsx`          | 103    | 105     |
-| `apps/web/src/components/scrollBox.test.tsx`        | 66     | 76      |
-| `apps/web/src/components/seasonMark.css`            | 25     | 25      |
-| `apps/web/src/components/seasonMarks.test.tsx`      | 70     | 70      |
-| `apps/web/src/components/segmented.css`             | 35     | 38      |
-| `apps/web/src/designTokens.test.ts`                 | 192    | 105     |
-| `apps/web/src/game/ArenaCards.tsx`                  | 72     | 72      |
-| `apps/web/src/game/ArenaNotice.tsx`                 | 80     | 105     |
-| `apps/web/src/game/AwaySummary.tsx`                 | 119    | 119     |
-| `apps/web/src/game/EndActions.tsx`                  | 39     | 39      |
-| `apps/web/src/game/HostLink.tsx`                    | 32     | 32      |
-| `apps/web/src/game/Interlude.tsx`                   | 165    | 164     |
-| `apps/web/src/game/InterludeCards.tsx`              | 136    | 136     |
-| `apps/web/src/game/Lobby.tsx`                       | 211    | 217     |
-| `apps/web/src/game/MatchCancelled.tsx`              | 50     | 50      |
-| `apps/web/src/game/MatchScreen.tsx`                 | 216    | 211     |
-| `apps/web/src/game/MyMatches.tsx`                   | 84     | 84      |
-| `apps/web/src/game/Registration.tsx`                | 105    | 105     |
-| `apps/web/src/game/VerifyMatch.tsx`                 | 161    | 166     |
-| `apps/web/src/game/WaitingRoom.tsx`                 | 127    | 122     |
-| `apps/web/src/game/WatchCards.tsx`                  | 116    | 117     |
-| `apps/web/src/game/arena.css`                       | 275    | 280     |
-| `apps/web/src/game/asyncMatch.test.tsx`             | 190    | 190     |
-| `apps/web/src/game/ball.css`                        | 91     | 91      |
-| `apps/web/src/game/game.css`                        | 188    | 250     |
-| `apps/web/src/game/interlude.css`                   | 74     | 75      |
-| `apps/web/src/game/interlude.test.tsx`              | 247    | 248     |
-| `apps/web/src/game/liveCard.css`                    | 79     | 77      |
-| `apps/web/src/game/registration.test.tsx`           | 157    | 160     |
-| `apps/web/src/game/seasonsOverview.css`             | 80     | 82      |
-| `apps/web/src/game/serverClock.test.tsx`            | new    | 46      |
-| `apps/web/src/game/shortWindows.css`                | new    | 165     |
-| `apps/web/src/game/watch.css`                       | 118    | 118     |
-| `apps/web/src/game/windows.css`                     | new    | 279     |
-| `apps/web/src/host/AbortMatch.tsx`                  | 55     | 55      |
-| `apps/web/src/host/HostConsole.tsx`                 | 248    | 262     |
-| `apps/web/src/host/HostDrawControls.tsx`            | 237    | 237     |
-| `apps/web/src/host/HostLobby.tsx`                   | 205    | 211     |
-| `apps/web/src/host/JumpAhead.tsx`                   | 74     | 74      |
-| `apps/web/src/host/StartMatch.tsx`                  | 152    | 152     |
-| `apps/web/src/host/StartSteps.tsx`                  | 110    | 110     |
-| `apps/web/src/host/ThisMatchFields.tsx`             | 185    | 185     |
-| `apps/web/src/host/TimingFields.tsx`                | 229    | 229     |
-| `apps/web/src/host/YourMatches.tsx`                 | 49     | 49      |
-| `apps/web/src/host/host.css`                        | 280    | 297     |
-| `apps/web/src/host/hostLobby.css`                   | new    | 29      |
-| `apps/web/src/host/hostWindows.css`                 | new    | 115     |
-| `apps/web/src/host/rules.test.tsx`                  | 171    | 172     |
-| `apps/web/src/league/LeaderboardPage.tsx`           | 195    | 195     |
-| `apps/web/src/league/ProfilePage.tsx`               | 161    | 161     |
-| `apps/web/src/league/league.css`                    | 196    | 196     |
-| `apps/web/src/league/useApiGet.ts`                  | 46     | removed |
-| `apps/web/src/main.tsx`                             | 43     | 51      |
-| `apps/web/src/minTextSize.test.ts`                  | 121    | 118     |
-| `apps/web/src/noFixedColours.test.ts`               | 43     | 24      |
-| `apps/web/src/privacyData.test.ts`                  | new    | 22      |
-| `apps/web/src/quicktest/Simulation.tsx`             | 152    | 152     |
-| `apps/web/src/quicktest/TestMatch.tsx`              | 260    | 260     |
-| `apps/web/src/quicktest/TestMatchReady.tsx`         | 117    | 117     |
-| `apps/web/src/quicktest/quicktest.css`              | 97     | 100     |
-| `apps/web/src/scrollHint.css`                       | 37     | 37      |
-| `apps/web/src/seasonIcons.ts`                       | 24     | removed |
-| `apps/web/src/shell/DevTools.tsx`                   | 67     | 67      |
-| `apps/web/src/shell/DockedChat.tsx`                 | 63     | 72      |
-| `apps/web/src/shell/Header.tsx`                     | 124    | 135     |
-| `apps/web/src/shell/Maintenance.tsx`                | 39     | 39      |
-| `apps/web/src/shell/dock.css`                       | 51     | 51      |
-| `apps/web/src/shell/dockPause.css`                  | new    | 154     |
-| `apps/web/src/shell/dockResults.css`                | 127    | 115     |
-| `apps/web/src/shell/dockSide.css`                   | 233    | 236     |
-| `apps/web/src/shell/dockWatch.css`                  | 62     | 62      |
-| `apps/web/src/shell/header.css`                     | 167    | 24      |
-| `apps/web/src/shell/headerDevReady.test.tsx`        | new    | 78      |
-| `apps/web/src/shell/headerSteps.test.tsx`           | new    | 75      |
-| `apps/web/src/shell/http.test.ts`                   | 21     | removed |
-| `apps/web/src/shell/http.ts`                        | 81     | 53      |
-| `apps/web/src/shell/session.tsx`                    | 169    | 198     |
-| `apps/web/src/shell/sharedCall.test.tsx`            | new    | 91      |
-| `apps/web/src/shell/sharedCall.tsx`                 | new    | 21      |
-| `apps/web/src/shell/shell.css`                      | 70     | 96      |
-| `apps/web/src/test/matchFixture.tsx`                | 167    | 170     |
-| `apps/web/src/types.ts`                             | 64     | 64      |
-| `apps/web/src/useScrollHint.ts`                     | 44     | 56      |
-| `apps/web/src/useSecondsUntil.ts`                   | 29     | removed |
-| `apps/web/vite.config.ts`                           | 59     | 63      |
-| `assets/README.md`                                  | 29     | 28      |
-| `assets/seasons/autumn.svg`                         | 1      | removed |
-| `assets/seasons/spring.svg`                         | 1      | removed |
-| `assets/seasons/summer.svg`                         | 1      | removed |
-| `assets/seasons/winter.svg`                         | 1      | removed |
-| `docs/BACKLOG.md`                                   | 175    | 179     |
-| `docs/GO-LIVE.md`                                   | 179    | 189     |
-| `docs/OPEN.md`                                      | 18     | 19      |
-| `docs/PRIVACY-DATA.md`                              | 54     | 59      |
-| `docs/concepts/admin-mockups/admin-history.html`    | 121    | 121     |
-| `docs/concepts/admin-mockups/admin-overview.html`   | 145    | 145     |
-| `docs/concepts/admin-mockups/admin-section.html`    | 186    | 184     |
-| `docs/concepts/admin-mockups/mockup.css`            | 366    | 367     |
-| `docs/concepts/admin-mockups/organizer-start.html`  | 180    | 180     |
-| `docs/concepts/fit-audit.md`                        | 418    | 458     |
-| `docs/concepts/kit-adoption.md`                     | 207    | 286     |
-| `docs/operator-guide.md`                            | 196    | 204     |
-| `docs/spec/01-game-design.md`                       | 426    | 426     |
-| `docs/spec/03-security-architecture.md`             | 271    | 272     |
-| `docs/spec/04-database-design.md`                   | 208    | 209     |
-| `docs/spec/05-api-design.md`                        | 181    | 181     |
-| `docs/spec/07-integration-architecture.md`          | 179    | 181     |
-| `docs/spec/08-devops-architecture.md`               | 140    | 150     |
-| `docs/spec/09-deployment-architecture.md`           | 133    | 133     |
-| `docs/spec/10-repository-structure.md`              | 171    | 171     |
-| `docs/spec/12-testing-strategy.md`                  | 175    | 176     |
-| `docs/spec/README.md`                               | 130    | 132     |
-| `e2e/acceptance/asyncScreens.spec.ts`               | 119    | 120     |
-| `e2e/acceptance/fitAudit.spec.ts`                   | 571    | 666     |
-| `e2e/acceptance/interludeScreens.spec.ts`           | 130    | 131     |
-| `e2e/acceptance/kitSweep.ts`                        | new    | 217     |
-| `e2e/acceptance/leagueScreens.spec.ts`              | 79     | 81      |
-| `e2e/acceptance/pauseScreens.spec.ts`               | 87     | 88      |
-| `e2e/acceptance/realGame.spec.ts`                   | 304    | 305     |
-| `e2e/acceptance/testPageScreens.spec.ts`            | 217    | 216     |
-| `e2e/acceptance/websiteSweep.ts`                    | 260    | 279     |
-| `e2e/acceptance/windowFit.ts`                       | new    | 173     |
-| `e2e/account.spec.ts`                               | 128    | 131     |
-| `e2e/adminAccounts.spec.ts`                         | 96     | 79      |
-| `e2e/adminHistory.spec.ts`                          | 79     | 61      |
-| `e2e/adminLeague.spec.ts`                           | 107    | 90      |
-| `e2e/adminMaintenance.spec.ts`                      | 53     | 54      |
-| `e2e/adminOverview.spec.ts`                         | 86     | 61      |
-| `e2e/adminPresets.spec.ts`                          | 103    | 81      |
-| `e2e/adminScreens.spec.ts`                          | 87     | 66      |
-| `e2e/adminTechnical.spec.ts`                        | 84     | 65      |
-| `e2e/asyncMatch.spec.ts`                            | 99     | 100     |
-| `e2e/backToWebsite.spec.ts`                         | 228    | 223     |
-| `e2e/changedSpecs.ts`                               | new    | 68      |
-| `e2e/chatEmbed.spec.ts`                             | 153    | 310     |
-| `e2e/createFormPhone.spec.ts`                       | 51     | 51      |
-| `e2e/devStack.ts`                                   | 70     | 82      |
-| `e2e/fits.ts`                                       | new    | 59      |
-| `e2e/fromThisSite.ts`                               | new    | 12      |
-| `e2e/globalSetup.ts`                                | 36     | removed |
-| `e2e/globalTeardown.ts`                             | new    | 17      |
-| `e2e/hostNav.spec.ts`                               | 223    | 242     |
-| `e2e/leaderboard.spec.ts`                           | 158    | 162     |
-| `e2e/maintenance.spec.ts`                           | 150    | 149     |
-| `e2e/myMatches.spec.ts`                             | 107    | 108     |
-| `e2e/passwordReset.spec.ts`                         | 93     | 97      |
-| `e2e/playwright.config.ts`                          | 101    | 95      |
-| `e2e/realGame.spec.ts`                              | 163    | 164     |
-| `e2e/realGame.ts`                                   | 172    | 176     |
-| `e2e/screens.ts`                                    | 72     | 44      |
-| `e2e/startMatch.spec.ts`                            | 90     | 69      |
-| `e2e/startScreens.spec.ts`                          | 190    | 191     |
-| `e2e/testDatabase.ts`                               | new    | 46      |
-| `e2e/testMatch.spec.ts`                             | 78     | 79      |
-| `e2e/testServer.ts`                                 | new    | 68      |
-| `e2e/topBar.spec.ts`                                | 100    | 101     |
-| `e2e/verifyMatch.spec.ts`                           | 81     | 82      |
-| `e2e/websiteIdle.spec.ts`                           | 75     | 69      |
-| `e2e/websiteLogin.spec.ts`                          | 167    | 167     |
-| `e2e/websiteStack.ts`                               | 300    | 206     |
-| `eslint.config.js`                                  | 133    | 139     |
-| `load/asyncJump.mjs`                                | 99     | 95      |
-| `load/common.mjs`                                   | 130    | 81      |
-| `load/devDefaults.mjs`                              | 17     | 16      |
-| `load/drawLatency.mjs`                              | 64     | 66      |
-| `load/drawRun.mjs`                                  | 208    | 204     |
-| `load/loadcheck.mjs`                                | 66     | 68      |
-| `load/package.json`                                 | 13     | 14      |
-| `load/spectatorStream.mjs`                          | 138    | 136     |
-| `load/testDefaults.mjs`                             | new    | 17      |
-| `ops/compose.dev.yml`                               | 41     | 41      |
-| `ops/compose.yml`                                   | 160    | 175     |
-| `ops/install.sh`                                    | 205    | 249     |
-| `ops/kit/backup.sh`                                 | new    | 99      |
-| `ops/kit/lib/admin-uninstall.sh`                    | new    | 84      |
-| `ops/kit/lib/admin-update.sh`                       | new    | 198     |
-| `ops/kit/lib/admin.sh`                              | new    | 264     |
-| `ops/kit/lib/backup-core.sh`                        | new    | 201     |
-| `ops/kit/lib/backup-restore.sh`                     | new    | 221     |
-| `ops/kit/lib/db-roles.sh`                           | new    | 42      |
-| `ops/kit/lib/db-roles.sql`                          | new    | 105     |
-| `ops/kit/lib/host-baseline.sh`                      | new    | 148     |
-| `ops/kit/lib/image.sh`                              | new    | 116     |
-| `ops/kit/lib/operator.sh`                           | new    | 103     |
-| `ops/kit/lib/website-route.sh`                      | new    | 240     |
-| `ops/kit/pull-backups.ps1`                          | new    | 60      |
-| `ops/kit/pull-backups.sh`                           | new    | 43      |
-| `ops/lib/backup.sh`                                 | 247    | 234     |
-| `ops/lib/common.sh`                                 | 165    | 142     |
-| `ops/lib/config.sh`                                 | 246    | 237     |
-| `ops/lib/db-roles.sql`                              | 105    | 12      |
-| `ops/lib/hooks.sh`                                  | new    | 174     |
-| `ops/lib/release.sh`                                | new    | 46      |
-| `ops/lib/uninstall.sh`                              | 49     | removed |
-| `ops/lib/website.sh`                                | 241    | 245     |
-| `ops/lib/websiteApply.sh`                           | 141    | 145     |
-| `ops/lib/websiteRoute.sh`                           | 137    | removed |
-| `ops/sbr`                                           | 324    | 57      |
-| `ops/test/real-site-drill.sh`                       | 112    | 115     |
-| `ops/test/real-site.exp`                            | 30     | 30      |
-| `ops/test/realSite.spec.ts`                         | 277    | 278     |
-| `ops/test/website-vps.sh`                           | 230    | 230     |
-| `package.json`                                      | 44     | 46      |
-| `packages/ui/src/base.css`                          | 207    | 86      |
-| `packages/ui/src/motion.css`                        | 92     | 92      |
-| `packages/ui/src/tokens.css`                        | 32     | 31      |
-| `pnpm-lock.yaml`                                    | 5694   | 5705    |
-
-</details>
+Counted once for the whole branch: see "Match layouts and kit v0.41.0" above.
 
 ## Kit 0.40.0 (branch `feat/kit-0.22`, draft PR #76, NOT merged, NOT tagged: the owner looks first)
 
@@ -568,7 +694,7 @@ The preview's client is the built one, without development tools: it cannot fill
 
 ### Lines against master
 
-Counted once for the whole branch: see "Fit to common windows" above.
+Counted once for the whole branch: see "Match layouts and kit v0.41.0" above.
 
 ## Kit 0.39.1 (branch `feat/kit-0.22`, draft PR #76, NOT merged, NOT tagged: the owner looks first)
 

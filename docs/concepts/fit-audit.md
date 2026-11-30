@@ -427,6 +427,8 @@ At a 32 px root font and 1280×720 the docked player round's title, status lines
 
 ## 9. The kit's sweep over the match screens (2026-11-26)
 
+_History: how to run it today is in §11._
+
 `SBR_SWEEP_KIT=1` makes the audit look at the same screens with the kit's `sweep` (K67) instead of measuring them (`e2e/acceptance/kitSweep.ts`): the six desktop sizes, 360×780, 390×844 and 430×932, root font 16 and 32 px, light and dark, the website screens (the lobby and the open menu included) and the standalone ones. Findings go to `reports/logs/<tag>-kit-sweep.log`.
 
 ```
