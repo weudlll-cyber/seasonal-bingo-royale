@@ -88,6 +88,14 @@ describe('the live card', () => {
     expect(sent).toEqual([]);
   });
 
+  it('marks the first line as the hint, so a very low phone can leave it out of sight', () => {
+    render(<LiveCard {...props} />);
+    // The hint stays for a screen reader; an answer to a tap is never marked as the hint.
+    expect(screen.getByTestId('card-feedback').hasAttribute('data-hint')).toBe(true);
+    fireEvent.click(screen.getByTestId('owner-cell-0'));
+    expect(screen.getByTestId('card-feedback').hasAttribute('data-hint')).toBe(false);
+  });
+
   it('sends a tap on a drawn number as a mark intent', () => {
     render(<LiveCard {...props} />);
     fireEvent.click(screen.getByTestId('owner-cell-4'));

@@ -77,6 +77,12 @@
   min-width: 0;
 }
 
+/* Beside a ball at a large font a phone leaves less than a word's width: a long word breaks
+   rather than reach past the window. */
+.arena-ticker p {
+  overflow-wrap: anywhere;
+}
+
 .arena-ticker .draw-ticker {
   /* Two whole rows of numbers (each 1.75rem, 0.25rem apart); scrolled to the newest. */
   max-height: 3.75rem;
@@ -98,7 +104,7 @@
 .arena-cards {
   min-width: 0;
   /* The cards take their cells from this box's width (container units, ./liveCard.css,
-     ./watch.css); from 960 px from its width and height (below). */
+     ./watch.css). */
   container-type: inline-size;
 }
 
@@ -113,17 +119,20 @@
 }
 
 @media (max-width: 640px) {
-  .arena {
-    gap: var(--sk-space-2);
+  /* The head and the ball stand close: the card below needs the height (owner decision of
+     2026-11-30). */
+  .arena,
+  .arena-play {
+    gap: var(--sk-space-1);
   }
 
-  /* Title and host link/LIVE on one line while both fit, else the link and LIVE wrap under
-     the title at the right (never over it, fit audit F14); the progress line last at full
-     width. */
+  /* The host link and LIVE stand beside the title, which wraps in the room left (owner
+     decision of 2026-11-30); only where that is under 5rem they wrap below it at the right
+     (never over it, fit audit F14). The progress line is last, at full width. */
   .arena > .arena-head {
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem var(--sk-space-1);
+    gap: 0 var(--sk-space-1);
   }
 
   .arena > .arena-head > div:first-child {
@@ -131,16 +140,22 @@
   }
 
   .arena > .arena-head h1 {
-    flex: 1 0 auto;
-    max-width: 100%;
+    flex: 1 1 5rem;
+    min-width: 0;
     margin: 0;
     font-size: var(--sk-font-size-lead);
     overflow-wrap: anywhere;
   }
 
+  /* A small control: its words with little room at their sides, its height the button's. */
+  .arena > .arena-head .sk-btn {
+    padding-inline: var(--sk-space-1);
+  }
+
   .arena > .arena-head [data-testid='arena-progress'] {
     order: 1;
     flex-basis: 100%;
+    margin: 0;
     font-size: var(--sk-font-size-small);
   }
 

@@ -503,6 +503,43 @@ Bingo planning measured the held preview matches at 1278×629 in website mode (t
 | The result's whole left column scrolled, the buttons out of sight                                            | Only the placement's list scrolls (7 places or more at 1280×720); the explanation, "Back to the lobby", "Verify this match" and "Back to the call" stay under it. |
 | Columns scrolling at 1024×600, spectators seeing two cards                                                   | The kit's fit: `useFitScale('bingo')` on the wide screens and the console, down to 0.6.                                                                           |
 
-**How the fit is wired** (`game/wideBase.css`): the wide screen's steps follow `--fit` and keep the kit's floors, in rem as well, so a reader's larger root font is not shrunk away; targets stay 44 px (42 above the chat strip, K18). The columns that must fit carry `data-sk-fit-fixed`; the long lists do not. What stands around a card's cells has a floor in the cell's formula, so a smaller scale never makes a card larger. At full size the screens are as before; the fit is below 1 only at 1024×600 (the website pause: 0.91 to 0.98).
+**How the fit is wired** (`game/wideBase.css`): the wide screen's steps follow `--fit` and keep the kit's floors, which follow the root font since v0.42.0 (kit-adoption.md §15), so a reader's larger font is not shrunk away; targets stay 44 px (42 above the chat strip, K18). The columns that must fit carry `data-sk-fit-fixed`; the long lists do not. What stands around a card's cells has a floor in the cell's formula, so a smaller scale never makes a card larger. At full size the screens are as before; the fit is below 1 only at 1024×600 (the website pause: 0.91 to 0.98).
 
 **The scan** (`SBR_SCAN=1`, `e2e/acceptance/scrollScan.ts`): every screen of the audit at 1278×629, 1280×720 and 1024×600, every box whose content is higher than itself by more than 1 px. Only the long lists of G2 are left (docs/MORNING.md has the table).
+
+## 14. The sweep after the kit v0.42.1 (2026-11-30)
+
+One full run of the audit with the kit's walk and Bingo's edges (16 and 32 px root font, dark at two sizes), and a look at every control at 32 px. Found and fixed:
+
+| Found                                                                                               | Cause and fix                                                                                                                                                                                                                                  |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The player's, spectator's and between-rounds screens scrolled sideways at 320×568 with a 32 px font | The pattern rows' columns and the "Speed window" line were wider than their column: a pattern's part now moves to the next line (`components/matchSide.css`), a long word breaks (`game/arena.css`).                                           |
+| The watched cards could be wider than a phone at a large font                                       | The cards' column never grows past its box; a followed card's width bounds its cells (`game/watch.css`).                                                                                                                                       |
+| At 32 px a season cell's number and icon reached past the cell                                      | The own card's icon takes the room the number leaves, 8 px at least; the star's line no taller than its glyph; on a wide page the number leaves 12 px (`game/liveCard.css`, `wideCards.css`, `components/CellFace.tsx`).                       |
+| "Text covered": the console ball's number under its letter at 32 px                                 | A fault of Bingo's own check: only a sliver of the number was in sight, at the edge of the game area, and its glyph box reaches into the letter's line. A text is judged where a fragment's middle is in sight (`e2e/acceptance/fitProbe.ts`). |
+
+**Left, each with its reason:** the own card's cells are 35 px at 320×568 and 959×600 (44 px cells push the card 41 px out of a 360×640 phone, against the owner's decision of 2026-11-20 that it is whole there; `playerFit`); under the open menu and the chat bar the page counts as covered (kit `css/header.css`, `css/dock.css`); the development badge lies over the test page's tiles (fixed, 08 §1.1, in no production build; allowed by the owner on 2026-11-30, §15); one result line under the chat dock at 641×844, 32 px (kit `css/dock.css`).
+
+## 15. The own card's cells are 44 px (owner decision of 2026-11-30, D68)
+
+Outside the wide page (phones, and a low narrow window such as 959×600) the own card's cells keep the kit's 44 px target. The room comes from the match head, and on the smallest phone from the hint line, never from the cells. This replaces the 2026-11-20 aim of the whole card with its hint in a 360×640 phone at the price of 35 px cells.
+
+- **Cells** (`game/liveCard.css`): at least `--sk-floor-target`; 2.2rem still keeps the numbers apart at a large font. The wide page keeps its 42 px under the chat strip (K18).
+- **Match head** (`game/HostLink.tsx`, `arena.css`): the host link is the small secondary "Host console" of the wide page, beside the title with LIVE (up to 640 px wide, the title wraps in the room left); the head and the ball stand closer.
+- **Hint** (`game/LiveCard.tsx`, `liveCard.css`): in a narrow window 568 px high or lower the line "Tap a drawn number on your card." is out of sight, still there for a screen reader; the answers to taps show as everywhere.
+
+Measured in a live royale round, 16 px root font, standalone (px from the window's top; "below": past the window's lower edge, the page scrolls there):
+
+| Live round, who | Window  | Cells before → after | Last row ends  | Card ends before → after | Hint                    |
+| --------------- | ------- | -------------------- | -------------- | ------------------------ | ----------------------- |
+| Host who plays  | 320×568 | 35.2 → 44            | 601 (33 below) | 674 → 615 (47 below)     | out of sight            |
+| Player          | 320×568 | 35.2 → 44            | 582 (14 below) | 633 → 597 (29 below)     | out of sight            |
+| Host who plays  | 360×640 | 35.2 → 44            | 586            | 638 → 634                | shown                   |
+| Player          | 360×640 | 35.2 → 44            | 568            | 596 → 616                | shown                   |
+| Host who plays  | 390×844 | 57.4 → 57.4          | 632            | 704 → 680                | shown                   |
+| Player          | 390×844 | 57.4 → 57.4          | 614            | 686 → 662                | shown                   |
+| Both            | 959×600 | 35.2 → 44            | 599            | 603 → 647 (47 below)     | shown, below the window |
+
+Between rounds and at the result the card stands below the recap and the placement, as before; its cells are 44 px there too (35.2 before). At 320×568 with a 32 px root font the cells are 44.7 px, nothing cut, covered or sideways.
+
+**The owner's decisions on what is left (2026-11-30, evening):** the cells are accepted as built (`1fd0516`); at 320×568 the page may scroll for the card's last row; in website mode on a phone the play area may scroll because of the chat strip, which stays as it is; "Draw next" stays as it is at a 32 px root font; the development badge may lie over the test page's text (declared in `e2e/acceptance/kitSweep.ts`).

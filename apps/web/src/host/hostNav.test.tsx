@@ -7,7 +7,7 @@
  * Responsibility: the lobby shows "Manage" (to #/host/<code>) instead of Join for a match
  *                 the server says the viewer hosts, and the match code on every card; "Your
  *                 matches" lists only the viewer's open or running matches and is hidden
- *                 when there are none; "Open host console" shows only for the host, and not
+ *                 when there are none; "Host console" shows only for the host, and not
  *                 in the waiting room (the console opens in its own tab, QUICKTEST-GUIDE-2); the
  *                 console in the lobby says the match is open and gives its code (LOOK-1);
  *                 a player on #/host/<code> sees no controls.
@@ -100,6 +100,9 @@ describe('host console and host link', () => {
   it('shows the host link only to the host', () => {
     const { rerender } = render(<HostLink match={summary('A', { youHost: true })} />);
     const link = screen.getByTestId('open-host-console');
+    // The same small secondary control on every screen (owner decision of 2026-11-30).
+    expect(link.textContent).toBe('Host console');
+    expect(link.className).toBe('sk-btn');
     expect(link.getAttribute('href')).toBe('#/host/A');
     // D25: a new tab; the player screen stays where it is.
     expect(link.getAttribute('target')).toBe('_blank');

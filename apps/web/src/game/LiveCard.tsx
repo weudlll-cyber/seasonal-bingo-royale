@@ -7,7 +7,8 @@
  *                 columns, season cells, "G 52" names, keyboard taps). The marks shown are
  *                 the server's; a tap on a drawn number goes to the gateway as a `mark`
  *                 intent and the answer becomes the feedback line ("Marked G 52", or why not
- *                 in plain words).
+ *                 in plain words). Before the first tap the line is the hint, marked so that
+ *                 a very low phone can leave it out of sight.
  *                 Taps on undrawn numbers and after the round end are answered here
  *                 without a round trip (the server would refuse them too, 01 §6).
  * Depends on:     react, ../components/OwnerCard (TapGrid), ./socket, ../types, ./labels
@@ -31,9 +32,12 @@ interface LiveCardProps {
   readonly canTap: boolean;
 }
 
+// The line under the card before the first tap.
+const HINT = 'Tap a drawn number on your card.';
+
 export function LiveCard(props: LiveCardProps): ReactElement {
   const { code, cardIndex, card, marks, draws, roundOver, canTap } = props;
-  const [feedback, setFeedback] = useState('Tap a drawn number on your card.');
+  const [feedback, setFeedback] = useState(HINT);
   const [lastTapped, setLastTapped] = useState<number | null>(null);
   const tap = (cell: number): void => {
     const c = card.cells[cell];
@@ -59,7 +63,13 @@ export function LiveCard(props: LiveCardProps): ReactElement {
     <section className="live-card" aria-label={`Your card ${String(cardIndex + 1)}`}>
       <TapGrid card={card} marks={marks} lastTapped={lastTapped} onTap={tap} />
       {canTap ? (
-        <p className="live-card-feedback" role="status" data-testid="card-feedback">
+        <p
+          className="live-card-feedback"
+          role="status"
+          data-testid="card-feedback"
+          // A very low phone shows no hint, only the answers to taps (./liveCard.css).
+          data-hint={feedback === HINT ? '' : undefined}
+        >
           {feedback}
         </p>
       ) : null}

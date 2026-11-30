@@ -10,8 +10,8 @@
  *                 at the end the placement's list, with its explanation and buttons in view
  *                 under it). Where the layout alone cannot fit, the kit's fit scales the
  *                 screen (`--fit`, `useFitScale('bingo')`, down to 0.6): the steps defined here
- *                 follow it, never under the kit's floors (in rem as well, so a larger root
- *                 font keeps its share), and at 1 they are the kit's tokens.
+ *                 follow it, never under the kit's floors (which follow the root font), and
+ *                 at 1 they are the kit's tokens.
  * Used by:        ./wide.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
  */
@@ -19,11 +19,9 @@
 .arena.wide,
 .host-console.wide {
   --w-gap: calc(var(--fit, 1) * var(--sk-space-1));
-  /* The kit's floors, and in rem too, so the scale never takes a reader's larger font back. */
-  --w-floor: max(var(--sk-floor-text), 0.875rem);
-  --w-small: max(var(--w-floor), calc(var(--fit, 1) * var(--sk-font-size-small)));
-  --w-text: max(var(--w-floor), calc(var(--fit, 1) * var(--sk-font-size-body)));
-  --w-lead: max(var(--w-floor), calc(var(--fit, 1) * var(--sk-font-size-lead)));
+  --w-small: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-small)));
+  --w-text: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-body)));
+  --w-lead: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-lead)));
   --w-title: max(var(--sk-floor-display), calc(var(--fit, 1) * var(--sk-font-size-title)));
 
   display: flex;
@@ -31,8 +29,6 @@
   gap: var(--w-gap);
   height: 100%;
   min-height: 0;
-  /* The title's tallest letters stay inside the fitted screen. */
-  padding-top: 0.25rem;
   font-size: var(--w-text);
 }
 
@@ -152,12 +148,6 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-/* Words for a screen reader take no size at all, so the kit's fit does not count a 1 px box's
-   words as cut off. */
-.wide :is(.sk-visually-hidden, .sbr-visually-hidden, .watch-togo__names) {
-  font-size: 0;
 }
 
 /* The final placement: only the list scrolls; its explanation and the buttons stay in view

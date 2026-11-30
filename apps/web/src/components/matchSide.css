@@ -83,11 +83,15 @@
   font-size: var(--sk-font-size-small);
 }
 
+/* One line while the parts fit: the tick, the name, the points, then who was first (at the
+   right, in the room left, 4rem at least). In a column too narrow for that (a phone at a large
+   font) a part moves to the next line instead of reaching past the window. */
 .pattern-rows li {
-  display: grid;
-  grid-template-columns: 1rem auto auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   column-gap: 0.4rem;
   align-items: baseline;
+  overflow-wrap: anywhere;
   padding: 0.1rem 0.3rem;
   border-radius: 6px;
 }
@@ -101,10 +105,13 @@
 }
 
 .pattern-first {
+  flex: 1 1 4rem;
   text-align: right;
 }
 
 .pattern-tick {
+  flex: none;
+  width: 1rem;
   color: var(--sk-color-success);
   font-weight: var(--sk-font-weight-strong);
 }

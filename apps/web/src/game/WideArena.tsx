@@ -97,7 +97,7 @@ export function WideArena(props: WideArenaProps): ReactElement {
         live={live}
         view={view}
         progress={<span data-testid="arena-progress">{progressText(live, view)}</span>}
-        actions={<HostLink match={live.match} short />}
+        actions={<HostLink match={live.match} />}
       />
       <AwaySummary away={props.away} />
       <div className={`wide-grid wide-grid--${moment}${withCard ? '' : ' is-cardless'}`}>
