@@ -82,9 +82,14 @@
 
 .wide .watch-card.live-card {
   --card-padding: calc(var(--fit, 1) * 0.25rem);
-  --cell-size: max(
-    calc(var(--fit, 1) * 1.5rem),
-    min(3.4rem, calc((50cqh - var(--fit, 1) * 4.5rem) / 5), calc((min(50cqw, 20rem) - 2rem) / 5))
+  /* Never wider than half the grid; from the height, less the head and the letters, whose text
+     keeps its floor. */
+  --cell-size: min(
+    calc((min(50cqw, 20rem) - 2rem) / 5),
+    max(
+      calc(var(--fit, 1) * 1.5rem),
+      min(3.4rem, calc((50cqh - max(var(--fit, 1) * 4.75rem, 3.75rem)) / 5))
+    )
   );
   /* A card's numbers: 16 px or more (owner decision of 2026-11-20). */
   --cell-font: max(1rem, var(--w-text));
@@ -94,6 +99,22 @@
 
 .wide .watch-card > div {
   gap: 2px !important;
+}
+
+/* A watched card is wider than high, so its 16 px numbers keep apart in a low window: the
+   columns take the width the half leaves, and a season's icon stands beside its number. */
+.wide .watch-card > div > div {
+  --cell-wide: min(calc(var(--cell-size) * 1.6), calc((min(50cqw, 20rem) - 1.5rem) / 5));
+
+  grid-template-columns: repeat(5, var(--cell-wide)) !important;
+}
+
+.wide .watch-card > div > div > div {
+  width: var(--cell-wide) !important;
+}
+
+.wide .watch-card > div > div > div > span {
+  grid-auto-flow: column;
 }
 
 .wide .watch-head {

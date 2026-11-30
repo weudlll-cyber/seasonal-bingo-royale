@@ -154,11 +154,10 @@
   clip-path: inset(50%);
 }
 
-/* Words for a screen reader stay as they are hidden; their line takes no height, so the kit's
-   fit does not count a 1 px box's words as cut off. */
+/* Words for a screen reader take no size at all, so the kit's fit does not count a 1 px box's
+   words as cut off. */
 .wide :is(.sk-visually-hidden, .sbr-visually-hidden, .watch-togo__names) {
-  line-height: 0;
-  white-space: nowrap;
+  font-size: 0;
 }
 
 /* The final placement: only the list scrolls; its explanation and the buttons stay in view
