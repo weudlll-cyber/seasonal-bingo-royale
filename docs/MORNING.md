@@ -1,6 +1,54 @@
 # Morning sheet
 
-## The owner's window (owner decisions of 2026-11-30; branch `feat/kit-0.22`, draft PR #76, NOT merged)
+## PR #76 merged (owner decisions of 2026-11-30)
+
+### What was merged
+
+- PR #76 (branch `feat/kit-0.22`) into `master` as the merge commit `d52b734`, not squashed: commit `ff6d090`, which the update path needs, is on `master`. The merge commit's files equal the branch's last commit `2e65783`.
+- It brings `@seasonal/kit` from 0.22 to v0.41.0, the signed release workflow, and the match screens, console and lobby as decided (D65 to D67).
+- Last change before the merge: the head row's link reads **"Match settings"** (it shows this match's draws and missed numbers, not the game's rules). The test failed once before the change.
+- Nothing was tagged, released or published; nothing on the VPS.
+
+### Checks
+
+| Run                                                           | Result    |
+| ------------------------------------------------------------- | --------- |
+| Local, before the push: web unit tests (321), typecheck, lint | passed    |
+| Pull request, `2e65783` (CI 46446277459, CodeQL)              | all green |
+| `master`, `d52b734` (CI 46449657094, CodeQL 46449655802)      | all green |
+
+### Required checks of `master`: unchanged
+
+| Before                                           | After    |
+| ------------------------------------------------ | -------- |
+| `analyze`, `docs`, `image`, `security`, `verify` | the same |
+
+`e2e (firefox)` and `e2e (webkit-mobile)` are not required, so there was nothing to remove: with every reported check green GitHub called the pull request mergeable and clean, which it does not while a required check is missing. The protection itself could not be read (`gh api` is denied in `.claude/settings.json`); the list is what `gh pr checks 76 --required` named.
+
+### Cleaned up
+
+- Branch `feat/kit-0.22` deleted on origin and locally; `git ls-remote` shows `master` and two open Renovate branches, no merged one.
+- Database `sbr_e2e_website` dropped (no connection was open). The development database `sbr` and the preview's `sbr_preview` are as they were.
+
+### What still runs on this PC
+
+The tasks that had started the dev server and the preview were stopped, but their child processes kept listening: the dev server on 3900 and 5390 (it serves `master`'s files, badge "Bingo · dev · 5390": <http://localhost:5390/>) and the preview on 3902 and 4490 (it still shows the build from before the merge). Reading their command lines was refused by the permission check, so they were left running.
+
+### Next, both after the owner's word
+
+1. The first release: the tag `v1.0.0` on a `master` commit with a green run ([GO-LIVE.md](GO-LIVE.md), "Where the image comes from").
+2. The rehearsal against the real website installer with that release image ([GO-LIVE.md](GO-LIVE.md); operator guide §6b).
+
+### Needs the owner's word
+
+| Question                                                                                                | Proposal                                                                                                 |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Require `e2e (chromium)` and `coverage-integration` too? A pull request runs both, neither is required. | Yes, in GitHub's settings of `master`. Leave the kit's `scan` out: it reports and does not block (K108). |
+| Tag `v1.0.0` and rehearse with its image?                                                               | Yes, as one next task: tag, wait for the signed image, rehearse with nginx and Caddy.                    |
+| The child processes still listening (3900, 5390, 3902, 4490)?                                           | End them in the Task Manager, or restart the PC; then `pnpm dev` for a fresh dev server.                 |
+| The preview's database `sbr_preview`?                                                                   | Drop it with the next cleanup: test matches only.                                                        |
+
+## The owner's window (owner decisions of 2026-11-30; branch `feat/kit-0.22`, PR #76, merged 2026-11-30)
 
 ### What to open
 
@@ -431,7 +479,7 @@ Content higher than its box by more than 1 px, in px. "standings" and "result li
 
 </details>
 
-## Match layouts and kit v0.41.0 (owner decisions of 2026-11-28; branch `feat/kit-0.22`, draft PR #76, NOT merged: the owner looks first)
+## Match layouts and kit v0.41.0 (owner decisions of 2026-11-28; branch `feat/kit-0.22`, PR #76, merged 2026-11-30)
 
 ### What to open
 
@@ -544,7 +592,7 @@ Still open from below: the fixed seed for real-match journeys, deleting the old 
 
 Counted once for the whole branch: see "The owner's window" above.
 
-## Fit to common windows (owner decision of 2026-11-28; branch `feat/kit-0.22`, draft PR #76)
+## Fit to common windows (owner decision of 2026-11-28; branch `feat/kit-0.22`, PR #76, merged 2026-11-30)
 
 ### Step 1: what did not fit before (head `836b860`, measured 2026-11-28, no product code changed)
 
@@ -709,7 +757,7 @@ The other questions of "Kit 0.40.0" below stay open; its "More below" and pages-
 
 Counted once for the whole branch: see "The owner's window" above.
 
-## Kit 0.40.0 (branch `feat/kit-0.22`, draft PR #76, NOT merged, NOT tagged: the owner looks first)
+## Kit 0.40.0 (branch `feat/kit-0.22`, PR #76, merged 2026-11-30)
 
 ### What to open
 
@@ -807,7 +855,7 @@ The preview's client is the built one, without development tools: it cannot fill
 
 Counted once for the whole branch: see "The owner's window" above.
 
-## Kit 0.39.1 (branch `feat/kit-0.22`, draft PR #76, NOT merged, NOT tagged: the owner looks first)
+## Kit 0.39.1 (branch `feat/kit-0.22`, PR #76, merged 2026-11-30)
 
 ### Done
 
@@ -853,7 +901,7 @@ Counted once for the whole branch: see "The owner's window" above.
 - "Bingo's allowance for the own name link": it was only a line in this sheet's exemptions, no code; the finding is gone with the kit's fix.
 - "Bingo's own key check before the kit's restore": what existed was Bingo writing the key files on install and update; that went.
 
-## Kit 0.38 (branch `feat/kit-0.22`, draft PR #76, NOT merged, NOT tagged: the owner looks first)
+## Kit 0.38 (branch `feat/kit-0.22`, PR #76, merged 2026-11-30)
 
 ### Built
 
@@ -900,7 +948,7 @@ Counted once for the whole branch: see "The owner's window" above.
 - Draft PR CI, read once for the finished code (`5fd7735`, run 45984689835): green in every job (verify, integration coverage, security, docs, image size, the kit's scan, e2e Chromium). The pull request's choice of browser specs was "all" (the branch changes the match screens): 51 and 14 timing specs passed. The scan reports: Trivy clean on image and lockfile; ZAP's baseline 0 failures, 3 warnings (storable and cacheable content, "modern web application", no Cross-Origin-Embedder-Policy header). Firefox and WebKit run nightly once this is on master, so they have not run on this head.
 - No local `pnpm verify`.
 
-## Kit 0.34 (branch `feat/kit-0.22`, draft PR #76, NOT merged, NOT tagged: the owner looks first)
+## Kit 0.34 (branch `feat/kit-0.22`, PR #76, merged 2026-11-30)
 
 ### Done
 
@@ -983,7 +1031,7 @@ Counted once for the whole branch: see "The owner's window" above.
 
 Line counts: once for the whole branch, in "Kit 0.40.0" above.
 
-## Kit 0.22 (branch `feat/kit-0.22`, draft PR, NOT merged: the owner looks first)
+## Kit 0.22 (branch `feat/kit-0.22`, PR #76, merged 2026-11-30)
 
 ### Done
 
