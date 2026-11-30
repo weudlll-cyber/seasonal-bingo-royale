@@ -1,5 +1,118 @@
 # Morning sheet
 
+## Kit v0.42.1 (owner decision of 2026-11-30; branch `feat/kit-0.42`, draft PR #78, NOT merged)
+
+### What to open
+
+The dev server runs on this branch: <http://localhost:5390/>, badge "Bingo · dev · 5390". No preview (the website's new chat layout is not deployed). Look at a match screen on a wide window, and at a phone width with a large browser font.
+
+### Commits and CI
+
+| Commit    | What                                                                           |
+| --------- | ------------------------------------------------------------------------------ |
+| `17f49d4` | Pin v0.42.1 (`ada705c`; the lockfile names it), the two reusable workflows too |
+| `b5769aa` | Bingo's workarounds dropped, the sweep's declarations                          |
+| `ba65da7` | The branch protection setting (the section after this report)                  |
+| `7d1ed7b` | The sweep's findings fixed                                                     |
+
+CI on `7d1ed7b`: run 46510839848 and CodeQL 46510839014, all checks green.
+
+### Workarounds removed (line numbers on `master` `bbbc7e7`)
+
+| Piece  | Removed                                                                                                                 | Where it was                              |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 1, 2   | `--w-floor`, the rem floor beside the kit's text floor                                                                  | `apps/web/src/game/wideBase.css:22-23`    |
+| 3      | `font-size: 0` for words for screen readers                                                                             | `apps/web/src/game/wideBase.css:157-161`  |
+| 4      | the padding above the wide screen's title                                                                               | `apps/web/src/game/wideBase.css:34-35`    |
+| 5      | the text `allow` list of every screen, now `intendedTextSizes` (2026-11-01, 2026-11-20)                                 | `e2e/acceptance/kitSweep.ts:158-165, 234` |
+| 6      | nothing to remove; the 42 px cells are now `intendedTargets` (K18, 2026-11-27), scoped to the wide page above the strip | new in `kitSweep.ts`                      |
+| 7      | nothing (below)                                                                                                         | `apps/web/src/useWideScreen.ts`           |
+| 0.42.1 | nothing: every control sized by a target token already gives it as `min-height`                                         |                                           |
+
+What stays Bingo's own and why: [kit-adoption.md](concepts/kit-adoption.md) §15 (card numbers at 16 px, the cells' rem sizes, `useWideScreen`'s box with a `ResizeObserver`, the hidden pattern names, the ticker's spare pixels). Reused, no new helper: the kit's `css/fit.css` floors, `intendedTextSizes`, `intendedTargets`, and Bingo's `kitLooks`, `fitProbe`, `--cell-size`.
+
+### The sweep and its fixes
+
+[fit-audit.md](concepts/fit-audit.md) §14. Fixed: the sideways scroll at 320×568 with a 32 px font (five screens), watched cards wider than a phone at a large font, a season cell's number and icon past the cell at 32 px, and one false "text covered" of Bingo's own check. Moved out: nothing.
+
+**At 32 px, every screen:** no text cut and no control under 44 px outside the declared and allowed cases (names in the kit's dense lists 24 px or more, links in running text, checkboxes with their labels, the 42 px cells of K18). On those 42 px cells a season cell's content still reaches 2 px past its border and is whole. Controls sized by the kit's target floor are 44 px. Taller than 88 px by their own rem height, as before and left so: "Draw next" 176 px (`host/host.css`, 5.5 rem), the kit's big buttons 128 px (kit `css/components.css`, 4 rem), the test page's two tiles (9 rem). A long prefilled title scrolls inside its input on a phone.
+
+### Last check of the final card
+
+Player screens at five sizes after the last change: only the known 35 px cells at 320×568 and 959×600; at 32 px a season cell's content reaches 2 px past the border on the 42 px cells of the result (1920×950), whole.
+
+### Still open
+
+| What                                                   | Where                                                                   | Why, and proposal                                                                                                                                       |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Own card cells 35 px (44 asked)                        | 320×568, 959×600                                                        | 44 px cells push the card 41 px out of a 360×640 phone, against your decision of 2026-11-20 (`playerFit` failed on it); kept as today. Proposal: below. |
+| Development badge over the test page's tiles           | quicktest, mostly 32 px                                                 | Fixed badge by 08 §1.1; not in a production build.                                                                                                      |
+| A result line under the chat dock                      | website result console, 641×844, 32 px                                  | Kit `css/dock.css`.                                                                                                                                     |
+| Page "covered" by the open menu                        | website mode                                                            | Kit `css/header.css`.                                                                                                                                   |
+| A name link at a scroll edge reported as small (24 px) | website results at 390×844, standings at 1920×950, in the full run only | Depends on where the own row falls; not seen again in the re-checks, not fixed.                                                                         |
+
+### Checks: how many full runs, and why
+
+- One full sweep (1.6 h, 7 tests), as the task asked.
+- Narrowed re-checks without axe, because each round of fixes or diagnosis needed its screens again: player, spectator and console screens at six sizes (20 min); the screens with open findings at four sizes (13 min); the screens of all changed parts at nine sizes including the divider result (34 min, all clean but six covers that came from a first form of the check's change); the two screens of that change (6 min, clean); the final player card (12 min, the last check).
+- Browser specs, Chromium: `playerFit` (failed once on the 44 px cells, which were taken back), then `playerFit`, `chatEmbed`, `scrollSign`, `layout`: 12 passed; the admin pages and "Start a match" at 32 px: passed.
+- Unit tests: web 321 passed after the last change; web, server and load once after the pin (666, the server's integration tests included, each on a throw-away database). Typecheck and lint after each change.
+- The measurements at 32 px used a temporary addition to the sweep, never committed.
+- No new unit test: the fixes are layout, shown by the sweep before and after.
+
+### Choices at forks (today's behaviour kept)
+
+- The phone card's cells (above).
+- Piece 7: `useWideScreen` already watches a rem-wide box with a `ResizeObserver`; a `sk-root-font` listener would not hear a reader's own change.
+- The big rem buttons at 32 px stay.
+- `sbr_preview` dropped as asked; `CONTRIBUTING.md` still tells how to make it for a preview.
+
+### Noticed, left
+
+- Fastify warns that `disableRequestLogging` is deprecated.
+- The sweep's log file is appended to across runs; a reused tag mixes runs.
+
+### Needs the owner's word
+
+| Question                                                                                                           | Proposal                                                                     |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Merge draft PR #78?                                                                                                | After your look: yes, as a merge commit.                                     |
+| Phone card: 44 px cells (the page scrolls to the card's last row on 360×640), or 35 px and the whole card in view? | 44 px: a target that can be hit counts more than the last row being in view. |
+| "Draw next" 176 px high at a 32 px font: keep?                                                                     | Yes: it is the console's main action; its text doubles too.                  |
+| Development badge over text on the test page?                                                                      | Declare it to the sweep with your word; players never see it.                |
+
+### Kit findings
+
+1. `src/testing/probeTargets.ts` (`denseEnough`): a dense list's link half scrolled out at a box's edge is judged against the control just past that edge (a dock's button, a button under a list) and reported as small, depending on the scroll position. Wish: judge a link only where its whole box is in sight.
+2. `css/components.css` (`.sk-btn--big`, `min-height: 4rem`): at a 32 px root font the big button is 128 px, while the target floor stays 44 px (0.42.1's rule is "grows only as far as its text needs"). Wish: say whether it is meant, or give it in px.
+3. `CHANGELOG` 0.42.0, "its own hook for a changed root font": a game whose hook is already a `ResizeObserver` on a rem box has nothing to change; one line in the migration would say so.
+
+### Lines before and after (against `master`, up to `7d1ed7b`)
+
+| File                                    | Before | After |
+| --------------------------------------- | ------ | ----- |
+| `.github/workflows/ci.yml`              | 214    | 214   |
+| `.github/workflows/release.yml`         | 70     | 70    |
+| `apps/server/package.json`              | 49     | 49    |
+| `apps/web/package.json`                 | 30     | 30    |
+| `apps/web/src/components/CellFace.tsx`  | 69     | 74    |
+| `apps/web/src/components/matchSide.css` | 224    | 231   |
+| `apps/web/src/game/arena.css`           | 163    | 169   |
+| `apps/web/src/game/liveCard.css`        | 77     | 83    |
+| `apps/web/src/game/watch.css`           | 103    | 109   |
+| `apps/web/src/game/wideBase.css`        | 209    | 199   |
+| `apps/web/src/game/wideCards.css`       | 133    | 134   |
+| `docs/BACKLOG.md`                       | 183    | 185   |
+| `docs/MORNING.md`                       | 1428   | 1443  |
+| `docs/OPEN.md`                          | 19     | 19    |
+| `docs/concepts/fit-audit.md`            | 508    | 521   |
+| `docs/concepts/kit-adoption.md`         | 299    | 325   |
+| `e2e/acceptance/fitProbe.ts`            | 297    | 300   |
+| `e2e/acceptance/kitSweep.ts`            | 251    | 267   |
+| `load/package.json`                     | 14     | 14    |
+| `package.json`                          | 47     | 47    |
+| `pnpm-lock.yaml`                        | 5705   | 5705  |
+
 ## For you: require two more checks on `master` (2026-11-30)
 
 GitHub's own setting; nothing in the repository changes it (`gh api` is blocked for it in `.claude/settings.json`).
