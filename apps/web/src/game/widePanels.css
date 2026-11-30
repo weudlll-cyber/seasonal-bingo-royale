@@ -4,7 +4,7 @@
  * @brief  The wide match screens' head row, notice strips, compact recap and log sheet (owner
  *         decisions of 2026-11-28).
  *
- * Responsibility: the one head row (./MatchHead) with its rules link, the slim notice strips,
+ * Responsibility: the one head row (./MatchHead) with its settings link, the slim notice strips,
  *                 the recap in its compact form (./Interlude), the patterns' line, the status's
  *                 season marks, and the "Whole match log" link with the sheet it opens
  *                 (../components/MatchLogLink). Kit tokens only; the sizes follow the fit's

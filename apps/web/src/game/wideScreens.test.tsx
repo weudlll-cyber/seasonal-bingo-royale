@@ -4,7 +4,7 @@
  * @module web/game
  * @brief  The match screens on a wide page (owner decisions of 2026-11-28).
  *
- * Responsibility: between rounds the head row names the wait and offers the rules behind a
+ * Responsibility: between rounds the head row names the wait and offers the match's settings behind a
  *                 link, the rules line and the event lines are gone, the cut's strip has no
  *                 button, the recap's head reads "Title · lead" with the steps beside it, the
  *                 log opens over the screen and closes again, and the host's console keeps
@@ -58,12 +58,12 @@ function servePause(): void {
 }
 
 describe('a wide page between rounds', () => {
-  it('names the wait in the head row and keeps the rules behind a link', async () => {
+  it('names the wait in the head row and keeps the settings behind a link', async () => {
     servePause();
     await show(<MatchScreen code="MATCH1" />);
     const head = screen.getByTestId('arena').querySelector('.match-head');
     expect(head?.textContent).toContain('Waiting for the host to start round 2');
-    expect(screen.getByText('Match rules')).toBeTruthy();
+    expect(screen.getByText('Match settings')).toBeTruthy();
     expect(screen.getByTestId('arena').querySelector('.arena-rules')).toBeNull();
     expect(screen.queryByTestId('recent-events')).toBeNull();
     expect(screen.queryByTestId('current-ball')).toBeNull();

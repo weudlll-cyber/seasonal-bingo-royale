@@ -478,7 +478,7 @@ After the owner's look, Bingo planning drafted every screen in the owner's windo
 | G1 text only in the kit's four sizes                   | `game/wide.css`, `game/widePanels.css`, `game/lobbyWide.css`                            |
 | G2 at most one scrollbar a column, only on a long list | `game/wide.css`                                                                         |
 | G3 one head row, “Host console” secondary              | `game/MatchHead.tsx`, `game/HostLink.tsx`                                               |
-| G4 the rules behind a link                             | `game/MatchHead.tsx`                                                                    |
+| G4 the match’s settings behind a link                  | `game/MatchHead.tsx`                                                                    |
 | G5 notices as strips without a button                  | `components/CutScreen.tsx`, `FinalNotice.tsx`                                           |
 | G6 the log as a link over the screen                   | `components/MatchLogLink.tsx`                                                           |
 | G7 the host's controls never covered                   | `host/WideConsole.tsx` (their own column)                                               |

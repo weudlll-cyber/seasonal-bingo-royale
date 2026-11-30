@@ -5,7 +5,7 @@
  *
  * Responsibility: the title, LIVE (or "In progress") right after it, the progress text, between
  *                 rounds "Waiting for the host to start round N" or "Next round in N s", and at
- *                 the right the match's rules behind a small link and the screen's own actions
+ *                 the right the match's settings behind a small link and the screen's own actions
  *                 (the player's "Host console"). Where the row cannot hold it, the waiting or
  *                 countdown text goes to a second line under the title. Display only.
  * Depends on:     react, ../playback (types), ../shell/session (useServerCountdown), ./labels,
@@ -44,7 +44,7 @@ export function MatchHead(props: MatchHeadProps): ReactElement {
       </div>
       <div className="match-head__actions">
         <details className="rules-info">
-          <summary>Match rules</summary>
+          <summary>Match settings</summary>
           <p>{props.rules ?? rulesLine(live.match)}</p>
         </details>
         {actions}
