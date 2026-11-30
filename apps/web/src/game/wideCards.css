@@ -52,7 +52,8 @@
     var(--sk-hit-target),
     min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3.6rem) / 5))
   );
-  --cell-font: max(1rem, var(--w-lead));
+  /* A large font's number leaves its season icon room in the cell. */
+  --cell-font: max(1rem, min(var(--w-lead), calc(var(--cell-size) - 12px)));
 
   gap: var(--w-gap);
 }

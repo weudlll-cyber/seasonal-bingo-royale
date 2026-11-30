@@ -54,6 +54,12 @@
   gap: 6px !important;
 }
 
+/* A season cell holds its number above its icon: where the two do not fit (a large font), the
+   icon takes the room the number leaves, 8 px at least; else its usual size. */
+.own-cards .live-card {
+  --cell-icon: max(8px, min(0.8rem, calc(var(--cell-size) - var(--cell-font) - 3px)));
+}
+
 .live-card-feedback {
   margin: 0;
   min-height: 1.4em;

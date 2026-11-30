@@ -27,13 +27,18 @@ export function seasonOfCell(card: Card, index: number): Season | null {
 export function CellFace({ card, index }: { card: Card; index: number }): ReactElement {
   const cell = card.cells[index];
   const season = seasonOfCell(card, index);
-  if (cell === undefined || cell.kind === 'free') return <span aria-label="free">★</span>;
+  if (cell === undefined || cell.kind === 'free')
+    return (
+      <span aria-label="free" style={{ display: 'block', lineHeight: 1 }}>
+        ★
+      </span>
+    );
   if (cell.kind === 'symbol' && season !== null)
     return <SeasonIcon season={season} size="1.6rem" />;
   return (
     <span style={{ display: 'grid', placeItems: 'center', lineHeight: 1 }}>
       {cell.kind === 'number' ? String(cell.value) : '?'}
-      {season !== null ? <SeasonIcon season={season} size="0.8rem" /> : null}
+      {season !== null ? <SeasonIcon season={season} size="var(--cell-icon, 0.8rem)" /> : null}
     </span>
   );
 }

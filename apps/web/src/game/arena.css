@@ -77,6 +77,12 @@
   min-width: 0;
 }
 
+/* Beside a ball at a large font a phone leaves less than a word's width: a long word breaks
+   rather than reach past the window. */
+.arena-ticker p {
+  overflow-wrap: anywhere;
+}
+
 .arena-ticker .draw-ticker {
   /* Two whole rows of numbers (each 1.75rem, 0.25rem apart); scrolled to the newest. */
   max-height: 3.75rem;

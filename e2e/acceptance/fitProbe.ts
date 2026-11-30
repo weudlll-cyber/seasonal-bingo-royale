@@ -188,13 +188,16 @@ function overlapPairs(items: { el: Element; seen: Rect[] }[]): { a: string; b: s
   return [...found.values()];
 }
 
-// Text whose middle, inside the window, is under an element that is not its own.
+// Text in sight but under an element not its own; a sliver at a scroll edge is not judged.
 function coveredBy(
   el: Element,
+  frags: Rect[],
   seen: Rect[],
   view: { width: number; height: number },
 ): string | null {
   for (const r of seen) {
+    const whole = (f: Rect) => f.top + f.bottom > 2 * r.top && f.top + f.bottom < 2 * r.bottom;
+    if (!frags.some(whole)) continue;
     const x = (r.left + r.right) / 2;
     const y = (r.top + r.bottom) / 2;
     if (x < 0 || y < 0 || x >= view.width || y >= view.height) continue;
@@ -257,7 +260,7 @@ function runProbe(): Probe {
     if (ellipsed(el)) result.cut.push({ sel: hit.sel, by: 'ellipsis', text: hit.text });
     else if (c.cut !== null) result.cut.push({ sel: hit.sel, by: c.cut, text: hit.text });
     if (c.seen.length > 0) items.push({ el, seen: c.seen });
-    const cover = coveredBy(el, c.seen, view);
+    const cover = coveredBy(el, frags, c.seen, view);
     if (cover !== null) result.overlaps.push({ a: hit.sel, b: `covered by ${cover}` });
   }
   result.overlaps.push(...overlapPairs(items));
