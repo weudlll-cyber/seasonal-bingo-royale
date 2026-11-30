@@ -162,8 +162,13 @@
     gap: var(--sk-space-1);
   }
 
-  .waiting h1 {
+  .waiting h1,
+  .waiting header p {
     margin-block: 0;
+  }
+
+  .waiting header {
+    gap: 0;
   }
 
   .waiting .sk-panel {
