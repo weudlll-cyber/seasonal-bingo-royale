@@ -52,7 +52,7 @@
     var(--sk-hit-target),
     min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3.6rem) / 5))
   );
-  --cell-font: var(--w-lead);
+  --cell-font: max(1rem, var(--w-lead));
 
   gap: var(--w-gap);
 }
@@ -86,7 +86,8 @@
     calc(var(--fit, 1) * 1.5rem),
     min(3.4rem, calc((50cqh - var(--fit, 1) * 4.5rem) / 5), calc((50cqw - 2rem) / 5))
   );
-  --cell-font: var(--w-text);
+  /* A card's numbers: 16 px or more (owner decision of 2026-11-20). */
+  --cell-font: max(1rem, var(--w-text));
 
   border-radius: var(--sk-radius);
 }
@@ -107,5 +108,5 @@
     calc(var(--fit, 1) * 2.2rem),
     min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3rem) / 5))
   );
-  --cell-font: var(--w-lead);
+  --cell-font: max(1rem, var(--w-lead));
 }

@@ -10,7 +10,8 @@
  *                 at the end the placement's list, with its explanation and buttons in view
  *                 under it). Where the layout alone cannot fit, the kit's fit scales the
  *                 screen (`--fit`, `useFitScale('bingo')`, down to 0.6): the steps defined here
- *                 follow it, never under the kit's floors, and at 1 they are the kit's tokens.
+ *                 follow it, never under the kit's floors (in rem as well, so a larger root
+ *                 font keeps its share), and at 1 they are the kit's tokens.
  * Used by:        ./wide.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
  */
@@ -18,10 +19,12 @@
 .arena.wide,
 .host-console.wide {
   --w-gap: calc(var(--fit, 1) * var(--sk-space-1));
-  --w-small: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-small)));
-  --w-text: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-body)));
-  --w-lead: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-lead)));
-  --w-title: max(var(--sk-floor-display), calc(var(--fit, 1) * var(--sk-font-size-title)));
+  /* The kit's floors, and in rem too, so the scale never takes a reader's larger font back. */
+  --w-floor: max(var(--sk-floor-text), 0.875rem);
+  --w-small: max(var(--w-floor), calc(var(--fit, 1) * var(--sk-font-size-small)));
+  --w-text: max(var(--w-floor), calc(var(--fit, 1) * var(--sk-font-size-body)));
+  --w-lead: max(var(--w-floor), calc(var(--fit, 1) * var(--sk-font-size-lead)));
+  --w-title: max(var(--sk-floor-display), 1.5rem, calc(var(--fit, 1) * var(--sk-font-size-title)));
 
   display: flex;
   flex-direction: column;
@@ -139,14 +142,20 @@
   font-size: var(--w-text);
 }
 
-/* Words for a screen reader take no room, and hide nothing a fit would count as cut off (the
-   kit's fit counts a 1 px box's hidden text). */
-.wide :is(.sk-visually-hidden, .sbr-visually-hidden, .watch-togo__names) {
+/* "1 to go" stands in a watched card's head; the patterns are there for a screen reader and as
+   the words' hint. */
+.wide .watch-togo__names {
   position: absolute;
-  width: auto;
-  height: auto;
-  overflow: visible;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* Words for a screen reader stay as they are hidden; their line takes no height, so the kit's
+   fit does not count a 1 px box's words as cut off. */
+.wide :is(.sk-visually-hidden, .sbr-visually-hidden, .watch-togo__names) {
+  line-height: 0;
   white-space: nowrap;
 }
 
