@@ -6,7 +6,8 @@
  *
  * Responsibility: look at one screen with the kit's `sweep`: its default walk (K128) and Bingo's
  *                 `edges` (the owner's window and each side of every width and height where
- *                 Bingo's layout switches); the kit's probe, axe (WCAG 2 A and AA; the website's
+ *                 Bingo's layout switches); the kit's probe, told what is meant (the sizes that
+ *                 follow their component, the 42 px cells of K18); axe (WCAG 2 A and AA; the website's
  *                 chat page in its frame left out), Bingo's text floor and overlap check
  *                 (./fitProbe), and on a match screen or a lobby in a desktop window at 16 px that
  *                 neither the page nor the game area scrolls (K127). The owner's floors: the
@@ -35,6 +36,7 @@ import {
   setTheme,
   sweep,
   type AxeFinder,
+  type IntendedPart,
   type Size,
   type VisibleFloor,
 } from '@seasonal/kit/testing';
@@ -155,13 +157,25 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
   },
 ];
 
-// Sizes the owner decided outside the kit's four (G1 speaks of the wide screens, which use the
-// tokens; phones and large fonts keep their screens): the ball's number and letter take their
-// size from the ball so they stay inside it (owner decision of 2026-11-01), and a card's numbers
-// follow its cells, 16 px at least (owner decision of 2026-11-20).
-const DECIDED = [
-  'text size outside the tokens: [current-ball] span.ball-',
-  'text size outside the tokens: [owner-cell-',
+// Text whose size follows its component, outside the kit's four tokens (G1 speaks of the wide
+// screens, which use them; phones and large fonts keep their screens): the ball's number and
+// letter take their size from the ball so they stay inside it, and a card's numbers follow its
+// cells, 16 px at least.
+const TEXT_SIZES: readonly IntendedPart[] = [
+  {
+    selector: '[data-testid="current-ball"] [class^="ball-"]',
+    decision: 'owner decision of 2026-11-01',
+  },
+  { selector: '[data-testid^="owner-cell-"]', decision: 'owner decision of 2026-11-20' },
+];
+
+// The own card's cells under the chat strip on a wide page stay 42 px, so the board is whole;
+// elsewhere a cell under 44 px is still a finding.
+const TARGETS: readonly IntendedPart[] = [
+  {
+    selector: '.sk-docked-main .wide [data-testid^="owner-cell-"]',
+    decision: 'K18, owner decision of 2026-11-27',
+  },
 ];
 
 const walked = (size: Size) =>
@@ -231,9 +245,11 @@ export async function kitLooks(
     const floors = floorsOf(screen);
     if (screen.startsWith('website-results-')) await dividerWithinFloor(page, screen);
     if (calm) await page.emulateMedia({ reducedMotion: 'reduce' });
-    const named = { name: screen, open: shown, floors, allow: DECIDED };
+    const named = { name: screen, open: shown, floors };
     const looks = await sweep(page, [named], {
       axe: finderOf(screen),
+      intendedTextSizes: TEXT_SIZES,
+      intendedTargets: TARGETS,
       ...(ONLY_SIZES === null ? { edges: EDGES } : { sizes: ONLY_SIZES, themes: ['light'] }),
       ...(FONTS === undefined ? {} : { fonts: FONTS }),
     });

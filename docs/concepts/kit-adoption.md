@@ -297,3 +297,27 @@ Pin `v0.41.0` (`a360957`), workflows too; `ops/kit/` did not change. The six mig
 6. **Floors:** `first: true` for the standings' top 3.
 
 **Gone with D66:** the docked and common-window stylesheets named in §8 and §10 to §13 (`shell/dockSide.css`, `dockWatch.css`, `dockResults.css` among them). One layout, `game/wide.css` and `widePanels.css`, stands standalone and above the chat strip; `shell/dock.css`, `scrollHint.css`, `useScrollHint.ts` and `ScrollBox.tsx` stay Bingo's own.
+
+## 15. v0.42.1 (branch `feat/kit-0.42`, 2026-11-30)
+
+Pin `v0.42.1` (`ada705c`), the reusable workflows too; `ops/kit/` did not change. Owner decision of 2026-11-30: a clean version goes to production, so Bingo takes the kit in one move and drops what the kit now covers. The seven migration pieces for Bingo (kit CHANGELOG 0.42.0 and 0.42.1):
+
+| Piece                                                   | Taken                                                                                                                               | Dropped from Bingo                                                                      |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1 one set of floors, 2 floors that follow the root font | `css/fit.css` writes each floor as `max(px, rem)`; the target floor is 44 px at every root font                                     | `--w-floor`, the rem floor beside `--sk-floor-text` (`game/wideBase.css`)               |
+| 3 text for screen readers                               | the fit leaves a clipping 1 px box out                                                                                              | the `font-size: 0` rule for hidden words (`game/wideBase.css`)                          |
+| 4 the first line's tall letters                         | the probe's ascent tolerance                                                                                                        | the padding above the wide screen's title (`game/wideBase.css`)                         |
+| 5 declared text sizes                                   | `intendedTextSizes`: the ball's number and letter (owner decision of 2026-11-01), the card's numbers (owner decision of 2026-11-20) | the text `allow` list of every screen (`e2e/acceptance/kitSweep.ts`)                    |
+| 6 declared targets                                      | `intendedTargets`: the own card's cells under the chat strip on a wide page (K18, owner decision of 2026-11-27)                     | nothing: the cells could not be declared before and were listed as exempt in the report |
+| 7 the root font's event                                 | nothing new                                                                                                                         | nothing                                                                                 |
+| 0.42.1 `min-height`                                     | every control sized by `--sk-floor-target` or `--sk-hit-target` already gives it as `min-height`                                    | nothing                                                                                 |
+
+**What stays Bingo's own, and why**
+
+- **Card numbers of 16 px or more** (`--cell-font: max(1rem, …)`; F5, F6; owner decision of 2026-11-20): above the kit's 14 px text floor, which does not cover it.
+- **The cells' least sizes in rem** (`game/liveCard.css`, `watch.css`, `wideCards.css`, `wideLow.css`; F15): layout sizes that keep 16 px numbers apart as the font grows. The kit has no floor for a card cell; its row floor (1.375 rem) and target floor (44 px) are other sizes, and taking either would change the phone's cards.
+- **`useWideScreen`'s box one rem wide with a `ResizeObserver`** (piece 7): the form the kit's handbook names. A listener on `sk-root-font` would be shorter but hears only the sweep, not a reader who changes the font; the root element's own box need not change with the font. The sweep helpers and `e2e/fits.ts` have no reaction of their own.
+- **The hidden pattern names of a watched card** (`.watch-togo__names`): they are how the words are hidden, not a rule for the fit.
+- **The spare pixels of the one row of drawn numbers** (`game/wideLow.css`): a real overflow of the row, no hidden text.
+
+The cells' declaration is scoped to the wide page above the strip: a smaller cell elsewhere (the phones' 35 px, BACKLOG) stays a finding.
