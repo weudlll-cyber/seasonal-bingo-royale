@@ -8,7 +8,8 @@
  *                 from its column, its cells never under a touch target (42 px above the chat
  *                 strip, owner decision of 2026-11-27, K18); the four watched cards, two by two,
  *                 all one width and one height, and a followed card alone. Sizes follow the
- *                 fit's scale (./wide.css).
+ *                 fit's scale (./wideBase.css); what stands around a card's cells keeps a
+ *                 floor, so a smaller scale never makes the cells larger.
  * Used by:        ./wide.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
  */
@@ -23,7 +24,7 @@
 }
 
 .wide-left .arena-ticker .draw-ticker {
-  max-height: calc(2 * max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem)) + 0.25rem);
+  max-height: calc(2 * max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem)) + 0.5rem);
   overflow: hidden;
 }
 
@@ -49,7 +50,7 @@
   --card-padding: calc(var(--fit, 1) * var(--sk-space-2));
   --cell-size: max(
     var(--sk-hit-target),
-    min(4.1rem, calc((100cqh - var(--fit, 1) * 8rem) / 5), calc((100cqw - 3.6rem) / 5))
+    min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3.6rem) / 5))
   );
   --cell-font: var(--w-lead);
 
@@ -59,7 +60,7 @@
 .sk-docked-main .wide .arena-cards .own-cards .live-card {
   --cell-size: max(
     calc(var(--sk-hit-target) - 2px),
-    min(4.1rem, calc((100cqh - var(--fit, 1) * 8rem) / 5), calc((100cqw - 3.6rem) / 5))
+    min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3.6rem) / 5))
   );
 }
 
@@ -104,7 +105,7 @@
 .wide .watch-cards.is-following .watch-card.live-card {
   --cell-size: max(
     calc(var(--fit, 1) * 2.2rem),
-    min(4.1rem, calc((100cqh - var(--fit, 1) * 8rem) / 5), calc((100cqw - 3rem) / 5))
+    min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3rem) / 5))
   );
   --cell-font: var(--w-lead);
 }

@@ -7,7 +7,7 @@
  *                 is smaller; at 1278×629 and lower the watched cards' cells are smaller; under
  *                 620 px the title takes the lead step and the numbers one row; under 1100 px
  *                 wide a watcher's round gives the left column more. Sizes follow the fit's
- *                 scale (./wide.css).
+ *                 scale (./wideBase.css).
  * Used by:        ./wide.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
  */
@@ -53,9 +53,29 @@
   }
 }
 
-/* The owner's window (1278×629) and lower: smaller cells, so all four watched cards are
-   whole. */
+/* The owner's window (1278×629) and lower: a smaller ball and closer patterns, so the left
+   column holds all of its parts, and smaller cells, so all four watched cards are whole. */
 @media (max-height: 649px) {
+  .wide-left .arena-ball .ball {
+    --ball-size: calc(var(--fit, 1) * 4.25rem);
+  }
+
+  .wide-left .arena-ticker p {
+    margin: 0;
+  }
+
+  .wide-left .side-panel {
+    padding-block: calc(var(--fit, 1) * 0.25rem);
+  }
+
+  .wide .side-panel h3 {
+    margin: 0;
+  }
+
+  .wide .pattern-rows {
+    gap: 0;
+  }
+
   .wide .watch-card.live-card {
     /* Above and under the cells: the head and the letters, whose text keeps its floor. */
     --cell-size: max(
