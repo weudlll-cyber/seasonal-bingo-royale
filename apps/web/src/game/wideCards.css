@@ -88,7 +88,7 @@
     calc((min(50cqw, 20rem) - 2rem) / 5),
     max(
       calc(var(--fit, 1) * 1.5rem),
-      min(3.4rem, calc((50cqh - max(var(--fit, 1) * 4.75rem, 3.75rem)) / 5))
+      min(3.4rem, calc((50cqh - max(var(--fit, 1) * 4.75rem, 4.5rem)) / 5))
     )
   );
   /* A card's numbers: 16 px or more (owner decision of 2026-11-20). */

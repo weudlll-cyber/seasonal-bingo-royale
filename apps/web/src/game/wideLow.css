@@ -83,7 +83,7 @@
       calc((min(50cqw, 20rem) - 2rem) / 5),
       max(
         calc(var(--fit, 1) * 1.3rem),
-        min(3.4rem, calc((50cqh - max(var(--fit, 1) * 4.75rem, 3.75rem)) / 5))
+        min(3.4rem, calc((50cqh - max(var(--fit, 1) * 4.75rem, 4.5rem)) / 5))
       )
     );
   }
@@ -117,7 +117,7 @@
   }
 
   .wide-left .arena-ticker .draw-ticker {
-    max-height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem));
+    max-height: calc(max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem)) + 0.25rem);
   }
 
   .wide :is(.side-panel, .standings-panel) h3 {
