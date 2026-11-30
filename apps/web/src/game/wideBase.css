@@ -24,13 +24,15 @@
   --w-small: max(var(--w-floor), calc(var(--fit, 1) * var(--sk-font-size-small)));
   --w-text: max(var(--w-floor), calc(var(--fit, 1) * var(--sk-font-size-body)));
   --w-lead: max(var(--w-floor), calc(var(--fit, 1) * var(--sk-font-size-lead)));
-  --w-title: max(var(--sk-floor-display), 1.5rem, calc(var(--fit, 1) * var(--sk-font-size-title)));
+  --w-title: max(var(--sk-floor-display), calc(var(--fit, 1) * var(--sk-font-size-title)));
 
   display: flex;
   flex-direction: column;
   gap: var(--w-gap);
   height: 100%;
   min-height: 0;
+  /* The title's tallest letters stay inside the fitted screen. */
+  padding-top: 0.25rem;
   font-size: var(--w-text);
 }
 

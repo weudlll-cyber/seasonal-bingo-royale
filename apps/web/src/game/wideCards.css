@@ -77,14 +77,14 @@
 
 .wide .watch-cards:not(.is-following) .watch-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, 30rem);
+  width: min(100%, 40rem);
 }
 
 .wide .watch-card.live-card {
   --card-padding: calc(var(--fit, 1) * 0.25rem);
   --cell-size: max(
     calc(var(--fit, 1) * 1.5rem),
-    min(3.4rem, calc((50cqh - var(--fit, 1) * 4.5rem) / 5), calc((50cqw - 2rem) / 5))
+    min(3.4rem, calc((50cqh - var(--fit, 1) * 4.5rem) / 5), calc((min(50cqw, 20rem) - 2rem) / 5))
   );
   /* A card's numbers: 16 px or more (owner decision of 2026-11-20). */
   --cell-font: max(1rem, var(--w-text));

@@ -80,7 +80,11 @@
     /* Above and under the cells: the head and the letters, whose text keeps its floor. */
     --cell-size: max(
       calc(var(--fit, 1) * 1.3rem),
-      min(3.4rem, calc((50cqh - max(var(--fit, 1) * 4.5rem, 3.4rem)) / 5), calc((50cqw - 2rem) / 5))
+      min(
+        3.4rem,
+        calc((50cqh - max(var(--fit, 1) * 4.5rem, 3.4rem)) / 5),
+        calc((min(50cqw, 20rem) - 2rem) / 5)
+      )
     );
   }
 }
