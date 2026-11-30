@@ -9,13 +9,16 @@
  *                 and the log's link; the draw controls and abort; the standings. Between
  *                 rounds, "Start next round" over the draw controls and abort in a column of
  *                 their own, so nothing covers them; the notices and the recap; the standings.
- *                 At the end the placement's list, and the prizes and the log's link.
- * Depends on:     react, ../components/*, ../game/*, ../playback (types), ../shell/sharedCall,
+ *                 At the end the placement's list with its explanation and buttons under it,
+ *                 and the prizes and the log's link. Where the columns cannot hold their parts,
+ *                 the kit's fit scales the screen (owner decision of 2026-11-30).
+ * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../game/*, ../playback (types), ../shell/sharedCall,
  *                 ./AbortMatch, ./HostDrawControls, ./StartNextRound
  * Used by:        ./HostConsole
  * Spec:           docs/spec/05-api-design.md §3; docs/spec/01-game-design.md §13;
  *                 docs/concepts/fit-audit.md §12
  */
+import { useFitScale } from '@seasonal/kit/react';
 import type { ReactElement, ReactNode } from 'react';
 
 import { FinalNotice } from '../components/FinalNotice.js';
@@ -52,8 +55,18 @@ export function WideConsole({
       live.match.nextRoundAt !== null ||
       currentRecap(live.view.recaps, view) !== null);
   const moment = view.finished ? 'result' : between ? 'pause' : 'round';
+  // Fitted again whenever what stands on the screen may have changed.
+  const fitted = useFitScale<HTMLDivElement>('bingo', `${String(live.seq)} ${moment}`, true, {
+    afterFonts: true,
+  });
   return (
-    <div className="host-console wide fit-window" data-testid="host-console" data-seq={live.seq}>
+    <div
+      ref={fitted}
+      className="host-console wide fit-window"
+      data-sk-game="bingo"
+      data-testid="host-console"
+      data-seq={live.seq}
+    >
       <MatchHead
         live={live}
         view={view}
@@ -101,7 +114,7 @@ function Prizes({ live, view }: Seen): ReactElement | null {
 function Round({ live, view }: Seen): ReactElement {
   return (
     <>
-      <section className="wide-col wide-left host-play">
+      <section className="wide-col wide-left host-play" data-sk-fit-fixed>
         <WideBall
           result={live.view}
           view={view}
@@ -111,7 +124,7 @@ function Round({ live, view }: Seen): ReactElement {
         <Prizes live={live} view={view} />
         <MatchLogLink banners={view.banners} />
       </section>
-      <section className="wide-col wide-mid host-controls">
+      <section className="wide-col wide-mid host-controls" data-sk-fit-fixed>
         <FinalNotice result={live.view} view={view} strip />
         <Controls live={live} view={view} />
       </section>
@@ -123,11 +136,17 @@ function Pause({ live, view }: Seen): ReactElement {
   const recap = currentRecap(live.view.recaps, view);
   return (
     <>
-      <section className="wide-col wide-left host-controls">
+      <section className="wide-col wide-left host-controls" data-sk-fit-fixed>
         <StartNextRound live={live} view={view} />
         <Controls live={live} view={view} />
       </section>
-      <ScrollBox className="wide-col wide-mid" role="region" aria-label="Round news" tabIndex={0}>
+      <ScrollBox
+        className="wide-col wide-mid"
+        role="region"
+        aria-label="Round news"
+        tabIndex={0}
+        data-sk-fit-fixed
+      >
         <FinalNotice result={live.view} view={view} strip />
         {recap === null ? null : (
           <Interlude
@@ -151,17 +170,14 @@ function Pause({ live, view }: Seen): ReactElement {
 function Ended({ live, view }: Seen): ReactElement {
   return (
     <>
-      <ScrollBox
-        className="wide-col wide-left host-end"
-        role="region"
-        aria-label="Final placement"
-        tabIndex={0}
-      >
+      <section className="wide-col wide-left host-end">
         <FinalPlacement result={live.view} view={view} wide />
-        <EndActions host code={live.match.code} />
-        <ResultCallLink />
-      </ScrollBox>
-      <section className="wide-col wide-mid">
+        <div className="wide-links">
+          <EndActions host code={live.match.code} />
+          <ResultCallLink />
+        </div>
+      </section>
+      <section className="wide-col wide-mid" data-sk-fit-fixed>
         <Prizes live={live} view={view} />
         <MatchLogLink banners={view.banners} />
       </section>

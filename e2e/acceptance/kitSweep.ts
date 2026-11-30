@@ -18,9 +18,10 @@
  *                 line, so one run sees every screen. A re-check after a fix is narrowed:
  *                 SBR_SWEEP_SCREENS names the screens, SBR_SWEEP_SIZES the sizes (light only),
  *                 SBR_SWEEP_FONTS the root fonts, SBR_SWEEP_AXE="off" leaves axe out (a size or
- *                 spacing fix) and "contrast" runs its contrast rule alone (a colour fix).
+ *                 spacing fix) and "contrast" runs its contrast rule alone (a colour fix). With
+ *                 SBR_SCAN=1 a screen is only scanned for boxes that scroll (./scrollScan).
  * Depends on:     node:fs, node:path, @axe-core/playwright, @playwright/test,
- *                 @seasonal/kit/testing, ../devStack, ./fitProbe
+ *                 @seasonal/kit/testing, ../devStack, ./fitProbe, ./scrollScan
  * Used by:        ./fitAudit.spec, ./websiteSweep
  * Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
  */
@@ -40,6 +41,7 @@ import {
 
 import { REPO_ROOT } from '../devStack.js';
 import { probe } from './fitProbe.js';
+import { SCAN, scanScreen } from './scrollScan.js';
 
 const sizeOf = (name: string): Size => {
   const [width = 0, height = 0] = name.split('x').map(Number);
@@ -213,6 +215,11 @@ export async function kitLooks(
 ): Promise<void> {
   // Narrowed by the full name, its mode included ("website-results-player").
   if (ONLY_SCREENS !== null && !ONLY_SCREENS.includes(screen)) return;
+  if (SCAN) {
+    await open(page);
+    await scanScreen(page, screen);
+    return;
+  }
   mkdirSync(path.dirname(LOG), { recursive: true });
   // A recap's next card comes by a timer and fades in while axe may be reading (the kit waits
   // for stillness before axe, not during it): these screens show their cards without the fade.

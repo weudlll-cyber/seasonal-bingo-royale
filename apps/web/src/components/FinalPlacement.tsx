@@ -13,8 +13,9 @@
  *                 rows below it (royale). Names link to profiles when `profileHref` is passed. Frame:
  *                 the kit's `ResultFrame` as a dense panel (`panel={{ level: 3 }}`, `dense`, K93);
  *                 the frame's look is the kit's (frames.css, K47), ./results.css styles Bingo's content.
- *                 In the wide form (owner decision of 2026-11-28) the line on how places are
- *                 decided stands under the list.
+ *                 In the wide form (owner decisions of 2026-11-28 and 2026-11-30) the frame
+ *                 scrolls in a box of its own with a "More below" sign, and the line on how
+ *                 places are decided stands under it, always in view.
  * Depends on:     react, @seasonal/kit/react (ResultFrame), ./Podium, ./RankRow, ./Playback
  *                 (props), ../game/labels, ../playback, ../shell/session (useScreens), ../types,
  *                 ./results.css
@@ -27,6 +28,7 @@ import type { ReactElement } from 'react';
 
 import type { PlaybackProps } from './Playback.js';
 import { Podium } from './Podium.js';
+import { ScrollBox } from './ScrollBox.js';
 import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
 import { prizeName } from '../game/labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
@@ -81,7 +83,9 @@ export function FinalPlacement({
   );
   return wide ? (
     <>
-      {frame}
+      <ScrollBox className="final-list" role="region" aria-label="Final placement" tabIndex={0}>
+        {frame}
+      </ScrollBox>
       {rule}
     </>
   ) : (

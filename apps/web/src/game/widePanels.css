@@ -7,7 +7,8 @@
  * Responsibility: the one head row (./MatchHead) with its rules link, the slim notice strips,
  *                 the recap in its compact form (./Interlude), the patterns' line, the status's
  *                 season marks, and the "Whole match log" link with the sheet it opens
- *                 (../components/MatchLogLink), and the final placement's sizes. Kit tokens only.
+ *                 (../components/MatchLogLink). Kit tokens only; the sizes follow the fit's
+ *                 scale (./wide.css; the log's sheet over the screen does not).
  * Used by:        ./wide.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
@@ -30,7 +31,7 @@
 
 .match-head h1 {
   margin: 0;
-  font-size: var(--sk-font-size-title);
+  font-size: var(--w-title);
   overflow-wrap: anywhere;
 }
 
@@ -83,7 +84,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: var(--sk-font-size-body);
+  font-size: var(--w-text);
 }
 
 .log-overlay {
@@ -127,14 +128,14 @@
 .notice-strip {
   display: block;
   margin: 0;
-  padding: 0.25rem var(--sk-space-2);
-  font-size: var(--sk-font-size-body);
+  padding: calc(var(--fit, 1) * 0.25rem) var(--sk-space-2);
+  font-size: var(--w-text);
   font-weight: var(--sk-font-weight-strong);
 }
 
 .notice-strip :is(p, strong) {
   margin: 0;
-  font-size: var(--sk-font-size-body);
+  font-size: var(--w-text);
 }
 
 /* "Back to the call" and the log's link share a line where it holds both. */
@@ -150,7 +151,7 @@
 }
 
 .interlude--compact {
-  gap: 0.25rem;
+  gap: calc(var(--fit, 1) * 0.25rem);
 }
 
 .interlude--compact .interlude-head {
@@ -159,7 +160,12 @@
 }
 
 .interlude--compact h3 {
-  font-size: var(--sk-font-size-body);
+  font-size: var(--w-text);
+}
+
+.interlude--compact .rank-row {
+  min-height: max(var(--sk-floor-row), calc(var(--fit, 1) * var(--sk-space-4)));
+  padding-block: 0;
 }
 
 .interlude--compact .interlude-nav {
@@ -207,7 +213,7 @@
 .patterns-line {
   margin: 0;
   overflow: hidden;
-  font-size: var(--sk-font-size-small);
+  font-size: var(--w-small);
   white-space: nowrap;
 }
 
@@ -223,33 +229,4 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sk-space-1);
-}
-
-/* The final placement: its heading in body bold, the own place in lead bold, places one line
-   high, so at least 7 are whole above the chat strip at 1280×720 (owner decision of
-   2026-11-24). */
-.wide .sk-result .sk-result-head > h3:first-child {
-  font-size: var(--sk-font-size-body);
-  font-weight: var(--sk-font-weight-strong);
-}
-
-.wide .sk-result .final-own {
-  font-size: var(--sk-font-size-lead);
-}
-
-.wide .final-rule {
-  margin: 0;
-  font-size: var(--sk-font-size-small);
-}
-
-.wide .sk-result .rank-row,
-.wide .sk-result .podium-step {
-  min-height: var(--sk-space-3);
-  padding-block: 0;
-}
-
-.wide .sk-result .rank-divider {
-  margin: 0;
-  padding-block: 0;
-  line-height: 1.15;
 }

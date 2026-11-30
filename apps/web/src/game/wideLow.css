@@ -1,0 +1,132 @@
+/**
+ * @file   apps/web/src/game/wideLow.css
+ * @module web/game
+ * @brief  The wide match screens in low and narrow desktop windows.
+ *
+ * Responsibility: under 760 px high the page, the head and the parts stand closer and the ball
+ *                 is smaller; at 1278×629 and lower the watched cards' cells are smaller; under
+ *                 620 px the title takes the lead step and the numbers one row; under 1100 px
+ *                 wide a watcher's round gives the left column more. Sizes follow the fit's
+ *                 scale (./wide.css).
+ * Used by:        ./wide.css (@import)
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
+ */
+
+/* A low window: the page, the head and the parts stand closer. */
+@media (max-height: 759px) {
+  #root:has(.wide) > .shell-main {
+    padding-block: var(--sk-space-1);
+  }
+
+  .wide .match-head h1 {
+    line-height: 1.1;
+  }
+
+  .wide-left .arena-ball .ball {
+    --ball-size: calc(var(--fit, 1) * min(5.5rem, 12.5vh));
+  }
+
+  /* The small ball takes the smaller step, so its number stays inside. */
+  .wide .ball-number {
+    font-size: var(--w-lead);
+  }
+
+  .arena.wide,
+  .host-console.wide,
+  .wide-col {
+    gap: calc(var(--fit, 1) * 0.25rem);
+  }
+
+  .wide .sk-panel {
+    padding-block: var(--w-gap);
+  }
+
+  .wide .host-draw {
+    min-height: max(
+      var(--sk-floor-target),
+      calc(var(--fit, 1) * (var(--sk-space-4) + var(--sk-space-3)))
+    );
+  }
+
+  .wide .host-controls .sbr-stack {
+    gap: var(--w-gap);
+  }
+}
+
+/* The owner's window (1278×629) and lower: smaller cells, so all four watched cards are
+   whole. */
+@media (max-height: 649px) {
+  .wide .watch-card.live-card {
+    /* Above and under the cells: the head and the letters, whose text keeps its floor. */
+    --cell-size: max(
+      calc(var(--fit, 1) * 1.3rem),
+      min(3.4rem, calc((50cqh - max(var(--fit, 1) * 4.5rem, 3.4rem)) / 5), calc((50cqw - 2rem) / 5))
+    );
+    --cell-font: var(--w-small);
+  }
+}
+
+/* A narrow desktop: a watcher's patterns need the left column wider, and between rounds the
+   watched cards the middle, so each head is one line. */
+@media (max-width: 1099px) {
+  .wide-grid--round {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .wide-grid--pause:has(.watch-cards) {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.5fr) minmax(0, 0.85fr);
+  }
+}
+
+/* Lower still (1024×600 and the like): the kit's smaller type step for the title and the
+   panels' headings, one row of numbers. */
+@media (max-height: 619px) {
+  .wide .match-head h1 {
+    font-size: var(--w-lead);
+  }
+
+  .wide-left .arena-ball .ball {
+    --ball-size: calc(var(--fit, 1) * 4rem);
+  }
+
+  .wide-left {
+    gap: 2px;
+  }
+
+  .wide-left .arena-ticker .draw-ticker {
+    max-height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem));
+  }
+
+  .wide :is(.side-panel, .standings-panel) h3 {
+    margin: 0;
+    font-size: var(--w-text);
+  }
+
+  .wide .pattern-rows {
+    gap: 0;
+  }
+
+  .wide :is(.pattern-name, .pattern-points, .pattern-first) {
+    font-size: var(--w-small);
+  }
+
+  .wide .host-draw,
+  .wide .host-controls .sk-btn--big {
+    min-height: var(--sk-hit-target);
+    padding-block: var(--w-gap);
+    font-size: var(--w-lead);
+  }
+
+  .wide .host-controls .sk-panel {
+    padding-inline: var(--w-gap);
+  }
+
+  .wide .host-controls .sbr-stack {
+    gap: calc(var(--fit, 1) * 0.25rem);
+  }
+
+  .wide .host-controls p {
+    margin: 0;
+    font-size: var(--w-small);
+  }
+}

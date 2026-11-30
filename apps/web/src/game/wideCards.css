@@ -1,0 +1,110 @@
+/**
+ * @file   apps/web/src/game/wideCards.css
+ * @module web/game
+ * @brief  The ball, the newest numbers and the cards of the wide match screens (owner decisions
+ *         of 2026-11-28 and 2026-11-30).
+ *
+ * Responsibility: the left column's ball and two rows of numbers; the player's own card, sized
+ *                 from its column, its cells never under a touch target (42 px above the chat
+ *                 strip, owner decision of 2026-11-27, K18); the four watched cards, two by two,
+ *                 all one width and one height, and a followed card alone. Sizes follow the
+ *                 fit's scale (./wide.css).
+ * Used by:        ./wide.css (@import)
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
+ */
+
+/* The left column: the ball, the newest numbers in two rows. */
+.wide-left .arena-ball .ball {
+  --ball-size: calc(var(--fit, 1) * min(7rem, 15vh));
+}
+
+.wide-left .arena-ball {
+  align-self: center;
+}
+
+.wide-left .arena-ticker .draw-ticker {
+  max-height: calc(2 * max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem)) + 0.25rem);
+  overflow: hidden;
+}
+
+.wide .arena-ticker .draw-ticker > * {
+  height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem));
+  line-height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.55rem));
+}
+
+.wide .ball-number {
+  font-size: var(--w-title);
+}
+
+.wide .ball-letter {
+  font-size: var(--w-small);
+}
+
+/* The cards fill their column: the cell from its width and height. */
+.wide-col.arena-cards {
+  container-type: size;
+}
+
+.wide .arena-cards .own-cards .live-card {
+  --card-padding: calc(var(--fit, 1) * var(--sk-space-2));
+  --cell-size: max(
+    var(--sk-hit-target),
+    min(4.1rem, calc((100cqh - var(--fit, 1) * 8rem) / 5), calc((100cqw - 3.6rem) / 5))
+  );
+  --cell-font: var(--w-lead);
+
+  gap: var(--w-gap);
+}
+
+.sk-docked-main .wide .arena-cards .own-cards .live-card {
+  --cell-size: max(
+    calc(var(--sk-hit-target) - 2px),
+    min(4.1rem, calc((100cqh - var(--fit, 1) * 8rem) / 5), calc((100cqw - 3.6rem) / 5))
+  );
+}
+
+.wide .own-cards .live-card > div {
+  gap: calc(var(--fit, 1) * 6px) !important;
+}
+
+/* The four watched cards, two by two: one width each (half the column), a head of one line,
+   so all are one size. */
+.wide .watch-cards,
+.wide .watch-grid {
+  gap: 0.25rem;
+}
+
+.wide .watch-cards:not(.is-following) .watch-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 30rem);
+}
+
+.wide .watch-card.live-card {
+  --card-padding: calc(var(--fit, 1) * 0.25rem);
+  --cell-size: max(
+    calc(var(--fit, 1) * 1.5rem),
+    min(3.4rem, calc((50cqh - var(--fit, 1) * 4.5rem) / 5), calc((50cqw - 2rem) / 5))
+  );
+  --cell-font: var(--w-text);
+
+  border-radius: var(--sk-radius);
+}
+
+.wide .watch-card > div {
+  gap: 2px !important;
+}
+
+.wide .watch-head {
+  max-width: 100%;
+  font-size: var(--w-small);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.wide .watch-cards.is-following .watch-card.live-card {
+  --cell-size: max(
+    calc(var(--fit, 1) * 2.2rem),
+    min(4.1rem, calc((100cqh - var(--fit, 1) * 8rem) / 5), calc((100cqw - 3rem) / 5))
+  );
+  --cell-font: var(--w-lead);
+}

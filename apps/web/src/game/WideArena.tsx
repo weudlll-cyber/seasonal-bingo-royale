@@ -10,14 +10,18 @@
  *                 own; others: the watched ones), and at the right a player's short status
  *                 over the standings; between rounds, the notice strips and the recap at the
  *                 left, the cards, the standings; at the end the placement's list, the own
- *                 card and the status with the patterns. Nothing is computed here.
- * Depends on:     react, ../components/*, ../league/playerHref, ../playback (types),
+ *                 card and the status with the patterns. Where the columns cannot hold their
+ *                 parts, the kit's fit scales the screen (owner decision of 2026-11-30); the
+ *                 parts that must fit are marked, the long lists are not. Nothing is computed
+ *                 here.
+ * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../league/playerHref, ../playback (types),
  *                 ../shell/sharedCall, ./ArenaCards, ./AwaySummary, ./EndActions, ./HostLink,
  *                 ./Interlude, ./MatchHead, ./Registration (whenText), ./WideBall, ./labels,
  *                 ./useLiveMatch (types), ./wide.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
+import { useFitScale } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { CutScreen } from '../components/CutScreen.js';
@@ -73,9 +77,22 @@ export function WideArena(props: WideArenaProps): ReactElement {
       ? 'round'
       : 'pause';
   const withCard = moment !== 'result' || owner !== undefined;
+  // Fitted again whenever what stands on the screen may have changed.
+  const fitted = useFitScale<HTMLDivElement>(
+    'bingo',
+    `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`,
+    true,
+    { afterFonts: true },
+  );
   return (
     // data-seq: the server's event number this screen shows (the play-through compares it).
-    <div className="arena wide fit-window" data-testid="arena" data-seq={live.seq}>
+    <div
+      ref={fitted}
+      className="arena wide fit-window"
+      data-sk-game="bingo"
+      data-testid="arena"
+      data-seq={live.seq}
+    >
       <MatchHead
         live={live}
         view={view}
@@ -126,7 +143,7 @@ function RoundLeft(seen: Seen): ReactElement {
   const { live, view, watching } = seen;
   const tapping = !watching && live.view.markingMode !== 'auto';
   return (
-    <section className="wide-col wide-left">
+    <section className="wide-col wide-left" data-sk-fit-fixed>
       <Notices {...seen} />
       <WideBall
         result={live.view}
@@ -146,7 +163,13 @@ function PauseLeft(seen: Seen): ReactElement | null {
   const recap = currentRecap(live.view.recaps, view);
   if (recap === null) return null;
   return (
-    <ScrollBox className="wide-col wide-left" role="region" aria-label="Round news" tabIndex={0}>
+    <ScrollBox
+      className="wide-col wide-left"
+      role="region"
+      aria-label="Round news"
+      tabIndex={0}
+      data-sk-fit-fixed
+    >
       {/* The cut's outcome stays until the next round starts. */}
       <CutScreen cut={view.lastCut} strip />
       <Notices {...seen} />
@@ -172,6 +195,7 @@ function Cards({ live, view, watching, followed, follow }: Seen): ReactElement {
     <section
       className="wide-col wide-mid arena-cards"
       aria-label={watching ? 'Watched cards' : 'Your cards'}
+      data-sk-fit-fixed
     >
       {watching ? (
         <Watching
@@ -212,22 +236,23 @@ function ResultColumns(seen: Seen): ReactElement {
   const { live, view, owner } = seen;
   return (
     <>
-      <ScrollBox
-        className="wide-col wide-left"
-        role="region"
-        aria-label="Final placement"
-        tabIndex={0}
-      >
+      <section className="wide-col wide-left">
         <FinalPlacement result={live.view} view={view} profileHref={playerHref} wide />
-        <EndActions host={false} code={live.match.code} />
-        <ResultCallLink />
-      </ScrollBox>
+        <div className="wide-links">
+          <EndActions host={false} code={live.match.code} />
+          <ResultCallLink />
+        </div>
+      </section>
       {owner === undefined ? null : (
-        <section className="wide-col wide-mid arena-cards" aria-label="Your cards">
+        <section
+          className="wide-col wide-mid arena-cards"
+          aria-label="Your cards"
+          data-sk-fit-fixed
+        >
           <OwnCards live={live} view={view} />
         </section>
       )}
-      <aside className="wide-col wide-right">
+      <aside className="wide-col wide-right" data-sk-fit-fixed>
         {owner === undefined ? null : (
           <OwnerStatusFor result={live.view} view={view} owner={owner} short />
         )}
