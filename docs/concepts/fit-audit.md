@@ -491,3 +491,18 @@ After the owner's look, Bingo planning drafted every screen in the owner's windo
 **Which page is wide:** `useWideScreen` (from 960 px and 52 root-font steps); the same layout stands above the chat strip in website mode, so the docked stylesheets of §8 and §10 are gone. Narrower, and at a large font, the stacked screens of before render unchanged.
 
 **The kit's fit** (`useFitScale('bingo')`, floor 0.6) is not used: the layouts fit by themselves or, in the tightest windows, leave one column scrolling; what does is listed in docs/MORNING.md.
+
+## 13. The look at the owner's window (owner decisions of 2026-11-30, D67)
+
+Bingo planning measured the held preview matches at 1278×629 in website mode (the strip 100 px, the game area 416 px). Decided and built:
+
+| Found                                                                                                        | Now                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The player's round: the left column scrolled 29 px, the patterns wrapped, the middle far wider than the card | The middle is as wide as the card needs (it follows the window's height), the left column takes the rest; under 650 px high a smaller ball and closer patterns.   |
+| The spectator's four followed cards unequal (181 and 126 px), their box scrolling 4 px                       | One width each; in a low window wider than high with the season icon beside the number, so 16 px numbers stay apart.                                              |
+| The result's whole left column scrolled, the buttons out of sight                                            | Only the placement's list scrolls (7 places or more at 1280×720); the explanation, "Back to the lobby", "Verify this match" and "Back to the call" stay under it. |
+| Columns scrolling at 1024×600, spectators seeing two cards                                                   | The kit's fit: `useFitScale('bingo')` on the wide screens and the console, down to 0.6.                                                                           |
+
+**How the fit is wired** (`game/wideBase.css`): the wide screen's steps follow `--fit` and keep the kit's floors, in rem as well, so a reader's larger root font is not shrunk away; targets stay 44 px (42 above the chat strip, K18). The columns that must fit carry `data-sk-fit-fixed`; the long lists do not. What stands around a card's cells has a floor in the cell's formula, so a smaller scale never makes a card larger. At full size the screens are as before; the fit is below 1 only at 1024×600 (the website pause: 0.91 to 0.98).
+
+**The scan** (`SBR_SCAN=1`, `e2e/acceptance/scrollScan.ts`): every screen of the audit at 1278×629, 1280×720 and 1024×600, every box whose content is higher than itself by more than 1 px. Only the long lists of G2 are left (docs/MORNING.md has the table).
