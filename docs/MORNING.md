@@ -2,6 +2,13 @@
 
 ## 2026-12-01: release v1.0.0, rehearsed with its signed image
 
+### Stopped: PR #80 is NOT merged; v1.0.0 carries a known vulnerability
+
+- The `security` job of PR #80 is red (job 142484315424, `pnpm audit` of the production dependencies): **GHSA-v775-f652-7rv6** (high, CVSS 7.5), `engine.io` below 6.6.12, here 6.6.11 through `socket.io` 4.8.4. Fixed in 6.6.12. Every other check on that head was green.
+- The advisory entered GitHub's database today. The PR changes no dependency: `master` has the same version, so its next CI run would be red too. The open Renovate branches do not carry the fix.
+- What it says: without signing in, a crafted upgrade request that is dropped at once can crash the Node process. **The published image v1.0.0 contains the affected version.** Whether the website's proxy in front of the game lets the attack through was not checked.
+- Nothing was merged, no dependency changed, the tag and the release are untouched (the task: at a fork, leave master and the release unchanged).
+
 ### The release
 
 - The annotated tag `v1.0.0` on `c0c9ca9` (CI 46545093289 and CodeQL 46545092698 were green there). Only this tag was pushed.
@@ -22,13 +29,14 @@ One run. The installer pulled the image by the digest above after checking its s
 
 ### Needs your word next
 
-| What                                                                                 | Proposal                                                                       |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| The website's update on its server (GO-LIVE step 3; no rehearsal covers it)          | Do it with the website's own guide, after its backup.                          |
-| The move of Bingo to the VPS (GO-LIVE steps 4 to 7), together with you               | After the website's update; install v1.0.0 with the command in GO-LIVE step 4. |
-| Rehearse the release in own-Caddy mode too?                                          | Only if the website on the VPS runs its own Caddy.                             |
-| Protect the release tags on GitHub (no update, no deletion of `v*`, as the kit does) | Yes: Settings → Rules → Rulesets (not checked whether one exists).             |
-| Drop the building fallback (spec 09, BACKLOG WP-27)?                                 | Keep it until the first update on the VPS has taken a release.                 |
+| What                                                                                 | Proposal                                                                                               |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Fix GHSA-v775-f652-7rv6 first: `engine.io` 6.6.12 on a branch, merge, tag `v1.0.1`?  | Yes, as the next task, with one rehearsal of v1.0.1; then merge PR #80. Do not move v1.0.0 to the VPS. |
+| The website's update on its server (GO-LIVE step 3; no rehearsal covers it)          | Do it with the website's own guide, after its backup.                                                  |
+| The move of Bingo to the VPS (GO-LIVE steps 4 to 7), together with you               | After the fix and the website's update; install the fixed release (GO-LIVE step 4).                    |
+| Rehearse the release in own-Caddy mode too?                                          | Only if the website on the VPS runs its own Caddy.                                                     |
+| Protect the release tags on GitHub (no update, no deletion of `v*`, as the kit does) | Yes: Settings → Rules → Rulesets (not checked whether one exists).                                     |
+| Drop the building fallback (spec 09, BACKLOG WP-27)?                                 | Keep it until the first update on the VPS has taken a release.                                         |
 
 ### Noticed, left alone
 

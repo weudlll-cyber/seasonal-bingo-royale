@@ -8,6 +8,8 @@ The steps below were rehearsed on 2026-12-01 against the real website installer,
 
 ## 1. Before the move
 
+**Do not move v1.0.0:** its image contains `engine.io` 6.6.11 (GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process; fixed in 6.6.12). Wait for the release that has the fix, rehearse it, and read its tag for `v1.0.0` below.
+
 1. **Versions.** Rehearsed together on 2026-12-01, each with a backup restored into a fresh server: website master `92d73dd` with Bingo **v1.0.0** (`c0c9ca9`, the signed image, nginx mode; docs/BACKLOG.md part two, "REHEARSAL-RELEASE-1.0.0"), and with Bingo master `8d5e1a2` built on the server (both modes; "REHEARSAL-2026-12-01"). The release was not rehearsed in own-Caddy mode. Use the website's master (a newer one is fine when its CI is green) and Bingo's newest release (docs/TAGS.md).
 2. **DNS.** Nothing new. Bingo uses the website's domain. Check that `https://<website domain>/` opens in the browser.
 3. **The age key.** You need the public key (`age1…`) for Bingo's backups. It is the line `Public key: age1…` of your `sbr-age-key.txt` (operator guide §1 step 3). The private key stays on your PC.
