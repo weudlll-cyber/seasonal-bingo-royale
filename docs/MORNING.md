@@ -1,5 +1,20 @@
 # Morning sheet
 
+## 2026-12-01 (night): the move and backup guides rewritten from the real move
+
+Docs only; no code, no tag, nothing on the VPS.
+
+- `docs/GO-LIVE.md` is rewritten as the guide of the move and of any repeat. Every step says where it is typed (server window, new PC window, browser). New: "Before you start", "Where things are" (server and PC), the read-only check `grep '^BINGO=' /etc/seasonal/install.conf`, the two stops (BINGO not yes; `destination path 'sbr' already exists`) with the way past them, the e-mail question that is asked although `/etc/seasonal/operator.env` has an address, the first backup, the pull with the SSH alias, the drill from the PC with the "key is gone" check, the pitfalls, the pending reboot.
+- `docs/operator-guide.md` §5: the pull with `-Server backup-pull@<alias>`, the OneDrive note, the drill with the alias, the "key is gone" check.
+- `docs/BACKLOG.md` part two: MOVE-2026-12-01; `docs/OPEN.md` follows.
+
+### Decisions at forks (the more cautious wording)
+
+- **`/root/sbr`:** read from `ops/install.sh` and `ops/lib/config.sh` (`build_image`): the installer clones its own copy into `/opt/sbr/src`, also with the release image, and updates run from there. The guide says the clone is not needed after a successful install and may be deleted once `sudo sbr status` is healthy; leaving it is harmless. I did not look at the server.
+- **Website step 3:** the guide gives `--bingo` for a website already updated (what the owner used) and `--update --bingo` for one not yet updated,. The downtime of the website's restart is worded "a few seconds", as in the old guide; the owner reported only that the site was healthy afterwards.
+- **The "key is gone" answer** is written as `No such file or directory`, the part the owner reported; the exact prefix of `ls` may differ.
+- **No address, alias name, e-mail or key** is in the files: `<VPS address>`, `<alias>`, `<your e-mail>`, `age1…`.
+
 ## 2026-12-01 (evening): three advisories fixed, v1.0.1 released and rehearsed
 
 ### Fixes
