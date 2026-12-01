@@ -2,13 +2,13 @@
 
 The step-by-step sheet for the move. Bingo goes onto the VPS where the Seasonal Entertainment website already runs. It lives at `https://<website domain>/games/bingo/`. Players sign in with their website account.
 
-Every step below was rehearsed on 2026-11-23 against the real website installer, in a throw-away Ubuntu 24.04 server (`bash ops/test/real-site.sh nginx master` and `… caddy master`; results in docs/BACKLOG.md part two). One step was not rehearsed that way: updating a website that is already running (step 3). The rehearsal installs the website fresh. The website's own tests cover its update.
+Every step below was rehearsed on 2026-12-01 against the real website installer, in a throw-away Ubuntu 24.04 server (`bash ops/test/real-site.sh nginx master` and `… caddy master`; results in docs/BACKLOG.md part two). One step was not rehearsed that way: updating a website that is already running (step 3). The rehearsal installs the website fresh. The website's own tests cover its update.
 
 `<…>` means: put in your value. Type everything else exactly as shown.
 
 ## 1. Before the move
 
-1. **Versions.** Rehearsed together: website master `e71c654` and Bingo master `3c0888d` (2026-11-23, both modes, with a backup restored into a fresh server; docs/BACKLOG.md part two, "REHEARSAL-FINAL" and "PROD-AUDIT"). Use master of both; a newer one is fine when its CI is green.
+1. **Versions.** Rehearsed together: website master `92d73dd` and Bingo master `8d5e1a2` (2026-12-01, both modes, with a backup restored into a fresh server; docs/BACKLOG.md part two, "REHEARSAL-2026-12-01"). Use master of both; a newer one is fine when its CI is green.
 2. **DNS.** Nothing new. Bingo uses the website's domain. Check that `https://<website domain>/` opens in the browser.
 3. **The age key.** You need the public key (`age1…`) for Bingo's backups. It is the line `Public key: age1…` of your `sbr-age-key.txt` (operator guide §1 step 3). The private key stays on your PC.
 4. **A backup of the website.** On the VPS:

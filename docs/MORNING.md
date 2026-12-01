@@ -1,5 +1,36 @@
 # Morning sheet
 
+## Night of 2026-12-01: PR #78 merged, the move rehearsed
+
+### Merged
+
+- PR #78 into `master` as the merge commit `8d5e1a2a54e5937fd1cba58be27cdaa43df4f82b` (not squashed), with every check green on its head `7d404f4`. The branch is deleted; `git ls-remote` shows `master` and the two open Renovate branches.
+- CI of the merge commit on `master`: CI run 46534369323 and CodeQL 46534368772, all jobs green (`verify`, `coverage-integration`, `security`, `docs`, `image`, `scan`, `e2e (chromium)`).
+- It brings kit v0.42.1, the fit fixes at a large font, the 44 px phone cells (D68) and your decisions of the evening (below).
+
+### Rehearsal (the website installer, throw-away Ubuntu 24.04)
+
+Website master `92d73dd`, Bingo master `8d5e1a2`, one mode after the other, nothing kept.
+
+| Mode      | Checks           | Drill (backup restored into a fresh server)                                            | Result     |
+| --------- | ---------------- | -------------------------------------------------------------------------------------- | ---------- |
+| nginx     | 127 PASS, 0 FAIL | passed: 29 tables with equal row counts, 26 migrations, seed key, stored recovery code | **passed** |
+| own Caddy | 111 PASS, 0 FAIL | passed: the same                                                                       | **passed** |
+
+Both ran install, browser phases P1 to P6, a re-run, `sbr update`, `sbr rollback` and the update again with `sbr confirm`, backup and drill, `sbr uninstall`. The image was built on the test server from the source: there is no release image yet.
+
+### Needs your word next
+
+| What                                                                                  | Proposal                                                                           |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| The first release: the tag `v1.0.0` on a green `master` commit                        | Yes, then one rehearsal of the install with the signed image (operator guide §6b). |
+| The website's update on its server (GO-LIVE step 3; the one step no rehearsal covers) | Do it with the website's own guide, after its backup.                              |
+| The move of Bingo to the VPS (GO-LIVE steps 4 to 7)                                   | After the two above.                                                               |
+
+### On this PC
+
+The dev server runs on `master`: <http://localhost:5390/>. The rehearsal needed no port of it, so it was not stopped.
+
 ## Owner decisions of 2026-11-30 (evening)
 
 | What                                                   | Decision                                                       |
@@ -11,7 +42,7 @@
 | The development badge over the test page's text        | Allowed; declared in the sweep (`e2e/acceptance/kitSweep.ts`). |
 | PR #78                                                 | Merge as a merge commit once every check on its head is green. |
 
-## Phone card: 44 px cells (owner decision of 2026-11-30, D68; same branch, draft PR #78, NOT merged)
+## Phone card: 44 px cells (owner decision of 2026-11-30, D68; PR #78, merged 2026-12-01)
 
 The open question about 35 px cells is decided: **44 px**. The room comes from the match head and, on the smallest phone, from the hint line.
 
@@ -34,7 +65,7 @@ The open question about 35 px cells is decided: **44 px**. The room comes from t
 
 Checks: typecheck, lint, 322 web unit tests (the two new ones failed first); the kit's checks (no axe, light) on the screens with the own card or the head, narrowed to the sizes asked, re-run after each of two corrections; website mode once. No full suite on this PC; CI does the rest.
 
-## Kit v0.42.1 (owner decision of 2026-11-30; branch `feat/kit-0.42`, draft PR #78, NOT merged)
+## Kit v0.42.1 (owner decision of 2026-11-30; branch `feat/kit-0.42`, PR #78, merged 2026-12-01)
 
 ### What to open
 
@@ -106,9 +137,8 @@ Player screens at five sizes after the last change: only the 35 px cells of that
 
 ### Needs the owner's word
 
-| Question            | Proposal                                 |
-| ------------------- | ---------------------------------------- |
-| Merge draft PR #78? | After your look: yes, as a merge commit. |
+| Question | Proposal |
+| -------- | -------- |
 
 ### Kit findings
 
