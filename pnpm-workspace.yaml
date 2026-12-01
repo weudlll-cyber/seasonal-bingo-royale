@@ -42,3 +42,6 @@ overrides:
   # 3.1.9 and 4.2.3 are the patch releases that fix them.
   fast-uri@3.1.8: 3.1.9
   fast-uri@4.2.2: 4.2.3
+  # socket.io-adapter 2.5.8 and engine.io-client 6.6.7 (socket.io 4.8.4) pin ws ~8.21.0
+  # (GHSA-37g9-w4hg-h9qr, high); 8.23.0 is the lowest 8.x release that fixes it.
+  ws@8.21.3: 8.23.0

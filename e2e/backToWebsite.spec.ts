@@ -20,7 +20,7 @@ import { expect, request, test, type APIRequestContext, type Page } from '@playw
 import { captureLook, DESKTOP, PHONE } from '@seasonal/kit/testing';
 
 import { CLIENT_URL } from './devStack.js';
-import { SHOTS_DIR } from './screens.js';
+import { captureRunningLook, SHOTS_DIR } from './screens.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 import { FROM_THIS_SITE } from './fromThisSite.js';
 
@@ -183,14 +183,14 @@ test('every main screen shows the way back at the top left (screenshots for the 
     expect((await post(host, `/matches/${code}/start`, {})).ok()).toBe(true);
     await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
     await expectBackLink(player);
-    await captureLook(player, SHOTS_DIR, 'back-match');
+    await captureRunningLook(player, SHOTS_DIR, 'back-match');
     // A guest of the website watching the same match.
     const guest = await (await browser.newContext()).newPage();
     await guest.goto(`${stack.origin}${BASE}/#/match/${code}`);
     await expect(guest.getByTestId('arena')).toBeVisible();
     await expect(guest.getByTestId('sign-in')).toBeVisible();
     await expectBackLink(guest);
-    await captureLook(guest, SHOTS_DIR, 'back-guest');
+    await captureRunningLook(guest, SHOTS_DIR, 'back-guest');
   } finally {
     await post(host, `/matches/${code}/abort`, { reason: 'test cleanup' });
     await host.dispose();
