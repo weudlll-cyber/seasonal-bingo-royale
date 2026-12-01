@@ -5,7 +5,9 @@
 #
 # Responsibility: inside the website harness's server ($SERVER, on_server, ok, check, say from the
 #                 website's deploy/test/run.sh): copy this repository's committed tree in as
-#                 /root/sbr (its own origin, so the installer builds it at master), run the
+#                 /root/sbr (its own origin, so the installer builds it at master), or with
+#                 BINGO_RELEASE clone that tag from GitHub and check at the install, the re-run
+#                 and each update that its signed image was taken and nothing built; run the
 #                 website's own checks after every bingo step, fingerprint what of the website must
 #                 not change (its tree, nginx's or Caddy's files except the bingo route, the site
 #                 container's start), run the bingo install (./real-site.exp), the browser phases
@@ -19,15 +21,60 @@
 BROWSER_IMAGE=sbr-real-site-browser
 PLAYWRIGHT=mcr.microsoft.com/playwright:v1.64.1-noble
 
-# The repository's committed tree in the server, a git repository of its own at master.
+BINGO_REPOSITORY=weudlll-cyber/seasonal-bingo-royale
+
+# /root/sbr in the server: this repository's committed tree as a git repository of its own at
+# master, or the release's tag as an operator clones it. The test's own scripts are this tree's.
 copy_bingo() {
-  (cd "$SBR" && git archive --format=tar HEAD) | on_server sh -c 'rm -rf /root/sbr && mkdir -p /root/sbr && tar -C /root/sbr -xf -'
-  on_server sh -c 'cd /root/sbr && git init -q -b master && git add -A &&
-    git -c user.name=test -c user.email=test@example.org commit -qm rehearsal && git remote add origin /root/sbr'
+  local file to
+  if [[ -n $BINGO_RELEASE ]]; then
+    on_server rm -rf /root/sbr
+    on_server git -c advice.detachedHead=false clone -q --branch "$BINGO_RELEASE" \
+      "https://github.com/$BINGO_REPOSITORY.git" /root/sbr
+  else
+    (cd "$SBR" && git archive --format=tar HEAD) | on_server sh -c 'rm -rf /root/sbr && mkdir -p /root/sbr && tar -C /root/sbr -xf -'
+    on_server sh -c 'cd /root/sbr && git init -q -b master && git add -A &&
+      git -c user.name=test -c user.email=test@example.org commit -qm rehearsal && git remote add origin /root/sbr'
+  fi
   for file in real-site.exp:sbr-install.exp real-site-admin.sh:sbr-admin.sh; do
-    on_server install -m 755 "/root/sbr/ops/test/${file%%:*}" "/etc/seasonal-test/${file##*:}"
+    to=/etc/seasonal-test/${file##*:}
+    (cd "$SBR" && git show "HEAD:ops/test/${file%%:*}") | on_server sh -c "cat >$to && chmod 755 $to"
   done
 }
+
+# logged COMMAND…: its output into the results as well; its own exit code.
+logged() {
+  "$@" 2>&1 | tr -d '\r' | sed 's/^/    /' | tee -a "$RESULTS"
+  return "${PIPESTATUS[0]}"
+}
+
+# from_release LINE WHEN: with a release, the step whose output starts at LINE took the signed
+# image (the installer stops where its signature check fails) and built nothing.
+from_release() {
+  [[ -n $BINGO_RELEASE ]] || return 0
+  ok "the release image was taken, its signature checked, $2" said_since "$1" "taking the release image of $BINGO_RELEASE"
+  ok "nothing was built $2" unsaid_since "$1" "building sbr-app:"
+}
+
+# The running app's image is one pulled from the release's registry, by digest.
+release_running() {
+  local id digests
+  id=$(on_server docker inspect -f '{{.Image}}' sbr-prod-app-1 | tr -d '\r')
+  digests=$(on_server docker image inspect -f '{{join .RepoDigests " "}}' "$id" | tr -d '\r')
+  say "the running app's image: $digests"
+  [[ $digests == *"ghcr.io/$BINGO_REPOSITORY@sha256:"* ]]
+}
+
+# bingo_step WHAT COMMAND…: a re-run or an update, checked for where its image came from.
+bingo_step() {
+  local what=$1 from
+  shift
+  from=$(($(wc -l <"$RESULTS") + 1))
+  ok "$what" logged "$@"
+  from_release "$from" "by: $what"
+}
+
+bingo_update() { bingo_step "$1" on_server sbr --yes update "$BINGO_REF"; }
 
 # The website's own checks for this mode (run.sh's set after an install).
 website_checks() {
@@ -65,7 +112,9 @@ bingo_install() {
   age=$(on_server age-keygen -y /etc/seasonal-test/age-key.txt)
   from=$(($(wc -l <"$RESULTS") + 1))
   say "--- the bingo install: the one documented command, three answers"
-  on_server env AGE_KEY="$age" /etc/seasonal-test/sbr-install.exp 2>&1 | tr -d '\r' | sed 's/^/    /' | tee -a "$RESULTS" || true
+  on_server env AGE_KEY="$age" \
+    INSTALL_FLAGS="${BINGO_RELEASE:+--ref $BINGO_RELEASE --image-source release}" \
+    /etc/seasonal-test/sbr-install.exp 2>&1 | tr -d '\r' | sed 's/^/    /' | tee -a "$RESULTS" || true
   ok "no other question than environment, e-mail and age key" unsaid_since "$from" 'UNEXPECTED QUESTION'
   ok "the install finished" said_since "$from" "checked through the website's proxy"
   ok "the domain came from the website's record" said_since "$from" 'example.org'
@@ -73,6 +122,8 @@ bingo_install() {
   # Its own answer (the website's pages answer 200 for any path too).
   ok "the game answers through the website (HTTPS, Pebble)" test "$(on_server curl -fsS \
     --cacert /etc/seasonal-test/pebble-root.pem https://example.org/games/bingo/healthz)" = '{"status":"ok"}'
+  from_release "$from" "by the install"
+  [[ -z $BINGO_RELEASE ]] || ok "the running app is the release's image" release_running
   bingo_status
 }
 

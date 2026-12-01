@@ -1,5 +1,49 @@
 # Morning sheet
 
+## 2026-12-01: release v1.0.0, rehearsed with its signed image
+
+### Stopped: PR #80 is NOT merged; v1.0.0 carries a known vulnerability
+
+- The `security` job of PR #80 is red (job 142484315424, `pnpm audit` of the production dependencies): **GHSA-v775-f652-7rv6** (high, CVSS 7.5), `engine.io` below 6.6.12, here 6.6.11 through `socket.io` 4.8.4. Fixed in 6.6.12. Every other check on that head was green.
+- The advisory entered GitHub's database today. The PR changes no dependency: `master` has the same version, so its next CI run would be red too. The open Renovate branches do not carry the fix.
+- What it says: without signing in, a crafted upgrade request that is dropped at once can crash the Node process. **The published image v1.0.0 contains the affected version.** Whether the website's proxy in front of the game lets the attack through was not checked.
+- Nothing was merged, no dependency changed, the tag and the release are untouched (the task: at a fork, leave master and the release unchanged).
+
+### The release
+
+- The annotated tag `v1.0.0` on `c0c9ca9` (CI 46545093289 and CodeQL 46545092698 were green there). Only this tag was pushed.
+- Release run 46596276931: `check`, `image / release` and `release` green.
+- Image: `ghcr.io/weudlll-cyber/seasonal-bingo-royale:1.0.0`, digest `sha256:94620241501bfa90496907554c05169616a0d7f405b1aa2597d8c4639f0c62bc`. It can be pulled without a login. The GitHub release carries the SBOM.
+- Signature: verified keylessly in a throw-away container with the installer's own check (`ops/kit/lib/image.sh`, its pinned cosign 3.1.6): signed by the kit's release workflow for this repository and commit; the same check refuses another commit.
+
+### Rehearsal with the release image (the website installer, throw-away Ubuntu 24.04)
+
+| Mode      | Website   | Bingo  | Checks           | Drill (backup restored into a fresh server) | Result                         |
+| --------- | --------- | ------ | ---------------- | ------------------------------------------- | ------------------------------ |
+| nginx     | `92d73dd` | v1.0.0 | 139 PASS, 0 FAIL | passed                                      | **passed**                     |
+| own Caddy |           |        |                  |                                             | not run (the task named nginx) |
+
+One run. The installer pulled the image by the digest above after checking its signature, at the install, the re-run, both `sbr update v1.0.0` and the fresh server's install; nothing was built. The running app was that image.
+
+`ops/test/real-site.sh` takes `BINGO_RELEASE=v1.0.0` for this; without it the rehearsal builds the committed tree as before (that default path was not run again after the change; shellcheck only).
+
+### Needs your word next
+
+| What                                                                                 | Proposal                                                                                               |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Fix GHSA-v775-f652-7rv6 first: `engine.io` 6.6.12 on a branch, merge, tag `v1.0.1`?  | Yes, as the next task, with one rehearsal of v1.0.1; then merge PR #80. Do not move v1.0.0 to the VPS. |
+| The website's update on its server (GO-LIVE step 3; no rehearsal covers it)          | Do it with the website's own guide, after its backup.                                                  |
+| The move of Bingo to the VPS (GO-LIVE steps 4 to 7), together with you               | After the fix and the website's update; install the fixed release (GO-LIVE step 4).                    |
+| Rehearse the release in own-Caddy mode too?                                          | Only if the website on the VPS runs its own Caddy.                                                     |
+| Protect the release tags on GitHub (no update, no deletion of `v*`, as the kit does) | Yes: Settings → Rules → Rulesets (not checked whether one exists).                                     |
+| Drop the building fallback (spec 09, BACKLOG WP-27)?                                 | Keep it until the first update on the VPS has taken a release.                                         |
+
+### Noticed, left alone
+
+- The comments of `ops/compose.yml` and `ops/lib/release.sh` still speak of the time before the first release.
+- shellcheck warns once in `ops/test/real-site-bingo.sh` (SC2034, `FAILED` is read by the sourcing script); the same on `master`.
+- CI of the open Renovate branch `renovate/minor-and-patch-updates` is red (run 46545399041).
+
 ## Night of 2026-12-01: PR #78 merged, the move rehearsed
 
 ### Merged
@@ -21,11 +65,11 @@ Both ran install, browser phases P1 to P6, a re-run, `sbr update`, `sbr rollback
 
 ### Needs your word next
 
-| What                                                                                  | Proposal                                                                           |
-| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| The first release: the tag `v1.0.0` on a green `master` commit                        | Yes, then one rehearsal of the install with the signed image (operator guide §6b). |
-| The website's update on its server (GO-LIVE step 3; the one step no rehearsal covers) | Do it with the website's own guide, after its backup.                              |
-| The move of Bingo to the VPS (GO-LIVE steps 4 to 7)                                   | After the two above.                                                               |
+| What                                                                                  | Proposal                                              |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| The first release: the tag `v1.0.0` on a green `master` commit                        | Done 2026-12-01 (above).                              |
+| The website's update on its server (GO-LIVE step 3; the one step no rehearsal covers) | Do it with the website's own guide, after its backup. |
+| The move of Bingo to the VPS (GO-LIVE steps 4 to 7)                                   | After the two above.                                  |
 
 ### On this PC
 

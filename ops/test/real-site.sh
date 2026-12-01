@@ -9,17 +9,29 @@
 #                 repo's committed tree with the documented one command (./real-site.exp), browser
 #                 phases (./realSite.spec.ts) around the admin's steps (./real-site-admin.sh),
 #                 update, rollback, confirm, uninstall, and the drill (./real-site-drill.sh; DRILL=0
-#                 skips). Prints PASS/FAIL and the website SHA; all is removed at the end (KEEP=1
-#                 keeps, RESUME=1 reuses). Not in CI (privileged Docker, an hour per mode).
+#                 skips). BINGO_RELEASE=vX.Y.Z takes that published release instead: the server
+#                 clones the tag from GitHub, install and update pull its signed image
+#                 (--image-source release) and nothing is built; the test's own scripts stay
+#                 this tree's. Prints PASS/FAIL and the website SHA; all is removed at the end
+#                 (KEEP=1 keeps, RESUME=1 reuses). Not in CI (privileged Docker, an hour per
+#                 mode).
 # Depends on:     docker, git, ./real-site-bingo.sh (and what it uses), ./real-site-drill.sh
-# Spec:           docs/operator-guide.md (rehearsal); docs/spec/09-deployment-architecture.md §3
+# Spec:           docs/operator-guide.md (rehearsal, §6b); docs/spec/09-deployment-architecture.md §3
 #
-# Usage: [KEEP=1] [RESUME=1] [DRILL=0] bash ops/test/real-site.sh nginx|caddy <website-ref>
+# Usage: [BINGO_RELEASE=vX.Y.Z] [KEEP=1] [RESUME=1] [DRILL=0] bash ops/test/real-site.sh
+#          nginx|caddy <website-ref>
 set -euo pipefail
 
 MODE=${1:?nginx or caddy}
 WEB_REF=${2:?the website ref, e.g. master}
 [[ $MODE == nginx || $MODE == caddy ]] || { echo "the mode is nginx or caddy" >&2; exit 2; }
+BINGO_RELEASE=${BINGO_RELEASE:-}
+[[ -z $BINGO_RELEASE || $BINGO_RELEASE =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+  { echo "BINGO_RELEASE is a version tag like v1.0.0" >&2; exit 2; }
+# What each update asks for, and what the last line says was rehearsed.
+BINGO_REF=${BINGO_RELEASE:-master}
+BINGO_FROM="built from this tree"
+[[ -z $BINGO_RELEASE ]] || BINGO_FROM="the release's image"
 SBR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 WEB=$(mktemp -d)
 STATE=$(mktemp -d)
@@ -114,16 +126,16 @@ main_rehearsal() {
   website_unchanged "by the bingo install (except its route file)"
   probe phases
   say "--- a bingo re-run"
-  probe ok "a re-run succeeds unattended" on_server bash /root/sbr/ops/install.sh --yes
+  probe bingo_step "a re-run succeeds unattended" on_server bash /root/sbr/ops/install.sh --yes
   website_unchanged "by the re-run"
   say "--- sbr update"
-  probe ok "sbr update master" on_server sbr --yes update master
+  probe bingo_update "sbr update $BINGO_REF"
   # The operator guide's way back (§6 step 3), then the update again to confirm it.
   say "--- sbr rollback"
   probe ok "sbr rollback" on_server sbr --yes rollback
   probe bingo_status
   website_unchanged "by the rollback"
-  probe ok "sbr update master after the rollback" on_server sbr --yes update master
+  probe bingo_update "sbr update $BINGO_REF after the rollback"
   probe ok "sbr confirm" on_server sbr --yes confirm
   probe bingo_status
   website_unchanged "by the update"
@@ -133,7 +145,7 @@ main_rehearsal() {
   probe ok "the route file is gone" on_server test ! -e "$(route_file)"
   website_unchanged "by the uninstall"
   [[ ${DRILL:-1} == 0 ]] || probe drill_restore
-  say "website: $WEB_SHA ($WEB_REF); mode $MODE; results: $RESULTS"
+  say "website: $WEB_SHA ($WEB_REF); bingo $BINGO_REF ($BINGO_FROM); mode $MODE; results: $RESULTS"
   if [[ $FAILED == 1 ]]; then say "real-site rehearsal ($MODE): FAILED"; exit 1; fi
   say "real-site rehearsal ($MODE): all checks passed"
 }
