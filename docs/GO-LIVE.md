@@ -26,22 +26,22 @@ Have at hand:
 
 ## Where things are
 
-| What                                 | Where                                                                                                                                                   |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Server**                           |                                                                                                                                                         |
-| Bingo's stack, scripts and kit       | `/opt/sbr` (the kit's folder `/opt/sbr/kit/`; the installer's own copy of the source `/opt/sbr/src`)                                                    |
-| Bingo's settings and secrets         | `/etc/sbr` (`install.conf`, `prod.env`)                                                                                                                 |
-| What the website's installer knows   | `/etc/seasonal/install.conf` (mode, domain, `BINGO=yes` or `BINGO=no`); the operator's address in `/etc/seasonal/operator.env`                          |
-| Bingo's route in the website's proxy | `/etc/seasonal/routes/bingo.conf` (nginx mode)                                                                                                          |
-| Bingo's backups                      | `/var/backups/sbr/prod/` (`sbr-prod-<UTC time>.tar.age`, nightly 03:30)                                                                                 |
-| The pulling user                     | `backup-pull`, in the group `sbr-backup`, home `/home/backup-pull` (operator guide §5 step 1)                                                           |
-| The website                          | `/opt/seasonal-entertainment` (its installer: `deploy/install.sh`); its backups in `/var/backups/seasonal/`; snapshots `/var/backups/seasonal-install/` |
-| A clone you made for the install     | `~/sbr` (in the login user's home, e.g. `/root/sbr`): not needed after the install (step 4)                                                             |
-| **Your PC**                          |                                                                                                                                                         |
-| The game's source folder             | where you cloned the repository; the pull and drill commands run from it (VS Code: right-click the folder, "Copy Path")                                 |
-| Your age key                         | `$HOME\sbr-age-key.txt`                                                                                                                                 |
-| The SSH alias                        | `~/.ssh/config` (`$HOME\.ssh\config`)                                                                                                                   |
-| Pulled backups                       | `Documents\sbr-backups\prod` (on a PC with OneDrive, `Documents` is inside OneDrive: fine, the files are age-encrypted)                                 |
+| What                                 | Where                                                                                                                                                                                                                         |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Server**                           |                                                                                                                                                                                                                               |
+| Bingo's stack, scripts and kit       | `/opt/sbr` (the kit's folder `/opt/sbr/kit/`; the installer's own copy of the source `/opt/sbr/src`)                                                                                                                          |
+| Bingo's settings and secrets         | `/etc/sbr` (`install.conf`, `prod.env`)                                                                                                                                                                                       |
+| What the website's installer knows   | `/etc/seasonal/install.conf` (mode, domain, `BINGO=yes` or `BINGO=no`); the operator's address in `/etc/seasonal/operator.env`                                                                                                |
+| Bingo's route in the website's proxy | `/etc/seasonal/routes/bingo.conf` (nginx mode)                                                                                                                                                                                |
+| Bingo's backups                      | `/var/backups/sbr/prod/` (`sbr-prod-<UTC time>.tar.age`, nightly 03:30)                                                                                                                                                       |
+| The pulling user                     | `backup-pull`, in the group `sbr-backup`, home `/home/backup-pull` (operator guide §5 step 1)                                                                                                                                 |
+| The website                          | `/opt/seasonal-entertainment` (its installer: `deploy/install.sh`); its backups in `/var/backups/seasonal/`; snapshots `/var/backups/seasonal-install/`                                                                       |
+| A clone you made for the install     | `~/sbr` (in the login user's home, e.g. `/root/sbr`): not needed after the install (step 4)                                                                                                                                   |
+| **Your PC**                          |                                                                                                                                                                                                                               |
+| The game's source folder             | where you cloned the repository; the pull and drill commands run from it (VS Code: right-click the folder, "Copy Path")                                                                                                       |
+| Your age key                         | `$HOME\sbr-age-key.txt`                                                                                                                                                                                                       |
+| The SSH alias                        | `~/.ssh/config` (`$HOME\.ssh\config`)                                                                                                                                                                                         |
+| Pulled backups                       | `C:\Users\<you>\SeasonalBackups\bingo` (the website: `…\website`, later games: one subfolder each; newest 30 kept, `download.log` in each); the daily task's script `C:\Users\<you>\SeasonalBackupTools\pull-sbr-backups.ps1` |
 
 ## 1. Log in to the server
 
@@ -262,7 +262,7 @@ On 2026-12-01 these four commands ran without errors. Then leave the server (`ex
 powershell -ExecutionPolicy Bypass -File ops\pull-backups.ps1 -Server backup-pull@<alias>
 ```
 
-Use the **alias** here, as in step 1. With the address or domain the pull fails with `Permission denied (publickey)`: the owner's key is not the default one. The files land in `Documents\sbr-backups\prod`.
+Use the **alias** here, as in step 1. With the address or domain the pull fails with `Permission denied (publickey)`: the owner's key is not the default one. The files land in `C:\Users\<you>\SeasonalBackups\bingo` (the website's are in `SeasonalBackups\website`, later games in their own subfolder); the script keeps the newest 30 and writes `download.log` there. Do this once by hand now; step 10 makes it daily.
 
 The drill proves the backup can be restored. Copy the key up for a moment, run the drill, delete the key:
 
@@ -283,6 +283,22 @@ Expected: `ls: cannot access 'sbr-age-key.txt': No such file or directory`. If t
 
 - The pull and drill commands run in a **new** PowerShell window on the PC that is not connected to the server, from the game's source folder. In the server window they do not work.
 - If you paste a command's **output** back into PowerShell, it stays at `>>`: press **Ctrl+C**, then paste **one command line** only.
+
+## 10. Pull every day (scheduled task)
+
+**Where: new PC window**, in the game's source folder. The task "Bingo backups" pulls daily at 09:05 (the website's "Seasonal backups" runs at 09:00), with `StartWhenAvailable`:
+
+```
+New-Item -ItemType Directory -Force "$HOME\SeasonalBackupTools" | Out-Null
+Copy-Item ops\pull-backups.ps1 "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1"
+$arg = '-NoProfile -ExecutionPolicy Bypass -File "' + "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1" + '" -Server backup-pull@<alias>'
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg
+$trigger = New-ScheduledTaskTrigger -Daily -At 09:05
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName 'Bingo backups' -Action $action -Trigger $trigger -Settings $settings
+```
+
+See the last result with `Get-ScheduledTaskInfo -TaskName "Bingo backups"`: `LastTaskResult` 0 is success. If it is 1, read the end of the log: `Get-Content $HOME\SeasonalBackups\bingo\download.log -Tail 20`. On a new PC repeat this step (the script is copied again, the SSH alias must be in `~/.ssh/config`). Details: operator guide §5 step 2.
 
 ## A reboot is due
 
