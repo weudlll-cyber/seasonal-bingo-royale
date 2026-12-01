@@ -1,5 +1,16 @@
 # Morning sheet
 
+## 2026-12-01 (late night): one backup folder on the PC, Bingo's daily pull
+
+- `ops/pull-backups.ps1` (PR #85, `bbd2973`): `-Keep` 30, `-LogFile`, exit code, `.part` sweep; default target `SeasonalBackups\bingo`. Master's CI and CodeQL for `bbd2973`: green.
+- On the owner's PC: the website's files moved into `SeasonalBackups\website` (33 files before and after); the task "Seasonal backups" got `-LocalDir` in its argument list and nothing else; the task "Bingo backups" (daily 09:05, StartWhenAvailable, principal and settings copied from the website's task) runs `SeasonalBackupTools\pull-sbr-backups.ps1`. Both tasks were started once: LastTaskResult 0 each; the Bingo run fetched the one backup of the server.
+- **Left to the owner:** the old copy in OneDrive (`Dokumente\sbr-backups\prod`) was not touched (his decision); he removes it himself, then the empty `sbr-backups` folders.
+- After a change of `ops/pull-backups.ps1` the PC's copy `SeasonalBackupTools\pull-sbr-backups.ps1` must be copied again by hand.
+
+### Note for the website planning chat (copy as it is)
+
+> The website's PC pull now writes to `C:\Users\<you>\SeasonalBackups\website` (owner decision of 2026-12-01). It is the scheduled task "Seasonal backups", which got `-LocalDir "C:\Users\<you>\SeasonalBackups\website"` added to its argument list; nothing in the website's script or module changed. The website's docs/DEPLOYMENT.md "Backups to your PC" can name that folder. The games' backups go to sibling folders of the same parent (`SeasonalBackups\bingo`, later one per game), each keeping the newest 30 with its own `download.log`.
+
 ## 2026-12-01 (night): the move and backup guides rewritten from the real move
 
 Docs only; no code, no tag, nothing on the VPS.
