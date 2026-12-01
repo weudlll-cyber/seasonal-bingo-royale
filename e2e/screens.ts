@@ -5,8 +5,9 @@
  *
  * Responsibility: `SHOTS_DIR` and `captureThemes`: what a person sees in the browser window (the
  *                 viewport) in both themes, switched without a reload (so a running match goes
- *                 on); the page's theme is put back afterwards. The theme switch and the desktop
- *                 and phone pictures are the kit's (`setTheme`, `captureLook` of
+ *                 on); the page's theme is put back afterwards. `captureRunningLook`: the same at
+ *                 desktop and phone size for a match that draws by itself. The theme switch and
+ *                 the desktop and phone pictures are the kit's (`setTheme`, `captureLook` of
  *                 @seasonal/kit/testing).
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./devStack
  * Used by:        the Playwright specs (test helper)
@@ -15,7 +16,7 @@
 import path from 'node:path';
 
 import type { Locator, Page } from '@playwright/test';
-import { setTheme, type Theme } from '@seasonal/kit/testing';
+import { captureLook, setTheme, type Theme } from '@seasonal/kit/testing';
 
 import { REPO_ROOT } from './devStack.js';
 
@@ -41,4 +42,17 @@ export async function captureThemes(
     await page.screenshot({ path: path.join(dir, `${name}-${theme}.jpg`), quality: 75 });
   }
   await setTheme(page, before);
+}
+
+// The kit's desktop and phone pictures of a running match that draws by itself. Its speed-window
+// bar starts again with every number (and at every new layout), so the screen may never come to
+// the rest the kit waits for: the pictures are taken with reduced motion, where nothing moves
+// (01 §13).
+export async function captureRunningLook(page: Page, dir: string, name: string): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  try {
+    await captureLook(page, dir, name);
+  } finally {
+    await page.emulateMedia({ reducedMotion: null });
+  }
 }

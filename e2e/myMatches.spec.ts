@@ -18,7 +18,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
 import { closeContexts, currentItem, post, signIn, stopMatch } from './realGame.js';
-import { SHOTS_DIR } from './screens.js';
+import { captureRunningLook, SHOTS_DIR } from './screens.js';
 
 const ROYALE = { gameType: 'royale', missedNumbers: { kind: 'noAutoMark' }, maxPlayers: 10 };
 
@@ -99,7 +99,7 @@ test('one player, two matches, a tab each (D39)', async ({ browser }, info) => {
     await expect(tab1.locator('h1')).toContainText('Evening royale');
     await expect(tab2.locator('h1')).toContainText('Slow royale');
     if (shots) {
-      await captureLook(tab1, SHOTS_DIR, 'my-matches-two-tabs-realtime');
+      await captureRunningLook(tab1, SHOTS_DIR, 'my-matches-two-tabs-realtime');
       await captureLook(tab2, SHOTS_DIR, 'my-matches-two-tabs-async');
     }
   } finally {
