@@ -2,15 +2,15 @@
 
 The step-by-step sheet for the move. Bingo goes onto the VPS where the Seasonal Entertainment website already runs. It lives at `https://<website domain>/games/bingo/`. Players sign in with their website account.
 
-The steps below were rehearsed on 2026-12-01 against the real website installer, in a throw-away Ubuntu 24.04 server: with the signed image of release v1.0.0 behind the website's nginx (`BINGO_RELEASE=v1.0.0 bash ops/test/real-site.sh nginx master`), and with an image built from the source in both modes (`bash ops/test/real-site.sh nginx master` and `… caddy master`); results in docs/BACKLOG.md part two. One step was not rehearsed that way: updating a website that is already running (step 3). The rehearsal installs the website fresh. The website's own tests cover its update.
+The steps below were rehearsed on 2026-12-01 against the real website installer, in a throw-away Ubuntu 24.04 server: with the signed image of release v1.0.1 behind the website's nginx (`BINGO_RELEASE=v1.0.1 bash ops/test/real-site.sh nginx master`), and with an image built from the source in both modes (`bash ops/test/real-site.sh nginx master` and `… caddy master`); results in docs/BACKLOG.md part two. One step was not rehearsed that way: updating a website that is already running (step 3). The rehearsal installs the website fresh. The website's own tests cover its update.
 
 `<…>` means: put in your value. Type everything else exactly as shown.
 
 ## 1. Before the move
 
-**Do not move v1.0.0:** its image contains `engine.io` 6.6.11 (GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process; fixed in 6.6.12). Wait for the release that has the fix, rehearse it, and read its tag for `v1.0.0` below.
+**Install v1.0.1, not v1.0.0:** the image of v1.0.0 contains `engine.io` 6.6.11 (GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process). v1.0.1 has `engine.io` 6.6.13 and `ws` 8.23.0 (GHSA-37g9-w4hg-h9qr, high). A published tag is never moved, so v1.0.0 stays as it is: do not install it.
 
-1. **Versions.** Rehearsed together on 2026-12-01, each with a backup restored into a fresh server: website master `92d73dd` with Bingo **v1.0.0** (`c0c9ca9`, the signed image, nginx mode; docs/BACKLOG.md part two, "REHEARSAL-RELEASE-1.0.0"), and with Bingo master `8d5e1a2` built on the server (both modes; "REHEARSAL-2026-12-01"). The release was not rehearsed in own-Caddy mode. Use the website's master (a newer one is fine when its CI is green) and Bingo's newest release (docs/TAGS.md).
+1. **Versions.** Rehearsed together on 2026-12-01, with a backup restored into a fresh server: website master `68fd984` with Bingo **v1.0.1** (`587d18e`, the signed image, nginx mode; docs/BACKLOG.md part two, "REHEARSAL-RELEASE-1.0.1"). Earlier the same day: website `92d73dd` with v1.0.0, and with Bingo master `8d5e1a2` built on the server (both modes). The release was not rehearsed in own-Caddy mode. Use the website's master (a newer one is fine when its CI is green) and Bingo's newest release, v1.0.1 or later (docs/TAGS.md).
 2. **DNS.** Nothing new. Bingo uses the website's domain. Check that `https://<website domain>/` opens in the browser.
 3. **The age key.** You need the public key (`age1…`) for Bingo's backups. It is the line `Public key: age1…` of your `sbr-age-key.txt` (operator guide §1 step 3). The private key stays on your PC.
 4. **A backup of the website.** On the VPS:
@@ -52,7 +52,7 @@ Expected: the website's containers run and are healthy. The commit is the new on
 ## 4. Install Bingo: one command, three answers
 
 ```
-git clone --branch v1.0.0 https://github.com/weudlll-cyber/seasonal-bingo-royale.git sbr && sudo bash sbr/ops/install.sh --type website --ref v1.0.0 --image-source release
+git clone --branch v1.0.1 https://github.com/weudlll-cyber/seasonal-bingo-royale.git sbr && sudo bash sbr/ops/install.sh --type website --ref v1.0.1 --image-source release
 ```
 
 It takes the release's signed image: nothing is built, and the installer stops if the signature check fails. Git's note about a "detached HEAD" is expected. It asks three things:
@@ -74,8 +74,8 @@ Checking the server
 host: website mode: the website's installer owns this server's security; nothing changed
   website: nginx mode, domain <website domain>, the app trusts 172.30.249.0/24
 Preparing the app
-  image source: the signed release of v1.0.0 (checked before it is pulled)
-  taking the release image of v1.0.0 (its signature is checked first)
+  image source: the signed release of v1.0.1 (checked before it is pulled)
+  taking the release image of v1.0.1 (its signature is checked first)
 ghcr.io/weudlll-cyber/seasonal-bingo-royale@sha256:<digest>
   wrote /etc/sbr/prod.env
   …
@@ -107,7 +107,7 @@ Expected, as on the rehearsal's server (the website's own Caddy there; with the 
 ```
 type:        website (environment prod)
 address:     https://<website domain>/games/bingo/
-image:       sbr-app:<id> (ref v1.0.0)
+image:       sbr-app:<id> (ref v1.0.1)
 SERVICE    STATUS
 app        Up 2 minutes (healthy)
 postgres   Up 3 minutes (healthy)
@@ -183,9 +183,9 @@ When all is good: set the Bingo card to `available`.
 - **Bingo's data must come back from a backup:** operator guide §5 step 5 (`sudo sbr restore <file> --identity <key file>`; `sbr` runs the kit's backup script, `/opt/sbr/kit/backup.sh`).
   **Moving to a new server** (kit docs/OPERATIONS.md "Restoring onto a new server"): install there, copy the backup and, for the restore only, the age key. Check the file's name (`sbr-prod-<UTC time>.tar.age`: this game, this environment, the time you mean) and run `sudo sbr drill <file> --identity <key file>`. Then `sudo sbr restore <file> --identity <key file>`: it **stops and names the differing key**, as it should, and nothing has changed. Run it again with `--force-env`, the expected step here: the data is replaced and the backup's keys take the new server's place. Check `sudo sbr status`, sign in, take a backup.
 
-**Where the image comes from:** from v1.0.0 on, a release. The server pulls the image its release published and signed (`ghcr.io/weudlll-cyber/seasonal-bingo-royale`, by digest; v1.0.0: `sha256:94620241501bfa90496907554c05169616a0d7f405b1aa2597d8c4639f0c62bc`) after checking the signature; the installer brings cosign itself (operator guide §6b). A later version is installed with `sudo sbr update v<X.Y.Z>`. Building on the server stays possible (`--image-source build`).
+**Where the image comes from:** from v1.0.0 on, a release. The server pulls the image its release published and signed (`ghcr.io/weudlll-cyber/seasonal-bingo-royale`, by digest; v1.0.1: `sha256:2591f7098c6ef1d12c050103ad025ec51fbbd207a00d3d54ffacd2ee48f57229`) after checking the signature; the installer brings cosign itself (operator guide §6b). A later version is installed with `sudo sbr update v<X.Y.Z>`. Building on the server stays possible (`--image-source build`).
 
-**Rehearsing a release** (on the development PC, before the move or before a later update): `BINGO_RELEASE=v1.0.0 bash ops/test/real-site.sh nginx master` (or `caddy`). The server clones that tag from GitHub, the install, the re-run and both updates must take the signed image and build nothing, and the drill restores into a fresh server (operator guide §3, "Rehearsal against the real website"). Without `BINGO_RELEASE` it builds the committed tree, as before.
+**Rehearsing a release** (on the development PC, before the move or before a later update): `BINGO_RELEASE=v1.0.1 bash ops/test/real-site.sh nginx master` (or `caddy`). The server clones that tag from GitHub, the install, the re-run and both updates must take the signed image and build nothing, and the drill restores into a fresh server (operator guide §3, "Rehearsal against the real website"). Without `BINGO_RELEASE` it builds the committed tree, as before.
 
 **What a first install puts in place** (`ops/install.sh`): Bingo's stack files and scripts in `/opt/sbr` (the kit's folder `/opt/sbr/kit/` included, which `sbr`, the backups and the route file run from), the `sbr` command, the settings in `/etc/sbr`, the operator's address in `/etc/seasonal/operator.env`, the database roles, the containers, the route file in the website's proxy, the backup keys as secret files and the nightly backup timer. In website mode it changes no firewall, update or SSH setting (a standalone server gets those from the same installer). Nothing has to be done in a certain order afterwards: every later `sbr update` installs the whole new version.
 

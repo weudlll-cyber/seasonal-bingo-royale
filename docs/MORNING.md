@@ -1,8 +1,73 @@
 # Morning sheet
 
+## 2026-12-01 (evening): three advisories fixed, v1.0.1 released and rehearsed
+
+### Fixes
+
+| Package       | Before | After               | Advisory                                                            | Where                                                                                                                                                    |
+| ------------- | ------ | ------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine.io`   | 6.6.11 | 6.6.13              | GHSA-v775-f652-7rv6 (high)                                          | production dependency of the server (through `socket.io` 4.8.4), in the image                                                                            |
+| `cross-spawn` | 7.0.6  | 7.1.2               | GHSA-ghv9-86vm-4v8m (the audit calls it critical, fixed from 7.1.0) | **development-only**: `eslint` and `testcontainers` (through `glob`); `pnpm why --prod` finds none and the published image holds no `cross-spawn` folder |
+| `ws`          | 8.21.3 | 8.23.0 (and 8.23.1) | GHSA-37g9-w4hg-h9qr (high)                                          | production dependency of the server (through `socket.io-adapter`) and the client; found by the osv-scanner on master, not by `pnpm audit`                |
+
+- `engine.io` 6.6.13 asks for `ws` ^8.23.0, so `ws` 8.23.1 came with it (the one change beyond the two named); the pins of `socket.io-adapter` and `engine.io-client` to `ws` 8.21.x got an override to 8.23.0, the lowest fixed 8.x (`pnpm-workspace.yaml`). No `package.json` changed.
+- Behaviour (release notes): `engine.io` 6.6.12 catches errors on invalid upgrades and in middlewares; 6.6.13 adds a timeout and a buffer bound for polling bodies (the game allows `websocket` only). `ws` 8.22 to 8.23.1: a `protocols` option, the pong limit that fixes the advisory, stricter header checks. Nothing there changes what a player sees.
+- Audit (`pnpm audit --audit-level high`, all dependencies): before, on the old lockfile, 1 critical (`cross-spawn`), 1 high (`engine.io`), 2 moderate; after, on master `587d18e`: nothing at high, the 2 moderate remain (`minimatch` GHSA-g3hv-75wg-m249 and `glob` GHSA-3g3m-2fjr-6pw4, development tools, left alone). The audit did **not** know the `ws` advisory, which the osv-scanner reported: the rule in CLAUDE.md says to fix a red `security` job from its own log too.
+
+### Master was red once
+
+- PR #81 had every check green. Master's run of `e78a81c` (46718598155) was red: `security` (the osv-scanner: `ws` 8.21.3; the advisory's record was completed at 18:30 UTC, after PR #81's run) and `e2e (chromium)`: `backToWebsite.spec` "every main screen shows the way back" failed with "still moving after 5 s: span".
+- Cause of the second: in a match that draws by itself the speed-window bar starts again with every number and at every new layout, so the kit's wait for a still screen can run out, so some runs fail. Fixed in the cause: those pictures (also in `myMatches.spec`) are taken with reduced motion (`captureRunningLook`, e2e/screens.ts). Not re-run to see it pass; the two specs passed once in Chromium after the change.
+- Fixed with PR #82 (branch `fix/audit-2026-12-01`) before anything else was merged.
+
+### Merges
+
+| PR                             | Merge commit | CI of the merge commit on master            |
+| ------------------------------ | ------------ | ------------------------------------------- |
+| #81 `engine.io`, `cross-spawn` | `e78a81c`    | red (above)                                 |
+| #82 `ws`, still pictures       | `fe27763`    | CI 46725217956 and CodeQL 46725216288 green |
+| #80 the release rehearsal      | `587d18e`    | CI 46728907632 and CodeQL 46728906705 green |
+| this docs branch               | see the chat |                                             |
+
+### The release
+
+- The annotated tag `v1.0.1` on `587d18e984afdb2f1c7bae4c20204bcc3f115709`, made only after the audit was clean and master's CI and CodeQL were green. Only this tag was pushed; `v1.0.0` is untouched.
+- Release run 46730452275: `check`, `image / release` and `release` green. The GitHub release carries `sbom.cdx.json`.
+- Image `ghcr.io/weudlll-cyber/seasonal-bingo-royale:1.0.1`, digest `sha256:2591f7098c6ef1d12c050103ad025ec51fbbd207a00d3d54ffacd2ee48f57229`.
+- Signature: verified keylessly in a throw-away container with the installer's own check (`ops/kit/lib/image.sh`, cosign 3.1.6): signed by the kit's release workflow for this repository and commit `587d18e`; the same check refuses another commit.
+- The pulled image holds `engine.io` 6.6.13, `ws` 8.23.0 and 8.23.1 and no `cross-spawn` (looked at, then removed from this PC).
+
+### Rehearsal with the release image (the website installer, throw-away Ubuntu 24.04)
+
+| Mode      | Website            | Bingo  | Checks           | Drill (backup restored into a fresh server)                                                                               | Result                         |
+| --------- | ------------------ | ------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| nginx     | `68fd984` (master) | v1.0.1 | 139 PASS, 0 FAIL | passed: 29 tables with equal row counts, 26 migrations, 3 accounts, 3 matches, 200 events, seed key, stored recovery code | **passed**                     |
+| own Caddy |                    |        |                  |                                                                                                                           | not run (the task named nginx) |
+
+One run. The installer pulled the image by digest after checking its signature at the install, the re-run, both `sbr update v1.0.1` and the fresh server's install; nothing was built. The website's master moved since the earlier rehearsal (`92d73dd` to `68fd984`) and still passes.
+
+### Needs your word next
+
+| What                                                                                   | Proposal                                                             |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| The website's update on its server (GO-LIVE step 3; no rehearsal covers it)            | Do it with the website's own guide, after its backup.                |
+| The move of Bingo to the VPS (GO-LIVE steps 4 to 7) with **v1.0.1**, together with you | After the website's update. v1.0.0 stays out of production.          |
+| Adopt seasonal-kit v0.43.0 and v0.44.0                                                 | The next task (BACKLOG part one, KIT-0.44).                          |
+| Protect the release tags `v*` and require the CI checks on `master` (GitHub rulesets)  | Yes; not checked whether a ruleset exists. A tag can be moved today. |
+| Rehearse own Caddy with the release too?                                               | Only if the website on the VPS runs its own Caddy.                   |
+| Drop the building fallback (BACKLOG WP-27)?                                            | Keep it until the first update on the VPS has taken a release.       |
+
+### Noticed, left alone
+
+- The kit's `captureLook` takes no "intended motion" (its `setTheme` does), so a screen with a meant animation that restarts cannot be photographed without turning motion off. Worth a kit request.
+- `pnpm audit` lacks the osv-scanner's newest advisories; the CI job remains the check that counts.
+- Acceptance specs under `e2e/acceptance/` that photograph a match drawing by itself (not run in CI) may race the same way; they were not changed.
+- The comments of `ops/compose.yml` and `ops/lib/release.sh` still speak of the time before the first release; the merge of master into PR #80's branch has the default merge message.
+- `renovate/minor-and-patch-updates` stays red (run 46545399041) (the open Renovate branches were not looked at again).
+
 ## 2026-12-01: release v1.0.0, rehearsed with its signed image
 
-### Stopped: PR #80 is NOT merged; v1.0.0 carries a known vulnerability
+### Stopped (resolved in the section above): PR #80 was not merged; v1.0.0 carries a known vulnerability
 
 - The `security` job of PR #80 is red (job 142484315424, `pnpm audit` of the production dependencies): **GHSA-v775-f652-7rv6** (high, CVSS 7.5), `engine.io` below 6.6.12, here 6.6.11 through `socket.io` 4.8.4. Fixed in 6.6.12. Every other check on that head was green.
 - The advisory entered GitHub's database today. The PR changes no dependency: `master` has the same version, so its next CI run would be red too. The open Renovate branches do not carry the fix.

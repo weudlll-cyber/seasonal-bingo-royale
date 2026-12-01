@@ -46,6 +46,7 @@ The Seasonal projects' one rule (kit HANDBOOK "How we check"; owner decisions of
 
 - Each new test fails once before its fix. Never re-run a check on an unchanged tree.
 - The full browser suite runs nightly and on demand (`browsers.yml`), not on every pull request; a pull request runs the unit tests, the static checks and the browser specs of what it changed. A red nightly run is fixed before the next merge.
+- Dependency audit (owner decision of 2026-12-01, every game): before the first push of a task, and after every red `security` job, run `pnpm audit --audit-level high` locally (all dependencies, development ones included) and fix what it reports in the same push: the lowest fixed version, in the lockfile only. It is not a hook: the pre-commit hook stays fast and offline; gitleaks, the licence check and the image scan stay on GitHub. The osv-scanner of the `security` job can know an advisory `pnpm audit` does not (GHSA-37g9-w4hg-h9qr, 2026-12-01): a red `security` job is fixed from its own log even when the audit is clean.
 - After a merge, check the master run of the merge commit before the next merge and before the final report; if it is red, stop and fix master first.
 - Your own play-throughs (acceptance, screenshots) use the fast test rules / "Short royale rounds", except one realtime royale at full length per task that changes the game screens or rules.
 
