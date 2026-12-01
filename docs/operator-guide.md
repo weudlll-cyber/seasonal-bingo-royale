@@ -106,10 +106,35 @@ The server makes an encrypted backup every night at 03:30 in `/var/backups/sbr/p
    sudo cp ~/.ssh/authorized_keys /home/backup-pull/.ssh/ && sudo chown backup-pull: /home/backup-pull/.ssh/authorized_keys
    ```
 2. Pull the new ones to your PC (only files you do not have yet are copied; a copy counts only when it is complete), in PowerShell from the folder with the game's source (or copy `ops\pull-backups.ps1` anywhere):
+
    ```
    powershell -ExecutionPolicy Bypass -File ops\pull-backups.ps1 -Server backup-pull@<VPS address>
    ```
-   If your SSH key is not the default one (your `~/.ssh/config` names the server by a host alias with `IdentityFile` and `IdentitiesOnly`), use the alias, not the address or domain: `-Server backup-pull@<alias>`. With the address the pull fails with `Permission denied (publickey)` (seen on 2026-12-01). Run it in a **new** PowerShell window that is not connected to the server, from the game's source folder. They land in `Documents\sbr-backups\prod`; where `Documents` lives inside OneDrive that is fine, the files are age-encrypted. (Optional: run it daily with Windows Task Scheduler.)
+
+   If your SSH key is not the default one (your `~/.ssh/config` names the server by a host alias with `IdentityFile` and `IdentitiesOnly`), use the alias, not the address or domain: `-Server backup-pull@<alias>`. With the address the pull fails with `Permission denied (publickey)` (seen on 2026-12-01). Run it in a **new** PowerShell window that is not connected to the server, from the game's source folder.
+
+   **Where they land.** All backups of the website and the games go under one folder on the PC, one subfolder each: `C:\Users\<you>\SeasonalBackups\<website|bingo|…>` (owner decision of 2026-12-01). Bingo's prod backups are in `SeasonalBackups\bingo` (staging: `SeasonalBackups\bingo-staging`), the website's in `SeasonalBackups\website`. The script keeps the newest **30** (`-Keep 30`, as the website's pull does): older `sbr-<env>-*.tar.age` files are deleted **on the PC**, never on the server. Its log is `SeasonalBackups\bingo\download.log` (`-LogFile` changes it): one timestamped line per fetched file, per removed file, per failure and one summary line; leftover `.part` files are removed at the end. Exit code 0: all fetched (also when the server has no backup yet); 1: something failed, see the log. A different folder: `-Target <folder>`.
+
+   **Daily, as a scheduled task** ("Bingo backups", 09:05; the website's own task runs at 09:00). Once, in a new PowerShell window on the PC, from the game's source folder:
+
+   ```
+   New-Item -ItemType Directory -Force "$HOME\SeasonalBackupTools" | Out-Null
+   Copy-Item ops\pull-backups.ps1 "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1"
+   $arg = '-NoProfile -ExecutionPolicy Bypass -File "' + "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1" + '" -Server backup-pull@<alias>'
+   $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg
+   $trigger = New-ScheduledTaskTrigger -Daily -At 09:05
+   $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
+   Register-ScheduledTask -TaskName 'Bingo backups' -Action $action -Trigger $trigger -Settings $settings
+   ```
+
+   `StartWhenAvailable` runs a missed start (the PC was off at 09:05) as soon as the PC is on again. The task runs as you, when you are signed in, like the website's. This is also how to set it up again on a new PC: copy the script (and again after the script changes), register the task, put the SSH alias in `~/.ssh/config`. The last result:
+
+   ```
+   Get-ScheduledTaskInfo -TaskName "Bingo backups"
+   ```
+
+   `LastTaskResult` 0 is success; 1 means something failed: read the end of the log (`Get-Content $HOME\SeasonalBackups\bingo\download.log -Tail 20`). Run it now: `Start-ScheduledTask -TaskName "Bingo backups"`. The folders are not in OneDrive; if you point `-Target` into it, that is fine too, the files are age-encrypted.
+
 3. A backup taken right now: `sudo sbr backup`.
 4. Check a backup can really be restored (monthly is good): copy your key up for a moment, run the drill, delete the key:
    ```
