@@ -24,6 +24,11 @@ on:
         description: The branch to sweep (empty, the branch chosen above)
         type: string
         default: ''
+  # TEMPORARY (first run only): a workflow is offered by hand only once it is on master or has run,
+  # so the pull request that adds it runs it once. Removed in the next commit.
+  pull_request:
+    paths:
+      - '.github/workflows/sweep.yml'
   schedule:
     # Nightly, on master: a schedule runs from the default branch.
     - cron: '41 2 * * *'
