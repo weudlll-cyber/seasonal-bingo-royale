@@ -12,7 +12,7 @@ The first real move was made on 2026-12-01 (VPS, website in nginx mode, Bingo v1
 
 `<…>` means: put in your value. Type everything else exactly as shown.
 
-**Install v1.0.1 or later, never v1.0.0.** The image of v1.0.0 contains `engine.io` 6.6.11 (GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process). v1.0.1 has `engine.io` 6.6.13 and `ws` 8.23.0 (GHSA-37g9-w4hg-h9qr, high). A published tag is never moved, so v1.0.0 stays as it is. The newest release is in docs/TAGS.md.
+**Install v1.1.0 (or a later release), never v1.0.0.** The image of v1.0.0 contains `engine.io` 6.6.11 (GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process). v1.0.1 has `engine.io` 6.6.13 and `ws` 8.23.0 (GHSA-37g9-w4hg-h9qr, high). A published tag is never moved, so v1.0.0 stays as it is. v1.1.0 (2026-12-03) is the version to install; it has the same fixes as v1.0.1 and the kit v0.49.2. The newest release is in docs/TAGS.md.
 
 ## Before you start
 
@@ -101,8 +101,8 @@ Expected: the website's containers run and are healthy; `BINGO=yes`. On 2026-12-
 **Where: server window.** Two commands, one at a time:
 
 ```
-git clone --branch v1.0.1 https://github.com/weudlll-cyber/seasonal-bingo-royale.git sbr
-sudo bash sbr/ops/install.sh --type website --ref v1.0.1 --image-source release
+git clone --branch v1.1.0 https://github.com/weudlll-cyber/seasonal-bingo-royale.git sbr
+sudo bash sbr/ops/install.sh --type website --ref v1.1.0 --image-source release
 ```
 
 Do not join them with `&&`: if the installer stops (below), the clone stays, and the same one-line command then fails with `destination path 'sbr' already exists`.
@@ -139,7 +139,7 @@ git -C sbr status --short
 ls -d /opt/sbr /etc/sbr
 ```
 
-Expected: the commit is the tag you want (v1.0.1: `587d18e`), `status --short` prints nothing, and `ls` says `No such file or directory` for both. Then run only the install command (the second one). If the clone shows another commit or changes, or `/opt/sbr` exists, do not go on: that is not a first install; read the installer's last lines and section "If a step fails".
+Expected: the commit is the tag you want (v1.1.0: `c865fe8`), `status --short` prints nothing, and `ls` says `No such file or directory` for both. Then run only the install command (the second one). If the clone shows another commit or changes, or `/opt/sbr` exists, do not go on: that is not a first install; read the installer's last lines and section "If a step fails".
 
 ### Expected output
 
@@ -152,8 +152,8 @@ Checking the server
 host: website mode: the website's installer owns this server's security; nothing changed
   website: nginx mode, domain <website domain>, the app trusts 172.30.249.0/24
 Preparing the app
-  image source: the signed release of v1.0.1 (checked before it is pulled)
-  taking the release image of v1.0.1 (its signature is checked first)
+  image source: the signed release of v1.1.0 (checked before it is pulled)
+  taking the release image of v1.1.0 (its signature is checked first)
 ghcr.io/weudlll-cyber/seasonal-bingo-royale@sha256:<digest>
   wrote /etc/sbr/prod.env
   …
@@ -170,7 +170,7 @@ Done (<n> change(s)). Next steps:
   Status: sudo sbr status
 ```
 
-The important line is **`checked through the website's proxy: … work`**. The digest for v1.0.1 is `sha256:2591f7098c6ef1d12c050103ad025ec51fbbd207a00d3d54ffacd2ee48f57229`: compare it with docs/TAGS.md. With the website's own Caddy, the `website:` line says `caddy mode` and the route file is `deploy/site/routes/bingo.caddy` in the website's folder.
+The important line is **`checked through the website's proxy: … work`**. The digest for v1.1.0 is `sha256:99c4a1b5d69d5d0a0c40a837bdc0cfa2cec862cac0b4f5c6e57e97f0a9ccc00b`: compare it with docs/TAGS.md. With the website's own Caddy, the `website:` line says `caddy mode` and the route file is `deploy/site/routes/bingo.caddy` in the website's folder.
 
 ### The clone in your home
 
@@ -195,7 +195,7 @@ Expected (the `proxy:` line differs with the website's nginx):
 ```
 type:        website (environment prod)
 address:     https://<website domain>/games/bingo/
-image:       sbr-app:<id> (ref v1.0.1)
+image:       sbr-app:<id> (ref v1.1.0)
 SERVICE    STATUS
 app        Up 2 minutes (healthy)
 postgres   Up 3 minutes (healthy)
@@ -300,6 +300,20 @@ Register-ScheduledTask -TaskName 'Bingo backups' -Action $action -Trigger $trigg
 
 See the last result with `Get-ScheduledTaskInfo -TaskName "Bingo backups"`: `LastTaskResult` 0 is success. If it is 1, read the end of the log: `Get-Content $HOME\SeasonalBackups\bingo\download.log -Tail 20`. On a new PC repeat this step (the script is copied again, the SSH alias must be in `~/.ssh/config`). Details: operator guide §5 step 2.
 
+## Updating the running server to a later release (v1.1.0)
+
+The server that runs v1.0.1 (the move of 2026-12-01) is updated to v1.1.0 with one command. Do it together with the owner, at a quiet time: the game is away for a few seconds and running matches continue.
+
+**Where you type it:** in the server window (the SSH session of step 1), as the admin user, not on your PC.
+
+```
+sudo sbr update v1.1.0
+```
+
+**What to expect:** the command says it takes the signed release image of v1.1.0 and checks its signature first (if that fails it stops with one sentence and the running game stays as it is); then it takes a backup and a plain database dump for a rollback, installs the new stack files and starts the new version. It ends with the status and asks you to confirm.
+
+**After it:** run `sudo sbr status`: the version line says v1.1.0, the game is healthy, and the website's own `--status` still passes. Open the game in the browser, look at the lobby, then `sudo sbr confirm`. If something is wrong, `sudo sbr rollback` returns to v1.0.1 (step "If a step fails").
+
 ## A reboot is due
 
 On 2026-12-01 apt printed "Pending kernel upgrade" during the install. A server reboot is due some day. It restarts the website, the calls and Bingo together: plan it with the website, at a quiet time, and check `sudo sbr status` and the website's `--status` afterwards.
@@ -330,7 +344,7 @@ On 2026-12-01 apt printed "Pending kernel upgrade" during the install. A server 
 
 **Where the image comes from:** from v1.0.0 on, a release. The server pulls the image its release published and signed (`ghcr.io/weudlll-cyber/seasonal-bingo-royale`, by digest) after checking the signature; the installer brings cosign itself (operator guide §6b). A later version is installed with `sudo sbr update v<X.Y.Z>`. Building on the server stays possible (`--image-source build`).
 
-**Rehearsing a release** (on the development PC, before a later move or update): `BINGO_RELEASE=v1.0.1 bash ops/test/real-site.sh nginx master` (or `caddy`). The server clones that tag from GitHub, the install, the re-run and both updates must take the signed image and build nothing, and the drill restores into a fresh server (operator guide §3, "Rehearsal against the real website"). Without `BINGO_RELEASE` it builds the committed tree. The rehearsal installs the website fresh; updating a website that already runs (step 3) is covered by the website's own tests, and by the real move of 2026-12-01. The release was not rehearsed in own-Caddy mode.
+**Rehearsing a release** (on the development PC, before a later move or update): `BINGO_RELEASE=v1.1.0 bash ops/test/real-site.sh nginx master` (or `caddy`). The server clones that tag from GitHub, the install, the re-run and both updates must take the signed image and build nothing, and the drill restores into a fresh server (operator guide §3, "Rehearsal against the real website"). Without `BINGO_RELEASE` it builds the committed tree. The rehearsal installs the website fresh; updating a website that already runs (step 3) is covered by the website's own tests, and by the real move of 2026-12-01. The release was not rehearsed in own-Caddy mode.
 
 **What a first install puts in place** (`ops/install.sh`): Bingo's stack files and scripts in `/opt/sbr` (the kit's folder `/opt/sbr/kit/` included, which `sbr`, the backups and the route file run from), the installer's own copy of the source in `/opt/sbr/src`, the `sbr` command, the settings in `/etc/sbr`, the operator's address in `/etc/seasonal/operator.env`, the database roles, the containers, the route file in the website's proxy, the backup keys as secret files and the nightly backup timer. In website mode it changes no firewall, update or SSH setting. Nothing has to be done in a certain order afterwards: every later `sbr update` installs the whole new version.
 

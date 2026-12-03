@@ -1,6 +1,20 @@
 # Morning sheet
 
-## 2026-12-03: the kit v0.49.0 adopted (branch `feat/kit-0.49`, draft PR #87, not merged)
+## 2026-12-03: kit v0.49.2, PR #87 merged, release v1.1.0 and its rehearsal
+
+- **Kit v0.49.2** (`2153de5`) was already tagged when the task began; no waiting. Taken on `feat/kit-0.49` (`e5e9c17`): the pin in the four package files and the three workflows, `ops/kit/` unchanged (equal to the kit's). Migration lines of 0.49.1 and 0.49.2: nothing to change in Bingo (the result is the kit's `ResultFrame`; Bingo's two unnamed `@container` rules, `podium.css` and `league.css`, ask their own container; Bingo pins no ops-bundle checksum). The result screens changed on screen at a 32 px font, so the sweep workflow re-checked only them (run 47056131556, `website-results-player,-spectator,-console`, checks `probe,floors,axe`): green. `pnpm audit --audit-level high`: nothing high (three moderate development advisories, as before).
+- **Merge:** PR #87 as a merge commit `c865fe8` after every check on `e5e9c17` was green. Master's CI (47059240074) and CodeQL (47059239286) on it: green. Remote branches left: `master` and the two renovate branches.
+- **Release:** annotated tag `v1.1.0` on `c865fe8`, the only tag pushed. Release run 47061627944: green. Image `ghcr.io/weudlll-cyber/seasonal-bingo-royale:1.1.0`, digest `sha256:99c4a1b5d69d5d0a0c40a837bdc0cfa2cec862cac0b4f5c6e57e97f0a9ccc00b` (docs/TAGS.md).
+- **Signature check** on this PC with cosign 3.1.6 (the installer's version; the Windows binary's checksum was compared with the checksum file of the same cosign release, not a pinned value), with the installer's arguments (issuer, the kit's release workflow as identity, repository `weudlll-cyber/seasonal-bingo-royale`, and the commit `c865fe8`): verified. A first try with the wrong digest (the log also holds `tonistiigi/binfmt`'s) found no signature; nothing else.
+- **Rehearsal** (once): `BINGO_RELEASE=v1.1.0 bash ops/test/real-site.sh nginx master`, website master `d6901d0`, drill on: **139 PASS, 0 FAIL**, the install took the signed image and checked its signature, the drill passed. Not rehearsed: own-Caddy mode.
+- **Docs** (branch `docs/release-1.1.0`): TAGS, GO-LIVE (v1.1.0 is the version to install; the new section "Updating the running server to a later release": `sudo sbr update v1.1.0` in the server window, what to expect, `sudo sbr status` and `sudo sbr confirm` after), operator guide, BACKLOG, OPEN.
+
+### Needs your word
+
+- **The update on the VPS, together with you:** `sudo sbr update v1.1.0` (docs/GO-LIVE.md). Nothing was done on the VPS.
+- Still open from before: the open chat sheet at 320×568 in the preview, not looked at.
+
+## 2026-12-03: the kit v0.49.0 adopted (branch `feat/kit-0.49`, PR #87; merged later the same day, see above)
 
 For your look; nothing is merged, tagged or released. The dev server runs on this branch: <http://localhost:5390/> (badge "Bingo · dev · 5390"; the badge shows the port, not a commit).
 
