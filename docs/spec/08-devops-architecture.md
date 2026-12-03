@@ -72,7 +72,7 @@ Triggers: pull requests to `master`, pushes to `master`, tags. A push to a work 
 | `e2e` | Playwright in Chromium: the specs of what the change touched (`e2e/changedSpecs.ts`: documents and unit tests none, a spec itself, the admin, account and league folders their specs, anything else all), the timing specs after the others; job `e2e (chromium)`; Playwright container image with PostgreSQL as a job service; traces of failed tests kept for a week. The whole suite in three browsers runs nightly and on demand (`browsers.yml`, kit K106); a red night is fixed before the next merge | yes |
 | `security` | `pnpm audit --prod`, osv-scanner, gitleaks, CodeQL (scheduled + PR), license check | yes (high/critical) |
 | `image` | Docker build, size budget (≤ 250 MB) | yes on PR to `master` |
-| `scan` | the Seasonal kit's reusable scan (K108): Trivy over image and lockfile, a ZAP baseline against the started app; job summary and artifact | no, until the first production (then high and critical, K113) |
+| `scan` | the Seasonal kit's reusable scan (K108): Trivy over image and lockfile, a ZAP baseline against the started app; job summary and artifact | yes (high and critical, K113): blocking since the kit v0.49.0 adoption, `blocking: true` |
 | `docs` | Markdown link check, OpenAPI generation succeeds, file-header check in docs index | yes |
 | `release` | on tag: the check on master, the kit's `release-image.yml` (amd64, arm64; GHCR; CycloneDX SBOM; cosign keyless), the GitHub release | — |
 | `load` | k6 scenario (§ testing) against an ephemeral stack | manual / before release |
