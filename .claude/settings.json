@@ -117,7 +117,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Agent|Task",
+        "matcher": "Bash|PowerShell|Agent|Task|EnterWorktree",
         "hooks": [
           {
             "type": "command",

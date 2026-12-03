@@ -198,7 +198,7 @@ jobs:
     # Trivy, a high-risk alert of ZAP and a scan that could not run fail the run; ZAP's other
     # alerts are warnings in the job summary. Bingo has no image check of its own besides it.
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.49.2
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.51.0
     permissions:
       contents: read
     with:

@@ -19,6 +19,7 @@
  *                 docs/spec/05-api-design.md §2.1; docs/concepts/kit-adoption.md §2 (B4)
  */
 import {
+  IDENTITY_HEADERS,
   safeNext,
   websiteLoginLocation,
   websiteSignInCheck,
@@ -50,13 +51,16 @@ const lengthsOf = (deps: WebsiteSignInDeps) =>
     ? undefined
     : sessionLengthsOf(deps.technical(), WEBSITE_SESSION_DAYS);
 
-// This install's names of the website's identity headers (../../config/env).
+// This install's names of the website's identity headers (../../config/env). The two headers of
+// test rounds (kit v0.50.0, K139) keep the kit's names: Bingo does not read them yet.
 const namesOf = (env: Env): IdentityHeaders => ({
   id: env.SBR_WEBSITE_HEADER_ID,
   name: env.SBR_WEBSITE_HEADER_NAME,
   roles: env.SBR_WEBSITE_HEADER_ROLES,
   emailVerified: env.SBR_WEBSITE_HEADER_EMAIL_VERIFIED,
   canHost: env.SBR_WEBSITE_HEADER_CAN_HOST,
+  canTest: IDENTITY_HEADERS.canTest,
+  testersOnly: IDENTITY_HEADERS.testersOnly,
   steps: env.SBR_WEBSITE_HEADER_STEPS,
   guest: env.SBR_WEBSITE_HEADER_GUEST,
 });
