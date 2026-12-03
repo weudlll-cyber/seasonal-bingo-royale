@@ -544,3 +544,17 @@ Measured in a live royale round, 16 px root font, standalone (px from the window
 Between rounds and at the result the card stands below the recap and the placement, as before; its cells are 44 px there too (35.2 before). At 320×568 with a 32 px root font the cells are 44.7 px, nothing cut, covered or sideways.
 
 **The owner's decisions on what is left (2026-11-30, evening):** the cells are accepted as built (`1fd0516`); at 320×568 the page may scroll for the card's last row; in website mode on a phone the play area may scroll because of the chat strip, which stays as it is; "Draw next" stays as it is at a 32 px root font; the development badge may lie over the test page's text (declared in `e2e/acceptance/kitSweep.ts`).
+
+## 16. After the kit v0.49.0 (2026-12-03)
+
+**The header at 320×568** (kit 0.44.0, a compact brand under 360 px): before, with kit v0.42.1, 92 px (the kit's measurement of Bingo, three lines of the name); after, 83 px on the lobby and on a live round as the player (measured at `feat/kit-0.49`, standalone, 16 px root font, light).
+
+**A live round as the player at 320×568:** the own card's 25 cells are 44 px wide; the last row ends at 592 px, 24 px under the window (568 px); the page scrolls by 1 362 px (the phone's page, as accepted in §15: the page may scroll for the card's last row). No earlier figure of the last row was kept, so there is no before.
+
+**Big buttons at a 32 px root font** (`.sk-btn--big`: at least 64 px, the words whole): the start form's "Open the lobby" 1182×64 at 1280×720, 936×64 at 1024×600, 276×103 at 320×568; "Start match" in the host lobby 337×64 at 1280×720 and 226×103 at 320×568; "Start next round" 237×146 at 1280×720. All whole, none under 64 px.
+
+**The result at a 32 px root font** (standalone, a finished classic match, axe WCAG 2 A/AA, 2.1, 2.2 AA): 0 violations at 1280×720 and at 320×568.
+
+**The open chat sheet on a 320×568 phone during a live round (sk-preview, 4490):** not looked at (the narrowed looks ran against the test server, not the preview).
+
+The sweep's own result: docs/MORNING.md.
