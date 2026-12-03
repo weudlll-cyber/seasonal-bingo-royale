@@ -24,11 +24,18 @@ on:
         description: The branch to sweep (empty, the branch chosen above)
         type: string
         default: ''
-  # TEMPORARY (first run only): a workflow is offered by hand only once it is on master or has run,
-  # so the pull request that adds it runs it once. Removed in the next commit.
-  pull_request:
-    paths:
-      - '.github/workflows/sweep.yml'
+      checks:
+        description: >-
+          What the run checks, a comma list of probe, floors, axe, contrast (empty, the full run).
+          Bingo's own text rules ride on axe: a size or spacing re-check is probe,floors,axe.
+        type: string
+        default: ''
+      screens:
+        description: >-
+          Only these screens, by their full names, comma-separated (empty, all), for a re-check
+          after a fix, for example website-header-menu.
+        type: string
+        default: ''
   schedule:
     # Nightly, on master: a schedule runs from the default branch.
     - cron: '41 2 * * *'
@@ -75,8 +82,22 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       # Bingo's sweep command: the fit audit alone. The HTML reporter writes the report that is kept.
+      # `checks` and `screens` reach the audit as environment variables, never in the command
+      # line; a scheduled run has no input, so the nightly run is always the full one.
       - name: The sweep
-        run: pnpm sweep --reporter=list,html
+        env:
+          SBR_SWEEP_CHECKS: ${{ inputs.checks }}
+          SBR_SWEEP_SCREENS: ${{ inputs.screens }}
+        run: |
+          if [[ -n $SBR_SWEEP_CHECKS && ! $SBR_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
+            echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
+            exit 1
+          fi
+          if [[ -n $SBR_SWEEP_SCREENS && ! $SBR_SWEEP_SCREENS =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]]; then
+            echo 'screens is a comma list of screen names.' >&2
+            exit 1
+          fi
+          pnpm sweep --reporter=list,html
       # Kept also where the sweep failed: its findings are in the report and in the audit's log.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

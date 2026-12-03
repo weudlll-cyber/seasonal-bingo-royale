@@ -60,7 +60,10 @@ const sizeOf = (name: string): Size => {
 const OWNER = sizeOf('1278x629');
 const EDGES = [OWNER, ...['480x844', '640x844', '959x600', '1280x759', '1599x950'].map(sizeOf)];
 
-const listOf = (name: string): string[] | null => process.env[name]?.split(',') ?? null;
+const listOf = (name: string): string[] | null => {
+  const value = process.env[name];
+  return value === undefined || value === '' ? null : value.split(',');
+};
 const ONLY_SCREENS = listOf('SBR_SWEEP_SCREENS');
 const ONLY_SIZES = listOf('SBR_SWEEP_SIZES')?.map(sizeOf) ?? null;
 const FONTS = listOf('SBR_SWEEP_FONTS')?.map(Number);
@@ -119,6 +122,11 @@ async function scrollLines(page: Page, screen: string): Promise<string[]> {
 const badgeOnTestPage = (screen: string, o: { a: string; b: string }): boolean =>
   screen.endsWith('-quicktest') && `${o.a} ${o.b}`.includes('[data-testid="dev-badge"]');
 
+// The header's open menu is a panel over the page (owner-accepted, fit-audit.md §14: under the
+// open menu the page counts as covered; kit css/header.css): on that screen no text of the page
+// below counts as covered by it. Anything else on the screen is still judged.
+const menuOverPage = (screen: string): boolean => screen.endsWith('-header-menu');
+
 // The screen's axe run (the kit's rules; a narrowed re-check's `checks` may cut it to contrast),
 // then Bingo's own rules (the sweep takes one finder).
 const finderOf = (screen: string): AxeFinder => {
@@ -129,7 +137,7 @@ const finderOf = (screen: string): AxeFinder => {
       ...(await standard(page)),
       ...own.smallText.map((t) => `text below 14 px: ${t.sel} "${t.text}" ${String(t.px)} px`),
       ...own.overlaps
-        .filter((o) => !badgeOnTestPage(screen, o))
+        .filter((o) => !badgeOnTestPage(screen, o) && !menuOverPage(screen))
         .map((o) => `text covered: ${o.a} / ${o.b}`),
     ];
   };
