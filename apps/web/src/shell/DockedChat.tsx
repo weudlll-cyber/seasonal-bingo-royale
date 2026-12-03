@@ -13,16 +13,16 @@
  *                 and what was typed. The dock's call slot holds the website's view of the one
  *                 shared call, shown only while it is live (kit K77, ./sharedCall). Standalone:
  *                 no dock, no frame, no request (./dock.css).
- * Depends on:     react, @seasonal/kit/react (DockedScreen, WebsiteChatFrame), ./router (types),
- *                 ./session, ./sharedCall, ../useScrollHint, ./dock.css
+ * Depends on:     react, @seasonal/kit/react (DockedScreen, WebsiteChatFrame, useScrollHint), ./router (types),
+ *                 ./session, ./sharedCall, ./dock.css; the game area takes the kit's
+ *                 `sk-scroll-box` sign (useScrollHint)
  * Used by:        ./AppShell
  * Spec:           docs/spec/07-integration-architecture.md §6; Seasonal Entertainment docs/EMBED.md
  */
-import { DockedScreen, WebsiteChatFrame } from '@seasonal/kit/react';
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { DockedScreen, WebsiteChatFrame, useScrollHint } from '@seasonal/kit/react';
+import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 
 import type { Route } from './router.js';
-import { useScrollHint } from '../useScrollHint.js';
 import { useSession } from './session.js';
 import { SharedCallContext } from './sharedCall.js';
 import './dock.css';
@@ -48,8 +48,15 @@ export function DockedChat({
   readonly place: ChatPlace;
   readonly children: ReactNode;
 }): ReactElement {
-  // The game area scrolls where its content is taller than the strip leaves (./dock.css).
-  useScrollHint('.sk-docked-main');
+  // The game area scrolls where its content is taller than the strip leaves (./dock.css). The
+  // kit renders it, so it is found after the render and given the kit's "More below" class; the
+  // hook marks it `data-sk-more` (the layout effect runs before the hook's own effect).
+  const area = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    area.current = document.querySelector<HTMLElement>('.sk-docked-main');
+    area.current?.classList.add('sk-scroll-box');
+  });
+  useScrollHint(area);
   // The live shared call, as the dock's slot reports it; the results link back to it.
   const [call, setCall] = useState<number | null>(null);
   return (

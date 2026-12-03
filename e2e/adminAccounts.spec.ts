@@ -6,16 +6,14 @@
  * Responsibility: a player account the spec registers is found by the Admin (development
  *                 account `dev-admin`) under the start of its name; "Make Organizer" gives the
  *                 role, "Lock" locks it (its sign-in is refused), "Unlock" lets it in again —
- *                 without `sbr admin`. The page fits 1280×720 and a 390×844 phone at 100, 125 and
- *                 150 % (./fits). The account is deleted at the end, also on
+ *                 without `sbr admin`. The account is deleted at the end, also on
  *                 failure. Chromium saves admin-8-accounts-*.
- * Depends on:     @playwright/test, ./devStack, ./realGame, ./screens, ./fits
+ * Depends on:     @playwright/test, ./devStack, ./realGame, ./screens
  * Spec:           docs/concepts/admin-area.md §4 (Players and accounts), §9 piece 8
  */
 import { expect, request, test } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
-import { expectFits } from './fits.js';
 import { CLIENT_URL } from './devStack.js';
 import { closeContexts, post, signIn } from './realGame.js';
 import { SHOTS_DIR } from './screens.js';
@@ -56,7 +54,6 @@ test('an admin finds an account, makes it an Organizer, locks and unlocks it', a
     await card.getByRole('button', { name: 'Lock' }).click();
     await expect(card).toContainText('Locked');
     expect((await login()).status()).not.toBe(200);
-    await expectFits(admin, 'admin accounts');
     if (shots) await captureLook(admin, SHOTS_DIR, 'admin-8-accounts', card);
     await card.getByRole('button', { name: 'Unlock' }).click();
     await expect(card).toContainText('Active');

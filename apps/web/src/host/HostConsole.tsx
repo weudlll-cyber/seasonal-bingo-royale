@@ -25,7 +25,7 @@ import { lazy, Suspense, type ReactElement } from 'react';
 import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
 import { PrizeList } from '../components/Playback.js';
-import { ScrollBox } from '../components/ScrollBox.js';
+import { ScrollBox } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
 import { BallAndNumbers } from '../game/MatchScreen.js';

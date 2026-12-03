@@ -439,11 +439,11 @@ Since kit v0.38.0 the finder is the kit's `axeFinder` (the chat frame excluded) 
 
 Since kit v0.40.0 a place counts as whole only where nothing covers it, the More below sign included (K123). A result with the Out of the match divider within the first 7 places lost the 7th under the sign at 1280×720 for a player and a spectator (the row ended at 534 px, the sign began at 523 px): in the docked result the divider is one tight line (shell/dockResults.css; after: 521 px). The log says for each result screen where the divider stood, and one test of the audit plays short royales until a result has it within the first 7.
 
-The result screens are loaded again before they are looked at: a result that arrives on an open page gets the "More below" sign only with the next resize or scroll (`useScrollHint` watches the boxes it found at its last render), so a floor looked at without a reload counted a row the sign covers a moment later (open, BACKLOG).
+Until kit v0.47.0 the result screens were loaded again before they were looked at, because a result that arrives on an open page got Bingo's own "More below" sign only with the next resize or scroll, so a floor counted a row the sign covered a moment later. Since the adoption of v0.49.0 the sign is the kit's (`sk-scroll-box`, `data-sk-more`), the kit's floors and probe do not count it as a cover, and the reload is gone (kit-adoption.md §16).
 
-The recap screens are looked at with reduced motion: the next card comes by a timer and fades in while axe may be reading, and a page with a held clock hung the look. At 1366×768 and a 32 px root font the check can report the ball's number as covered by its letter: the number crosses the game area's lower edge (measured 520–604 px, the area ends at 530 px) and the middle of the sliver in view can fall on the letter's box. An exemption (the kit's docked screen: the content scrolls alone above the chat); a taller line (1.2) broke `playerFit`'s ball check on phones and was taken out.
+Until v0.49.0 the recap screens were looked at with reduced motion, because the next card comes by a timer and fades in while axe may be reading (the kit's axe now waits out a fade and looks again, v0.47.0). At 1366×768 and a 32 px root font the check can report the ball's number as covered by its letter: the number crosses the game area's lower edge (measured 520–604 px, the area ends at 530 px) and the middle of the sliver in view can fall on the letter's box. An exemption (the kit's docked screen: the content scrolls alone above the chat); a taller line (1.2) broke `playerFit`'s ball check on phones and was taken out.
 
-**A narrowed re-check** (owner's request of 2026-11-27) uses `SBR_SWEEP_SCREENS`, `_SIZES`, `_FONTS`, `_THEMES`, `SBR_SWEEP_AXE="off"` for a size or spacing fix and `SBR_SWEEP_CONTRAST` (with `_CONTRAST_SIZES`) for a colour fix; the full matrix stays for the one sweep at the end.
+**A narrowed re-check** (owner's request of 2026-11-27) uses `SBR_SWEEP_SCREENS`, `_SIZES`, `_FONTS`, `_THEMES`, `SBR_SWEEP_CHECKS` (the kit's `checks`: "probe,floors,axe" for a size or spacing fix, "contrast" for a colour fix, since v0.49.0; the former `SBR_SWEEP_AXE` and `SBR_SWEEP_CONTRAST` are gone); the full matrix stays for the one sweep at the end.
 
 **Exemption (owner decision of 2026-11-27):** the own card's cells stay 42 px under the chat strip at 1280×720 in website mode, so the board stays whole without scrolling (K18).
 
@@ -466,8 +466,9 @@ The fit audit looks at every screen with the kit's sweep alone (`e2e/acceptance/
 - **Sizes:** the kit's default walk (K128: 1920×950, 1280×720, 1024×600, 390×844, 320×568 at root font 16 and 32 px in light; 1280×720 and 390×844 at 16 px in dark) and Bingo's `edges`: 1278×629 (the owner's window), 480/481, 640/641 and 959/960 wide, 1599/1600 wide, 759/760 high.
 - **Findings of Bingo's own:** text under 14 px, covered text, and on a screen meant to fit (K127) in a desktop window at 16 px a page or game area that scrolls.
 - **Floors** (the kit's `floors`): the standings' first 3 whole (`first: true`) on the desktop sizes; the spectator's four cards whole at 1280×720 and 1278×629; the docked result at least 7 places at 1280×720.
-- **Run:** `SBR_ACCEPTANCE=1 pnpm e2e:quiet acceptance/fitAudit.spec --project=chromium`; findings in `reports/logs/<tag>-kit-sweep.log` (`SBR_FIT_TAG`).
-- **A re-check:** `SBR_SWEEP_SCREENS`, `SBR_SWEEP_SIZES` (light only), `SBR_SWEEP_FONTS`, `SBR_SWEEP_AXE=off` (size or spacing) or `contrast` (colour).
+- **Run:** `pnpm sweep` (`e2e/sweep.config.ts`: the fit audit alone, in Chromium; its last test fails when the log holds a finding); on GitHub the workflow "Sweep" (`.github/workflows/sweep.yml`: by hand on a branch, nightly on master, never for a push or a pull request, K130). Findings in `reports/logs/<tag>-kit-sweep.log` (`SBR_FIT_TAG`).
+- **A re-check:** `SBR_SWEEP_SCREENS`, `SBR_SWEEP_SIZES` (light only), `SBR_SWEEP_FONTS`, `SBR_SWEEP_CHECKS` (`probe,floors,axe` for size or spacing, `contrast` for colour).
+- **Looks that were in the push run** (until v0.49.0 `expectFits` of `e2e/fits.ts` looked at the admin pages and "Start a match" in every browser spec run): they are the audit's test "the admin area and the start page" now, in the sweep only.
 
 ## 12. The match screens re-laid (owner decisions of 2026-11-28, D66)
 

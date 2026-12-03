@@ -23,12 +23,11 @@
  *                 ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §3a.2, §7.5, §13
  */
-import { ResultFrame } from '@seasonal/kit/react';
+import { ResultFrame, ScrollBox } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import type { PlaybackProps } from './Playback.js';
 import { Podium } from './Podium.js';
-import { ScrollBox } from './ScrollBox.js';
 import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
 import { prizeName } from '../game/labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';

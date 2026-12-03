@@ -31,7 +31,7 @@ import {
   type Who,
 } from '../realGame.js';
 import { startWebsiteStack, type WebsiteStack } from '../websiteStack.js';
-import { dividerWithinFloor, kitLooks, openMenu } from './kitSweep.js';
+import { dividerWithinFloor, kitLooks, openMenu, sweepFindings } from './kitSweep.js';
 import { tapCurrent } from './screenPlay.js';
 import { BASE, signInMember, sweep, webPost } from './websiteSweep.js';
 
@@ -89,6 +89,31 @@ test('fit: the pages without a match', async ({ browser }) => {
     await visit(host, hash, id);
     await measure(host, screen);
   }
+});
+
+// The admin area and "Start a match" with "More choices" open: the looks the admin specs made on
+// every push until the kit's v0.43.0 (K130), now only here (the admin can be an organizer, the
+// owner alone has Technical).
+test('fit: the admin area and the start page', async ({ browser }) => {
+  test.setTimeout(60 * 60_000);
+  const admin = await newPage(browser, 'admin');
+  const sections = ['', '/history', '/presets', '/league', '/accounts', '/screens'] as const;
+  for (const section of sections) {
+    await admin.goto(`/#/admin${section}`);
+    await expect(admin.getByRole('navigation', { name: 'Admin' })).toBeVisible();
+    await admin.waitForLoadState('networkidle');
+    await measure(admin, `admin${section.replace('/', '-') || '-overview'}`);
+  }
+  const owner = await newPage(browser, 'owner');
+  await owner.goto('/#/admin/technical');
+  await expect(owner.getByRole('note')).toBeVisible();
+  await measure(owner, 'admin-technical');
+  const host = await newPage(browser, 'host');
+  await host.goto('/#/host/new');
+  await host.getByTestId('start-type-royale').click();
+  await host.getByTestId('start-preset-royale-realtime').click();
+  await host.getByTestId('start-more').click();
+  await measure(host, 'host-new-more');
 });
 
 // Host draws until the match waits for its host (a round's end) or `done` shows on the host.
@@ -354,17 +379,6 @@ async function webLobby(
   }
 }
 
-// The result loaded again, as someone opens it: the client draws the "More below" sign then
-// (a result that arrives on an open page gets it only with the next resize or scroll), and the
-// floor counts what the sign covers.
-async function openedAfresh(page: Page): Promise<void> {
-  await page.reload();
-  await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
-  // The sign on whichever box scrolls: the placement's column, or the game area.
-  const marked = ':is(.final-list, .sk-docked-main)[data-more="true"]';
-  await expect(page.locator(marked).first()).toBeAttached();
-}
-
 // A round, the interlude after it and the results, for console, player and a spectator.
 async function webRoyale(host: Page, player: Page, watcher: Page): Promise<void> {
   await sweep(host, 'console-round');
@@ -378,7 +392,6 @@ async function webRoyale(host: Page, player: Page, watcher: Page): Promise<void>
   await playToEnd(host, player);
   await expect(player.getByTestId('result')).toBeVisible({ timeout: 30_000 });
   await expect(watcher.getByTestId('result')).toBeVisible({ timeout: 30_000 });
-  for (const page of [player, watcher, host]) await openedAfresh(page);
   await sweep(player, 'results-player');
   await sweep(watcher, 'results-spectator');
   await sweep(host, 'results-console');
@@ -465,11 +478,18 @@ test('fit: the docked result with the divider among the first 7 places', async (
       within = await royaleToResult(host, player, stack);
     }
     expect(within, 'a result with the divider within the first 7 places').toBe(true);
-    for (const page of [player, host]) await openedAfresh(page);
     await sweep(player, 'results-divider-player');
     await sweep(host, 'results-divider-console');
   } finally {
     await stack.removeAccounts();
     await stack.close();
   }
+});
+
+// Last, after every screen was looked at: the sweep (`pnpm sweep`, which starts a new log) is red
+// when the log holds a finding. A run by hand through the main config keeps its log across runs
+// and judges nothing here.
+test('fit: the sweep found nothing', () => {
+  test.skip(process.env['SBR_SWEEP_RUN'] !== '1', 'only in a run of pnpm sweep');
+  expect(sweepFindings()).toEqual([]);
 });

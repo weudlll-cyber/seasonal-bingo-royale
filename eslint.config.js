@@ -132,6 +132,7 @@ export default defineConfig(
       '**/*.config.js',
       '**/*.config.ts',
       'e2e/globalTeardown.ts',
+      'e2e/acceptance/sweepLogSetup.ts',
     ],
     rules: { 'no-restricted-syntax': 'off' },
   },

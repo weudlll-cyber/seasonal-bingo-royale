@@ -18,14 +18,13 @@
  * Spec:           docs/spec/05-api-design.md §3; docs/spec/01-game-design.md §13;
  *                 docs/concepts/fit-audit.md §12
  */
-import { useFitScale } from '@seasonal/kit/react';
+import { ScrollBox, useFitScale } from '@seasonal/kit/react';
 import type { ReactElement, ReactNode } from 'react';
 
 import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
 import { MatchLogLink } from '../components/MatchLogLink.js';
 import { PrizeList } from '../components/Playback.js';
-import { ScrollBox } from '../components/ScrollBox.js';
 import { Standings } from '../components/Standings.js';
 import { EndActions } from '../game/EndActions.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
