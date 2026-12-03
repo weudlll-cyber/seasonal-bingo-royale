@@ -85,6 +85,7 @@ jobs:
       # `checks` and `screens` reach the audit as environment variables, never in the command
       # line; a scheduled run has no input, so the nightly run is always the full one.
       - name: The sweep
+        shell: bash
         env:
           SBR_SWEEP_CHECKS: ${{ inputs.checks }}
           SBR_SWEEP_SCREENS: ${{ inputs.screens }}
