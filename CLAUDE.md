@@ -90,7 +90,17 @@ Owner decision of 2026-11-23: these saving rules apply to every Seasonal project
 - Never force-push or reset. After a branch is merged, delete it on origin and locally; if the master run of its merge commit turns red, fix master on a new branch.
 - Accounts created for a test are removed by that test; matches it created are aborted, never deleted (the event log is append-only, docs/spec/04-database-design.md §3.3).
 - Never disable a trigger, constraint or other protection. If a task needs that, list it under the owner's questions in the report and continue without it.
-- Run commands one at a time. Do not chain them with `&&`, `;` or `|` unless a single tool needs a pipe; chained commands do not match the permission rules and make the owner approve them by hand.
+- Run commands one at a time. Do not chain them with `&&`, `;` or `|`; chained commands do not match the permission rules and make the owner approve them by hand. The command guard below refuses them.
+
+## Command guard
+
+Owner decision of 2026-12-03, for every project: the rules "one command per call", "no worktrees" and "no force-push, no history rewrite" are enforced by a Claude Code PreToolUse hook (`.claude/hooks/command-guard.mjs`, registered in `.claude/settings.json`, tested by `apps/server/src/commandGuard.test.ts`), not only by instructions. The hook refuses with one line saying what to do instead:
+
+- A Bash or PowerShell command with `&&`, `||`, `;`, a pipe `|`, a lone `&`, or more than one command line, outside quotes. Quoted separators (`grep "a|b" file`), an escaped `\;` and one heredoc (`git commit -F - <<'EOF'`) pass; a heredoc counts as one command only if it is the only one. The script of `bash -c`, `powershell -Command` and `cmd /c` is read the same way; an encoded command is refused.
+- `git worktree` (any subcommand); a `git push` with `--force*`, `-f` or a `+refspec`; `git filter-branch`, `git filter-repo`, `git replace`; an Agent/Task call with `isolation: "worktree"`.
+- A command it cannot read reliably (an open quote, a heredoc without its end): it fails closed.
+
+A session loads the hooks when it starts: after this file or the hook changes, restart the Claude Code session (a chat that was open before keeps the old rules).
 
 ## Before reporting
 
