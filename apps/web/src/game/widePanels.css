@@ -31,7 +31,7 @@
 
 .match-head h1 {
   margin: 0;
-  font-size: var(--w-title);
+  font-size: var(--sk-fit-font-size-title);
   overflow-wrap: anywhere;
 }
 
@@ -84,7 +84,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: var(--w-text);
+  font-size: var(--sk-fit-font-size-body);
 }
 
 .log-overlay {
@@ -129,13 +129,13 @@
   display: block;
   margin: 0;
   padding: calc(var(--fit, 1) * 0.25rem) var(--sk-space-2);
-  font-size: var(--w-text);
+  font-size: var(--sk-fit-font-size-body);
   font-weight: var(--sk-font-weight-strong);
 }
 
 .notice-strip :is(p, strong) {
   margin: 0;
-  font-size: var(--w-text);
+  font-size: var(--sk-fit-font-size-body);
 }
 
 /* "Back to the call" and the log's link share a line where it holds both. */
@@ -160,7 +160,7 @@
 }
 
 .interlude--compact h3 {
-  font-size: var(--w-text);
+  font-size: var(--sk-fit-font-size-body);
 }
 
 .interlude--compact .rank-row {
@@ -213,7 +213,7 @@
 .patterns-line {
   margin: 0;
   overflow: hidden;
-  font-size: var(--w-small);
+  font-size: var(--sk-fit-font-size-small);
   white-space: nowrap;
 }
 

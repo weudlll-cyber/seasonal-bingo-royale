@@ -18,7 +18,13 @@ import { AREAS, specsFor } from '../../../e2e/changedSpecs.js';
 describe("a pull request's browser specs", () => {
   it('are none for documents, unit tests and server operations', () => {
     expect(
-      specsFor(['docs/MORNING.md', 'apps/web/src/shell/shell.test.tsx', 'ops/lib/backup.sh']),
+      specsFor([
+        'docs/MORNING.md',
+        'apps/web/src/shell/shell.test.tsx',
+        'ops/lib/backup.sh',
+        'e2e/sweep.config.ts',
+        '.github/workflows/sweep.yml',
+      ]),
     ).toEqual([]);
   });
 

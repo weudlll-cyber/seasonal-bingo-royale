@@ -6,18 +6,16 @@
  * Responsibility: the admin (dev account `dev-admin`) opens League, changes "1st place" with a
  *                 comment and saves; the History shows "1st place: … → …". A player the spec
  *                 registers gets a correction of +15 with its reason; the League page lists it and
- *                 the profile shows it. The page fits 1280×720 and a 390×844 phone at 100, 125 and
- *                 150 % (./fits). It changes the league table of the whole server,
+ *                 the profile shows it. It changes the league table of the whole server,
  *                 so it runs alone after the other specs of its browser (TIMING); value restored
  *                 and account deleted (with its correction) at the end, also on failure. Chromium
  *                 saves admin-5-league-* and admin-5-profile-*.
- * Depends on:     @playwright/test, ./devStack, ./realGame, ./screens, ./fits
+ * Depends on:     @playwright/test, ./devStack, ./realGame, ./screens
  * Spec:           docs/concepts/admin-area.md §4 (League), §6, §9 piece 5
  */
 import { expect, request, test } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
-import { expectFits } from './fits.js';
 import { CLIENT_URL } from './devStack.js';
 import { closeContexts, post, signIn } from './realGame.js';
 import { SHOTS_DIR } from './screens.js';
@@ -63,7 +61,6 @@ test('an admin changes the league points and corrects a player', async ({ browse
     await admin.getByTestId('correction-add').click();
     const listed = admin.locator('[data-testid^="correction-"]').filter({ hasText: name });
     await expect(listed).toContainText('+15 points — Points of the broken match');
-    await expectFits(admin, 'admin league');
     if (shots) await captureLook(admin, SHOTS_DIR, 'admin-5-league', listed);
     await admin.getByRole('link', { name: 'History', exact: true }).click();
     await expect(admin.getByTestId('admin-history')).toContainText(

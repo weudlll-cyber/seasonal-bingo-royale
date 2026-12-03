@@ -16,7 +16,7 @@
  *                 (owner decision of 2026-11-28) the heading and its sentence share a line and a
  *                 card's first row holds the title, LIVE and the buttons; LIVE then stands for
  *                 the "Running" chip.
- * Depends on:     react, @sbr/contracts (types), ../account/WebsiteSignIn, ../components/ScrollBox,
+ * Depends on:     react, @sbr/contracts (types), ../account/WebsiteSignIn, @seasonal/kit/react (ScrollBox),
  *                 ../shell/http, ../shell/router, ../shell/session, ../useWideScreen,
  *                 ./useLiveMatch (types), ./labels, ./MyMatches, ./Registration, ./game.css
  * Used by:        ../shell/AppShell, ../host/YourMatches
@@ -26,7 +26,7 @@ import type { MyMatch } from '@sbr/contracts';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
-import { ScrollBox } from '../components/ScrollBox.js';
+import { ScrollBox } from '@seasonal/kit/react';
 import { api, ApiError } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useScreens, useSession } from '../shell/session.js';

@@ -21,7 +21,7 @@
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
-import { useFitScale } from '@seasonal/kit/react';
+import { ScrollBox, useFitScale } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { CutScreen } from '../components/CutScreen.js';
@@ -32,7 +32,6 @@ import { inPlay, OwnerStatusFor } from '../components/OwnerArea.js';
 import { PatternsLine } from '../components/PatternsLine.js';
 import { PatternsPanel } from '../components/PatternsPanel.js';
 import { PrizeList } from '../components/Playback.js';
-import { ScrollBox } from '../components/ScrollBox.js';
 import { Standings } from '../components/Standings.js';
 import { playerHref } from '../league/playerHref.js';
 import type { PlaybackView } from '../playback.js';

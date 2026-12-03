@@ -7,17 +7,15 @@
  *                 step as passed) opens Technical, reads the warning, sets "Sign-in tries per
  *                 address" to 6 with a comment and saves; the server refuses a try from this
  *                 address within the next seven (429); the History lists "Sign-in tries per
- *                 address: 20 → 6". An Admin (`dev-admin`) has no Technical link. The page fits
- *                 1280×720 and 390×844 at 100, 125, 150 % (./fits). It changes a
+ *                 address: 20 → 6". An Admin (`dev-admin`) has no Technical link. It changes a
  *                 limit of the whole server, so it runs alone after the other specs (TIMING); value
  *                 restored at the end, also on failure. Saves admin-7-technical-*.
- * Depends on:     @playwright/test, ./realGame, ./screens, ./fits
+ * Depends on:     @playwright/test, ./realGame, ./screens
  * Spec:           docs/concepts/admin-area.md §4 (Technical), §8 (c), (f), §9 piece 7
  */
 import { expect, test } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
-import { expectFits } from './fits.js';
 import { closeContexts, post, signIn } from './realGame.js';
 import { SHOTS_DIR } from './screens.js';
 import { FROM_THIS_SITE } from './fromThisSite.js';
@@ -44,7 +42,6 @@ test('the owner lowers the sign-in tries and the server applies it at once', asy
     await owner.getByTestId('technical-comment').fill('Fewer tries');
     await owner.getByTestId('technical-save').click();
     await expect(owner.getByRole('status')).toHaveText('Saved. It applies at once.');
-    await expectFits(owner, 'admin technical');
     if (shots) await captureLook(owner, SHOTS_DIR, 'admin-7-technical');
     const codes: number[] = [];
     for (let i = 0; i < 7; i += 1) {

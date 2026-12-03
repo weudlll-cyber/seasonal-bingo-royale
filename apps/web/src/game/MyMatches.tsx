@@ -13,7 +13,7 @@
  *                 decides every fact; this only puts them into words. On a wide page (owner
  *                 decision of 2026-11-28) it is the kit's dense list with "My matches" on the
  *                 first row's line, a small "Open", two rows in sight and the rest scrolling.
- * Depends on:     react, @sbr/contracts (types), ../components/ScrollBox, ../shell/router,
+ * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (ScrollBox), ../shell/router,
  *                 ./Registration (whenText),
  *                 ./game.css
  * Used by:        ./Lobby
@@ -22,7 +22,7 @@
 import type { MyMatch } from '@sbr/contracts';
 import type { ReactElement } from 'react';
 
-import { ScrollBox } from '../components/ScrollBox.js';
+import { ScrollBox } from '@seasonal/kit/react';
 import { hrefOf } from '../shell/router.js';
 import { whenText } from './Registration.js';
 import './game.css';

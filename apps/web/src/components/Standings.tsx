@@ -11,7 +11,7 @@
  *                 (from the server); order and rule as 01 §7.5. The list scrolls on its own: a
  *                 named tab stop (WCAG 2.1.1). With `onFollow` (out player or spectator, D24)
  *                 names of players still in are buttons, else links to profiles (`profileHref`).
- * Depends on:     react, ./RankRow, ../playback, ../shell/session (useScreens), ../useScrollHint,
+ * Depends on:     react, @seasonal/kit/react (useScrollHint), ./RankRow, ../playback, ../shell/session (useScreens),
  *                 ../types,
  *                 ./matchSide.css
  * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
@@ -24,7 +24,7 @@ import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
 import './matchSide.css';
 import { useScreens } from '../shell/session.js';
-import { useScrollHint } from '../useScrollHint.js';
+import { useScrollHint } from '@seasonal/kit/react';
 
 interface StandingsProps {
   readonly result: QuickTestResult;
@@ -62,7 +62,7 @@ export function Standings({ result, view, onFollow, profileHref }: StandingsProp
       {/* The rows scroll inside the panel: a list with a name and a tab stop, so a keyboard can
           scroll it (WCAG 2.1.1); a region role would take the rows out of the list. */}
       <ol
-        className="rank-list sk-dense-list"
+        className="rank-list sk-dense-list sk-scroll-box"
         data-testid="standings"
         aria-label="Standings rows"
         tabIndex={0}

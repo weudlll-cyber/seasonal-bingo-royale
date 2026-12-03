@@ -44,12 +44,13 @@ $env:SBR_TRUSTED_PROXIES = "127.0.0.1"; $env:SBR_WEB_DIR = "../web/dist"
 $env:SBR_DATA_DIR = "$env:TEMP\sbr-preview-data"
 pnpm --filter @sbr/server start
 
-# 3. Second window: the stand-in website in front of it. It prints the one address to open.
+# 3. Second window: the stand-in website in front of it, with an organiser and a player (kit v0.46.0).
+#    It prints the address to open (/preview/, with a bar to change the member) and one more for a second window.
 $env:SBR_WEBSITE_PROXY_SECRET = "preview-only-for-this-computer-0000"
-pnpm exec sk-preview --slug bingo --app http://127.0.0.1:3902 --secret-header X-Sbr-Proxy-Secret --secret-env SBR_WEBSITE_PROXY_SECRET --can-host --port 4490
+pnpm exec sk-preview --slug bingo --app http://127.0.0.1:3902 --secret-header X-Sbr-Proxy-Secret --secret-env SBR_WEBSITE_PROXY_SECRET --port 4490 --member "Preview Organiser:organiser:host" --member "Preview Player:member"
 ```
 
-The preview listens on 4490 (the kit's default, 4400, may be another game's preview). The test member "Preview Member" has three step badges and may host. The client is the built one, so it has no development tools: `pnpm preview-matches` makes two test matches with bots, held between rounds ([docs/operator-guide.md](docs/operator-guide.md) §8b); other matches are played by people (each in a window of their own) or made through the API (`devTools: true`, then `/bots` and `/start`). The shared call is a stand-in; the real one is only on the website. Stop both with Ctrl+C and throw the database away: `docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview`.
+The preview listens on 4490 (the kit's default, 4400, may be another game's preview). The two test members are "Preview Organiser" (may host) and "Preview Player"; the bar of the preview above the game changes the member without a restart, and each browser window keeps its own member (the command prints the address of each member for a second window). The client is the built one, so it has no development tools: `pnpm preview-matches` makes two test matches with bots, held between rounds ([docs/operator-guide.md](docs/operator-guide.md) §8b); other matches are played by people (each in a window of their own) or made through the API (`devTools: true`, then `/bots` and `/start`). The shared call is a stand-in; the real one is only on the website. Stop both with Ctrl+C and throw the database away: `docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview`.
 
 ## Branching
 

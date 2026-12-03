@@ -14,6 +14,12 @@
       "description": "One weekly PR for all non-major updates.",
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "groupName": "minor and patch updates"
+    },
+    {
+      "description": "The kit is never grouped and never automerged: a kit move is its own task with migration lines (kit ADOPTION.md, K1).",
+      "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
+      "groupName": null,
+      "automerge": false
     }
   ],
   "osvVulnerabilityAlerts": true,

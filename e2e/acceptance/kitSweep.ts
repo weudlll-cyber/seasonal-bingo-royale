@@ -4,9 +4,9 @@
  * @brief  The kit's sweep over a screen as it stands, with Bingo's edges and floors, collected
  *         not thrown.
  *
- * Responsibility: look at one screen with the kit's `sweep`: its default walk (K128) and Bingo's
- *                 `edges` (the owner's window and each side of every width and height where
- *                 Bingo's layout switches); the kit's probe, told what is meant (the sizes that
+ * Responsibility: look at one screen with the kit's `sweep`: its default walk (K128, K129) and Bingo's
+ *                 `edges` (the owner's window and one size just below every width and height
+ *                 where Bingo's layout switches, K129); the kit's probe, told what is meant (the sizes that
  *                 follow their component, the 42 px cells of K18, the development badge over the
  *                 test page's text); axe (WCAG 2 A and AA; the website's
  *                 chat page in its frame left out), Bingo's text floor and overlap check
@@ -16,18 +16,19 @@
  *                 1278×629, the docked result at least 7 places at 1280×720 (K116), where the log
  *                 also says whether the "Out of the match" divider fell within them. The screen
  *                 keeps its state (only scrolled to the top); the interlude screens are looked at
- *                 with reduced motion. Findings go to reports/logs/<tag>-kit-sweep.log, one a
+ *                 as they are (the kit's axe waits out a fade, v0.47.0). Findings go to reports/logs/<tag>-kit-sweep.log, one a
  *                 line, so one run sees every screen. A re-check after a fix is narrowed:
  *                 SBR_SWEEP_SCREENS names the screens, SBR_SWEEP_SIZES the sizes (light only),
- *                 SBR_SWEEP_FONTS the root fonts, SBR_SWEEP_AXE="off" leaves axe out (a size or
- *                 spacing fix) and "contrast" runs its contrast rule alone (a colour fix). With
+ *                 SBR_SWEEP_FONTS the root fonts, SBR_SWEEP_CHECKS the kit's `checks`
+ *                 (probe, floors, axe, contrast: "probe,floors,axe" for a size or spacing fix,
+ *                 "contrast" for a colour fix; Bingo's own rules ride on axe). With
  *                 SBR_SCAN=1 a screen is only scanned for boxes that scroll (./scrollScan).
  * Depends on:     node:fs, node:path, @axe-core/playwright, @playwright/test,
  *                 @seasonal/kit/testing, ../devStack, ./fitProbe, ./scrollScan
- * Used by:        ./fitAudit.spec, ./websiteSweep
+ * Used by:        ./fitAudit.spec (the log's start and end too), ./websiteSweep
  * Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
  */
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import AxeBuilder from '@axe-core/playwright';
@@ -37,6 +38,7 @@ import {
   setTheme,
   sweep,
   type AxeFinder,
+  type Check,
   type IntendedPart,
   type Size,
   type VisibleFloor,
@@ -51,31 +53,21 @@ const sizeOf = (name: string): Size => {
   return { width, height };
 };
 
-// The owner's window (1920×1080 at 150 % without the browser's bars) and both sides of each
-// switch of Bingo's layout: the desktop layout from 960 wide, the phone rules up to 640 and 480,
-// the chat strip's height under 760 and the header's account chip under 1600 (kit).
+// The owner's window (1920×1080 at 150 % without the browser's bars) and one size just below
+// each switch of Bingo's layout (the tighter side, K129): the desktop layout from 960 wide, the
+// phone rules up to 640 and 480, the chat strip's height under 760 and the header's account chip
+// under 1600 (kit).
 const OWNER = sizeOf('1278x629');
-const EDGES = [
-  OWNER,
-  ...[
-    '480x844',
-    '481x844',
-    '640x844',
-    '641x844',
-    '959x600',
-    '960x600',
-    '1280x759',
-    '1280x760',
-    '1599x950',
-    '1600x950',
-  ].map(sizeOf),
-];
+const EDGES = [OWNER, ...['480x844', '640x844', '959x600', '1280x759', '1599x950'].map(sizeOf)];
 
-const listOf = (name: string): string[] | null => process.env[name]?.split(',') ?? null;
+const listOf = (name: string): string[] | null => {
+  const value = process.env[name];
+  return value === undefined || value === '' ? null : value.split(',');
+};
 const ONLY_SCREENS = listOf('SBR_SWEEP_SCREENS');
 const ONLY_SIZES = listOf('SBR_SWEEP_SIZES')?.map(sizeOf) ?? null;
 const FONTS = listOf('SBR_SWEEP_FONTS')?.map(Number);
-const AXE = process.env['SBR_SWEEP_AXE'];
+const CHECKS = listOf('SBR_SWEEP_CHECKS') as Check[] | null;
 const LOG = path.join(
   REPO_ROOT,
   'reports',
@@ -86,11 +78,22 @@ const LOG = path.join(
 // The website's chat page in its frame is left out of axe.
 const CHAT = '[data-testid="chat-frame"]';
 const standard = axeFinder(AxeBuilder, { exclude: [CHAT] });
-const contrast: AxeFinder = async (page) => {
-  const axe = new AxeBuilder({ page }).withRules(['color-contrast']).exclude(CHAT);
-  const { violations } = await axe.analyze();
-  return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
-};
+
+// A new run starts a new log.
+export function resetSweepLog(): void {
+  mkdirSync(path.dirname(LOG), { recursive: true });
+  writeFileSync(LOG, '');
+}
+
+// What the run found: every line of the log that is not a "SEEN" or "DIVIDER" note. The sweep
+// collects its findings instead of throwing, so one run sees every screen; the last test of the
+// audit fails on them (the nightly workflow goes red, .github/workflows/sweep.yml).
+export function sweepFindings(): string[] {
+  if (!existsSync(LOG)) return [];
+  return readFileSync(LOG, 'utf8')
+    .split('\n')
+    .filter((line) => line !== '' && !/^(SEEN|DIVIDER) /.test(line));
+}
 
 // The screens meant to fit (K127): a lobby with a few matches, every match screen; the pages
 // without a match scroll like any page.
@@ -119,18 +122,22 @@ async function scrollLines(page: Page, screen: string): Promise<string[]> {
 const badgeOnTestPage = (screen: string, o: { a: string; b: string }): boolean =>
   screen.endsWith('-quicktest') && `${o.a} ${o.b}`.includes('[data-testid="dev-badge"]');
 
-// The screen's axe run (the kit's rules, in a narrowed re-check none or contrast alone), then
-// Bingo's own rules (the sweep takes one finder).
+// The header's open menu is a panel over the page (owner-accepted, fit-audit.md §14: under the
+// open menu the page counts as covered; kit css/header.css): on that screen no text of the page
+// below counts as covered by it. Anything else on the screen is still judged.
+const menuOverPage = (screen: string): boolean => screen.endsWith('-header-menu');
+
+// The screen's axe run (the kit's rules; a narrowed re-check's `checks` may cut it to contrast),
+// then Bingo's own rules (the sweep takes one finder).
 const finderOf = (screen: string): AxeFinder => {
-  const axe = AXE === 'off' ? null : AXE === 'contrast' ? contrast : standard;
   return async (page) => {
     const own = await probe(page);
     return [
       ...(await scrollLines(page, screen)),
-      ...(axe === null ? [] : await axe(page)),
+      ...(await standard(page)),
       ...own.smallText.map((t) => `text below 14 px: ${t.sel} "${t.text}" ${String(t.px)} px`),
       ...own.overlaps
-        .filter((o) => !badgeOnTestPage(screen, o))
+        .filter((o) => !badgeOnTestPage(screen, o) && !menuOverPage(screen))
         .map((o) => `text covered: ${o.a} / ${o.b}`),
     ];
   };
@@ -243,16 +250,12 @@ export async function kitLooks(
     return;
   }
   mkdirSync(path.dirname(LOG), { recursive: true });
-  // A recap's next card comes by a timer and fades in while axe may be reading (the kit waits
-  // for stillness before axe, not during it): these screens show their cards without the fade.
-  const calm = screen.includes('-interlude-');
   const shown = async (at: Page) => {
     await open(at);
   };
   try {
     const floors = floorsOf(screen);
     if (screen.startsWith('website-results-')) await dividerWithinFloor(page, screen);
-    if (calm) await page.emulateMedia({ reducedMotion: 'reduce' });
     const named = { name: screen, open: shown, floors };
     const looks = await sweep(page, [named], {
       axe: finderOf(screen),
@@ -260,12 +263,12 @@ export async function kitLooks(
       intendedTargets: TARGETS,
       ...(ONLY_SIZES === null ? { edges: EDGES } : { sizes: ONLY_SIZES, themes: ['light'] }),
       ...(FONTS === undefined ? {} : { fonts: FONTS }),
+      ...(CHECKS === null ? {} : { checks: CHECKS }),
     });
     appendFileSync(LOG, `SEEN ${screen}: ${String(looks)} looks, no finding\n`);
   } catch (error) {
     appendFileSync(LOG, `${error instanceof Error ? error.message : String(error)}\n`);
   } finally {
-    if (calm) await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '';
     });

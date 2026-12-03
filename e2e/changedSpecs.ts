@@ -4,7 +4,8 @@
  * @brief  The browser specs a pull request runs: those of what it changed (kit K106).
  *
  * Responsibility: from the changed files (one per line on standard input) the specs to run:
- *                 documents, unit tests, server operations and the acceptance tools choose none;
+ *                 documents, unit tests, server operations, the acceptance tools and the sweep's
+ *                 own config and workflow (nothing a browser spec reads) choose none;
  *                 a spec chooses itself; a screen's own folder (`AREAS`) its specs; anything
  *                 else, the match screens, the server and the shared packages among it, every
  *                 spec. Printed as one line: `all`, `none` or the file names. The full suite
@@ -42,7 +43,7 @@ export const AREAS: readonly Area[] = [
 
 // What no browser spec reads.
 const NONE =
-  /^(docs\/|ops\/|load\/|e2e\/acceptance\/|reports\/)|\.md$|\.(test|spec)\.tsx?$|\/test\//;
+  /^(docs\/|ops\/|load\/|e2e\/acceptance\/|reports\/|e2e\/sweep\.config\.ts$|\.github\/workflows\/sweep\.yml$)|\.md$|\.(test|spec)\.tsx?$|\/test\//;
 
 function specsOf(file: string): readonly string[] | 'all' {
   const spec = /^e2e\/([^/]+\.spec\.ts)$/.exec(file)?.[1];

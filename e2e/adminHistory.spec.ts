@@ -6,18 +6,16 @@
  * Responsibility: the admin (dev account `dev-admin`) switches guests off with a comment on the
  *                 Overview; the server refuses a guest session at once; the History shows the
  *                 change with admin name, old → new and comment; "Undo this change" brings guests
- *                 back and the History lists the undo. The History fits 1280×720 and a 390×844
- *                 phone at 100, 125 and 150 % (./fits). It changes a switch of the
+ *                 back and the History lists the undo. It changes a switch of the
  *                 whole server, so it runs alone after the other specs of its browser (TIMING);
  *                 switches restored at the end, also on failure. Chromium saves admin-2-switches-*
  *                 and admin-2-history-*.
- * Depends on:     @playwright/test, ./realGame, ./screens, ./fits
+ * Depends on:     @playwright/test, ./realGame, ./screens
  * Spec:           docs/concepts/admin-area.md §4, §6, §8 (k), (p), §9 piece 2
  */
 import { expect, test, type Page } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
-import { expectFits } from './fits.js';
 import { closeContexts, post, signIn } from './realGame.js';
 import { SHOTS_DIR } from './screens.js';
 import { FROM_THIS_SITE } from './fromThisSite.js';
@@ -48,7 +46,6 @@ test('an admin switches guests off, sees it in the History and undoes it', async
     await expect(change).toContainText('Guests may watch: on → off');
     await expect(change).toContainText('dev-admin');
     await expect(change).toContainText('No guests tonight');
-    await expectFits(admin, 'admin history');
     if (shots) await captureLook(admin, SHOTS_DIR, 'admin-2-history');
     await change.getByRole('button', { name: 'Undo this change' }).click();
     await expect(admin.locator('[data-testid^="admin-history-"]').first()).toContainText(

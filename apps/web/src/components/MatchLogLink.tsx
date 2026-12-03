@@ -17,7 +17,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import type { Banner } from '../playback.js';
 import { LogRounds } from './RecentEvents.js';
-import { ScrollBox } from './ScrollBox.js';
+import { ScrollBox } from '@seasonal/kit/react';
 
 export function MatchLogLink({
   banners,

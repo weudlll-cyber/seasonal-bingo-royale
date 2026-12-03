@@ -1,5 +1,76 @@
 # Morning sheet
 
+## 2026-12-03: the kit v0.49.0 adopted (branch `feat/kit-0.49`, draft PR #87, not merged)
+
+For your look; nothing is merged, tagged or released. The dev server runs on this branch: <http://localhost:5390/> (badge "Bingo · dev · 5390"; the badge shows the port, not a commit).
+
+### Commits (`master` is `1874f10`)
+
+| Commit                          | What                                                                                                                  |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `7cb145e`                       | the kit and its workflows pinned to v0.49.0 (the lockfile names `be50166`)                                            |
+| `95017c2`                       | 0.43.0 and 0.47.0: `sweep.yml`, `pnpm sweep`, one edge per switch; the kit's "More below" sign instead of Bingo's own |
+| `e1491da`                       | 0.44.x and 0.45.0: CLAUDE.md; the kit's `pull-backups.ps1` (`ops/kit/`) instead of Bingo's own                        |
+| `e38315e`                       | 0.46.0, 0.48.0, 0.49.0: preview members; Renovate rule; `release-dry.yml`; `--sk-fit-font-size-*` instead of `--w-*`  |
+| `58841ed`                       | the scan is blocking                                                                                                  |
+| `9211f06`, `3609122`, `145d9ba` | the sweep's first run (a temporary PR trigger, removed again), the fix of its finding, bash for its step              |
+| `5caeb04`                       | docs: kit-adoption §16, fit-audit §16, BACKLOG, OPEN                                                                  |
+
+What was taken, dropped and kept: docs/concepts/kit-adoption.md §16.
+
+### CI
+
+CI, CodeQL and the release dry run are green on the head `145d9ba` (before this sheet): verify, coverage-integration, e2e (chromium), docs, security, image and `scan / scan`. The scan is blocking and passed on its first run: it found nothing high or critical on master's state, so nothing had to be fixed for it. The pull request is a draft; `scan / scan` is not yet a required check (GITHUB-PROTECTION).
+
+### The sweep on GitHub
+
+- **First run** (47007030423, the full audit): 8 of 9 tests green; the last test, "the sweep found nothing", failed on **58 findings, all on one screen**, `website-header-menu` (the header's open menu): the page under the menu counted as "text covered". That is the known and owner-accepted case of fit-audit.md §14 (under the open menu the page counts as covered; kit `css/header.css`), which the audit had always logged and left; since the audit's last test now fails on any log line, it showed. **Fix:** on that screen the cover by the menu is no finding (`menuOverPage` in `kitSweep.ts`); everything else on it is still judged.
+- **Re-check** (47014591505, only what the fix can change: `website-header-menu`, `probe,floors,axe`, all its sizes and fonts): green. The first re-check (47014413136) failed at once: the workflow's step ran in the container's `sh`, which has no `[[`; it runs in bash now.
+- **Not done:** the whole matrix was not run a second time (the handbook: a re-check after a fix, no second full run). One full run: 1.
+- **The first run needed a temporary pull-request trigger** on `sweep.yml` (a workflow is offered by hand only once it is on master or has run); it is gone. The nightly sweep starts only after the merge (`schedule` runs from master). The workflow has the inputs `checks` and `screens` for a re-check: `gh workflow run sweep.yml --ref <branch> -f screens=<name> -f checks=probe,floors,axe`.
+
+### Measurements on this PC (narrowed, standalone, test server on its own database, light, 16 px unless named)
+
+| Look                                                                       | Result                                                                                                                                                                 |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header at 320×568, lobby and a live round as player                        | 83 px (before, with v0.42.1: 92 px, the kit's figure for Bingo)                                                                                                        |
+| Last row of the own card at 320×568, live round                            | ends at 592 px, 24 px below the window (568 px); the page scrolls (as accepted in fit-audit.md §15); no earlier figure was kept                                        |
+| `.sk-btn--big` at a 32 px root font                                        | "Open the lobby" 1182×64 (1280×720), 936×64 (1024×600), 276×103 (320×568); "Start match" 337×64 and 226×103; "Start next round" 237×146: words whole, none under 64 px |
+| The result at a 32 px root font, axe                                       | 0 violations at 1280×720 and at 320×568                                                                                                                                |
+| The open chat sheet at 320×568 during a live round, in `sk-preview` (4490) | **not looked at** (left, as the task allows when short of time)                                                                                                        |
+
+The scratch spec for these looks was not committed.
+
+### The backup task (this PC)
+
+"Bingo backups" now runs the kit's script (`SeasonalBackupTools\pull-sbr-backups.ps1`, equal to `ops/kit/pull-backups.ps1`) with `-RemoteDir /var/backups/sbr/prod -Prefix sbr-prod -LocalDir …\SeasonalBackups\bingo -Keep 30`; only its arguments changed. One run: LastTaskResult 0; in `SeasonalBackups\bingo`: `sbr-prod-20261201T213155Z.tar.age`, `sbr-prod-20261202T023002Z.tar.age`, `download.log`. "Seasonal backups" (the website's) was not touched.
+
+### Decisions at forks (today's behaviour kept)
+
+- **"More below" only under the dock:** the kit's sign shows on any `.sk-scroll-box`; a rule in `shell/dock.css` keeps Bingo's standalone pages without it (owner decision of 2026-11-24). Say if it should show there too.
+- **The admin and start-page looks** that every browser spec run made (`expectFits`) are now a test of the sweep (visits of the pages; the admin pages are looked at as they open, not after each spec's actions).
+- **The audit fails on findings** (its last test, in `pnpm sweep` runs only); before, it only logged them.
+- **`SBR_SWEEP_AXE`** is replaced by `SBR_SWEEP_CHECKS`; Bingo's own text rules ride on the axe step, so a size re-check keeps `axe` in the list.
+- **Not taken:** the ops bundle (it would replace nothing Bingo ships), `inBar`, `sharedSetup`, 0.48.1 (no reveal).
+- **Left alone:** `ops/pull-backups.sh` (Bingo's own, Linux and macOS); the three moderate development advisories of `pnpm audit`.
+
+### Kit findings
+
+1. `DockedScreen` gives no way to mark its `.sk-docked-main` as `sk-scroll-box`: Bingo adds the class and a ref after the render.
+2. The kit's "More below" sign is not limited to the docked screen (Bingo's was): a switch or a documented class would save each game a rule.
+3. The open header menu makes the probe/axe report the page below it as covered; the kit could declare its menu panel as an intended overlay (`intendedParts`), so no game filters it.
+4. `docs/templates/sweep.yml`: a game that runs it in a container gets `sh` and needs `shell: bash` once the step uses `[[` (the kit's working copy has such a step for v0.49.1); and a new workflow cannot be started by hand until it is on master or has run (the template does not say so; the kit's dry-run text does). Bingo's workflow has the `checks` and `screens` inputs of its own.
+5. The kit's pull script writes the SSH host alias into `download.log` ("Pulling … from backup-pull@<alias>"); it holds no key, but it is a private name.
+6. `captureLook` still has no `meant` list (earlier finding).
+
+### Needs your word
+
+- **Your look** at the branch (<http://localhost:5390/>, website mode in `sk-preview` on 4490 by CONTRIBUTING.md).
+- **Merge** of PR #87; then **v1.1.0**, its rehearsal with the release image and the update on the VPS (not started).
+- **Required checks on `master`:** `scan / scan` and, as before, `e2e (chromium)` and `coverage-integration`; tag protection (GITHUB-PROTECTION).
+- Whether the "More below" sign shows on standalone pages too.
+- The open chat sheet at 320×568 in the preview: to be looked at by you or in the next task.
+
 ## 2026-12-01 (late night): one backup folder on the PC, Bingo's daily pull
 
 - `ops/pull-backups.ps1` (PR #85, `bbd2973`): `-Keep` 30, `-LogFile`, exit code, `.part` sweep; default target `SeasonalBackups\bingo`. Master's CI and CodeQL for `bbd2973`: green.

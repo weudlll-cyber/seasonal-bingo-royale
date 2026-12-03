@@ -34,11 +34,11 @@
 }
 
 .wide .ball-number {
-  font-size: var(--w-title);
+  font-size: var(--sk-fit-font-size-title);
 }
 
 .wide .ball-letter {
-  font-size: var(--w-small);
+  font-size: var(--sk-fit-font-size-small);
 }
 
 /* The cards fill their column: the cell from its width and height. */
@@ -53,7 +53,7 @@
     min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3.6rem) / 5))
   );
   /* A large font's number leaves its season icon room in the cell. */
-  --cell-font: max(1rem, min(var(--w-lead), calc(var(--cell-size) - 12px)));
+  --cell-font: max(1rem, min(var(--sk-fit-font-size-lead), calc(var(--cell-size) - 12px)));
 
   gap: var(--w-gap);
 }
@@ -93,7 +93,7 @@
     )
   );
   /* A card's numbers: 16 px or more (owner decision of 2026-11-20). */
-  --cell-font: max(1rem, var(--w-text));
+  --cell-font: max(1rem, var(--sk-fit-font-size-body));
 
   border-radius: var(--sk-radius);
 }
@@ -120,7 +120,7 @@
 
 .wide .watch-head {
   max-width: 100%;
-  font-size: var(--w-small);
+  font-size: var(--sk-fit-font-size-small);
   line-height: 1.2;
   text-align: center;
 }
@@ -130,5 +130,5 @@
     calc(var(--fit, 1) * 2.2rem),
     min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3rem) / 5))
   );
-  --cell-font: max(1rem, var(--w-lead));
+  --cell-font: max(1rem, var(--sk-fit-font-size-lead));
 }

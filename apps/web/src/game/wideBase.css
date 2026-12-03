@@ -9,9 +9,10 @@
  *                 pause, result; the console's own). Only a long list scrolls (the standings;
  *                 at the end the placement's list, with its explanation and buttons in view
  *                 under it). Where the layout alone cannot fit, the kit's fit scales the
- *                 screen (`--fit`, `useFitScale('bingo')`, down to 0.6): the steps defined here
- *                 follow it, never under the kit's floors (which follow the root font), and
- *                 at 1 they are the kit's tokens.
+ *                 screen (`--fit`, `useFitScale('bingo')`, down to 0.6): the text follows it
+ *                 through the kit's scaled tokens (`--sk-fit-font-size-small`, `-body`, `-lead`,
+ *                 `-title`, declared on the fitted root, never under the kit's floors, which
+ *                 follow the root font; since kit v0.49.0 they replace Bingo's own `--w-*`).
  * Used by:        ./wide.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
  */
@@ -19,17 +20,13 @@
 .arena.wide,
 .host-console.wide {
   --w-gap: calc(var(--fit, 1) * var(--sk-space-1));
-  --w-small: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-small)));
-  --w-text: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-body)));
-  --w-lead: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-lead)));
-  --w-title: max(var(--sk-floor-display), calc(var(--fit, 1) * var(--sk-font-size-title)));
 
   display: flex;
   flex-direction: column;
   gap: var(--w-gap);
   height: 100%;
   min-height: 0;
-  font-size: var(--w-text);
+  font-size: var(--sk-fit-font-size-body);
 }
 
 /* Above the chat strip the screen takes the game area's height. */
@@ -87,7 +84,7 @@
 }
 
 .wide-col {
-  --hint-gap: var(--w-gap);
+  --sk-scroll-gap: var(--w-gap);
 
   display: flex;
   flex-direction: column;
@@ -123,21 +120,21 @@
 }
 
 .wide :is(.side-panel, .standings-panel) h3 {
-  font-size: var(--w-lead);
+  font-size: var(--sk-fit-font-size-lead);
 }
 
 .wide :is(.pattern-name, .pattern-points, .pattern-first, .rank-row) {
-  font-size: var(--w-text);
+  font-size: var(--sk-fit-font-size-body);
 }
 
 .wide :is(.effect-line, .rank-group, .season-marks, .arena-ticker p) {
-  font-size: var(--w-small);
+  font-size: var(--sk-fit-font-size-small);
 }
 
 /* A button keeps its touch target whatever the scale. */
 .wide .sk-btn {
   min-height: var(--sk-hit-target);
-  font-size: var(--w-text);
+  font-size: var(--sk-fit-font-size-body);
 }
 
 /* "1 to go" stands in a watched card's head; the patterns are there for a screen reader and as
@@ -158,7 +155,7 @@
 }
 
 .wide-col > .final-list {
-  --hint-gap: var(--w-gap);
+  --sk-scroll-gap: var(--w-gap);
 
   flex: 1 1 0;
   min-height: 0;
@@ -173,17 +170,17 @@
    high, so at least 7 are whole above the chat strip at 1280×720 (owner decision of
    2026-11-24). */
 .wide .sk-result .sk-result-head > h3:first-child {
-  font-size: var(--w-text);
+  font-size: var(--sk-fit-font-size-body);
   font-weight: var(--sk-font-weight-strong);
 }
 
 .wide .sk-result .final-own {
-  font-size: var(--w-lead);
+  font-size: var(--sk-fit-font-size-lead);
 }
 
 .wide .final-rule {
   margin: 0;
-  font-size: var(--w-small);
+  font-size: var(--sk-fit-font-size-small);
 }
 
 .wide .sk-result .rank-row,

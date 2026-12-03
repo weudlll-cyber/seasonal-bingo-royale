@@ -28,7 +28,7 @@
 
   /* The small ball takes the smaller step, so its number stays inside. */
   .wide .ball-number {
-    font-size: var(--w-lead);
+    font-size: var(--sk-fit-font-size-lead);
   }
 
   .arena.wide,
@@ -105,7 +105,7 @@
    panels' headings, one row of numbers. */
 @media (max-height: 619px) {
   .wide .match-head h1 {
-    font-size: var(--w-lead);
+    font-size: var(--sk-fit-font-size-lead);
   }
 
   .wide-left .arena-ball .ball {
@@ -122,7 +122,7 @@
 
   .wide :is(.side-panel, .standings-panel) h3 {
     margin: 0;
-    font-size: var(--w-text);
+    font-size: var(--sk-fit-font-size-body);
   }
 
   .wide .pattern-rows {
@@ -130,14 +130,14 @@
   }
 
   .wide :is(.pattern-name, .pattern-points, .pattern-first) {
-    font-size: var(--w-small);
+    font-size: var(--sk-fit-font-size-small);
   }
 
   .wide .host-draw,
   .wide .host-controls .sk-btn--big {
     min-height: var(--sk-hit-target);
     padding-block: var(--w-gap);
-    font-size: var(--w-lead);
+    font-size: var(--sk-fit-font-size-lead);
   }
 
   .wide .host-controls .sk-panel {
@@ -150,6 +150,6 @@
 
   .wide .host-controls p {
     margin: 0;
-    font-size: var(--w-small);
+    font-size: var(--sk-fit-font-size-small);
   }
 }

@@ -1,0 +1,111 @@
+# @file   .github/workflows/sweep.yml
+# @module ci
+# @brief  The sweep's own workflow: by hand on a branch at the end of a big move, and nightly on
+#         master (kit K130). From the kit's docs/templates/sweep.yml.
+#
+# Responsibility: check out the branch asked for (without one, the branch the run was started on:
+#                 master on a schedule), install, run Bingo's sweep (`pnpm sweep`: the fit audit
+#                 alone, e2e/sweep.config.ts) and keep its report. It has no `push` and no
+#                 `pull_request` trigger: the sweep is never part of a push's or a pull request's
+#                 run, and is no required check. A red nightly run is fixed before the next merge.
+# Bingo's own:    the cron minute (after the browser suite's 02:30, so the two do not start
+#                 together); the Playwright image, the database and the mail catcher of the
+#                 browser jobs (the audit plays real matches against the test server,
+#                 e2e/devStack.ts); the shared setup action instead of the template's own steps
+#                 (its pnpm cache is a branch's own: a branch's cache never reaches master).
+# Depends on:     .github/actions/setup, e2e/sweep.config.ts, package.json (sweep)
+# Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
+name: Sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch to sweep (empty, the branch chosen above)
+        type: string
+        default: ''
+      checks:
+        description: >-
+          What the run checks, a comma list of probe, floors, axe, contrast (empty, the full run).
+          Bingo's own text rules ride on axe: a size or spacing re-check is probe,floors,axe.
+        type: string
+        default: ''
+      screens:
+        description: >-
+          Only these screens, by their full names, comma-separated (empty, all), for a re-check
+          after a fix, for example website-header-menu.
+        type: string
+        default: ''
+  schedule:
+    # Nightly, on master: a schedule runs from the default branch.
+    - cron: '41 2 * * *'
+
+# Read-only: the sweep writes nothing to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  # A newer run of the same branch replaces an older one.
+  group: sweep-${{ inputs.branch || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    # Several times what the sweep takes: a hung step must not hold a runner for hours.
+    timeout-minutes: 240
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
+      # The runner's user: the workspace belongs to it.
+      options: --user 1001
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+        env:
+          POSTGRES_USER: sbr
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: sbr
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U sbr -d sbr" --health-interval 2s --health-timeout 3s
+          --health-retries 30
+      mailpit:
+        image: axllent/mailpit:v1.31.6@sha256:23fe39e81bde596a918000b3135c0f85dc8bb4c9ea6be274b051143f3e300387
+    env:
+      # The PostgreSQL service by its name (e2e/devStack.ts; no docker compose in the container).
+      SBR_E2E_DATABASE_URL: postgres://sbr:ci-only@postgres:5432/sbr
+      SBR_E2E_SMTP_HOST: mailpit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+          # The job token stays off the disk: no step pushes.
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # Bingo's sweep command: the fit audit alone. The HTML reporter writes the report that is kept.
+      # `checks` and `screens` reach the audit as environment variables, never in the command
+      # line; a scheduled run has no input, so the nightly run is always the full one.
+      - name: The sweep
+        shell: bash
+        env:
+          SBR_SWEEP_CHECKS: ${{ inputs.checks }}
+          SBR_SWEEP_SCREENS: ${{ inputs.screens }}
+        run: |
+          if [[ -n $SBR_SWEEP_CHECKS && ! $SBR_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
+            echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
+            exit 1
+          fi
+          if [[ -n $SBR_SWEEP_SCREENS && ! $SBR_SWEEP_SCREENS =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]]; then
+            echo 'screens is a comma list of screen names.' >&2
+            exit 1
+          fi
+          pnpm sweep --reporter=list,html
+      # Kept also where the sweep failed: its findings are in the report and in the audit's log.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-report
+          path: |
+            playwright-report/
+            reports/logs/*kit-sweep.log
+          retention-days: 14
+          if-no-files-found: ignore
