@@ -1,0 +1,37 @@
+# @file   .github/workflows/release-dry.yml
+# @module ci
+# @brief  A dry run of the release image: the release's build without a tag (kit v0.48.0).
+#
+# Responsibility: calls the kit's release workflow with `dry_run: true`: it builds the same image
+#                 from the Dockerfile and the same build arguments, writes and checks the SBOM, and
+#                 stops: it neither logs in nor pushes, signs or tags. By hand (Actions tab, or
+#                 `gh workflow run release-dry.yml --ref <branch>`) on any branch; and on a pull
+#                 request that changes this file or the Dockerfile, which is also how the first run
+#                 happens (a workflow is offered by hand only once it is on master or has run).
+#                 A mistake in the Dockerfile or the build arguments shows before a tag exists.
+# Depends on:     Dockerfile, the kit's release-image.yml
+# Spec:           docs/spec/08-devops-architecture.md §2–§3; kit docs/OPERATIONS.md "Signed release images"
+name: Release dry run
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/release-dry.yml'
+      - 'Dockerfile'
+
+permissions:
+  contents: read
+
+jobs:
+  dry:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.49.0
+    # The same permissions as a release: the called job asks for them; nothing is used in a dry run.
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      dry_run: true
+      # As in release.yml, with a version that says it is not one.
+      build-args: SBR_VERSION=dry-run (${{ github.sha }})
