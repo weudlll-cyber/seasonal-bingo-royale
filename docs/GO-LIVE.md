@@ -166,7 +166,7 @@ Done (<n> change(s)). Next steps:
   2. The route is live at https://<website domain>/games/bingo/ (nginx mode, route file /etc/seasonal/routes/bingo.conf).
   3. Players sign in only with their website account (D37).
   checked through the website's proxy: the game, its sign-in and the website's answers work
-  Backups run every night at 03:30 into /var/backups/sbr/prod/; pull them to your PC with ops/pull-backups.ps1.
+  Backups run every night at 03:30 into /var/backups/sbr/prod/; pull them to your PC with ops/kit/pull-backups.ps1.
   Status: sudo sbr status
 ```
 
@@ -259,10 +259,10 @@ On 2026-12-01 these four commands ran without errors. Then leave the server (`ex
 **Where: new PC window**, not connected to the server, **in the game's source folder** (`cd` into it first; VS Code's "Copy Path" finds it).
 
 ```
-powershell -ExecutionPolicy Bypass -File ops\pull-backups.ps1 -Server backup-pull@<alias>
+powershell -ExecutionPolicy Bypass -File ops\kit\pull-backups.ps1 -Server backup-pull@<alias> -RemoteDir /var/backups/sbr/prod -Prefix sbr-prod -LocalDir $HOME\SeasonalBackups\bingo
 ```
 
-Use the **alias** here, as in step 1. With the address or domain the pull fails with `Permission denied (publickey)`: the owner's key is not the default one. The files land in `C:\Users\<you>\SeasonalBackups\bingo` (the website's are in `SeasonalBackups\website`, later games in their own subfolder); the script keeps the newest 30 and writes `download.log` there. Do this once by hand now; step 10 makes it daily.
+Use the **alias** here, as in step 1. With the address or domain the pull fails with `Permission denied (publickey)`: the owner's key is not the default one. The files land in `C:\Users\<you>\SeasonalBackups\bingo` (the website's are in `SeasonalBackups\website`, later games in their own subfolder); the script (the kit's, the same for every game and the website's folder layout: kit OPERATIONS.md "Backups on the owner's PC" and "Moving a game into the website") keeps the newest 30 and writes `download.log` there. Do this once by hand now; step 10 makes it daily.
 
 The drill proves the backup can be restored. Copy the key up for a moment, run the drill, delete the key:
 
@@ -290,8 +290,8 @@ Expected: `ls: cannot access 'sbr-age-key.txt': No such file or directory`. If t
 
 ```
 New-Item -ItemType Directory -Force "$HOME\SeasonalBackupTools" | Out-Null
-Copy-Item ops\pull-backups.ps1 "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1"
-$arg = '-NoProfile -ExecutionPolicy Bypass -File "' + "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1" + '" -Server backup-pull@<alias>'
+Copy-Item ops\kit\pull-backups.ps1 "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1"
+$arg = '-NoProfile -ExecutionPolicy Bypass -File "' + "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1" + '" -Server backup-pull@<alias> -RemoteDir /var/backups/sbr/prod -Prefix sbr-prod -LocalDir "' + "$HOME\SeasonalBackups\bingo" + '" -Keep 30'
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg
 $trigger = New-ScheduledTaskTrigger -Daily -At 09:05
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable

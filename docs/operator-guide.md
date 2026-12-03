@@ -105,22 +105,22 @@ The server makes an encrypted backup every night at 03:30 in `/var/backups/sbr/p
    sudo install -d -m 700 -o backup-pull -g backup-pull /home/backup-pull/.ssh
    sudo cp ~/.ssh/authorized_keys /home/backup-pull/.ssh/ && sudo chown backup-pull: /home/backup-pull/.ssh/authorized_keys
    ```
-2. Pull the new ones to your PC (only files you do not have yet are copied; a copy counts only when it is complete), in PowerShell from the folder with the game's source (or copy `ops\pull-backups.ps1` anywhere):
+2. Pull the new ones to your PC (only files you do not have yet are copied; a copy counts only when it is complete), in PowerShell from the folder with the game's source (or copy `ops\kit\pull-backups.ps1` anywhere; it is the kit's script, the same for every Seasonal game, and the kit's OPERATIONS.md "Backups on the owner's PC" and "Moving a game into the website" describe the standard it follows):
 
    ```
-   powershell -ExecutionPolicy Bypass -File ops\pull-backups.ps1 -Server backup-pull@<VPS address>
+   powershell -ExecutionPolicy Bypass -File ops\kit\pull-backups.ps1 -Server backup-pull@<VPS address> -RemoteDir /var/backups/sbr/prod -Prefix sbr-prod -LocalDir $HOME\SeasonalBackups\bingo
    ```
 
    If your SSH key is not the default one (your `~/.ssh/config` names the server by a host alias with `IdentityFile` and `IdentitiesOnly`), use the alias, not the address or domain: `-Server backup-pull@<alias>`. With the address the pull fails with `Permission denied (publickey)` (seen on 2026-12-01). Run it in a **new** PowerShell window that is not connected to the server, from the game's source folder.
 
-   **Where they land.** All backups of the website and the games go under one folder on the PC, one subfolder each: `C:\Users\<you>\SeasonalBackups\<website|bingo|…>` (owner decision of 2026-12-01). Bingo's prod backups are in `SeasonalBackups\bingo` (staging: `SeasonalBackups\bingo-staging`), the website's in `SeasonalBackups\website`. The script keeps the newest **30** (`-Keep 30`, as the website's pull does): older `sbr-<env>-*.tar.age` files are deleted **on the PC**, never on the server. Its log is `SeasonalBackups\bingo\download.log` (`-LogFile` changes it): one timestamped line per fetched file, per removed file, per failure and one summary line; leftover `.part` files are removed at the end. Exit code 0: all fetched (also when the server has no backup yet); 1: something failed, see the log. A different folder: `-Target <folder>`.
+   **Where they land.** All backups of the website and the games go under one folder on the PC, one subfolder each: `C:\Users\<you>\SeasonalBackups\<website|bingo|…>` (owner decision of 2026-12-01). Bingo's prod backups are in `SeasonalBackups\bingo` (staging: `SeasonalBackups\bingo-staging`), the website's in `SeasonalBackups\website`. The script keeps the newest **30** (`-Keep 30`, as the website's pull does): older `sbr-prod-*.tar.age` files (the prefix `-Prefix sbr-prod`; staging: `-RemoteDir /var/backups/sbr/staging -Prefix sbr-staging -LocalDir …\bingo-staging`) are deleted **on the PC**, never on the server. Its log is `SeasonalBackups\bingo\download.log` (`-LogFile` changes it): one timestamped line per fetched file, per removed file, per failure and one summary line; leftover `.part` files are removed at the end. Exit code 0: all fetched (also when the server has no backup yet); 1: something failed, see the log. A different folder: `-LocalDir <folder>` (the old name `-Target` still works); a key that is not the default one: `-KeyFile <path>`.
 
    **Daily, as a scheduled task** ("Bingo backups", 09:05; the website's own task runs at 09:00). Once, in a new PowerShell window on the PC, from the game's source folder:
 
    ```
    New-Item -ItemType Directory -Force "$HOME\SeasonalBackupTools" | Out-Null
-   Copy-Item ops\pull-backups.ps1 "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1"
-   $arg = '-NoProfile -ExecutionPolicy Bypass -File "' + "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1" + '" -Server backup-pull@<alias>'
+   Copy-Item ops\kit\pull-backups.ps1 "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1"
+   $arg = '-NoProfile -ExecutionPolicy Bypass -File "' + "$HOME\SeasonalBackupTools\pull-sbr-backups.ps1" + '" -Server backup-pull@<alias> -RemoteDir /var/backups/sbr/prod -Prefix sbr-prod -LocalDir "' + "$HOME\SeasonalBackups\bingo" + '" -Keep 30'
    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg
    $trigger = New-ScheduledTaskTrigger -Daily -At 09:05
    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
