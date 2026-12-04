@@ -90,7 +90,9 @@ export function AdminOverview(): ReactElement {
       <h1>Overview</h1>
       <AdminNav current="overview" />
       <p className="sbr-muted" data-testid="admin-health">
-        Version {health.version} · running for {uptimeText(Date.now() - health.startedAt)}
+        Version {health.version} · running for{' '}
+        {/* The server's uptime moves with every run: the kit's compare paints it over (K140). */}
+        <span data-sk-volatile>{uptimeText(Date.now() - health.startedAt)}</span>
       </p>
       <MaintenancePanel value={maintenance} />
       <AdminSwitches value={switches} />

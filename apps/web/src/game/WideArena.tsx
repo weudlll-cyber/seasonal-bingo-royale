@@ -14,14 +14,14 @@
  *                 parts, the kit's fit scales the screen (owner decision of 2026-11-30); the
  *                 parts that must fit are marked, the long lists are not. Nothing is computed
  *                 here.
- * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop), ../components/*, ../league/playerHref, ../playback (types),
+ * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../league/playerHref, ../playback (types),
  *                 ../shell/sharedCall, ./ArenaCards, ./AwaySummary, ./EndActions, ./HostLink,
  *                 ./Interlude, ./MatchHead, ./Registration (whenText), ./WideBall, ./labels,
  *                 ./useLiveMatch (types), ./wide.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
-import { ScrollBox, useFitScale, useScrollTabStop } from '@seasonal/kit/react';
+import { ScrollBox, useFitScale } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { CutScreen } from '../components/CutScreen.js';
@@ -190,14 +190,10 @@ function PauseLeft(seen: Seen): ReactElement | null {
 }
 
 function Cards({ live, view, watching, followed, follow }: Seen): ReactElement {
-  // The column scrolls where the cards do not fit (a large font): then it is a tab stop, as no
-  // always-on stop sits inside it any more (the watched cards' row is the kit's, v0.49.3).
-  const stop = useScrollTabStop();
   return (
     <section
       className="wide-col wide-mid arena-cards"
       aria-label={watching ? 'Watched cards' : 'Your cards'}
-      ref={stop}
       data-sk-fit-fixed
     >
       {watching ? (

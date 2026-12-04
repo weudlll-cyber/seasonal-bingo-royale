@@ -173,6 +173,16 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
     decision: 'owner decision of 2026-11-24',
     sizes: [sizeOf('1280x720')],
   },
+  {
+    // The kit's floor (K138, owner decision of 2026-12-03, since v0.52.1 also for a panel
+    // result): the first 3 places whole at every size and font the sweep walks.
+    on: /^website-results-/,
+    selector: '.sk-result .podium-step, .sk-result .rank-row',
+    least: 3,
+    first: true,
+    decision: 'owner decision of 2026-12-03 (K138)',
+    fonts: [16, 32],
+  },
 ];
 
 // Text whose size follows its component, outside the kit's four tokens (G1 speaks of the wide
@@ -201,7 +211,9 @@ const walked = (size: Size) =>
 
 // The floors of a screen that this run can check.
 const floorsOf = (screen: string): VisibleFloor[] =>
-  FLOORS.filter((f) => f.on.test(screen)).flatMap(({ on: _on, sizes = [], ...floor }) => {
+  FLOORS.filter((f) => f.on.test(screen)).flatMap(({ on: _on, sizes, ...floor }) => {
+    // No list of sizes: the floor holds at every size the run walks (the kit's own, K138).
+    if (sizes === undefined) return [floor];
     const seen = sizes.filter(walked);
     return seen.length === 0 || FONTS?.includes(16) === false ? [] : [{ ...floor, sizes: seen }];
   });
