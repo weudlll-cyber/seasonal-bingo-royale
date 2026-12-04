@@ -567,4 +567,4 @@ The sweep's own result: docs/MORNING.md.
 
 **The compare (K140):** 38 captures of 19 screens, one changed: the admin overview's "running for N min" (server uptime, not the kit). docs/MORNING.md.
 
-**The open chat sheet on a 320×568 phone during a live round (sk-preview, 4490):** not looked at in this move (left for lack of time, as the task allowed).
+**The open chat sheet on a 320×568 phone during a live round (sk-preview, 4490):** looked at and measured on 2026-12-04 (organiser, a royale with 20 bots, a round live with a number drawn). No page scroll (document 320 × 568). The bar is 44 px high at y 493 to 537, whole; open, the sheet runs from y 201 to 542 with its head (title and the 44 px Close button) at y 261 to 305 and the chat frame at y 313 to 470, all inside the window. The stand-in's chat page has no input field (the real one is the website's), so the field itself could not be measured here. Nothing to fix.
