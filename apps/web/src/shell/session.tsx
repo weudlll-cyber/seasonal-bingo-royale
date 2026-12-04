@@ -70,6 +70,14 @@ interface SessionInfo {
   readonly limits?: ClientLimits;
   // What players see that is not a rule (admin-area §8 (i)), read at page load.
   readonly screens?: ClientScreens;
+  // Test rounds (K139): whether the website shows the game as "Coming soon" now, whether this
+  // session may enter anyway (the kit's `mayEnter`, decided by the server) and whether it may see
+  // test rounds. Absent from an older server: the game is open.
+  readonly testRounds?: {
+    readonly testersOnly: boolean;
+    readonly mayEnter: boolean;
+    readonly mayTest: boolean;
+  };
 }
 
 interface SessionContextValue {

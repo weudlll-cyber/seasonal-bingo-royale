@@ -91,6 +91,9 @@ const ADMIN_ROUTES: readonly RouteCase[] = [
     body: { reason: '' },
     allow: ADMINS,
   },
+  // The test rounds' delete (K139), one and all.
+  { method: 'DELETE', path: '/api/v1/admin/test-rounds/:code', allow: ADMINS },
+  { method: 'DELETE', path: '/api/v1/admin/test-rounds', allow: ADMINS },
   { method: 'POST', path: '/api/v1/admin/maintenance', body: {}, allow: ADMINS },
   { method: 'POST', path: '/api/v1/admin/switches', body: {}, allow: ADMINS },
   { method: 'GET', path: '/api/v1/admin/history', allow: ADMINS },

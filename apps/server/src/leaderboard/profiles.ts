@@ -8,8 +8,8 @@
  *                 Completes and the badges (given by such matches only), and the last 10 (unless "Screens and texts" says otherwise)
  *                 finished matches, those with bots too, with their place, player count and
  *                 whether they gave league points or why not, and the corrections of the
- *                 player's league points with their reasons (admin-area §4). Computed on read; no e-mail,
- *                 real name or id.
+ *                 player's league points with their reasons (admin-area §4). Test rounds (K139)
+ *                 are in none of it. Computed on read; no e-mail, real name or id.
  * Depends on:     @sbr/contracts (types), ../db/pool, ./corrections
  * Used by:        ../http/routes/profiles
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/05-api-design.md §2.2
@@ -53,7 +53,8 @@ export async function playerProfile(
     `SELECT count(*)::int AS played, count(*) FILTER (WHERE e.final_place = 1)::int AS wins,
             min(e.final_place) AS best
        FROM sbr.match_entries e JOIN sbr.matches m ON m.id = e.match_id
-      WHERE e.account_id = $1 AND m.status = 'finished' AND NOT ${WITH_BOTS}`,
+      WHERE e.account_id = $1 AND m.status = 'finished' AND NOT m.test_round
+        AND NOT ${WITH_BOTS}`,
     [account.id],
   );
   const badges = await badgesOf(pool, account.id);
@@ -99,7 +100,7 @@ async function recentMatches(
             (SELECT count(*) FROM sbr.match_entries x WHERE x.match_id = m.id)::int AS players,
             ${LEAGUE_OUTCOME} AS league
        FROM sbr.match_entries e JOIN sbr.matches m ON m.id = e.match_id
-      WHERE e.account_id = $1 AND m.status = 'finished'
+      WHERE e.account_id = $1 AND m.status = 'finished' AND NOT m.test_round
       ORDER BY m.finished_at DESC NULLS LAST LIMIT $2`,
     [accountId, recent],
   );

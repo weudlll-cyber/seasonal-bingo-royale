@@ -45,7 +45,9 @@ import {
   revokeSession,
   WEBSITE_SESSION_DAYS,
 } from '../../auth/sessions.js';
+import { mayEnterGame, mayTest } from '../../auth/testers.js';
 import { twoFactorStep } from '../../auth/twoFactor.js';
+import type { TestersOnlyState } from '../../website/testersOnlyState.js';
 import type { Features } from '../../config/features.js';
 import { liveLimits, sessionLengthsOf, type LiveTechnical } from '../../config/technical.js';
 import type { DbPool } from '../../db/pool.js';
@@ -70,6 +72,8 @@ interface AuthDeps {
   readonly basePath: string;
   // Website mode: the website's chat room and its embed page on the same site (07 §6).
   readonly chat?: { readonly path: string; readonly room: string } | undefined;
+  // Website mode: "Coming soon" now (K139); none in standalone installs.
+  readonly testersOnly?: TestersOnlyState | null | undefined;
 }
 
 const registerBody = z.object({
@@ -175,7 +179,16 @@ async function sessionSummary(request: FastifyRequest, deps: AuthDeps) {
     screens: deps.screens(),
     authMode: deps.mode,
     ...websiteParts(deps),
+    testRounds: await testRoundsOf(s, deps),
   };
+}
+
+// Test rounds (K139): whether the game is "Coming soon", whether this session may enter anyway
+// (the kit's `mayEnter`), and whether it may see and join test rounds (`mayJoinTestRound`).
+// Standalone installs are never "Coming soon".
+async function testRoundsOf(s: FastifyRequest['session'], deps: AuthDeps) {
+  const testersOnly = (await deps.testersOnly?.current()) ?? false;
+  return { testersOnly, mayEnter: mayEnterGame(s, testersOnly), mayTest: mayTest(s) };
 }
 
 // The signed-in account; website mode adds the member's own Discord steps as the website last

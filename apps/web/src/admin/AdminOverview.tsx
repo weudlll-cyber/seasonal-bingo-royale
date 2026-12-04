@@ -9,20 +9,25 @@
  *                 `sbr maintenance` sets); the switches (./AdminSwitches); every match in its
  *                 lobby or running, newest first,
  *                 with type, state, players and host, and Abort with a reason shown to players
- *                 (../host/AbortMatch on the admin route), after which the list reloads. The
- *                 server checks every permission and writes the audit log.
- * Depends on:     react, ../game/labels, ../host/AbortMatch, ../shell/http, ../types, ./AdminNav,
- *                 ./AdminSwitches, ./admin.css
+ *                 (../host/AbortMatch on the admin route), after which the list reloads; a test
+ *                 round carries the kit's TEST badge, and the list of test rounds with their
+ *                 delete is ./AdminTestRounds (K139). The server checks every permission and
+ *                 writes the audit log.
+ * Depends on:     react, ../components/TestMark, ../game/labels, ../host/AbortMatch,
+ *                 ../shell/http, ../types, ./AdminNav, ./AdminSwitches, ./AdminTestRounds,
+ *                 ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (Overview), §9 piece 1
  */
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { TestMark } from '../components/TestMark.js';
 import { gameTypeName, problemText } from '../game/labels.js';
 import { AbortMatch } from '../host/AbortMatch.js';
 import { api, ApiError } from '../shell/http.js';
 import type { GameType } from '../types.js';
 import { AdminNav } from './AdminNav.js';
+import { AdminTestRounds, type TestRoundRow } from './AdminTestRounds.js';
 import { AdminSwitches, type Switches } from './AdminSwitches.js';
 import './admin.css';
 
@@ -35,6 +40,7 @@ interface OpenMatch {
   readonly players: number;
   readonly maxPlayers: number;
   readonly host: string | null;
+  readonly testRound: boolean;
 }
 
 interface Maintenance {
@@ -44,6 +50,8 @@ interface Maintenance {
 
 interface Overview {
   readonly matches: readonly OpenMatch[];
+  // The test rounds not deleted (K139), open or over.
+  readonly testRounds: readonly TestRoundRow[];
   readonly maintenance: Maintenance;
   readonly switches: Switches;
   readonly health: { readonly version: string; readonly startedAt: number };
@@ -84,7 +92,7 @@ export function AdminOverview(): ReactElement {
       </p>
     );
   }
-  const { matches, maintenance, switches, health } = load.value;
+  const { matches, testRounds, maintenance, switches, health } = load.value;
   return (
     <div className="admin-page sbr-stack" data-testid="admin-overview">
       <h1>Overview</h1>
@@ -105,6 +113,7 @@ export function AdminOverview(): ReactElement {
           ))}
         </ul>
       </section>
+      <AdminTestRounds rounds={testRounds} onChanged={reload} />
     </div>
   );
 }
@@ -115,6 +124,7 @@ function MatchRow({ match, onAborted }: { match: OpenMatch; onAborted: () => voi
     <li className="admin-match sbr-stack" data-testid={`admin-match-${match.code}`}>
       <div className="admin-match-head">
         <strong>{match.title}</strong>
+        <TestMark round={match.testRound} />
         <span className="sk-chip">{state}</span>
       </div>
       <p className="sbr-muted admin-match-facts">

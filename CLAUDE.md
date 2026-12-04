@@ -104,4 +104,4 @@ A session loads the hooks when it starts: after this file or the hook changes, r
 
 ## Before reporting
 
-Check as "How we check" says. Report: lines before/after per touched file, what was removed, what was extracted, what was reused, what was noticed but left alone, test results, and for visible changes what the owner should look at (Quick Test seed when available).
+Check as "How we check" says. Report: lines before/after per touched file, what was removed, what was extracted, what was reused, what was noticed but left alone, test results, and for visible changes what the owner should look at ("Test a match" seed when available).

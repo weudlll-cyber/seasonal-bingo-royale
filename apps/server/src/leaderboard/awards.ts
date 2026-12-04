@@ -54,12 +54,14 @@ export async function awardFinishedMatch(
   m: FinishedMatch,
   league: LeagueRules,
 ): Promise<void> {
-  const entries = await leagueEntriesOf(client, m);
-  await awardSeasonCompletes(client, m.matchId, entries);
-  const flag = await client.query<{ counts_for_leaderboard: boolean }>(
-    'SELECT counts_for_leaderboard FROM sbr.matches WHERE id = $1',
+  const flag = await client.query<{ counts_for_leaderboard: boolean; test_round: boolean }>(
+    'SELECT counts_for_leaderboard, test_round FROM sbr.matches WHERE id = $1',
     [m.matchId],
   );
+  // A test round counts nowhere: no league points, no badge (K139).
+  if (flag.rows[0]?.test_round === true) return;
+  const entries = await leagueEntriesOf(client, m);
+  await awardSeasonCompletes(client, m.matchId, entries);
   const awards = leagueAwards(
     { countsForLeaderboard: flag.rows[0]?.counts_for_leaderboard === true, entries },
     {

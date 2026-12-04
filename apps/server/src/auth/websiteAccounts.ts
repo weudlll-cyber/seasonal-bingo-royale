@@ -9,7 +9,8 @@
  *                 role —, the display name following the website's (a numeric suffix when
  *                 another account has it), the mapped roles recomputed (`idp_mapping`; game_admin
  *                 at most, never super_admin or security_admin), the e-mail verification mirrored for league points, the Discord
- *                 steps as last seen, the last sign-in. A suspended game account is refused. Never links by e-mail.
+ *                 steps as last seen, the website's "May test" for Bingo as last seen (`can_test`,
+ *                 K139: kept as a flag, not as a role), the last sign-in. A suspended game account is refused. Never links by e-mail.
  * Depends on:     pg (types), @seasonal/kit/server (mappedRoles, WebsiteIdentity), ../db/pool
  * Used by:        ../http/routes/websiteSignIn
  * Spec:           docs/spec/07-integration-architecture.md §2.1, §2.3; docs/spec/04-database-design.md §3.1
@@ -105,9 +106,10 @@ async function follow(client: PoolClient, id: string, who: WebsiteIdentity, befo
   }
   await client.query(
     `UPDATE sbr.accounts SET last_login_at = now(), updated_at = now(), steps = $3::jsonb,
+       can_test = $4,
        email_verified_at = CASE WHEN $2 THEN COALESCE(email_verified_at, now()) END
      WHERE id = $1`,
-    [id, who.emailVerified, JSON.stringify(who.steps)],
+    [id, who.emailVerified, JSON.stringify(who.steps), who.canTest],
   );
   await client.query(
     `UPDATE sbr.external_identities SET last_claims = $2::jsonb WHERE account_id = $1`,

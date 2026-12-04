@@ -1,12 +1,12 @@
 /**
  * @file   apps/web/src/shell/DevTools.tsx
  * @module web/shell
- * @brief  Development-only parts of the top bar: the "Dev sign-in" menu and the Quick Test link.
+ * @brief  Development-only parts of the top bar: the "Dev sign-in" menu and the "Test a match" link.
  *
  * Responsibility: a compact "Dev sign-in" menu (the kit's DevSignIn) with "Sign in as host" /
  *                 "Sign in as admin" (the admin area's Admin) / "Sign in as owner" / "Sign in as
  *                 player 1/2/3" and a hint that one window holds one sign-in (05 §2.1), and the
- *                 navigation link to the Quick Test; `useDevSignIn` for the test page's
+ *                 navigation link to "Test a match"; `useDevSignIn` for the test page's
  *                 "Sign in as host". Loaded on demand by ./Header only
  *                 when Vite's DEV flag is set, so a production bundle contains neither
  *                 these parts nor the quick sign-in call (POST /dev/sign-in).
@@ -39,7 +39,7 @@ const DEV_IDENTITIES: readonly { readonly as: DevIdentity; readonly label: strin
 export function QuickTestLink({ active }: { readonly active: boolean }): ReactElement {
   return (
     <a href={hrefOf({ name: 'quicktest' })} aria-current={active ? 'page' : undefined}>
-      Quick Test
+      Test a match
     </a>
   );
 }

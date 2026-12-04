@@ -25,6 +25,7 @@ import { lazy, Suspense, type ReactElement } from 'react';
 import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
 import { PrizeList } from '../components/Playback.js';
+import { TestMark } from '../components/TestMark.js';
 import { ScrollBox } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
@@ -97,6 +98,7 @@ function ConsoleHead({
     <header className="arena-head">
       <div>
         <h1>{live.match.title}</h1>
+        <TestMark round={live.match.testRound} />
         <p className="sbr-muted">
           Code <strong data-testid="host-code">{live.match.code}</strong> ·{' '}
           <span data-testid="host-status" data-status={live.match.status}>

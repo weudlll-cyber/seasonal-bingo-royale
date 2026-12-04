@@ -15,6 +15,7 @@
  * Spec:           docs/spec/05-api-design.md §2.3a; docs/spec/06-realtime-architecture.md §4.1;
  *                 docs/spec/11-admin-panel.md §3.2
  */
+import { mayTest } from '../../auth/testers.js';
 import { matchIdByCode } from '../../match/records.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { MatchNotFound } from '@sbr/application';
@@ -50,7 +51,7 @@ async function hostedMatch(
 ): Promise<string | null> {
   const accountId = requirePermission(request, reply, 'match.manage');
   if (accountId === null) return null;
-  const id = await matchIdByCode(deps.pool, request.params.code);
+  const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
   if (id === null) {
     await reply.status(404).send({ code: 'NOT_FOUND' });
     return null;
@@ -114,7 +115,7 @@ export function registerHostRoutes(app: FastifyInstance, deps: MatchRouteDeps): 
   app.post<{ Params: { code: string } }>('/api/v1/matches/:code/marks', async (request, reply) => {
     const accountId = requirePermission(request, reply, 'match.join');
     if (accountId === null) return reply;
-    const id = await matchIdByCode(deps.pool, request.params.code);
+    const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
     const body = markBody.safeParse(request.body);
     if (id === null || !body.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
     const ok = await deps.engine.mark(id, accountId, body.data.cardIndex, body.data.cell);

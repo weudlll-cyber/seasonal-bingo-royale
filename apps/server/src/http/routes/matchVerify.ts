@@ -20,6 +20,7 @@ import type { MatchVerificationView } from '@sbr/contracts';
 import { verifyMatch, type DomainEvent, type LobbyOpened } from '@sbr/domain';
 import type { FastifyInstance } from 'fastify';
 
+import { mayTest } from '../../auth/testers.js';
 import type { DbPool } from '../../db/pool.js';
 import { openSeedColumn } from '../../match/codec.js';
 import type { PgMatchStore } from '../../match/pgMatchStore.js';
@@ -79,8 +80,8 @@ export function registerVerifyRoute(app: FastifyInstance, deps: VerifyRouteDeps)
     async (request, reply) => {
       const r = await deps.pool.query<SealedRow>(
         `SELECT id, code, title, status, game_type, seed_commitment, seed_enc, seed_enc_version
-         FROM sbr.matches WHERE code = $1`,
-        [request.params.code],
+         FROM sbr.matches WHERE code = $1 AND removed_at IS NULL AND ($2 OR NOT test_round)`,
+        [request.params.code, mayTest(request.session)],
       );
       const row = r.rows[0];
       if (row === undefined) return reply.status(404).send({ code: 'NOT_FOUND' });

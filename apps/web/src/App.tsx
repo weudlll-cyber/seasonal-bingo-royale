@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/App.tsx
  * @module web
- * @brief  The development test page "Test a match" (nav entry "Quick Test", WP-08): a chooser.
+ * @brief  The development test page "Test a match" (also its nav entry, WP-08): a chooser.
  *
  * Responsibility: on #/quicktest the heading, one sentence and two large choices; each opens
  *                 its own sub-route (browser Back returns here) and shows only that way: "Play

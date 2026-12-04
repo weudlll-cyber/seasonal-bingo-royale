@@ -26,6 +26,7 @@ import { inPlay, OwnerStatusFor } from '../components/OwnerArea.js';
 import { PatternsPanel } from '../components/PatternsPanel.js';
 import { PrizeList } from '../components/Playback.js';
 import { RecentEvents } from '../components/RecentEvents.js';
+import { TestMark } from '../components/TestMark.js';
 import { ScrollBox } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { playerHref } from '../league/playerHref.js';
@@ -196,6 +197,7 @@ function ArenaHeader({
     <header className="arena-head">
       <div>
         <h1>{live.match.title}</h1>
+        <TestMark round={live.match.testRound} />
         <p className="sbr-muted" data-testid="arena-progress">
           {progressText(live, view)}
         </p>

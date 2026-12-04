@@ -21,6 +21,7 @@
 import {
   IDENTITY_HEADERS,
   safeNext,
+  testersOnlyFrom,
   websiteLoginLocation,
   websiteSignInCheck,
   type IdentityHeaders,
@@ -35,6 +36,7 @@ import type { Env } from '../../config/env.js';
 import type { DbPool } from '../../db/pool.js';
 import { openSession } from '../sessionStart.js';
 import { sessionLengthsOf, type LiveTechnical } from '../../config/technical.js';
+import type { TestersOnlyState } from '../../website/testersOnlyState.js';
 
 interface WebsiteSignInDeps {
   readonly env: Env;
@@ -43,6 +45,8 @@ interface WebsiteSignInDeps {
   readonly sessionEnds: SessionEnds;
   // The Technical section's session lengths (members and guests keep 7 days at most here).
   readonly technical?: LiveTechnical;
+  // "Coming soon" (K139): the authorize answer's flag is noted here, member's and guest's.
+  readonly testersOnly?: TestersOnlyState | null | undefined;
 }
 
 // A member's session lengths here: the Technical section's, at most 7 days (2026-11-04).
@@ -52,7 +56,8 @@ const lengthsOf = (deps: WebsiteSignInDeps) =>
     : sessionLengthsOf(deps.technical(), WEBSITE_SESSION_DAYS);
 
 // This install's names of the website's identity headers (../../config/env). The two headers of
-// test rounds (kit v0.50.0, K139) keep the kit's names: Bingo does not read them yet.
+// test rounds (kit v0.50.0, K139) keep the kit's names: "May test" is kept with the account
+// (../../auth/websiteAccounts), "Coming soon" with the sign-in's note (../../website/testersOnlyState).
 const namesOf = (env: Env): IdentityHeaders => ({
   id: env.SBR_WEBSITE_HEADER_ID,
   name: env.SBR_WEBSITE_HEADER_NAME,
@@ -64,6 +69,25 @@ const namesOf = (env: Env): IdentityHeaders => ({
   steps: env.SBR_WEBSITE_HEADER_STEPS,
   guest: env.SBR_WEBSITE_HEADER_GUEST,
 });
+
+// D43: the proxy sends a visitor the website does not know here; on to the website's login
+// with the sign-in route and the wanted page as its return path (encoded twice: the page is
+// a parameter of the sign-in route, which is the login's parameter).
+function registerLoginHop(app: FastifyInstance, env: Env): void {
+  app.get<{ Querystring: { next?: string } }>(
+    '/auth/website/login',
+    { config: openRouteLimit() },
+    (request, reply) => {
+      reply.header('cache-control', 'no-store');
+      const login = websiteLoginLocation(
+        env.SBR_WEBSITE_LOGIN_PATH,
+        env.SBR_BASE_PATH,
+        request.query.next,
+      );
+      return reply.redirect(login, 302);
+    },
+  );
+}
 
 export function registerWebsiteSignIn(app: FastifyInstance, deps: WebsiteSignInDeps): void {
   if (deps.env.SBR_AUTH_MODE !== 'website') return;
@@ -83,18 +107,7 @@ export function registerWebsiteSignIn(app: FastifyInstance, deps: WebsiteSignInD
   let warnedSteps = false;
   const loginHop = (next: string | undefined) =>
     `${base}auth/website/login?next=${encodeURIComponent(safeNext(next, base))}`;
-  // D43: the proxy sends a visitor the website does not know here; on to the website's login
-  // with the sign-in route and the wanted page as its return path (encoded twice: the page is
-  // a parameter of the sign-in route, which is the login's parameter).
-  app.get<{ Querystring: { next?: string } }>(
-    '/auth/website/login',
-    { config: openRouteLimit() },
-    (request, reply) => {
-      reply.header('cache-control', 'no-store');
-      const login = websiteLoginLocation(deps.env.SBR_WEBSITE_LOGIN_PATH, base, request.query.next);
-      return reply.redirect(login, 302);
-    },
-  );
+  registerLoginHop(app, deps.env);
   app.get<{ Querystring: { next?: string } }>(
     '/auth/website',
     { config },
@@ -104,6 +117,10 @@ export function registerWebsiteSignIn(app: FastifyInstance, deps: WebsiteSignInD
       // And the proxy secret: another process on a trusted address names nobody.
       const decision = check(request.socket.remoteAddress, request.headers);
       if (decision.kind === 'untrusted') return reply.status(403).send({ code: 'UNTRUSTED_PROXY' });
+      // Both authorize answers, the member's and the guest's, say whether the game's card is
+      // "Coming soon" (kit `testersOnlyFrom`; K139); kept with the time it came.
+      if (decision.kind === 'guest' || decision.kind === 'member')
+        deps.testersOnly?.noteSignIn(testersOnlyFrom(request.headers));
       // The website answers a visitor it does not sign in with 204 + X-Acting-Guest (so the
       // proxy's error_page never fires): on to its login; the browser's game session stays.
       if (decision.kind !== 'member') return reply.redirect(loginHop(request.query.next), 302);

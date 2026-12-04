@@ -173,4 +173,4 @@ The tap acknowledgement meets its target in both runs; run 2's p95 (144 ms) is c
 
 ## 8. Manual acceptance (owner)
 
-Every work package that changes something visible ends with what the owner looks at in the browser, which seed (the dev build's **Quick Test** page, "Test a match", offers "Play a test match" — a live match with bots, started now or in a few minutes, its host console in a new tab and the test tab as the normal player screen — and "Check a game by seed", a seed simulation that replays a single-player match against bots), and what “correct” looks like. Nothing visible is merged before that check.
+Every work package that changes something visible ends with what the owner looks at in the browser, which seed (the dev build's **"Test a match"** page (formerly "Quick Test") offers "Play a test match" — a live match with bots, started now or in a few minutes, its host console in a new tab and the test tab as the normal player screen — and "Check a game by seed", a seed simulation that replays a single-player match against bots), and what “correct” looks like. Nothing visible is merged before that check.

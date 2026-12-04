@@ -41,6 +41,7 @@ const mine: MyMatch = {
   title: 'Match',
   mode: 'realtime',
   status: 'lobby',
+  testRound: false,
   startsAt: null,
   startAt: null,
   startsWhenFull: false,

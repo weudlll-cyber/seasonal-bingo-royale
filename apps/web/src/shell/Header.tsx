@@ -6,7 +6,7 @@
  * Responsibility: the kit's `AppHeader` (@seasonal/kit/react, folds below 960 px and where items
  *                 do not fit): in website mode first the kit's `BackLink` to the website's /games
  *                 (this tab), then emblem, wordmark, links (lobby, hosting `match.create`,
- *                 leaderboard, admin `admin.view`, dev Quick Test), account, theme toggle last (the
+ *                 leaderboard, admin `admin.view`, dev "Test a match"), account, theme toggle last (the
  *                 kit's order, K43). Account: chip
  *                 "Signed in as <name> (role)" (website mode: the member's step badges, K56) with
  *                 "Sign out", or "Sign in"/"Register"
@@ -112,7 +112,7 @@ export function Header({ route, dev }: HeaderProps): ReactElement {
           name: 'Seasonal Bingo Royale',
         }}
         links={links}
-        // After the links: the development Quick Test link.
+        // After the links: the development "Test a match" link.
         navExtra={
           tools === null ? null : <tools.QuickTestLink active={route.name === 'quicktest'} />
         }

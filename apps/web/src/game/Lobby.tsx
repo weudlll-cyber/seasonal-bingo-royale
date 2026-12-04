@@ -27,6 +27,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
 import { ScrollBox } from '@seasonal/kit/react';
+import { TestMark } from '../components/TestMark.js';
 import { api, ApiError } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useScreens, useSession } from '../shell/session.js';
@@ -165,6 +166,7 @@ function LobbyItem(props: LobbyItemProps): ReactElement {
     <li className="sk-panel lobby-item" data-testid={`lobby-match-${m.code}`}>
       <div className="lobby-item-head">
         <h2>{m.title}</h2>
+        <TestMark round={m.testRound} />
         {m.status === 'running' ? (
           <span className="sk-badge-live">{runningBadge(m.mode)}</span>
         ) : null}

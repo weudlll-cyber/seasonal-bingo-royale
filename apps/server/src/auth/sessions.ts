@@ -54,6 +54,9 @@ export interface Session {
   readonly csrfToken: string;
   readonly displayName: string | null;
   readonly permissions: readonly string[];
+  // The website's "May test" for Bingo, as last seen at the account's sign-in (K139); false for
+  // a guest and a local account. The test-round rule reads it with the permissions (./testers).
+  readonly canTest: boolean;
   // A local admin account's session before its second step (TOTP, D60): no permissions yet.
   readonly twoFactorPending: boolean;
   // When the session last passed the second step (epoch ms), or null: the Technical section
@@ -109,6 +112,7 @@ interface SessionRow {
   csrf_token: string;
   display_name: string | null;
   permissions: string[] | null;
+  can_test: boolean | null;
   two_factor_pending: boolean;
   last_2fa_at: Date | null;
 }
@@ -154,6 +158,7 @@ async function liveSession(
           WHERE rp.role_id = 'guest' AND s.account_id IS NULL
              OR rp.role_id IN (SELECT ra.role_id FROM sbr.role_assignments ra WHERE ra.account_id = s.account_id)
        ) AS permissions,
+       (SELECT a.can_test FROM sbr.accounts a WHERE a.id = s.account_id) AS can_test,
        -- An admin session of an account with a password (local, never a website account)
        -- waits for its second step (D60).
        (s.kind = 'admin' AND s.last_2fa_at IS NULL AND EXISTS (SELECT 1 FROM sbr.accounts p
@@ -171,6 +176,7 @@ async function liveSession(
     csrfToken: row.csrf_token,
     displayName: row.display_name,
     permissions: row.two_factor_pending ? [] : (row.permissions ?? []),
+    canTest: row.can_test === true,
     twoFactorPending: row.two_factor_pending,
     secondStepAt: row.last_2fa_at?.getTime() ?? null,
   };

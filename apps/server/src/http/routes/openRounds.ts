@@ -55,12 +55,14 @@ interface Row {
   players: number;
 }
 
-// Open now, marked for the website, no test profile, no bots; soonest first.
+// Open now, marked for the website, no test profile, no bots, never a test round (K139);
+// soonest first.
 const OPEN = `
   SELECT m.id, m.code, m.title, m.game_type, m.start_at, m.starts_at, m.lobby_closes_at,
          m.max_players, (SELECT count(*)::int FROM sbr.match_entries e WHERE e.match_id = m.id) AS players
     FROM sbr.matches m
    WHERE m.status = 'lobby' AND m.show_on_website AND m.starts_at IS NULL
+     AND NOT m.test_round
      AND (m.lobby_closes_at IS NULL OR m.lobby_closes_at > now())
      AND m.ruleset_name NOT LIKE '%-test'
      AND NOT EXISTS (SELECT 1 FROM sbr.match_entries e WHERE e.match_id = m.id AND e.is_bot)

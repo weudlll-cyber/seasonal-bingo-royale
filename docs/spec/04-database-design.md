@@ -67,6 +67,7 @@ embed_origins
 | id | uuid PK | |
 | email | citext UNIQUE NULL | NULL for accounts that exist only through an external identity |
 | email_verified_at | timestamptz NULL | |
+| can_test | bool | NOT NULL DEFAULT false (migration 0027): the website's "May test" for Bingo as of the last website sign-in (K139); a tester may enter the game while it is "Coming soon" and sees test rounds |
 | password_hash | text NULL | argon2id encoded string; NULL for external-only accounts |
 | display_name | text NOT NULL | 3–24 chars, unique case-insensitive (`display_name_key` citext UNIQUE) |
 | status | text | `active`, `suspended`, `deleted` |
@@ -129,7 +130,9 @@ As built (WEBSITE-LOGIN, migration 0013): `identity_providers` with `id`, `kind`
 | seed_enc_version | smallint | 3: `seed_enc` sealed with the match id as AAD (written today); 2: sealed without it (matches stored before, kept as they are) |
 | current_stage int, current_round int | | royale only; NULL in classic types |
 | prizes | text[] | classic types: ticked prize keys from 01 §3a.1, in catalogue order; empty for royale; CHECK at most 20 keys of 1–32 characters (`sbr.prize_keys_capped`, the caps of `@sbr/contracts`) |
-| counts_for_leaderboard | bool | 01 §3a.3; default true for royale, false for classic |
+| counts_for_leaderboard | bool | 01 §3a.3; default true for royale, false for classic; always false for a test round |
+| test_round | bool | NOT NULL DEFAULT false (migration 0027): true when the match was started while the website showed Bingo as "Coming soon" (K139); set at creation, never changed; counts nowhere, seen by testers, hosts and admins only |
+| removed_at | timestamptz NULL | an admin's delete of a test round: the event log is append-only (§3.3), so the match is hidden; CHECK `removed_at IS NULL OR test_round` |
 | host_call_ref | text NULL | linked Seasonal Entertainment call reference, 01 §12a |
 | draw_mode | text | `auto` or `host` (01 §5); set at creation, changed by the host during the match; default `auto` |
 | missed_numbers | text | `autoMarkAfter` or `noAutoMark` (01 §6); set at creation; default `autoMarkAfter` |

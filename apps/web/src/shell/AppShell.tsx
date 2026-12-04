@@ -8,14 +8,17 @@
  *                 maintenance (./useMaintenance, shared as its context) the lobby and create
  *                 form show the maintenance page, the host console a banner (09 §4); "Verify
  *                 this match" after a match (../game/VerifyMatch); in website mode the lobby,
- *                 match and console sit in the website's chat dock (./DockedChat). The dev-only
- *                 Quick Test (../App) loads on demand, out of production builds.
- * Depends on:     react, ./Header, ./router, ./session, ./Maintenance, ./useMaintenance,
+ *                 match and console sit in the website's chat dock (./DockedChat). While the website
+ *                 shows the game as "Coming soon" and the session may not test, the kit's notice
+ *                 stands in place of the game (K139). The dev-only "Test a match" page (../App)
+ *                 loads on demand, out of production builds.
+ * Depends on:     react, @seasonal/kit/react (TestersOnlyNotice), ./Header, ./router, ./session, ./Maintenance, ./useMaintenance,
  *                 ./DockedChat, ../App (lazy, development only), ../admin/AdminArea, ../game/*,
  *                 ../host/*, ../account/*, ../league/*, ./shell.css
  * Used by:        ../main
  * Spec:           docs/spec/01-game-design.md §10, §13; docs/spec/05-api-design.md §2.1, §2.2, §2.4
  */
+import { TestersOnlyNotice } from '@seasonal/kit/react';
 import { lazy, Suspense, type ReactElement } from 'react';
 
 import { AdminArea } from '../admin/AdminArea.js';
@@ -38,7 +41,7 @@ import { useSession } from './session.js';
 import { MaintenanceContext, useMaintenance, type MaintenanceState } from './useMaintenance.js';
 import './shell.css';
 
-// The Quick Test loads on demand. A production build replaces import.meta.env.DEV with false,
+// The "Test a match" page loads on demand. A production build replaces import.meta.env.DEV with false,
 // so this import and everything behind it stay out of the bundle (audit B).
 const QuickTest = import.meta.env.DEV
   ? lazy(() => import('../App.js').then((m) => ({ default: m.App })))
@@ -51,12 +54,20 @@ export function AppShell({ dev }: { readonly dev: boolean }): ReactElement {
   const chat = useChatPlace(route);
   // Website mode: an ended game session signs in again through the website (an idle admin).
   useWebsiteResign();
+  // "Coming soon" (K139): someone who may not test sees the kit's notice in place of the game.
+  const closed = useSession().session?.testRounds?.mayEnter === false;
   const screen = <MaintainedScreen route={route} dev={dev} maintenance={maintenance} />;
   return (
     <MaintenanceContext.Provider value={maintenance}>
       <Header route={route} dev={dev} />
       <main className="shell-main">
-        {chat === null ? screen : <DockedChat place={chat}>{screen}</DockedChat>}
+        {closed ? (
+          <TestersOnlyNotice />
+        ) : chat === null ? (
+          screen
+        ) : (
+          <DockedChat place={chat}>{screen}</DockedChat>
+        )}
       </main>
     </MaintenanceContext.Provider>
   );
@@ -146,7 +157,7 @@ function AccountScreen({ route }: { readonly route: AccountRoute }): ReactElemen
   }
 }
 
-// The Quick Test calls a development-only server route; production shows the lobby.
+// The "Test a match" page calls a development-only server route; production shows the lobby.
 function QuickTestScreen({
   dev,
   view,

@@ -15,6 +15,7 @@
  */
 import type { ReactElement, ReactNode } from 'react';
 
+import { TestMark } from '../components/TestMark.js';
 import type { PlaybackView } from '../playback.js';
 import { useServerCountdown } from '../shell/session.js';
 import { nextRoundLine, rulesLine, runningBadge } from './labels.js';
@@ -36,6 +37,7 @@ export function MatchHead(props: MatchHeadProps): ReactElement {
     <header className="match-head">
       <div className="match-head__text">
         <h1>{live.match.title}</h1>
+        <TestMark round={live.match.testRound} />
         {live.match.status === 'running' ? (
           <span className="sk-badge-live">{runningBadge(live.match.mode)}</span>
         ) : null}

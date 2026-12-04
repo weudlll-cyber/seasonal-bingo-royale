@@ -8,7 +8,7 @@
  *                 mode and interval, pause between rounds, start rule, quiet hours and time
  *                 zone) and the status. The seed never leaves the database here.
  * Depends on:     @sbr/application (types), @sbr/contracts (types), @sbr/domain (types)
- * Used by:        ./pgMatchStore; matchIdByCode also ../http/routes/*, ../realtime/matchCodes
+ * Used by:        ./pgMatchStore; matchIdByCode also ../http/routes/*, matchRefByCode ../realtime/matchCodes
  * Spec:           docs/spec/04-database-design.md §3.3
  */
 import type { DrawMode, MatchRecord, MatchStatus } from '@sbr/application';
@@ -29,6 +29,9 @@ export interface MatchRow {
   prizes: string[];
   counts_for_leaderboard: boolean;
   show_on_website: boolean;
+  // Test rounds (0027, K139): set at creation; `removed_at` only on a test round.
+  test_round: boolean;
+  removed_at: Date | null;
   marking_mode: MarkingMode;
   draw_mode: DrawMode;
   missed_numbers: 'autoMarkAfter' | 'noAutoMark';
@@ -64,6 +67,7 @@ export function recordFrom(row: MatchRow): MatchRecord {
     prizes: row.prizes,
     countsForLeaderboard: row.counts_for_leaderboard,
     showOnWebsite: row.show_on_website,
+    testRound: row.test_round,
     settings: {
       markingMode: row.marking_mode,
       missedNumbers:
@@ -94,8 +98,28 @@ function startRuleOf(row: MatchRow): MatchRecord['settings']['startRule'] {
   return row.start_rule === 'whenFull' ? { kind: 'whenFull' } : { kind: 'host' };
 }
 
-// The id of the match with this code, or null (the routes and the socket's code cache).
-export async function matchIdByCode(pool: DbPool, code: string): Promise<string | null> {
-  const r = await pool.query<{ id: string }>('SELECT id FROM sbr.matches WHERE code = $1', [code]);
-  return r.rows[0]?.id ?? null;
+// The match with this code as the caller may see it, or null. A test round is seen only with
+// `mayTest` (a tester, host or admin), a removed one by no one: for everyone else it is an unknown
+// match (K139). The default is the one that shows nothing extra.
+export async function matchRefByCode(
+  pool: DbPool,
+  code: string,
+  mayTest = false,
+): Promise<{ readonly id: string; readonly testRound: boolean } | null> {
+  const r = await pool.query<{ id: string; test_round: boolean }>(
+    `SELECT id, test_round FROM sbr.matches
+      WHERE code = $1 AND removed_at IS NULL AND ($2 OR NOT test_round)`,
+    [code, mayTest],
+  );
+  const row = r.rows[0];
+  return row === undefined ? null : { id: row.id, testRound: row.test_round };
+}
+
+// The id of that match (the routes).
+export async function matchIdByCode(
+  pool: DbPool,
+  code: string,
+  mayTest = false,
+): Promise<string | null> {
+  return (await matchRefByCode(pool, code, mayTest))?.id ?? null;
 }

@@ -1,8 +1,8 @@
 /**
  * @file   apps/web/src/shell/router.ts
  * @module web/shell
- * @brief  Hash routes of the player client: lobby, match, host screens, verify, Quick Test, account, boards.
- *         The Quick Test has a chooser and one sub-route per way to test (play, seed).
+ * @brief  Hash routes of the player client: lobby, match, host screens, verify, "Test a match", account, boards.
+ *         The "Test a match" page has a chooser and one sub-route per way to test (play, seed).
  *
  * Responsibility: parse `location.hash` into a route and back, and a hook that follows
  *                 hash changes. Hash routing keeps every screen reachable from the dev

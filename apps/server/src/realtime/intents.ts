@@ -25,6 +25,7 @@ import { z } from 'zod';
 import { refreshSession } from '../auth/sessions.js';
 import type { GatewayDeps, SocketData } from './gateway.js';
 import { liveOf } from './liveSteps.js';
+import { mayTest } from '../auth/testers.js';
 import type { MatchCodes } from './matchCodes.js';
 
 export interface IntentContext {
@@ -148,7 +149,8 @@ async function dispatch(ctx: IntentContext, t: IntentType, data: unknown): Promi
 }
 
 async function matchId(ctx: IntentContext, code: string): Promise<string> {
-  const id = await ctx.codes.idOf(code);
+  // A test round is a match like any other only for a tester, host or admin (K139).
+  const id = await ctx.codes.idOf(code, mayTest(ctx.data.session));
   if (id === null) throw new MatchNotFound(code);
   return id;
 }

@@ -399,7 +399,7 @@ Pin `v0.52.1` everywhere §17 pinned `v0.51.0`; it takes v0.52.0 and v0.52.1. `o
 
 - **The 7-places floor** stays a game floor above the kit's 3 (owner decision of 2026-11-24, 1280×720).
 - **The capture test's data** was already fixed (the Quick Test seed `spring-garden`, 12 bots); the clock is the kit's (`COMPARE_INSTANT`). The one moving text, the server's uptime, carries `data-sk-volatile`.
-- **`IDENTITY_HEADERS.canTest` / `testersOnly`** in `websiteSignIn.ts` stay: the kit's `IdentityHeaders` type needs the two names; Bingo does not read them.
+- **`IDENTITY_HEADERS.canTest` / `testersOnly`** in `websiteSignIn.ts` stay: the kit's `IdentityHeaders` type needs the two names. (Read from the next move on: §19.)
 
 **Kit findings of this move**
 
@@ -407,3 +407,38 @@ Pin `v0.52.1` everywhere §17 pinned `v0.51.0`; it takes v0.52.0 and v0.52.1. `o
 - **`--run "pnpm compare"` fails on the base**: `--capture` copies the capture test and config, not the `package.json` script that names them (`Command "compare" not found`). Bingo ran the Playwright command in `--run` itself. The option's text could say it.
 - **Resolved by v0.52.1** (the findings of §17): the old-side bridge (`--capture`), `mappedRoles` and `tester` (opt-in), the panel result's floor, the ancestor tab stop, the slow counter in the compare (`data-sk-volatile`).
 - **A game's own "first 3 at every size" floor is stricter than K138**, which accepts a scroll where head, the reveal and three rows do not fit. `floors` has no way to say "the kit's rule"; the kit's check runs on its own beside any `first` floor, which is easy to miss. A line in the HANDBOOK ("a `first` floor brings the kit's K138 check; do not add a floor of 3") would help.
+
+## 19. Test rounds, K139 (same branch and draft PR, owner decision of 2026-12-04)
+
+Bingo takes test rounds now. While the website shows Bingo as "Coming soon", only those who may test enter; a match started in that time is a test round, counted nowhere and marked. Standalone mode is unchanged (it is never "Coming soon": no state, no gate, no flag).
+
+**Kit helpers used**
+
+| Kit                                                           | Where                                                                                                                                                                        |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `identityFrom` (through `websiteSignInCheck`)                 | `routes/websiteSignIn.ts`: the member's `canTest` is kept with the account (`websiteAccounts.follow`, column `accounts.can_test`, recomputed at every sign-in)               |
+| `testersOnlyFrom(headers)`                                    | `routes/websiteSignIn.ts`: on a member's and a guest's authorize answer, noted with its time in `website/testersOnlyState`                                                   |
+| `testersOnlyWatcher` over `seasonFeedReader` + `guardedFetch` | `website/testersOnlySetup.ts`: only when the website's address is https (the reader reads https only); allowed for the website's host alone                                  |
+| `mayJoinTestRound`, `mayEnter`                                | `auth/testers.ts`: `mayTest(session)` and `mayEnterGame(session, testersOnly)`; a website admin (`admin.view`) and a host (`match.create`) count as the kit's admin and host |
+| `TestBadge`, `TestersOnlyNotice`                              | `web/components/TestMark.tsx` (badge wherever a match is listed or shown); `shell/AppShell.tsx` (notice in place of the game)                                                |
+| `TestRoundSwitch`                                             | not used: the website's flag decides, the host does not choose                                                                                                               |
+| `mappedRoles(who)`                                            | unchanged, **without** `{ tester: true }`: Bingo has no `tester` role; "May test" is a column, not a role                                                                    |
+
+**The flag.** `testersOnlyState.current()` takes the newer of the sign-in's header and the season feed's `testersOnly` for `bingo` (an absent signal is false). The state lives in memory: after a restart it is false until the next sign-in or feed read. With an http website address (the local preview) only the sign-in speaks.
+
+**The gate.** An `onRequest` hook (`http/testersGate.ts`) answers 403 `TESTERS_ONLY` to every `/api/` request of someone who may not enter, except the session answer, the sign-out, the guest start, the maintenance state and `/api/public/`. The sockets ask the same at connect. The page itself is served; the client reads `testRounds: { testersOnly, mayEnter, mayTest }` from the session answer and shows the kit's notice. A guest never enters while the game is "Coming soon".
+
+**The data** (migration `0027_test_rounds.sql`): `matches.test_round boolean NOT NULL DEFAULT false` (set once, at creation, from the flag; a test round also gets `counts_for_leaderboard` and `show_on_website` false), `matches.removed_at` (only a test round may carry it: a CHECK), `accounts.can_test boolean NOT NULL DEFAULT false`. Existing matches stay false: the migration test runs the file on a database with a match already in it.
+
+**Filters, in the queries.** `NOT test_round` for plain members and guests, and `removed_at IS NULL` for everyone, in: the lobby list and My matches (one answer), the by-code lookups (state, detail, join, away summary, verify, sockets: `matchRefByCode`/`matchIdByCode` with `mayTest`), the open rounds for the website, the profile figures and match list. A test round awards no league points and no badge (`awardFinishedMatch` returns at once); leaderboards read the awards, so it is on no board. To a non-tester a test round is an unknown match (404).
+
+**The delete.** `DELETE /api/v1/admin/test-rounds/:code` and `DELETE /api/v1/admin/test-rounds` (permission `match.abort`): an open round is stopped as the system does it, then `UPDATE … SET removed_at = now() WHERE test_round AND …`; audited as `testRound.delete` and `testRound.deleteAll`. The Overview lists the test rounds with "Delete" and "Delete all test rounds", each asking once more.
+
+**Forks, for the owner**
+
+- **Soft delete.** The event log is append-only (04 §3.3, the trigger `match_events_append_only`), so a deleted test round is hidden by `removed_at`, not erased. The kit's "delete uses `WHERE test`" is kept (`WHERE test_round`).
+- **"May test" is a column on the account** (the website sends it on the sign-in only), so it is as new as the account's last sign-in. A tester the website has since stopped listing keeps the right until their next sign-in or until their session ends.
+- **The gate also covers the open `GET`s**: while "Coming soon", a visitor without the right does not see the lobby either (the kit's notice instead). Only `/api/public/` stays open.
+- **A test round's replay and verify page** are the tester's only: the same filter.
+
+**Kit findings of this move**: see docs/MORNING.md.

@@ -19,6 +19,7 @@ import type { ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
 import { NameSteps, StepsByName } from '../components/StepBadges.js';
+import { TestMark } from '../components/TestMark.js';
 import type { PlaybackView } from '../playback.js';
 import { api } from '../shell/http.js';
 import { useServerCountdown, useSession } from '../shell/session.js';
@@ -39,6 +40,7 @@ export function WaitingRoom({
     <div className="sbr-stack waiting" data-testid="waiting-room">
       <header className="sbr-stack">
         <h1>{live.match.title}</h1>
+        <TestMark round={live.match.testRound} />
         <p className="sbr-muted">
           {gameTypeName(live.match.gameType)} · {rulesLine(live.match)}
         </p>

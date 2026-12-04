@@ -9,9 +9,11 @@
  *                 (local accounts, or in website mode the website's proxy headers, D37, and its
  *                 account feed, ../website/accountFeed, polled from main), the match engine and the
  *                 game's routes (./gameRoutes), with admin settings loaded and built-in presets
- *                 seeded at start. First of all, refuse a seed key that does not open the stored
+ *                 seeded at start; in website mode the "Coming soon" gate (./testersGate, K139).
+ *                 First of all, refuse a seed key that does not open the stored
  *                 match secrets. The caller owns the lifecycle (listen, scheduler, close, pool).
- * Depends on:     fastify, @fastify/rate-limit, prom-client (indirectly), ../db/pool,
+ * Depends on:     fastify, ./createFastify, ./testersGate, ../website/testersOnlySetup,
+ *                 @fastify/rate-limit, prom-client (indirectly), ../db/pool,
  *                 ../admin/presets, ../admin/settings, @seasonal/kit/server (SessionEnds), ../auth/sessionPlugin,
  *                 ../website/accountFeed, ../config/env, ../config/features,
  *                 ../config/maintenance, ../config/seedKey, ../dev/devClock, ./plugins/problem,
@@ -29,13 +31,17 @@ import {
   screenSettingsOf,
 } from '@sbr/contracts';
 import { SessionEnds, sessionCookie } from '@seasonal/kit/server';
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 
 import { Presets } from '../admin/presets.js';
 import { SettingsStore } from '../admin/settings.js';
 import { SocketLimits } from '../realtime/socketLimits.js';
+import { createFastify } from './createFastify.js';
 import { registerGameRoutes } from './gameRoutes.js';
 import { registerSignIn } from './signIn.js';
+import { registerTestersGate } from './testersGate.js';
+import { testersOnlyOf } from '../website/testersOnlySetup.js';
+import type { TestersOnlyState } from '../website/testersOnlyState.js';
 import type { AccountFeed } from '../website/accountFeed.js';
 import type { Mailer } from '../auth/mailer.js';
 import { registerSessions, SESSION_COOKIE } from '../auth/sessionPlugin.js';
@@ -79,29 +85,6 @@ export interface App {
     readonly settled: (matchId: string) => Promise<void>;
     readonly seenNow: () => Promise<void>;
   };
-}
-
-// Fastify with the logger, the trusted proxies (Caddy, 09 §1) and the base path: behind
-// the website the app lives under /games/bingo/ and the routes see the path without it.
-function createFastify(env: Env): FastifyInstance {
-  // Fastify builds the pino logger from this options object; passing a pre-made pino
-  // instance would widen generics in a way exactOptionalPropertyTypes rejects.
-  const loggerOptions: FastifyServerOptions['logger'] =
-    env.NODE_ENV === 'test'
-      ? false
-      : {
-          level: env.SBR_LOG_LEVEL,
-          ...(env.SBR_DEV
-            ? { transport: { target: 'pino-pretty', options: { singleLine: true } } }
-            : {}),
-        };
-  const proxies = env.SBR_TRUSTED_PROXIES;
-  return Fastify({
-    logger: loggerOptions,
-    disableRequestLogging: env.NODE_ENV === 'test',
-    trustProxy: proxies.length > 0 ? proxies : false,
-    rewriteUrl: (request) => withoutBase(request.url ?? '/', env.SBR_BASE_PATH),
-  });
 }
 
 // Per-route limits for the routes that ask for one (config.rateLimit: Verify, the load
@@ -151,7 +134,7 @@ async function loadSettings(pool: DbPool, env: Env) {
   };
 }
 
-// The meters, health, the client (or the placeholder) and in development the Quick Test.
+// The meters, health, the client (or the placeholder) and in development the "Test a match" page.
 function registerBasics(fastify: FastifyInstance, deps: AppDeps, metrics: MetricsHandle): void {
   registerMetrics(fastify, metrics);
   registerHealth(fastify, deps.pool);
@@ -180,21 +163,26 @@ const sessionOptions = (env: Env, technical: LiveTechnical) => ({
   trustedProxies: env.SBR_TRUSTED_PROXIES,
 });
 
-export async function buildApp(deps: AppDeps): Promise<App> {
+// The match runtime with what it is built from: the seed key, the maintenance flag, the metrics,
+// the development clock (time travel, WP-14; development builds only, fail closed, audit S1) and
+// the admin area's settings, presets, screen values and switches (../admin/settings).
+async function runtimeOf(deps: AppDeps) {
   const seedKey = seedKeyFrom(deps.env);
   const maintenance = maintenanceFlag(deps.env.SBR_DATA_DIR);
-  // Development features only with SBR_DEV=1 (fail closed, audit S1).
-  const isDev = deps.env.SBR_DEV;
-  // Development builds run matches on a clock the time travel can move ahead (WP-14).
-  const clock = isDev ? new DevClock() : undefined;
+  const clock = deps.env.SBR_DEV ? new DevClock() : undefined;
   const metrics = createMetrics();
-  // The admin area's settings, presets, screen values and switches (../admin/settings).
   const loaded = await loadSettings(deps.pool, deps.env);
   const options = runtimeOptions(deps.env, metrics, clock, loaded);
   const match = createMatchRuntime(deps.pool, seedKey, maintenance, options);
   // A wrong seed key stops the server before anything is built, not at the first match it
   // loads (the stored match secrets are sealed with it, 03 §9).
   await match.store.checkKey();
+  return { seedKey, maintenance, clock, metrics, loaded, match };
+}
+
+export async function buildApp(deps: AppDeps): Promise<App> {
+  const { seedKey, maintenance, clock, metrics, loaded, match } = await runtimeOf(deps);
+  const isDev = deps.env.SBR_DEV;
   const fastify = createFastify(deps.env);
   // Without a built client the placeholder page shows, styled inline (./routes/placeholder).
   await registerSecurityHeaders(fastify, headersOf(deps.env));
@@ -204,6 +192,9 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const cookie = cookieOf(deps.env);
   const sessionEnds = sessionEndsOf(fastify);
   await registerSessions(fastify, deps.pool, cookie, sessionOptions(deps.env, loaded.technical));
+  // "Coming soon" (K139): website mode only; after the session hook, which it reads.
+  const testersOnly = testersOnlyOf(deps.env);
+  if (testersOnly !== null) registerTestersGate(fastify, testersOnly);
   // One replay per live match, for the state fetches and the live frames alike.
   const views = liveViewsOn(deps.pool, match.store);
   const accountDeleted = (id: string): void => {
@@ -214,6 +205,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     cookie,
     sessionEnds,
     accountDeleted,
+    testersOnly,
     ...loaded,
   });
   registerMaintenance(fastify, maintenance);
@@ -227,6 +219,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     live: metrics.live,
     views,
     sessionEnds,
+    testersOnly,
     ...loaded,
   });
   const live = registerGateway(fastify, deps.env, metrics, {
@@ -237,6 +230,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     sessionEnds,
     views,
     technical: loaded.technical,
+    testersOnly,
   });
   return { fastify, metrics, match, feed, live };
 }
@@ -249,6 +243,7 @@ function registerGateway(
   metrics: MetricsHandle,
   deps: Pick<GatewayDeps, 'pool' | 'engine' | 'bus' | 'cookieName' | 'sessionEnds' | 'views'> & {
     readonly technical: LiveTechnical;
+    readonly testersOnly: TestersOnlyState | null;
   },
 ): App['live'] {
   // The Technical section's caps (the environment their first default), read on every connect.
@@ -287,11 +282,4 @@ function registerClient(fastify: FastifyInstance, env: Env): void {
   } else {
     registerWebClient(fastify, env.SBR_WEB_DIR);
   }
-}
-
-// "/games/bingo/api/v1/x" → "/api/v1/x" when the base path is "/games/bingo/".
-function withoutBase(url: string, base: string): string {
-  if (base === '/') return url;
-  if (url === base.slice(0, -1)) return '/';
-  return url.startsWith(base) ? url.slice(base.length - 1) : url;
 }

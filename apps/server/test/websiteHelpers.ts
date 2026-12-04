@@ -35,6 +35,10 @@ export interface Visitor {
   // X-Acting-User-Can-Host and X-Acting-User-Steps as the website sends them.
   readonly canHost?: 'true' | 'false';
   readonly steps?: string;
+  // X-Acting-User-Can-Test ("May test") and X-Game-Testers-Only (the game is "Coming soon"),
+  // both on the sign-in's answer only (K139).
+  readonly canTest?: 'true' | 'false';
+  readonly testersOnly?: 'true' | 'false';
 }
 
 export const headersOf = (v: Visitor) => ({
@@ -43,6 +47,8 @@ export const headersOf = (v: Visitor) => ({
   'x-acting-user-roles': v.roles ?? 'member',
   'x-acting-user-email-verified': v.verified ?? 'false',
   'x-acting-user-can-host': v.canHost ?? 'false',
+  'x-acting-user-can-test': v.canTest ?? 'false',
+  'x-game-testers-only': v.testersOnly ?? 'false',
   ...(v.steps === undefined ? {} : { 'x-acting-user-steps': v.steps }),
 });
 

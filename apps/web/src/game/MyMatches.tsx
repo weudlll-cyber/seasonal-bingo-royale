@@ -23,6 +23,7 @@ import type { MyMatch } from '@sbr/contracts';
 import type { ReactElement } from 'react';
 
 import { ScrollBox } from '@seasonal/kit/react';
+import { TestMark } from '../components/TestMark.js';
 import { hrefOf } from '../shell/router.js';
 import { whenText } from './Registration.js';
 import './game.css';
@@ -47,6 +48,42 @@ function lobbyStart(m: MyMatch, now: number): string {
   return m.startsWhenFull ? 'Waiting for players' : 'Waiting for the host';
 }
 
+function MyMatchRow({
+  match: m,
+  now,
+  wide,
+}: {
+  readonly match: MyMatch;
+  readonly now: number;
+  readonly wide: boolean;
+}): ReactElement {
+  return (
+    <li className="own-match" data-testid={`my-match-${m.code}`}>
+      <span>
+        <strong>{m.title}</strong>
+        <TestMark round={m.testRound} />
+        <span className="sbr-muted">
+          {' '}
+          · {m.mode === 'async' ? 'Asynchronous' : 'Realtime'} ·{' '}
+          <span data-testid={`my-match-state-${m.code}`}>{myMatchState(m, now)}</span>
+        </span>
+        {m.news && (
+          <span className="own-match__new" data-testid={`my-match-new-${m.code}`}>
+            new
+          </span>
+        )}
+      </span>
+      <a
+        className={wide ? 'sk-btn own-match__open' : 'sk-btn sk-btn--primary'}
+        href={hrefOf({ name: 'match', code: m.code })}
+        data-testid={`my-open-${m.code}`}
+      >
+        Open
+      </a>
+    </li>
+  );
+}
+
 export function MyMatches({
   matches,
   wide = false,
@@ -59,28 +96,7 @@ export function MyMatches({
   const rows = (
     <ul className={`own-matches${wide ? ' sk-dense-list' : ''}`}>
       {matches.map((m) => (
-        <li key={m.code} className="own-match" data-testid={`my-match-${m.code}`}>
-          <span>
-            <strong>{m.title}</strong>
-            <span className="sbr-muted">
-              {' '}
-              · {m.mode === 'async' ? 'Asynchronous' : 'Realtime'} ·{' '}
-              <span data-testid={`my-match-state-${m.code}`}>{myMatchState(m, now)}</span>
-            </span>
-            {m.news && (
-              <span className="own-match__new" data-testid={`my-match-new-${m.code}`}>
-                new
-              </span>
-            )}
-          </span>
-          <a
-            className={wide ? 'sk-btn own-match__open' : 'sk-btn sk-btn--primary'}
-            href={hrefOf({ name: 'match', code: m.code })}
-            data-testid={`my-open-${m.code}`}
-          >
-            Open
-          </a>
-        </li>
+        <MyMatchRow key={m.code} match={m} now={now} wide={wide} />
       ))}
     </ul>
   );
