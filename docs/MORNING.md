@@ -1,5 +1,64 @@
 # Morning sheet
 
+## 2026-12-04 (day): the host's "Test round" switch, fail-closed restart (K139 corrected) on `feat/kit-0.51` (draft PR #90)
+
+Nothing is merged, tagged or released. Owner decision of 2026-12-04: a host or an admin can mark a round as a test round when starting it, in any state of the game; chosen at the start (default off), never changed. Forks 1, 2, 4 and 5 of the earlier report stay as built. Details: docs/concepts/kit-adoption.md §19.
+
+### Commits
+
+| Commit                 | What                                                                                                                                                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `b425ecf`              | feat: the switch (create body `testRound`, server refuses true from a plain member or a tester without "May host"; kit `TestRoundSwitch` in "Host a match", on and locked while testers-only), no website box and no listing for a test round, fail-closed restart, tests, docs, `e2e/previewStandIn.mjs`, the preview e2e step |
+| `ddd1f1b` and the next | test: the sweep's website guest test signs a member in first (the game now starts closed until the flag is known)                                                                                                                                                                                                               |
+| (this)                 | docs: this sheet                                                                                                                                                                                                                                                                                                                |
+
+### What changed
+
+- **Who may set the switch, and where it shows**: a host (`match.create`) or an admin (`admin.view`), website mode only. The session answer carries `testRounds.maySetTestRound`; the switch is step 3 of "Host a match" (`ThisMatchFields`, the only form that creates a match in the live client). A request with `testRound: true` from anyone else is a 403 and creates nothing. It is set at creation only; no route changes it. A round is a test round when the choice is true or the website's flag is on at that moment. While testers-only the switch is on and locked.
+- **The website checkbox** ("Show on the Seasonal Entertainment website") no longer shows on a test round (not in the start form once the switch is on, not in the host console; the owner saw it on UNWZEB). The server never lists one: creation forces `show_on_website` false, the host's later toggle is a no-op on a test round, and the open-rounds query has `NOT m.test_round` whatever is stored. Test: a test round with the flag forced to true in the database is absent from the feed (it fails when the engine guard is removed: tried).
+- **Restart (fork 3 closed, fail closed)**: until a value is known (no sign-in noted and no feed read, or a failed read) Bingo counts as testers-only; the server reads the season feed once at start. A plain member is refused, a tester admitted, and once the website says "not testers-only" (sign-in or feed) the plain member enters. Tested in integration (a second app on the same database).
+- **Side effect worth knowing**: after a restart with an **http** website address (only the local preview, there is no feed) the game is closed to plain members and guests until someone signs in; their own sign-in says "open" if the flag is off. On the real website (https) the feed read opens it. Two older website-mode integration suites and the sweep's website guest test needed one sign-in first for that reason.
+
+### Checks
+
+- `pnpm audit --audit-level high`: nothing high (three moderate).
+- Typecheck, lint of the touched files, server unit tests (one `cli.test` timeout under load, passes alone), web unit tests (73 files, 328 tests), integration: `testRounds` (18, six new for the switch and the restart), route matrix, website login/route/rules, account feed, open rounds, password reset. New tests failed once without their guard (engine guard; host-console box).
+- Website-mode browser specs (backToWebsite, websiteLogin, websiteIdle) in Chromium: pass.
+- **CI**: green on `b425ecf` (CI, CodeQL, release dry run). The head of the last push is checked at the end of this sheet's commit (see the chat report).
+- **Sweep on GitHub, narrowed** (run 47374234045, checks probe,floors,axe; screens standalone-host-new, standalone-host-new-more, standalone-console-lobby, website-console-lobby: the start page and the host console, standalone and website): **no finding on these screens.** One test of the run failed, "a guest in website mode": the new fail-closed start left its guest with an empty lobby. Fixed in the test (one member signs in first); only that test was run again, locally: pass. **Full runs: 1** (the narrowed sweep), **1** (compare).
+- **Compare** (base origin/master, once): folder `C:\Users\weudl\SeasonalCompare\bingo\0.52.1\` (`index.md`, `changed/`). 17 changed, 19 unchanged, **2 not comparable**: "leaderboard" and "host-new" at 1920×950 "change by themselves between two pictures". The 17 changed are the same as before: the top bar's last link ("Test a match") on the pages, and the admin overview's uptime text. In the run of this afternoon both screens were comparable. The start page is standalone there, so the switch (website mode only) is not in the picture. I did not run it again (one full run); my guess is the capture's timing, but I could not confirm it.
+
+### Forks and questions for you
+
+1. **Not comparable in the compare** (above): look at `index.md`; a re-run is cheap if you want it.
+2. **The dev page "Test a match"** (development tools, standalone) has no switch: it is not the form that hosts real rounds. Proposal: leave.
+3. **A tester without "May host"** still cannot start a round, so never sees the switch (unchanged, fork 4).
+4. **The preview needs the new stand-in** to flip "Coming soon": `sk-preview` fixes the flag at its start. `e2e/previewStandIn.mjs` (new, development only) does what `sk-preview --testers-only` does and adds a loopback control. Proposal: keep until the kit's preview can flip the flag (kit finding below).
+
+### Kit findings
+
+- `sk-preview` (CLI) cannot change "Coming soon" while it runs; only the in-process `setTestersOnly` can. A `--control-port` or a `/preview/` toggle would let a game's browser test and the owner's look show both states without a restart.
+- `sk-compare`: `--run "pnpm compare"` fails on the base side (no such script there); the command has to be the direct Playwright call. A line in the usage would help.
+
+### For the owner's look — NOT READY: I could not start the preview servers
+
+The permission classifier refused to start the preview game server from my launcher script, so I stopped there. **Nothing is running on 3902 and 4490 now** (my old ones are stopped; the web client in `apps/web/dist` is rebuilt from this branch). The `e2e/testRoundsPreview.spec.ts` step for the switch is written but **has not been run**.
+
+To start them yourself (PowerShell, repository root, dev compose services running, database `sbr_preview` exists):
+
+```powershell
+# window 1: the game in website mode on 3902 (CONTRIBUTING "Look at website mode locally", step 2)
+# window 2:
+$env:SBR_WEBSITE_PROXY_SECRET = "preview-only-for-this-computer-0000"
+node e2e/previewStandIn.mjs
+```
+
+Then, each in its own private window: tester `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1002`, member `&as=1003`, admin `&as=1001`.
+
+1. "Coming soon" is on at the start: the tester's "Host a match" shows **Test round** on and locked; the member gets the notice.
+2. Put it off (for CC to run: `curl http://127.0.0.1:4491/soon/off`), sign in again as the tester: "Host a match", switch **Test round** on: the website box goes; start the round: it shows TEST, and the host console has no website box. The member sees no such round.
+3. Put it on again (`curl http://127.0.0.1:4491/soon/on`), sign in again.
+
 ## 2026-12-04 (night): test rounds (K139) and "Test a match" on `feat/kit-0.51` (draft PR #90)
 
 Nothing is merged, tagged or released. Master was `7927425` at every check (nothing to merge in). Details of what and how: docs/concepts/kit-adoption.md §19.

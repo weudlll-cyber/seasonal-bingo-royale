@@ -264,6 +264,13 @@ test('fit: a guest in website mode', async ({ browser }) => {
   try {
     // A started game is closed until the website's "Coming soon" flag is known (K139, fail closed;
     // the stand-in is http, so there is no season feed): one member's sign-in says "open".
+    stack.addMember({
+      id: 9301,
+      name: 'Flag_Setter',
+      role: 'member',
+      canHost: false,
+      steps: STEPS,
+    });
     await memberPage(browser, stack, 9301);
     const guest = await newPage(browser, null);
     await guest.goto(`${stack.origin}/games/bingo/#/`);
