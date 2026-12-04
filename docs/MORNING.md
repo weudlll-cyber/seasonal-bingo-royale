@@ -1,5 +1,61 @@
 # Morning sheet
 
+## 2026-12-04 (later): kit v0.52.1 taken on `feat/kit-0.51` (draft PR #90)
+
+Nothing is merged, tagged or released. Kit v0.52.1 appeared after the first check (v0.52.0 was tagged first); the 12-hour wait ended at the first tag found.
+
+### Commits (since `741694e`)
+
+| Commit    | What                                                                                                                                                                                                             |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `24f32d7` | docs: the open chat sheet at 320×568 in a live round, looked at and measured                                                                                                                                     |
+| `cd501e4` | feat: v0.52.1 (pin in the packages and three workflows); `mappedRoles(who)` without the restriction; Bingo's tab stop on the spectator's card column dropped; `data-sk-volatile` on the uptime; kit-adoption §18 |
+| `0806866` | fix: the extra "first 3 at every size" sweep floor I had added is removed (it is stricter than K138); fit-audit §18 follows in the docs commit                                                                   |
+| (this)    | docs: fit-audit §18, kit-adoption findings, BACKLOG, OPEN, this sheet                                                                                                                                            |
+
+### CI
+
+Green on `0806866`: verify, coverage-integration, e2e (chromium; `websiteIdle` too), docs, security, image, `scan / scan`, dry release, CodeQL, analyze. `pnpm audit --audit-level high` before the push: nothing high (three moderate).
+
+### The sweep on GitHub
+
+- **Full matrix** (run 47292903622, on `cd501e4`): 8 of 9 tests green. The last found 16 lines, all from the floor I had added (three places at every size and 16/32 px): "0 of the first 3" at 1024×600, 959×600, 390×844, 320×568 at 32 px on the four result screens. That floor is stricter than K138 (a scroll is accepted where head, the reveal's 4 rem and three rows do not fit), so it was a mistake of mine, not a Bingo defect; the kit's own K138 check, which rides on the seven-places floor, found nothing. Removed in `0806866`.
+- **No axe finding** on `website-interlude-spectator` at 1920×950 and 32 px: the kit's hook now covers the column, so the tab stop of `c775520` went.
+- **Re-check** (run 47300054893, the four result screens, `probe,floors,axe`): green.
+- **Full runs: 1.**
+
+### The compare (K140)
+
+- Folder: `C:\Users\weudl\SeasonalCompare\bingo\0.52.1\` (`index.md`, `changed/`, `old/`, `new/`); the earlier `0.51.0` folder is still beside it. Left in place; `sk-compare --clean bingo` after the merge.
+- Run with `--capture` (no bridge outside the repository). 19 screens at 1920×950 and 390×844: **2 changed, 36 unchanged, 0 not comparable.**
+- Changed: `admin-overview` @ 1920x950 and @ 390x844, area 64×27: the text "running for N min". The new side paints it over (`data-sk-volatile`), the base side has no mark yet, so it shows its uptime once. Not a layout change; it will not show in the next compare.
+
+### The open chat sheet at 320×568 (sk-preview 4490, piece 4)
+
+Looked at and measured in a live royale (organiser, 20 bots): no page scroll; the bar 44 px high, whole; the open sheet whole, its head and the 44 px Close inside the window, the chat frame 157 px high. The stand-in's chat page has no input field, so the field itself was not measured (it is the website's). Nothing to fix. `fit-audit.md` §17.
+
+### Piece 4, the backlog
+
+Nothing in `docs/BACKLOG.md` part one or here is both marked as decided by the owner and free of a new decision. One stale line was corrected (the `useScrollTabStop` item of KIT-ADOPTION).
+
+### Needs your word
+
+- **Your look** at the compare folder and at the branch, then merge, release and the VPS update together with you.
+- **Test rounds (K139)**: neither the CHANGELOG nor the adoption note of v0.52.1 says Bingo takes them now; nothing is built.
+- **Open work packages** (part one of the backlog), each needs a decision or the website's or the server's part: WP-09 remainder (e-mail verification, player 2FA, session list) — proposal: e-mail verification first, it blocks league points in production; the website's chat/open-rounds links; the load check on the VPS (`sudo sbr loadcheck`); GITHUB-PROTECTION (rulesets for `v*` tags and CI on master); a fixed seed for journeys through real matches (K125).
+
+### Dev server
+
+Port 5390 still answers (the vite process of 2026-12-04, PID 43036, not started by me and not stopped); `http://localhost:5390/api/v1/session` answers 200 through the game server I started (`pnpm --filter @sbr/server run dev`). Badge "Bingo · dev · 5390". The preview's two servers (3902, 4490) I started were stopped; its database `sbr_preview` and its two test matches stay (nothing deleted).
+
+### Kit findings
+
+Resolved by v0.52.1: the old-side bridge, `mappedRoles` and `tester`, the panel result's floor, the ancestor tab stop, the slow counter. New: (1) the first compare after a game adds `data-sk-volatile` shows the marked text once, because the base has no mark; (2) `--capture` does not bring the `package.json` script, so `--run "pnpm compare"` fails on the base; (3) a game's own "first 3" floor is easy to make stricter than K138, and nothing says the kit's check already runs beside any `first` floor. Details in kit-adoption §18.
+
+### Counts
+
+Lines against `master`, touched code: `kitSweep.ts` +2 net, `AdminOverview.tsx` +3, `websiteAccounts.ts` `mappedRoles(who)` (the §17 restriction is gone), `WideArena.tsx` back to master. No new dependency; reused: `useScrollTabStop`, `captureScreens`, `sk-compare --capture`, `IDENTITY_HEADERS`.
+
 ## 2026-12-04: kit v0.51.0 adopted (branch `feat/kit-0.51`, draft PR #90)
 
 Nothing is merged, tagged or released. It waits for your look at the compare images and at the branch.

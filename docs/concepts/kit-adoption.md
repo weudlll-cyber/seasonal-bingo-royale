@@ -400,3 +400,10 @@ Pin `v0.52.1` everywhere §17 pinned `v0.51.0`; it takes v0.52.0 and v0.52.1. `o
 - **The 7-places floor** stays a game floor above the kit's 3 (owner decision of 2026-11-24, 1280×720).
 - **The capture test's data** was already fixed (the Quick Test seed `spring-garden`, 12 bots); the clock is the kit's (`COMPARE_INSTANT`). The one moving text, the server's uptime, carries `data-sk-volatile`.
 - **`IDENTITY_HEADERS.canTest` / `testersOnly`** in `websiteSignIn.ts` stay: the kit's `IdentityHeaders` type needs the two names; Bingo does not read them.
+
+**Kit findings of this move**
+
+- **The first compare after a game adds `data-sk-volatile` still shows the marked text as changed**, because the base side (`origin/master`) does not have the mark yet: `admin-overview` changed (area 64×27, the uptime) at both sizes, though the new side paints it over. It goes away from the next compare. A line in the CHANGELOG ("the first compare of a newly marked text shows it once") would say so.
+- **`--run "pnpm compare"` fails on the base**: `--capture` copies the capture test and config, not the `package.json` script that names them (`Command "compare" not found`). Bingo ran the Playwright command in `--run` itself. The option's text could say it.
+- **Resolved by v0.52.1** (the findings of §17): the old-side bridge (`--capture`), `mappedRoles` and `tester` (opt-in), the panel result's floor, the ancestor tab stop, the slow counter in the compare (`data-sk-volatile`).
+- **A game's own "first 3 at every size" floor is stricter than K138**, which accepts a scroll where head, the reveal and three rows do not fit. `floors` has no way to say "the kit's rule"; the kit's check runs on its own beside any `first` floor, which is easy to miss. A line in the HANDBOOK ("a `first` floor brings the kit's K138 check; do not add a floor of 3") would help.
