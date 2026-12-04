@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/manualMarking.ts
  * @module web
- * @brief  Manual-marking rules of the Quick Test: tap, speed bonus, missed numbers (01 §6).
+ * @brief  Manual-marking rules of the Test a match: tap, speed bonus, missed numbers (01 §6).
  *
  * Responsibility: pure state transitions for the owner's taps on one card. A tap on a drawn cell
  *                 marks it, with the speed bonus the server sent for that time inside the
@@ -9,7 +9,7 @@
  *                 left open follows the starter's missed-number rule: autoMarkAfter marks it
  *                 without bonus after the delay, noAutoMark leaves it open until tapped. Points
  *                 come from the server; this file tracks marks and the bonus taps earned, which
- *                 the Quick Test does not count (it computes the match before playback).
+ *                 the Test a match does not count (it computes the match before playback).
  *                 Production marking is validated by the server (WP-15).
  * Depends on:     ./types
  * Used by:        ./components/OwnerCard

@@ -4,7 +4,7 @@
  * @module web/game
  * @brief  No internal identifier reaches the screen; one match log, newest first (POLISH-1).
  *
- * Responsibility: render the player's match screen, the host console and the Quick Test
+ * Responsibility: render the player's match screen, the host console and the Test a match
  *                 playback over a match holding every round-end reason, a cut with a
  *                 shield save, Season Complete, the jackpot, every classic prize and an
  *                 abort; fail if any raw reason, event type, prize key or game type name
@@ -191,7 +191,7 @@ describe('plain English on every screen', () => {
     },
   );
 
-  it('the Quick Test playback shows no internal identifier either', () => {
+  it('the Test a match playback shows no internal identifier either', () => {
     const result = everyLine('classicSeasons');
     const { container } = render(
       <Playback result={result} view={playbackAt(result, result.events.length)} />,

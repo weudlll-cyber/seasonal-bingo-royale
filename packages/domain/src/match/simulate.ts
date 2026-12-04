@@ -1,7 +1,7 @@
 /**
  * @file   packages/domain/src/match/simulate.ts
  * @module domain/match
- * @brief  Full-match simulation driver for tests and the Quick Test (WP-07/WP-08).
+ * @brief  Full-match simulation driver for tests and the Test a match (WP-07/WP-08).
  *
  * Responsibility: drive the lifecycle for a given seed, game type, player count and
  *                 ruleset end-to-end. Bots mark on the draw; optional human players never

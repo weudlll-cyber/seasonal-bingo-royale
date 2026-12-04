@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/src/dev/quicktest.ts
  * @module server/dev
- * @brief  In-memory Quick Test match runner driven by the real lifecycle (WP-08).
+ * @brief  In-memory Test a match match runner driven by the real lifecycle (WP-08).
  *
  * Responsibility: for a seed, game type, bot and owner-card counts and prize keys, run a full
  *                 match through the WP-07 lifecycle (`simulateMatch`) and return a JSON payload;

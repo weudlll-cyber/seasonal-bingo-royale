@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/test/quickTestFixture.ts
  * @module web
- * @brief  A tiny hand-made Quick Test result for the client's unit and component tests.
+ * @brief  A tiny hand-made Test a match result for the client's unit and component tests.
  *
  * Responsibility: a two-round royale with one owner (owner-01) and two bots: round 1
  *                 marks a season cell, a cut eliminates the owner, round 2 deals new

@@ -5,7 +5,7 @@
  *
  * Responsibility: the summary (status per the event log, settings, players, prizes, countdown, next
  *                 round, Draw next unlock, waiting (D16), async lobby close (D34), quiet hours) and
- *                 the live view: the Quick Test payload (../../view/clientView) from the public log
+ *                 the live view: the Test a match payload (../../view/clientView) from the public log
  *                 (no seed, 01 §9) and the shared replay (liveViews). `since` sends only later
  *                 events; player list only with a join, first round start or finish. Round starts
  *                 carry only the viewer's cards, no draw order (NIGHT-5); a royale pause adds the

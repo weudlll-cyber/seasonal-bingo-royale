@@ -65,12 +65,12 @@ seasonal-bingo-royale/
 │  │  │  ├─ view/               the client view built from the event log
 │  │  │  ├─ leaderboard/        league awards and badges (finish projection), boards, profiles, export
 │  │  │  ├─ db/                 pool.ts, migrator.ts, migrations/ (SQL)
-│  │  │  ├─ dev/                Quick Test runner, fast test rulesets, demo league (development only)
+│  │  │  ├─ dev/                Test a match runner, fast test rulesets, demo league (development only)
 │  │  │  └─ identity/  security/  notify/  (planned: OIDC, JWT handoff, uploads, mail, push)
 │  │  └─ test/                  integration tests (Testcontainers)
 │  ├─ web/                      Player client (also the embed target)
 │  │  └─ src/  shell/ (frame, router, session)  game/ (lobby, match)  host/  account/
-│  │           components/ (Quick Test and shared views)  test/ (fixtures)
+│  │           components/ (Test a match and shared views)  test/ (fixtures)
 │  │           quicktest/ (dev page "Test a match": chooser, test match, seed check)
 │  │           main.tsx  App.tsx  api.ts  types.ts  drawControl.ts  manualMarking.ts
 │  │           playback.ts  playbackScoring.ts  playbackTypes.ts

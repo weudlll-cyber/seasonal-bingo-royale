@@ -1,9 +1,9 @@
 /**
  * @file   e2e/quickTest.ts
  * @module e2e
- * @brief  Page helpers for the Quick Test specs: fill the start form, run, read results.
+ * @brief  Page helpers for the Test a match specs: fill the start form, run, read results.
  *
- * Responsibility: one way to start a Quick Test from the browser with exact settings and
+ * Responsibility: one way to start a Test a match from the browser with exact settings and
  *                 to skip to the end, so every spec drives the page the same way.
  * Depends on:     @playwright/test, @sbr/contracts (prize list)
  * Used by:        the Playwright specs (test helper)

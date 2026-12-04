@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/playbackTypes.ts
  * @module web
- * @brief  Shapes of the Quick Test playback view-model (WP-08).
+ * @brief  Shapes of the Test a match playback view-model (WP-08).
  *
  * Responsibility: the view-model the components render: players with their current
  *                 cards and marks, the owner's cut outcome, prize winners, banners, the

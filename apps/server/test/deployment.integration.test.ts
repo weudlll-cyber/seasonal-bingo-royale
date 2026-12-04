@@ -4,7 +4,7 @@
  * @brief  The production build: no development routes; health, client and WebSocket under a base path.
  *
  * Responsibility: a production app has none of the development features (quick sign-in,
- *                 load-account clean-up, Quick Test, demo league, fast rules, bot fill, system
+ *                 load-account clean-up, Test a match, demo league, fast rules, bot fill, system
  *                 abort, time travel: 404); an organizer signs in with a password and names a
  *                 published preset (403 PRESET_REQUIRED without; the development marker is
  *                 refused). Under /games/bingo/ the app answers /healthz, /readyz, index.html and

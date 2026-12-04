@@ -3,7 +3,7 @@
  * @module web/game
  * @brief  The player's own card in a live match: the server's marks, taps sent as intents.
  *
- * Responsibility: render the card with the Quick Test's TapGrid (B I N G O header, sorted
+ * Responsibility: render the card with the Test a match's TapGrid (B I N G O header, sorted
  *                 columns, season cells, "G 52" names, keyboard taps). The marks shown are
  *                 the server's; a tap on a drawn number goes to the gateway as a `mark`
  *                 intent and the answer becomes the feedback line ("Marked G 52", or why not

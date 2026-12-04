@@ -45,7 +45,7 @@ const signedAs = (who: Who, screen: SweepScreen): SweepScreen => ({
   setup: (page) => signIn(page, who),
 });
 
-// A Quick Test run to its end with a fixed seed (two runs of one seed are one match, 01 §12).
+// A Test a match run to its end with a fixed seed (two runs of one seed are one match, 01 §12).
 const quickRun = (name: string, gameType: 'royale' | 'classic'): SweepScreen => ({
   name,
   open: async (page) => {

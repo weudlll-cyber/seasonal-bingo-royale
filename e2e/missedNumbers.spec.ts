@@ -46,7 +46,7 @@ test('leave open: a missed number stays open and a later tap marks it without bo
   await expect(cell).toHaveAttribute('data-marked', 'true');
   await expect(page.getByTestId('owner-feedback')).toHaveText('Marked late · no speed bonus');
   await expect(page.getByTestId('owner-bonus')).toHaveText(
-    '+0 speed bonus (not counted in Quick Test cuts)',
+    '+0 speed bonus (not counted in Test a match cuts)',
   );
 });
 

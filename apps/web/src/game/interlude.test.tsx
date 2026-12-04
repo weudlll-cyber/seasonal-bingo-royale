@@ -10,7 +10,7 @@
  *                 advancing by itself to "Next round in N s"; a host-started pause going
  *                 round until the host starts the round, Start next round staying in view;
  *                 no motion under prefers-reduced-motion; an eliminated player and a
- *                 spectator seeing it too; the Quick Test showing the same recap at its
+ *                 spectator seeing it too; the Test a match showing the same recap at its
  *                 round end.
  * Depends on:     @testing-library/react, @sbr/contracts (types), ./Interlude, ./interludePlan,
  *                 ./MatchScreen, ../host/HostConsole, ../components/Playback, ../playback,
@@ -234,7 +234,7 @@ describe('who sees the interlude (D20)', () => {
   });
 });
 
-describe('the Quick Test round end (D20)', () => {
+describe('the Test a match round end (D20)', () => {
   it('shows the same recap after the cut, and none before the round ends', () => {
     motion(false);
     const result = { ...royaleFixture(), recaps: [RECAP] };

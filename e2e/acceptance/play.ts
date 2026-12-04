@@ -1,7 +1,7 @@
 /**
  * @file   e2e/acceptance/play.ts
  * @module e2e/acceptance
- * @brief  Plays a Quick Test match draw by draw like the owner, checking after each draw.
+ * @brief  Plays a Test a match match draw by draw like the owner, checking after each draw.
  *
  * Responsibility: drive timed or host draws (optionally switching mid-match), and when the
  *                 owner taps, treat each owner number drawn in turn as: tapped inside the

@@ -22,6 +22,7 @@
     "e2e:quiet": "playwright test -c e2e/playwright.config.ts --reporter=dot",
     "sweep": "playwright test -c e2e/sweep.config.ts",
     "compare": "playwright test -c e2e/compare.config.ts",
+    "e2e:preview": "playwright test -c e2e/preview.config.ts",
     "test-server": "pnpm --filter @sbr/server exec tsx ../../e2e/testServer.ts",
     "preview-matches": "pnpm --filter @sbr/server exec tsx ../../e2e/previewMatches.ts",
     "demo-league": "pnpm --filter @sbr/server demo-league",

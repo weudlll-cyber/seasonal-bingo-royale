@@ -6,7 +6,7 @@
  * Responsibility: "Battle royale" / "Classic with seasons" / "Classic" for the game types
  *                 (01 §3a) and their order in the forms, prize names ("2 rows", "Full card"), one
  *                 line describing draws, missed numbers and quiet hours with the same words as
- *                 the Quick Test ("Draws: timed (every N seconds)", async "every 15 minutes" …;
+ *                 the Test a match ("Draws: timed (every N seconds)", async "every 15 minutes" …;
  *                 never "auto" alone), a running match's badge ("LIVE", async "In progress"),
  *                 and every event line the banners and the match log show ("Round 1 over — all
  *                 40 numbers drawn", "Cut 1: 12 go on, 8 are out" …), never an internal id.

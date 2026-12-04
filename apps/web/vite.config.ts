@@ -41,7 +41,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: SERVER, changeOrigin: false },
       '/ws': { target: SERVER, ws: true, changeOrigin: false },
-      // Development routes (Quick Test); the server registers them only with SBR_DEV=1.
+      // Development routes (Test a match); the server registers them only with SBR_DEV=1.
       '/dev': { target: SERVER, changeOrigin: false },
     },
   },

@@ -130,7 +130,7 @@ export function checkFresh(s: Snap, ctx: RunContext): void {
   expect(s.logEntries, 'empty match log').toBe(0);
   expect(s.finished, 'no final placement').toBe(false);
   if (ctx.tapping) {
-    expect(s.bonus).toBe('+0 speed bonus (not counted in Quick Test cuts)');
+    expect(s.bonus).toBe('+0 speed bonus (not counted in Test a match cuts)');
     expect(s.feedback).toBe('Tap a drawn number on your card.');
   }
 }

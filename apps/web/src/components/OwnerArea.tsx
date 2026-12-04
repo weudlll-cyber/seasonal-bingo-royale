@@ -4,9 +4,9 @@
  * @brief  The owner's status panels and cards, or a few bot cards without an owner (WP-08).
  *
  * Responsibility: per owner account, the status panel (points, rank, effects and seasons,
- *                 all from the server; `OwnerStatusFor` wires it once for the Quick Test
+ *                 all from the server; `OwnerStatusFor` wires it once for the Test a match
  *                 and the live match) above that owner's cards. When the owner taps, a note
- *                 states the Quick Test limitation: points, standings and cuts count the
+ *                 states the Test a match limitation: points, standings and cuts count the
  *                 owner's cards as marked after the delay (01 §6). An eliminated owner's
  *                 cards disappear after the round of the cut. Without an owner card, the
  *                 first bot cards show read-only.
@@ -68,7 +68,7 @@ export function OwnerArea({ result, view }: OwnerAreaProps): ReactElement {
 }
 
 // An owner's cards are shown while the owner is in the match and, after a cut, until
-// The owner's status panel wired from the view, for the Quick Test and the live match.
+// The owner's status panel wired from the view, for the Test a match and the live match.
 export function OwnerStatusFor({
   result,
   view,
@@ -114,9 +114,9 @@ function LimitationNote({ result }: { result: QuickTestResult }): ReactElement {
       data-testid="quicktest-limitation"
       style={{ margin: 0, color: 'var(--sk-color-text-muted)', fontSize: '0.9rem' }}
     >
-      Quick Test: the match is computed on the server before playback, so it cannot know your taps.
-      Your points, the standings and the cuts count your cards as if each number were marked for you{' '}
-      {delay} after its draw. Your card shows {shows}.
+      Test a match: the match is computed on the server before playback, so it cannot know your
+      taps. Your points, the standings and the cuts count your cards as if each number were marked
+      for you {delay} after its draw. Your card shows {shows}.
     </p>
   );
 }

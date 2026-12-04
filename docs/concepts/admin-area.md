@@ -128,14 +128,14 @@ Values the inventory marks **server only** (ports, database, secrets, domain, re
 - **(n) The text "Too few players joined within 24 hours"** (`packages/application/src/match/startRules.ts:78`): takes the value of the setting `lobby.openMsAsync`.
 - **(o) Bots:** "Fill with bots" stays development only; no preset offers bots.
 - **(p) Values read at server start** (guests switch, e-mail confirmation switch, socket caps, website feed interval): become settings read from the database; the environment value is only the first default.
-- **(q) Development tools** (Quick Test defaults, time travel, demo league, fast test rules): not in the admin area; they exist only with `SBR_DEV=1`.
+- **(q) Development tools** (Test a match defaults, time travel, demo league, fast test rules): not in the admin area; they exist only with `SBR_DEV=1`.
 - **(r) Ruleset values nobody reads** (`lobby.maxPlayers`, `lobby.openMsRealtime`, `lobby.startRule`, `lobby.lateJoin`): the admin area shows only values the game reads; these are wired up or left out.
 
 The file references for (m)–(r) are in [admin-values.md](admin-values.md) §"Open points found while listing".
 
 ### Decided (owner decision of 2026-11-21)
 
-- **(s) A match without a preset:** only an Admin, the load check and the development tools (Quick Test, the tests; development builds only) create one. An organizer's request names a published preset and stays inside its bounds; the server refuses anything else (403 `PRESET_REQUIRED`).
+- **(s) A match without a preset:** only an Admin, the load check and the development tools (Test a match, the tests; development builds only) create one. An organizer's request names a published preset and stays inside its bounds; the server refuses anything else (403 `PRESET_REQUIRED`).
 - **(t) Players and accounts:** every Admin finds accounts by name, gives and removes the Organizer role, locks and unlocks and ends sessions; only the owner (`super_admin`) resets a second step (`twofactor.reset`), sees e-mail addresses and finds by them (`accounts.email`), and gives or removes the Admin role. The server checks each; the page offers only what the role may do.
 - **(u) An Admin's abort:** players read that the match was cancelled by the system, with the reason.
 - **(v) The audit log stores no IP address** (as the game stores none elsewhere, docs/PRIVACY-DATA.md); docs/spec/04-database-design.md follows.

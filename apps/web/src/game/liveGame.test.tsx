@@ -5,7 +5,7 @@
  * @brief  Live match pieces: window state, rule wording, card refusals, Draw next guard.
  *
  * Responsibility: the latest draw's window is open until its speedWindowClosed; the rules
- *                 read in the Quick Test's words, never "auto" alone; the player's card
+ *                 read in the Test a match's words, never "auto" alone; the player's card
  *                 refuses undrawn numbers and taps after the round end without asking the
  *                 server, and sends a tap on a drawn number as a `mark` intent; Draw next is
  *                 disabled right after a press until the new draw has arrived.

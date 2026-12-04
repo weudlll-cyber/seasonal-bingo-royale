@@ -3,7 +3,7 @@
  * @module web
  * @brief  Owner-facing form: game type, prizes, seed, player counts, mode (WP-08).
  *
- * Responsibility: collect the Quick Test inputs the owner picks before each run. The
+ * Responsibility: collect the Test a match inputs the owner picks before each run. The
  *                 prize checklist mirrors the catalogue of 01 §3a.1 and is pre-ticked
  *                 with the default selection from the ruleset defaults; also owner card
  *                 count (1..4), marking with the missed-number rule (./StartMarkingField,

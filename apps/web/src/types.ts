@@ -3,7 +3,7 @@
  * @module web
  * @brief  The client's view shapes (from @sbr/contracts) and their display helpers.
  *
- * Responsibility: re-export the wire shapes of the Quick Test and live match view, which
+ * Responsibility: re-export the wire shapes of the Test a match and live match view, which
  *                 live in @sbr/contracts (one source for server and client), and the small
  *                 display helpers on them: the season of a symbol, a ball's label with its
  *                 column letter, a season's colour token, milliseconds as seconds.

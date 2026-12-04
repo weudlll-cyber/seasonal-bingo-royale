@@ -1,7 +1,7 @@
 /**
  * @file   e2e/acceptance/cuts.ts
  * @module e2e/acceptance
- * @brief  Cut decisions against server points, from the Quick Test response (01 §7).
+ * @brief  Cut decisions against server points, from the Test a match response (01 §7).
  *
  * Responsibility: replay the server's events with the points the client shows (event
  *                 points plus the stage baselines for score carry) and check every cut:

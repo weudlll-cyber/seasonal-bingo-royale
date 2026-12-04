@@ -2,7 +2,7 @@
 /**
  * @file   apps/web/src/useDrawTicker.test.tsx
  * @module web
- * @brief  Draw control of the Quick Test playback (D8): `auto` interval and `host` draws.
+ * @brief  Draw control of the Test a match playback (D8): `auto` interval and `host` draws.
  *
  * Responsibility: prove that every step reveals exactly one draw with its events, and
  *                 the close of its speed window (round end, cut) when the window runs

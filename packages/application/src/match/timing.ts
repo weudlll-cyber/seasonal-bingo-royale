@@ -4,7 +4,7 @@
  * @brief  Timing inputs of a match: missed-number rule, owner delay, draw gap (01 §5, §6).
  *
  * Responsibility: turn the starter's choices into the values a match runs with (live
- *                 engine and Quick Test):
+ *                 engine and Test a match):
  *                 the missed-number rule with its delay raised to at least the speed
  *                 window, the delay the owner's cards are computed with (the owner's
  *                 later taps are not known before playback, so noAutoMark uses the

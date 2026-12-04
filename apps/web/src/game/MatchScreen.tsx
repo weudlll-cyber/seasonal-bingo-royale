@@ -3,7 +3,7 @@
  * @module web/game
  * @brief  A live match for a player or spectator: waiting room, arena, final ranking (WP-12/13).
  *
- * Responsibility: fold the server's live view with the Quick Test playback logic and show: the
+ * Responsibility: fold the server's live view with the Test a match playback logic and show: the
  *                 lobby waiting room; the arena, filling the window on desktop during a round
  *                 (newest 3 event lines, cards via ./ArenaCards: own with taps, or for out players
  *                 and spectators the top 4 or one followed player, D24); above it ./ArenaNotice

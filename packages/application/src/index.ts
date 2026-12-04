@@ -4,7 +4,7 @@
  * @brief  Public entry point of @sbr/application.
  *
  * Responsibility: use cases (commands and queries) and the ports they depend on: the
- *                 live match engine and the ruleset mapping it shares with the Quick Test;
+ *                 live match engine and the ruleset mapping it shares with the Test a match;
  *                 the quiet hours and the "While you were away" summary of async matches;
  *                 the league-points rules, the season period and the ranks of the leaderboards.
  * Depends on:     ./match/*, ./leaderboard/*

@@ -40,7 +40,7 @@ page). The badge is compiled out in production builds — it is tied to
 `import.meta.env.DEV` on the client and to `SBR_DEV=1` on the server.
 
 The server fails closed: without settings it runs as production (`NODE_ENV` defaults to
-`production`), and every development feature — quick sign-in, Quick Test, fast test rules,
+`production`), and every development feature — quick sign-in, Test a match, fast test rules,
 bot fill, the system-abort route, load accounts, the plain-http cookie, the dev badge — needs
 `SBR_DEV=1`, which the server refuses when `SBR_PUBLIC_URL` is not a localhost address.
 `pnpm dev` (apps/server/dev.env), the integration-test harness and the test server set it

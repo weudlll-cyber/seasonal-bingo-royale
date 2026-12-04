@@ -52,6 +52,10 @@ pnpm exec sk-preview --slug bingo --app http://127.0.0.1:3902 --secret-header X-
 
 The preview listens on 4490 (the kit's default, 4400, may be another game's preview). The two test members are "Preview Organiser" (may host) and "Preview Player"; the bar of the preview above the game changes the member without a restart, and each browser window keeps its own member (the command prints the address of each member for a second window). The client is the built one, so it has no development tools: `pnpm preview-matches` makes two test matches with bots, held between rounds ([docs/operator-guide.md](docs/operator-guide.md) §8b); other matches are played by people (each in a window of their own) or made through the API (`devTools: true`, then `/bots` and `/start`). The shared call is a stand-in; the real one is only on the website. Stop both with Ctrl+C and throw the database away: `docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview`.
 
+### Test rounds in the website preview
+
+With "Coming soon" on (K139) the stand-in is started with `--testers-only` and three members, in this order, so their ids are 1001 to 1003: `--testers-only --member "Preview Admin:admin" --member "Preview Tester:member:host+tester" --member "Preview Member:member"`. Pick a member in the sign-in link with `&as=<id>`: `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1002`. The tester enters and starts test rounds (marked TEST, counted nowhere), the member gets the "Coming soon" notice, the admin deletes test rounds in the Overview. `pnpm e2e:preview` ([e2e/testRoundsPreview.spec.ts](e2e/testRoundsPreview.spec.ts)) plays that through against the running preview; it starts nothing itself and is no part of CI.
+
 ## Branching
 
 - `master` is always releasable.

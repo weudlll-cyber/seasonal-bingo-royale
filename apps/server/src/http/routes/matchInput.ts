@@ -81,7 +81,7 @@ export const createBody = z.object({
     .optional(),
   speed: z.enum(SPEEDS).optional(),
   // Development only (the route refuses it otherwise): the request comes from a development
-  // tool (Quick Test, the tests), which may create a match without a preset.
+  // tool (Test a match, the tests), which may create a match without a preset.
   devTools: z.literal(true).optional(),
 });
 

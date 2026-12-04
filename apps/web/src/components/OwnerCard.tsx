@@ -6,7 +6,7 @@
  * Responsibility: render the owner's card of the current round with its season cells. With
  *                 `manual` a tap or Enter/Space on a drawn cell marks it under ../manualMarking
  *                 (speed bonus, late tap, refused undrawn cells, missed-number rule). The speed
- *                 bonus shows apart from the points, as the Quick Test computes the match before
+ *                 bonus shows apart from the points, as the Test a match computes the match before
  *                 playback. With `auto` the card shows the server's marks. The parent remounts it
  *                 per round; between rounds the last number stays and every tap is refused.
  *                 It wears the live player screen's card look (../game/liveCard.css, imported
@@ -74,7 +74,7 @@ export function OwnerCard(props: OwnerCardProps): ReactElement {
       <TapGrid card={card} marks={marks} lastTapped={lastTapped} onTap={tap} />
       {manualMode ? (
         <p className="live-card-feedback" data-testid="owner-bonus">
-          +{String(manual.bonusEarned)} speed bonus (not counted in Quick Test cuts)
+          +{String(manual.bonusEarned)} speed bonus (not counted in Test a match cuts)
         </p>
       ) : null}
       <p className="live-card-feedback" data-testid="owner-feedback" role="status">

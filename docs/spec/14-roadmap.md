@@ -9,8 +9,8 @@ WP-01 … WP-03. Monorepo, tooling, CI, contracts skeleton, Postgres + migration
 **Done when:** `pnpm dev` shows a placeholder lobby page; CI is green on `master`; container image builds.
 
 ## Phase 1 — The game on one screen (no accounts)
-WP-04 … WP-08. Pure domain: cards, draws, patterns, scoring, seasons, Season Complete, stages and cuts, jackpot, ranking, commit-reveal. Default rulesets. Quick Test panel: single player vs. bots with a seed field.
-**Done when:** the owner plays a full royale match against bots in the browser via Quick Test, with seasons, cuts and a final, and the same seed gives the same match.
+WP-04 … WP-08. Pure domain: cards, draws, patterns, scoring, seasons, Season Complete, stages and cuts, jackpot, ranking, commit-reveal. Default rulesets. Test a match panel: single player vs. bots with a seed field.
+**Done when:** the owner plays a full royale match against bots in the browser via Test a match, with seasons, cuts and a final, and the same seed gives the same match.
 
 ## Phase 2 — Real players, realtime
 WP-09 … WP-13. Local accounts and sessions, match persistence (event log + projections), scheduler, WS gateway, lobby, realtime match UI with manual marking and speed bonus, standings, reconnect.

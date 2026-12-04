@@ -37,7 +37,7 @@ export interface PlaybackProps {
   readonly view: PlaybackView;
 }
 
-// The Quick Test's pause after a royale round: the next draw's interval, or until the
+// The Test a match's pause after a royale round: the next draw's interval, or until the
 // owner presses Draw next (host draws).
 export function Playback({
   result,

@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/playback.ts
  * @module web
- * @brief  Lifecycle playback view-model for the Quick Test (WP-08, 01 §3, §13).
+ * @brief  Lifecycle playback view-model for the Test a match (WP-08, 01 §3, §13).
  *
  * Responsibility: fold the server's event stream up to the step the owner is watching
  *                 into a view-model: stage and round, draws so far, every player's
