@@ -1,5 +1,73 @@
 # Morning sheet
 
+## 2026-12-04 (night): test rounds (K139) and "Test a match" on `feat/kit-0.51` (draft PR #90)
+
+Nothing is merged, tagged or released. Master was `7927425` at every check (nothing to merge in). Details of what and how: docs/concepts/kit-adoption.md §19.
+
+### Commits
+
+| Commit    | What                                                                                                                                                                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `2c4083c` | feat: test rounds: the gate, the flag on a new match (migration 0027), every filter, the admin delete, the kit's badge and notice; nav entry "Quick Test" is "Test a match"; unit, integration and client tests; spec 01/04, kit-adoption §19, BACKLOG, OPEN |
+| `01abcca` | feat: one e2e in the website preview (`pnpm e2e:preview`); the rest of the "Quick Test" mentions in code, tests and docs renamed; CONTRIBUTING "Test rounds in the website preview"                                                                          |
+| (this)    | docs: this sheet                                                                                                                                                                                                                                             |
+
+### CI and the sweep
+
+- CI **green on `01abcca`** (CI, CodeQL, release dry run) and on `2c4083c`.
+- `pnpm audit --audit-level high` before the first push: nothing high (three moderate).
+- **Sweep, full matrix, on GitHub** (run 47341610677, on `2c4083c`, 53 min): **green, no finding.** `01abcca` after it changed only words (the rename), one e2e and a config, no layout; not swept again. **Full runs: 1** (sweep), **1** (compare).
+
+### The compare (K140)
+
+Folder: `C:\Users\weudl\SeasonalCompare\bingo\0.52.1\` (`index.md`, `changed/`, `old/`, `new/`; the run of tonight replaced the one of this afternoon). Base `origin/master`, `--capture`. 19 changed, 19 unchanged, 0 not comparable. Fixed data: the capture test's seed; `data-sk-volatile` on the uptime.
+
+| Screen                                                                                                                                                                                   | Size     | What changed                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| lobby-guest, sign-in, register, forgot-password, reset-password, leaderboard, lobby, account, host-new, quicktest (+ two results), admin-history, -presets, -league, -accounts, -screens | 1920×950 | the top bar's last link reads "Test a match" instead of "Quick Test" (the area is the link and the bar's spacing, 304–520 × 23–52)                                        |
+| admin-overview                                                                                                                                                                           | 1920×950 | the same link; and "running for N min" painted over (the base has no `data-sk-volatile` yet: shows once). The new "Test rounds" panel is below the fold, not in the image |
+| admin-overview                                                                                                                                                                           | 390×844  | the uptime text only (60×27)                                                                                                                                              |
+
+The link is in the menu at 390 px, so nothing else of the 390 set changed. Nothing is expected to look different otherwise (a TEST badge appears only on test rounds).
+
+### What was built
+
+- **Kit helpers used**: `testersOnlyFrom`, `identityFrom` (through `websiteSignInCheck`), `testersOnlyWatcher` over `seasonFeedReader` + `guardedFetch` (https website address only), `mayJoinTestRound`, `mayEnter`, `TestBadge`, `TestersOnlyNotice`. **Not used**: `TestRoundSwitch` (the website's flag decides, not the host); `mappedRoles` stays without `{ tester: true }`.
+- **Migration `0027_test_rounds.sql`**: `matches.test_round boolean NOT NULL DEFAULT false` (no existing match becomes a test round), `matches.removed_at` (CHECK: only a test round may have it), `accounts.can_test boolean NOT NULL DEFAULT false`. The integration test runs the file on a database that already holds a match.
+- **Gate**: 403 `TESTERS_ONLY` on every `/api/` call except the session, sign-out, guest start, maintenance and `/api/public/`; the sockets too; the page shows the kit's notice. Standalone mode has no state, no gate.
+- **Counts nowhere**: league awards (points, badges), season and all-time boards, profile figures and match list, open rounds for the website, lists; to a plain member or a guest a test round is an unknown match (404).
+- **Admin**: the Overview lists test rounds, "Delete" and "Delete all test rounds", each asking once more; audited (`testRound.delete`, `testRound.deleteAll`).
+- **Tests** (each failed before it passed: the awards guard was switched off once and the test went red; the first runs of the integration test and the e2e failed on real mistakes): unit (`testersOnlyState`, `testers`), integration `testRounds.integration.test.ts` (12: migration on data, gate, flag on/off, who sees, counts nowhere with a control round, delete one/all, audit, append-only log kept), the route matrix, client tests (`adminTestRounds.test.tsx`), and `e2e/testRoundsPreview.spec.ts` in sk-preview.
+
+### Forks and questions for you
+
+1. **Soft delete.** The event log is append-only (trigger), so "delete" hides the match (`removed_at`); rows stay. Proposal: keep it that way.
+2. **"May test" is read at sign-in only** (the website sends it only there): a tester the website stops listing keeps the right until their next sign-in. Proposal: acceptable while sessions are 7 days; shorten it only if the website adds a live call.
+3. **The in-memory "Coming soon" flag** forgets its value on a restart until the next sign-in or the next feed read (an https website address). Until then the game is open. Proposal: acceptable; the gate would otherwise fail closed on every restart.
+4. **While "Coming soon" the lobby is closed to guests and members too** (the notice stands in place). Proposal: as the task says.
+5. **The tester starts rounds as a host**: Bingo only lets hosts and admins create matches, so a pure tester (no "May host") can play in a test round but not start one. Proposal: unchanged.
+6. **The e2e plays the first round**, not a whole match (a royale needs many rounds; the whole path to a finished match is covered by the integration test with the engine).
+
+### Kit findings
+
+- The handbook says a game keeps the flag "per round" and offers `TestRoundSwitch`, but not how it combines with the website's "Coming soon" flag; Bingo used the website's flag only. A sentence on which of the two a game should use would help.
+- The `sk-preview` page `/preview/?as=<id>` sets a cookie that `/login` ignores; the member is chosen by `&as=<id>` on the login link. The printed addresses are right; a game's browser test written from the page's text is not (my first runs signed in as the first member without noticing). A line in OPERATIONS would save the confusion.
+- `sk-compare --out` does not exist (only a log redirect); the usage text is right, nothing to fix.
+
+### For the owner's look
+
+Both servers run: the game in website mode on 3902 (database `sbr_preview`, migration 0027 applied) and the stand-in website on 4490 with "Coming soon" on (`--testers-only`). The normal dev server (<http://localhost:5390/>) runs this branch too; it is standalone, so no gate and no test rounds there. The compare folder is above. Open each link in **its own private window** (one browser keeps one member).
+
+1. **Tester**: <http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1002> ("Preview Tester", May test, may host). The lobby opens. Press "Host a match", pick a preset, start it (it is a test round because the website says "Coming soon"). Look for: the TEST badge by the title in the lobby, in "My matches", on the match page and in the host console; then open the leaderboard (`#/leaderboard`): the round and the tester are not there.
+2. **Member without "May test"**: <http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1003> ("Preview Member"). Look for: the kit's "Coming soon" notice in place of the lobby, nothing else.
+3. **Admin**: <http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1001> ("Preview Admin"). Open Admin, Overview: the new "Test rounds" panel lists the round from step 1 with the badge; "Delete", then "Yes, delete": it leaves the list. Go back to the tester's window and reload: the round is gone. (The tester cannot start a short round from the built client, which has no development tools: with a published preset the round runs at full length, so delete it from the admin instead of playing it out. `pnpm preview-matches` makes the short ones, as the first member.)
+
+To start the preview again after a reboot: `docker exec sbr-dev-postgres-1 createdb -U sbr sbr_preview` is not needed (it exists); build the client (`pnpm --filter @sbr/web build`), then CONTRIBUTING.md "Look at website mode locally" with the members of "Test rounds in the website preview". Stop both with Ctrl+C; throw the database away with `dropdb` (nothing in the development database was touched except the migration on server start).
+
+### Counts
+
+70 and 76 files in the two commits (`2c4083c` +1555 −160, `01abcca` +262 −117, the second mostly the rename). New files: migration 0027, `auth/testers.ts`, `http/testersGate.ts`, `http/createFastify.ts` (moved out of `app.ts`, which was at 298 lines), `http/routes/adminTestRounds.ts`, `website/testersOnlyState.ts`, `website/testersOnlySetup.ts`, `web/components/TestMark.tsx`, `web/admin/AdminTestRounds.tsx` and six test or e2e files. Reused: `IDENTITY_HEADERS`, `recordAudit`, `requirePermission`, `ScrollBox` untouched. No new dependency. Noticed, left alone: the first two web test files that time out under 71 parallel workers once in a while (`shell.test.tsx` "offers the quick sign-in only in development" passed alone, a worker-start timeout in another run; both with a loaded machine).
+
 ## 2026-12-04 (later): kit v0.52.1 taken on `feat/kit-0.51` (draft PR #90)
 
 Nothing is merged, tagged or released. Kit v0.52.1 appeared after the first check (v0.52.0 was tagged first); the 12-hour wait ended at the first tag found.
