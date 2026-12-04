@@ -1,5 +1,67 @@
 # Morning sheet
 
+## 2026-12-04: kit v0.51.0 adopted (branch `feat/kit-0.51`, draft PR #90)
+
+Nothing is merged, tagged or released. It waits for your look at the compare images and at the branch.
+
+### Commits (`master` is `7927425`)
+
+| Commit    | What                                                                                                                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `a26a2f9` | pin v0.51.0 (packages, three workflows); the rounds table and the watched cards' row take `useScrollTabStop`; the capture test and `pnpm compare`; the command guard in two files and EnterWorktree refused |
+| `7fb4f9b` | docs: kit-adoption §17, BACKLOG, OPEN, CLAUDE.md                                                                                                                                                            |
+| `a301282` | fix: an admin's website sign-in broke on the kit's new `tester` role (found by CI's e2e on the first run)                                                                                                   |
+| `c775520` | fix: the spectator's card column is a tab stop while it scrolls (found by the sweep)                                                                                                                        |
+| (this)    | docs: fit-audit §17, this sheet                                                                                                                                                                             |
+
+### CI
+
+Green on `c775520`: verify, coverage-integration, e2e (chromium), docs, security, image, `scan / scan`, dry release, CodeQL. The first push's e2e was red on one spec (`websiteIdle`), fixed in `a301282`. `pnpm audit --audit-level high` before the first push: nothing high (three moderate).
+
+### The sweep on GitHub
+
+- **Full matrix** (run 47224872358, 51 min): 8 of 9 tests green; the last one found **1**: `website-interlude-spectator 1920x950 32px light: axe scrollable-region-focusable: .wide-mid`. Cause: the kit's hook replaced the always-on stop inside that column, so the column that scrolls had no focusable part. Fixed in `c775520`.
+- **Re-check** (run 47233554752, `screens=website-interlude-spectator`, `checks=probe,floors,axe`): green.
+- **Full runs: 1** (the handbook: a re-check after a fix, no second full run). The result screens, with the kit's first-rows check and Bingo's seven places (`first: true`), had no finding.
+
+### The compare (K140)
+
+- Folder: `C:\Users\weudl\SeasonalCompare\bingo\0.51.0\` (`index.md`, `changed/`, `old/`, `new/`). Left in place; `sk-compare --clean bingo` after the merge.
+- 19 screens at 1920×950 and 390×844: **2 changed, 36 unchanged, 0 not comparable.**
+- Changed: `admin-overview` @ 1920x950 and @ 390x844: only the text "running for 2 min" against "1 min" (the server's uptime, the new side's server was younger). Not the kit; the kit cannot tell a counter that moves in minutes (its twice-taken check is a second apart). No visible change from the kit in any other screen, the Quick Test results (the kit's result frame) and the website-mode lobby included.
+- **What is not in it:** live match screens (round, interlude, results with the docked chat). Their seed is the server's, so old and new differ by players and places; the sweep covers them (above). A fixed seed for journeys through real matches is still the owner's word (OPEN).
+- The old side needed a bridge (kit finding 1 below), a build script outside the repository.
+
+### Needs your word
+
+- **Your look** at the compare folder and at the branch (the dev server below), then merge, release and the update on the VPS together with you. Not done: any of it.
+- **Test rounds (K139)** are not built (the task excluded them). Only the sign-in's types and the role trap were taken care of.
+
+### Dev server
+
+Port 5390 was already served by a vite process from an earlier session (PID 43036, not started by me, so not stopped). It serves this working tree, so the web side shows this branch. Its API was down (502); I started the game server alone (`pnpm --filter @sbr/server run dev`, log `reports/logs/dev-server.log`) and `http://localhost:5390/api/v1/session` answers 200 now. Badge "Bingo · dev · 5390" (the badge shows the port, not a commit). This is not `pnpm dev` as asked, because that needs 5390 free.
+
+### Piece 4c, the open chat sheet at 320×568 in sk-preview (4490)
+
+**Not done.** It needs the preview's two servers, a built client and a live round; left, as the task allowed. Still open since 2026-12-03.
+
+### Kit findings
+
+1. **A first adoption cannot run its capture on the old side:** `master` has no capture test and the old kit no `captureScreens`. Bridged by a script outside the repo (copies the spec and config into the clone, swaps only the old kit's `dist/testing`). An overlay option in `sk-compare` would remove it.
+2. **`mappedRoles` adds `tester`** for `canTest` (every stand-in admin), a role a game may not have: Bingo's admin sign-in failed with 23503. The v0.50.0 migration text says "additive". Fixed in Bingo by passing only `roles` and `canHost`.
+3. **A panel result has no first-rows floor** (`rowsFloor` skips `data-sk-variant="panel"`).
+4. **Compare: slow counters** ("running for N min") are "changed", not "not comparable".
+5. **A kit hook replacing an always-on stop** can leave an ancestor scroller without a focusable part (axe `scrollable-region-focusable`): the migration text for 0.49.3 could say so.
+
+### Counts and notes
+
+- Lines against `master` (touched code files, added/removed): `command-guard.mjs` 8/196 (now 125 lines), new `command-scan.mjs` 207, `compareScreens.spec.ts` 128 (test), `compare.config.ts` 28, `WideArena.tsx` 6/2, `VerifyMatch.tsx` 5/3, `WatchCards.tsx` 6/3, `websiteAccounts.ts` 3/1, `websiteSignIn.ts` 5/1. No file over 300 lines is new.
+- Reused: the kit's `useScrollTabStop`, `captureScreens`, `sk-compare`, `IDENTITY_HEADERS`; Bingo's `startRun`/`finalPlacement`, `signIn`, `startWebsiteStack`, `signInMember`.
+- Fork taken to keep today's behaviour: the two new identity header names keep the kit's defaults and are not configurable by env; `canTest` is not read.
+- The new EnterWorktree test was written together with its fix, so it did not fail once before it (the `websiteIdle` and sweep findings did fail first).
+- No new dependency. Screens and logs are outside the repository (`reports/logs` is git-ignored).
+- No Bingo test or script named the number of preview members.
+
 ## 2026-12-03: kit v0.49.2, PR #87 merged, release v1.1.0 and its rehearsal
 
 - **Kit v0.49.2** (`2153de5`) was already tagged when the task began; no waiting. Taken on `feat/kit-0.49` (`e5e9c17`): the pin in the four package files and the three workflows, `ops/kit/` unchanged (equal to the kit's). Migration lines of 0.49.1 and 0.49.2: nothing to change in Bingo (the result is the kit's `ResultFrame`; Bingo's two unnamed `@container` rules, `podium.css` and `league.css`, ask their own container; Bingo pins no ops-bundle checksum). The result screens changed on screen at a 32 px font, so the sweep workflow re-checked only them (run 47056131556, `website-results-player,-spectator,-console`, checks `probe,floors,axe`): green. `pnpm audit --audit-level high`: nothing high (three moderate development advisories, as before).

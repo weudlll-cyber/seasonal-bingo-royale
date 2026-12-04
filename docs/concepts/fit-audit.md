@@ -558,3 +558,13 @@ Between rounds and at the result the card stands below the recap and the placeme
 **The open chat sheet on a 320×568 phone during a live round (sk-preview, 4490):** not looked at (the narrowed looks ran against the test server, not the preview).
 
 The sweep's own result: docs/MORNING.md.
+
+## 17. After the kit v0.51.0 (2026-12-04)
+
+**The result placings (K138, amended).** Bingo's result is the kit's `ResultFrame` as a dense **panel**, and the kit's first-three-rows rule (`usePlacingsFloor`, `--sk-places-min`) and its sweep check (`resultLines`) skip a panel, which keeps its own heights. So nothing in the result's layout changed with the kit, and there is no per-size table of before and after: the sweep (full matrix, run 47224872358 on `feat/kit-0.51`) found nothing on `website-results-player`, `-spectator`, `-console`, `website-results-divider-player` and `-console` at any of the kit's sizes, the edges, 16 px and 32 px, with and without the docked chat. That covers Bingo's own floors: the first three standings rows at the desktop sizes, and the first seven places of the docked result at 1280×720 (now counted with `first: true`, after the result's own scroller has brought them into view). No size list exists for either; no work-around. Where the kit's rule should hold for a panel is a kit finding (kit-adoption.md §17).
+
+**A tab stop that went with the kit's hook (the one finding of the sweep).** With the always-on `tabIndex` gone from the watched cards' row (it scrolls sideways only, `useScrollTabStop` since v0.49.3), the spectator's card column `.wide-mid` had no focusable part inside it, and axe's `scrollable-region-focusable` named it at 1920×950 and a 32 px root font on `website-interlude-spectator` (the column scrolls there). The column is now the kit's tab stop while it scrolls (`Cards` in `WideArena.tsx`). Re-checked with the sweep workflow on that screen only (`probe,floors,axe`).
+
+**The compare (K140):** 38 captures of 19 screens, one changed: the admin overview's "running for N min" (server uptime, not the kit). docs/MORNING.md.
+
+**The open chat sheet on a 320×568 phone during a live round (sk-preview, 4490):** not looked at in this move (left for lack of time, as the task allowed).
