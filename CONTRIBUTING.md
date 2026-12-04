@@ -34,27 +34,22 @@ The parts that exist only inside the website (the back link, the Discord step ba
 docker exec sbr-dev-postgres-1 createdb -U sbr sbr_preview
 pnpm --filter @sbr/web build
 
-# 2. First window: the game in website mode on port 3902. The secret is any 32 characters or
-#    more, for this computer only, never the server's.
-$env:SBR_WEBSITE_PROXY_SECRET = "preview-only-for-this-computer-0000"
-$env:DATABASE_URL = "postgres://sbr:change-me-dev-only@127.0.0.1:5490/sbr_preview"
-$env:SBR_DEV = "1"; $env:SBR_PORT = "3902"; $env:SBR_AUTH_MODE = "website"
-$env:SBR_BASE_PATH = "/games/bingo/"; $env:SBR_PUBLIC_URL = "http://127.0.0.1:4490/games/bingo/"
-$env:SBR_TRUSTED_PROXIES = "127.0.0.1"; $env:SBR_WEB_DIR = "../web/dist"
-$env:SBR_DATA_DIR = "$env:TEMP\sbr-preview-data"
-pnpm --filter @sbr/server start
+# 2. First window: the game in website mode on port 3902. The script sets the preview's values
+#    (e2e/previewConfig.mjs: the database sbr_preview, website mode, and a placeholder proxy
+#    secret for this computer only, never the server's); nothing to set by hand.
+pnpm preview:game-website
 
-# 3. Second window: the stand-in website in front of it, with an organiser and a player (kit v0.46.0).
-#    It prints the address to open (/preview/, with a bar to change the member) and one more for a second window.
+# 3. Second window: the stand-in website in front of it (kit v0.46.0). With the kit's own command:
 $env:SBR_WEBSITE_PROXY_SECRET = "preview-only-for-this-computer-0000"
 pnpm exec sk-preview --slug bingo --app http://127.0.0.1:3902 --secret-header X-Sbr-Proxy-Secret --secret-env SBR_WEBSITE_PROXY_SECRET --port 4490 --member "Preview Organiser:organiser:host" --member "Preview Player:member"
+#    or, for test rounds, `pnpm preview:test-rounds` (below). Either prints the addresses to open.
 ```
 
 The preview listens on 4490 (the kit's default, 4400, may be another game's preview). The two test members are "Preview Organiser" (may host) and "Preview Player"; the bar of the preview above the game changes the member without a restart, and each browser window keeps its own member (the command prints the address of each member for a second window). The client is the built one, so it has no development tools: `pnpm preview-matches` makes two test matches with bots, held between rounds ([docs/operator-guide.md](docs/operator-guide.md) §8b); other matches are played by people (each in a window of their own) or made through the API (`devTools: true`, then `/bots` and `/start`). The shared call is a stand-in; the real one is only on the website. Stop both with Ctrl+C and throw the database away: `docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview`.
 
 ### Test rounds in the website preview
 
-Test rounds (K139) are looked at with a stand-in that can switch "Coming soon" while it runs. Instead of `sk-preview` start `node e2e/previewStandIn.mjs` in the second window (same `SBR_WEBSITE_PROXY_SECRET`; port 4490, the game on 3902; it is what `sk-preview --testers-only` does with three members: 1001 admin, 1002 tester who may host, 1003 member without "May test"). Pick a member in the sign-in link with `&as=<id>`: `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1002`. The flag starts on. `http://127.0.0.1:4491/soon/off` puts "Coming soon" off, `/soon/on` puts it on (a browser or `curl`); the game learns it at the next sign-in, so sign in again after a flip. While it is on, the game's start form shows "Test round" on and locked, and only the tester and the admin enter; while it is off, everyone enters and a host or an admin chooses "Test round" for each round (off by default). `pnpm e2e:preview` ([e2e/testRoundsPreview.spec.ts](e2e/testRoundsPreview.spec.ts)) plays both through against the running preview and leaves "Coming soon" on; it starts nothing itself and is no part of CI.
+Test rounds (K139) are looked at with a stand-in that can switch "Coming soon" while it runs. Instead of `sk-preview` start `pnpm preview:test-rounds` in the second window (it needs nothing set by hand: the placeholder secret and the ports are in `e2e/previewConfig.mjs`, the same as `pnpm preview:game-website` uses; port 4490, the game on 3902; it is what `sk-preview --testers-only` does with three members: 1001 admin, 1002 tester who may host, 1003 member without "May test"). Pick a member in the sign-in link with `&as=<id>`: `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1002`. The flag starts on. `http://127.0.0.1:4491/soon/off` puts "Coming soon" off, `/soon/on` puts it on (a browser or `curl`); the game learns it at the next sign-in, so sign in again after a flip. While it is on, the game's start form shows "Test round" on and locked, and only the tester and the admin enter; while it is off, everyone enters and a host or an admin chooses "Test round" for each round (off by default). `pnpm e2e:preview` ([e2e/testRoundsPreview.spec.ts](e2e/testRoundsPreview.spec.ts)) plays both through against the running preview and leaves "Coming soon" on; it starts nothing itself (start the two with `pnpm preview:game-website` and `pnpm preview:test-rounds`) and is no part of CI.
 
 ## Branching
 

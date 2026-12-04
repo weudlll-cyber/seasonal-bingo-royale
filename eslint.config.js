@@ -110,6 +110,8 @@ export default defineConfig(
       'apps/server/devStub.mjs',
       'apps/server/demo-league.mjs',
       'e2e/previewStandIn.mjs',
+      'e2e/previewGame.mjs',
+      'e2e/previewConfig.mjs',
     ],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
