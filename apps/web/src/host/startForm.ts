@@ -53,6 +53,8 @@ export interface StartValues {
   readonly start: StartRuleChoice;
   // Website mode: "Show on the Seasonal Entertainment website" (D50).
   readonly website: boolean;
+  // Website mode: the host's "Test round" choice at the start (K139); off by default.
+  readonly testRound: boolean;
   readonly pause: RoundPauseChoice;
   readonly missed: MarkingChoice;
   // null until the Organizer touches it: then the preset's default applies.
@@ -79,6 +81,7 @@ export function initialValues(p: StartPreset, now: Date): StartValues {
     speed: 'normal',
     start: firstStart(p),
     website: false,
+    testRound: false,
     pause: INITIAL_PAUSE,
     missed: INITIAL_MARKING,
     leaderboard: null,
@@ -119,7 +122,9 @@ export function startBody(v: StartValues, p: StartPreset, now: number) {
     drawMode: 'auto' as const,
     missedNumbers: toMissedNumbers(v.missed),
     countsForLeaderboard: v.leaderboard ?? p.countsForLeaderboard,
-    ...(v.website ? { showOnWebsite: true } : {}),
+    // A test round is never shown on the website (K139): the box is hidden and not sent.
+    ...(v.website && !v.testRound ? { showOnWebsite: true } : {}),
+    ...(v.testRound ? { testRound: true } : {}),
     maxPlayers: v.players,
     ...(p.gameType === 'royale' ? { roundPause: toRoundPause(v.pause) } : {}),
     startRule: toStartRule(v.start, now) ?? { kind: 'host' as const },

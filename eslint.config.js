@@ -103,9 +103,14 @@ export default defineConfig(
     },
   },
   {
-    // The server's build script, its stub and the demo-league command: plain JavaScript run
+    // The server's build script, its stub and the demo-league command and the preview stand-in: plain JavaScript run
     // by Node, outside the TS projects.
-    files: ['apps/server/build.mjs', 'apps/server/devStub.mjs', 'apps/server/demo-league.mjs'],
+    files: [
+      'apps/server/build.mjs',
+      'apps/server/devStub.mjs',
+      'apps/server/demo-league.mjs',
+      'e2e/previewStandIn.mjs',
+    ],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
       parserOptions: { projectService: false, project: false, program: null },

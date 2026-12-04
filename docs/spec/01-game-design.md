@@ -352,9 +352,11 @@ A **points** jackpot (never money):
 Only matches with the `countsForLeaderboard` flag on contribute to league
 points (§3a.3). The flag defaults to on for `royale` and off for the classic
 types, and can be flipped per match before start. A test round (a match started
-while the website shows the game as "Coming soon", K139) counts nowhere whatever
+while the website shows the game as "Coming soon", or one a host or an admin marked with the
+"Test round" switch when starting it, in any state of the game; the choice is made at the start
+and never changes, K139) counts nowhere whatever
 the flag says: no league points, no badge, no profile figure, not on any board
-and not in the open rounds the website lists.
+and never in the open rounds the website lists (it has no "Show on the website" choice).
 
 On the boards every name stays on one line (on a phone too, never broken at a hyphen); a name too long for its column is shortened with an ellipsis, and the full name is on the profile it links to (SLOW-FINISH, 2026-11-02).
 

@@ -379,3 +379,104 @@ describe('the admin deletes a test round', () => {
     expect(await listed(admin, real.code)).toBe(true);
   });
 });
+
+// One sign-in each for the switch's suites (the sign-in is rate-limited); the "Coming soon" state is
+// the server's, so every session answer follows the latest sign-in's note.
+let signedIn: Promise<Record<'host' | 'admin' | 'tester' | 'member', Entered>> | null = null;
+const people = () =>
+  (signedIn ??= (async () => ({
+    host: await enter(HOST, false),
+    admin: await enter(ADMIN, false),
+    tester: await enter(TESTER, false),
+    member: await enter(MEMBER, false),
+  }))());
+const withSwitch = (on: boolean) => ({ ...ROUND, testRound: on });
+
+describe("the host's Test round switch on a public game (K139)", () => {
+  it('off makes a real round that is listed for everyone', async () => {
+    const { host, member } = await people();
+    const real = await host.send('POST', 'matches', withSwitch(false));
+    const { code } = real.json<{ code: string }>();
+    expect(await flagOf(code)).toBe(false);
+    expect(await listed(member, code)).toBe(true);
+  });
+
+  it('on makes a test round, hidden from members and from the website feed', async () => {
+    const { host, member } = await people();
+    const made = await host.send('POST', 'matches', { ...withSwitch(true), showOnWebsite: true });
+    const { code } = made.json<{ code: string }>();
+    expect(await flagOf(code)).toBe(true);
+    expect((await host.get(`matches/${code}`)).json<{ testRound?: boolean }>().testRound).toBe(
+      true,
+    );
+    expect(await listed(member, code)).toBe(false);
+    // Whatever is stored, the feed for the website never lists it.
+    await harness.pool.query('UPDATE sbr.matches SET show_on_website = true WHERE code = $1', [
+      code,
+    ]);
+    const feed = await app().inject({
+      url: `${BASE}api/public/open-rounds`,
+      headers: { 'x-sbr-proxy-secret': SECRET },
+    });
+    expect(feed.body).not.toContain(code);
+  });
+
+  it('keeps the website toggle off on a test round', async () => {
+    const { host } = await people();
+    const { code } = (await host.send('POST', 'matches', withSwitch(true))).json<{
+      code: string;
+    }>();
+    const r = await host.send('POST', `matches/${code}/website`, { show: true });
+    expect(r.json<{ showOnWebsite: boolean }>().showOnWebsite).toBe(false);
+  });
+});
+
+describe('who may set the switch (K139)', () => {
+  it('lets an admin set it and refuses a tester without "May host" and a plain member', async () => {
+    const { admin, tester, member } = await people();
+    const made = await admin.send('POST', 'matches', withSwitch(true));
+    expect(await flagOf(made.json<{ code: string }>().code)).toBe(true);
+    for (const who of [tester, member]) {
+      const r = await who.send('POST', 'matches', { ...withSwitch(true), title: 'Refused round' });
+      expect(r.statusCode).toBe(403);
+    }
+    const rows = await harness.pool.query('SELECT 1 FROM sbr.matches WHERE title = $1', [
+      'Refused round',
+    ]);
+    expect(rows.rowCount).toBe(0);
+  });
+
+  it('shows the switch to a host and an admin only, and the game is testers-only', async () => {
+    const all = await people();
+    await enter(HOST, true);
+    for (const [who, expected] of [
+      [all.host, true],
+      [all.admin, true],
+      [all.tester, false],
+      [all.member, false],
+    ] as const) {
+      expect(await sessionOf(harness.built, who.cookie)).toMatchObject({
+        testRounds: { testersOnly: true, maySetTestRound: expected },
+      });
+    }
+  });
+});
+
+describe('after a restart (K139)', () => {
+  it('is closed until a value is known, then follows the website', async () => {
+    const { tester, member } = await people();
+    // A fresh process: no sign-in noted, no feed read yet.
+    const restarted = await buildOn(harness.pool, harness.container.getConnectionUri(), OVER_HTTP);
+    try {
+      const as = (cookie: string) =>
+        restarted.fastify.inject({ url: `${BASE}api/v1/matches`, headers: { cookie } });
+      expect((await as(member.cookie)).statusCode).toBe(403);
+      expect((await as(tester.cookie)).statusCode).toBe(200);
+      // The website's answer on the next sign-in opens it.
+      await signInAs(restarted, { ...MEMBER, testersOnly: 'false' });
+      expect((await as(member.cookie)).statusCode).toBe(200);
+    } finally {
+      await restarted.fastify.close();
+    }
+  });
+});

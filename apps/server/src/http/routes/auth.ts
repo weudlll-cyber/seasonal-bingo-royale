@@ -45,7 +45,7 @@ import {
   revokeSession,
   WEBSITE_SESSION_DAYS,
 } from '../../auth/sessions.js';
-import { mayEnterGame, mayTest } from '../../auth/testers.js';
+import { mayEnterGame, maySetTestRound, mayTest } from '../../auth/testers.js';
 import { twoFactorStep } from '../../auth/twoFactor.js';
 import type { TestersOnlyState } from '../../website/testersOnlyState.js';
 import type { Features } from '../../config/features.js';
@@ -188,7 +188,13 @@ async function sessionSummary(request: FastifyRequest, deps: AuthDeps) {
 // Standalone installs are never "Coming soon".
 async function testRoundsOf(s: FastifyRequest['session'], deps: AuthDeps) {
   const testersOnly = (await deps.testersOnly?.current()) ?? false;
-  return { testersOnly, mayEnter: mayEnterGame(s, testersOnly), mayTest: mayTest(s) };
+  return {
+    testersOnly,
+    mayEnter: mayEnterGame(s, testersOnly),
+    mayTest: mayTest(s),
+    // The host's "Test round" switch shows to a host or an admin, in website mode only.
+    maySetTestRound: deps.mode === 'website' && maySetTestRound(s),
+  };
 }
 
 // The signed-in account; website mode adds the member's own Discord steps as the website last

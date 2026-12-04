@@ -7,10 +7,10 @@
  *                 `x-game-testers-only`, noted here with the time it came (`noteSignIn`); the
  *                 website's season feed carries `testersOnly` for every game, read by the kit's
  *                 `testersOnlyWatcher` (at most once a minute). The value that is newer wins
- *                 (kit HANDBOOK "Test rounds"); an absent signal is false, which is today's
- *                 behaviour. Without a watcher (standalone, or a website address that is not
- *                 https, as in the local preview) only the sign-in speaks. Kept in memory: a
- *                 restart forgets the sign-in's value until the next sign-in or feed read.
+ *                 (kit HANDBOOK "Test rounds"); until a value is known (after a restart: no sign-in yet and no feed read, or a failed
+ *                 read) the game counts as testers-only (fail closed). Without a watcher (standalone, or a website address that is not
+ *                 https, as in the local preview) only the sign-in speaks. Kept in memory: after a
+ *                 restart the state is unknown, hence closed, until a sign-in or a feed read.
  * Depends on:     @seasonal/kit/server (types)
  * Used by:        ../http/routes/websiteSignIn, ../http/routes/matches, ../http/app, ../main
  * Spec:           docs/concepts/kit-adoption.md §19; kit docs/HANDBOOK.md "Test rounds"
@@ -44,7 +44,8 @@ export function testersOnlyState(options: TestersOnlyOptions = {}): TestersOnlyS
           : await options.watcher.current();
       // A feed never read (`at` null) has said nothing: it never beats a header.
       if (feed?.at != null && (header === null || feed.at >= header.at)) return feed.testersOnly;
-      return header?.value ?? false;
+      // Nothing known yet (a restart, no feed read, a failed read): fail closed.
+      return header?.value ?? true;
     },
   };
 }

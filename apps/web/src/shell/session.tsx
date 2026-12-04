@@ -77,6 +77,8 @@ interface SessionInfo {
     readonly testersOnly: boolean;
     readonly mayEnter: boolean;
     readonly mayTest: boolean;
+    // The host's "Test round" switch shows (a host or an admin, website mode only).
+    readonly maySetTestRound?: boolean;
   };
 }
 

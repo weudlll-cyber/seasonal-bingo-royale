@@ -151,6 +151,8 @@ export class MatchEngine {
       if (m.record.status !== 'lobby' || m.record.startsAt !== null) {
         throw new MatchError('MATCH_NOT_IN_LOBBY');
       }
+      // A test round is never listed on the website, whatever is asked (K139).
+      if (m.record.testRound) return m.record;
       await this.deps.store.setShowOnWebsite(matchId, show);
       const record = { ...m.record, showOnWebsite: show };
       this.runner.update(matchId, (x) => ({ ...x, record }));

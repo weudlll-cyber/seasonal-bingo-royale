@@ -25,6 +25,13 @@ const identityOf = (s: TesterFacts) => ({
   canTest: s.canTest,
 });
 
+// May mark a round as a test round when starting it: a host or an admin (K139). A tester who
+// may not host cannot start a round at all.
+export const maySetTestRound = (s: TesterFacts | null | undefined): boolean =>
+  s !== null &&
+  s !== undefined &&
+  (s.permissions.includes('admin.view') || s.permissions.includes('match.create'));
+
 // May see and join a test round. A guest or no session never.
 export const mayTest = (s: TesterFacts | null | undefined): boolean =>
   s !== null && s !== undefined && mayJoinTestRound(identityOf(s));

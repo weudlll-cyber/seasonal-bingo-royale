@@ -105,3 +105,51 @@ test('a tester plays a test round that is marked, counts nowhere and is deleted 
   await expect(admin.getByTestId(`admin-test-${code}`)).toHaveCount(0);
   expect((await tester.request.get(`${API}/matches/${code}`)).status()).toBe(404);
 });
+
+// The host's own choice while the game is public: "Coming soon" is switched off in the stand-in
+// (its loopback control, e2e/previewStandIn.mjs) and back on at the end for the owner's look.
+const CONTROL = process.env['SBR_PREVIEW_CONTROL'] ?? 'http://127.0.0.1:4491';
+
+test('a host marks a round as a test round with the switch while the game is public', async ({
+  browser,
+}) => {
+  expect((await fetch(`${CONTROL}/soon/off`)).ok).toBe(true);
+  let code = '';
+  try {
+    const tester = await enter(browser, TESTER);
+    // Public: nobody is shut out, and the host sees the switch, off.
+    await expect(tester.getByTestId('testers-only')).toHaveCount(0);
+    await tester.goto(`${GAME}#/host/new`);
+    const toggle = tester.getByTestId('create-test-round').getByRole('switch');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await expect(tester.getByTestId('create-website')).toBeVisible();
+    // On: the website box goes away; the round is made with the choice and carries the TEST mark.
+    await toggle.click();
+    await expect(tester.getByTestId('create-website')).toHaveCount(0);
+    const made = await write(tester.request, 'post', '/matches', {
+      title: 'Switch test round',
+      gameType: 'royale',
+      drawMode: 'auto',
+      missedNumbers: { kind: 'noAutoMark' },
+      maxPlayers: 8,
+      preset: 'royale-realtime',
+      showOnWebsite: true,
+      testRound: true,
+    });
+    expect(made.status()).toBe(201);
+    code = ((await made.json()) as { code: string }).code;
+    await tester.goto(`${GAME}#/host/${code}`);
+    await expect(tester.getByTestId('test-badge').first()).toBeVisible();
+    await expect(tester.getByTestId('host-website')).toHaveCount(0);
+    // A member without "May test" does not see it, though the game is public.
+    const member = await enter(browser, MEMBER);
+    await expect(member.getByTestId('testers-only')).toHaveCount(0);
+    expect((await member.request.get(`${API}/matches/${code}`)).status()).toBe(404);
+  } finally {
+    expect((await fetch(`${CONTROL}/soon/on`)).ok).toBe(true);
+    // Sign in once more so the game learns "Coming soon" is on again; then the admin removes the round.
+    const admin = await enter(browser, ADMIN);
+    if (code !== '')
+      expect((await write(admin.request, 'delete', `/admin/test-rounds/${code}`)).ok()).toBe(true);
+  }
+});

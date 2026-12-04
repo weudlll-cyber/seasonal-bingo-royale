@@ -19,7 +19,7 @@ import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import type { Mailer } from '../src/auth/mailer.js';
 import type { App } from '../src/index.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-import { WEBSITE } from './websiteHelpers.js';
+import { signInAs, WEBSITE } from './websiteHelpers.js';
 
 const sent: { to: string; text: string }[] = [];
 const mailer: Mailer = {
@@ -132,6 +132,8 @@ describe('where password reset does not exist (D60)', () => {
       mailer,
     );
     try {
+      // The game is closed until the website's "Coming soon" flag is known (K139): one sign-in.
+      await signInAs(website, { id: '9101', name: 'Flag Setter' });
       const r = await website.fastify.inject({
         method: 'POST',
         url: '/games/bingo/api/v1/auth/password-reset',

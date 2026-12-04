@@ -131,7 +131,7 @@ As built (WEBSITE-LOGIN, migration 0013): `identity_providers` with `id`, `kind`
 | current_stage int, current_round int | | royale only; NULL in classic types |
 | prizes | text[] | classic types: ticked prize keys from 01 §3a.1, in catalogue order; empty for royale; CHECK at most 20 keys of 1–32 characters (`sbr.prize_keys_capped`, the caps of `@sbr/contracts`) |
 | counts_for_leaderboard | bool | 01 §3a.3; default true for royale, false for classic; always false for a test round |
-| test_round | bool | NOT NULL DEFAULT false (migration 0027): true when the match was started while the website showed Bingo as "Coming soon" (K139); set at creation, never changed; counts nowhere, seen by testers, hosts and admins only |
+| test_round | bool | NOT NULL DEFAULT false (migration 0027): true when the match was started while the website showed Bingo as "Coming soon", or a host or an admin switched "Test round" on at the start (K139); set at creation, never changed; counts nowhere, seen by testers, hosts and admins only |
 | removed_at | timestamptz NULL | an admin's delete of a test round: the event log is append-only (§3.3), so the match is hidden; CHECK `removed_at IS NULL OR test_round` |
 | host_call_ref | text NULL | linked Seasonal Entertainment call reference, 01 §12a |
 | draw_mode | text | `auto` or `host` (01 §5); set at creation, changed by the host during the match; default `auto` |

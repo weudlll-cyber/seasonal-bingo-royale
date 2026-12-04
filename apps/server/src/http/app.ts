@@ -194,7 +194,12 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   await registerSessions(fastify, deps.pool, cookie, sessionOptions(deps.env, loaded.technical));
   // "Coming soon" (K139): website mode only; after the session hook, which it reads.
   const testersOnly = testersOnlyOf(deps.env);
-  if (testersOnly !== null) registerTestersGate(fastify, testersOnly);
+  if (testersOnly !== null) {
+    registerTestersGate(fastify, testersOnly);
+    // The season feed is read once now, before players arrive; until a value is known the game is
+    // closed to everyone but testers (a failed read stays closed).
+    void testersOnly.current().catch(() => undefined);
+  }
   // One replay per live match, for the state fetches and the live frames alike.
   const views = liveViewsOn(deps.pool, match.store);
   const accountDeleted = (id: string): void => {

@@ -3,7 +3,7 @@
  * @module server/website
  * @brief  "Coming soon" now: the newer of the sign-in's note and the season feed wins (K139).
  *
- * Responsibility: an absent signal is false; the sign-in alone speaks without a feed; a feed read
+ * Responsibility: nothing known yet is testers-only (fail closed after a restart); the sign-in alone speaks without a feed; a feed read
  *                 after the sign-in beats it, a feed read before it does not; a feed never read
  *                 (`at` null) says nothing; standalone installs have no state at all.
  * Depends on:     vitest, ./testersOnlyState, ./testersOnlySetup, ../config/env
@@ -21,8 +21,13 @@ const feed = (testersOnly: boolean, at: number | null): TestersOnlyWatcher => ({
 });
 
 describe('testersOnlyState', () => {
-  it('is false when nothing has spoken', async () => {
-    expect(await testersOnlyState().current()).toBe(false);
+  it('is closed (testers-only) when nothing has spoken yet', async () => {
+    expect(await testersOnlyState().current()).toBe(true);
+    expect(await testersOnlyState({ watcher: feed(false, null) }).current()).toBe(true);
+  });
+
+  it('opens once the feed says false', async () => {
+    expect(await testersOnlyState({ watcher: feed(false, 5) }).current()).toBe(false);
   });
 
   it('follows the sign-in alone when there is no feed', async () => {

@@ -6,7 +6,8 @@
  * Responsibility: GET /matches (open, running, recent; `mine`: own unfinished matches, ./myMatches,
  *                 D39), POST /matches (match.create; 503 MAINTENANCE during `sbr maintenance on`
  *                 except the load check's host, 12 §5; an organizer must name a published preset,
- *                 else 403 PRESET_REQUIRED; Admins, load check and dev tools may go without,
+ *                 else 403 PRESET_REQUIRED; `testRound: true` only from a host or an admin, else 403
+ *                 (K139); Admins, load check and dev tools may go without,
  *                 ./startPresets), GET /matches/:code, …/state?since= (live view, ./matchViews;
  *                 recap in a royale pause, D20; watchers add &follow= and &known=, D24), POST
  *                 …/join, GET …/away-summary (./awaySummary), the host's routes (./matchHost; /bots
@@ -25,7 +26,7 @@ import type { MatchEngine } from '@sbr/application';
 import { SCREEN_DEFAULTS, type ScreenSettings } from '@sbr/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
-import { mayTest } from '../../auth/testers.js';
+import { maySetTestRound, mayTest } from '../../auth/testers.js';
 import type { DbPool } from '../../db/pool.js';
 import type { TestersOnlyState } from '../../website/testersOnlyState.js';
 import type { PgMatchStore } from '../../match/pgMatchStore.js';
@@ -184,6 +185,18 @@ function createRefusal(
   return null;
 }
 
+// A round is a test round when the website says "Coming soon" now, or when a host or an admin
+// ticked "Test round" (K139; website mode only). A plain member's true is refused (403).
+async function testRoundOf(
+  request: FastifyRequest,
+  deps: MatchRouteDeps,
+  chosen: boolean | undefined,
+): Promise<boolean | 'refused'> {
+  if (!deps.website) return false;
+  if (chosen === true && !maySetTestRound(request.session)) return 'refused';
+  return chosen === true || (await deps.testersOnly?.current()) === true;
+}
+
 export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps): void {
   registerMatchList(app, deps);
   app.post('/api/v1/matches', async (request, reply) => {
@@ -197,12 +210,14 @@ export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps):
     }
     const refusal = createRefusal(request, deps, parsed.data);
     if (refusal !== null) return reply.status(refusal[0]).send({ code: refusal[1] });
+    const testRound = await testRoundOf(request, deps, parsed.data.testRound);
+    if (testRound === 'refused') return reply.status(403).send({ code: 'FORBIDDEN' });
     try {
       const input = presetInput(deps.presets, parsed.data, {
         ...toCreateInput(parsed.data),
+        // A test round is never listed on the website (the engine keeps it off).
         showOnWebsite: website(deps, parsed.data),
-        // Started while the website says "Coming soon": a test round (K139).
-        testRound: (await deps.testersOnly?.current()) === true,
+        testRound,
       });
       if (input === 'invalid') return await reply.status(400).send({ code: 'VALIDATION_FAILED' });
       if (input === 'unavailable')
