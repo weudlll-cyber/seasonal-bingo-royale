@@ -95,7 +95,9 @@ async function follow(client: PoolClient, id: string, who: WebsiteIdentity, befo
     `DELETE FROM sbr.role_assignments WHERE account_id = $1 AND source = 'idp_mapping'`,
     [id],
   );
-  for (const role of mappedRoles(who)) {
+  // Without `canTest`: the kit adds a `tester` role for it (v0.50.0, K139) and Bingo has none yet
+  // (a role it does not know breaks the insert below, the account's sign-in with it).
+  for (const role of mappedRoles({ roles: who.roles, canHost: who.canHost })) {
     await client.query(
       `INSERT INTO sbr.role_assignments (account_id, role_id, source) VALUES ($1, $2, 'idp_mapping')
        ON CONFLICT DO NOTHING`,
