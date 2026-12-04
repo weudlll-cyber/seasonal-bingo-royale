@@ -168,20 +168,12 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
     selector: '.sk-result .podium-step, .sk-result .rank-row',
     least: 7,
     // The first 7 places, counted after the result's own scroller has brought them into view
-    // (kit v0.50.1, K138): a game's floor above the kit's 3, with no list of sizes of the kit's.
+    // (kit v0.50.1, K138): a game's floor above the kit's 3. The kit's own check of the first 3
+    // places (K138, a panel result too since v0.52.1) runs at every size and font on any screen
+    // with a `first` floor, so this one declaration brings it to the result screens.
     first: true,
     decision: 'owner decision of 2026-11-24',
     sizes: [sizeOf('1280x720')],
-  },
-  {
-    // The kit's floor (K138, owner decision of 2026-12-03, since v0.52.1 also for a panel
-    // result): the first 3 places whole at every size and font the sweep walks.
-    on: /^website-results-/,
-    selector: '.sk-result .podium-step, .sk-result .rank-row',
-    least: 3,
-    first: true,
-    decision: 'owner decision of 2026-12-03 (K138)',
-    fonts: [16, 32],
   },
 ];
 
@@ -211,9 +203,7 @@ const walked = (size: Size) =>
 
 // The floors of a screen that this run can check.
 const floorsOf = (screen: string): VisibleFloor[] =>
-  FLOORS.filter((f) => f.on.test(screen)).flatMap(({ on: _on, sizes, ...floor }) => {
-    // No list of sizes: the floor holds at every size the run walks (the kit's own, K138).
-    if (sizes === undefined) return [floor];
+  FLOORS.filter((f) => f.on.test(screen)).flatMap(({ on: _on, sizes = [], ...floor }) => {
     const seen = sizes.filter(walked);
     return seen.length === 0 || FONTS?.includes(16) === false ? [] : [{ ...floor, sizes: seen }];
   });
