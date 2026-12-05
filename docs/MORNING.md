@@ -8,7 +8,7 @@ Owner decision of 2026-12-05: look "A, calm" for the live match. Spec: docs/spec
 
 - **Frameless playfield** on both arenas (wide and stacked), scoped by `.arena-look`; captions (bold, letter-spaced, muted, ≥14 px) instead of boxes. All testids, classes and roles kept.
 - **Ball machine** (`BallMachine`, aria-hidden): globe with 15 tumbling balls in the column colours, gold funnel, tube, cap and base; on a draw a small ball drops and grows into the ball. `drawTiming.ts` (pure, unit-tested) gives min(2.2 s, half the shortest gap); `useDrawArrival` plays it only for a draw that arrives later, never at mount, never within the animation's length. Glow, announcement and speed-window bar start at arrival. Reduced motion: still globe, ball in place.
-- **Last numbers** (five small balls, newest first), **card** (round cells, coloured letters, ring and pulse for a drawn number, fill on mark, check badge on season cells), **patterns list** with the won pill (royale), **large place** (`ordinal`), **standings** with a sticky own row and the "▲ moved up" mark (`useRankMoves`).
+- **Last numbers** (five small balls, newest first), **card** (round cells, coloured letters, ring and pulse for a drawn number, fill on mark, check badge on season cells), **patterns list** with the won pill (royale), **large place** (`ordinal`), **standings** with a glass own row and the "▲ moved up" mark (`useRankMoves`).
 - **Sweep:** tumbling and draw animation declared as intended motion (`e2e/acceptance/arenaMotion.ts`, owner decision of 2026-12-05).
 - **Checks while building:** web typecheck, e2e typecheck, eslint of the touched files, web unit tests (new tests mutation-checked). `pnpm audit --audit-level high`: no high finding (4 moderate, below the threshold, not touched).
 
@@ -20,7 +20,7 @@ Owner decision of 2026-12-05: look "A, calm" for the live match. Spec: docs/spec
 
 - "first: <name>" of a pattern is for screen readers only (hidden visually); `draw-newest` stays visually hidden.
 - `rank #N` text stays beside the large "21st".
-- The sticky own row replaces the pinned strip on the arena only (the strip is hidden there).
+- The own row is not sticky (the first sweep, run 47531419170, reported "text covered" for every row it passed): the kit's strip below the list keeps it in view, as before. Spec asked for "stays visible"; it does, by the strip.
 - The won pill and "▲" are royale/arena only; the host console shows neither and keeps the plain ball.
 - The phone machine may add some height (globe `min(6rem, 28vw)`).
 - The old panel styles stay, because the host console and the Test a match page still use them.

@@ -268,24 +268,16 @@
   color: var(--sk-color-text-muted);
 }
 
-/* Standings: a plain list, the own row on a light glass and kept in view at the top or the
-   bottom of the scrolling box; the strip below the list is no longer needed. */
+/* Standings: a plain list, the own row on a light glass. When it scrolls out of view the kit's
+   strip below the list shows it (a sticky row would cover the rows it passes: the sweep's
+   "text covered"). */
 .arena-look .standings-panel .rank-row:nth-child(odd) {
   background: none;
 }
 
 .arena-look .standings-panel .rank-row.is-own {
-  position: sticky;
-  top: 0;
-  bottom: 0;
-  z-index: 1;
   background: var(--look-own);
   box-shadow: none;
-  backdrop-filter: blur(6px);
-}
-
-.arena-look .standings-panel .rank-pinned {
-  display: none;
 }
 
 /* A player who moved up slides up 16 px with a short accent flash; the "▲" stays until the next
@@ -299,7 +291,6 @@
 .arena-look .rank-moved {
   flex: none;
   color: var(--sk-color-accent);
-  font-size: 0.75em;
 }
 
 @keyframes look-rise {
