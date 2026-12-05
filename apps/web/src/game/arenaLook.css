@@ -175,6 +175,12 @@
   line-height: 1;
 }
 
+/* On a phone every pixel counts (playerFit, 360x640: the card ended 0.08 px low). */
+.arena-look:not(.wide) .last-balls > .last-ball {
+  width: 2rem;
+  height: 2rem;
+}
+
 .arena-look .last-window {
   margin: var(--sk-space-1) 0 0;
 }
