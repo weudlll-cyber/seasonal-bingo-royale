@@ -15,7 +15,7 @@ Owner decisions of 2026-12-04/05: the owner looked at the compare and played the
 
 ### Needs your word
 
-- **Bingo's update on the VPS, together with you:** `sudo sbr update v1.2.0` (docs/GO-LIVE.md). The website needs no update first. Nothing was done on the VPS.
+- Nothing from this section is open. **Bingo v1.2.0 was installed on the VPS with the owner on 2026-12-05:** `sudo sbr update v1.2.0` at about 09:45 CET, image digest `sha256:338e118433e07c49a6f680cf90a688d54b12e09d336854b41cd3f6605613a90c` (as in docs/TAGS.md), `sbr status` healthy and ready, the website's authorize endpoint 204, the account feed following; `sudo sbr confirm` at 09:54 CET, so no rollback.
 
 ## 2026-12-04 (day): the host's "Test round" switch, fail-closed restart (K139 corrected) on `feat/kit-0.51` (draft PR #90)
 

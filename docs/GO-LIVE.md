@@ -302,7 +302,7 @@ See the last result with `Get-ScheduledTaskInfo -TaskName "Bingo backups"`: `Las
 
 ## Updating the running server to a later release (v1.2.0)
 
-The server that runs v1.0.1 (the move of 2026-12-01) is updated to v1.2.0 with one command (v1.1.0 was never put on the server). Do it together with the owner, at a quiet time: the game is away for a few seconds and running matches continue.
+A server that runs an earlier release is updated to v1.2.0 with one command. (The server ran v1.1.0 before the update of 2026-12-05, which was done with the owner.) Do it together with the owner, at a quiet time: the game is away for a few seconds and running matches continue.
 
 **Where you type it:** in the server window (the SSH session of step 1), as the admin user, not on your PC.
 
@@ -312,7 +312,9 @@ sudo sbr update v1.2.0
 
 **What to expect:** the command says it takes the signed release image of v1.2.0 and checks its signature first (if that fails it stops with one sentence and the running game stays as it is); then it takes a backup and a plain database dump for a rollback, installs the new stack files and starts the new version. It ends with the status and asks you to confirm.
 
-**After it:** run `sudo sbr status`: the version line says v1.2.0, the game is healthy, and the website's own `--status` still passes. Open the game in the browser, look at the lobby, then `sudo sbr confirm`. If something is wrong, `sudo sbr rollback` returns to v1.0.1 (step "If a step fails").
+**After it:** run `sudo sbr status`: the version line says v1.2.0, the game is healthy, and the website's own `--status` still passes. Open the game in the browser and look at the lobby and "Host a match" (the **Test round** switch is on and locked while the website shows Bingo as "Coming soon"), then `sudo sbr confirm`. If something is wrong, `sudo sbr rollback` before the confirm returns to the version that ran before the update (step "If a step fails").
+
+The development build badge ("Bingo · dev · <port>") and the menu entry "Test a match" exist only in development and never show on the server. The version of the running game is read from `sudo sbr status`.
 
 ## Test rounds in production
 
@@ -326,7 +328,7 @@ A test round is a match that counts nowhere (no board, league point, profile, ba
 
 ## A reboot is due
 
-On 2026-12-01 apt printed "Pending kernel upgrade" during the install. A server reboot is due some day. It restarts the website, the calls and Bingo together: plan it with the website, at a quiet time, and check `sudo sbr status` and the website's `--status` afterwards.
+On 2026-12-01 apt printed "Pending kernel upgrade" during the install. The reboot of 2026-12-03 happened (kernel 6.8.0-151). On 2026-12-05 nine non-security packages were pending (a new kernel 6.8.0-155, nftables, fwupd) and no Docker update. The routine for non-security updates, reboots and Docker updates on the server now belongs to the website (owner decision of 2026-12-05, handed to the website's planning). A reboot restarts the website, the calls and Bingo together. Bingo's part after any reboot stays: `sudo sbr status`.
 
 ## If a step fails
 

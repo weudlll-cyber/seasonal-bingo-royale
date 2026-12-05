@@ -27,6 +27,8 @@ The authoritative list. `OPEN.md` is the short page over it and is aligned after
 
 Delivered by the website (master ee3f97c, PR #42, 2026-11-04; not yet on the live server): the authorize endpoint (204 always, identity or guest headers), the include folder for nginx and the routes mount for own Caddy, the login returning to `next`, the account-changes feed with its token, the record in `/etc/seasonal/install.conf`. Still open there: the link to `https://<site domain>/games/bingo/` on the games page, and the open-rounds widget reading docs/OPEN-ROUNDS.md.
 
+Open, reported to the website on 2026-12-05: its "Open" link on a "Coming soon" card and its "Play" link stay inside the website and show "Page not found". Until it is fixed, testers open `https://<website domain>/games/bingo/` directly. Nothing to build in Bingo.
+
 Later:
 
 - Sounds: at the very end, before or after going live (D56)
