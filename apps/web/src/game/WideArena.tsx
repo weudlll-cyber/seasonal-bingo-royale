@@ -47,6 +47,7 @@ import { whenText } from './Registration.js';
 import type { LiveState } from './useLiveMatch.js';
 import { WideBall } from './WideBall.js';
 import './wide.css';
+import './arenaLook.css';
 
 export interface WideArenaProps {
   readonly live: LiveState;
@@ -87,7 +88,7 @@ export function WideArena(props: WideArenaProps): ReactElement {
     // data-seq: the server's event number this screen shows (the play-through compares it).
     <div
       ref={fitted}
-      className="arena wide fit-window"
+      className="arena arena-look wide fit-window"
       data-sk-game="bingo"
       data-testid="arena"
       data-seq={live.seq}
@@ -144,13 +145,7 @@ function RoundLeft(seen: Seen): ReactElement {
   return (
     <section className="wide-col wide-left" data-sk-fit-fixed>
       <Notices {...seen} />
-      <WideBall
-        result={live.view}
-        view={view}
-        tapping={tapping}
-        // A player still in: as many as two rows hold; a watcher: the last five.
-        last={watching ? 5 : 10}
-      />
+      <WideBall result={live.view} view={view} tapping={tapping} last={5} match={live.match} />
       <Goals {...seen} />
       <MatchLogLink banners={view.banners} />
     </section>
@@ -225,6 +220,7 @@ function Right(seen: Seen & { readonly status: boolean }): ReactElement {
         view={view}
         onFollow={watching ? follow : undefined}
         profileHref={playerHref}
+        showMoves
       />
     </aside>
   );

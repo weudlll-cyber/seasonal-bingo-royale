@@ -3,22 +3,21 @@
  * @module web/game
  * @brief  The current number, large, with its letter ("G 52") or its season icon (D7).
  *
- * Responsibility: show the latest draw of the round as a ball that rolls in on every new
- *                 number (no animation under reduced motion), with a speed-window bar that
- *                 runs down from the moment the number appeared (none under automatic marking,
- *                 where nobody taps); before the first draw it
+ * Responsibility: show the latest draw of the round as a ball (on the arena it grows at the end
+ *                 of the ball machine's tube, `arrive`; no animation under reduced motion), with
+ *                 a speed-window bar that runs down from the moment the number appeared (none
+ *                 under automatic marking, where nobody taps); before the first draw it
  *                 says so, and in the pause between rounds it says "Round over" in place of
  *                 the last number (D21); at the end of the match the last number stays with
  *                 "Match over". Announced to screen readers.
- * Depends on:     react, ../components/SeasonIcon, ../types, ../useReducedMotion, ./ball.css
+ * Depends on:     react, ../components/SeasonIcon, ../types, ./ball.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §5, §6, §7 (D21), §13
  */
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { SeasonIcon } from '../components/SeasonIcon.js';
-import { ballLabel, seasonOfSymbol } from '../types.js';
-import { useReducedMotion } from '../useReducedMotion.js';
+import { ballLabel, itemTone, seasonOfSymbol } from '../types.js';
 import './ball.css';
 
 interface CurrentBallProps {
@@ -29,11 +28,13 @@ interface CurrentBallProps {
   readonly roundOver: boolean;
   // The match is over: its last number stays, with "Match over" instead of "Round over".
   readonly finished?: boolean;
+  // The ball machine's draw animation: the ball is there at once (for a screen reader and the
+  // tests) and only its picture grows at the end of the tube (./ballMachine.css).
+  readonly arrive?: boolean;
 }
 
 export function CurrentBall(props: CurrentBallProps): ReactElement {
   const { draws, speedWindowMs, roundOver, finished = false, showWindow = true } = props;
-  const reduced = useReducedMotion();
   const item = draws.at(-1);
   const [shownAt, setShownAt] = useState(() => Date.now());
   useEffect(() => {
@@ -53,9 +54,10 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
     <div className="ball-wrap" aria-live="polite">
       <div
         key={draws.length}
-        className={reduced ? 'ball' : 'ball sbr-anim-draw'}
+        className={props.arrive === true ? 'ball ball-arrive' : 'ball'}
         data-testid="current-ball"
         data-item={item}
+        data-tone={itemTone(item)}
         aria-label={ballLabel(item)}
       >
         {season === null ? (

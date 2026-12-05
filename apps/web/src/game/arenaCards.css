@@ -1,0 +1,151 @@
+/**
+ * @file   apps/web/src/game/arenaCards.css
+ * @module web/game
+ * @brief  The cards of the new arena look: round cells, coloured letters, rings and marks.
+ *
+ * Responsibility: the player's card and the watched cards without a frame (owner decision of
+ *                 2026-12-05, "A, calm"). Cells are round with a soft fill and no border; B I N G
+ *                 O stand above the columns as coloured discs under dark text; a season cell keeps
+ *                 its season colour, icon and name, and a marked one wears a small dark check
+ *                 badge; a drawn number not yet marked shows a ring in the hint colour with a dot
+ *                 in its corner and a slow pulse (never colour alone); a mark fills the cell with
+ *                 its column's tone in 0.45 s, scaling in from the centre. The sizes stay what
+ *                 ./liveCard.css, ./wideCards.css and ./watch.css set (numbers 16 px, cells
+ *                 42/44 px floors): only look is set here, through the card's `--cell-*` values
+ *                 (../components/CellFace) and the cells' data attributes (../components/OwnerCard).
+ * Used by:        ./arenaLook.css (@import)
+ * Spec:           docs/spec/01-game-design.md §4, §13; docs/concepts/arena-look.md
+ */
+
+/* The card stands on the page: no surface, no padding box, no shadow. */
+.arena-look .live-card {
+  --cell-bg: var(--look-soft);
+  --cell-free-bg: var(--look-soft);
+  --cell-ink: var(--sk-color-text);
+  --cell-radius: 50%;
+  /* A mark's fill is the cell's ::before (below), so the cell itself stays clear. */
+  --cell-marked-bg: transparent;
+  --cell-marked-ink: var(--sk-color-on-season);
+  --cell-marked-ring: transparent;
+
+  background: none;
+  box-shadow: none;
+  color: var(--sk-color-text);
+}
+
+.arena-look .live-card-feedback {
+  color: var(--sk-color-text-muted);
+  font-weight: var(--sk-font-weight-normal, 400);
+}
+
+/* B I N G O as coloured discs. */
+.arena-look .live-card [data-testid='bingo-letter'] {
+  --letter-bg: var(--tone);
+  --letter-ink: var(--sk-color-on-season);
+
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  box-sizing: border-box;
+  width: min(1.9rem, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+/* A cell: round, its content above its own fill. */
+.arena-look .live-card button[data-testid^='owner-cell-'] {
+  position: relative;
+  isolation: isolate;
+}
+
+/* A season cell keeps its season colour (its ring is the cell's own border), and its name. */
+.arena-look .live-card button[data-season] {
+  --cell-bg: var(--tone);
+  --cell-ink: var(--sk-color-on-season);
+}
+
+/* A mark fills the cell with its column's tone, scaling in from the centre in 0.45 s. */
+.arena-look .live-card button[data-marked='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.arena-look .live-card button.sbr-anim-mark {
+  animation: none;
+}
+
+.arena-look .live-card button.sbr-anim-mark::before {
+  animation: look-fill 0.45s ease-out both;
+}
+
+@keyframes look-fill {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* A marked season cell wears a small dark check badge. */
+.arena-look .live-card button[data-season][data-marked='true']::after {
+  content: '✓';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--sk-color-on-season);
+  color: var(--sk-color-surface);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+/* A drawn, unmarked number: a ring in the hint colour that pulses slowly, and a dot in the
+   corner, so the hint is a shape and a motion as well as a colour. */
+.arena-look .live-card button[data-drawn='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 3px solid var(--look-hint);
+  border-radius: 50%;
+  animation: look-pulse 2.4s ease-in-out infinite;
+}
+
+.arena-look .live-card button[data-drawn='true']::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--look-hint);
+}
+
+@keyframes look-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.55;
+  }
+}
+
+/* The watched cards: the same cells, as today without their frame. */
+.arena-look .watch-card.live-card {
+  border-radius: 0;
+}

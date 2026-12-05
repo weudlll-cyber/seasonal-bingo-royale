@@ -12,9 +12,10 @@
  *                 ./MatchCancelled (D17); async matches show "While you were away" on top
  *                 (./AwaySummary, 01 §11). A wide page takes the columns of ./WideArena
  *                 instead. Remounted per code.
- * Depends on:     react, ../playback, ../components/* (ScrollBox), ./useLiveMatch, ./ArenaCards,
- *                 ./ArenaNotice, ./AwaySummary, ./CurrentBall, ./HostLink, ./WaitingRoom,
- *                 ./MatchCancelled, ./WideArena, ./labels, ../league/playerHref,
+ * Depends on:     react, ../playback, ../components/* (ScrollBox), ./useLiveMatch, ./ArenaBall,
+ *                 ./ArenaCards, ./ArenaNotice, ./AwaySummary, ./CurrentBall, ./HostLink,
+ *                 ./LastNumbers, ./WaitingRoom, ./MatchCancelled, ./WideArena, ./labels,
+ *                 ./liveTypes (type), ../league/playerHref,
  *                 ../useWideScreen, ./arena.css, ./game.css
  * Used by:        ../shell/AppShell; BallAndNumbers also by ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §3–§13; docs/spec/15-implementation-plan.md WP-12, WP-13
@@ -34,9 +35,12 @@ import { playbackAt, type PlaybackView } from '../playback.js';
 import { OwnCards, Watching } from './ArenaCards.js';
 import { ArenaNotice } from './ArenaNotice.js';
 import { AwaySummary, useAwaySummary } from './AwaySummary.js';
+import { ArenaBall } from './ArenaBall.js';
 import { CurrentBall } from './CurrentBall.js';
 import { HostLink } from './HostLink.js';
 import { progressText, rulesLine, runningBadge } from './labels.js';
+import { LastNumbers } from './LastNumbers.js';
+import type { MatchSummary } from './liveTypes.js';
 import { MatchCancelled } from './MatchCancelled.js';
 import { useLiveMatch, type LiveState } from './useLiveMatch.js';
 import { WaitingRoom } from './WaitingRoom.js';
@@ -44,6 +48,7 @@ import { WideArena, type WideArenaProps } from './WideArena.js';
 import { useWideScreen } from '../useWideScreen.js';
 import './arena.css';
 import './game.css';
+import './arenaLook.css';
 
 export function MatchScreen({ code }: { readonly code: string }): ReactElement {
   const { live, error, follow } = useLiveMatch(code);
@@ -107,7 +112,7 @@ function Arena({ live, view, followed, follow: choose, away }: WideArenaProps): 
   return (
     // data-seq: the server's event number this screen shows (the play-through compares it).
     // fit-window: during a round the arena fills the window below the top bar (shell.css).
-    <div className="arena fit-window" data-testid="arena" data-seq={live.seq}>
+    <div className="arena arena-look fit-window" data-testid="arena" data-seq={live.seq}>
       <ArenaHeader live={live} view={view} />
       {/* Under the title on desktop, below the play area on a phone (arena.css). */}
       <p className="sbr-muted arena-rules">{rulesLine(live.match)}</p>
@@ -117,7 +122,7 @@ function Arena({ live, view, followed, follow: choose, away }: WideArenaProps): 
         {/* Ball, drawn numbers, the newest lines and the whole card (or the watched cards)
             in view at once (arena.css). */}
         <section className="arena-play">
-          <BallAndNumbers result={result} view={view} />
+          <BallAndNumbers result={result} view={view} match={live.match} />
           <CardsBox
             live={live}
             view={view}
@@ -140,6 +145,7 @@ function Arena({ live, view, followed, follow: choose, away }: WideArenaProps): 
               view={view}
               onFollow={watching ? choose : undefined}
               profileHref={playerHref}
+              showMoves
             />
           )}
         </ScrollBox>
@@ -153,30 +159,53 @@ function Arena({ live, view, followed, follow: choose, away }: WideArenaProps): 
 export function BallAndNumbers({
   result,
   view,
+  match,
 }: {
   readonly result: LiveState['view'];
   readonly view: PlaybackView;
+  // The match, for the arena's ball machine; none on the host console.
+  readonly match?: Pick<MatchSummary, 'settings' | 'mode'>;
 }): ReactElement {
   // Automatic marking (asynchronous matches, 01 §6, §11) has no taps: no speed window.
   const tapping = result.markingMode !== 'auto';
   return (
     <>
       <div className="arena-ball">
-        <CurrentBall
-          draws={view.drawsSoFar}
-          speedWindowMs={result.speedWindowMs}
-          showWindow={tapping}
-          roundOver={view.roundOver}
-          finished={view.finished}
-        />
+        {match === undefined ? (
+          <CurrentBall
+            draws={view.drawsSoFar}
+            speedWindowMs={result.speedWindowMs}
+            showWindow={tapping}
+            roundOver={view.roundOver}
+            finished={view.finished}
+          />
+        ) : (
+          <ArenaBall
+            match={match}
+            draws={view.drawsSoFar}
+            speedWindowMs={result.speedWindowMs}
+            showWindow={tapping}
+            roundOver={view.roundOver}
+            finished={view.finished}
+          />
+        )}
       </div>
       <div className="arena-ticker">
-        <DrawTicker
-          draws={view.drawsSoFar}
-          speedWindowMs={result.speedWindowMs}
-          showWindow={tapping && !view.finished}
-          paused={view.roundOver && !view.finished}
-        />
+        {match === undefined ? (
+          <DrawTicker
+            draws={view.drawsSoFar}
+            speedWindowMs={result.speedWindowMs}
+            showWindow={tapping && !view.finished}
+            paused={view.roundOver && !view.finished}
+          />
+        ) : (
+          <LastNumbers
+            draws={view.drawsSoFar}
+            speedWindowMs={result.speedWindowMs}
+            showWindow={tapping && !view.finished}
+            paused={view.roundOver && !view.finished}
+          />
+        )}
       </div>
       <div className="arena-events">
         <RecentEvents banners={view.banners} />

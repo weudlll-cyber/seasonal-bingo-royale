@@ -7,7 +7,8 @@
  *                 manual marking only, not once out or at the end); a player out or a spectator
  *                 sees the top 4 still in or one followed player (./WatchCards, D24), before the
  *                 server names any a plain note, nothing once the match is over. Display only.
- * Depends on:     react, ../playback (types), ./LiveCard, ./WatchCards, ./useLiveMatch (types)
+ *                 In a royale a won pattern shows its pill over the cards (./PatternWon).
+ * Depends on:     react, ../playback (types), ./LiveCard, ./PatternWon, ./WatchCards, ./useLiveMatch (types)
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §6, §13 (D24)
  */
@@ -15,6 +16,7 @@ import type { ReactElement } from 'react';
 
 import type { PlaybackView } from '../playback.js';
 import { LiveCard } from './LiveCard.js';
+import { PatternWon } from './PatternWon.js';
 import type { LiveState } from './useLiveMatch.js';
 import { WatchCards } from './WatchCards.js';
 
@@ -55,6 +57,7 @@ export function OwnCards({
   const canTap = live.view.markingMode === 'manual' && !owner.eliminated && !view.finished;
   return (
     <div className="own-cards">
+      {live.view.gameType === 'royale' ? <PatternWon result={live.view} view={view} /> : null}
       {owner.cards.map((card, cardIndex) => (
         <LiveCard
           key={`${String(view.currentRound)}-${String(cardIndex)}`}

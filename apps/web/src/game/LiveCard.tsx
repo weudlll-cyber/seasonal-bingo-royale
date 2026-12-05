@@ -61,7 +61,7 @@ export function LiveCard(props: LiveCardProps): ReactElement {
   };
   return (
     <section className="live-card" aria-label={`Your card ${String(cardIndex + 1)}`}>
-      <TapGrid card={card} marks={marks} lastTapped={lastTapped} onTap={tap} />
+      <TapGrid card={card} marks={marks} lastTapped={lastTapped} onTap={tap} drawn={draws} />
       {canTap ? (
         <p
           className="live-card-feedback"

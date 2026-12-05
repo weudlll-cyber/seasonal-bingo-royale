@@ -15,7 +15,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { BingoHeader } from './BingoHeader.js';
 import { CellFace, cellBoxStyle } from './CellFace.js';
-import type { Card } from '../types.js';
+import { columnTone, type Card } from '../types.js';
 
 interface CardGridProps {
   readonly accountId: string;
@@ -41,6 +41,7 @@ export function CardGrid({ accountId, card, marks, heading }: CardGridProps): Re
           <div
             key={i}
             data-marked={marks[i] === true}
+            data-tone={columnTone(i)}
             style={cellBoxStyle(card, i, marks[i] ?? false)}
           >
             <CellFace card={card} index={i} />

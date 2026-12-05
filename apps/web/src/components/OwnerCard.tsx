@@ -10,7 +10,8 @@
  *                 playback. With `auto` the card shows the server's marks. The parent remounts it
  *                 per round; between rounds the last number stays and every tap is refused.
  *                 It wears the live player screen's card look (../game/liveCard.css, imported
- *                 by ../game/arena.css).
+ *                 by ../game/arena.css); its cells carry their column's tone, and in a live
+ *                 match a drawn, unmarked cell says so (`drawn`, ../game/arenaLook.css).
  * Depends on:     react, ./BingoHeader, ./CellFace, ../manualMarking, ../useReducedMotion, ../types,
  *                 ../game/arena.css
  * Used by:        ./OwnerArea; TapGrid also by the live card (../game/LiveCard)
@@ -30,7 +31,7 @@ import {
   type ManualState,
 } from '../manualMarking.js';
 import { useReducedMotion } from '../useReducedMotion.js';
-import { ballLabel, type Card, type QuickTestResult } from '../types.js';
+import { ballLabel, columnTone, type Card, type QuickTestResult } from '../types.js';
 import '../game/arena.css';
 
 interface OwnerCardProps {
@@ -138,9 +139,12 @@ interface TapGridProps {
   readonly marks: readonly boolean[];
   readonly lastTapped: number | null;
   readonly onTap: (index: number) => void;
+  // The numbers drawn so far (the live card): a drawn cell not yet marked is `data-drawn`, which
+  // the arena look rings and pulses. The Test a match passes none.
+  readonly drawn?: readonly number[];
 }
 
-export function TapGrid({ card, marks, lastTapped, onTap }: TapGridProps): ReactElement {
+export function TapGrid({ card, marks, lastTapped, onTap, drawn }: TapGridProps): ReactElement {
   const reduced = useReducedMotion();
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, index: number): void => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -174,6 +178,10 @@ export function TapGrid({ card, marks, lastTapped, onTap }: TapGridProps): React
             data-testid={`owner-cell-${String(i)}`}
             data-value={cell.kind === 'free' ? '' : String(cell.value)}
             data-marked={marked ? 'true' : 'false'}
+            data-drawn={
+              !marked && cell.kind !== 'free' && drawn?.includes(cell.value) ? 'true' : undefined
+            }
+            data-tone={columnTone(i)}
             data-season={seasonOfCell(card, i) ?? undefined}
             className={animate ? 'sbr-anim-mark' : undefined}
             style={cellBoxStyle(card, i, marked)}
