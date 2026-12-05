@@ -1,5 +1,45 @@
 # Morning sheet
 
+## 2026-12-05 (later): the arena look "A, calm" on `feat/arena-look` (draft PR #93, not merged)
+
+Owner decision of 2026-12-05: look "A, calm" for the live match. Spec: docs/spec/01-game-design.md §13 "The arena look"; concept: docs/concepts/arena-look.md. The reference images were not put in the repository.
+
+### Done
+
+- **Frameless playfield** on both arenas (wide and stacked), scoped by `.arena-look`; captions (bold, letter-spaced, muted, ≥14 px) instead of boxes. All testids, classes and roles kept.
+- **Ball machine** (`BallMachine`, aria-hidden): globe with 15 tumbling balls in the column colours, gold funnel, tube, cap and base; on a draw a small ball drops and grows into the ball. `drawTiming.ts` (pure, unit-tested) gives min(2.2 s, half the shortest gap); `useDrawArrival` plays it only for a draw that arrives later, never at mount, never within the animation's length. Glow, announcement and speed-window bar start at arrival. Reduced motion: still globe, ball in place.
+- **Last numbers** (five small balls, newest first), **card** (round cells, coloured letters, ring and pulse for a drawn number, fill on mark, check badge on season cells), **patterns list** with the won pill (royale), **large place** (`ordinal`), **standings** with a sticky own row and the "▲ moved up" mark (`useRankMoves`).
+- **Sweep:** tumbling and draw animation declared as intended motion (`e2e/acceptance/arenaMotion.ts`, owner decision of 2026-12-05).
+- **Checks while building:** web typecheck, e2e typecheck, eslint of the touched files, web unit tests (new tests mutation-checked). `pnpm audit --audit-level high`: no high finding (4 moderate, below the threshold, not touched).
+
+### Running / open
+
+- The full sweep ran once on GitHub (workflow `sweep.yml`, run 47531419170) and CI of the PR: results in the chat message; findings are fixed together and only what the fixes can change is checked again.
+
+### Forks decided (today's behaviour kept where the design was silent)
+
+- "first: <name>" of a pattern is for screen readers only (hidden visually); `draw-newest` stays visually hidden.
+- `rank #N` text stays beside the large "21st".
+- The sticky own row replaces the pinned strip on the arena only (the strip is hidden there).
+- The won pill and "▲" are royale/arena only; the host console shows neither and keeps the plain ball.
+- The phone machine may add some height (globe `min(6rem, 28vw)`).
+- The old panel styles stay, because the host console and the Test a match page still use them.
+
+### Counts and noticed
+
+- Branch against master: 34 files, +1569 / −74 (new: BallMachine 69, ArenaBall 59, LastNumbers 81, PatternWon 61, drawTiming 41, useDrawArrival 33, ordinal 18, useRankMoves 42, arenaLook.css 321, arenaCards.css 151, ballMachine.css 192, three test files). `MatchScreen.tsx` +65 and `WideBall.tsx` +66 changed most among the old files.
+- **Noticed, left:** `arenaLook.css` is 321 lines (the 300-line rule is enforced by eslint for source files only; split into captions/standings/patterns if you want it enforced for CSS). `CurrentBall` carried an undefined `sbr-anim-draw` class and an unused reduced-motion hook: removed.
+- Reused: `ScrollBox`, `useReducedMotion`, `cellBoxStyle`, `ballLabel` (now through the new `columnLetter`), `ASYNC_CATCH_UP`.
+- New dependencies: none.
+
+### Needs your word
+
+- Look at it (Test a match as a player in a royale and as a spectator; a pause between rounds; the end of a match; light and dark; 1280×720 and a phone size), then say whether PR #93 may be merged.
+
+### Kit findings
+
+- None new.
+
 ## 2026-12-05: PR #90 merged, compare cleaned, release v1.2.0 and its rehearsal
 
 Owner decisions of 2026-12-04/05: the owner looked at the compare and played the branch (test rounds with "Coming soon" on and off, the host's switch, a member's view): accepted; merge; release v1.2.0 (a one-time permission for this one tag).
