@@ -22,7 +22,8 @@ Owner decision of 2026-12-05: look "A, calm" for the live match. Spec: docs/spec
 - `rank #N` text stays beside the large "21st".
 - The own row is not sticky (the first sweep, run 47531419170, reported "text covered" for every row it passed): the kit's strip below the list keeps it in view, as before. Spec asked for "stays visible"; it does, by the strip.
 - The won pill and "▲" are royale/arena only; the host console shows neither and keeps the plain ball.
-- The phone machine may add some height (globe `min(6rem, 28vw)`).
+- On a phone the globe and tube show only in windows higher than 800 px; lower ones show the ball alone (CI's playerFit, 360×640: the card ended 54 px below the window with the machine). The spec's "no more scroll than today" wins over "the globe about 96 px".
+- The draw ticker keeps every draw as a child (older ones hidden), as the plain ticker did: the play-throughs count them (CI's realGame failed on 7 against 6).
 - The old panel styles stay, because the host console and the Test a match page still use them.
 
 ### Counts and noticed

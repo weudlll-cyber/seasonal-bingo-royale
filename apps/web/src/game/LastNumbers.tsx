@@ -36,7 +36,6 @@ export function LastNumbers({
   // Newest first. The current ball shows the newest, so the row starts after it (not in a pause).
   const newestFirst = [...draws].reverse();
   const skip = paused ? 0 : 1;
-  const newest = paused ? undefined : newestFirst[0];
   return (
     <div className="last-numbers">
       <p className="arena-caption">Last numbers</p>
@@ -46,14 +45,14 @@ export function LastNumbers({
         role="region"
         aria-label="Drawn numbers"
       >
-        {newest === undefined ? null : (
-          <span className="sbr-visually-hidden" data-testid="draw-newest" data-item={newest}>
-            {ballLabel(newest)}
-          </span>
-        )}
-        {newestFirst.slice(skip, skip + SHOWN).map((item, i) => (
-          <Ball key={`${String(item)}-${String(draws.length - skip - i)}`} item={item} />
-        ))}
+        {/* Every draw is a child, as in the plain ticker (the play-throughs count them): the
+            newest is read only (the ball above shows it), the five before it are shown, the
+            older ones are `hidden`. */}
+        {newestFirst.map((item, i) => {
+          const key = `${String(item)}-${String(draws.length - i)}`;
+          if (i < skip) return <Current key={key} item={item} />;
+          return <Ball key={key} item={item} shown={i < skip + SHOWN} />;
+        })}
       </div>
       {showWindow ? (
         <p className="sbr-muted last-window">
@@ -64,11 +63,25 @@ export function LastNumbers({
   );
 }
 
+// The newest draw: the current ball shows it, so here it is for screen readers and the tests.
+function Current({ item }: { readonly item: number }): ReactElement {
+  return (
+    <span className="sbr-visually-hidden" data-testid="draw-newest" data-item={item}>
+      {ballLabel(item)}
+    </span>
+  );
+}
+
 // One small ball: a season symbol has its icon and its name, a number its letter and number.
-function Ball({ item }: { readonly item: number }): ReactElement {
+function Ball({ item, shown }: { readonly item: number; readonly shown: boolean }): ReactElement {
   const season = seasonOfSymbol(item);
   return (
-    <span className="last-ball" data-item={item} data-tone={itemTone(item)}>
+    <span
+      className={shown ? 'last-ball' : 'last-older'}
+      hidden={!shown}
+      data-item={item}
+      data-tone={itemTone(item)}
+    >
       {/* Read as "G 52"; shown tight as "G52" to fit a small ball. */}
       {season === null ? (
         <span aria-hidden="true">{ballLabel(item).replace(' ', '')}</span>

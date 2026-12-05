@@ -45,6 +45,12 @@ describe('last numbers', () => {
     expect(screen.getByTestId('draw-newest').getAttribute('data-item')).toBe('2');
   });
 
+  it('keeps every draw as a child of the ticker, as the plain ticker does (the play-throughs count them)', () => {
+    render(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused={false} />);
+    expect(screen.getByTestId('draw-ticker').children).toHaveLength(DRAWS.length);
+    expect(document.querySelectorAll('.last-older')).toHaveLength(1);
+  });
+
   it('shows the newest five in the pause, with no newest mark', () => {
     render(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused />);
     const balls = document.querySelectorAll('.last-ball');

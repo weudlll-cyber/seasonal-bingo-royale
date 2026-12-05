@@ -118,6 +118,23 @@
   --ball-size: min(5.5rem, 25vw);
 }
 
+/* A low phone window: the whole card must stay in view, as it was with the plain ball
+   (playerFit), so only the ball stands there, no globe and tube. */
+@media (max-height: 800px) {
+  .arena-look:not(.wide) .arena-machine {
+    width: auto;
+    height: auto;
+  }
+
+  .arena-look:not(.wide) .arena-machine .machine {
+    display: none;
+  }
+
+  .arena-look:not(.wide) .arena-machine-ball {
+    position: static;
+  }
+}
+
 .arena-look .arena-machine .ball {
   --ball-size: calc(var(--g) * 0.82);
 
@@ -190,7 +207,7 @@
   border: 2px solid var(--sk-color-text-muted);
   border-radius: 50%;
   color: var(--sk-color-on-season);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   line-height: 1;
 }
 
