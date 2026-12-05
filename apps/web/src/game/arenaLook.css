@@ -133,6 +133,17 @@
   .arena-look:not(.wide) .arena-machine-ball {
     position: static;
   }
+
+  /* The caption of "Last numbers" is for a screen reader only here (a line less). */
+  .arena-look:not(.wide) .last-numbers > .arena-caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .arena-look .arena-machine .ball {

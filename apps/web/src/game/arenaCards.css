@@ -47,7 +47,7 @@
   place-items: center;
   justify-self: center;
   box-sizing: border-box;
-  width: min(1.9rem, 100%);
+  width: min(1.5rem, 100%);
   aspect-ratio: 1;
   border-radius: 50%;
 }

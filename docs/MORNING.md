@@ -12,9 +12,12 @@ Owner decision of 2026-12-05: look "A, calm" for the live match. Spec: docs/spec
 - **Sweep:** tumbling and draw animation declared as intended motion (`e2e/acceptance/arenaMotion.ts`, owner decision of 2026-12-05).
 - **Checks while building:** web typecheck, e2e typecheck, eslint of the touched files, web unit tests (new tests mutation-checked). `pnpm audit --audit-level high`: no high finding (4 moderate, below the threshold, not touched).
 
-### Running / open
+### Checks and fixes (all on GitHub, except the one phone spec)
 
-- The full sweep ran once on GitHub (workflow `sweep.yml`, run 47531419170) and CI of the PR: results in the chat message; findings are fixed together and only what the fixes can change is checked again.
+- **Full sweep 47531419170: failed** (36 + 8 + 8 + 54 + 28 + 28 + 8 lines): the "▲" at 12 px (below 14 px, outside the text tokens), the sticky own row ("text covered" in every list longer than the box), one small control. Fixed in `85014a5` (the mark inherits the row's size; the own row is no longer sticky).
+- **CI 47532465359: failed** (`minTextSize`: two badges under 14 px; `realGame`: the ticker had six children, the play-through counts all draws; `playerFit` 360×640: the card 54 px below the window). Fixed in `c6622cf`.
+- **Sweep re-check 47539465839 (probe, floors, axe): failed** with one finding: `website-interlude-spectator` 1278×629, 2 of at least 4 watched cards in sight. **CI 47539691705 and 47544160156: failed** only in `playerFit` 360×640 (card bottom 640.578 against 640.5). Cause found with that one spec run locally: the letter discs were 1.9 rem tall, taller than the plain letters, on every card (so the watched cards too). Now 1.5 rem; on a low phone the "Last numbers" caption is for screen readers only (`83d8f49` made the phone's last-number balls 2 rem, which did not move the figure). The phone spec passes locally; this last commit's CI and a re-check of the spectator screen are named in the chat message.
+- Runs: 1 full sweep, 2 narrow sweeps, 3 CIs of the PR, 2 local runs of one browser spec.
 
 ### Forks decided (today's behaviour kept where the design was silent)
 
