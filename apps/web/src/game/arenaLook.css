@@ -78,6 +78,7 @@
   font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   font-weight: var(--sk-font-weight-strong);
   letter-spacing: 0.1em;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
 }
 
@@ -134,15 +135,9 @@
     position: static;
   }
 
-  /* The caption of "Last numbers" is for a screen reader only here (a line less). */
+  /* No caption over "Last numbers" here (a line less); the row is a region with its own name. */
   .arena-look:not(.wide) .last-numbers > .arena-caption {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    display: none;
   }
 }
 
