@@ -1,5 +1,22 @@
 # Morning sheet
 
+## 2026-12-05: PR #90 merged, compare cleaned, release v1.2.0 and its rehearsal
+
+Owner decisions of 2026-12-04/05: the owner looked at the compare and played the branch (test rounds with "Coming soon" on and off, the host's switch, a member's view): accepted; merge; release v1.2.0 (a one-time permission for this one tag).
+
+- **Preview servers stopped** by PID (the game on 3902, the stand-in on 4490 and 4491); the dev database and `sbr_preview` untouched.
+- **Merge:** PR #90 as a merge commit `397664f` after all ten checks on `9c08b39` were green (master had not moved). Master's CI 47451384468 and CodeQL 47451383844 on it: green. Remote branches left: `master` and the two renovate branches.
+- **Compare cleaned:** `pnpm exec sk-compare --clean bingo` said "deleted C:\Users\weudl\SeasonalCompare\bingo" (K140).
+- **Release:** annotated tag `v1.2.0` on `397664f`, the only tag pushed. Release run 47453337139: green. Image `ghcr.io/weudlll-cyber/seasonal-bingo-royale:1.2.0`, digest `sha256:338e118433e07c49a6f680cf90a688d54b12e09d336854b41cd3f6605613a90c` (docs/TAGS.md). `docs/RELEASING.md` is the kit's file and is not in this repository; the steps were those of v1.1.0 below.
+- **Signature check** on this PC with cosign 3.1.6 (the Windows binary's checksum equals the one in the release's `cosign_checksums.txt`), with the installer's arguments (issuer, the kit's release workflow as identity, repository `weudlll-cyber/seasonal-bingo-royale`, commit `397664f`): verified.
+- **Rehearsal** (once): `BINGO_RELEASE=v1.2.0 bash ops/test/real-site.sh nginx master`, website master `04abb2e`, drill on: **147 PASS, 0 FAIL**; the install took the signed image and checked its signature, built nothing, and the running app is the release's image; the drill passed (29 tables, equal row counts; 27 migrations, so 0027 ran; 3 accounts, 3 matches, 174 events; the seed key opens the newest sealed match), also restored into a fresh server. Not rehearsed: own-Caddy mode. Log: `reports/logs/rehearsal-v1.2.0.log` (git-ignored).
+- **Docs** (branch `docs/release-1.2.0`): TAGS, GO-LIVE (v1.2.0 to install; `sudo sbr update v1.2.0` in the server window; the new section "Test rounds in production"), operator guide, BACKLOG, OPEN. The website on the server runs `171caf0` with Game testers (updated by the owner on 2026-12-04), written as a fact.
+- **Dev server** on master: reported in the chat.
+
+### Needs your word
+
+- **Bingo's update on the VPS, together with you:** `sudo sbr update v1.2.0` (docs/GO-LIVE.md). The website needs no update first. Nothing was done on the VPS.
+
 ## 2026-12-04 (day): the host's "Test round" switch, fail-closed restart (K139 corrected) on `feat/kit-0.51` (draft PR #90)
 
 Nothing is merged, tagged or released. Owner decision of 2026-12-04: a host or an admin can mark a round as a test round when starting it, in any state of the game; chosen at the start (default off), never changed. Forks 1, 2, 4 and 5 of the earlier report stay as built. Details: docs/concepts/kit-adoption.md §19.
