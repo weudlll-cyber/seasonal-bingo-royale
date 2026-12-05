@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/api.ts
  * @module web
- * @brief  Thin fetch wrapper for the dev-only Quick Test endpoint (WP-08).
+ * @brief  Thin fetch wrapper for the dev-only Test a match endpoint (WP-08).
  *
  * Responsibility: wrap `POST /dev/quicktest` on the server, relative to where the client is
  *                 served (the Vite dev server proxies /dev to the server, like /api).
@@ -33,7 +33,7 @@ export async function startQuickTest(input: StartQuickTestInput): Promise<QuickT
   });
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => ({}));
-    throw new Error(`Quick Test failed: ${response.status.toString()} ${JSON.stringify(body)}`);
+    throw new Error(`Test a match failed: ${response.status.toString()} ${JSON.stringify(body)}`);
   }
   return (await response.json()) as QuickTestResult;
 }

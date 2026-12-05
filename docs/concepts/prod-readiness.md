@@ -23,7 +23,7 @@ The checks before Bingo moves onto the VPS inside the website (owner decision of
 
 | Check                        | Evidence                                                                                                                                                                                                                                                 | Result |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| The bundle test              | `apps/server/test/productionBundle.test.ts:25` (Quick Test, dev sign-in, demo league, time travel, "Jump ahead", the dev server address, and the kit's markers): passes in `pnpm verify` and CI                                                          | clean  |
+| The bundle test              | `apps/server/test/productionBundle.test.ts:25` (Test a match, dev sign-in, demo league, time travel, "Jump ahead", the dev server address, and the kit's markers): passes in `pnpm verify` and CI                                                        | clean  |
 | The built files in the image | in the rehearsal's `sbr-prod-app-1`: `grep -rlF --exclude=*.map` over `dist` and `web` for the markers above plus `DevSignIn` and `devStub`: 0 files each; the only source maps are `dist/main.js.map` and `dist/cli.js.map` (server side, never served) | clean  |
 
 ## 4. The rehearsal server's HTTP answers

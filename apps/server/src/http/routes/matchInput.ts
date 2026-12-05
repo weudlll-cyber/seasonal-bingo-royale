@@ -51,6 +51,9 @@ export const createBody = z.object({
   countsForLeaderboard: z.boolean().optional(),
   // Website mode only (the route ignores it otherwise, D50).
   showOnWebsite: z.boolean().optional(),
+  // Website mode only: the host's "Test round" choice at the start (K139); true only from a host
+  // or an admin, never changed afterwards.
+  testRound: z.boolean().optional(),
   maxPlayers: z.number().int().min(LIMITS.players.min).max(LIMITS.players.max),
   // The pause between royale rounds (D14); the engine keeps a wait at its minimum.
   roundPause: z
@@ -81,7 +84,7 @@ export const createBody = z.object({
     .optional(),
   speed: z.enum(SPEEDS).optional(),
   // Development only (the route refuses it otherwise): the request comes from a development
-  // tool (Quick Test, the tests), which may create a match without a preset.
+  // tool (Test a match, the tests), which may create a match without a preset.
   devTools: z.literal(true).optional(),
 });
 

@@ -19,7 +19,7 @@
  *                 (useScreens, the card time), ../useReducedMotion,
  *                 ../shell/session, ./interludePlan, ./InterludeCards, ./labels,
  *                 ./interlude.css
- * Used by:        ./ArenaNotice, ./WideArena, ../host/HostConsole, ../host/WideConsole, ../components/Playback (Quick Test)
+ * Used by:        ./ArenaNotice, ./WideArena, ../host/HostConsole, ../host/WideConsole, ../components/Playback (Test a match)
  * Spec:           docs/spec/01-game-design.md §7 (D14, D20), §13
  */
 import type { RoundRecap } from '@sbr/contracts';
@@ -41,7 +41,7 @@ import './interlude.css';
 import { useScreens, useServerCountdown } from '../shell/session.js';
 
 // The recap of the round just played while the screen is in the pause after it (D20): a
-// live match sends it only then, the Quick Test sends every round's.
+// live match sends it only then, the Test a match sends every round's.
 export function currentRecap(
   recaps: readonly RoundRecap[] | undefined,
   view: PlaybackView,

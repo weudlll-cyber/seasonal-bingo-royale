@@ -35,7 +35,7 @@ const unsetIfEmpty = <T extends z.ZodType>(schema: T) =>
 const envSchema = z.object({
   // Fail closed: without NODE_ENV the server runs as production.
   NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
-  // Development features (quick sign-in, Quick Test, fast test rules, bots, system-abort
+  // Development features (quick sign-in, Test a match, fast test rules, bots, system-abort
   // route, load accounts, a cookie without Secure) exist only with SBR_DEV=1 (audit S1).
   SBR_DEV: z.stringbool().default(false),
   SBR_HOST: z.string().min(1).default('127.0.0.1'),

@@ -65,7 +65,7 @@ test('a new run on the same page starts with a fresh owner card', async ({ page 
   await expect(page.getByTestId('draw-ticker').locator(':scope > *')).toHaveCount(0);
   expect((await cardState(page)).marked).toEqual(['']); // only the free centre
   await expect(page.getByTestId('owner-bonus')).toHaveText(
-    '+0 speed bonus (not counted in Quick Test cuts)',
+    '+0 speed bonus (not counted in Test a match cuts)',
   );
 
   await page.getByTestId('draw-next').click();

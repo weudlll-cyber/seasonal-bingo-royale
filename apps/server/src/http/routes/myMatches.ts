@@ -23,6 +23,7 @@ interface MyMatchRow {
   title: string;
   mode: MyMatch['mode'];
   status: MyMatch['status'];
+  test_round: boolean;
   starts_at: Date | null;
   start_rule: 'host' | 'at' | 'whenFull';
   start_at: Date | null;
@@ -42,17 +43,18 @@ interface MyMatchRow {
 // last_seen_event_seq up to it, so "new" is cleared when the player opens the match (D54).
 const MY_MATCHES = `
   WITH mine AS (
-    SELECT m.id, m.code, m.title, m.mode, m.status, m.starts_at, m.start_rule, m.start_at,
-           m.lobby_closes_at, m.max_players, m.created_at, e.player_id,
+    SELECT m.id, m.code, m.title, m.mode, m.status, m.test_round, m.starts_at, m.start_rule,
+           m.start_at, m.lobby_closes_at, m.max_players, m.created_at, e.player_id,
            m.mode = 'async' AND m.version > e.last_seen_event_seq AS news
       FROM sbr.match_entries e JOIN sbr.matches m ON m.id = e.match_id
      WHERE e.account_id = $1 AND m.status IN ('lobby', 'running')
+       AND m.removed_at IS NULL AND ($2 OR NOT m.test_round)
   ), cuts AS (
     SELECT v.match_id, v.payload, row_number() OVER (PARTITION BY v.match_id ORDER BY v.seq) AS n
       FROM sbr.match_events v
      WHERE v.match_id IN (SELECT id FROM mine) AND v.type = 'cutApplied'
   )
-  SELECT x.code, x.title, x.mode, x.status, x.starts_at, x.start_rule, x.start_at,
+  SELECT x.code, x.title, x.mode, x.status, x.test_round, x.starts_at, x.start_rule, x.start_at,
          x.lobby_closes_at, x.news,
          (SELECT count(*) FROM sbr.match_entries f WHERE f.match_id = x.id) >= x.max_players AS full,
          (SELECT max((v.payload->>'roundIndex')::int) FROM sbr.match_events v
@@ -72,6 +74,7 @@ function myMatch(r: MyMatchRow): MyMatch {
     title: r.title,
     mode: r.mode,
     status: r.status,
+    testRound: r.test_round,
     startsAt: ms(r.starts_at),
     startAt: r.start_rule === 'at' ? ms(r.start_at) : null,
     startsWhenFull: r.start_rule === 'whenFull',
@@ -92,8 +95,10 @@ export async function myMatches(
   pool: DbPool,
   accountId: string,
   listed: readonly Listed[],
+  // A test round counts as the player's own only for someone who may test (K139).
+  mayTest = false,
 ): Promise<readonly MyMatch[]> {
-  const r = await pool.query<MyMatchRow>(MY_MATCHES, [accountId]);
+  const r = await pool.query<MyMatchRow>(MY_MATCHES, [accountId, mayTest]);
   const byCode = new Map(listed.map((m) => [m.code, m]));
   return r.rows.map(myMatch).flatMap((m) => {
     const card = byCode.get(m.code);

@@ -12,6 +12,7 @@
  */
 import type { ReactElement } from 'react';
 
+import { TestMark } from '../components/TestMark.js';
 import { gameTypeName, statusName } from '../game/labels.js';
 import { manageable, useMatchList } from '../game/Lobby.js';
 import { hrefOf } from '../shell/router.js';
@@ -28,6 +29,7 @@ export function YourMatches(): ReactElement | null {
           <li key={m.code} className="own-match">
             <span>
               <strong>{m.title}</strong>
+              <TestMark round={m.testRound} />
               <span className="sbr-muted">
                 {' '}
                 · Code {m.code} · {gameTypeName(m.gameType)} · {statusName(m)} · {m.players}/

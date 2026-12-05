@@ -1,10 +1,10 @@
 /**
  * @file   apps/server/src/view/clientEvents.ts
  * @module server/view
- * @brief  Prepares a match event log for the player client (Quick Test and live match).
+ * @brief  Prepares a match event log for the player client (Test a match and live match).
  *
  * Responsibility: (1) rename internal player ids (simulation p000..., account ids) in every event
- *                 to the names the client shows (owner-01 / bot-02 in the Quick Test, display names
+ *                 to the names the client shows (owner-01 / bot-02 in the Test a match, display names
  *                 live), and list the ids a batch names (the gateway's name lookup); (2) replay the
  *                 log with the domain's evolve, at once or incrementally (`LiveReplay`, one per
  *                 live match), recording each tracked player's effect status on change, every
@@ -36,7 +36,7 @@ export function renameAccounts(
 // What a live screen receives of an event (NIGHT-5): a round start without the round's
 // draw order (it would show the numbers still to come) and with the viewer's own cards
 // only — none for the host, spectators and room-wide frames (`viewer` null). Live screens
-// show no other player's card; the Quick Test keeps the whole event.
+// show no other player's card; the Test a match keeps the whole event.
 export function liveEvent(event: DomainEvent, viewer: string | null): DomainEvent {
   if (event.type !== 'roundStarted') return event;
   const own = viewer === null ? undefined : event.cardsByPlayer[viewer];

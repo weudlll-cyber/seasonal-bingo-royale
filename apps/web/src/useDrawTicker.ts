@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/useDrawTicker.ts
  * @module web
- * @brief  React hook that plays a Quick Test back one draw at a time under draw control (D8).
+ * @brief  React hook that plays a Test a match back one draw at a time under draw control (D8).
  *
  * Responsibility: own the playback step for one result: start before the first draw;
  *                 in `auto` mode reveal one draw after each interval; in `host` mode

@@ -2,7 +2,7 @@
 /**
  * @file   apps/web/src/components/reducedMotion.test.tsx
  * @module web
- * @brief  Every Quick Test animation respects prefers-reduced-motion (01 §13).
+ * @brief  Every Test a match animation respects prefers-reduced-motion (01 §13).
  *
  * Responsibility: with `prefers-reduced-motion: reduce` no component adds an animation
  *                 class (cut screen, banners, newest draw, tapped cell); without it they

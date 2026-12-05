@@ -25,6 +25,7 @@ import { recoveryKeyFrom, seedKeyFrom } from '../config/seedKey.js';
 import type { Switches } from '../config/features.js';
 import type { DbPool } from '../db/pool.js';
 import { AccountFeed } from '../website/accountFeed.js';
+import type { TestersOnlyState } from '../website/testersOnlyState.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerDevSignIn } from './routes/devSignIn.js';
 import { registerPasswordReset } from './routes/passwordReset.js';
@@ -49,6 +50,8 @@ export function registerSignIn(
     // The Technical settings (session lengths, rate limits), read on every use.
     technical: LiveTechnical;
     mailer?: Mailer | null | undefined;
+    // "Coming soon" (website mode, K139): the sign-in notes it, the session answer tells it.
+    testersOnly: TestersOnlyState | null;
   },
 ): AccountFeed | null {
   const { env } = deps;

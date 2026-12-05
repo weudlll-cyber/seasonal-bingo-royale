@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/src/view/clientView.ts
  * @module server/view
- * @brief  The payload the player client folds: one shape for the Quick Test and a live match.
+ * @brief  The payload the player client folds: one shape for the Test a match and a live match.
  *
  * Responsibility: from an event log, the match state and its ruleset, build what the
  *                 client's playback logic renders: the events with display names, every
@@ -54,7 +54,7 @@ interface ClientViewInput {
   // The live view passes its per-match replay (all players, already extended); otherwise
   // one is built from `events` for the owners.
   readonly replay?: LiveReplay;
-  // Live views: only the owners' first-round cards (the Quick Test shows bots' cards too).
+  // Live views: only the owners' first-round cards (the Test a match shows bots' cards too).
   readonly ownCardsOnly?: boolean;
 }
 

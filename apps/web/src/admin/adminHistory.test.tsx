@@ -55,6 +55,7 @@ const DEFAULTS = { features: { guests: true, emailVerification: false } };
 
 const OVERVIEW = {
   matches: [],
+  testRounds: [],
   maintenance: { on: false, reason: null },
   switches: { guests: true, emailVerification: false },
   health: { version: 'development', startedAt: Date.now() },

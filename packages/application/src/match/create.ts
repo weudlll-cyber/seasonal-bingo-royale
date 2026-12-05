@@ -9,7 +9,8 @@
  *                 raise a missed-number delay to the speed window, take the async defaults
  *                 (automatic marking, quiet hours, time zone), keep the pause between royale
  *                 rounds at its minimum or above (D14), set when an asynchronous lobby closes
- *                 (D31, D33), and build the match record plus the `openLobby` command that
+ *                 (D31, D33), mark a test round (K139: it counts nowhere and is not listed on the
+ *                 website), and build the match record plus the `openLobby` command that
  *                 freezes the ruleset and the seed (01 §3a, §5, §6, §9).
  * Depends on:     @sbr/contracts, @sbr/domain, ./ports, ./quietHours, ./rulesets, ./timing
  * Used by:        ./engine, ../index
@@ -54,6 +55,8 @@ export interface CreateMatchInput {
   readonly countsForLeaderboard?: boolean | undefined;
   // Website mode: list the open sign-up on the website (D50); off when left out.
   readonly showOnWebsite?: boolean | undefined;
+  // A test round (K139): counts nowhere and is never listed on the website; false when left out.
+  readonly testRound?: boolean | undefined;
   readonly maxPlayers: number;
   readonly roundPause?: RoundPause | undefined;
   // How the match starts (01 §7.6); the host starts it by default.
@@ -147,8 +150,11 @@ export function toNewMatch(
     ruleset,
     maxPlayers: input.maxPlayers,
     prizes,
-    countsForLeaderboard: input.countsForLeaderboard ?? ruleset.countsForLeaderboard,
-    showOnWebsite: input.showOnWebsite ?? false,
+    // A test round counts nowhere, whatever the ruleset says (K139).
+    countsForLeaderboard:
+      input.testRound !== true && (input.countsForLeaderboard ?? ruleset.countsForLeaderboard),
+    showOnWebsite: input.testRound !== true && (input.showOnWebsite ?? false),
+    testRound: input.testRound === true,
     settings: {
       ...draws,
       drawMode: input.drawMode,

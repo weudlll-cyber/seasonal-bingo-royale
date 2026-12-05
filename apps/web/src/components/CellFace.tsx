@@ -46,7 +46,7 @@ export function CellFace({ card, index }: { card: Card; index: number }): ReactE
 export function cellBoxStyle(card: Card, index: number, marked: boolean): CSSProperties {
   const season = seasonOfCell(card, index);
   const isFree = card.cells[index]?.kind === 'free';
-  // CSS variables with the Quick Test's values as fallbacks: the live card sets them to
+  // CSS variables with the Test a match's values as fallbacks: the live card sets them to
   // the design tokens (the card as the hero element, packages/ui).
   const base = isFree
     ? 'var(--cell-free-bg, var(--sk-color-border-strong))'
@@ -63,7 +63,7 @@ export function cellBoxStyle(card: Card, index: number, marked: boolean): CSSPro
     border: season === null ? '2px solid transparent' : `2px solid ${seasonColor(season)}`,
     // Marked cells get a filled tone and a check outline, not only a colour change.
     background: marked ? 'var(--cell-marked-bg, var(--sk-color-solid))' : background,
-    // The live card sets --cell-*; the Quick Test's cards fall back to the theme tokens.
+    // The live card sets --cell-*; the Test a match's cards fall back to the theme tokens.
     color: marked
       ? 'var(--cell-marked-ink, var(--sk-color-on-solid))'
       : 'var(--cell-ink, var(--sk-color-text))',

@@ -15,6 +15,7 @@
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/06-realtime-architecture.md §6;
  *                 docs/spec/01-game-design.md §11
  */
+import { mayTest } from '../../auth/testers.js';
 import { matchIdByCode } from '../../match/records.js';
 import { summaryBetween } from '@sbr/application';
 import type { FastifyInstance } from 'fastify';
@@ -55,7 +56,7 @@ export function registerAwaySummary(app: FastifyInstance, deps: MatchRouteDeps):
     async (request, reply) => {
       const accountId = request.session?.accountId ?? null;
       if (accountId === null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
-      const id = await matchIdByCode(deps.pool, request.params.code);
+      const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
       if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
       const m = await deps.engine.runner.current(id);
       const seen = await lastSeen(deps.pool, id, accountId);

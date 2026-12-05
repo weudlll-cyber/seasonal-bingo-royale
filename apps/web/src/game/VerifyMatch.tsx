@@ -11,11 +11,12 @@
  *                 inside its own box on a narrow window). The data can be
  *                 downloaded as JSON to check elsewhere. Before the end the page says the seed
  *                 is revealed once the match is over.
- * Depends on:     react, @sbr/contracts (types), ../shell/http, ../shell/router, ./game.css
+ * Depends on:     react, @seasonal/kit/react (useScrollTabStop), @sbr/contracts (types), ../shell/http, ../shell/router, ./game.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/01-game-design.md §9; docs/spec/05-api-design.md §2.3a
  */
 import type { MatchVerificationView, RoundVerification } from '@sbr/contracts';
+import { useScrollTabStop } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { api, ApiError } from '../shell/http.js';
@@ -131,9 +132,10 @@ function VerifyResult({ v }: { readonly v: MatchVerificationView }): ReactElemen
 
 function RoundTable({ rounds }: { readonly rounds: readonly RoundVerification[] }): ReactElement {
   // A box that scrolls the table sideways when the window is narrower than its columns (a
-  // phone at a large font); focusable, so the keyboard can scroll it.
+  // phone at a large font): the kit makes it a named tab stop only while it scrolls.
+  const stop = useScrollTabStop(undefined, 'Rounds');
   return (
-    <div className="verify-rounds-box" role="region" aria-label="Rounds" tabIndex={0}>
+    <div className="verify-rounds-box" ref={stop}>
       <table className="verify-rounds" data-testid="verify-rounds">
         <thead>
           <tr>

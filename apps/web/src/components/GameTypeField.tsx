@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/components/GameTypeField.tsx
  * @module web
- * @brief  The game type select of the Quick Test form and the test-match form.
+ * @brief  The game type select of the Test a match form and the test-match form.
  *
  * Responsibility: one labelled select over the game types with their names; the form gives
  *                 the value, the change handler and its test id.

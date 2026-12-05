@@ -94,14 +94,14 @@ Owner decision of 2026-11-23: these saving rules apply to every Seasonal project
 
 ## Command guard
 
-Owner decision of 2026-12-03, for every project: the rules "one command per call", "no worktrees" and "no force-push, no history rewrite" are enforced by a Claude Code PreToolUse hook (`.claude/hooks/command-guard.mjs`, registered in `.claude/settings.json`, tested by `apps/server/src/commandGuard.test.ts`), not only by instructions. The hook refuses with one line saying what to do instead:
+Owner decision of 2026-12-03, for every project: the rules "one command per call", "no worktrees" and "no force-push, no history rewrite" are enforced by a Claude Code PreToolUse hook (`.claude/hooks/command-guard.mjs`, which reads a command with `.claude/hooks/command-scan.mjs`; registered in `.claude/settings.json` for Bash, PowerShell, Agent, Task and EnterWorktree; tested by `apps/server/src/commandGuard.test.ts`), not only by instructions. The hook refuses with one line saying what to do instead:
 
 - A Bash or PowerShell command with `&&`, `||`, `;`, a pipe `|`, a lone `&`, or more than one command line, outside quotes. Quoted separators (`grep "a|b" file`), an escaped `\;` and one heredoc (`git commit -F - <<'EOF'`) pass; a heredoc counts as one command only if it is the only one. The script of `bash -c`, `powershell -Command` and `cmd /c` is read the same way; an encoded command is refused.
-- `git worktree` (any subcommand); a `git push` with `--force*`, `-f` or a `+refspec`; `git filter-branch`, `git filter-repo`, `git replace`; an Agent/Task call with `isolation: "worktree"`.
+- `git worktree` (any subcommand); a `git push` with `--force*`, `-f` or a `+refspec`; `git filter-branch`, `git filter-repo`, `git replace`; an Agent/Task call with `isolation: "worktree"`; the EnterWorktree tool.
 - A command it cannot read reliably (an open quote, a heredoc without its end): it fails closed.
 
 A session loads the hooks when it starts: after this file or the hook changes, restart the Claude Code session (a chat that was open before keeps the old rules).
 
 ## Before reporting
 
-Check as "How we check" says. Report: lines before/after per touched file, what was removed, what was extracted, what was reused, what was noticed but left alone, test results, and for visible changes what the owner should look at (Quick Test seed when available).
+Check as "How we check" says. Report: lines before/after per touched file, what was removed, what was extracted, what was reused, what was noticed but left alone, test results, and for visible changes what the owner should look at ("Test a match" seed when available).

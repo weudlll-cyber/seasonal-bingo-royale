@@ -6,7 +6,7 @@
  * Responsibility: runs the hook as Claude Code does (the tool call as JSON on stdin) and checks the
  *                 exit code (0 passes, 2 refuses) and that a refusal says one line on stderr:
  *                 chained commands, git worktree, force-push and history rewrites, an agent with
- *                 worktree isolation, and what it cannot read (open quotes). Quoted separators
+ *                 worktree isolation, the EnterWorktree tool, and what it cannot read (open quotes). Quoted separators
  *                 and one heredoc pass.
  * Depends on:     node:child_process, vitest
  * Used by:        pnpm test (the server's unit project); CLAUDE.md "Command guard"
@@ -155,6 +155,12 @@ describe('the command guard: what it refuses', () => {
     },
     SLOW,
   );
+
+  it('refuses the EnterWorktree tool', () => {
+    const answer = run('EnterWorktree', { name: 'x' });
+    expect(answer.code).toBe(2);
+    expect(answer.reason).toMatch(/worktrees are not allowed/i);
+  });
 
   it('refuses what it cannot read at all', () => {
     expect(runText('not json').code).toBe(2);

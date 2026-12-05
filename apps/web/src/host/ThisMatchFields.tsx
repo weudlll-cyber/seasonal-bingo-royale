@@ -6,15 +6,17 @@
  * Responsibility: title (the server's length limit), start (only the starts the preset allows),
  *                 players ("up to N", a slider inside the preset's range), speed in words
  *                 (relaxed, normal, quick, with the interval it means), the website switch in
- *                 website mode (D50), and "More choices", closed: between rounds (royale),
+ *                 website mode (D50; hidden on a test round), the host's "Test round" switch (K139;
+ *                 locked on while the game is testers-only), and "More choices", closed: between rounds (royale),
  *                 missed numbers (live matches), counts for the league, and in development the
  *                 fast test rules (admin-area §3, §8 (g), (h), (o)).
  * Depends on:     react, @sbr/contracts (SPEEDS), ../components/StartMarkingField,
- *                 ../shell/session, ./startForm, ./TimingFields
+ *                 @seasonal/kit/react, ../shell/session, ./startForm, ./TimingFields
  * Used by:        ./StartMatch
  * Spec:           docs/concepts/admin-area.md §3, §8 (g), (h), (o), §9 piece 4
  */
 import { SPEEDS, type Speed } from '@sbr/contracts';
+import { TestRoundSwitch } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { MissedField } from '../components/StartMarkingField.js';
@@ -36,7 +38,6 @@ const SPEED_NAMES: Readonly<Record<Speed, string>> = {
 
 export function ThisMatchFields({ preset, values, set }: ChoiceProps): ReactElement {
   const limits = useLimits();
-  const website = useSession().session?.authMode === 'website';
   return (
     <section className="start-step" aria-labelledby="start-step-3">
       <h2 id="start-step-3">
@@ -64,7 +65,33 @@ export function ThisMatchFields({ preset, values, set }: ChoiceProps): ReactElem
       />
       <PlayersField preset={preset} values={values} set={set} />
       <SpeedField preset={preset} values={values} set={set} />
-      {website ? (
+      <WebsiteRows values={values} set={set} />
+      <MoreChoices preset={preset} values={values} set={set} />
+    </section>
+  );
+}
+
+// Website mode: the host's "Test round" switch (K139; locked on while the game is testers-only)
+// and "Show on the Seasonal Entertainment website", which a test round never has.
+function WebsiteRows({ values, set }: Pick<ChoiceProps, 'values' | 'set'>): ReactElement {
+  const session = useSession().session;
+  const testRounds = session?.testRounds;
+  const locked = testRounds?.testersOnly === true;
+  const isTest = locked || values.testRound;
+  return (
+    <>
+      {testRounds?.maySetTestRound === true ? (
+        <div className="sbr-row start-check" data-testid="create-test-round">
+          <TestRoundSwitch
+            checked={isTest}
+            disabled={locked}
+            onChange={(next) => {
+              set('testRound', next);
+            }}
+          />
+        </div>
+      ) : null}
+      {session?.authMode === 'website' && !isTest ? (
         <label className="sbr-row start-check">
           <input
             type="checkbox"
@@ -77,8 +104,7 @@ export function ThisMatchFields({ preset, values, set }: ChoiceProps): ReactElem
           Show on the Seasonal Entertainment website
         </label>
       ) : null}
-      <MoreChoices preset={preset} values={values} set={set} />
-    </section>
+    </>
   );
 }
 

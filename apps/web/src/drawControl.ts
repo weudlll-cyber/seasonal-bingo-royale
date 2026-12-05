@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/drawControl.ts
  * @module web
- * @brief  Quick Test draw control (D8): one draw per step, `auto` interval or `host` draws.
+ * @brief  Test a match draw control (D8): one draw per step, `auto` interval or `host` draws.
  *
  * Responsibility: pure rules for how far one draw advances the event stream (the draw plus every
  *                 event of it up to the close of its speed window, then what that close decides,

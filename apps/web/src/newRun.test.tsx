@@ -2,10 +2,10 @@
 /**
  * @file   apps/web/src/newRun.test.tsx
  * @module web
- * @brief  A new Quick Test run starts from its own state only (owner report 2026-10-20).
+ * @brief  A new Test a match run starts from its own state only (owner report 2026-10-20).
  *
  * Responsibility: render the page, play run A (mark a cell, close a cut screen), press
- *                 Run Quick Test again and check that nothing of run A remains: no mark,
+ *                 Run Test a match again and check that nothing of run A remains: no mark,
  *                 speed bonus or feedback on the owner card, and the cut screen
  *                 shows again at run B's first cut.
  * Depends on:     @testing-library/react, ./quicktest/Simulation, ./test/quickTestFixture
@@ -20,7 +20,7 @@ import { royaleFixture } from './test/quickTestFixture.js';
 
 beforeEach(() => {
   vi.useFakeTimers();
-  // Every press of Run Quick Test gets a fresh result object, as from the server.
+  // Every press of Run Test a match gets a fresh result object, as from the server.
   serveWithLimits(() => royaleFixture('manual'));
 });
 afterEach(() => {
@@ -70,7 +70,7 @@ describe('a new run', () => {
       .filter((cell) => cell.getAttribute('data-marked') === 'true');
     expect(marked.map((cell) => cell.getAttribute('data-testid'))).toEqual(['owner-cell-12']);
     expect(screen.getByTestId('owner-bonus').textContent).toBe(
-      '+0 speed bonus (not counted in Quick Test cuts)',
+      '+0 speed bonus (not counted in Test a match cuts)',
     );
     expect(screen.getByTestId('owner-feedback').textContent).toBe(
       'Tap a drawn number on your card.',

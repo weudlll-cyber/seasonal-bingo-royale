@@ -4,7 +4,8 @@
  * @brief  The admin area's Overview: every open and running match, maintenance, a health line.
  *
  * Responsibility: GET /api/v1/admin/overview (`admin.view`): matches in lobby or running, newest
- *                 first, with host and players; maintenance state and reason; the switches; version
+ *                 first, with host and players (a test round marked, K139), and the list of test
+ *                 rounds (deleted in ./adminTestRounds); maintenance state and reason; the switches; version
  *                 and uptime. POST /api/v1/admin/matches/:code/abort { reason } (`match.abort`):
  *                 any match not over, stopped as the system does it (players read the reason). POST
  *                 /api/v1/admin/maintenance { on, reason } (`maintenance.manage`): the same flag
@@ -48,11 +49,26 @@ const maintenanceBody = z.object({
 
 const OPEN_MATCHES = `
   SELECT m.code, m.title, m.game_type, m.mode, m.status, m.max_players, m.created_at,
-         m.starts_at, a.display_name AS host,
+         m.starts_at, m.test_round, a.display_name AS host,
          (SELECT count(*) FROM sbr.match_entries e WHERE e.match_id = m.id)::int AS players
     FROM sbr.matches m LEFT JOIN sbr.accounts a ON a.id = m.created_by
-   WHERE m.status IN ('lobby', 'running')
+   WHERE m.status IN ('lobby', 'running') AND m.removed_at IS NULL
    ORDER BY m.created_at DESC`;
+
+// Every test round not deleted, open or over (K139), for the admin's list and its delete.
+const TEST_ROUNDS = `
+  SELECT m.code, m.title, m.status, m.created_at, a.display_name AS host
+    FROM sbr.matches m LEFT JOIN sbr.accounts a ON a.id = m.created_by
+   WHERE m.test_round AND m.removed_at IS NULL
+   ORDER BY m.created_at DESC LIMIT 100`;
+
+interface TestRoundRow {
+  code: string;
+  title: string;
+  status: string;
+  created_at: Date;
+  host: string | null;
+}
 
 interface OpenMatchRow {
   code: string;
@@ -63,12 +79,14 @@ interface OpenMatchRow {
   max_players: number;
   created_at: Date;
   starts_at: Date | null;
+  test_round: boolean;
   host: string | null;
   players: number;
 }
 
 async function overview(deps: AdminDeps) {
   const rows = await deps.pool.query<OpenMatchRow>(OPEN_MATCHES);
+  const tests = await deps.pool.query<TestRoundRow>(TEST_ROUNDS);
   const now = deps.maintenance();
   return {
     matches: rows.rows.map((r) => ({
@@ -82,6 +100,14 @@ async function overview(deps: AdminDeps) {
       host: r.host,
       createdAt: r.created_at.getTime(),
       startsAt: r.starts_at?.getTime() ?? null,
+      testRound: r.test_round,
+    })),
+    testRounds: tests.rows.map((r) => ({
+      code: r.code,
+      title: r.title,
+      status: r.status,
+      host: r.host,
+      createdAt: r.created_at.getTime(),
     })),
     maintenance: { on: now !== null, reason: now?.reason ?? null },
     switches: deps.switches(),
@@ -106,7 +132,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps): void
       if (actor === null) return reply;
       const body = abortBody.safeParse(request.body);
       if (!body.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
-      const id = await matchIdByCode(deps.pool, request.params.code);
+      const id = await matchIdByCode(deps.pool, request.params.code, true);
       if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
       try {
         await deps.engine.abort(id, body.data.reason, 'system');

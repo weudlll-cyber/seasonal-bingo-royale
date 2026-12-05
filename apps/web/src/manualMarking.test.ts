@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/manualMarking.test.ts
  * @module web
- * @brief  Unit tests for the Quick Test manual-marking rules (01 §6, D9, WP-08).
+ * @brief  Unit tests for the Test a match manual-marking rules (01 §6, D9, WP-08).
  *
  * Responsibility: prove that under autoMarkAfter a missed drawn cell is marked for the
  *                 owner exactly when the chosen delay has passed (not when the speed

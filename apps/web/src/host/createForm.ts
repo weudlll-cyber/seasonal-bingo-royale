@@ -1,14 +1,14 @@
 /**
  * @file   apps/web/src/host/createForm.ts
  * @module web/host
- * @brief  A live match with every choice spelled out: the Quick Test's values and request body.
+ * @brief  A live match with every choice spelled out: the Test a match's values and request body.
  *
  * Responsibility: the choices of a live match without a preset (title, game type, prizes,
  *                 draws, missed numbers, leaderboard, shown on the website, max players, royale
  *                 pause, start rule; in development builds only the fast test profile), their
  *                 starting values, the message for seconds below the shortest interval (D12),
  *                 and the POST /matches body (05 §2.3; the server clamps intervals and delays
- *                 into range as well). The Quick Test (development) builds its match with it;
+ *                 into range as well). The Test a match (development) builds its match with it;
  *                 the Organizer's page starts from a preset instead (./startForm).
  * Depends on:     @sbr/contracts (prize list), ../components/StartMarkingField, ../drawControl,
  *                 ../types, ./TimingFields
@@ -93,7 +93,7 @@ export function createBody(v: FormValues) {
     ...(v.gameType === 'royale' ? { roundPause: toRoundPause(v.pause) } : {}),
     // Vite makes DEV false in a production build, which then drops this line.
     ...(import.meta.env.DEV && v.fast === true ? { testProfile: 'fast' as const } : {}),
-    // The Quick Test is a development tool: its match needs no preset (development builds only).
+    // The Test a match is a development tool: its match needs no preset (development builds only).
     ...(import.meta.env.DEV ? { devTools: true as const } : {}),
     startRule: toStartRule(v.start, Date.now()) ?? { kind: 'host' as const },
   };

@@ -6,7 +6,8 @@
  * Responsibility: GET /matches (open, running, recent; `mine`: own unfinished matches, ./myMatches,
  *                 D39), POST /matches (match.create; 503 MAINTENANCE during `sbr maintenance on`
  *                 except the load check's host, 12 §5; an organizer must name a published preset,
- *                 else 403 PRESET_REQUIRED; Admins, load check and dev tools may go without,
+ *                 else 403 PRESET_REQUIRED; `testRound: true` only from a host or an admin, else 403
+ *                 (K139); Admins, load check and dev tools may go without,
  *                 ./startPresets), GET /matches/:code, …/state?since= (live view, ./matchViews;
  *                 recap in a royale pause, D20; watchers add &follow= and &known=, D24), POST
  *                 …/join, GET …/away-summary (./awaySummary), the host's routes (./matchHost; /bots
@@ -25,7 +26,9 @@ import type { MatchEngine } from '@sbr/application';
 import { SCREEN_DEFAULTS, type ScreenSettings } from '@sbr/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
+import { maySetTestRound, mayTest } from '../../auth/testers.js';
 import type { DbPool } from '../../db/pool.js';
+import type { TestersOnlyState } from '../../website/testersOnlyState.js';
 import type { PgMatchStore } from '../../match/pgMatchStore.js';
 import { registerAwaySummary } from './awaySummary.js';
 import { registerHostRoutes } from './matchHost.js';
@@ -55,6 +58,8 @@ export interface MatchRouteDeps {
   readonly presets?: PresetSource;
   // List sizes of "Screens and texts" (admin-area §4), read on every request; today's if none.
   readonly screens?: () => ScreenSettings;
+  // Website mode: "Coming soon" now; a match started then is a test round (K139).
+  readonly testersOnly?: TestersOnlyState | null | undefined;
 }
 
 // The operator's load-check host (role load_check, made only by the CLI) creates and starts
@@ -83,17 +88,23 @@ export function requirePermission(
 // Open and running matches, and those finished in the last day, newest first.
 function registerMatchList(app: FastifyInstance, deps: MatchRouteDeps): void {
   app.get('/api/v1/matches', async (request) => {
+    // A test round is listed for a tester, host or admin only; a removed one for no one (K139).
     const rows = await deps.pool.query<{ id: string }>(
-      `SELECT id FROM sbr.matches WHERE status IN ('lobby', 'running')
-          OR (status IN ('finished', 'aborted') AND finished_at > now() - interval '1 day')
+      `SELECT id FROM sbr.matches
+        WHERE (status IN ('lobby', 'running')
+          OR (status IN ('finished', 'aborted') AND finished_at > now() - interval '1 day'))
+          AND removed_at IS NULL AND ($2 OR NOT test_round)
        ORDER BY created_at DESC LIMIT $1`,
-      [deps.screens?.().matchList ?? SCREEN_DEFAULTS.matchList],
+      [deps.screens?.().matchList ?? SCREEN_DEFAULTS.matchList, mayTest(request.session)],
     );
     const matches = await Promise.all(rows.rows.map((r) => deps.engine.runner.current(r.id)));
     const viewer = request.session?.accountId ?? null;
     const summaries = matches.map((m) => matchSummary(m, viewer, deps.engine.clockFacts(m)));
     // The caller's own matches in the same answer, so the lobby never shows two states (D39).
-    const mine = viewer === null ? [] : await myMatches(deps.pool, viewer, summaries);
+    const mine =
+      viewer === null
+        ? []
+        : await myMatches(deps.pool, viewer, summaries, mayTest(request.session));
     return { matches: summaries, mine };
   });
 }
@@ -105,7 +116,7 @@ function registerStateRoute(app: FastifyInstance, deps: MatchRouteDeps): void {
   app.get<{ Params: { code: string }; Querystring: WatchParams & { since?: string } }>(
     '/api/v1/matches/:code/state',
     async (request, reply) => {
-      const id = await matchIdByCode(deps.pool, request.params.code);
+      const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
       if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
       // Not in the match's command queue (fetches must not hold up draws): the shared
       // replay takes the logged events up to the match's current seq, so log and state
@@ -174,6 +185,18 @@ function createRefusal(
   return null;
 }
 
+// A round is a test round when the website says "Coming soon" now, or when a host or an admin
+// ticked "Test round" (K139; website mode only). A plain member's true is refused (403).
+async function testRoundOf(
+  request: FastifyRequest,
+  deps: MatchRouteDeps,
+  chosen: boolean | undefined,
+): Promise<boolean | 'refused'> {
+  if (!deps.website) return false;
+  if (chosen === true && !maySetTestRound(request.session)) return 'refused';
+  return chosen === true || (await deps.testersOnly?.current()) === true;
+}
+
 export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps): void {
   registerMatchList(app, deps);
   app.post('/api/v1/matches', async (request, reply) => {
@@ -187,10 +210,14 @@ export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps):
     }
     const refusal = createRefusal(request, deps, parsed.data);
     if (refusal !== null) return reply.status(refusal[0]).send({ code: refusal[1] });
+    const testRound = await testRoundOf(request, deps, parsed.data.testRound);
+    if (testRound === 'refused') return reply.status(403).send({ code: 'FORBIDDEN' });
     try {
       const input = presetInput(deps.presets, parsed.data, {
         ...toCreateInput(parsed.data),
+        // A test round is never listed on the website (the engine keeps it off).
         showOnWebsite: website(deps, parsed.data),
+        testRound,
       });
       if (input === 'invalid') return await reply.status(400).send({ code: 'VALIDATION_FAILED' });
       if (input === 'unavailable')
@@ -202,7 +229,7 @@ export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps):
     }
   });
   app.get<{ Params: { code: string } }>('/api/v1/matches/:code', async (request, reply) => {
-    const id = await matchIdByCode(deps.pool, request.params.code);
+    const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
     if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
     const m = await deps.engine.runner.current(id);
     return matchSummary(m, request.session?.accountId ?? null, deps.engine.clockFacts(m));
@@ -211,7 +238,7 @@ export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps):
   app.post<{ Params: { code: string } }>('/api/v1/matches/:code/join', async (request, reply) => {
     const accountId = requirePermission(request, reply, 'match.join');
     if (accountId === null) return reply;
-    const id = await matchIdByCode(deps.pool, request.params.code);
+    const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
     if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
     try {
       await deps.engine.join(id, accountId, true);

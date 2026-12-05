@@ -6,7 +6,7 @@
  * Responsibility: load the design system (the shared fonts, tokens and motion of
  *                 @seasonal/kit, then the game's own tokens, the kit's shell controls, header,
  *                 call slot, result frame, season icons and base components, the game's base styles and
- *                 key-moment motion from @sbr/ui) and the Quick Test's motion styles, then render the app shell
+ *                 key-moment motion from @sbr/ui) and the Test a match's motion styles, then render the app shell
  *                 inside the session provider. Development-only parts (quick sign-in, Quick
  *                 Test, bots) follow Vite's DEV flag, so production builds leave them out.
  * Depends on:     react-dom, @seasonal/kit (CSS), @sbr/ui (CSS), ./shell/*, ./motion.css

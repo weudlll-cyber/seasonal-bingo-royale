@@ -35,10 +35,12 @@ import { registerDemoLeague } from '../dev/demoLeague.js';
 import type { DevClock } from '../dev/devClock.js';
 import type { MatchRuntime } from '../match/runtime.js';
 import type { LiveViews } from '../view/liveViews.js';
+import type { TestersOnlyState } from '../website/testersOnlyState.js';
 import { registerAdminRoutes } from './routes/admin.js';
 import { registerAdminAccounts } from './routes/adminAccounts.js';
 import { registerFlatSettings, type FlatPage } from './routes/adminFlatSettings.js';
 import { registerAdminLeagueRoutes } from './routes/adminLeague.js';
+import { registerAdminTestRounds } from './routes/adminTestRounds.js';
 import { registerAdminTechnical } from './routes/adminTechnical.js';
 import { registerAdminPresetRoutes } from './routes/adminPresets.js';
 import { registerAdminSettingsRoutes } from './routes/adminSettings.js';
@@ -82,6 +84,8 @@ export interface GameRouteDeps {
   readonly technical: LiveTechnical;
   // Ended sessions lose their sockets (Players and accounts).
   readonly sessionEnds: SessionEnds;
+  // Website mode: "Coming soon" now; a match started then is a test round (K139).
+  readonly testersOnly: TestersOnlyState | null;
 }
 
 // The matches, Verify, the leaderboards and profiles; in development the time travel.
@@ -101,6 +105,7 @@ export function registerGameRoutes(fastify: FastifyInstance, deps: GameRouteDeps
     // A new match plays a published preset (§8 (b); the Organizer's choice, §3).
     presets: deps.presets,
     screens,
+    testersOnly: deps.testersOnly,
   });
   // The open sign-ups the hosts marked for the website (D50; empty in standalone installs).
   registerOpenRounds(fastify, {
@@ -137,6 +142,8 @@ function registerAdminArea(fastify: FastifyInstance, deps: GameRouteDeps): void 
     startedAt: Date.now(),
     switches: deps.switches,
   });
+  // An admin deletes a test round, or all of them (K139).
+  registerAdminTestRounds(fastify, { pool: deps.pool, engine: deps.match.engine });
   registerAdminSettingsRoutes(fastify, {
     pool: deps.pool,
     settings: deps.settings,

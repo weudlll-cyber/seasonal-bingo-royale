@@ -29,6 +29,9 @@ export interface MatchSummary {
   readonly countsForLeaderboard: boolean;
   // Listed on the Seasonal Entertainment website while the sign-up is open (D50).
   readonly showOnWebsite: boolean;
+  // A test round (K139): it counts nowhere; its screens carry the kit's TEST badge. Absent from
+  // a server that predates test rounds.
+  readonly testRound?: boolean;
   readonly settings: {
     readonly markingMode: 'auto' | 'manual';
     readonly missedNumbers: QuickTestResult['missedNumbers'];

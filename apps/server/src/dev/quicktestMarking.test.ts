@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/src/dev/quicktestMarking.test.ts
  * @module server/dev
- * @brief  Quick Test marking is per player: bots mark on the draw in manual mode (01 §6).
+ * @brief  Test a match marking is per player: bots mark on the draw in manual mode (01 §6).
  *
  * Responsibility: with seed `probe-1` and the owner tapping, check that every bot gets
  *                 its cellMarked right after the draw (before the window closes), the standings after round 1 are
@@ -43,7 +43,7 @@ const valueAt = (card: Card, cell: number): number | null => {
   return c === undefined || c.kind === 'free' ? null : c.value;
 };
 
-describe('Quick Test in manual marking mode (01 §6)', () => {
+describe('Test a match in manual marking mode (01 §6)', () => {
   const round = firstRound(result.events);
   const started = round[0];
   const cards = started?.type === 'roundStarted' ? started.cardsByPlayer : {};

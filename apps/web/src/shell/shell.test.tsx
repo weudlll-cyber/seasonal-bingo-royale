@@ -4,10 +4,10 @@
  * @module web/shell
  * @brief  The app shell: routes, the dev-only quick sign-in, the host link by permission.
  *
- * Responsibility: hashes map to the lobby, match, host and Quick Test screens and back;
+ * Responsibility: hashes map to the lobby, match, host and "Test a match" screens and back;
  *                 the quick sign-in buttons "Sign in as host" / "Sign in as player 1/2/3"
  *                 exist only in development (production passes dev=false); "Host a match"
- *                 shows only with `match.create`; the Quick Test link only in development; in
+ *                 shows only with `match.create`; the "Test a match" link only in development; in
  *                 website mode "← Seasonal Entertainment" leads to /games in the same tab, and a
  *                 standalone install (local mode, or no mode said) has no such link.
  * Depends on:     @testing-library/react, ./AppShell, ./router, ./session
@@ -87,11 +87,11 @@ describe('app shell', () => {
     expect(screen.getByTestId('dev-sign-in-host').textContent).toBe('Sign in as host');
     expect(screen.getByText(/One window holds one sign-in/)).toBeTruthy();
     expect(screen.getByTestId('dev-sign-in-player-3').textContent).toBe('Sign in as player 3');
-    expect(await screen.findByText('Quick Test')).toBeTruthy();
+    expect(await screen.findByText('Test a match')).toBeTruthy();
     cleanup();
     await renderShell(false);
     expect(screen.queryByTestId('dev-menu')).toBeNull();
-    expect(screen.queryByText('Quick Test')).toBeNull();
+    expect(screen.queryByText('Test a match')).toBeNull();
     // Its address opens the lobby in a production build (its server route is dev-only).
     cleanup();
     window.location.hash = '#/quicktest';

@@ -7,7 +7,7 @@
  *                 Negative deltas and deltas past the window return 0; this matches
  *                 "a tap within speedWindowMs after the draw earns a speed bonus" (01 §6).
  *                 The same bonus as steps over whole milliseconds, for a screen that
- *                 shows it without computing it (the Quick Test, audit-3 H6).
+ *                 shows it without computing it (the Test a match, audit-3 H6).
  * Depends on:     nothing
  * Used by:        @sbr/application (taps), apps/server (client view), ../index
  * Spec:           docs/spec/01-game-design.md §6, §8.1

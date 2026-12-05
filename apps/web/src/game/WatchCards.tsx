@@ -12,10 +12,11 @@
  *                 card keeps its slot while its player stays in the set, so the cards do not jump.
  *                 A followed player's card alone and larger with "Back to the top 4"; when that
  *                 player goes out, the top again with a line saying so.
- * Depends on:     react, ../components/CardGrid, ./labels, ../playback, ../types, ./watch.css
+ * Depends on:     react, @seasonal/kit/react (useScrollTabStop), ../components/CardGrid, ./labels, ../playback, ../types, ./watch.css
  * Used by:        ./ArenaCards
  * Spec:           docs/spec/01-game-design.md §13 (D24)
  */
+import { useScrollTabStop } from '@seasonal/kit/react';
 import { useRef, type ReactElement } from 'react';
 
 import { CardGrid } from '../components/CardGrid.js';
@@ -34,6 +35,7 @@ interface WatchCardsProps {
 
 export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): ReactElement {
   const slots = useStableSlots(watch.top);
+  const stop = useScrollTabStop();
   const target =
     followed === null ? undefined : view.standings.find((p) => p.accountId === followed);
   const following = target !== undefined && !target.eliminated;
@@ -54,8 +56,9 @@ export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): 
           Back to the top 4
         </button>
       ) : null}
-      {/* On a phone the cards scroll sideways: a named tab stop (WCAG 2.1.1). */}
-      <div className="watch-grid" role="group" aria-label="Watched cards" tabIndex={0}>
+      {/* On a phone the cards scroll sideways: the kit makes the row a tab stop while it scrolls
+          (WCAG 2.1.1). */}
+      <div className="watch-grid" role="group" aria-label="Watched cards" ref={stop}>
         {names.map((name) => {
           const player = view.standings.find((p) => p.accountId === name);
           return player === undefined ? null : (

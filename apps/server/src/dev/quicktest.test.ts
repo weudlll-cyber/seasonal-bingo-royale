@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/src/dev/quicktest.test.ts
  * @module server/dev
- * @brief  Unit test for the Quick Test runner (WP-08 acceptance smoke).
+ * @brief  Unit test for the Test a match runner (WP-08 acceptance smoke).
  *
  * Responsibility: feed the runner one fixed seed per game type and check the
  *                 invariants the owner's manual acceptance depends on: the result is

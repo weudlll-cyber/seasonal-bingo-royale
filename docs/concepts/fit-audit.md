@@ -558,3 +558,23 @@ Between rounds and at the result the card stands below the recap and the placeme
 **The open chat sheet on a 320×568 phone during a live round (sk-preview, 4490):** not looked at (the narrowed looks ran against the test server, not the preview).
 
 The sweep's own result: docs/MORNING.md.
+
+## 17. After the kit v0.51.0 (2026-12-04)
+
+**The result placings (K138, amended).** Bingo's result is the kit's `ResultFrame` as a dense **panel**, and the kit's first-three-rows rule (`usePlacingsFloor`, `--sk-places-min`) and its sweep check (`resultLines`) skip a panel, which keeps its own heights. So nothing in the result's layout changed with the kit, and there is no per-size table of before and after: the sweep (full matrix, run 47224872358 on `feat/kit-0.51`) found nothing on `website-results-player`, `-spectator`, `-console`, `website-results-divider-player` and `-console` at any of the kit's sizes, the edges, 16 px and 32 px, with and without the docked chat. That covers Bingo's own floors: the first three standings rows at the desktop sizes, and the first seven places of the docked result at 1280×720 (now counted with `first: true`, after the result's own scroller has brought them into view). No size list exists for either; no work-around. Where the kit's rule should hold for a panel is a kit finding (kit-adoption.md §17).
+
+**A tab stop that went with the kit's hook (the one finding of the sweep).** With the always-on `tabIndex` gone from the watched cards' row (it scrolls sideways only, `useScrollTabStop` since v0.49.3), the spectator's card column `.wide-mid` had no focusable part inside it, and axe's `scrollable-region-focusable` named it at 1920×950 and a 32 px root font on `website-interlude-spectator` (the column scrolls there). The column is now the kit's tab stop while it scrolls (`Cards` in `WideArena.tsx`). Re-checked with the sweep workflow on that screen only (`probe,floors,axe`).
+
+**The compare (K140):** 38 captures of 19 screens, one changed: the admin overview's "running for N min" (server uptime, not the kit). docs/MORNING.md.
+
+**The open chat sheet on a 320×568 phone during a live round (sk-preview, 4490):** looked at and measured on 2026-12-04 (organiser, a royale with 20 bots, a round live with a number drawn). No page scroll (document 320 × 568). The bar is 44 px high at y 493 to 537, whole; open, the sheet runs from y 201 to 542 with its head (title and the 44 px Close button) at y 261 to 305 and the chat frame at y 313 to 470, all inside the window. The stand-in's chat page has no input field (the real one is the website's), so the field itself could not be measured here. Nothing to fix.
+
+## 18. The result's placings at v0.52.1 (2026-12-04)
+
+K138 now covers a panel result. Bingo's result is the kit's `ResultFrame` as a panel, and the sweep's kit check of its first three placings (`resultLines`) runs on every screen with a `first` floor, so the one declaration of the seven places at 1280×720 (`e2e/acceptance/kitSweep.ts`) also brings the kit's rule to `website-results-player`, `-spectator`, `-console` and `-divider-player` at every size of the sweep and at 16 and 32 px. The full matrix (run 47292903622) found nothing for the kit's rule; seven places at 1280×720 held.
+
+A floor of three at every size and font that I added at first (`first: true`, `fonts: [16, 32]`) found "0 of the first 3" at 1024×600, 959×600, 390×844 and 320×568 at 32 px on all four result screens. It is not the kit's rule: K138 accepts a scroll where head, the reveal's 4 rem and three real rows do not fit, which is the case there. The floor was removed (`0806866`); the narrowed re-check of the four result screens (run 47300054893, `probe,floors,axe`) is green.
+
+The spectator's card column (`.wide-mid`) needs no tab stop of Bingo's own any more: the kit's `useScrollTabStop` gives a scrolling ancestor with nothing focusable `tabindex="0"` (v0.52.1). The full matrix had no axe finding on `website-interlude-spectator` at 1920×950 and 32 px.
+
+The open chat sheet at 320×568: see §17 (looked at on 2026-12-04, nothing to fix).

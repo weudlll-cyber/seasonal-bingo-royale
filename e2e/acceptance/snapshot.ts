@@ -1,7 +1,7 @@
 /**
  * @file   e2e/acceptance/snapshot.ts
  * @module e2e/acceptance
- * @brief  One read of everything the Quick Test shows, for the acceptance checks.
+ * @brief  One read of everything the Test a match shows, for the acceptance checks.
  *
  * Responsibility: collect in a single page.evaluate the header (round, draws), the draw
  *                 ticker, the owner's cells, status panel, bonus and feedback, the

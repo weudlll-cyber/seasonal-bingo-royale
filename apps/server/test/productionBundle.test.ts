@@ -6,7 +6,7 @@
  * Responsibility: build the server bundle (build.mjs) and the player client (vite build)
  *                 into temporary folders and fail when any shipped file (source maps
  *                 aside: they quote the sources, comments included) contains a marker of
- *                 development code: the Quick Test route or page, the dev sign-in menu,
+ *                 development code: the Test a match route or page, the dev sign-in menu,
  *                 the time-travel route and its "Jump ahead" buttons, the demo league or the
  *                 development server address. The client ships the kit's early theme script
  *                 (theme-init.js, from @seasonal/kit's Vite plugin) and its page loads it.
@@ -28,7 +28,7 @@ const DEV_MARKERS = [
   '/dev/sign-in',
   'dev/demo-league',
   'Jump ahead',
-  'Quick Test',
+  'Test a match',
   '127.0.0.1:3900',
   '/dev/time-travel',
 ];
@@ -58,7 +58,7 @@ describe('production bundles', () => {
     expect(markersIn(dir)).toEqual([]);
   }, 60_000);
 
-  it('leave Quick Test, the dev sign-in and the dev server address out of the client; ship the early theme script', () => {
+  it('leave Test a match, the dev sign-in and the dev server address out of the client; ship the early theme script', () => {
     const dir = path.join(out, 'web');
     const vite = path.join(WEB_DIR, 'node_modules/vite/bin/vite.js');
     run(WEB_DIR, [vite, 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error']);

@@ -1,9 +1,9 @@
 /**
  * @file   packages/contracts/src/view/clientView.ts
  * @module contracts/view
- * @brief  The payload the player client folds: Quick Test result and live match view.
+ * @brief  The payload the player client folds: Test a match result and live match view.
  *
- * Responsibility: the wire shapes of one view for the Quick Test and a live match (cards,
+ * Responsibility: the wire shapes of one view for the Test a match and a live match (cards,
  *                 the client's event union with only the fields it reads, players, the
  *                 owner's effect status, stage plan, timing and scoring settings, the
  *                 season effects, what each cut did, the watched cards of players still in
@@ -174,7 +174,7 @@ export interface WatchView {
   readonly oneToGo: Readonly<Record<string, readonly string[]>>;
 }
 
-// One view for the Quick Test and a live match.
+// One view for the Test a match and a live match.
 export interface QuickTestResult {
   readonly gameType: GameType;
   readonly markingMode: MarkingMode;
@@ -188,7 +188,7 @@ export interface QuickTestResult {
   readonly speedWindowMs: number;
   readonly pointsPerMark: number;
   // The speed bonus the server scores a tap with: a tap `untilMs` or less after its draw
-  // (after the previous step) earns `bonus`, 0 past the last step. The Quick Test shows it
+  // (after the previous step) earns `bonus`, 0 past the last step. The Test a match shows it
   // without computing it (audit-3 H6).
   readonly speedBonusSteps: readonly { readonly untilMs: number; readonly bonus: number }[];
   readonly tickedPrizes: readonly string[];
@@ -218,6 +218,6 @@ export interface QuickTestResult {
   // the live standings order players with equal points by it.
   readonly rankedIn?: readonly string[];
   // Recaps of royale rounds followed by a pause (D20): in a live match the one of the
-  // pause now running, in the Quick Test every such round. Absent when there is none.
+  // pause now running, in the Test a match every such round. Absent when there is none.
   readonly recaps?: readonly RoundRecap[];
 }

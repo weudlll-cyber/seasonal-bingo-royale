@@ -37,7 +37,12 @@ const TIMING = [
   'adminScreens.spec.ts',
   'adminTechnical.spec.ts',
 ];
-const ACCEPTANCE = process.env['SBR_ACCEPTANCE'] === '1' ? [] : ['acceptance/**'];
+// The test-rounds spec runs in the kit's website preview (./preview.config), never here.
+const PREVIEW = ['testRoundsPreview.spec.ts'];
+const ACCEPTANCE = [
+  ...PREVIEW,
+  ...(process.env['SBR_ACCEPTANCE'] === '1' ? [] : ['acceptance/**']),
+];
 const ALL_BROWSERS = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   { name: 'firefox', use: { ...devices['Desktop Firefox'] } },

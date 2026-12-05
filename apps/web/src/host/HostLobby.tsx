@@ -125,7 +125,9 @@ function StartControls({
           }}
         />
       ) : null}
-      {website ? <WebsiteBox match={match} counting={counting} call={call} /> : null}
+      {website && !match.testRound ? (
+        <WebsiteBox match={match} counting={counting} call={call} />
+      ) : null}
       {match.tooFewAtStart ? (
         <p className="lobby-error" role="status" data-testid="host-too-few">
           Not enough players at the start time — start it yourself or abort.

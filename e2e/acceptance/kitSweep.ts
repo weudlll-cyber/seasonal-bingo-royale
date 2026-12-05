@@ -167,6 +167,11 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
     on: /^website-results-/,
     selector: '.sk-result .podium-step, .sk-result .rank-row',
     least: 7,
+    // The first 7 places, counted after the result's own scroller has brought them into view
+    // (kit v0.50.1, K138): a game's floor above the kit's 3. The kit's own check of the first 3
+    // places (K138, a panel result too since v0.52.1) runs at every size and font on any screen
+    // with a `first` floor, so this one declaration brings it to the result screens.
+    first: true,
     decision: 'owner decision of 2026-11-24',
     sizes: [sizeOf('1280x720')],
   },

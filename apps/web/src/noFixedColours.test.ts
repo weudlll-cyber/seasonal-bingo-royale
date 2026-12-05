@@ -4,7 +4,7 @@
  * @brief  No component hard-codes a colour: every screen works in the light and dark theme.
  *
  * Responsibility: the kit's guard (`findFixedColours`) over every .tsx file of the client (the
- *                 Quick Test included): colours come from the @sbr/ui and kit tokens (the season
+ *                 Test a match included): colours come from the @sbr/ui and kit tokens (the season
  *                 colours from ./types). A fixed dark colour would break the light theme.
  * Depends on:     @seasonal/kit/testing
  * Spec:           docs/spec/01-game-design.md §13

@@ -7,7 +7,7 @@
  * Responsibility: the start form and the live controls name marking, missed numbers and
  *                 draws in words that never use "auto" alone; the form sends the chosen
  *                 missed-number rule and timed-draw gap; when the owner taps, the card
- *                 shows the speed bonus apart from the points with the Quick Test note,
+ *                 shows the speed bonus apart from the points with the Test a match note,
  *                 the limitation is stated, a missed number follows the chosen rule and
  *                 the seasons counter comes from the server, not from local taps.
  * Depends on:     @testing-library/react, ./StartForm, ./DrawControls, ../quicktest/Simulation,
@@ -126,14 +126,14 @@ const wait = (ms: number) =>
   });
 const cell0 = () => screen.getByTestId('owner-cell-0').getAttribute('data-marked');
 
-describe('the owner taps (Quick Test)', () => {
+describe('the owner taps (Test a match)', () => {
   it('states the limitation and shows the speed bonus apart from the points', async () => {
     await startHostRun({ kind: 'autoMarkAfter', delayMs: 5000 });
     expect(screen.getByTestId('quicktest-limitation').textContent).toContain(
       'computed on the server before playback',
     );
     expect(screen.getByTestId('owner-bonus').textContent).toBe(
-      '+0 speed bonus (not counted in Quick Test cuts)',
+      '+0 speed bonus (not counted in Test a match cuts)',
     );
   });
 

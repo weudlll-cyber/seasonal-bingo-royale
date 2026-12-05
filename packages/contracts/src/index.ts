@@ -6,7 +6,7 @@
  * Responsibility: Zod schemas and inferred types shared by server and clients: the
  *                 ruleset document and its defaults, the game-type enum, the classic prize
  *                 catalogue, the leaderboard defaults, the view the player client folds
- *                 (Quick Test and live match), the "While you were away" summary, the
+ *                 (Test a match and live match), the "While you were away" summary, the
  *                 async catch-up defaults, the leaderboard, profile and export
  *                 answers and the player's own matches (D39), the limits the server enforces on
  *                 forms and sends with the session (admin-area §8 (m)); later WPs add WS

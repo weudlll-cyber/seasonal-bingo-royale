@@ -57,6 +57,9 @@ export interface MatchRecord {
   readonly countsForLeaderboard: boolean;
   // Listed on the Seasonal Entertainment website while the sign-up is open (D50).
   readonly showOnWebsite: boolean;
+  // A test round (K139): started while the website shows the game as "Coming soon". Set at
+  // creation, never changed; it counts nowhere and only testers, hosts and admins see it.
+  readonly testRound: boolean;
   readonly settings: MatchSettings;
   readonly createdBy: string | null;
   readonly startsAt: number | null;

@@ -91,6 +91,9 @@ const ADMIN_ROUTES: readonly RouteCase[] = [
     body: { reason: '' },
     allow: ADMINS,
   },
+  // The test rounds' delete (K139), one and all.
+  { method: 'DELETE', path: '/api/v1/admin/test-rounds/:code', allow: ADMINS },
+  { method: 'DELETE', path: '/api/v1/admin/test-rounds', allow: ADMINS },
   { method: 'POST', path: '/api/v1/admin/maintenance', body: {}, allow: ADMINS },
   { method: 'POST', path: '/api/v1/admin/switches', body: {}, allow: ADMINS },
   { method: 'GET', path: '/api/v1/admin/history', allow: ADMINS },
@@ -406,6 +409,9 @@ describe('the authorization matrix: the admin area in website mode', () => {
     const app = await buildOn(kit.harness.pool, kit.harness.container.getConnectionUri(), WEBSITE);
     const made: string[] = [];
     const wrong: string[] = [];
+    // The game is closed to a visitor until the website's "Coming soon" flag is known (K139, fail
+    // closed after a start); a first sign-in, which says "open", makes the checks below about roles.
+    await webSession(app, 'player');
     for (const who of ['anonymous', 'guest', 'player', 'host', 'admin'] as const) {
       const s = who === 'anonymous' ? null : await webSession(app, who);
       if (s?.accountId) made.push(s.accountId);

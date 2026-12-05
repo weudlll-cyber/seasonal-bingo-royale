@@ -29,6 +29,8 @@ import { findSession, type Session, type SessionLengths } from '../auth/sessions
 import type { DbPool } from '../db/pool.js';
 import type { LocalEventBus } from '../match/eventBus.js';
 import { matchSummary } from '../http/routes/matchViews.js';
+import { socketMayEnter } from '../http/testersGate.js';
+import type { TestersOnlyState } from '../website/testersOnlyState.js';
 import type { LiveMetrics, TapMetrics } from '../http/routes/metrics.js';
 import type { LiveViews } from '../view/liveViews.js';
 import type { SessionEnds } from '@seasonal/kit/server';
@@ -62,6 +64,8 @@ export interface GatewayDeps {
   readonly trustedProxies: readonly string[];
   // The Technical section's session lengths, read when a socket's session is checked.
   readonly sessionLengths?: () => SessionLengths;
+  // Website mode: "Coming soon" now; a socket of someone who may not test is refused (K139).
+  readonly testersOnly?: TestersOnlyState | null | undefined;
 }
 
 export interface SocketData {
@@ -180,6 +184,9 @@ async function authenticate(socket: Socket, deps: GatewayDeps): Promise<Session>
   const session =
     token === null ? null : await findSession(deps.pool, token, deps.sessionLengths?.());
   if (session === null) throw new Error('UNAUTHORIZED');
+  // "Coming soon": only those who may test connect (K139), as for the API (../http/testersGate).
+  if (deps.testersOnly != null && !(await socketMayEnter(deps.testersOnly, session)))
+    throw new Error('TESTERS_ONLY');
   return session;
 }
 

@@ -15,6 +15,7 @@
  */
 import type { ReactElement } from 'react';
 
+import { TestMark } from '../components/TestMark.js';
 import type { DomainEventLike } from '../types.js';
 import { EndActions } from './EndActions.js';
 import type { LiveState } from './useLiveMatch.js';
@@ -34,6 +35,7 @@ export function MatchCancelled({
   return (
     <section className="sk-panel sbr-stack" data-testid="match-cancelled">
       {titled ? <h1>{live.match.title}</h1> : null}
+      <TestMark round={live.match.testRound} />
       {/* One paragraph: who ended it, then the reason on the next line. */}
       <p>
         <span data-testid="cancelled-by">This match was cancelled by {by}.</span>
