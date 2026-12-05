@@ -9,7 +9,8 @@
  *                 with "out"; the name as a profile link where the screen gives one, or a
  *                 name that can be selected (a watcher follows that player, D24), the name
  *                 alone: no step badges in a match's rows (owner decision of 2026-11-26); and
- *                 the group labels ("Still in", "Out of the match" after a divider).
+ *                 the group labels ("Still in", "Out of the match" after a divider); a row that
+ *                 moved up since the draw before wears a "▲" with its name ("moved up").
  *                 Season marks have shapes and names, so colour never carries meaning alone.
  * Depends on:     react, ./SeasonSet, ../types, ./results.css
  * Used by:        ./Standings, ./FinalPlacement, ../game/InterludeCards
@@ -41,15 +42,23 @@ interface RankRowProps {
   readonly onSelect?: (() => void) | undefined;
   // The note already says the player is out ("out in cut 2 · 515 pts"): no "out" badge.
   readonly outNoted?: boolean;
+  // Moved up since the draw before (the live standings): a "▲" until the next draw.
+  readonly moved?: boolean;
 }
 
 export function RankRow(props: RankRowProps): ReactElement {
   const { rank, note, seasons, own, out } = props;
-  const className = `rank-row${own ? ' is-own' : ''}${out ? ' is-out' : ''}`;
+  const moved = props.moved === true;
+  const className = `rank-row${own ? ' is-own' : ''}${out ? ' is-out' : ''}${moved ? ' is-moved' : ''}`;
   return (
     <li className={className} {...props.attrs}>
       <span className="rank-num">#{rank}</span>
       <RankName {...props} />
+      {moved ? (
+        <span className="rank-moved" role="img" aria-label="moved up">
+          ▲
+        </span>
+      ) : null}
       {seasons === null ? null : <SeasonSet seasons={seasons} className="rank-seasons" />}
       <span className="rank-note">{note}</span>
       {out && props.outNoted !== true ? <span className="rank-out">out</span> : null}

@@ -11,7 +11,9 @@
  *                 (from the server); order and rule as 01 §7.5. The list scrolls on its own: a
  *                 named tab stop (WCAG 2.1.1). With `onFollow` (out player or spectator, D24)
  *                 names of players still in are buttons, else links to profiles (`profileHref`).
- * Depends on:     react, @seasonal/kit/react (useScrollHint), ./RankRow, ../playback, ../shell/session (useScreens),
+ *                 With `showMoves` a row that moved up since the draw before wears a "▲"
+ *                 (./useRankMoves).
+ * Depends on:     react, @seasonal/kit/react (useScrollHint), ./RankRow, ./useRankMoves, ../playback, ../shell/session (useScreens),
  *                 ../types,
  *                 ./matchSide.css
  * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
@@ -20,6 +22,7 @@
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 
 import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
+import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
 import './matchSide.css';
@@ -33,10 +36,17 @@ interface StandingsProps {
   readonly onFollow?: ((accountId: string) => void) | undefined;
   // Names link to profiles (the live match screen).
   readonly profileHref?: ProfileHref | undefined;
+  // Mark the rows that moved up since the draw before (the player's and spectator's screens).
+  readonly showMoves?: boolean;
 }
 
-export function Standings({ result, view, onFollow, profileHref }: StandingsProps): ReactElement {
+export function Standings(props: StandingsProps): ReactElement {
+  const { result, view, onFollow, profileHref, showMoves = false } = props;
   const royale = result.gameType === 'royale';
+  const moved = useRankMoves(
+    view.standings.map((p) => p.accountId),
+    view.drawsSoFar.length,
+  );
   const final = royale && result.stagePlan[view.currentStage]?.kind === 'final';
   const rows = useScreens().standingsRows;
   const shown = view.standings.filter((p, i) => i < rows || p.isOwner);
@@ -54,6 +64,7 @@ export function Standings({ result, view, onFollow, profileHref }: StandingsProp
       onFollow={onFollow}
       href={profileHref?.(player.accountId) ?? null}
       pinned={pin}
+      moved={showMoves && moved.has(player.accountId)}
     />
   );
   return (
@@ -124,6 +135,7 @@ interface RowProps {
   readonly href: string | null;
   // The copy of the viewer's row in the strip below the list.
   readonly pinned: boolean;
+  readonly moved: boolean;
 }
 
 function PlayerRow(props: RowProps): ReactElement {
@@ -142,6 +154,7 @@ function PlayerRow(props: RowProps): ReactElement {
       own={player.isOwner}
       out={player.eliminated}
       outNoted={noted}
+      moved={props.moved}
       onSelect={
         onFollow === undefined || player.eliminated
           ? undefined

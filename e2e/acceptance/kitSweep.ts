@@ -45,6 +45,7 @@ import {
 } from '@seasonal/kit/testing';
 
 import { REPO_ROOT } from '../devStack.js';
+import { ARENA_MOTION } from './arenaMotion.js';
 import { probe } from './fitProbe.js';
 import { SCAN, scanScreen } from './scrollScan.js';
 
@@ -187,6 +188,12 @@ const TEXT_SIZES: readonly IntendedPart[] = [
     decision: 'owner decision of 2026-11-01',
   },
   { selector: '[data-testid^="owner-cell-"]', decision: 'owner decision of 2026-11-20' },
+  // The arena look's captions and small balls: 14 px at least (owner decision of 2026-12-05).
+  {
+    selector: '.arena-caption, .arena-look .side-panel > h3, .arena-look .standings-panel > h3',
+    decision: 'owner decision of 2026-12-05',
+  },
+  { selector: '.last-ball', decision: 'owner decision of 2026-12-05' },
 ];
 
 // The own card's cells under the chat strip on a wide page stay 42 px, so the board is whole;
@@ -261,7 +268,7 @@ export async function kitLooks(
   try {
     const floors = floorsOf(screen);
     if (screen.startsWith('website-results-')) await dividerWithinFloor(page, screen);
-    const named = { name: screen, open: shown, floors };
+    const named = { name: screen, open: shown, floors, intendedMotion: ARENA_MOTION };
     const looks = await sweep(page, [named], {
       axe: finderOf(screen),
       intendedTextSizes: TEXT_SIZES,

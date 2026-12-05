@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+/**
+ * @file   apps/web/src/game/arenaLook.test.tsx
+ * @module web/game
+ * @brief  The arena look's parts: last numbers, who moved up, the won pill, the draw's dressing.
+ *
+ * Responsibility: "Last numbers" shows the five draws before the current ball, newest first, and
+ *                 keeps the newest for the tests and screen readers; in the pause the newest
+ *                 five; a row that moved up since the draw before is named until the next
+ *                 draw; a pattern turning to "mine" shows the pill in a status region and one
+ *                 already won at the start does not; a draw plays the machine's animation only
+ *                 when it arrives later (never at mount, never within the animation's length).
+ * Depends on:     @testing-library/react, ./LastNumbers, ./PatternWon, ./useDrawArrival,
+ *                 ../components/useRankMoves, ../test/quickTestFixture
+ * Spec:           docs/spec/01-game-design.md §13
+ */
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { useRankMoves } from '../components/useRankMoves.js';
+import type { PlaybackView } from '../playback.js';
+import { royaleFixture } from '../test/quickTestFixture.js';
+import { LastNumbers } from './LastNumbers.js';
+import { PatternWon } from './PatternWon.js';
+import { useDrawArrival } from './useDrawArrival.js';
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+const DRAWS = [1, 16, 31, 46, 61, 75, 2];
+
+describe('last numbers', () => {
+  it('shows the five draws before the current ball, newest first', () => {
+    render(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused={false} />);
+    const balls = document.querySelectorAll('.last-ball');
+    expect([...balls].map((b) => b.getAttribute('data-item'))).toEqual([
+      '75',
+      '61',
+      '46',
+      '31',
+      '16',
+    ]);
+    expect(screen.getByTestId('draw-newest').getAttribute('data-item')).toBe('2');
+  });
+
+  it('keeps every draw as a child of the ticker, as the plain ticker does (the play-throughs count them)', () => {
+    render(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused={false} />);
+    expect(screen.getByTestId('draw-ticker').children).toHaveLength(DRAWS.length);
+    expect(document.querySelectorAll('.last-older')).toHaveLength(1);
+  });
+
+  it('shows the newest five in the pause, with no newest mark', () => {
+    render(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused />);
+    const balls = document.querySelectorAll('.last-ball');
+    expect([...balls].map((b) => b.getAttribute('data-item'))).toEqual([
+      '2',
+      '75',
+      '61',
+      '46',
+      '31',
+    ]);
+    expect(screen.queryByTestId('draw-newest')).toBeNull();
+  });
+});
+
+describe('who moved up', () => {
+  it('names a row ranked higher than after the draw before, until the next draw', () => {
+    const { result, rerender } = renderHook(({ names, draws }) => useRankMoves(names, draws), {
+      initialProps: { names: ['a', 'b', 'c'], draws: 1 },
+    });
+    expect([...result.current]).toEqual([]);
+    rerender({ names: ['c', 'a', 'b'], draws: 2 });
+    expect([...result.current]).toEqual(['c']);
+    // The same draw, the order changes again: the mark stays as it was.
+    rerender({ names: ['c', 'b', 'a'], draws: 2 });
+    expect([...result.current]).toEqual(['c']);
+    // The next draw leaves the order as the last draw did: nobody moved since then.
+    rerender({ names: ['c', 'a', 'b'], draws: 3 });
+    expect([...result.current]).toEqual([]);
+  });
+});
+
+describe('the won pill', () => {
+  const result = royaleFixture();
+  const key = result.stagePlan[0]?.activePatterns[0] ?? 'row';
+  const viewWith = (mine: boolean): PlaybackView =>
+    ({
+      roundStage: 0,
+      roundPatterns: { [key]: { mine, firsts: [] } },
+    }) as unknown as PlaybackView;
+
+  it('shows a pill when a pattern turns to mine', () => {
+    const { rerender } = render(<PatternWon result={result} view={viewWith(false)} />);
+    expect(screen.getByTestId('pattern-won').textContent).toBe('');
+    rerender(<PatternWon result={result} view={viewWith(true)} />);
+    expect(screen.getByTestId('pattern-won').textContent).toMatch(/! \+\d+$/);
+    expect(screen.getByRole('status')).toBe(screen.getByTestId('pattern-won'));
+  });
+
+  it('shows none for a pattern already won when the screen opens', () => {
+    render(<PatternWon result={result} view={viewWith(true)} />);
+    expect(screen.getByTestId('pattern-won').textContent).toBe('');
+  });
+
+  it('takes the pill away after 2.4 s', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<PatternWon result={result} view={viewWith(false)} />);
+    rerender(<PatternWon result={result} view={viewWith(true)} />);
+    expect(screen.getByTestId('pattern-won').textContent).not.toBe('');
+    act(() => {
+      vi.advanceTimersByTime(2_400);
+    });
+    expect(screen.getByTestId('pattern-won').textContent).toBe('');
+  });
+});
+
+describe('the draw animation', () => {
+  it('plays for a draw that arrives later, not for one there at mount', () => {
+    const { result, rerender } = renderHook(({ n }) => useDrawArrival(n, 2_200, true), {
+      initialProps: { n: 3 },
+    });
+    expect(result.current).toBe(false);
+    rerender({ n: 4 });
+    expect(result.current).toBe(true);
+  });
+
+  it('skips a draw that follows another within the animation, and plays none when not allowed', () => {
+    const { result, rerender } = renderHook(({ n }) => useDrawArrival(n, 2_200, true), {
+      initialProps: { n: 3 },
+    });
+    rerender({ n: 4 });
+    rerender({ n: 5 });
+    expect(result.current).toBe(false);
+    const off = renderHook(({ n }) => useDrawArrival(n, 2_200, false), { initialProps: { n: 1 } });
+    off.rerender({ n: 2 });
+    expect(off.result.current).toBe(false);
+  });
+});

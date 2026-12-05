@@ -13,8 +13,9 @@
  *                 taps. Once eliminated: "Out in cut N" instead. Short (the wide match
  *                 screens, owner decision of 2026-11-28): the running effects in a few words,
  *                 the four season marks on one line with what all four give; at the end no
- *                 effect and no shield.
- * Depends on:     react, ./SeasonIcon, ../game/seasonText, ../playbackTypes, ../types
+ *                 effect and no shield. The short form also shows the place large ("21st",
+ *                 ../game/ordinal) over the line that names the rank.
+ * Depends on:     react, ./SeasonIcon, ../game/ordinal, ../game/seasonText, ../playbackTypes, ../types
  * Used by:        ./OwnerArea
  * Spec:           docs/spec/01-game-design.md §8.2, §8.3, §13; docs/spec/15-implementation-plan.md WP-08
  */
@@ -32,6 +33,7 @@ import {
   shieldSavedLine,
   shieldSentence,
 } from '../game/seasonText.js';
+import { ordinal } from '../game/ordinal.js';
 import type { ShieldSave } from '../playbackTypes.js';
 import {
   seasonColor,
@@ -76,6 +78,12 @@ export function OwnerStatusPanel(props: OwnerStatusPanelProps): ReactElement {
       // Scrolls where the column is short: a tab stop, so a keyboard can reach it (WCAG 2.1.1).
       tabIndex={0}
     >
+      {/* The wide screens' large place ("21st"), a picture of the rank the line below names. */}
+      {props.short === true ? (
+        <p className="place-big" aria-hidden="true">
+          {ordinal(rank)}
+        </p>
+      ) : null}
       <p className="owner-status-head">
         <strong>{accountId}</strong> · {String(points)} pts · rank #{String(rank)}
       </p>

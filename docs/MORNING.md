@@ -1,5 +1,51 @@
 # Morning sheet
 
+## 2026-12-05 (later): the arena look "A, calm" on `feat/arena-look` (draft PR #93, not merged)
+
+Owner decision of 2026-12-05: look "A, calm" for the live match. Spec: docs/spec/01-game-design.md §13 "The arena look"; concept: docs/concepts/arena-look.md. The reference images were not put in the repository.
+
+### Done
+
+- **Frameless playfield** on both arenas (wide and stacked), scoped by `.arena-look`; captions (bold, letter-spaced, muted, ≥14 px) instead of boxes. All testids, classes and roles kept.
+- **Ball machine** (`BallMachine`, aria-hidden): globe with 15 tumbling balls in the column colours, gold funnel, tube, cap and base; on a draw a small ball drops and grows into the ball. `drawTiming.ts` (pure, unit-tested) gives min(2.2 s, half the shortest gap); `useDrawArrival` plays it only for a draw that arrives later, never at mount, never within the animation's length. Glow, announcement and speed-window bar start at arrival. Reduced motion: still globe, ball in place.
+- **Last numbers** (five small balls, newest first), **card** (round cells, coloured letters, ring and pulse for a drawn number, fill on mark, check badge on season cells), **patterns list** with the won pill (royale), **large place** (`ordinal`), **standings** with a glass own row and the "▲ moved up" mark (`useRankMoves`).
+- **Sweep:** tumbling and draw animation declared as intended motion (`e2e/acceptance/arenaMotion.ts`, owner decision of 2026-12-05).
+- **Checks while building:** web typecheck, e2e typecheck, eslint of the touched files, web unit tests (new tests mutation-checked). `pnpm audit --audit-level high`: no high finding (4 moderate, below the threshold, not touched).
+
+### Checks and fixes (all on GitHub, except the one phone spec)
+
+- **Full sweep 47531419170: failed** (36 + 8 + 8 + 54 + 28 + 28 + 8 lines): the "▲" at 12 px (below 14 px, outside the text tokens), the sticky own row ("text covered" in every list longer than the box), one small control. Fixed in `85014a5` (the mark inherits the row's size; the own row is no longer sticky).
+- **CI 47532465359: failed** (`minTextSize`: two badges under 14 px; `realGame`: the ticker had six children, the play-through counts all draws; `playerFit` 360×640: the card 54 px below the window). Fixed in `c6622cf`.
+- **Sweep re-check 47539465839 (probe, floors, axe): failed** with one finding: `website-interlude-spectator` 1278×629, 2 of at least 4 watched cards in sight. **CI 47539691705 and 47544160156: failed** only in `playerFit` 360×640 (card bottom 640.578 against 640.5). Cause found with that one spec run locally: the letter discs were 1.9 rem tall, taller than the plain letters, on every card (so the watched cards too). Now 1.5 rem; on a low phone the "Last numbers" caption is left out (`d940704` first made it 1 px wide for screen readers, which `chatEmbed` counts as text spilling its box at 32 px; CI 47547082048 failed on that alone, and the spec passes locally after `display: none`; the ticker is a region with its own name). Earlier: `83d8f49` made the phone's last-number balls 2 rem, which did not move the figure). The phone spec passes locally; this last commit's CI and a re-check of the spectator screen are named in the chat message.
+- **Sweep 47547082017** (screen `website-interlude-spectator`, probe, floors, axe, after `d940704`): **passed**, so the spectator's watched cards are back at four at 1278×629.
+- Runs: 1 full sweep, 3 narrow sweeps, 4 CIs of the PR (47532465359, 47539691705, 47544160156, 47547082048: all failed, each on something else, the last only on `chatEmbed`), 4 local runs of one browser spec each (`playerFit` three times, `chatEmbed` twice).
+- **CI 47549751133 on `1d75fd9`: green** (all checks), CodeQL 47549750893: green. The PR is a draft and not merged. The full sweep was run once (47531419170); after its fixes only the narrow re-checks above ran, so the arena look has not had a second full sweep: the nightly one on master, or `sweep.yml` by hand on this branch, would be that.
+
+### Forks decided (today's behaviour kept where the design was silent)
+
+- "first: <name>" of a pattern is for screen readers only (hidden visually); `draw-newest` stays visually hidden.
+- `rank #N` text stays beside the large "21st".
+- The own row is not sticky (the first sweep, run 47531419170, reported "text covered" for every row it passed): the kit's strip below the list keeps it in view, as before. Spec asked for "stays visible"; it does, by the strip.
+- The won pill and "▲" are royale/arena only; the host console shows neither and keeps the plain ball.
+- On a phone the globe and tube show only in windows higher than 800 px; lower ones show the ball alone (CI's playerFit, 360×640: the card ended 54 px below the window with the machine). The spec's "no more scroll than today" wins over "the globe about 96 px".
+- The draw ticker keeps every draw as a child (older ones hidden), as the plain ticker did: the play-throughs count them (CI's realGame failed on 7 against 6).
+- The old panel styles stay, because the host console and the Test a match page still use them.
+
+### Counts and noticed
+
+- Branch against master: 34 files, +1569 / −74 (new: BallMachine 69, ArenaBall 59, LastNumbers 81, PatternWon 61, drawTiming 41, useDrawArrival 33, ordinal 18, useRankMoves 42, arenaLook.css 321, arenaCards.css 151, ballMachine.css 192, three test files). `MatchScreen.tsx` +65 and `WideBall.tsx` +66 changed most among the old files.
+- **Noticed, left:** `arenaLook.css` is 321 lines (the 300-line rule is enforced by eslint for source files only; split into captions/standings/patterns if you want it enforced for CSS). `CurrentBall` carried an undefined `sbr-anim-draw` class and an unused reduced-motion hook: removed.
+- Reused: `ScrollBox`, `useReducedMotion`, `cellBoxStyle`, `ballLabel` (now through the new `columnLetter`), `ASYNC_CATCH_UP`.
+- New dependencies: none.
+
+### Needs your word
+
+- Look at it (Test a match as a player in a royale and as a spectator; a pause between rounds; the end of a match; light and dark; 1280×720 and a phone size), then say whether PR #93 may be merged.
+
+### Kit findings
+
+- None new.
+
 ## 2026-12-05: PR #90 merged, compare cleaned, release v1.2.0 and its rehearsal
 
 Owner decisions of 2026-12-04/05: the owner looked at the compare and played the branch (test rounds with "Coming soon" on and off, the host's switch, a member's view): accepted; merge; release v1.2.0 (a one-time permission for this one tag).
