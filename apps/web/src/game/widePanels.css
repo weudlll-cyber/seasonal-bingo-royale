@@ -248,6 +248,12 @@
   white-space: nowrap;
 }
 
+/* The host console's line wraps like text instead of being cut or hidden. */
+.patterns-line--wrap {
+  overflow: visible;
+  white-space: normal;
+}
+
 /* In a low window the line does not fit under the recap. */
 @media (max-height: 619px) {
   .patterns-line {

@@ -6,9 +6,11 @@
  *
  * Responsibility: every pattern active in the round's stage with its points, in one line; shown
  *                 only where the whole line fits its column (else nothing: the round's panel
- *                 names them). Display only.
+ *                 names them). With `wrap` (the host console, owner decision of 2026-12-06,
+ *                 evening) it is always shown and wraps like text at a large font: no scroll box,
+ *                 no scrollbar. Display only.
  * Depends on:     react, ../game/labels, ../playback (types), ../types
- * Used by:        ../game/WideArena
+ * Used by:        ../game/WideArena, ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §8.1, §13; docs/concepts/fit-audit.md §12
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
@@ -20,9 +22,11 @@ import type { QuickTestResult } from '../types.js';
 export function PatternsLine({
   result,
   view,
+  wrap = false,
 }: {
   readonly result: QuickTestResult;
   readonly view: PlaybackView;
+  readonly wrap?: boolean;
 }): ReactElement | null {
   const keys = result.stagePlan[view.roundStage]?.activePatterns ?? [];
   const line = useRef<HTMLParagraphElement>(null);
@@ -39,14 +43,18 @@ export function PatternsLine({
   }, []);
   useLayoutEffect(() => {
     const el = line.current;
-    if (fits && el !== null && el.scrollWidth > el.clientWidth + 1) setFits(false);
+    if (!wrap && fits && el !== null && el.scrollWidth > el.clientWidth + 1) setFits(false);
   });
-  if (keys.length === 0 || !fits) return null;
+  if (keys.length === 0 || (!wrap && !fits)) return null;
   const parts = keys.map(
     (key) => `${prizeName(key)} ${String(result.patternPoints[key] ?? 0)} pts`,
   );
   return (
-    <p ref={line} className="patterns-line" data-testid="patterns-line">
+    <p
+      ref={line}
+      className={wrap ? 'patterns-line patterns-line--wrap' : 'patterns-line'}
+      data-testid="patterns-line"
+    >
       Patterns this round: {parts.join(' · ')}
     </p>
   );
