@@ -137,10 +137,7 @@
 }
 
 .league-stats > div {
-  padding: var(--sk-space-1) var(--sk-space-2);
-  border: 1px solid var(--sk-color-border);
-  border-radius: var(--sk-radius);
-  background: var(--sk-color-surface-2);
+  padding: var(--sk-space-1) 0;
 }
 
 .league-stats dt {

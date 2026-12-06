@@ -18,10 +18,7 @@
   display: grid;
   gap: var(--sk-space-1);
   justify-items: start;
-  padding: var(--sk-space-2);
-  border: 1px solid var(--sk-color-success);
-  border-radius: var(--sk-radius);
-  background: var(--sk-color-surface-2);
+  padding: var(--sk-space-1) 0;
 }
 
 /* Desktop: one compact line (text, then the button) so the play area keeps its height. */

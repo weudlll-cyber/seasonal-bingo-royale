@@ -195,11 +195,21 @@
   min-height: 0;
 }
 
+/* Dense rows (the kit's dense list: 24 px rows, 2 px apart) and the list takes the panel down
+   to its end, so no empty band stays under "More below" (owner decision of 2026-12-06). */
 .standings-panel .rank-list {
   --sk-scroll-gap: 2px;
+  flex: 1 1 auto;
+  gap: 2px;
+  align-content: start;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.standings-panel .rank-row {
+  min-height: 1.5rem;
+  padding-block: 0;
 }
 
 /* The viewer's row below the list while the list has it out of view (./Standings). */

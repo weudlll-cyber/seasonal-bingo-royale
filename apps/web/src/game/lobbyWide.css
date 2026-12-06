@@ -34,24 +34,26 @@
 
 .my-matches--wide h2 {
   margin: 0;
-  font-size: var(--sk-font-size-body);
+  font-size: var(--sbr-fs-section);
   font-weight: var(--sk-font-weight-strong);
-  line-height: 2rem;
+  line-height: 1.5rem;
 }
 
+/* Two whole dense rows (2 x 24 px and the 2 px gap between); the kit's "More below" strip stands
+   under the box, never over a row. */
 .my-matches-box {
-  max-height: 4.25rem;
+  max-height: 3.25rem;
   overflow-y: auto;
 }
 
 .my-matches--wide .own-matches {
-  gap: 0;
+  gap: 2px;
 }
 
 .my-matches--wide .own-match {
   flex-wrap: nowrap;
   box-sizing: border-box;
-  min-height: 2rem;
+  min-height: 1.5rem;
   padding: 0;
   border-top: 0;
 }

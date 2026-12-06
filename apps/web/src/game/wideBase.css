@@ -110,12 +110,13 @@
 
 .wide-col .standings-panel .rank-list {
   grid-auto-rows: max-content;
+  gap: 2px;
 }
 
 /* Close enough that a long name with its marks and points stays one line. */
 .wide-col .standings-panel .rank-row {
   gap: 0.25rem;
-  min-height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem));
+  min-height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.5rem));
   padding: 0 0.25rem;
 }
 

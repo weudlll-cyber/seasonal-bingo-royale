@@ -1,0 +1,77 @@
+/**
+ * @file   apps/web/src/typeScale.css
+ * @module web
+ * @brief  Bingo's one type scale and line spacing for every screen (owner decision of 2026-12-06).
+ *
+ * Responsibility: defines the scale once (`--sbr-fs-*`, `--sbr-lh-*`, `--sbr-gap-*`) and applies it
+ *                 to the page title (h1), the section heading (h2, h3), the caption and the body
+ *                 text. Headings are recognisable but small. The current ball and the card
+ *                 numbers keep their own sizes (./game/ball.css, ./game/liveCard.css); a size that
+ *                 comes from the kit's own parts (header, game bar, dock, StartCard, ResultFrame,
+ *                 buttons, fields) stays the kit's. Nothing here overrides a kit token: the scale is
+ *                 Bingo's own, in rem, so the 32 px font setting still scales it; no size goes under
+ *                 the 14 px floor.
+ * Used by:        ./main.tsx (import, after the kit's CSS), ./game/*.css and the page styles (var)
+ * Spec:           docs/concepts/arena-look.md "The type scale and the spacing"
+ */
+:root {
+  /* Page title 24-28 px (scaled down on a phone), section heading 18 px, caption 14 px,
+     body 16 px, secondary text 15 px. */
+  --sbr-fs-title: clamp(1.5rem, 1.1rem + 0.9vw, 1.75rem);
+  --sbr-fs-section: 1.125rem;
+  --sbr-fs-caption: 0.875rem;
+  --sbr-fs-body: 1rem;
+  --sbr-fs-secondary: 0.9375rem;
+
+  /* Line spacing: body about 1.4, headings tight; rows 2-6 px apart, sections 12-20 px. */
+  --sbr-lh-body: 1.4;
+  --sbr-lh-head: 1.2;
+  --sbr-gap-row: 0.25rem;
+  --sbr-gap-section: 1rem;
+}
+
+.shell-main {
+  line-height: var(--sbr-lh-body);
+}
+
+.shell-main :is(h1, h2, h3, h4) {
+  margin-block: 0 var(--sbr-gap-row);
+  line-height: var(--sbr-lh-head);
+}
+
+.shell-main h1,
+.shell-main :is(.lobby-head, .arena-head, .match-head, .waiting) h1 {
+  font-size: var(--sbr-fs-title);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.shell-main :is(h2, h3),
+.shell-main .lobby-item h2,
+.shell-main .interlude--compact h3,
+.shell-main .away-summary__head h2,
+.shell-main .log-sheet__head h2 {
+  font-size: var(--sbr-fs-section);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+/* The caption: the small uppercase label over a part of a screen. */
+.shell-main .sbr-caption,
+.shell-main :is(.side-panel, .standings-panel) > h3 {
+  color: var(--sk-color-text-muted);
+  font-size: var(--sbr-fs-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.shell-main :is(ul, ol) {
+  margin-block: 0;
+}
+
+.shell-main :is(.sbr-muted, small) {
+  font-size: var(--sbr-fs-secondary);
+}
+
+/* Sections of one screen stand 16 px apart; their rows 4 px. */
+.shell-main .sbr-stack {
+  gap: var(--sbr-gap-section);
+}

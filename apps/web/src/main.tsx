@@ -35,6 +35,9 @@ import '@sbr/ui/base.css';
 import '@seasonal/kit/motion.css';
 import '@sbr/ui/motion.css';
 import './motion.css';
+// Bingo's one type scale and no frames, after the kit's CSS (owner decision of 2026-12-06).
+import './typeScale.css';
+import './frameless.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

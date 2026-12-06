@@ -120,9 +120,9 @@
   min-width: 0;
   gap: var(--sk-space-1);
   margin: 0;
-  padding: var(--sk-space-2);
-  border: 1px solid var(--sk-color-border);
-  border-radius: var(--sk-radius);
+  padding: var(--sk-space-1) 0;
+  border: 0;
+  border-top: 1px solid var(--sk-color-border);
 }
 
 .prize-grid {

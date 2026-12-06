@@ -31,7 +31,7 @@
 
 .match-head h1 {
   margin: 0;
-  font-size: var(--sk-fit-font-size-title);
+  font-size: var(--sbr-fs-title);
   overflow-wrap: anywhere;
 }
 
@@ -115,7 +115,7 @@
 
 .log-sheet__head h2 {
   margin: 0;
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sbr-fs-section);
 }
 
 .log-sheet__lines {
@@ -160,7 +160,7 @@
 }
 
 .interlude--compact h3 {
-  font-size: var(--sk-fit-font-size-body);
+  font-size: var(--sbr-fs-section);
 }
 
 .interlude--compact .rank-row {

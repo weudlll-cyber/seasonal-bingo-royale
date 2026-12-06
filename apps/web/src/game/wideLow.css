@@ -105,7 +105,7 @@
    panels' headings, one row of numbers. */
 @media (max-height: 619px) {
   .wide .match-head h1 {
-    font-size: var(--sk-fit-font-size-lead);
+    font-size: var(--sbr-fs-section);
   }
 
   .wide-left .arena-ball .ball {

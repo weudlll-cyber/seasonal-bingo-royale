@@ -15,11 +15,11 @@
 .lobby-head h1,
 .arena-head h1,
 .waiting h1 {
-  font-size: var(--sk-font-size-title);
+  font-size: var(--sbr-fs-title);
 }
 
 .lobby-item h2 {
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sbr-fs-section);
 }
 
 .lobby-error {
@@ -66,6 +66,8 @@
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
   gap: var(--sk-space-1);
+  /* No frame: a thin line tells the entries apart. */
+  border-top: 1px solid var(--sk-color-border);
 }
 
 .lobby-item-head {
@@ -250,7 +252,7 @@
 
 .away-summary__head h2 {
   margin: 0;
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sbr-fs-section);
 }
 
 .away-summary ul {

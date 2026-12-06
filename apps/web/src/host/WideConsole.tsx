@@ -5,8 +5,9 @@
  *         2026-11-28).
  *
  * Responsibility: the match screens' head row (../game/MatchHead) with the code and status,
- *                 and columns by the match's moment: in a round, the ball, the newest numbers
- *                 and the log's link; the draw controls and abort; the standings. Between
+ *                 and columns by the match's moment: in a round (the arena look: no panels, the
+ *                 drawing machine with the current ball, the speed-window bar and the last
+ *                 numbers), the log's link; the draw controls and abort; the standings. Between
  *                 rounds, "Start next round" over the draw controls and abort in a column of
  *                 their own, so nothing covers them; the notices and the recap; the standings.
  *                 At the end the placement's list with its explanation and buttons under it,
@@ -61,7 +62,7 @@ export function WideConsole({
   return (
     <div
       ref={fitted}
-      className="host-console wide fit-window"
+      className="host-console arena-look wide fit-window"
       data-sk-game="bingo"
       data-testid="host-console"
       data-seq={live.seq}
@@ -119,6 +120,7 @@ function Round({ live, view }: Seen): ReactElement {
           view={view}
           tapping={live.view.markingMode !== 'auto'}
           last={10}
+          match={live.match}
         />
         <Prizes live={live} view={view} />
         <MatchLogLink banners={view.banners} />
