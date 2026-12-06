@@ -14,8 +14,8 @@
  *                 places are decided. No reveal: Bingo reveals nothing beyond its placings (the card
  *                 and the draws are on the screen). Names link to profiles when `profileHref` is
  *                 passed. The kit's `ResultFrame` carries it as a dense panel (`panel={{ level: 3 }}`,
- *                 `dense`, K93); its card look is taken off in ../frameless.css, ./results.css styles
- *                 Bingo's content.
+ *                 `dense`, K93; `frameless`, K144, so no card look); ./results.css styles Bingo's
+ *                 content.
  *                 In the wide form (owner decisions of 2026-11-28 and 2026-11-30) the frame
  *                 scrolls in a box of its own with a "More below" sign, and the line on how
  *                 places are decided stands under it, always in view.
@@ -61,8 +61,10 @@ export function FinalPlacement({
     <ResultFrame
       game="bingo"
       panel={{ level: 3 }}
-      // One card of small padding, the headline on one row with its lines (K93).
+      // One card of small padding, the headline on one row with its lines (K93); no frame around
+      // the parts (kit v0.54.0, K144).
       dense
+      frameless
       headline="Final placement"
       lines={wide ? null : rule}
       placings={<RankRows shown={shown} result={result} byId={byId} row={row} />}

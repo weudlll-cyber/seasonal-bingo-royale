@@ -24,24 +24,6 @@
   box-shadow: none;
 }
 
-/* The result frame's cards (kit css/frames.css `.sk-result-first, .sk-result-middle,
-   .sk-result-more` and css/frames-dense.css `.sk-result[data-sk-density='dense']`: a border, a
-   radius and the card colour) are taken off, so the final placement
-   stands on the page with thin dividers between its rows (owner decision of 2026-12-06, evening).
-   A kit wish is collected (docs/kit-adoption.md: a frameless result frame). */
-.sk-result,
-.sk-result-first,
-.sk-result-middle,
-.sk-result-more,
-.sk-result[data-sk-density='dense'],
-.sk-result[data-sk-density='dense'] > :is(.sk-result-first, .sk-result-middle, .sk-result-more) {
-  padding-inline: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
 /* A region or column that can take focus (a scroller reached by keyboard): no ring on a click,
    a thin one on keyboard focus only, never a frame-like outline (owner decision of 2026-12-06). */
 :is(.sk-scroll-box, [role='region'])[tabindex]:not(:focus-visible) {
