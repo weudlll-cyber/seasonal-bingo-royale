@@ -175,17 +175,12 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-.wide .sk-result .final-own {
-  font-size: var(--sk-fit-font-size-lead);
-}
-
 .wide .final-rule {
   margin: 0;
   font-size: var(--sk-fit-font-size-small);
 }
 
-.wide .sk-result .rank-row,
-.wide .sk-result .podium-step {
+.wide .sk-result .rank-row {
   min-height: max(var(--sk-floor-row), calc(var(--fit, 1) * var(--sk-space-3)));
   padding-block: 0;
 }

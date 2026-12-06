@@ -43,8 +43,7 @@ export function ArenaNotice({
     return (
       <>
         <FinalPlacement result={live.view} view={view} profileHref={playerHref} />
-        <EndActions host={false} code={live.match.code} />
-        <ResultCallLink />
+        <EndActions host={false} code={live.match.code} call />
       </>
     );
   }

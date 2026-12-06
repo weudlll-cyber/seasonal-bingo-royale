@@ -172,6 +172,19 @@
   padding-block: 0;
 }
 
+/* The final placement: plain rows, a thin divider between them, no grey box per row. */
+.sk-result .rank-row {
+  border-radius: 0;
+}
+
+.sk-result .rank-row:not(.is-own) {
+  background: none;
+}
+
+.sk-result .rank-row + .rank-row {
+  border-top: var(--sbr-rule);
+}
+
 /* "Top of the round": plain rows with thin dividers, no grey box per row (owner decision of
    2026-12-06, evening). */
 .interlude .rank-row {

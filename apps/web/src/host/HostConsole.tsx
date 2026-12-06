@@ -146,8 +146,7 @@ function HostLive({
       {view.finished ? (
         <div className="sbr-stack host-end">
           <FinalPlacement result={result} view={view} />
-          <EndActions host code={live.match.code} />
-          <ResultCallLink />
+          <EndActions host code={live.match.code} call />
         </div>
       ) : null}
       {/* Ball, drawn numbers and the newest lines beside the controls; the standings in

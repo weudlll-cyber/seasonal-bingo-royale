@@ -177,7 +177,7 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
   },
   {
     on: /^website-results-/,
-    selector: '.sk-result .podium-step, .sk-result .rank-row',
+    selector: '.sk-result .rank-row',
     least: 7,
     // The first 7 places, counted after the result's own scroller has brought them into view
     // (kit v0.50.1, K138): a game's floor above the kit's 3. The kit's own check of the first 3
@@ -204,9 +204,7 @@ const floorsOf = (screen: string): VisibleFloor[] =>
 // each result screen showed.
 export async function dividerWithinFloor(page: Page, screen: string): Promise<boolean> {
   const before = await page.evaluate(() => {
-    const parts = [
-      ...document.querySelectorAll('.sk-result :is(.podium-step, .rank-row, .rank-divider)'),
-    ];
+    const parts = [...document.querySelectorAll('.sk-result :is(.rank-row, .rank-divider)')];
     return parts.findIndex((part) => part.classList.contains('rank-divider'));
   });
   const within = before > 0 && before < 7;

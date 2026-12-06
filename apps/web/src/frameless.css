@@ -8,8 +8,8 @@
  *                 (./typeScale.css) or a thin divider line where a list needs one. The kit's
  *                 `.sk-panel` is only a layout box here; the page styles drop their own boxes at
  *                 the source (admin match, seasons overview, league stats, cut screen, create-form
- *                 steps). What stays framed is the kit's own (StartCard, ResultFrame, the dock and
- *                 its chat, the header and game bar), the controls (fields, segmented switch,
+ *                 steps). What stays framed is the kit's own (StartCard, the dock and its chat, the
+ *                 header and game bar), the controls (fields, segmented switch,
  *                 chips, start tiles), the alert strips and the floating popover; the list is in
  *                 docs/MORNING.md.
  * Used by:        ./main.tsx (import, after the kit's CSS and ./typeScale.css)
@@ -17,6 +17,20 @@
  */
 .sk-panel:not(.notice-strip),
 .sk-panel--inset {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* The result frame's cards (kit css/frames.css `.sk-result-first, .sk-result-middle,
+   .sk-result-more`: a border, a radius and the card colour) are taken off, so the final placement
+   stands on the page with thin dividers between its rows (owner decision of 2026-12-06, evening).
+   A kit wish is collected (docs/kit-adoption.md: a frameless result frame). */
+.sk-result-first,
+.sk-result-middle,
+.sk-result-more {
   padding-inline: 0;
   border: 0;
   border-radius: 0;

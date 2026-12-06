@@ -240,10 +240,7 @@ function ResultColumns(seen: Seen): ReactElement {
     <>
       <section className="wide-col wide-left">
         <FinalPlacement result={live.view} view={view} profileHref={playerHref} wide />
-        <div className="wide-links">
-          <EndActions host={false} code={live.match.code} />
-          <ResultCallLink />
-        </div>
+        <EndActions host={false} code={live.match.code} call />
       </section>
       {owner === undefined ? null : (
         <section

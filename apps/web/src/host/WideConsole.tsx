@@ -184,10 +184,7 @@ function Ended({ live, view }: Seen): ReactElement {
     <>
       <section className="wide-col wide-left host-end">
         <FinalPlacement result={live.view} view={view} wide />
-        <div className="wide-links">
-          <EndActions host code={live.match.code} />
-          <ResultCallLink />
-        </div>
+        <EndActions host code={live.match.code} call />
       </section>
       <section className="wide-col wide-mid" data-sk-fit-fixed>
         <Prizes live={live} view={view} />

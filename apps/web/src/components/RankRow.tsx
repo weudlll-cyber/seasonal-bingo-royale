@@ -9,7 +9,8 @@
  *                 with "out"; the name as a profile link where the screen gives one, or a
  *                 name that can be selected (a watcher follows that player, D24), the name
  *                 alone: no step badges in a match's rows (owner decision of 2026-11-26); and
- *                 the group labels ("Still in", "Out of the match" after a divider); a row that
+ *                 the group labels ("Still in", "Out of the match" after a divider); a place 1-3
+ *                 in the final placement wears a small glossy medal before its name; a row that
  *                 moved up since the draw before wears a "▲" with its name ("moved up").
  *                 Season marks have shapes and names, so colour never carries meaning alone.
  * Depends on:     react, ./SeasonSet, ../types, ./results.css
@@ -21,6 +22,8 @@ import type { ReactElement, ReactNode } from 'react';
 import { SeasonSet } from './SeasonSet.js';
 import type { Season } from '../types.js';
 import './results.css';
+
+const MEDALS = ['gold', 'silver', 'bronze'] as const;
 
 // The profile link of a shown name, or null for a name without a profile (bots).
 export type ProfileHref = (name: string) => string | null;
@@ -44,6 +47,8 @@ interface RankRowProps {
   readonly outNoted?: boolean;
   // Moved up since the draw before (the live standings): a "▲" until the next draw.
   readonly moved?: boolean;
+  // Place 1, 2 or 3 of the final placement: a small gold, silver or bronze medal before the name.
+  readonly medal?: number | undefined;
 }
 
 export function RankRow(props: RankRowProps): ReactElement {
@@ -53,6 +58,9 @@ export function RankRow(props: RankRowProps): ReactElement {
   return (
     <li className={className} {...props.attrs}>
       <span className="rank-num">#{rank}</span>
+      {props.medal === undefined ? null : (
+        <span className="rank-medal" data-medal={MEDALS[props.medal - 1]} aria-hidden="true" />
+      )}
       <RankName {...props} />
       {moved ? (
         <span className="rank-moved" role="img" aria-label="moved up">
