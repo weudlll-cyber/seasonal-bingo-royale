@@ -28,6 +28,20 @@ import {
   stopMatch,
 } from '../realGame.js';
 
+// Signs in and waits until the session carries its CSRF token: a second sign-in as the account
+// already signed in shows the chip at once, before the new session is there to post with.
+async function signedIn(page: Page, who: 'host' | 'player-1'): Promise<void> {
+  await signIn(page, who);
+  await expect
+    .poll(async () => {
+      const session = (await (await page.request.get('/api/v1/session')).json()) as {
+        csrfToken: string | null;
+      };
+      return session.csrfToken;
+    })
+    .not.toBeNull();
+}
+
 // What the live screens share: the match's code once it runs, and who stopped it.
 export interface LiveMatch {
   code: string | null;
@@ -35,7 +49,7 @@ export interface LiveMatch {
 
 // Four players (the host's bots and `player-1`), one number drawn, the host signed in.
 async function startLive(page: Page, live: LiveMatch): Promise<void> {
-  await signIn(page, 'host');
+  await signedIn(page, 'host');
   live.code = await hostMatch(page, {
     title: 'Compare live round',
     gameType: 'royale',
@@ -45,9 +59,9 @@ async function startLive(page: Page, live: LiveMatch): Promise<void> {
     fast: true,
   });
   // The player joins from the lobby while the match still waits; the host starts it.
-  await signIn(page, 'player-1');
+  await signedIn(page, 'player-1');
   await joinFromLobby(page, live.code);
-  await signIn(page, 'host');
+  await signedIn(page, 'host');
   await page.goto(`/#/host/${live.code}`);
   await fillAndStart(page, 4);
   await drawNext(page);
@@ -71,7 +85,7 @@ function playerRound(live: LiveMatch): SweepScreen {
   return {
     name: 'live-player-round',
     open: async (page) => {
-      await signIn(page, 'player-1');
+      await signedIn(page, 'player-1');
       await page.goto(`/#/match/${live.code ?? ''}`);
       await expect(page.getByTestId('arena')).toBeVisible();
       await expect(page.getByTestId('current-ball')).toHaveAttribute('data-item', /\d+/);
@@ -87,6 +101,6 @@ export const liveScreens = (live: LiveMatch): SweepScreen[] => [
 // Teardown: the match is aborted as its host, never deleted (the event log is append-only).
 export async function endLive(page: Page, live: LiveMatch): Promise<void> {
   if (live.code === null) return;
-  await signIn(page, 'host');
+  await signedIn(page, 'host');
   await stopMatch(page, live.code);
 }

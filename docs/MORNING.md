@@ -1,5 +1,50 @@
 # Morning sheet
 
+## 2026-12-06 (night 2): no frames, one type scale, the host console, the four touches (`feat/arena-look`, draft PR #93)
+
+Merge order unchanged: **PR #94 (`feat/kit-0.53`) first, then PR #93.** Nothing merged, no tag, no release.
+
+### Running
+
+**Open <http://127.0.0.1:4490/preview/>** (`pnpm preview`, started by me, restarted on this build; stop with Ctrl+C in its window). The client is now built in **development mode** behind the stand-in, so "Test a match" is in the header and its pages are there (point 8); that also shows the small dev badge. A production build (`pnpm build`, the image) has none of it. I have not clicked through it in a browser; **please check that Test a match opens and starts in the preview** (it uses the server's dev routes, which the preview server has with `SBR_DEV`, but website-mode sign-in with them was not exercised).
+
+### Done (points)
+
+1. **No frames:** `src/frameless.css` makes the kit's `.sk-panel` a layout box (nothing of the kit's own parts uses it); admin match, seasons overview, league stats, the cut screen and the create form's steps lose their boxes at the source; lobby entries and admin matches get a thin line. **Remaining frames and whose they are:** the kit's header/game bar/dock/StartCard/ResultFrame (kit); fields, buttons, the segmented switch, chips and the "out" badge (kit or control); the start tiles (their border shows the selection); the alert strips (`.notice-strip`, the maintenance banner); the log link's floating popover; the player's bingo card. Kit wish candidate: a frameless `.sk-panel` variant.
+2. **One type scale:** `src/typeScale.css` (title 24-28 px, section 18 px bold, caption 14 px uppercase, body 16 px, secondary 15 px) and the page rules that carried a kit size now use it. **Kit-sized and left:** header, game bar, dock, StartCard, ResultFrame, buttons/fields text, the arena's fit sizes for cards and numbers, `.countdown` and the lobby head's paragraph, and the leaderboard, account and admin pages' own heading rules that still say `--sk-font-size-*` (not all were switched: see Open).
+3. **Spacing:** body line height 1.4, headings 1.2, lists without extra margins, section gap 16 px. **Row pitch at 1280x720 (calculated from the CSS, not measured):** standings 28 px -> 26 px (24 px row + 2 px); lobby My matches 32 px -> 26 px; rankings, the cut's names and the leaderboard unchanged.
+4. **Standings:** dense rows (24 px, 2 px apart) and the list takes the panel down to its end (`flex: 1 1 auto`). Own row still not sticky; place line unchanged.
+5. **Current ball and last numbers:** already as asked since A2 (glossy shell in the column colour, white disc of 66 %, ball about 100 px, last numbers 52 px); no change.
+6. **Host console:** the wide console in a running match has the `arena-look` class and the machine (`WideBall` gets the match); Draw next, the switch, Abort with its reason and the help line are the kit's buttons and fields in the middle; the dense standings on the right. Testids unchanged.
+7. **Lobby:** My matches two whole dense rows (52 px box), its strip under the list, entries frameless with a line, title 18 px. **Not done:** "the page scrolls as a whole instead of clipping inner boxes" and the two-entries-at-1278x629 check: the lobby still scrolls its entries inside their box (see Open).
+8. **Test a match behind `pnpm preview`:** see Running.
+9. **Compare learns the live screens:** `e2e/acceptance/compareLive.ts`: a live royale (fast profile, host draws, four players, one number) as `live-host-console` and `live-player-round`; the match is aborted at the end, never deleted. The first run failed on a CSRF race after a second sign-in; fixed (wait for the token), second run passed.
+10. **Housekeeping:** `ballMachine.css` 308 -> 153 (+ `ballMachineArt.css` 169), `arenaLook.css` 397 -> 221 (+ `arenaStatus.css` 191); no rule changed (the order of two imported files changed: nothing shares a selector); root script `pnpm build` (builds the web app); the kit-adoption note is corrected.
+    11-14. **The four touches** (docs/concepts/arena-look.md): one to go (server-built `ownOneToGo`, new domain function `oneToGoCells`, new field in the state answer and the player's own frame, `applyStep` keeps them equal), points count up (`CountUp`), machine urgency (whirl + red bar), ball rain (`BallRain`). Declared in `arenaMotion.ts`.
+
+### Checks
+
+| What                                                                                                                                                                      | Result                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm audit --audit-level high` before the first push                                                                                                                     | nothing at high (4 moderate)                                                                                                                                                                  |
+| Local while building                                                                                                                                                      | typecheck of all packages, lint of everything touched, web tests of the touched parts (new ones for one to go, count up, ball rain, the cells), domain and contracts tests, server view tests |
+| **Compare** (kit v0.53.0, against `origin/master`, `--build "pnpm --filter @sbr/web build"`: master has no root `build` yet, so `pnpm build` would fail on the base side) | passed on the second run; **folder `C:\Users\weudl\SeasonalCompare\bingo\0.53.0`, open `index.md`**; it now holds the two live screens (their numbers differ per run; judge look, not digits) |
+| **Full sweep**                                                                                                                                                            | run 47648455300, see the chat report                                                                                                                                                          |
+| Full runs                                                                                                                                                                 | 1 sweep, 2 compares (the first failed on a test defect, fixed)                                                                                                                                |
+
+### Counts (this branch since `860b1dd`: 55 files, +1330/-457)
+
+New files: `frameless.css` 25, `typeScale.css` 77, `CountUp.tsx` 62, `BallRain.tsx` 78, `arenaRain.css` 56, `arenaTogo.css` 42, `arenaStatus.css` 191, `ballMachineArt.css` 169, `compareLive.ts` 92. **Removed:** the boxes of admin match, seasons overview, league stats, the cut screen, the create-form steps; the kit panel look in Bingo. **Moved:** machine colours and status/standings CSS into their own files. **Reused:** `oneToGoKeys` (now built on `oneToGoCells`), `openOneToGo`'s open-prizes rule (extracted as `openPrizes`, used by both), `useReducedMotion`, `.sbr-visually-hidden`, `hostMatch`/`fillAndStart`/`drawNext`/`signIn`/`stopMatch` in the compare. **No new dependency.**
+
+### Open (what I did not finish or could not see)
+
+- **Point 7's page scroll** (the lobby scrolling as a whole) and **the type scale on the leaderboard, account and admin headings** are not switched over; **dense 24 px rows for the leaderboard, rankings and the cut's names** are not done. Say if you want them in the next run.
+- **Nothing was looked at in a browser:** sizes, the drum at 1280x720 and 1278x629, the lobby's two rows, the dense standings filling to the chat strip are calculated; the sweep is the check.
+- **One to go** shows the server's snapshot of the latest event; in manual marking a tap shows after the server's answer, as marks do today.
+- **Ball rain** is judged from the playback (`prizeWinners.fullCard` in classic, first place at the end in royale); a classic match without "full card" among its prizes has no rain.
+- **Server equivalence test:** `liveSteps.integration.test` (needs the database) was not run locally; CI runs it. The state answer and the step frames both carry `ownOneToGo` for a player still in.
+- Kit wishes: a frameless `.sk-panel` variant; the glossy ball, caption and plain list as kit parts; the chat strip's height (OPEN).
+
 ## 2026-12-06 (night): the arena look "A2" on `feat/arena-look` (draft PR #93; merge `feat/kit-0.53` (PR #94) first)
 
 Merge order: **`feat/kit-0.53` first, then `feat/arena-look`** (it already contains the kit branch as a merge commit). Nothing is merged, no tag, no release.
