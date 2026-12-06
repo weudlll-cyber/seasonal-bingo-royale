@@ -16,6 +16,11 @@
       "groupName": "minor and patch updates"
     },
     {
+      "description": "The engines range (node >=22) is a floor, not a pin: rangeStrategy pin rewrote it to the newest Node (v26.14.0) while CI and .nvmrc run Node 22.",
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    },
+    {
       "description": "The kit is never grouped and never automerged: a kit move is its own task with migration lines (kit ADOPTION.md, K1).",
       "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
       "groupName": null,
