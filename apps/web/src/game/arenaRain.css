@@ -1,0 +1,56 @@
+/**
+ * @file   apps/web/src/game/arenaRain.css
+ * @module web/game
+ * @brief  The rain of small balls over the cards after a win (owner decision of 2026-12-06).
+ *
+ * Responsibility: the layer lies over the player's cards (`.own-cards` is its positioned box) and
+ *                 clips to it, so it never reaches the chat or the page around; it takes no tap.
+ *                 Each ball (the glossy shading of ./glossBall.css, no centre disc) falls from
+ *                 above the box to below it in 1.9 s after its own delay, with a small sideways
+ *                 drift. Only transforms and opacity move; the kit's motion.css switches the
+ *                 animation off under reduced motion (and ./BallRain makes no layer then).
+ * Used by:        ./BallRain (import)
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
+ */
+.ball-rain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  /* The size container: the fall is the cards' height (cqh). */
+  container-type: size;
+  pointer-events: none;
+}
+
+.rain-ball {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 34% 24% at 31% 22%, rgb(255 255 255 / 85%), transparent),
+    radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--tone, var(--sk-color-autumn)), #fff 45%),
+      var(--tone, var(--sk-color-autumn)) 48%,
+      color-mix(in srgb, var(--tone, var(--sk-color-autumn)), #000 38%)
+    );
+  box-shadow: 0 0.12em 0.3em rgb(0 0 0 / 30%);
+  animation: rain-fall 1.9s cubic-bezier(0.4, 0, 0.9, 0.6) var(--delay) both;
+}
+
+@keyframes rain-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), calc(100cqh + 3rem)) rotate(360deg);
+    opacity: 1;
+  }
+}

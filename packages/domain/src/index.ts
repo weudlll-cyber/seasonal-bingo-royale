@@ -47,10 +47,12 @@ export { generateCard, type GenerateCardInput } from './card/generateCard.js';
 export {
   completedPrizeKeys,
   completedPrizes,
+  oneToGoCells,
   oneToGoKeys,
   type CompletedPrizes,
   type Mark,
   type MarkMask,
+  type OneToGo,
 } from './card/patterns.js';
 export { commitSeed, verifyCommitment } from './commitment.js';
 export {

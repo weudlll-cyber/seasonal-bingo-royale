@@ -15,12 +15,13 @@
  *                 the four season marks on one line with what all four give; at the end no
  *                 effect and no shield. The short form also shows the place large ("21st",
  *                 ../game/ordinal) over the line that names the rank.
- * Depends on:     react, ./SeasonIcon, ../game/ordinal, ../game/seasonText, ../playbackTypes, ../types
+ * Depends on:     react, ./CountUp (the points roll up), ./SeasonIcon, ../game/ordinal, ../game/seasonText, ../playbackTypes, ../types
  * Used by:        ./OwnerArea
  * Spec:           docs/spec/01-game-design.md §8.2, §8.3, §13; docs/spec/15-implementation-plan.md WP-08
  */
 import { Fragment, type ReactElement, type ReactNode } from 'react';
 
+import { CountUp } from './CountUp.js';
 import { SEASON_MARK_SIZE, SeasonIcon } from './SeasonIcon.js';
 import {
   boostSentence,
@@ -85,7 +86,7 @@ export function OwnerStatusPanel(props: OwnerStatusPanelProps): ReactElement {
         </p>
       ) : null}
       <p className="owner-status-head">
-        <strong>{accountId}</strong> · {String(points)} pts · rank #{String(rank)}
+        <strong>{accountId}</strong> · <CountUp value={points} /> pts · rank #{String(rank)}
       </p>
       {props.outInCut !== null ? (
         <p className="status-out" data-testid="owner-out">

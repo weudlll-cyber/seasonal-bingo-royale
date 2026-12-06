@@ -21,7 +21,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useRankMoves } from '../components/useRankMoves.js';
 import type { PlaybackView } from '../playback.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
+import { CountUp } from '../components/CountUp.js';
+import { PatternsPanel } from '../components/PatternsPanel.js';
+import { TapGrid } from '../components/OwnerCard.js';
 import { BallMachine } from './BallMachine.js';
+import { BallRain, playerWon, RAIN_MS } from './BallRain.js';
 import { prizeName } from './labels.js';
 import { LastNumbers } from './LastNumbers.js';
 import { PatternWon } from './PatternWon.js';
@@ -173,5 +177,94 @@ describe('the draw animation', () => {
     const off = renderHook(({ n }) => useDrawArrival(n, 2_200, false), { initialProps: { n: 1 } });
     off.rerender({ n: 2 });
     expect(off.result.current).toBe(false);
+  });
+});
+
+describe('one to go', () => {
+  const result = royaleFixture();
+  const key = result.stagePlan[0]?.activePatterns[0] ?? 'rows-1';
+  const view = { roundStage: 0, roundOver: false, roundPatterns: {} } as unknown as PlaybackView;
+
+  it('pulses the pattern line the server says is one number away, and says so to a screen reader', () => {
+    const one = { ...result, ownOneToGo: [{ prize: key, cardIndex: 0, cells: [3] }] };
+    render(<PatternsPanel result={one} view={view} />);
+    const row = screen.getByTestId(`pattern-${key}`);
+    expect(row.className).toContain('is-togo');
+    expect(row.textContent).toContain('one to go');
+  });
+
+  it('has no cue without the server saying so, or once the round is over', () => {
+    const { rerender } = render(<PatternsPanel result={result} view={view} />);
+    expect(screen.getByTestId(`pattern-${key}`).className).not.toContain('is-togo');
+    const one = { ...result, ownOneToGo: [{ prize: key, cardIndex: 0, cells: [3] }] };
+    rerender(<PatternsPanel result={one} view={{ ...view, roundOver: true }} />);
+    expect(screen.getByTestId(`pattern-${key}`).className).not.toContain('is-togo');
+  });
+
+  it('marks only the open cells the server names as data-togo', () => {
+    const card = result.players.find((p) => p.card !== null)?.card;
+    if (card === undefined || card === null) throw new Error('fixture without a card');
+    const marks = card.cells.map((_c, i) => i === 4);
+    render(<TapGrid card={card} marks={marks} lastTapped={null} onTap={vi.fn()} toGo={[3, 4]} />);
+    expect(screen.getByTestId('owner-cell-3').getAttribute('data-togo')).toBe('true');
+    expect(screen.getByTestId('owner-cell-4').getAttribute('data-togo')).toBeNull();
+    expect(screen.getByTestId('owner-cell-5').getAttribute('data-togo')).toBeNull();
+  });
+});
+
+describe('points count up', () => {
+  it('shows the first value at once and rolls to a new one, final value for a screen reader', () => {
+    vi.useFakeTimers();
+    const { rerender, container } = render(<CountUp value={10} />);
+    expect(container.textContent).toBe('10');
+    rerender(<CountUp value={50} />);
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    // On its way: the moving digits are hidden from a screen reader, the final value is there.
+    expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    expect(container.querySelector('.sbr-visually-hidden')?.textContent).toBe('50');
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(container.textContent).toBe('50');
+  });
+});
+
+describe('the ball rain', () => {
+  it('falls once for a win, takes no taps, is hidden from screen readers and then goes', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<BallRain won={false} />);
+    expect(screen.queryByTestId('ball-rain')).toBeNull();
+    rerender(<BallRain won />);
+    const rain = screen.getByTestId('ball-rain');
+    expect(rain.getAttribute('aria-hidden')).toBe('true');
+    expect(rain.querySelectorAll('.rain-ball').length).toBeGreaterThan(5);
+    act(() => {
+      vi.advanceTimersByTime(RAIN_MS + 50);
+    });
+    expect(screen.queryByTestId('ball-rain')).toBeNull();
+    // Still won: it does not start again.
+    rerender(<BallRain won />);
+    expect(screen.queryByTestId('ball-rain')).toBeNull();
+  });
+
+  it('names a win: the full card of a classic match, first place at the end of a royale one', () => {
+    const me = { accountId: 'me', isOwner: true };
+    const classic = {
+      owners: [me],
+      finished: false,
+      standings: [],
+      prizeWinners: { fullCard: { decided: 'draw 40', accountIds: ['me'] } },
+    } as unknown as PlaybackView;
+    expect(playerWon('classic', classic)).toBe(true);
+    const royale = {
+      owners: [me],
+      finished: true,
+      standings: [me],
+      prizeWinners: {},
+    } as unknown as PlaybackView;
+    expect(playerWon('royale', royale)).toBe(true);
+    expect(playerWon('royale', { ...royale, finished: false })).toBe(false);
   });
 });

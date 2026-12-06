@@ -22,6 +22,7 @@
 @import './arenaCards.css';
 @import './glossBall.css';
 @import './arenaStatus.css';
+@import './arenaTogo.css';
 
 .arena-look {
   /* The fifth column's tone, the soft fill of a plain cell, the hint colour of a drawn number. */

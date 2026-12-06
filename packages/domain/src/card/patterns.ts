@@ -60,18 +60,33 @@ export function completedPrizeKeys(marks: MarkMask): readonly string[] {
   return out;
 }
 
-// The prize keys one more mark would complete ("1 to go" on a watched card, D24): for each
+// A prize one more mark would complete, and the open cells whose mark would do it.
+export interface OneToGo {
+  readonly key: string;
+  readonly cells: readonly number[];
+}
+
+// The prizes one more mark would complete ("1 to go", D24) with the cells that would: for each
 // open cell, the keys that marking it adds. In catalogue order, each once.
-export function oneToGoKeys(marks: MarkMask): readonly string[] {
+export function oneToGoCells(marks: MarkMask): readonly OneToGo[] {
   const now = new Set(completedPrizeKeys(marks));
-  const next = new Set<string>();
+  const next = new Map<string, number[]>();
   for (let i = 0; i < CELL_COUNT; i += 1) {
     if (marks[i] === true) continue;
     const tried = marks.slice();
     tried[i] = true;
-    for (const key of completedPrizeKeys(tried)) if (!now.has(key)) next.add(key);
+    for (const key of completedPrizeKeys(tried)) {
+      if (!now.has(key)) next.set(key, [...(next.get(key) ?? []), i]);
+    }
   }
-  return completedPrizeKeys(FULL_MASK).filter((key) => next.has(key));
+  return completedPrizeKeys(FULL_MASK)
+    .filter((key) => next.has(key))
+    .map((key) => ({ key, cells: next.get(key) ?? [] }));
+}
+
+// The same without the cells ("1 to go" on a watched card, D24).
+export function oneToGoKeys(marks: MarkMask): readonly string[] {
+  return oneToGoCells(marks).map((one) => one.key);
 }
 
 function covers(marks: MarkMask, mask: MarkMask): boolean {

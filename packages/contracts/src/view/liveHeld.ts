@@ -74,6 +74,13 @@ export function mergeAnswer<S>(held: LiveHeld<S> | null, r: LiveAnswer<S>): Live
   return { match: r.match, seq: Math.max(r.seq, held.seq), me: r.me, view };
 }
 
+// What only this viewer holds: the watched cards of a watcher, or for a player still in the
+// patterns one number away (as a full state answer holds them).
+function ownParts(own: LiveOwnFrame): Pick<QuickTestResult, 'watch' | 'ownOneToGo'> {
+  if (own.watch !== null) return { watch: own.watch };
+  return own.me === null ? {} : { ownOneToGo: own.oneToGo ?? [] };
+}
+
 // A round start with only the viewer's own cards (none for a viewer who does not play).
 function ownOnly(e: RoundStart, me: string | null): RoundStart {
   const own = me === null ? undefined : e.cardsByPlayer[me];
@@ -116,12 +123,12 @@ export function applyStep<S extends HostKnown>(
   if (step.since !== held.seq || own.s !== step.s) return null;
   const ownerStatus = timeline(held, own);
   if (ownerStatus === null) return null;
-  const { recaps: _recaps, watch: _watch, ...kept } = held.view;
+  const { recaps: _recaps, watch: _watch, ownOneToGo: _togo, ...kept } = held.view;
   const v = step.view;
   const view: QuickTestResult = {
     ...kept,
     ...(v.recaps === null ? {} : { recaps: v.recaps }),
-    ...(own.watch === null ? {} : { watch: own.watch }),
+    ...ownParts(own),
     ...(v.stagePoints === undefined ? {} : { stagePoints: v.stagePoints }),
     ...(v.cuts === undefined ? {} : { cuts: v.cuts }),
     ...(v.rankedIn === undefined ? {} : { rankedIn: v.rankedIn }),

@@ -15,6 +15,7 @@
 import type { ReactElement } from 'react';
 
 import type { PlaybackView } from '../playback.js';
+import { BallRain, playerWon } from './BallRain.js';
 import { LiveCard } from './LiveCard.js';
 import { PatternWon } from './PatternWon.js';
 import type { LiveState } from './useLiveMatch.js';
@@ -57,6 +58,8 @@ export function OwnCards({
   const canTap = live.view.markingMode === 'manual' && !owner.eliminated && !view.finished;
   return (
     <div className="own-cards">
+      {/* The rain of balls after a won full card or final: display only, never takes a tap. */}
+      <BallRain won={playerWon(live.view.gameType, view)} />
       {live.view.gameType === 'royale' ? <PatternWon result={live.view} view={view} /> : null}
       {owner.cards.map((card, cardIndex) => (
         <LiveCard
@@ -68,8 +71,19 @@ export function OwnCards({
           draws={view.drawsSoFar}
           roundOver={view.roundOver}
           canTap={canTap}
+          toGo={toGoCells(live.view.ownOneToGo, cardIndex, view.roundOver)}
         />
       ))}
     </div>
   );
+}
+
+// The cells of one card that would complete a pattern of this round; none once the round is over.
+function toGoCells(
+  one: LiveState['view']['ownOneToGo'],
+  cardIndex: number,
+  roundOver: boolean,
+): readonly number[] {
+  if (roundOver) return [];
+  return (one ?? []).filter((o) => o.cardIndex === cardIndex).flatMap((o) => o.cells);
 }

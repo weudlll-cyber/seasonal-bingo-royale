@@ -88,7 +88,17 @@
   height: 100%;
   background: var(--sk-color-autumn);
   transform-origin: left;
-  animation: sbr-window linear forwards;
+  /* The bar empties over the window (`--win-ms`) and turns slightly red in its last second
+     (owner decision of 2026-12-06); the red keeps the bar's contrast on its track. */
+  animation:
+    sbr-window var(--win-ms) linear forwards,
+    sbr-window-urgent 1s linear max(0s, calc(var(--win-ms) - 1s)) both;
+}
+
+@keyframes sbr-window-urgent {
+  to {
+    background: color-mix(in srgb, var(--sk-color-autumn), var(--sk-color-danger) 65%);
+  }
 }
 
 @keyframes sbr-window {

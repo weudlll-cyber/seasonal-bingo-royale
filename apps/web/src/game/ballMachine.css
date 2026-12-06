@@ -60,6 +60,20 @@
   animation: machine-turn 9s linear infinite;
 }
 
+/* The last second of the speed window (owner decision of 2026-12-06): two quick extra turns that
+   end where they began, so the spokes speed up and settle without a jump; `--win-ms` is the
+   window's length, set per draw by ./BallMachine. */
+.machine-whirl {
+  transform-origin: 90px 84px;
+  animation: machine-whirl 1s ease-in max(0s, calc(var(--win-ms) - 1s)) both;
+}
+
+@keyframes machine-whirl {
+  to {
+    transform: rotate(720deg);
+  }
+}
+
 @keyframes machine-turn {
   to {
     transform: rotate(360deg);

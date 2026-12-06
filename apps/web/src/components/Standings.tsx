@@ -21,6 +21,7 @@
  */
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 
+import { CountUp } from './CountUp.js';
 import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
 import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
@@ -141,9 +142,13 @@ interface RowProps {
 function PlayerRow(props: RowProps): ReactElement {
   const { rank, player, showSeasons, outNote, onFollow } = props;
   const noted = outNote && player.eliminatedCut !== null;
-  const note = noted
-    ? `out in cut ${String(player.eliminatedCut)} · ${String(player.outPoints ?? player.points)} pts`
-    : `${String(player.points)} pts`;
+  const note = noted ? (
+    `out in cut ${String(player.eliminatedCut)} · ${String(player.outPoints ?? player.points)} pts`
+  ) : (
+    <>
+      <CountUp value={player.points} /> pts
+    </>
+  );
   return (
     <RankRow
       rank={rank}

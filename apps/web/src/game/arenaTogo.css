@@ -1,0 +1,42 @@
+/**
+ * @file   apps/web/src/game/arenaTogo.css
+ * @module web/game
+ * @brief  "One to go" on the player's own card (owner decision of 2026-12-06).
+ *
+ * Responsibility: when the player's card is one number from a pattern of this round (the server
+ *                 says which cells would complete it, `ownOneToGo`), those open cells wear a thin
+ *                 golden ring (always, a shape and not colour alone) and breathe with a slow glow;
+ *                 the pattern's line in "Patterns this round" pulses once as it becomes one to
+ *                 go, and says "one to go" to a screen reader. Under reduced motion the kit's
+ *                 motion.css switches the animations off, so the ring stays and nothing moves.
+ * Used by:        ./arenaLook.css (@import)
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
+ */
+.arena-look .live-card button[data-togo='true'] {
+  outline: 2px solid var(--look-gold);
+  outline-offset: 2px;
+  animation: look-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes look-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0.2rem rgb(240 165 0 / 25%);
+  }
+  50% {
+    box-shadow: 0 0 0.9rem rgb(240 165 0 / 80%);
+  }
+}
+
+.arena-look .pattern-rows li.is-togo {
+  animation: look-togo 1s ease-out;
+}
+
+@keyframes look-togo {
+  from {
+    background-color: rgb(240 165 0 / 40%);
+  }
+  to {
+    background-color: transparent;
+  }
+}

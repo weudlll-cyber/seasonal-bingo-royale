@@ -112,6 +112,7 @@ export {
   type RoundEndRule,
   type Season,
   type StagePlanEntry,
+  type OwnOneToGo,
   type WatchView,
 } from './view/clientView.js';
 export { type MatchVerificationView, type RoundVerification } from './view/verification.js';

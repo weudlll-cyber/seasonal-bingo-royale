@@ -16,7 +16,7 @@
  * Used by:        ./Standings, ./FinalPlacement, ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7.5, §8.4, §13
  */
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { SeasonSet } from './SeasonSet.js';
 import type { Season } from '../types.js';
@@ -31,7 +31,7 @@ interface RankRowProps {
   // The player's profile (live match screen only); plain text without it.
   readonly href?: string | null | undefined;
   // Points ("120 pts") or, in classic types, the prizes won.
-  readonly note: string;
+  readonly note: ReactNode;
   // The seasons collected (royale), null where seasons do not exist.
   readonly seasons: readonly Season[] | null;
   readonly own: boolean;

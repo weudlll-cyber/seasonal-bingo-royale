@@ -142,9 +142,38 @@ interface TapGridProps {
   // The numbers drawn so far (the live card): a drawn cell not yet marked is `data-drawn`, which
   // the arena look rings and pulses. The Test a match passes none.
   readonly drawn?: readonly number[];
+  // The cells that would complete a pattern of this round ("one to go", from the server): an
+  // open one is `data-togo`, which the arena look rings and breathes.
+  readonly toGo?: readonly number[];
 }
 
-export function TapGrid({ card, marks, lastTapped, onTap, drawn }: TapGridProps): ReactElement {
+// The hints an open cell wears: a drawn number not yet marked, a cell one number from a pattern.
+function cellHints(
+  cell: Card['cells'][number],
+  index: number,
+  marked: boolean,
+  lists: {
+    readonly drawn?: readonly number[] | undefined;
+    readonly toGo?: readonly number[] | undefined;
+  },
+): { 'data-drawn'?: 'true'; 'data-togo'?: 'true' } {
+  if (marked) return {};
+  return {
+    ...(cell.kind !== 'free' && lists.drawn?.includes(cell.value) === true
+      ? { 'data-drawn': 'true' as const }
+      : {}),
+    ...(lists.toGo?.includes(index) === true ? { 'data-togo': 'true' as const } : {}),
+  };
+}
+
+export function TapGrid({
+  card,
+  marks,
+  lastTapped,
+  onTap,
+  drawn,
+  toGo,
+}: TapGridProps): ReactElement {
   const reduced = useReducedMotion();
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, index: number): void => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -178,9 +207,7 @@ export function TapGrid({ card, marks, lastTapped, onTap, drawn }: TapGridProps)
             data-testid={`owner-cell-${String(i)}`}
             data-value={cell.kind === 'free' ? '' : String(cell.value)}
             data-marked={marked ? 'true' : 'false'}
-            data-drawn={
-              !marked && cell.kind !== 'free' && drawn?.includes(cell.value) ? 'true' : undefined
-            }
+            {...cellHints(cell, i, marked, { drawn, toGo })}
             data-tone={columnTone(i)}
             data-season={seasonOfCell(card, i) ?? undefined}
             className={animate ? 'sbr-anim-mark' : undefined}

@@ -43,7 +43,12 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
       style={{ '--draw-ms': `${String(ms)}ms` } as CSSProperties}
       data-animating={animate ? 'true' : undefined}
     >
-      <BallMachine item={draws.at(-1)} count={draws.length} animate={animate} />
+      <BallMachine
+        item={draws.at(-1)}
+        count={draws.length}
+        animate={animate}
+        urgentMs={showWindow && !roundOver && !finished ? speedWindowMs : null}
+      />
       <div className="arena-machine-ball">
         <CurrentBall
           draws={draws}

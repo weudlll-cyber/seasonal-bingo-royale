@@ -16,7 +16,7 @@
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §5, §6, §7 (D21), §13
  */
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 
 import { SeasonIcon } from '../components/SeasonIcon.js';
 import { ballLabel, itemTone, seasonOfSymbol } from '../types.js';
@@ -103,7 +103,7 @@ function BallNote(props: {
 function WindowBar({ ms }: { readonly ms: number }): ReactElement {
   return (
     <div className="window-bar" role="presentation">
-      <span style={{ animationDuration: `${String(ms)}ms` }} />
+      <span style={{ '--win-ms': `${String(ms)}ms` } as CSSProperties} />
     </div>
   );
 }

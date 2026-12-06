@@ -115,7 +115,7 @@ function Stand(): ReactElement {
 }
 
 // The drum: glass, rim, the balls, the turning spokes, the fixed hub.
-function Drum(): ReactElement {
+function Drum({ whirl }: { readonly whirl: WhirlProps | null }): ReactElement {
   return (
     <g>
       <circle cx="90" cy="84" r="80" fill="url(#bm-glass)" />
@@ -131,12 +131,24 @@ function Drum(): ReactElement {
         />
       ))}
       <g className="machine-spokes">
-        {[0, 120, 240].map((deg) => (
-          <g key={deg} transform={`rotate(${String(deg)} 90 84)`}>
-            <line x1="90" y1="84" x2="90" y2="12" className="bm-spoke" />
-            <rect x="85" y="8" width="10" height="9" rx="2.5" fill="url(#bm-steel)" />
-          </g>
-        ))}
+        {/* Urgency: in the last second of the speed window the spokes whirl once more (a visual
+            cue only; the window itself is the server's). Restarts with every draw. */}
+        <g
+          key={whirl?.count}
+          className={whirl === null ? undefined : 'machine-whirl'}
+          style={
+            whirl === null
+              ? undefined
+              : ({ '--win-ms': `${String(whirl.windowMs)}ms` } as CSSProperties)
+          }
+        >
+          {[0, 120, 240].map((deg) => (
+            <g key={deg} transform={`rotate(${String(deg)} 90 84)`}>
+              <line x1="90" y1="84" x2="90" y2="12" className="bm-spoke" />
+              <rect x="85" y="8" width="10" height="9" rx="2.5" fill="url(#bm-steel)" />
+            </g>
+          ))}
+        </g>
       </g>
       <circle cx="90" cy="84" r="76" className="bm-rim" />
       <circle cx="90" cy="84" r="81.5" className="bm-edge-ring" />
@@ -162,17 +174,27 @@ function Tube(): ReactElement {
   );
 }
 
+// What the last second of the speed window needs: the draw it belongs to and the window's length.
+interface WhirlProps {
+  readonly count: number;
+  readonly windowMs: number;
+}
+
 export function BallMachine({
   item,
   count,
   animate,
+  urgentMs = null,
 }: {
   // The newest draw, whose ball drops (undefined before the first draw).
   readonly item: number | undefined;
   // The number of draws so far: a new one restarts the drop.
   readonly count: number;
   readonly animate: boolean;
+  // The speed window's length where someone taps (null: no urgency cue).
+  readonly urgentMs?: number | null;
 }): ReactElement {
+  const whirl = urgentMs === null || item === undefined ? null : { count, windowMs: urgentMs };
   return (
     <svg
       className="machine"
@@ -184,7 +206,7 @@ export function BallMachine({
       <Defs />
       <ellipse cx="150" cy="100" rx="150" ry="104" fill="url(#bm-glow)" />
       <Stand />
-      <Drum />
+      <Drum whirl={whirl} />
       <Tube />
       {animate && item !== undefined ? (
         <g key={count} className="machine-drop" data-tone={itemTone(item)}>

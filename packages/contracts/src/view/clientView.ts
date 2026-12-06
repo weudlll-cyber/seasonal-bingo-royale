@@ -174,6 +174,14 @@ export interface WatchView {
   readonly oneToGo: Readonly<Record<string, readonly string[]>>;
 }
 
+// A pattern one number away on the player's own card, and the cells that would complete it
+// (live matches only; the server decides, the screen only draws it).
+export interface OwnOneToGo {
+  readonly prize: string;
+  readonly cardIndex: number;
+  readonly cells: readonly number[];
+}
+
 // One view for the Test a match and a live match.
 export interface QuickTestResult {
   readonly gameType: GameType;
@@ -214,6 +222,9 @@ export interface QuickTestResult {
   readonly cuts: readonly CutFacts[];
   // Live matches only, for a player who is out or a spectator (D24).
   readonly watch?: WatchView;
+  // Live matches, for a player still in: the patterns of this round one number away on their
+  // own cards, with the cells that would complete them.
+  readonly ownOneToGo?: readonly OwnOneToGo[];
   // Live matches: the players still in, best first, as the server ranks them (01 §8.4);
   // the live standings order players with equal points by it.
   readonly rankedIn?: readonly string[];
