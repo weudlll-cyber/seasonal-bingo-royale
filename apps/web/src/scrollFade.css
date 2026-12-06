@@ -1,0 +1,36 @@
+/**
+ * @file   apps/web/src/scrollFade.css
+ * @module web
+ * @brief  "More below" as a soft fade, not a band (owner decision of 2026-12-06, evening).
+ *
+ * Responsibility: overrides the kit's `.sk-scroll-box[data-sk-more='true']::after`
+ *                 (@seasonal/kit css/scroll-box.css), which is a strip with a solid surface ground
+ *                 and a border line. Here the strip is a fade at the bottom edge of the box, from
+ *                 transparent to the page background, with the text "↓ More below" in its solid
+ *                 lower part: no band, no line, and an entry never looks cut in half by a hard
+ *                 edge. The kit's mechanics stay: sticky at the visible bottom edge, no room of
+ *                 its own (a negative margin takes back its height and the box's row gap), no
+ *                 pointer events, empty for a screen reader, shown for as long as the kit's
+ *                 `useScrollHint` marks `data-sk-more`. Only the look and the height change; the
+ *                 height is Bingo's token `--sbr-fade`. A kit wish is collected (docs/kit-adoption.md:
+ *                 the sign as a fade, and a token for its ground).
+ * Used by:        ./main.tsx (import, after the kit's CSS)
+ * Spec:           docs/concepts/arena-look.md "More below"
+ */
+:root {
+  --sbr-fade: 2.5rem;
+}
+
+.sk-scroll-box[data-sk-more='true']::after {
+  height: var(--sbr-fade);
+  margin: calc(-1 * var(--sbr-fade) - var(--sk-scroll-gap)) 0 0;
+  padding-bottom: 0.25rem;
+  align-items: flex-end;
+  border-top: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--sk-color-background) 65%,
+    var(--sk-color-background)
+  );
+}
