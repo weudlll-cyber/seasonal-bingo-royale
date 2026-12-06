@@ -181,6 +181,24 @@
   }
 }
 
+/* A small read-only card's season cell: the ring (the cell's own border) encloses the number only;
+   the season icon is a badge on the ring's top-right edge, on its own season colour, with the dark
+   silhouette of the kit's one-colour form, so no line crosses it and it reads in both states and
+   both themes (owner decision of 2026-12-06, evening). It stands above a drawn cell's hint ring
+   and dot (z-index 1, 2): the dot is inside the ring, the badge on its edge. */
+.arena-look .live-card .cell-season-badge {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+}
+
 /* The watched cards: the same cells, as today without their frame. */
 .arena-look .watch-card.live-card {
   border-radius: 0;

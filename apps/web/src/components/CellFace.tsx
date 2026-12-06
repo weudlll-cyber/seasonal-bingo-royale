@@ -6,7 +6,10 @@
  * Responsibility: shared by the owner's tappable card and the read-only cards. A
  *                 royale season cell shows its number with the season icon and a
  *                 season-coloured frame; a classicSeasons symbol cell shows its icon on the
- *                 card colour, framed in its season colour; the free centre shows a star.
+ *                 card colour, framed in its season colour; the free centre shows a star. On the small read-only cards (`badge`) a season
+ *                 cell's ring encloses only its number and the icon sits as a small badge on the
+ *                 ring's top-right edge, on its own season colour, so no line crosses it (owner
+ *                 decision of 2026-12-06, evening).
  *                 Colours come from the live card's --cell-* values, else the theme tokens.
  * Depends on:     react, ./SeasonIcon, ../types
  * Used by:        ./OwnerCard, ./CardGrid
@@ -32,10 +35,12 @@ export function CellFace({
   card,
   index,
   marked = false,
+  badge = false,
 }: {
   card: Card;
   index: number;
   marked?: boolean;
+  badge?: boolean;
 }): ReactElement {
   const cell = card.cells[index];
   const season = seasonOfCell(card, index);
@@ -50,7 +55,12 @@ export function CellFace({
   return (
     <span style={{ display: 'grid', placeItems: 'center', lineHeight: 1 }}>
       {cell.kind === 'number' ? String(cell.value) : '?'}
-      {season !== null ? (
+      {season !== null && badge ? (
+        <span className="cell-season-badge" style={{ background: seasonColor(season) }}>
+          <SeasonIcon season={season} size="0.875rem" ink inkColor="var(--sk-color-on-season)" />
+        </span>
+      ) : null}
+      {season !== null && !badge ? (
         <SeasonIcon
           season={season}
           size="var(--cell-icon, 0.8rem)"

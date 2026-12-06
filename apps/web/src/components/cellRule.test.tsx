@@ -7,7 +7,9 @@
  * Responsibility: an unmarked season cell keeps the coloured season icon and its season ring; a
  *                 marked one draws the icon as the one-colour silhouette in the cell's ink so it
  *                 stays visible on its own colour, and screen readers read the season either way
- *                 (owner decision of 2026-12-06).
+ *                 (owner decision of 2026-12-06). On a small read-only card (CardGrid) the icon is a
+ *                 badge of its own beside the number, never inside the ring's line (2026-12-06,
+ *                 evening).
  * Depends on:     @testing-library/react, ./OwnerCard (TapGrid), ../types
  * Spec:           docs/spec/01-game-design.md §4, §13
  */
@@ -15,6 +17,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { Card } from '../types.js';
+import { CardGrid } from './CardGrid.js';
 import { TapGrid } from './OwnerCard.js';
 
 afterEach(cleanup);
@@ -47,5 +50,24 @@ describe('a season cell', () => {
     expect(cell.getAttribute('data-marked')).toBe('true');
     expect(cell.querySelector('[data-sk-mono]')).not.toBeNull();
     expect(screen.getAllByRole('img', { name: 'Spring' }).length).toBeGreaterThan(0);
+  });
+});
+
+describe('a season cell on a small read-only card', () => {
+  it('has the icon as a badge outside the number, in both states, still named', () => {
+    for (const marked of [false, true]) {
+      render(
+        <CardGrid
+          accountId="bot"
+          card={card}
+          marks={Array.from({ length: 25 }, (_v, i) => marked && i === 1)}
+        />,
+      );
+      const cell = document.querySelector('[data-season="spring"]');
+      const badge = cell?.querySelector('.cell-season-badge');
+      expect(badge?.querySelector('[data-sk-season="spring"]')).not.toBeNull();
+      expect(screen.getAllByRole('img', { name: 'Spring' }).length).toBeGreaterThan(0);
+      cleanup();
+    }
   });
 });
