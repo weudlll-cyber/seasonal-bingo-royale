@@ -27,18 +27,23 @@ export function LastNumbers({
   speedWindowMs,
   showWindow,
   paused,
+  captionAfterFirst = false,
 }: {
   readonly draws: readonly number[];
   readonly speedWindowMs: number;
   readonly showWindow: boolean;
   readonly paused: boolean;
+  // The heading waits for the first draw (the host console).
+  readonly captionAfterFirst?: boolean;
 }): ReactElement {
   // Newest first. The current ball shows the newest, so the row starts after it (not in a pause).
   const newestFirst = [...draws].reverse();
   const skip = paused ? 0 : 1;
   return (
     <div className="last-numbers">
-      <p className="arena-caption">Last numbers</p>
+      {captionAfterFirst && draws.length === 0 ? null : (
+        <p className="arena-caption">Last numbers</p>
+      )}
       <div
         className="draw-ticker last-balls"
         data-testid="draw-ticker"
@@ -82,9 +87,14 @@ function Ball({ item, shown }: { readonly item: number; readonly shown: boolean 
       data-item={item}
       data-tone={itemTone(item)}
     >
-      {/* Read as "G 52"; shown tight as "G52" to fit a small ball. */}
+      {/* Read as "G 52"; shown as the letter small above the number. */}
       {season === null ? (
-        <span aria-hidden="true">{ballLabel(item).replace(' ', '')}</span>
+        <>
+          <span className="last-ball__letter" aria-hidden="true">
+            {ballLabel(item).split(' ')[0]}
+          </span>
+          <span aria-hidden="true">{ballLabel(item).split(' ')[1]}</span>
+        </>
       ) : (
         <SeasonIcon season={season} size="0.9rem" />
       )}

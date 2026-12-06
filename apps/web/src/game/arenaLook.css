@@ -166,8 +166,7 @@
   position: static;
 }
 
-/* The current ball: the letter and the number inside the white disc (./glossBall.css gives the
-   shading). Its text follows the ball (TEXT_SIZES in e2e/acceptance/kitSweep.ts). */
+/* The current ball: the letter and the number on the tone (./glossBall.css gives the shading). Its text follows the ball (TEXT_SIZES in e2e/acceptance/kitSweep.ts). */
 .arena-look .arena-machine .ball-letter {
   color: inherit;
   font-size: max(var(--sk-font-size-small), calc(var(--ball-size) * 0.15));
@@ -200,40 +199,43 @@
   }
 }
 
-/* "Last numbers": glossy balls, 52 px at 1280x720 (smaller in low windows and on a phone), their
-   text 14 px at least. Higher specificity than the plain ticker's rules of the wide page. */
+/* "Last numbers": glossy balls in their column's tone, at most 52 px at 1280x720, always one row of
+   five (owner decision of 2026-12-06, evening): five equal grid columns that shrink with the
+   column and never wrap; the oldest drops out at the right (./LastNumbers shows five). Their text is
+   14 px at least. Higher specificity than the plain ticker's rules of the wide page. */
 .arena-look .arena-ticker .draw-ticker.last-balls {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, calc(var(--fit, 1) * 3.25rem)));
   gap: 0.35rem;
   max-height: none;
   overflow: visible;
 }
 
 .arena-look .last-numbers .last-balls > .last-ball {
-  --disc: 76%;
-
-  display: inline-grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
-  width: calc(var(--fit, 1) * 3.25rem);
-  height: calc(var(--fit, 1) * 3.25rem);
-  min-width: 2.4rem;
-  min-height: 2.4rem;
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 50%;
   font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   font-weight: var(--sk-font-weight-strong);
   line-height: 1;
 }
 
-/* On a phone every pixel counts (playerFit, 360x640: the card ended 0.08 px low). */
-.arena-look:not(.wide) .last-numbers .last-balls > .last-ball {
-  --disc: 86%;
+/* The column letter stands small above the number, as on the big ball, so "O70" cannot read as
+   "070". */
+.arena-look .last-ball__letter {
+  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-weight: 400;
+}
 
-  width: 2rem;
-  height: 2rem;
-  min-width: 0;
-  min-height: 0;
+/* On a phone every pixel counts (playerFit, 360x640: the card ended 0.08 px low): the letter and
+   number stay on one line there, as before. */
+.arena-look:not(.wide) .last-numbers .last-balls > .last-ball {
+  flex-direction: row;
 }
 
 .arena-look .last-window {

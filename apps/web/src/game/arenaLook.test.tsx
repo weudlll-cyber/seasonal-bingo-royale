@@ -70,6 +70,21 @@ describe('last numbers', () => {
     ]);
     expect(screen.queryByTestId('draw-newest')).toBeNull();
   });
+
+  it('shows the column letter and the number as two parts, and read as one label', () => {
+    render(<LastNumbers draws={[70, 5]} speedWindowMs={3000} showWindow={false} paused />);
+    const ball = document.querySelector('.last-ball[data-item="70"]');
+    expect(ball?.querySelector('.last-ball__letter')?.textContent).toBe('O');
+    expect(ball?.textContent).toBe('O70O 70');
+  });
+
+  it('has its heading from the first draw on where the host console asks for it', () => {
+    const none = { speedWindowMs: 3000, showWindow: false, paused: false, captionAfterFirst: true };
+    const { rerender } = render(<LastNumbers draws={[]} {...none} />);
+    expect(screen.queryByText('Last numbers')).toBeNull();
+    rerender(<LastNumbers draws={[7]} {...none} />);
+    expect(screen.getByText('Last numbers')).toBeTruthy();
+  });
 });
 
 describe('who moved up', () => {

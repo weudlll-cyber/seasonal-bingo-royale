@@ -5,25 +5,23 @@
  *
  * Responsibility: owner decision of 2026-12-06. A ball is its tone (`--tone`, ./arenaLook.css) with
  *                 a specular highlight at the upper left, darker edges and a soft drop shadow,
- *                 and, where it carries a letter and a number, a white centre disc under dark
- *                 text. One rule gives it to the current ball, the last numbers and a card's marked
- *                 cell (`--disc: 0%`: no centre disc, the number stands on the tone); the B I N G O
- *                 heads above a card get it through their `--letter-bg`. A season cell is a plain grey cell until it is marked; marked, it is the same ball in
+ *                 and the number on the tone under dark text (owner decision of 2026-12-06,
+ *                 evening: no white disc on the current ball and the last numbers any more). One
+ *                 rule gives it to the current ball, the last numbers and a card's marked cell;
+ *                 the B I N G O heads above a card get it through their `--letter-bg` (their white
+ *                 disc stays). A season cell is a plain grey cell until it is marked; marked, it is the same ball in
  *                 its season colour (owner decision of 2026-12-06). Static: the motion of balls
  *                 is in ./ballMachine.css (the draw) and ./arenaCards.css (a mark dropping in).
  * Used by:        ./arenaLook.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
  */
 
-/* The ball: highlight over the white disc over the shaded tone. */
+/* The ball: the highlight over the shaded tone. */
 .arena-look .arena-machine .ball:not(.ball--empty),
 .arena-look .last-balls > .last-ball,
 .arena-look .live-card [data-marked='true']::before {
-  --disc: 66%;
-
   background:
     radial-gradient(ellipse 34% 24% at 31% 22%, rgb(255 255 255 / 85%), transparent),
-    radial-gradient(circle at 50% 52%, #fff var(--disc), transparent calc(var(--disc) + 1.5%)),
     radial-gradient(
       circle at 35% 30%,
       color-mix(in srgb, var(--tone), #fff 45%),
@@ -53,9 +51,4 @@
   box-shadow:
     0 0.18em 0.45em rgb(0 0 0 / 32%),
     inset -0.08em -0.14em 0.28em rgb(0 0 0 / 28%);
-}
-
-/* A card's marked cell has no white disc: its number stands on the tone. */
-.arena-look .live-card [data-marked='true']::before {
-  --disc: 0%;
 }
