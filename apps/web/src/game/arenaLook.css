@@ -25,36 +25,45 @@
 @import './arenaTogo.css';
 
 .arena-look {
-  /* The fifth column's tone, the soft fill of a plain cell, the hint colour of a drawn number. */
-  --look-lilac: #d9cff2;
+  /* The fifth column's tone (a strong violet, dark text 5.6:1), the soft fill of a plain cell,
+     the golden hint colour of a drawn number (owner decision of 2026-12-06). */
+  --look-lilac: #9a7fd1;
   --look-soft: rgb(20 23 28 / 6%);
-  --look-hint: #0b6fa4;
+  --look-hint: #9a6700;
   --look-own: rgb(255 255 255 / 70%);
   --look-gold: #9a6700;
 }
 
 :root[data-theme='dark'] .arena-look {
   --look-soft: rgb(255 255 255 / 8%);
-  --look-hint: #5cc8ff;
+  --look-hint: #ffc14d;
   --look-own: rgb(255 255 255 / 12%);
   --look-gold: #ffc14d;
 }
 
 /* A tone is a colour for a ball, a header disc or a mark; a season's own colour for its cell. */
-.arena-look [data-tone='spring'],
-.arena-look [data-season='spring'] {
+.arena-look [data-tone='spring'] {
   --tone: var(--sk-color-spring);
 }
-.arena-look [data-tone='summer'],
-.arena-look [data-season='summer'] {
+.arena-look [data-season][data-season='spring'] {
+  --tone: var(--sk-color-spring);
+}
+.arena-look [data-tone='summer'] {
   --tone: var(--sk-color-summer);
 }
-.arena-look [data-tone='autumn'],
-.arena-look [data-season='autumn'] {
+.arena-look [data-season][data-season='summer'] {
+  --tone: var(--sk-color-summer);
+}
+.arena-look [data-tone='autumn'] {
   --tone: var(--sk-color-autumn);
 }
-.arena-look [data-tone='winter'],
-.arena-look [data-season='winter'] {
+.arena-look [data-season][data-season='autumn'] {
+  --tone: var(--sk-color-autumn);
+}
+.arena-look [data-tone='winter'] {
+  --tone: var(--sk-color-winter);
+}
+.arena-look [data-season][data-season='winter'] {
   --tone: var(--sk-color-winter);
 }
 .arena-look [data-tone='lilac'] {
@@ -90,14 +99,16 @@
 
 /* The draw machine's column: the machine with the ball, then the numbers. The drum's diameter
    `--g` is 165 px at 1280x720 with the dock (the whole left column still fits there), shrinks
-   with the window's height down to 80 px, grows with the window up to 208 px; the fit's scale
-   follows. The drawing and the ball are in units of it (./ballMachine.css). */
-.arena-look.wide .arena-ball {
-  align-self: start;
-}
+   with the window's height down to 80 px, grows with the window up to 208 px, and is smaller by
+   29 px for each pattern beyond five, so the left column never scrolls; the fit's scale follows.
+   The drawing is in units of it (./ballMachine.css); the ball stands right of the drawing, in
+   the room it leaves (./ballFlight.css). */
 
 .arena-look.wide .arena-machine {
-  --g: calc(var(--fit, 1) * clamp(5rem, (100vh - 30rem) / 1.45, 13rem));
+  --g: calc(
+    var(--fit, 1) *
+      clamp(5rem, (100vh - 30rem - max(0, var(--patterns, 5) - 5) * 1.83rem) / 1.45, 13rem)
+  );
 }
 
 /* A phone: the same drawing, smaller (a drum of 96 px at most). */

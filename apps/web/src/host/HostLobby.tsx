@@ -3,9 +3,12 @@
  * @module web/host
  * @brief  The host's console while the match is open: notice, players, start (01 §7.6, D16).
  *
- * Responsibility: the notice "Your match is open — players can join now from the lobby (code …)"
+ * Responsibility: the layout is two columns (owner decision of 2026-12-06): the notice, the
+ *                 registration status and the players on the left, a compact control column on the
+ *                 right with every button at the kit's normal height. The notice "Your match is open — players can join now from the lobby (code …)"
  *                 with the registration status (../game/Registration); the joined players; "Fill
- *                 with N bots" (dev only, N within the server's player range); for a set start time the switch "Start automatically
+ *                 with N players" (dev only, N within the server's player range; it only fills,
+ *                 it never starts the match); for a set start time the switch "Start automatically
  *                 at the start time" (until the countdown runs) and the notice when the automatic
  *                 start found too few players; Start match (disabled with the reason while
  *                 maintenance is on, D22) or the running countdown; "Abort match" with a reason
@@ -49,7 +52,7 @@ export function HostLobby({
   return (
     // Two columns where there is width (./hostLobby.css): who is there, and what the host does.
     <section className="sk-panel host-lobby">
-      <div className="sbr-stack">
+      <div className="sbr-stack host-lobby__info">
         <OpenNotice match={live.match} />
         <h2>
           Players {live.match.players} / {live.match.maxPlayers}
@@ -60,7 +63,7 @@ export function HostLobby({
           ))}
         </ul>
       </div>
-      <div className="sbr-stack">
+      <div className="sbr-stack host-lobby__controls">
         {import.meta.env.DEV ? (
           <BotFill
             onFill={(upTo) => {
@@ -141,7 +144,7 @@ function StartControls({
         <div className="sbr-row">
           <button
             type="button"
-            className="sk-btn sk-btn--primary sk-btn--big"
+            className="sk-btn sk-btn--primary"
             data-testid="start-match"
             disabled={held}
             onClick={() => {
@@ -181,7 +184,7 @@ function BotFill({ onFill }: { readonly onFill: (upTo: number) => void }): React
   // The server's player range (admin-area §8 (m)).
   const players = useLimits()?.players;
   return (
-    <div className="sbr-row">
+    <div className="sbr-row host-bots">
       <label className="sbr-row">
         Fill with
         <input
@@ -196,7 +199,7 @@ function BotFill({ onFill }: { readonly onFill: (upTo: number) => void }): React
             setBots(Number(e.target.value));
           }}
         />
-        players (bots mark automatically)
+        players
       </label>
       <button
         type="button"

@@ -8,8 +8,8 @@
  *                 and, where it carries a letter and a number, a white centre disc under dark
  *                 text. One rule gives it to the current ball, the last numbers and a card's marked
  *                 cell (`--disc: 0%`: no centre disc, the number stands on the tone); the B I N G O
- *                 heads above a card get it through their `--letter-bg`. A season cell takes the same shading as its cell
- *                 background (`--gloss-bg`, a value for `--cell-bg`). Static: the motion of balls
+ *                 heads above a card get it through their `--letter-bg`. A season cell is a plain grey cell until it is marked; marked, it is the same ball in
+ *                 its season colour (owner decision of 2026-12-06). Static: the motion of balls
  *                 is in ./ballMachine.css (the draw) and ./arenaCards.css (a mark dropping in).
  * Used by:        ./arenaLook.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
@@ -18,7 +18,7 @@
 /* The ball: highlight over the white disc over the shaded tone. */
 .arena-look .arena-machine .ball:not(.ball--empty),
 .arena-look .last-balls > .last-ball,
-.arena-look .live-card [data-marked='true']:not([data-season])::before {
+.arena-look .live-card [data-marked='true']::before {
   --disc: 66%;
 
   background:
@@ -56,20 +56,6 @@
 }
 
 /* A card's marked cell has no white disc: its number stands on the tone. */
-.arena-look .live-card [data-marked='true']:not([data-season])::before {
+.arena-look .live-card [data-marked='true']::before {
   --disc: 0%;
-}
-
-/* A season cell is glossy in its season colour, marked or not (it keeps its icon and name). */
-.arena-look .live-card [data-season] {
-  --gloss-bg:
-    radial-gradient(ellipse 34% 24% at 31% 22%, rgb(255 255 255 / 80%), transparent),
-    radial-gradient(
-      circle at 35% 30%,
-      color-mix(in srgb, var(--tone), #fff 45%),
-      var(--tone) 48%,
-      color-mix(in srgb, var(--tone), #000 32%)
-    );
-  --cell-bg: var(--gloss-bg);
-  --cell-marked-bg: var(--gloss-bg);
 }

@@ -47,7 +47,7 @@ export function CardGrid({ accountId, card, marks, heading }: CardGridProps): Re
             data-season={seasonOfCell(card, i) ?? undefined}
             style={cellBoxStyle(card, i, marks[i] ?? false)}
           >
-            <CellFace card={card} index={i} />
+            <CellFace card={card} index={i} marked={marks[i] === true} />
           </div>
         ))}
       </div>

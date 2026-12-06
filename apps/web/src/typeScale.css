@@ -78,3 +78,11 @@
 .shell-main .sbr-stack {
   gap: var(--sbr-gap-section);
 }
+
+/* The kit's TEST badge is a small badge next to a title: in a column that stretches its children
+   it must not run the full width (owner decision of 2026-12-06). */
+.shell-main .sk-test-badge {
+  align-self: flex-start;
+  justify-self: start;
+  width: fit-content;
+}

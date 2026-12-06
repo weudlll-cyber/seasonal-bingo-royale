@@ -4,8 +4,8 @@
  * @brief  "Whole match log" as a link that opens the log over the screen (owner decision of
  *         2026-11-28).
  *
- * Responsibility: the link with the number of lines and, once pressed, a sheet over the page
- *                 with every line of the match (newest first, each round's lines under its
+ * Responsibility: the link with the number of lines and, once pressed, a dialog over the dimmed page
+ *                 (its own surface, a heading, Close at its top right) with every line of the match (newest first, each round's lines under its
  *                 separator once there is more than one round), scrolling inside itself, with a
  *                 Close button; Escape closes it too, and the focus goes back to the link.
  *                 Nothing while there is no line yet. Display only.
@@ -14,6 +14,7 @@
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
 import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 
 import type { Banner } from '../playback.js';
 import { LogRounds } from './RecentEvents.js';
@@ -60,7 +61,8 @@ function LogSheet({
   useEffect(() => {
     button.current?.focus();
   }, []);
-  return (
+  // In the body, so no layout box of the page (a container, a transform) can shrink the overlay.
+  return createPortal(
     <div
       className="log-overlay"
       role="dialog"
@@ -70,7 +72,7 @@ function LogSheet({
         if (e.key === 'Escape') onClose();
       }}
     >
-      <section className="sk-panel log-sheet">
+      <section className="log-sheet">
         <header className="log-sheet__head">
           <h2>Whole match log</h2>
           <button type="button" ref={button} className="sk-btn" onClick={onClose}>
@@ -83,6 +85,7 @@ function LogSheet({
           </div>
         </ScrollBox>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

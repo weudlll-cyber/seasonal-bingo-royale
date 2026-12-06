@@ -19,6 +19,7 @@
  */
 
 @import './ballMachineArt.css';
+@import './ballFlight.css';
 
 /* The machine and the ball at its tube's end; --g is the drum's diameter. */
 .arena-machine {

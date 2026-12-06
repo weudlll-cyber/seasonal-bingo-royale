@@ -24,7 +24,19 @@ export function seasonOfCell(card: Card, index: number): Season | null {
   return SEASON_NAMES[position] ?? null;
 }
 
-export function CellFace({ card, index }: { card: Card; index: number }): ReactElement {
+// A marked cell sits on its filled ball: its season icon is the one-colour silhouette in the
+// cell's own ink (dark on the season colours, 5:1 or more), so it is never lost on its own colour.
+const MARKED_INK = 'var(--cell-marked-ink, var(--sk-color-on-season))';
+
+export function CellFace({
+  card,
+  index,
+  marked = false,
+}: {
+  card: Card;
+  index: number;
+  marked?: boolean;
+}): ReactElement {
   const cell = card.cells[index];
   const season = seasonOfCell(card, index);
   if (cell === undefined || cell.kind === 'free')
@@ -34,11 +46,18 @@ export function CellFace({ card, index }: { card: Card; index: number }): ReactE
       </span>
     );
   if (cell.kind === 'symbol' && season !== null)
-    return <SeasonIcon season={season} size="1.6rem" />;
+    return <SeasonIcon season={season} size="1.6rem" ink={marked} inkColor={MARKED_INK} />;
   return (
     <span style={{ display: 'grid', placeItems: 'center', lineHeight: 1 }}>
       {cell.kind === 'number' ? String(cell.value) : '?'}
-      {season !== null ? <SeasonIcon season={season} size="var(--cell-icon, 0.8rem)" /> : null}
+      {season !== null ? (
+        <SeasonIcon
+          season={season}
+          size="var(--cell-icon, 0.8rem)"
+          ink={marked}
+          inkColor={MARKED_INK}
+        />
+      ) : null}
     </span>
   );
 }

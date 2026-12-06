@@ -213,7 +213,7 @@ export function TapGrid({
             className={animate ? 'sbr-anim-mark' : undefined}
             style={cellBoxStyle(card, i, marked)}
           >
-            <CellFace card={card} index={i} />
+            <CellFace card={card} index={i} marked={marked} />
           </button>
         );
       })}

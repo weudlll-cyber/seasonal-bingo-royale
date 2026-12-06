@@ -4,8 +4,10 @@
  * @brief  The arena's ball: the machine with the current ball at the end of its tube.
  *
  * Responsibility: joins ./BallMachine and ./CurrentBall for a player's or spectator's screen
- *                 (the host console keeps the plain ball). The draw animation's length comes
- *                 from ./drawTiming; whether a draw plays it from ./useDrawArrival. The ball
+ *                 and the host console. On a wide page (`beside`) the ball stands in the free
+ *                 room right of the drawing, as large as that room allows (owner decision of
+ *                 2026-12-06). The draw animation's length comes from ./drawTiming; whether a
+ *                 draw plays it from ./useDrawArrival. The ball
  *                 shows its number, the speed-window bar starts and the screen reader hears it
  *                 at the moment the draw arrives, whatever the animation does.
  * Depends on:     react, ../useReducedMotion, ./BallMachine, ./CurrentBall, ./drawTiming,
@@ -29,17 +31,31 @@ interface ArenaBallProps {
   readonly showWindow: boolean;
   readonly roundOver: boolean;
   readonly finished: boolean;
+  // A wide page: the ball flies out of the tube to the free room beside the drawing (./ballMachine.css).
+  readonly beside?: boolean;
 }
 
 export function ArenaBall(props: ArenaBallProps): ReactElement {
-  const { match, draws, speedWindowMs, showWindow, roundOver, finished } = props;
+  const { match, draws, speedWindowMs, showWindow, roundOver, finished, beside = false } = props;
   const reduced = useReducedMotion();
   const ms = drawAnimationMs(shortestGapMs(match.settings, match.mode));
   // Neither a pause nor the end plays a draw: the ball stands at its final state.
   const animate = useDrawArrival(draws.length, ms, !reduced && !roundOver && !finished);
+  const ball = (
+    <div className="arena-machine-ball">
+      <CurrentBall
+        draws={draws}
+        speedWindowMs={speedWindowMs}
+        showWindow={showWindow}
+        roundOver={roundOver}
+        finished={finished}
+        arrive={animate}
+      />
+    </div>
+  );
   return (
     <div
-      className="arena-machine"
+      className={`arena-machine${beside ? ' arena-machine--beside' : ''}`}
       style={{ '--draw-ms': `${String(ms)}ms` } as CSSProperties}
       data-animating={animate ? 'true' : undefined}
     >
@@ -49,16 +65,7 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
         animate={animate}
         urgentMs={showWindow && !roundOver && !finished ? speedWindowMs : null}
       />
-      <div className="arena-machine-ball">
-        <CurrentBall
-          draws={draws}
-          speedWindowMs={speedWindowMs}
-          showWindow={showWindow}
-          roundOver={roundOver}
-          finished={finished}
-          arrive={animate}
-        />
-      </div>
+      {beside ? <div className="arena-machine-slot">{ball}</div> : ball}
     </div>
   );
 }

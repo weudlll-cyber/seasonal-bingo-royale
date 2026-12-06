@@ -55,6 +55,7 @@ export function WideBall({
           />
         ) : (
           <ArenaBall
+            beside
             match={match}
             draws={view.drawsSoFar}
             speedWindowMs={result.speedWindowMs}

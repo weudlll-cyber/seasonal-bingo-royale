@@ -6,11 +6,11 @@
  * Responsibility: the player's card and the watched cards without a frame (owner decisions of
  *                 2026-12-05 and 2026-12-06). Cells are round with a soft fill and no border; B I
  *                 N G O stand above the columns as glossy balls (./glossBall.css shades them); a
- *                 season cell is a glossy ball in its season colour with its icon and name, and a
- *                 marked one wears a small dark check badge; a drawn number not yet marked shows a
- *                 ring in the hint colour with a dot in its corner and a slow pulse (never colour
- *                 alone); a mark turns the cell into a glossy ball in its column's tone that drops
- *                 in from above with a small bounce in 0.55 s. The sizes stay what
+ *                 season cell is grey until marked (its icon and a thin season ring show); a drawn
+ *                 number not yet marked shows a golden ring with a dot in its corner and a slow
+ *                 pulse (never colour alone); a mark turns any cell into a glossy ball in its
+ *                 tone (a season cell's own colour) with a small dark check badge, dropping in
+ *                 from above with a small bounce in 0.55 s. The sizes stay what
  *                 ./liveCard.css, ./wideCards.css and ./watch.css set (numbers 16 px, cells
  *                 42/44 px floors): only look is set here, through the card's `--cell-*` values
  *                 (../components/CellFace) and the cells' data attributes (../components/OwnerCard).
@@ -63,15 +63,19 @@
   isolation: isolate;
 }
 
-/* A season cell keeps its season colour (glossy, ./glossBall.css; its ring is the cell's own
-   border), its icon and its name. */
-.arena-look .live-card [data-season] {
-  --cell-ink: var(--sk-color-on-season);
+/* One rule for every cell (owner decision of 2026-12-06): not drawn, a plain grey cell; drawn and
+   not marked, the golden pulsing ring and its dot; marked, a glossy ball in its tone (the
+   column's, a season cell's own season colour) with a small dark check badge. A season cell is
+   grey until it is marked, with its icon and the thin ring in its season colour (the cell's own
+   border); marked, its icon is drawn larger in the dark ink and the badge is at the top right,
+   clear of the number and the icon. */
+.arena-look .own-cards .live-card {
+  --cell-icon: max(0.875rem, min(1rem, calc(var(--cell-size) - var(--cell-font) - 6px)));
 }
 
 /* A mark turns the cell into a glossy ball in its column's tone (./glossBall.css): it drops in
    from above with a small bounce in 0.55 s. */
-.arena-look .live-card [data-marked='true']:not([data-season])::before {
+.arena-look .live-card [data-marked='true']::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -83,13 +87,22 @@
   animation: none;
 }
 
-.arena-look .live-card button.sbr-anim-mark:not([data-season])::before {
+.arena-look .live-card button.sbr-anim-mark::before {
   animation: look-drop 0.55s ease-in both;
 }
 
-/* A season cell is a ball already: it takes the same bounce as a whole. */
-.arena-look .live-card button[data-season].sbr-anim-mark {
-  animation: look-drop 0.55s ease-in both;
+/* The badge shows once the ball has landed. */
+.arena-look .live-card button.sbr-anim-mark::after {
+  animation: look-badge 0.2s ease-out 0.5s both;
+}
+
+@keyframes look-badge {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes look-drop {
@@ -114,16 +127,16 @@
   }
 }
 
-/* A marked season cell wears a small dark check badge. */
-.arena-look .live-card button[data-season][data-marked='true']::after {
+/* A marked cell wears a small dark check badge at its top right. */
+.arena-look .live-card button[data-marked='true']::after {
   content: '✓';
   position: absolute;
-  top: -2px;
-  right: -2px;
+  top: -4px;
+  right: -4px;
   display: grid;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1rem;
+  height: 1rem;
   border-radius: 50%;
   background: var(--sk-color-on-season);
   color: var(--sk-color-surface);

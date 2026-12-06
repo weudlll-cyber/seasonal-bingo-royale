@@ -103,7 +103,11 @@
   gap: var(--sk-space-1);
   width: min(36rem, 100%);
   max-height: 100%;
+  padding: var(--sk-space-2);
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-raised);
 }
 
 .log-sheet__head {

@@ -13,7 +13,7 @@
  * Spec:           docs/spec/01-game-design.md §13
  */
 
-.arena {
+:is(.arena, .arena-look, .arena-machine) {
   /* Light theme: a warm white glow, a faintly grey rim so the clear drum reads on a pale page. */
   --bm-glow-a: rgb(255 246 226 / 90%);
   --bm-glow-b: rgb(255 246 226 / 0%);
@@ -26,7 +26,7 @@
   --bm-tube-b: rgb(150 165 190 / 30%);
 }
 
-:root[data-theme='dark'] .arena {
+:root[data-theme='dark'] :is(.arena, .arena-look, .arena-machine) {
   /* Dark theme: a blue studio glow, a glass of very low opacity. */
   --bm-glow-a: rgb(70 150 255 / 55%);
   --bm-glow-b: rgb(70 150 255 / 0%);
