@@ -197,8 +197,10 @@ describe('maintenance (sbr maintenance on, 09 §4, D22)', () => {
     expect((await host.post('/api/v1/matches', match)).json()).toEqual(refused);
     const start = await host.post(`/api/v1/matches/${code}/start`, {});
     expect([start.statusCode, start.json()]).toEqual([503, refused]);
-    // The last place taken under maintenance: the start is held (D22).
-    await host.post(`/api/v1/matches/${full}/bots`, { upTo: 4 });
+    // The last place taken under maintenance: the start is held (D22). Bots only fill (owner
+    // decision of 2026-12-06), so the last place is a player's.
+    await host.post(`/api/v1/matches/${full}/bots`, { upTo: 3 });
+    await host.post(`/api/v1/matches/${full}/join`, {});
     expect(await startsAt(full)).toBeNull();
     // The running match plays on: after its countdown the host still draws.
     await expect
