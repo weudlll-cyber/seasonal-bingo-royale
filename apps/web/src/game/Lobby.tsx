@@ -124,7 +124,7 @@ export function Lobby(): ReactElement {
       </ul>
       {order.done.length === 0 ? null : (
         <>
-          <h2 className="sbr-caption">Finished and cancelled</h2>
+          <h2 className="lobby-done-head">Finished and cancelled</h2>
           <ul className="lobby-list" data-testid="lobby-done">
             {order.done.map(item)}
           </ul>

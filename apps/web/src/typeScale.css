@@ -31,6 +31,11 @@
 
   /* The thin line between list rows and entries: the kit's border at low strength. */
   --sbr-divider: color-mix(in srgb, var(--sk-color-border) 60%, transparent);
+
+  /* The line between "My matches" rows and the finished entries, slightly thicker and one step
+     darker than the divider (owner decision of 2026-12-06, evening): the border colour pulled a
+     quarter toward the text colour, so it is stronger in light and in dark. */
+  --sbr-rule: 2px solid color-mix(in srgb, var(--sk-color-border) 75%, var(--sk-color-text) 25%);
 }
 
 .shell-main {
@@ -80,9 +85,11 @@
 }
 
 /* The kit's TEST badge is a small badge next to a title: in a column that stretches its children
-   it must not run the full width (owner decision of 2026-12-06). */
-.shell-main .sk-test-badge {
-  align-self: flex-start;
+   it must not run the full width, and in a row it stands on the title's baseline like LIVE
+   (owner decisions of 2026-12-06). */
+.shell-main .sk-test-badge,
+.shell-main .sk-badge-live {
+  align-self: baseline;
   justify-self: start;
   width: fit-content;
 }

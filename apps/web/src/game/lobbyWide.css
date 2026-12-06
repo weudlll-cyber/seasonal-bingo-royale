@@ -53,7 +53,7 @@
 
 /* A thin line between the rows (the first row has none above it). */
 .my-matches--wide .own-match + .own-match {
-  border-top: 1px solid var(--sbr-divider);
+  border-top: var(--sbr-rule);
 }
 
 .my-matches--wide .own-match__open {
