@@ -26,6 +26,11 @@
       "allowedVersions": "<=1.64.1"
     },
     {
+      "description": "vite 8.4 refuses to start a second dev server for the project (command lock): the browser spec run starts one after the other (chromium, then chromium-timing) and the second failed. Held until the specs' webServer is moved to the lock by hand.",
+      "matchPackageNames": ["vite"],
+      "allowedVersions": "<=8.3.4"
+    },
+    {
       "description": "fastify 5.12.8 deprecates `disableRequestLogging` (lint no-deprecated) for `logController`, whose type needs every hook; held until that is migrated by hand.",
       "matchPackageNames": ["fastify"],
       "allowedVersions": "<=5.12.7"
