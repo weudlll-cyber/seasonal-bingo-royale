@@ -8,7 +8,8 @@
  *                 plays the first round of a short test round and sees its TEST mark; the member without
  *                 the right sees the kit's notice in place of the game; the round is missing from
  *                 the leaderboard; the admin deletes it and nobody sees it any more.
- *                 Run with `pnpm e2e:preview` (./preview.config); it starts nothing itself.
+ *                 Run with `pnpm e2e:preview` (./preview.config) against `pnpm preview`; it starts
+ *                 nothing itself.
  * Depends on:     @playwright/test, ./preview.config
  * Spec:           docs/concepts/kit-adoption.md §19; docs/spec/12-testing-strategy.md §4
  */
@@ -106,14 +107,16 @@ test('a tester plays a test round that is marked, counts nowhere and is deleted 
   expect((await tester.request.get(`${API}/matches/${code}`)).status()).toBe(404);
 });
 
-// The host's own choice while the game is public: "Coming soon" is switched off in the stand-in
-// (its loopback control, e2e/previewStandIn.mjs) and back on at the end for the owner's look.
-const CONTROL = process.env['SBR_PREVIEW_CONTROL'] ?? 'http://127.0.0.1:4491';
+// The host's own choice while the game is public: "Coming soon" is switched off in the kit's
+// stand-in (the request its button on /preview/ sends, kit v0.53.0; this computer only) and back on
+// at the end for the owner's look.
+const soon = (on: boolean) =>
+  fetch(`${ORIGIN}/preview/coming-soon?on=${on ? '1' : '0'}`, { method: 'POST' });
 
 test('a host marks a round as a test round with the switch while the game is public', async ({
   browser,
 }) => {
-  expect((await fetch(`${CONTROL}/soon/off`)).ok).toBe(true);
+  expect((await soon(false)).ok).toBe(true);
   let code = '';
   try {
     const tester = await enter(browser, TESTER);
@@ -146,7 +149,7 @@ test('a host marks a round as a test round with the switch while the game is pub
     await expect(member.getByTestId('testers-only')).toHaveCount(0);
     expect((await member.request.get(`${API}/matches/${code}`)).status()).toBe(404);
   } finally {
-    expect((await fetch(`${CONTROL}/soon/on`)).ok).toBe(true);
+    expect((await soon(true)).ok).toBe(true);
     // Sign in once more so the game learns "Coming soon" is on again; then the admin removes the round.
     const admin = await enter(browser, ADMIN);
     if (code !== '')

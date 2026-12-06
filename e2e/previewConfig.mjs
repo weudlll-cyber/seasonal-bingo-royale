@@ -4,13 +4,13 @@
  * @brief  The local website preview's fixed settings: ports, addresses and the placeholder secret.
  *
  * Responsibility: one place for what `pnpm preview:game-website` (the game in website mode on 3902)
- *                 and `pnpm preview:test-rounds` (the stand-in website on 4490) share. The proxy
+ *                 and `pnpm preview` (that game and the kit's stand-in website on 4490) share. The proxy
  *                 value is the documented placeholder for this computer only (CONTRIBUTING.md "Look
  *                 at website mode locally"), never a real secret; a value already in the
  *                 environment wins. The database is the preview's own (`sbr_preview` on the dev
  *                 compose Postgres), never the development database. Development only.
  * Depends on:     node:os, node:path
- * Used by:        ./previewGame.mjs, ./previewStandIn.mjs
+ * Used by:        ./previewGame.mjs, ./previewStart.mjs
  * Spec:           CONTRIBUTING.md "Look at website mode locally"; docs/concepts/kit-adoption.md §19
  */
 import os from 'node:os';
@@ -18,7 +18,6 @@ import path from 'node:path';
 
 export const GAME_PORT = 3902;
 export const SITE_PORT = 4490;
-export const CONTROL_PORT = 4491;
 
 // The placeholder for this computer only; the same value goes to both processes.
 export const PROXY_SECRET =

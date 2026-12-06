@@ -103,13 +103,13 @@ export default defineConfig(
     },
   },
   {
-    // The server's build script, its stub and the demo-league command and the preview stand-in: plain JavaScript run
-    // by Node, outside the TS projects.
+    // The server's build script, its stub, the demo-league command and the preview scripts: plain
+    // JavaScript run by Node, outside the TS projects.
     files: [
       'apps/server/build.mjs',
       'apps/server/devStub.mjs',
       'apps/server/demo-league.mjs',
-      'e2e/previewStandIn.mjs',
+      'e2e/previewStart.mjs',
       'e2e/previewGame.mjs',
       'e2e/previewConfig.mjs',
     ],
