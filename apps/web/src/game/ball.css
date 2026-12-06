@@ -61,6 +61,16 @@
   letter-spacing: -0.03em;
 }
 
+/* A season's ball: the icon (the arena look names the season on its disc instead, and the icon
+   only where the name does not fit: ./arenaLook.css). */
+.ball-season-name {
+  display: none;
+}
+
+.ball-season-icon {
+  display: contents;
+}
+
 .ball-note {
   margin: 0;
 }

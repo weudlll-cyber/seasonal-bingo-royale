@@ -97,13 +97,17 @@ export function applyScoring(state: FoldState, ev: DomainEventLike): void {
 }
 
 // Who took the first-player bonus this round (the server's flag; several on one draw,
-// D45), whether the viewer has it, and the line.
+// D45), whether the viewer has it, what it was awarded, and the line.
 function notePattern(state: FoldState, ev: Extract<DomainEventLike, { type: 'patternScored' }>) {
   const was = state.roundPatterns[ev.prizeKey] ?? { firsts: [], mine: false };
   const takes = ev.firstInRound && !was.firsts.includes(ev.accountId);
+  const owner = state.players.get(ev.accountId)?.isOwner === true;
+  // The viewer's first completion of the pattern keeps what it was awarded.
+  const award = owner && !was.mine ? { points: ev.points, first: ev.firstInRound } : was.award;
   state.roundPatterns[ev.prizeKey] = {
     firsts: takes ? [...was.firsts, ev.accountId] : was.firsts,
-    mine: was.mine || state.players.get(ev.accountId)?.isOwner === true,
+    mine: was.mine || owner,
+    ...(award === undefined ? {} : { award }),
   };
   pushBanner(
     state,

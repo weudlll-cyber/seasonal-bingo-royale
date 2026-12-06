@@ -6,8 +6,9 @@
  * Responsibility: every pattern active in the round's stage with its points (from the
  *                 server's view of the ruleset); a tick when the viewer's card has it this
  *                 round; "first: <name> (+50 %)" once someone completed it first (every name
- *                 the server gave the bonus on that draw, D45), "still open"
- *                 before. Who completed what comes from the server's patternScored events
+ *                 the server gave the bonus on that draw, D45), "still open" before. In the
+ *                 arena look "first: <name>" shows, 14 px muted, beside the name (owner
+ *                 decision of 2026-12-06), the bonus and "still open" are for screen readers. Who completed what comes from the server's patternScored events
  *                 (the fold, ../playbackScoring); nothing is evaluated here.
  * Depends on:     react, ../game/labels, ../playback, ../types, ./matchSide.css
  * Used by:        ../game/MatchScreen, ../game/WideArena
@@ -52,11 +53,14 @@ export function PatternsPanel({
               </span>
               <span className="pattern-name">{prizeName(key)}</span>
               <span className="pattern-points">{String(result.patternPoints[key] ?? 0)} pts</span>
-              <span className="pattern-first sbr-muted">
-                {p === undefined || p.firsts.length === 0
-                  ? 'still open'
-                  : `first: ${p.firsts.join(', ')} (+${String(result.firstBonusPercent)} %)`}
-              </span>
+              {p === undefined || p.firsts.length === 0 ? (
+                <span className="pattern-first pattern-open sbr-muted">still open</span>
+              ) : (
+                <span className="pattern-first sbr-muted">
+                  {`first: ${p.firsts.join(', ')}`}
+                  <span className="pattern-bonus">{` (+${String(result.firstBonusPercent)} %)`}</span>
+                </span>
+              )}
             </li>
           );
         })}

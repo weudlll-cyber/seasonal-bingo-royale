@@ -1,5 +1,34 @@
 # Morning sheet
 
+## 2026-12-06 (night): the arena look "A2" on `feat/arena-look` (draft PR #93; merge `feat/kit-0.53` (PR #94) first)
+
+Merge order: **`feat/kit-0.53` first, then `feat/arena-look`** (it already contains the kit branch as a merge commit). Nothing is merged, no tag, no release.
+
+### Done
+
+- **Draw machine** (`BallMachine.tsx`, `ballMachine.css`): one SVG, no bitmap or script per frame: stage light (blue in dark, warm white in light), floor shadow, steel base, pillar and two arc legs, acrylic drum (glass, thick rim with a white edge line and two specular arcs, 13 balls that hop), three clear spokes with clamps turning in 9 s around a fixed steel hub, outlet and clear tube on two posts. The first look's globe, funnel, tube, cap and base and their styles are gone. The drum is `clamp(5rem, (100vh - 30rem) / 1.45, 13rem)` times the fit: 165 px at 720 px high.
+- **The draw:** a small ball drops from the outlet, rolls (rotating) down the tube, jumps up in an arc to the current ball's place; the real ball grows there past full size, squashes briefly and rests. Timing, fairness and reduced motion are as before (`drawTiming.ts`, `useDrawArrival`, nothing delayed).
+- **Glossy balls** (`glossBall.css`, one rule): the current ball (about 100 px; a season ball shows its name, its icon in windows lower than 700 px), the last numbers (52 px, text 14 px), the B I N G O heads (36 px; 24 px on a phone) and marked cells. A marked cell is a glossy ball in its column's colour that drops in with a bounce in 0.55 s; a season cell is glossy in its season colour with its icon and check badge. Watched cards (`CardGrid`) get `data-season` so they look the same.
+- **Standings:** moved-up row slides 18 px with a golden glow of 1.2 s, golden "▲" (`aria-label` "moved up") until the next draw. The place line stays large; the own row is still not sticky.
+- **Patterns:** "first: <name>" is visible (14 px, muted); the bonus in brackets and "still open" are screen-reader text. The pill says "First <pattern>! +n" or "<pattern>! +n"; n is what the server awarded: the playback fold now keeps it per pattern (`RoundPattern.award`, from the `patternScored` event's `points` and `firstInRound`).
+- **Chat strip:** the kit's height; the per-game height is a kit wish, noted in OPEN, nothing built.
+- **Sweep declarations:** `arenaMotion.ts` (spokes, hopping balls, the draw, the landing ball, a mark dropping in: "owner decision of 2026-12-06"); the current ball's text stays in `TEXT_SIZES` (its class prefix covers the new season name). No new guard.
+- **Docs:** docs/concepts/arena-look.md (A2), spec §13, BACKLOG, OPEN.
+- **Reused, not written new:** `COLUMN_TONES`, `columnTone`, `itemTone` (types.ts), `seasonOfCell` (CellFace), the `[data-tone]`/`[data-season]` tone rules of `arenaLook.css`, `useDrawArrival`/`drawTiming` unchanged, the cells' `--cell-bg`/`--cell-marked-bg`/`--letter-bg` hooks that `cellBoxStyle` and `BingoHeader` already read.
+
+### Ideas for the owner (nothing of this is built; pick in the morning)
+
+1. **Confetti of small balls** from the drum's outlet when the player wins the full card or the final: balls fall over the middle column for two seconds. Bingo only; medium.
+2. **"One to go" glow:** when a card is one number from a pattern, the cells that would complete it breathe softly and that pattern's row in the list pulses once. Bingo only; small.
+3. **Points count up:** the place-and-points line and a standings row roll up to the new number instead of jumping. Bingo only; small.
+4. **Machine urgency:** in the last second of the speed window the drum turns faster and the window bar reddens a little, so slow tappers feel the clock. Bingo only; small.
+5. **A big flash of the new number:** for a second a large "G 52" fades in and out over the middle column on a low-vision setting or after a long pause, so a distracted player notices a draw. Bingo only; small.
+6. **The balls and the frameless list as kit parts:** the glossy ball, the small uppercase caption and the plain list as kit components, so every Seasonal game can wear them. A kit wish for all games; large.
+
+### Needs your word
+
+- Whether to keep the thin hidden scrollbars of the kit (K141) in the compare as they are: they are the kit's, expected.
+
 ## 2026-12-05 (later): the arena look "A, calm" on `feat/arena-look` (draft PR #93, not merged)
 
 Owner decision of 2026-12-05: look "A, calm" for the live match. Spec: docs/spec/01-game-design.md §13 "The arena look"; concept: docs/concepts/arena-look.md. The reference images were not put in the repository.

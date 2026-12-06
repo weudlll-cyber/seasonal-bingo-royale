@@ -3,8 +3,10 @@
  * @module web/game
  * @brief  The current number, large, with its letter ("G 52") or its season icon (D7).
  *
- * Responsibility: show the latest draw of the round as a ball (on the arena it grows at the end
- *                 of the ball machine's tube, `arrive`; no animation under reduced motion), with
+ * Responsibility: show the latest draw of the round as a ball (on the arena a glossy ball with
+ *                 its letter and number on a white disc, or the season's name, or its icon where
+ *                 the name does not fit; it grows where the small ball of the draw machine lands,
+ *                 `arrive`; no animation under reduced motion), with
  *                 a speed-window bar that runs down from the moment the number appeared (none
  *                 under automatic marking, where nobody taps); before the first draw it
  *                 says so, and in the pause between rounds it says "Round over" in place of
@@ -66,7 +68,15 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
             <span className="ball-number">{number}</span>
           </>
         ) : (
-          <SeasonIcon season={season} size="60%" />
+          <>
+            {/* The arena look shows the name on the disc, the icon where the name does not fit. */}
+            <span className="ball-season-name" aria-hidden="true">
+              {ballLabel(item)}
+            </span>
+            <span className="ball-season-icon">
+              <SeasonIcon season={season} size="60%" />
+            </span>
+          </>
         )}
       </div>
       <BallNote

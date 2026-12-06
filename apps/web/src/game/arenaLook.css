@@ -1,15 +1,17 @@
 /**
  * @file   apps/web/src/game/arenaLook.css
  * @module web/game
- * @brief  The new look of a live match, "A, calm" (owner decision of 2026-12-05): no frames.
+ * @brief  The look of a live match, "A, calm" (2026-12-05) in its form "A2" (2026-12-06): no frames.
  *
  * Responsibility: on the arena of a player or spectator (`.arena-look`, wide and phone, light and
  *                 dark) the playfield stands on the page: no border, panel surface or shadow
  *                 box around the left column's parts, the cards or the status and standings;
  *                 they are told apart by space and a small uppercase caption. Here: the
- *                 colour tones, the captions, the patterns as a plain list with the won pill, the
- *                 large place, the standings list with the own row kept in view and the rows
- *                 that moved up; the ball is ./ballMachine.css, the cards ./arenaCards.css. The
+ *                 colour tones, the captions, the machine's size and the ball's text, the last
+ *                 numbers, the patterns as a plain list with "first: <name>" and the won pill,
+ *                 the large place, the standings list with the own row on a light glass and the
+ *                 rows that moved up; the machine is ./ballMachine.css, the balls' shading
+ *                 ./glossBall.css, the cards ./arenaCards.css. The
  *                 kit's frame (top bar, game bar, dock, buttons, fields, ResultFrame and the
  *                 notice strips) and every kit token stay the kit's: nothing here overrides a
  *                 token. The game's own colours below are decoration or a fill under the kit's
@@ -19,6 +21,7 @@
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
  */
 @import './arenaCards.css';
+@import './glossBall.css';
 
 .arena-look {
   /* The fifth column's tone, the soft fill of a plain cell, the hint colour of a drawn number. */
@@ -26,12 +29,14 @@
   --look-soft: rgb(20 23 28 / 6%);
   --look-hint: #0b6fa4;
   --look-own: rgb(255 255 255 / 70%);
+  --look-gold: #9a6700;
 }
 
 :root[data-theme='dark'] .arena-look {
   --look-soft: rgb(255 255 255 / 8%);
   --look-hint: #5cc8ff;
   --look-own: rgb(255 255 255 / 12%);
+  --look-gold: #ffc14d;
 }
 
 /* A tone is a colour for a ball, a header disc or a mark; a season's own colour for its cell. */
@@ -82,45 +87,25 @@
   text-transform: uppercase;
 }
 
-/* The ball machine's column: the ball and the numbers. */
+/* The draw machine's column: the machine with the ball, then the numbers. The drum's diameter
+   `--g` is 165 px at 1280x720 with the dock (the whole left column still fits there), shrinks
+   with the window's height down to 80 px, grows with the window up to 208 px; the fit's scale
+   follows. The drawing and the ball are in units of it (./ballMachine.css). */
 .arena-look.wide .arena-ball {
   align-self: start;
 }
 
 .arena-look.wide .arena-machine {
-  --g: calc(var(--fit, 1) * min(8rem, 17vh));
+  --g: calc(var(--fit, 1) * clamp(5rem, (100vh - 30rem) / 1.45, 13rem));
 }
 
-/* Lower windows and a phone: a smaller machine (the globe about 96 px on a phone; its ball never
-   smaller than the plain ball was, ./arena.css). */
-@media (max-height: 759px) {
-  .arena-look.wide .arena-machine {
-    --g: calc(var(--fit, 1) * min(6.5rem, 15vh));
-  }
-}
-
-@media (max-height: 649px) {
-  .arena-look.wide .arena-machine {
-    --g: calc(var(--fit, 1) * 5rem);
-  }
-}
-
-@media (max-height: 619px) {
-  .arena-look.wide .arena-machine {
-    --g: calc(var(--fit, 1) * 4.4rem);
-  }
-}
-
+/* A phone: the same drawing, smaller (a drum of 96 px at most). */
 .arena-look:not(.wide) .arena-machine {
   --g: min(6rem, 28vw);
 }
 
-.arena-look:not(.wide) .arena-machine .ball {
-  --ball-size: min(5.5rem, 25vw);
-}
-
 /* A low phone window: the whole card must stay in view, as it was with the plain ball
-   (playerFit), so only the ball stands there, no globe and tube. */
+   (playerFit), so only the ball stands there, no drum and tube. */
 @media (max-height: 800px) {
   .arena-look:not(.wide) .arena-machine {
     width: auto;
@@ -135,31 +120,53 @@
     position: static;
   }
 
+  .arena-look:not(.wide) .arena-ball .arena-machine .ball {
+    --ball-size: min(5.5rem, 25vw);
+  }
+
   /* No caption over "Last numbers" here (a line less); the row is a region with its own name. */
   .arena-look:not(.wide) .last-numbers > .arena-caption {
     display: none;
   }
 }
 
-.arena-look .arena-machine .ball {
-  --ball-size: calc(var(--g) * 0.82);
-
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 55%), var(--tone) 62%);
-  color: var(--sk-color-on-season);
-  /* A soft gold ring glows around the full ball. */
-  box-shadow:
-    0 0 0 0.3rem rgb(217 164 65 / 24%),
-    0 0 0 2px var(--machine-gold),
-    0 0 1.2rem rgb(217 164 65 / 35%);
-}
-
+/* The current ball: the letter and the number inside the white disc (./glossBall.css gives the
+   shading). Its text follows the ball (TEXT_SIZES in e2e/acceptance/kitSweep.ts). */
 .arena-look .arena-machine .ball-letter {
   color: inherit;
+  font-size: max(var(--sk-font-size-small), calc(var(--ball-size) * 0.15));
   filter: none;
 }
 
-/* "Last numbers": small round balls in their tone, dark text, 14 px at least. */
-.arena-look .last-balls {
+.arena-look .arena-machine .ball-number {
+  font-size: calc(var(--ball-size) * 0.3);
+}
+
+/* A season's ball names the season on the disc where it fits (a ball of 88 px or more); on a
+   smaller one its icon stands there. */
+.arena-look .ball-season-name {
+  display: block;
+  font-size: 14px;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.arena-look .ball-season-icon {
+  display: none;
+}
+
+@media (max-height: 699px) {
+  .arena-look.wide .ball-season-name {
+    display: none;
+  }
+
+  .arena-look.wide .ball-season-icon {
+    display: contents;
+  }
+}
+
+/* "Last numbers": glossy balls, 52 px at 1280x720 (smaller in low windows and on a phone), their
+   text 14 px at least. Higher specificity than the plain ticker's rules of the wide page. */
+.arena-look .arena-ticker .draw-ticker.last-balls {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
@@ -167,24 +174,30 @@
   overflow: visible;
 }
 
-.arena-look .last-balls > .last-ball {
+.arena-look .last-numbers .last-balls > .last-ball {
+  --disc: 76%;
+
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: calc(var(--fit, 1) * 3.25rem);
+  height: calc(var(--fit, 1) * 3.25rem);
+  min-width: 2.4rem;
+  min-height: 2.4rem;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 50%), var(--tone) 65%);
-  color: var(--sk-color-on-season);
   font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   font-weight: var(--sk-font-weight-strong);
   line-height: 1;
 }
 
 /* On a phone every pixel counts (playerFit, 360x640: the card ended 0.08 px low). */
-.arena-look:not(.wide) .last-balls > .last-ball {
+.arena-look:not(.wide) .last-numbers .last-balls > .last-ball {
+  --disc: 86%;
+
   width: 2rem;
   height: 2rem;
+  min-width: 0;
+  min-height: 0;
 }
 
 .arena-look .last-window {
@@ -192,16 +205,29 @@
 }
 
 /* Patterns this round: a plain list. A circle (open, or autumn with a dark check once won), the
-   name, the points at the right; a won line is bold, an open one muted. "First: …" stays for a
-   screen reader (the round's log has it for everyone). */
+   name, "first: <name>" beside it where someone was first (visible, 14 px, muted; owner decision
+   of 2026-12-06), the points at the right; a won line is bold, an open one muted. */
 .arena-look .pattern-rows li {
   display: grid;
-  grid-template-columns: 1.4rem minmax(0, 1fr) auto;
+  grid-template-areas: 'tick name first points';
+  grid-template-columns: 1.4rem auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--sk-space-1);
   padding: 0.15rem 0;
   background: none;
   color: var(--sk-color-text-muted);
+}
+
+.arena-look .pattern-tick {
+  grid-area: tick;
+}
+
+.arena-look .pattern-name {
+  grid-area: name;
+}
+
+.arena-look .pattern-points {
+  grid-area: points;
 }
 
 .arena-look .pattern-rows li.is-mine {
@@ -234,6 +260,18 @@
 }
 
 .arena-look .pattern-first {
+  grid-area: first;
+  min-width: 0;
+  color: var(--sk-color-text-muted);
+  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-weight: var(--sk-font-weight-normal, 400);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* "still open" and the bonus in brackets are for a screen reader only. */
+.arena-look .pattern-open,
+.arena-look .pattern-bonus {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -309,33 +347,35 @@
   box-shadow: none;
 }
 
-/* A player who moved up slides up 16 px with a short accent flash; the "▲" stays until the next
-   draw. Only that row animates, so a long list stays calm. */
+/* A player who moved up slides up 18 px with a short golden glow (autumn, 1.2 s); the golden "▲"
+   stays until the next draw. Only that row animates, so a long list stays calm. */
 .arena-look .rank-row.is-moved {
   animation:
-    look-rise 0.4s ease-out,
-    look-flash 1s ease-out;
+    look-rise 0.45s ease-out,
+    look-glow 1.2s ease-out;
 }
 
 .arena-look .rank-moved {
   flex: none;
-  color: var(--sk-color-accent);
+  color: var(--look-gold);
 }
 
 @keyframes look-rise {
   from {
-    transform: translateY(16px);
+    transform: translateY(18px);
   }
   to {
     transform: translateY(0);
   }
 }
 
-@keyframes look-flash {
+@keyframes look-glow {
   from {
-    background-color: var(--sk-color-active-bg);
+    background-color: rgb(240 165 0 / 38%);
+    box-shadow: 0 0 0.9rem rgb(240 165 0 / 55%);
   }
   to {
     background-color: transparent;
+    box-shadow: 0 0 0 rgb(240 165 0 / 0%);
   }
 }

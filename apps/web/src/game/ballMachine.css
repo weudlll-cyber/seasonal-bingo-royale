@@ -1,191 +1,307 @@
 /**
  * @file   apps/web/src/game/ballMachine.css
  * @module web/game
- * @brief  The ball machine of the arena: globe, funnel, tube, base, and the draw animation.
+ * @brief  The draw machine of the arena ("A2"): its colours, its motion and the draw animation.
  *
- * Responsibility: a decoration (owner decision of 2026-12-05, "A, calm"): a glass globe with a
- *                 gold rim and about fifteen small balls tumbling slowly in it, a gold funnel with
- *                 a dark opening, a glass tube with a gold rim, a gold end cap and base. On a new
- *                 draw one small ball drops through the funnel and rolls along the tube; at its
- *                 end the real ball (./CurrentBall) grows with a slight overshoot. Only transforms
- *                 and opacity move, nothing per frame from script, nothing laid out again. The
- *                 length of one draw is `--draw-ms` (./drawTiming); under reduced motion the
- *                 kit's motion.css switches every animation off, so the globe stands still and
- *                 the ball is simply there. All sizes follow one unit, the globe's diameter
- *                 `--g`. The colours are decoration only: glass and gold, with the column tones
- *                 from ./arenaLook.css.
+ * Responsibility: styles ./BallMachine's SVG (owner decision of 2026-12-06): the stage light (a
+ *                 blue studio glow in the dark theme, a soft warm white one in the light), the
+ *                 acrylic drum's glass, rim, edge line and specular arcs, the clear spokes that
+ *                 turn once in about 9 s, the balls that hop lightly, the clear tube. On a new
+ *                 draw the small ball (`machine-drop`) drops out of the outlet, rolls down the
+ *                 tube and jumps up to the real ball's place; there the real ball (./CurrentBall)
+ *                 grows with a small overshoot and a short squash. Only transforms and opacity
+ *                 move, nothing per frame from script. The length of one draw is `--draw-ms`
+ *                 (./drawTiming); under reduced motion the kit's motion.css switches every
+ *                 animation off, so the machine stands still and the ball is simply there. All
+ *                 sizes follow one unit, the drum's diameter `--g`, set by ./arenaLook.css and
+ *                 ./wideLow.css; the drawing is 2 g wide and 1.285 g high. The colours are
+ *                 decoration only; the column tones come from ./arenaLook.css.
  * Used by:        ./BallMachine (import)
  * Spec:           docs/spec/01-game-design.md §13
  */
 
 .arena {
-  /* Gold of the rim, funnel and base; the glass of the globe and tube (light, then dark). */
-  --machine-gold: #d9a441;
-  --machine-glass: rgb(255 255 255 / 50%);
-  --machine-glass-tube: rgb(255 255 255 / 75%);
-  --machine-edge: rgb(255 255 255 / 85%);
+  /* Light theme: a warm white glow, a faintly grey rim so the clear drum reads on a pale page. */
+  --bm-glow-a: rgb(255 246 226 / 90%);
+  --bm-glow-b: rgb(255 246 226 / 0%);
+  --bm-glass-a: rgb(255 255 255 / 75%);
+  --bm-glass-b: rgb(255 255 255 / 14%);
+  --bm-rim: rgb(105 120 148 / 26%);
+  --bm-edge: rgb(255 255 255 / 95%);
+  --bm-spoke: rgb(105 120 148 / 45%);
+  --bm-tube-a: rgb(255 255 255 / 95%);
+  --bm-tube-b: rgb(150 165 190 / 30%);
 }
 
 :root[data-theme='dark'] .arena {
-  --machine-gold: #c8963a;
-  --machine-glass: rgb(255 255 255 / 7%);
-  --machine-glass-tube: rgb(255 255 255 / 10%);
-  --machine-edge: rgb(255 255 255 / 30%);
+  /* Dark theme: a blue studio glow, a glass of very low opacity. */
+  --bm-glow-a: rgb(70 150 255 / 55%);
+  --bm-glow-b: rgb(70 150 255 / 0%);
+  --bm-glass-a: rgb(255 255 255 / 22%);
+  --bm-glass-b: rgb(255 255 255 / 3%);
+  --bm-rim: rgb(255 255 255 / 22%);
+  --bm-edge: rgb(255 255 255 / 85%);
+  --bm-spoke: rgb(255 255 255 / 55%);
+  --bm-tube-a: rgb(255 255 255 / 45%);
+  --bm-tube-b: rgb(255 255 255 / 8%);
 }
 
-/* The machine and the ball at its tube's end; --g is the globe's diameter. The wide page sets
-   it from the window's height (./wide.css), a phone from its width. */
+/* The machine and the ball at its tube's end; --g is the drum's diameter. */
 .arena-machine {
-  --g: 6rem;
-  --tube-h: calc(var(--g) * 0.17);
+  --g: 10.3rem;
 
   position: relative;
-  width: calc(var(--g) * 2.15);
-  height: calc(var(--g) * 1.5);
+  width: calc(var(--g) * 2);
+  height: calc(var(--g) * 1.285);
   flex: none;
 }
 
 .machine {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
 
-.machine-globe {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: var(--g);
-  height: var(--g);
-  border: calc(var(--g) * 0.035) solid var(--machine-gold);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 24%, rgb(255 255 255 / 70%), transparent 28%),
-    var(--machine-glass);
-  overflow: hidden;
+/* The gradients' stops take their colours from custom properties (and the tone of the gradient). */
+.bm-glow-a {
+  stop-color: var(--bm-glow-a);
+}
+.bm-glow-b {
+  stop-color: var(--bm-glow-b);
+}
+.bm-glass-a {
+  stop-color: var(--bm-glass-a);
+}
+.bm-glass-b {
+  stop-color: var(--bm-glass-b);
+}
+.bm-tube-a {
+  stop-color: var(--bm-tube-a);
+}
+.bm-tube-b {
+  stop-color: var(--bm-tube-b);
+}
+.bm-light {
+  stop-color: color-mix(in srgb, var(--tone), #fff 60%);
+}
+.bm-tone {
+  stop-color: var(--tone);
+}
+.bm-dark {
+  stop-color: color-mix(in srgb, var(--tone), #000 38%);
 }
 
-/* A tumbling ball: placed and timed by its own custom properties (./BallMachine), moved by a
+/* Brushed steel (a vertical gradient with a light top), the hub's, the floor shadow's stops. */
+.bm-steel-1 {
+  stop-color: #f2f5f9;
+}
+.bm-steel-2 {
+  stop-color: #b4bdc9;
+}
+.bm-steel-3 {
+  stop-color: #6f7a89;
+}
+.bm-hub-1 {
+  stop-color: #fff;
+}
+.bm-hub-2 {
+  stop-color: #aab4c1;
+}
+.bm-hub-3 {
+  stop-color: #5b6573;
+}
+.bm-shadow-a {
+  stop-color: #000;
+  stop-opacity: 0.4;
+}
+.bm-shadow-b {
+  stop-color: #000;
+  stop-opacity: 0;
+}
+
+.bm-pin {
+  fill: #39414d;
+}
+
+.bm-gleam {
+  fill: #fff;
+  fill-opacity: 0.9;
+}
+
+.bm-leg {
+  fill: none;
+  stroke: #98a3b1;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.bm-edge {
+  fill: none;
+  stroke: rgb(255 255 255 / 90%);
+  stroke-width: 1.4;
+}
+
+.bm-rim {
+  fill: none;
+  stroke: var(--bm-rim);
+  stroke-width: 7;
+}
+
+.bm-edge-ring {
+  fill: none;
+  stroke: var(--bm-edge);
+  stroke-width: 1.4;
+}
+
+.bm-arc {
+  fill: none;
+  stroke: rgb(255 255 255 / 85%);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.bm-arc-small {
+  stroke-width: 2.4;
+  stroke: rgb(255 255 255 / 60%);
+}
+
+.bm-spoke {
+  stroke: var(--bm-spoke);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+/* The tube's stroke is the gradient #bm-tube, set as an attribute in ./BallMachine. */
+.bm-tube {
+  fill: none;
+  stroke-width: 15;
+  stroke-linecap: butt;
+}
+
+.bm-tube-edge {
+  fill: none;
+  stroke: rgb(255 255 255 / 90%);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.bm-tube-end {
+  fill: none;
+  stroke: rgb(255 255 255 / 70%);
+  stroke-width: 1.4;
+}
+
+/* A resting ball hops lightly: placed by its own custom properties (./BallMachine), moved by a
    transform only. */
 .machine-ball {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: calc(var(--g) * 0.2);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 55%), var(--tone) 55%);
-  animation: machine-tumble var(--dur) ease-in-out var(--delay) infinite alternate;
+  animation: machine-hop var(--dur) ease-in-out var(--delay) infinite alternate;
 }
 
-@keyframes machine-tumble {
+@keyframes machine-hop {
   from {
-    transform: translate(0, 0) rotate(0deg);
+    transform: translate(calc(var(--sway) * -1), 0);
   }
   to {
-    transform: translate(var(--dx), var(--dy)) rotate(160deg);
+    transform: translate(var(--sway), var(--hop));
   }
 }
 
-.machine-funnel {
-  position: absolute;
-  left: calc(var(--g) * 0.27);
-  top: calc(var(--g) * 0.97);
-  width: calc(var(--g) * 0.46);
-  height: calc(var(--g) * 0.24);
-  background:
-    radial-gradient(ellipse at 50% 18%, #1c1a16 0 26%, transparent 27%), var(--machine-gold);
-  clip-path: polygon(0 0, 100% 0, 66% 100%, 34% 100%);
+/* The spokes turn about the hub, once in about 9 s; the hub itself does not. */
+.machine-spokes {
+  transform-origin: 90px 84px;
+  animation: machine-turn 9s linear infinite;
 }
 
-.machine-tube {
-  position: absolute;
-  left: calc(var(--g) * 0.18);
-  top: calc(var(--g) * 1.17);
-  width: calc(var(--g) * 1.78);
-  height: var(--tube-h);
-  border: calc(var(--g) * 0.03) solid var(--machine-gold);
-  border-radius: 999px 0 0 999px;
-  background: linear-gradient(to bottom, var(--machine-edge), var(--machine-glass-tube) 30%);
+@keyframes machine-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.machine-cap {
-  position: absolute;
-  left: calc(var(--g) * 1.9);
-  top: calc(var(--g) * 1.13);
-  width: calc(var(--g) * 0.1);
-  height: calc(var(--tube-h) + var(--g) * 0.1);
-  border-radius: 0.2rem;
-  background: var(--machine-gold);
-}
-
-.machine-base {
-  position: absolute;
-  left: 0;
-  top: calc(var(--g) * 1.42);
-  width: calc(var(--g) * 1.6);
-  height: calc(var(--g) * 0.08);
-  border-radius: 999px;
-  background: var(--machine-gold);
-}
-
-/* The ball of a new draw: out of the globe, down the funnel, along the tube, then gone as the
-   real ball grows. The path is in units of the globe's diameter. */
+/* The ball of a new draw: out of the outlet, down the whole tube (it rolls), then up in an arc to
+   the real ball's place, where it is gone as the real ball grows. Distances are drawing units. */
 .machine-drop {
-  position: absolute;
-  left: calc(var(--g) * 0.5 - var(--tube-h) / 2);
-  top: calc(var(--g) * 0.7);
-  width: var(--tube-h);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 60%), var(--tone) 60%);
+  transform-box: fill-box;
+  transform-origin: center;
   animation: machine-drop var(--draw-ms) linear both;
 }
 
 @keyframes machine-drop {
   0% {
-    transform: translate(0, 0) rotate(0deg);
+    transform: translate(-16px, -20px) rotate(0deg);
+    opacity: 0;
+  }
+  5% {
     opacity: 1;
   }
-  22% {
-    transform: translate(0, calc(var(--g) * 0.5)) rotate(40deg);
+  11% {
+    transform: translate(0, 0) rotate(120deg);
   }
-  28% {
-    transform: translate(0, calc(var(--g) * 0.5 + var(--tube-h) * 0.2)) rotate(70deg);
+  25% {
+    transform: translate(20.6px, 10.7px) rotate(420deg);
   }
-  82% {
-    transform: translate(calc(var(--g) * 1.6), calc(var(--g) * 0.5 + var(--tube-h) * 0.2))
-      rotate(840deg);
+  37% {
+    transform: translate(52.3px, 21.3px) rotate(800deg);
+  }
+  49% {
+    transform: translate(99.2px, 30.7px) rotate(1200deg);
+  }
+  57% {
+    transform: translate(166px, 38px) rotate(1560deg);
+    animation-timing-function: ease-out;
+  }
+  63% {
+    transform: translate(136px, -64px) rotate(1700deg) scale(1.7);
+    animation-timing-function: ease-in;
+  }
+  70% {
+    transform: translate(103px, -47px) rotate(1800deg) scale(2.4);
     opacity: 1;
   }
+  72%,
   100% {
-    transform: translate(calc(var(--g) * 1.7), calc(var(--g) * 0.5 + var(--tube-h) * 0.2))
-      rotate(900deg);
+    transform: translate(103px, -47px) rotate(1800deg) scale(2.4);
     opacity: 0;
   }
 }
 
-/* The real ball sits beside the globe at the tube's end: its right edge at the machine's. */
+/* The real ball sits over the drawing where the small ball jumps to: its centre at (253, 99) of
+   330 x 212 units, its width 0.6 of the drum. */
 .arena-machine-ball {
   position: absolute;
-  right: 0;
-  bottom: calc(var(--g) * 0.06);
+  left: calc(var(--g) * 1.23);
+  top: calc(var(--g) * 0.297);
   display: grid;
   justify-items: center;
 }
 
+.arena-look .arena-machine .ball {
+  --ball-size: calc(var(--g) * 0.606);
+}
+
 /* A new draw: the ball is already there for the screen reader and the tests; its picture waits
-   at nothing and grows, with a slight overshoot, as the small ball reaches the end. */
+   at nothing and grows as the small ball arrives: past full size, a short squash, then rest. */
 .ball-arrive {
-  animation: ball-arrive 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) max(0s, calc(var(--draw-ms) - 0.5s))
-    both;
+  animation: ball-arrive calc(var(--draw-ms) * 0.32) cubic-bezier(0.34, 1.3, 0.64, 1)
+    calc(var(--draw-ms) * 0.68) both;
 }
 
 @keyframes ball-arrive {
-  from {
-    transform: scale(0.18);
+  0% {
+    transform: scale(0.2);
     opacity: 0;
   }
-  to {
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.05, 0.93);
+  }
+  100% {
     transform: scale(1);
     opacity: 1;
   }

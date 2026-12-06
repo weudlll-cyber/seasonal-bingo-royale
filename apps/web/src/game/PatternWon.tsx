@@ -1,14 +1,17 @@
 /**
  * @file   apps/web/src/game/PatternWon.tsx
  * @module web/game
- * @brief  The pill over the card when the player wins a pattern: "First row! +120" for 2.4 s.
+ * @brief  The pill over the card when the player wins a pattern: "First 1 row! +150" for 2.4 s.
  *
  * Responsibility: watches the player's patterns of the round (the server's `mine` flags, folded
  *                 in ../playback) and, when one turns on, shows a pill in an always-present
  *                 status region (so a screen reader announces it) for 2.4 s; it scales in, floats
- *                 up and fades (./arenaLook.css; plain under reduced motion). The points are the
- *                 pattern's from the server's view of the ruleset. Nothing is evaluated here, and
- *                 a pattern already won when the screen opens does not show a pill.
+ *                 up and fades (./arenaLook.css; plain under reduced motion). "First <pattern>! +n"
+ *                 when the player was first, else "<pattern>! +n" (owner decision of 2026-12-06);
+ *                 n is what the server awarded for that completion, the first bonus included
+ *                 (`award`, folded from the patternScored event), the pattern's base points only
+ *                 where a view has none. Nothing is evaluated here, and a pattern already won when
+ *                 the screen opens does not show a pill.
  * Depends on:     react, ../game/labels (prizeName), ../playback (types), ../types
  * Used by:        ./ArenaCards
  * Spec:           docs/spec/01-game-design.md §8.1, §13
@@ -39,8 +42,11 @@ export function PatternWon({
     known.current = new Set(mine);
     const fresh = before === null ? undefined : mine.find((key) => !before.has(key));
     if (fresh === undefined) return undefined;
-    const points = result.patternPoints[fresh] ?? 0;
-    setPill({ text: `${prizeName(fresh)}! +${String(points)}`, id: Date.now() });
+    // What the game really awarded (the first bonus included), else the pattern's base points.
+    const award = view.roundPatterns[fresh]?.award;
+    const points = award?.points ?? result.patternPoints[fresh] ?? 0;
+    const lead = award?.first === true ? 'First ' : '';
+    setPill({ text: `${lead}${prizeName(fresh)}! +${String(points)}`, id: Date.now() });
     const timer = window.setTimeout(() => {
       setPill(null);
     }, PATTERN_PILL_MS);

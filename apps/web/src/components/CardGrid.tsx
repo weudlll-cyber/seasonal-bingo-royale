@@ -6,7 +6,9 @@
  * Responsibility: lay out a card under its B I N G O letters with season cells and
  *                 marks as the server reported them; used for bot cards when the owner plays without a card,
  *                 and for the cards a player out or a spectator watches (D24), with a heading of
- *                 their own and the cell size of the surrounding card look (--cell-size).
+ *                 their own and the cell size of the surrounding card look (--cell-size). A cell
+ *                 carries its column's tone and its season (`data-tone`, `data-season`), which the
+ *                 arena look shades as glossy balls (../game/glossBall.css).
  * Depends on:     react, ./BingoHeader, ./CellFace, ../types
  * Used by:        ./OwnerArea, ../game/WatchCards
  * Spec:           docs/spec/15-implementation-plan.md WP-08, docs/spec/01-game-design.md §4, §3a
@@ -14,7 +16,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
 import { BingoHeader } from './BingoHeader.js';
-import { CellFace, cellBoxStyle } from './CellFace.js';
+import { CellFace, cellBoxStyle, seasonOfCell } from './CellFace.js';
 import { columnTone, type Card } from '../types.js';
 
 interface CardGridProps {
@@ -42,6 +44,7 @@ export function CardGrid({ accountId, card, marks, heading }: CardGridProps): Re
             key={i}
             data-marked={marks[i] === true}
             data-tone={columnTone(i)}
+            data-season={seasonOfCell(card, i) ?? undefined}
             style={cellBoxStyle(card, i, marks[i] ?? false)}
           >
             <CellFace card={card} index={i} />

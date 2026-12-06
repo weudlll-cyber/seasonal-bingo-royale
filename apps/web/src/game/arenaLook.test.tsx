@@ -7,8 +7,9 @@
  * Responsibility: "Last numbers" shows the five draws before the current ball, newest first, and
  *                 keeps the newest for the tests and screen readers; in the pause the newest
  *                 five; a row that moved up since the draw before is named until the next
- *                 draw; a pattern turning to "mine" shows the pill in a status region and one
- *                 already won at the start does not; a draw plays the machine's animation only
+ *                 draw; a pattern turning to "mine" shows the pill in a status region ("First
+ *                 <pattern>! +n" when the player was first, with the points the server awarded)
+ *                 and one already won at the start does not; a draw plays the machine's animation only
  *                 when it arrives later (never at mount, never within the animation's length).
  * Depends on:     @testing-library/react, ./LastNumbers, ./PatternWon, ./useDrawArrival,
  *                 ../components/useRankMoves, ../test/quickTestFixture
@@ -20,6 +21,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useRankMoves } from '../components/useRankMoves.js';
 import type { PlaybackView } from '../playback.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
+import { BallMachine } from './BallMachine.js';
+import { prizeName } from './labels.js';
 import { LastNumbers } from './LastNumbers.js';
 import { PatternWon } from './PatternWon.js';
 import { useDrawArrival } from './useDrawArrival.js';
@@ -85,10 +88,13 @@ describe('who moved up', () => {
 describe('the won pill', () => {
   const result = royaleFixture();
   const key = result.stagePlan[0]?.activePatterns[0] ?? 'row';
-  const viewWith = (mine: boolean): PlaybackView =>
+  const viewWith = (
+    mine: boolean,
+    award?: { readonly points: number; readonly first: boolean },
+  ): PlaybackView =>
     ({
       roundStage: 0,
-      roundPatterns: { [key]: { mine, firsts: [] } },
+      roundPatterns: { [key]: { mine, firsts: [], ...(award === undefined ? {} : { award }) } },
     }) as unknown as PlaybackView;
 
   it('shows a pill when a pattern turns to mine', () => {
@@ -97,6 +103,18 @@ describe('the won pill', () => {
     rerender(<PatternWon result={result} view={viewWith(true)} />);
     expect(screen.getByTestId('pattern-won').textContent).toMatch(/! \+\d+$/);
     expect(screen.getByRole('status')).toBe(screen.getByTestId('pattern-won'));
+  });
+
+  it('says "First <pattern>! +n" with the points the server awarded when the player was first', () => {
+    const { rerender } = render(<PatternWon result={result} view={viewWith(false)} />);
+    rerender(<PatternWon result={result} view={viewWith(true, { points: 150, first: true })} />);
+    expect(screen.getByTestId('pattern-won').textContent).toBe(`First ${prizeName(key)}! +150`);
+  });
+
+  it('says "<pattern>! +n" without "First" when someone was faster', () => {
+    const { rerender } = render(<PatternWon result={result} view={viewWith(false)} />);
+    rerender(<PatternWon result={result} view={viewWith(true, { points: 100, first: false })} />);
+    expect(screen.getByTestId('pattern-won').textContent).toBe(`${prizeName(key)}! +100`);
   });
 
   it('shows none for a pattern already won when the screen opens', () => {
@@ -113,6 +131,25 @@ describe('the won pill', () => {
       vi.advanceTimersByTime(2_400);
     });
     expect(screen.getByTestId('pattern-won').textContent).toBe('');
+  });
+});
+
+describe('the draw machine', () => {
+  it('is a hidden drawing with thirteen balls, three spokes and no text', () => {
+    render(<BallMachine item={undefined} count={0} animate={false} />);
+    const machine = screen.getByTestId('ball-machine');
+    expect(machine.getAttribute('aria-hidden')).toBe('true');
+    expect(machine.querySelectorAll('.machine-ball')).toHaveLength(13);
+    expect(machine.querySelectorAll('.bm-spoke')).toHaveLength(3);
+    expect(machine.textContent).toBe('');
+    expect(machine.querySelector('.machine-drop')).toBeNull();
+  });
+
+  it("shows the small ball of a draw, in the draw's tone, only while it is dressed", () => {
+    const { rerender } = render(<BallMachine item={52} count={4} animate />);
+    expect(document.querySelector('.machine-drop')?.getAttribute('data-tone')).toBe('winter');
+    rerender(<BallMachine item={52} count={4} animate={false} />);
+    expect(document.querySelector('.machine-drop')).toBeNull();
   });
 });
 
