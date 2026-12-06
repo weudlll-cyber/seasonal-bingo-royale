@@ -218,6 +218,8 @@
   justify-content: center;
   box-sizing: border-box;
   width: 100%;
+  /* Square: the plain ticker's fixed row height (./arena.css, ./wideCards.css) gives way. */
+  height: auto;
   aspect-ratio: 1;
   border-radius: 50%;
   font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));

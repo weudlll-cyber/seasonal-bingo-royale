@@ -54,6 +54,11 @@
   border-top: var(--sbr-rule);
 }
 
+/* One column, so the line between two entries runs the whole width. */
+.lobby .lobby-list[data-testid='lobby-done'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 [data-testid='lobby-done'] > .lobby-item + .lobby-item {
   padding-top: var(--sk-space-1);
   border-top: var(--sbr-rule);

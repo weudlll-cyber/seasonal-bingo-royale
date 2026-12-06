@@ -5,10 +5,12 @@
  *
  * Responsibility: overrides the kit's `.sk-scroll-box[data-sk-more='true']::after`
  *                 (@seasonal/kit css/scroll-box.css), which is a strip with a solid surface ground
- *                 and a border line. Here the strip is a fade at the bottom edge of the box, from
- *                 transparent to the page background, with the text "↓ More below" in its solid
- *                 lower part: no band, no line, and an entry never looks cut in half by a hard
- *                 edge. The kit's mechanics stay: sticky at the visible bottom edge, no room of
+ *                 and a border line. Here the strip is a fade at the bottom edge of the box: a
+ *                 faint tint of the page colour that grows toward the edge, over a blur that does
+ *                 the same (both through one mask), with the text "↓ More below" in its lower
+ *                 part: no band, no line, and an entry never looks cut in half by a hard edge.
+ *                 A blur, not a solid colour, because the page behind is a gradient: a solid end
+ *                 colour showed as a band. The kit's mechanics stay: sticky at the visible bottom edge, no room of
  *                 its own (a negative margin takes back its height and the box's row gap), no
  *                 pointer events, empty for a screen reader, shown for as long as the kit's
  *                 `useScrollHint` marks `data-sk-more`. Only the look and the height change; the
@@ -27,10 +29,9 @@
   padding-bottom: 0.25rem;
   align-items: flex-end;
   border-top: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    var(--sk-color-background) 65%,
-    var(--sk-color-background)
-  );
+  background: color-mix(in srgb, var(--sk-color-background) 40%, transparent);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 70%);
+  mask-image: linear-gradient(to bottom, transparent, #000 70%);
 }
