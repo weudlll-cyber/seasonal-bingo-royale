@@ -1,5 +1,35 @@
 # Morning sheet
 
+## 2026-12-07 (night): Renovate, kit v0.54.0, the six points, the full look
+
+Nothing of PR #93 or #94 is merged. **Open <http://127.0.0.1:4490/preview/>** (the preview serves `feat/arena-look`).
+
+**Done before the plan switch** (the first night block, stopped at `1acb90d`): Renovate PR #60 merged (`ca9beee`, master CI green); on PR #61 the engines pin fixed; the check badge (point 1). The rest was done under the new plan.
+
+**Piece 0, Renovate.** #60 (pin Node in the Dockerfile) merged as `ca9beee`, master CI 47704889897 and CodeQL 47704889253 green. #61 (minor and patch) needed three fixes on its branch, all in dependency and config files except one line: Renovate's `rangeStrategy: pin` rewrote `engines.node` to `v26.14.0` (CI runs Node 22; engines are now excluded from Renovate); Playwright 1.65 found no browsers in the pinned v1.64.1 container image (held at 1.64.1 with the image); vite 8.4's command lock refused the second browser-spec run (held at 8.3.4); fastify's `disableRequestLogging` is deprecated (lint): `createFastify.ts` sets it through `new LogController(...)` (fastify held at 5.12.7). Renovate rules for the three holds are in `renovate.json`. Merged as `6064e91`, master CI 47711331049 and CodeQL 47711330292 green. Master merged into `feat/kit-0.53` (`1b223a1`), that into `feat/arena-look`.
+
+**Piece 1, kit v0.54.0** (`feat/kit-0.53`, PR #94 retitled). Pin v0.54.0 (root and web). K142: `--sk-dock-low-height: 150px` on `:root` (`shell/shell.css`); Bingo calls no `callSlot` itself (the kit's `CallSlotBox` does), so there is no `stripHeight` to pass. Stand-ins: no Bingo workaround existed. On `feat/arena-look`: K144 `<ResultFrame frameless />`, the result-frame block of `frameless.css` removed; K143: `scrollFade.css` and its import removed, the kit's fade as it is, no `--sk-scroll-fade` set (Bingo's boxes stand on the page). K145, the sweep in three parts: not taken, an option. docs/concepts/kit-adoption.md §20a, §21 marked delivered.
+
+**Compare images** (outside the repository): `../sbr-showcase/compare/sk-compare-0.54.0/` (`index.md`; 2 of 38 changed, both admin-overview, its "running for N min" text; the compare screens have no scroll box with "More below" and no start card, so they show neither the fade nor the start title) and `../sbr-showcase/compare/fade/` (the fade on the final result, the lobby and the player's standings, light and dark, 1280x720, from the preview). The compare folder `C:\Users\weudl\SeasonalCompare\bingo\0.54.0` stays until the merge (`sk-compare --clean bingo`).
+
+**Piece 2, the six points.** (1) The check badge is a white disc with a dark check and a thin dark rim: it reads on the dark page (the dark disc vanished there). (2) "More below" is the kit's fade: nothing of the next row shows under the words (looked at in the result, standings and lobby, light and dark). (3) "Last numbers" has its heading only over a listed ball (draw 1: none); the host flag `captionAfterFirst` and `WideBall`'s `host` prop are gone. (4) TEST and LIVE centred on the title's line, one size (`typeScale.css`). (5) The result buttons: "Back to the call" first, one row where the box holds them (34 rem, 44 rem with the host's fourth button), else one under the other (`EndActions`, `results.css`). (6) The season badge of the O column on the ring's top-left edge.
+
+**Piece 3, the full look** (preview, light and dark, 1280x720 and 1920x950, 150 px strip): lobby, host waiting page, host console before the first draw and during a match, spectator, player, final result, match settings, admin pages. Fixed: the TEST badge on the host's waiting page stood under the title (now beside it); in "My matches" the TEST badge touched the title and was taller than the row. Not looked at: the cut and between-rounds screens (the look did not reach a round end) and the match log dialog (its link was not found by the look script); the player screen was the host's own seat, not a "Test a match" run.
+
+**Lines** (this run, web source, after): FinalPlacement.tsx 184 (+5/-3), results.css 251 (+34), frameless.css 36 (-18), EndActions.tsx 50 (+20/-16), LastNumbers.tsx 101 (+3/-6), WideBall.tsx 81 (-4), arenaCards.css 219 (+17/-3), lobbyWide.css 99 (+9), WideConsole.tsx 196 (-1), host.css 269 (+13), main.tsx 57 (-1), shell.css 116 (+9/-2), typeScale.css 104 (+13/-4); removed: scrollFade.css (37). Reused: the kit's `ResultFrame` (`frameless`) and fade, `ResultCallLink`, the `data-tone` of the cells (no new attribute).
+
+**Needs the owner's word.**
+
+- a) The kit's fade is the page colour on Bingo's gradient page: it reads as a soft band at the bottom of a box (no row shows through). Proposal: keep; if it should melt into the gradient, a kit wish (a fade over a blur, or a transparent ground).
+- b) The lobby's "More below" stands over the next card's title line (the fade's clear upper part shows the row). Proposal: keep (kit's fade height); kit wish if not.
+- c) The small read-only cards show no check on a marked ball (only the player's own card has the badge). Proposal: keep them clean; add the badge if the owner wants it on every card.
+- d) The watched cards' cells are wider than high (a 2026-11 decision so the numbers keep apart in a low window), so their marked balls are ovals. Proposal: keep; round cells would need smaller numbers or fewer cards.
+- e) The docked host console has no patterns line at 24 px (from the previous evening).
+
+**Kit findings.** `sk-compare --build "pnpm build"` fails when the base has no such script (as `--run` did before its fallback); the direct command works. The compare's screen list (game side) has no screen with a "More below" fade or a start card; the kit's migration note asks to look at both.
+
+**Video (piece 4):** see the section below when it exists; if it is missing it was dropped for time.
+
 ## 2026-12-06 (late evening): CI finding `playerFit.spec.ts:268`
 
 CI on `af3c9ca` and `4ac9bdb` failed "console 1280x720 at 24 px: page height within the window" (742 > 720); my earlier report missed it. Cause: the "Patterns this round" panel under the host controls (`f94f9ed`). Fix: the host console shows `PatternsLine` with `wrap` instead (one line, wraps like text, no scroll box, no scrollbar); it is left out where its last line would be cut by the box that clips it. Measured behind the preview: shown at 1280x720 (16 px) and 1920x950, light and dark, no page scroll; **left out in the docked console at 24 px** (it was cut off there). Second finding of the local run: the phone's last numbers (five fixed columns, letter and number on one line) covered each other at 20 px (`player 390x844 at 20 px: text covered`); on a phone they are round-ended tags that wrap again. **Needs the owner's word:** the host console has no patterns line at 24 px in the docked layout (the spectator screen keeps it); a taller layout would need to give up another part.
