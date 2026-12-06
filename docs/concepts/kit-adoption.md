@@ -466,3 +466,12 @@ Pin `v0.53.0` everywhere §18 pinned `v0.52.1`; it takes v0.53.0 alone. `ops/kit
 - **The preview's members.** The kit's defaults are Host, Player and Tester; the preview e2e needs an admin, a tester who may host and a plain member with the ids 1001 to 1003, so `pnpm preview` names them with `--member` (same ids as the old stand-in).
 
 **The owner's local view is the production frame** (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`; the stand-in website at `/preview/` with the back link, the docked chat strip, the call slot and the "Coming soon" button), and a report gives the preview's address, not the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests and quick looks; the preview serves the built client, so it has no development badge or "Test a match" menu entry.
+
+## 21. Kit wishes of the owner's test of 2026-12-06, evening (branch `feat/arena-look`, draft PR #93)
+
+Nothing in the kit was changed; each point was overridden in Bingo's own CSS after the kit's, and a wish is collected:
+
+- **"More below" as a fade** (`scroll-box.css`, `.sk-scroll-box[data-sk-more='true']::after`): the kit's strip is a band with a solid surface ground and a border line. Bingo overrides it in `src/scrollFade.css` with a fade from transparent to the page background (height `--sbr-fade`). **Wish:** the sign as a fade (or a token for its ground and height), so a game need not override a kit pseudo-element; the sweep's `underSign` knows the sign by its kit shape.
+- **A frameless result frame** (`frames.css`, `.sk-result-first, .sk-result-middle, .sk-result-more`: border, radius, card colour): overridden in `src/frameless.css`. **Wish:** a frameless variant of `ResultFrame` (`panel` without the card look).
+- **One class for any scrolling box** (`scrollbars.css`): the thin scrollbar rule is limited to `.sk-scroll-box`, `.sk-result-reveal` and `.sk-result-places`; Bingo's own columns (`.wide-col`, the away summary, the match log) get the same rule in `src/thinScrollbars.css`. **Wish:** a class that carries only the scrollbar rule.
+- **`BackToCall`** takes a `className`, which Bingo uses (`sk-btn`) to put it in the row of the end buttons; nothing to change.
