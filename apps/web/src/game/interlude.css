@@ -43,7 +43,7 @@
 .interlude-names {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px var(--sk-space-1);
+  gap: 0.25rem var(--sk-space-1);
   margin: 0;
   padding: 0;
   list-style: none;

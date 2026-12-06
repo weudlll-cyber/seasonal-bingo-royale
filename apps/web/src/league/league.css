@@ -50,7 +50,7 @@
 /* Dense rows: 24 px and its line (owner decision of 2026-12-06; the kit's dense-list rule). */
 .league-table th,
 .league-table td {
-  height: 1.5rem;
+  height: 1.75rem; /* a 24 px row and the kit's 4 px gap */
   padding: 0 0.4rem;
   line-height: 1.5rem;
   border-bottom: 1px solid var(--sk-color-border);
