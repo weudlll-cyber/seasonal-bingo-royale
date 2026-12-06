@@ -467,6 +467,19 @@ Pin `v0.53.0` everywhere §18 pinned `v0.52.1`; it takes v0.53.0 alone. `ops/kit
 
 **The owner's local view is the production frame** (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`; the stand-in website at `/preview/` with the back link, the docked chat strip, the call slot and the "Coming soon" button), and a report gives the preview's address, not the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests and quick looks; the preview serves the built client, so it has no development badge or "Test a match" menu entry.
 
+## 20a. v0.54.0, from v0.53.0 (same branch and draft PR #94, 2026-12-06)
+
+Pin `v0.54.0` in the root and `apps/web` (the server and `load` stay on `v0.52.1`, as in §20); it takes v0.54.0 alone. Delivered wishes of Bingo: **K142** (the strip's height), **K143** ("More below" as a fade), **K144** (a frameless result frame) and the fix of the stand-ins' dark theme. Not taken now: **K145**, the sweep in parts (`docs/templates/sweep.yml` of the kit); an option for later if the sweep's run time grows.
+
+| Kit                                           | Taken                                                                                                                                                                                                                        | Dropped from Bingo                                |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| K142, a game's own docked strip height        | `:root { --sk-dock-low-height: 150px }` in `apps/web/src/shell/shell.css` (owner decision of 2026-12-06: 150 px). Bingo does not call `callSlot` itself (the kit's `CallSlotBox` does), so there is no `stripHeight` to pass | nothing                                           |
+| K143, "More below" as a fade                  | on the arena branch, with the arena look's local override (`scrollFade.css`)                                                                                                                                                 | `scrollFade.css`, see docs/concepts/arena-look.md |
+| K144, `<ResultFrame frameless />`             | on the arena branch, where the frameless result is                                                                                                                                                                           | the result-frame parts of `frameless.css`         |
+| The stand-ins follow the preview's dark theme | nothing to do: they are the kit's (`sk-preview`)                                                                                                                                                                             | nothing: Bingo had no workaround for them         |
+
+**Still open for the kit** (collected, see the arena branch's §21): the glossy ball, the small uppercase caption and the plain divider list as kit parts once the owner has approved the look; a frameless `.sk-panel`; `.sk-docked-main` positioned; a thin-scrollbar class for a game's own scroll boxes; the dense list's row gap.
+
 ## 21. Kit wishes of the owner's test of 2026-12-06, evening (branch `feat/arena-look`, draft PR #93)
 
 Nothing in the kit was changed; each point was overridden in Bingo's own CSS after the kit's, and a wish is collected:
