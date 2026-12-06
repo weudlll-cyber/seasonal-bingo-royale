@@ -129,7 +129,6 @@ function Round({ live, view }: Seen): ReactElement {
           tapping={live.view.markingMode !== 'auto'}
           last={10}
           match={live.match}
-          host
         />
         <Prizes live={live} view={view} />
         <MatchLogLink banners={view.banners} />

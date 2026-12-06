@@ -27,23 +27,20 @@ export function LastNumbers({
   speedWindowMs,
   showWindow,
   paused,
-  captionAfterFirst = false,
 }: {
   readonly draws: readonly number[];
   readonly speedWindowMs: number;
   readonly showWindow: boolean;
   readonly paused: boolean;
-  // The heading waits for the first draw (the host console).
-  readonly captionAfterFirst?: boolean;
 }): ReactElement {
   // Newest first. The current ball shows the newest, so the row starts after it (not in a pause).
   const newestFirst = [...draws].reverse();
   const skip = paused ? 0 : 1;
   return (
     <div className="last-numbers">
-      {captionAfterFirst && draws.length === 0 ? null : (
-        <p className="arena-caption">Last numbers</p>
-      )}
+      {/* The heading stands only over a ball: at the first draw the current ball is the only one
+          (owner decision of 2026-12-06, evening). */}
+      {draws.length > skip ? <p className="arena-caption">Last numbers</p> : null}
       <div
         className="draw-ticker last-balls"
         data-testid="draw-ticker"

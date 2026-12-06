@@ -84,12 +84,21 @@
   gap: var(--sbr-gap-section);
 }
 
-/* The kit's TEST badge is a small badge next to a title: in a column that stretches its children
-   it must not run the full width, and in a row it stands on the title's baseline like LIVE
-   (owner decisions of 2026-12-06). */
+/* The kit's TEST and LIVE badges are small badges next to a title: in a column that stretches its
+   children they must not run the full width, and in a row both stand centred on the title's line
+   (they sat high like a superscript on the baseline) and are the same size: one line height, one
+   text size, the same padding (owner decisions of 2026-12-06, evening). Their shapes stay the
+   kit's (TEST a rounded box with its inner rim, LIVE a pill). */
 .shell-main .sk-test-badge,
 .shell-main .sk-badge-live {
-  align-self: baseline;
+  align-self: center;
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
   width: fit-content;
+  min-height: 1.75rem;
+  padding: 0.15rem 0.6rem;
+  font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
+  line-height: 1;
 }

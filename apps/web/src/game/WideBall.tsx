@@ -32,7 +32,6 @@ export function WideBall({
   tapping,
   last,
   match,
-  host = false,
 }: {
   readonly result: LiveState['view'];
   readonly view: PlaybackView;
@@ -42,8 +41,6 @@ export function WideBall({
   readonly last: number;
   // The match, for the arena's ball machine; none on the host console.
   readonly match?: Pick<MatchSummary, 'settings' | 'mode'>;
-  // The host console: "Last numbers" has no heading before the first draw.
-  readonly host?: boolean;
 }): ReactElement {
   const ball = {
     draws: view.drawsSoFar,
@@ -76,7 +73,6 @@ export function WideBall({
             speedWindowMs={result.speedWindowMs}
             showWindow={tapping}
             paused={view.roundOver}
-            captionAfterFirst={host}
           />
         )}
       </div>

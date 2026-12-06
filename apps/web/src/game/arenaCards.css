@@ -205,6 +205,14 @@
   border-radius: 50%;
 }
 
+/* In the right-hand column (O, the lilac tone) the badge stands on the ring's top-left edge: at the
+   top right it stuck out past the card's edge (owner decision of 2026-12-06, evening). The cell
+   to its left is a different column, so the badge sits in the gap and over no number. */
+.arena-look .live-card [data-tone='lilac'] .cell-season-badge {
+  right: auto;
+  left: -0.4rem;
+}
+
 /* The watched cards: the same cells, as today without their frame. */
 .arena-look .watch-card.live-card {
   border-radius: 0;

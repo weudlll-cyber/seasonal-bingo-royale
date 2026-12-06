@@ -78,11 +78,17 @@ describe('last numbers', () => {
     expect(ball?.textContent).toBe('O70O 70');
   });
 
-  it('has its heading from the first draw on where the host console asks for it', () => {
-    const none = { speedWindowMs: 3000, showWindow: false, paused: false, captionAfterFirst: true };
+  it('has its heading only over a listed ball, not while the current ball is the only one', () => {
+    const none = { speedWindowMs: 3000, showWindow: false, paused: false };
     const { rerender } = render(<LastNumbers draws={[]} {...none} />);
     expect(screen.queryByText('Last numbers')).toBeNull();
+    // Draw 1: the current ball shows it, nothing is listed under the heading yet.
     rerender(<LastNumbers draws={[7]} {...none} />);
+    expect(screen.queryByText('Last numbers')).toBeNull();
+    rerender(<LastNumbers draws={[7, 8]} {...none} />);
+    expect(screen.getByText('Last numbers')).toBeTruthy();
+    // The pause between rounds lists the newest draw as well.
+    rerender(<LastNumbers draws={[7]} {...none} paused />);
     expect(screen.getByText('Last numbers')).toBeTruthy();
   });
 });
