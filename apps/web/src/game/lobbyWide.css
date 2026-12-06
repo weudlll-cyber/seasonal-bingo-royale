@@ -52,6 +52,15 @@
 }
 
 /* A thin line between the rows (the first row has none above it). */
+/* The TEST badge after a title in a dense row: apart from the title, and no taller than the row
+   (24 px rows, the kit's dense list), still centred on the line. */
+.shell-main .own-match .sk-test-badge {
+  min-height: 0;
+  margin-inline: var(--sk-space-1) 0;
+  padding-block: 0.1rem;
+  vertical-align: middle;
+}
+
 .my-matches--wide .own-match + .own-match {
   border-top: var(--sbr-rule);
 }
