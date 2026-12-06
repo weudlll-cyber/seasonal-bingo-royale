@@ -83,8 +83,17 @@ describe('a wide page between rounds', () => {
     await show(<MatchScreen code="MATCH1" />);
     fireEvent.click(screen.getByRole('button', { name: /Whole match log/ }));
     const sheet = screen.getByRole('dialog', { name: 'Whole match log' });
+    // In the body, so no layout box of the page can shrink it; focus moved into it.
+    expect(sheet.parentElement).toBe(document.body);
+    expect(sheet.contains(document.activeElement)).toBe(true);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+    // Escape closes it too, and the focus goes back to the link.
+    const link = screen.getByRole('button', { name: /Whole match log/ });
+    fireEvent.click(link);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(link);
   });
 
   it("keeps the host's Start next round in a column apart from the recap", async () => {

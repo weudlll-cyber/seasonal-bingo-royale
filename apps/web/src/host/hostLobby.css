@@ -32,8 +32,12 @@
    column on the right; every button at the kit's normal height, no page scroll with the dock. */
 @container page (min-width: 48rem) {
   .host-lobby {
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
   }
+}
+
+.host-lobby.sk-panel {
+  padding-block: 0;
 }
 
 .host-lobby__controls {

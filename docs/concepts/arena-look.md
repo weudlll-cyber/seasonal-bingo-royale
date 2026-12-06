@@ -30,7 +30,7 @@ The drum's diameter `--g` is 165 px at 1280 × 720 with the dock (the whole left
 
 ## The balls
 
-One look (`glossBall.css`): the column colour with a specular highlight at the upper left, darker edges, a soft drop shadow, and a white centre disc with the letter and number in dark text; a season ball shows its name where it fits, its icon where it does not. The current ball is about 100 px at 1280 × 720, the last five numbers (newest first) about 52 px, the B I N G O heads above a card about 36 px (24 px on a phone). The machine's balls carry no text. A card's marked cell becomes such a ball without the disc, in its column's colour, and drops in from above with a small bounce in about 0.55 s; a season cell is a ball in its season colour and keeps its icon, a marked one its small dark check badge; plain cells keep the soft fill; a drawn, unmarked number keeps its ring, dot and slow pulse. Cells grow with the fit where there is room, never below the floors (numbers 16 px, cells 42 px under the chat strip on the wide page, 44 px on a phone).
+One look (`glossBall.css`): the column colour with a specular highlight at the upper left, darker edges, a soft drop shadow, and a white centre disc with the letter and number in dark text; a season ball shows its name where it fits, its icon where it does not. The current ball is about 100 px at 1280 × 720, the last five numbers (newest first) about 52 px, the B I N G O heads above a card about 36 px (24 px on a phone). The machine's balls carry no text. A card's marked cell becomes such a ball without the disc, in its column's colour, and drops in from above with a small bounce in about 0.55 s; every cell follows the one rule below ("The cell rule"); plain cells keep the soft fill; a drawn, unmarked number keeps its ring, dot and slow pulse. Cells grow with the fit where there is room, never below the floors (numbers 16 px, cells 42 px under the chat strip on the wide page, 44 px on a phone).
 
 ## The game's colours
 
@@ -40,12 +40,12 @@ One look (`glossBall.css`): the column colour with a specular highlight at the u
 | Glass of the drum (highlight)     | white at 75 %          | white at 22 %            |
 | Rim of the drum                   | grey at 26 %           | white at 22 %            |
 | Steel                             | `#f2f5f9` to `#6f7a89` | the same                 |
-| The fifth column (O), the lilac   | `#d9cff2`              | `#d9cff2`                |
+| The fifth column (O), the violet  | `#9a7fd1`              | `#9a7fd1`                |
 | Soft fill of a plain cell         | `rgb(20 23 28 / 6 %)`  | `rgb(255 255 255 / 8 %)` |
-| Hint ring of a drawn number       | `#0b6fa4`              | `#5cc8ff`                |
+| Hint ring of a drawn number       | `#9a6700` (golden)     | `#ffc14d`                |
 | Gold of "▲" and the moved-up glow | `#9a6700`              | `#ffc14d`                |
 
-The column tones are the four season colours of the kit (B spring, I summer, N autumn, G winter) and the lilac (O).
+The column tones are the four season colours of the kit (B spring, I summer, N autumn, G winter) and a strong violet (O, `#9a7fd1`, dark text 5.6:1).
 
 ## How it is built
 
@@ -84,6 +84,26 @@ Line spacing: body 1.4, headings 1.2; lists have no extra margins; rows 2-6 px a
 - **Points count up:** `CountUp` rolls the place line's points and the standings rows' points to the new value in 0.6 s; a screen reader gets only the final value (the moving digits are hidden from it); off under reduced motion.
 - **Machine urgency:** in the last second of the speed window the spokes whirl twice (ending where they began) and the speed-window bar turns slightly red (the red is mixed from the bar's orange and the kit's danger colour); purely visual, timing and scoring untouched; off under reduced motion.
 - **Ball rain:** when the player wins the full card (classic) or the final (royale), 14 small glossy balls in the column colours fall over the cards for about two seconds, once per win; `pointer-events: none`, clipped to the cards' box so the chat is never covered, hidden from screen readers, not made under reduced motion.
+
+## The cell rule (owner decision of 2026-12-06)
+
+One rule for every card cell, a season cell included:
+
+| State             | Look                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Not drawn         | A plain grey cell. A season cell shows its season icon and a thin ring in its season colour, but is grey.                      |
+| Drawn, not marked | The grey cell with the golden pulsing ring and its dot (a shape and a motion, never colour alone).                             |
+| Marked            | A glossy ball in its tone (the column's, or a season cell's own season colour) with a small dark check badge at the top right. |
+
+A marked season cell draws its icon as the one-colour silhouette (the kit's `data-sk-mono`) in the dark ink, 14 px at least (16 px where the cell has room), under the number; the check badge (16 px) sits at the corner and covers neither the number nor the icon. The dark ink has at least 5:1 on all four season colours and the violet, in both themes (there is no ball dark enough to need white). Screen readers keep reading the season with the cell (the icon is a named image). The hint ring is golden (`--look-hint`); the one-to-go ring is the same gold but an outline outside the cell that breathes, so the two stay apart.
+
+## The ball beside the drawing (owner decision of 2026-12-06)
+
+On a wide page the current ball stands in the free room right of the draw machine's drawing, inside the left column, as large as that room allows (the room's width and the drawing's height; never over the card, which is the next column): about 100 px or more at 1280 × 720. A new draw: the small ball rolls down the tube and is gone at its end; there the real ball appears small and flies over into its place, growing on the way (`ball-fly`, the second half of the draw's time), and stays until the next draw. Fairness and timing are unchanged (the ball is in the page, with its number, from the draw's arrival); reduced motion puts it in place. The machine gets smaller by 29 px of height for each pattern beyond five so the left column never scrolls (`--patterns`). Files: `ballFlight.css`, `ArenaBall.tsx` (`beside`).
+
+## The match log dialog
+
+"Whole match log" is a real dialog (`role="dialog"`, `aria-modal`) rendered into the page's body so no layout box can shrink it: its own surface and border, the page dimmed behind it by the kit's scrim, a heading, Close at its top right, focus moved into it and back to the link on close, Escape closes it. The same on the player's and the host's page.
 
 ## Left for the owner
 

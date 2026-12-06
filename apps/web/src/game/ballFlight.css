@@ -23,7 +23,7 @@
 }
 
 /* The room right of the drawing: the column's width less the drawing and a small gap, the
-   drawing's height. Its own container, so the ball takes its size from it. */
+   drawing's height. cqw is the column's width everywhere here (the .arena-ball container). */
 .arena-machine-slot {
   position: absolute;
   top: 0;
@@ -32,7 +32,6 @@
   width: max(0px, calc(100cqw - 2 * var(--g) - var(--sk-space-1)));
   height: 100%;
   place-items: center;
-  container-type: size;
 }
 
 .arena-machine-slot .arena-machine-ball {
@@ -41,7 +40,10 @@
 
 /* The ball fills the room (a few pixels left for the speed-window bar under it). */
 .arena-look.wide .wide-left .arena-machine-slot .ball:not(.ball--empty) {
-  --ball-size: max(2.5rem, min(100cqw, calc(100cqh - 0.75rem)));
+  --ball-size: max(
+    2.5rem,
+    min(calc(100cqw - 2 * var(--g) - var(--sk-space-1)), calc(var(--g) * 1.285 - 0.75rem))
+  );
 }
 
 /* The small ball ends its roll at the tube's end and is gone there. */
@@ -81,7 +83,7 @@
 }
 
 /* The real ball starts at the tube's end, small, and flies to its place while it grows: its
-   offset from its place is (-0.085 g - the gap - half the room, 0.4725 g). */
+   offset from its place is (0.915 g - half the column - half the gap, 0.4725 g). */
 .arena-machine--beside .ball-arrive {
   animation: ball-fly calc(var(--draw-ms) * 0.43) cubic-bezier(0.25, 1.12, 0.5, 1)
     calc(var(--draw-ms) * 0.57) both;
@@ -90,7 +92,7 @@
 @keyframes ball-fly {
   0% {
     transform: translate(
-        calc(var(--g) * -0.085 - var(--sk-space-1) - 50cqw),
+        calc(var(--g) * 0.915 - 50cqw - var(--sk-space-1) / 2),
         calc(var(--g) * 0.4725)
       )
       scale(0.15);
