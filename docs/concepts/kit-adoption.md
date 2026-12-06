@@ -478,7 +478,11 @@ Pin `v0.54.0` in the root and `apps/web` (the server and `load` stay on `v0.52.1
 | K144, `<ResultFrame frameless />`             | on the arena branch, where the frameless result is                                                                                                                                                                           | the result-frame parts of `frameless.css`         |
 | The stand-ins follow the preview's dark theme | nothing to do: they are the kit's (`sk-preview`)                                                                                                                                                                             | nothing: Bingo had no workaround for them         |
 
-**Still open for the kit** (collected, see the arena branch's §21): the glossy ball, the small uppercase caption and the plain divider list as kit parts once the owner has approved the look; a frameless `.sk-panel`; `.sk-docked-main` positioned; a thin-scrollbar class for a game's own scroll boxes; the dense list's row gap.
+**Still open for the kit** (collected, see the arena branch's §21): `.sk-docked-main` positioned; a thin-scrollbar class for a game's own scroll boxes; the dense list's row gap. The glossy ball, the caption, the plain list and the frameless `.sk-panel` came with v0.55.0 (§20b).
+
+## 20b. v0.55.0, from v0.54.0 (same branch and draft PR #94, 2026-12-07)
+
+Pin `v0.55.0` in the root and `apps/web` (the server and `load` stay on `v0.52.1`). v0.55.0 adds four opt-in parts of the frameless look (K146 to K149): the glossy ball (`ball.css`, `.sk-ball`, `<Ball>`), the small uppercase caption (`plain.css`, `.sk-caption`), the plain list (`plain.css`, `.sk-plain-list`, `--dense`) and the bare panel (`.sk-panel--bare`). Nothing changes until a game imports the files or uses the classes, so this branch takes the pin alone. The arena look takes them on the arena branch (§21).
 
 ## 21. Kit wishes of the owner's test of 2026-12-06, evening (branch `feat/arena-look`, draft PR #93)
 
