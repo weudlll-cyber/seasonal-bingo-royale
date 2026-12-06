@@ -130,6 +130,22 @@
   }
 }
 
+/* No ball yet, or the pause ("Waiting for the first number", "Round over"): on a phone that card
+   is words that do not fit beside the drawing at a large font (the sweep's "text covered"), so
+   the drawing steps aside and the card stands in the column on its own. */
+.arena-look:not(.wide) .arena-machine:has(.ball--empty) {
+  width: auto;
+  height: auto;
+}
+
+.arena-look:not(.wide) .arena-machine:has(.ball--empty) .machine {
+  display: none;
+}
+
+.arena-look:not(.wide) .arena-machine:has(.ball--empty) .arena-machine-ball {
+  position: static;
+}
+
 /* The current ball: the letter and the number inside the white disc (./glossBall.css gives the
    shading). Its text follows the ball (TEXT_SIZES in e2e/acceptance/kitSweep.ts). */
 .arena-look .arena-machine .ball-letter {
@@ -139,7 +155,7 @@
 }
 
 .arena-look .arena-machine .ball-number {
-  font-size: calc(var(--ball-size) * 0.3);
+  font-size: max(var(--sk-font-size-body), calc(var(--ball-size) * 0.3));
 }
 
 /* A season's ball names the season on the disc where it fits (a ball of 88 px or more); on a
