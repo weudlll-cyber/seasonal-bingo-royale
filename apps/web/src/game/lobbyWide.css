@@ -39,13 +39,6 @@
   line-height: 1.5rem;
 }
 
-/* Two whole dense rows (2 x 24 px and the 2 px gap between); the kit's "More below" strip stands
-   under the box, never over a row. */
-.my-matches-box {
-  max-height: 3.25rem;
-  overflow-y: auto;
-}
-
 .my-matches--wide .own-matches {
   gap: 2px;
 }

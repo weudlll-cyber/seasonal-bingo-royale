@@ -35,31 +35,9 @@
   list-style: none;
 }
 
-/* Desktop (owner decision of 2026-11-28): the lobby fills the window below the top bar and the
-   matches scroll in their box, a first row of them whole (the floor); the page itself does not
-   scroll. */
-@media (min-width: 960px) {
-  .lobby.fit-window {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-
-  .lobby.fit-window > * {
-    flex: none;
-  }
-
-  .lobby.fit-window > .lobby-scroll {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  .lobby.fit-window > .lobby-scroll:has(.lobby-item) {
-    min-height: 17rem;
-  }
-}
-
+/* The lobby is an ordinary page (owner decision of 2026-12-06, replacing the window-filling lobby
+   of 2026-11-28): no box of entries scrolls or clips; the main's own scroller, with the kit's
+   "More below", takes what is taller than the window. */
 .lobby-item {
   display: grid;
   /* As narrow as the phone at a large font: the title breaks, the rows wrap. */
@@ -142,7 +120,7 @@
 
 /* A short window: the lobby's and the waiting room's parts stand closer. */
 @media (min-width: 960px) and (max-height: 699px) {
-  .lobby.fit-window {
+  .lobby {
     gap: var(--sk-space-1);
   }
 
@@ -152,10 +130,6 @@
 
   .lobby .sk-panel {
     padding-block: var(--sk-space-1);
-  }
-
-  .lobby.fit-window > .lobby-scroll:has(.lobby-item) {
-    min-height: 15rem;
   }
 
   .waiting,

@@ -137,8 +137,11 @@
   justify-items: center;
 }
 
-.arena-look .arena-machine .ball {
-  --ball-size: calc(var(--g) * 0.606);
+/* The ball is 0.606 of the drum (about 100 px at 1280x720), and never smaller than the plain ball of
+   the same window (`--ball-today`, ./wideCards.css and ./wideLow.css): the wide column's rules
+   alone made it 88 px there (measured). More specific than those rules. */
+.arena-look .arena-ball .arena-machine .ball {
+  --ball-size: max(calc(var(--g) * 0.606), var(--ball-today, 0px));
 }
 
 /* A new draw: the ball is already there for the screen reader and the tests; its picture waits

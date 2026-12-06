@@ -23,7 +23,8 @@
   }
 
   .wide-left .arena-ball .ball {
-    --ball-size: calc(var(--fit, 1) * min(5.5rem, 12.5vh));
+    --ball-today: calc(var(--fit, 1) * min(5.5rem, 12.5vh));
+    --ball-size: var(--ball-today);
   }
 
   /* The small ball takes the smaller step, so its number stays inside. */
@@ -57,7 +58,8 @@
    column holds all of its parts, and smaller cells, so all four watched cards are whole. */
 @media (max-height: 649px) {
   .wide-left .arena-ball .ball {
-    --ball-size: calc(var(--fit, 1) * 4.25rem);
+    --ball-today: calc(var(--fit, 1) * 4.25rem);
+    --ball-size: var(--ball-today);
   }
 
   .wide-left .arena-ticker p {
@@ -109,7 +111,8 @@
   }
 
   .wide-left .arena-ball .ball {
-    --ball-size: calc(var(--fit, 1) * 4rem);
+    --ball-today: calc(var(--fit, 1) * 4rem);
+    --ball-size: var(--ball-today);
   }
 
   .wide-left {

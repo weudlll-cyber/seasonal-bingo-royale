@@ -157,7 +157,7 @@ function BoardTable(props: {
   readonly testId: string;
 }): ReactElement {
   return (
-    <table className="league-table" data-testid={props.testId}>
+    <table className="league-table sk-dense-list" data-testid={props.testId}>
       <thead>
         <tr>
           <th scope="col">#</th>

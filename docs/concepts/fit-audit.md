@@ -429,7 +429,7 @@ At a 32 px root font and 1280×720 the docked player round's title, status lines
 
 _History: how to run it today is in §11._
 
-`SBR_SWEEP_KIT=1` makes the audit look at the same screens with the kit's `sweep` (K67) instead of measuring them (`e2e/acceptance/kitSweep.ts`): the six desktop sizes, 360×780, 390×844 and 430×932, root font 16 and 32 px, light and dark, the website screens (the lobby and the open menu included) and the standalone ones. Findings go to `reports/logs/<tag>-kit-sweep.log`.
+`SBR_SWEEP_KIT=1` makes the audit look at the same screens with the kit's `sweep` (K67) instead of measuring them (`e2e/acceptance/kitSweep.ts`): the six desktop sizes, 360×780, 390×844 and 430×932, root font 16 and 32 px, light and dark, the website screens (the lobby and the open menu included) and the standalone ones. Findings go to `reports/logs/<tag>-kit-sweep.log`. The type scale (titles 24-28 px, headings 18 px, secondary 15 px; owner decision of 2026-12-06) is declared in `TEXT_SIZES`; the lobby is no longer a fitting window: it is a plain page that the docked main scrolls as a whole, so no inner box of entries scrolls (first sweep of the scale: 72 findings per test, all of this one kind plus one axe finding on the host console's draw column, now a focusable region).
 
 ```
 SBR_ACCEPTANCE=1 SBR_SWEEP_KIT=1 pnpm exec playwright test -c e2e/playwright.config.ts e2e/acceptance/fitAudit.spec.ts --project=chromium

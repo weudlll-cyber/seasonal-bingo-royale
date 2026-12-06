@@ -16,7 +16,8 @@
 
 /* The left column: the ball, the newest numbers in two rows. */
 .wide-left .arena-ball .ball {
-  --ball-size: calc(var(--fit, 1) * min(7rem, 15vh));
+  --ball-today: calc(var(--fit, 1) * min(7rem, 15vh));
+  --ball-size: var(--ball-today);
 }
 
 .wide-left .arena-ball {

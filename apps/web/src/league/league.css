@@ -47,9 +47,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Dense rows: 24 px and its line (owner decision of 2026-12-06; the kit's dense-list rule). */
 .league-table th,
 .league-table td {
-  padding: 0.5rem 0.4rem;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+  line-height: 1.5rem;
   border-bottom: 1px solid var(--sk-color-border);
   text-align: right;
 }
@@ -147,7 +150,7 @@
 
 .league-stats dd {
   margin: 0;
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sbr-fs-section);
   font-weight: var(--sk-font-weight-heading);
 }
 

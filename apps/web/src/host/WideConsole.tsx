@@ -114,7 +114,14 @@ function Prizes({ live, view }: Seen): ReactElement | null {
 function Round({ live, view }: Seen): ReactElement {
   return (
     <>
-      <section className="wide-col wide-left host-play" data-sk-fit-fixed>
+      {/* A column that can scroll at a low window is a focusable region (axe). */}
+      <ScrollBox
+        className="wide-col wide-left host-play"
+        role="region"
+        aria-label="The draw"
+        tabIndex={0}
+        data-sk-fit-fixed
+      >
         <WideBall
           result={live.view}
           view={view}
@@ -124,7 +131,7 @@ function Round({ live, view }: Seen): ReactElement {
         />
         <Prizes live={live} view={view} />
         <MatchLogLink banners={view.banners} />
-      </section>
+      </ScrollBox>
       <section className="wide-col wide-mid host-controls" data-sk-fit-fixed>
         <FinalNotice result={live.view} view={view} strip />
         <Controls live={live} view={view} />

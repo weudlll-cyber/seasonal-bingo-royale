@@ -1,5 +1,37 @@
 # Morning sheet
 
+## 2026-12-06 (night 3): the three open points of the no-frames run (`feat/arena-look`, draft PR #93)
+
+Nothing merged. **Open <http://127.0.0.1:4490/preview/>** (`pnpm preview`, restarted on this build). This section settles the "Open" list of night 2 below.
+
+**Sweep 47648455300 (night 2), point 0.** Failed with 72 findings per test, all of two kinds: (a) "text size outside the tokens" for the new type scale (titles 24-28 px, section headings 18 px, secondary text 15 px; also 2x at the 32 px font) on the lobby, the sign-in/register/reset/verify forms, the account, leaderboard, profile, maintenance and test pages, every admin page and preset/screens/technical setting, the waiting room and the host console; (b) one axe finding, `scrollable-region-focusable` on `.wide-left` of the host console's round at 1280x759. No fit, floor, contrast or overflow finding. **Fixed in one pass:** the scale is declared in `e2e/acceptance/kitSweep.ts` (`TEXT_SIZES`, owner decision of 2026-12-06; the kit's title and lead tokens are larger than the scale, so the scale cannot use them), and the console's draw column is a focusable `ScrollBox` region (as the pause column already was).
+
+**Point 1, lobby.** The lobby is a plain page: no `fit-window`, no `ScrollBox`, no box around "My matches". The docked main's own scroller scrolls it as a whole (with the kit's "More below"). Measured behind `pnpm preview` at 1278x629 with 17 open matches: **4 entries whole in the first view** (2 rows of 2, 142 px each), the only scrolling box is `sk-docked-main`, no inner box scrolls or clips; My matches is in the page (dense rows, its strip under the list). With one own match I saw one row, so "two whole rows" was not measured with two.
+
+**Point 2, type scale** on the leaderboard (title 28 px at 1280x720, stats 18 px), account and every admin page: they take the scale through `typeScale.css` (`.shell-main h1/h2/h3/.sbr-muted`). **Kit-sized, left as the kit has it:** header, game bar, dock, StartCard, ResultFrame, buttons and field text, the kit's `.countdown`, small captions in `--sk-font-size-small` on the league/admin pages (14 px, the caption size), the arena's fit sizes for cards and numbers.
+
+**Point 3, dense rows (24 px + 2 px gap = pitch 26 px) at 1280x720.**
+
+| List                         | Before       | After                                         |
+| ---------------------------- | ------------ | --------------------------------------------- |
+| Standings in a round         | 28           | **26** (measured, rows 24 px)                 |
+| My matches (lobby)           | 32           | 26 (from the CSS; not measured, one row only) |
+| Rankings (`.rank-list`)      | not recorded | 26 (from the CSS)                             |
+| Leaderboard table            | ~45          | 25 (24 px row + 1 px line; from the CSS)      |
+| The cut's names in the pause | not recorded | 26 (from the CSS)                             |
+
+The leaderboard stayed empty in the preview (league points need real counted matches with 8 confirmed players), so its pitch is from the CSS.
+
+**Point 4, measured** (browser behind `pnpm preview`, 12 bots, tester 1002):
+
+| What                          | 1278x629                | 1280x720                             |
+| ----------------------------- | ----------------------- | ------------------------------------ |
+| Current ball                  | 68 px (machine 206x132) | **100 px** (was 88; machine 331x213) |
+| Standings: row / pitch / rows | 24 / 26 / 12            | 24 / 26 / 12                         |
+| Page scroll                   | 0                       | 0                                    |
+
+The ball was 88 px at 1280x720 because the wide column's rule outranked the machine's; the machine's ball size is now the larger of its own and the column's (`ballMachine.css`, `--ball-today`).
+
 ## 2026-12-06 (night 2): no frames, one type scale, the host console, the four touches (`feat/arena-look`, draft PR #93)
 
 Merge order unchanged: **PR #94 (`feat/kit-0.53`) first, then PR #93.** Nothing merged, no tag, no release.

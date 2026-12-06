@@ -43,14 +43,17 @@
 .interlude-names {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sk-space-1);
+  gap: 2px var(--sk-space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The cut's names are dense: 24 px high. */
 .interlude-names li {
-  padding: 0.1rem 0.5rem;
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+  line-height: 1.5rem;
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface-2);
 }

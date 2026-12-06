@@ -11,12 +11,13 @@
  *                 open lobby with a place left (signed-in players; full reads "Full"), "Watch" or
  *                 "View". Join calls POST /matches/:code/join and opens the match. A signed-in
  *                 player's unfinished matches come first, from the same answer (./MyMatches, D39).
- *                 Without a session it points to the sign-in buttons. On a desktop it fills the
- *                 window and the matches scroll in their own box (./game.css). On a wide page
+ *                 Without a session it points to the sign-in buttons. The page scrolls as a whole
+ *                 (the main's own scroller with the kit's "More below", owner decision of 2026-12-06);
+ *                 no box of entries scrolls or clips. On a wide page
  *                 (owner decision of 2026-11-28) the heading and its sentence share a line and a
  *                 card's first row holds the title, LIVE and the buttons; LIVE then stands for
  *                 the "Running" chip.
- * Depends on:     react, @sbr/contracts (types), ../account/WebsiteSignIn, @seasonal/kit/react (ScrollBox),
+ * Depends on:     react, @sbr/contracts (types), ../account/WebsiteSignIn,
  *                 ../shell/http, ../shell/router, ../shell/session, ../useWideScreen,
  *                 ./useLiveMatch (types), ./labels, ./MyMatches, ./Registration, ./game.css
  * Used by:        ../shell/AppShell, ../host/YourMatches
@@ -26,7 +27,6 @@ import type { MyMatch } from '@sbr/contracts';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
-import { ScrollBox } from '@seasonal/kit/react';
 import { TestMark } from '../components/TestMark.js';
 import { api, ApiError } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
@@ -95,8 +95,7 @@ export function Lobby(): ReactElement {
       });
   };
   return (
-    // fit-window: on a desktop the lobby fills the window and the matches scroll in their box.
-    <div className={`sbr-stack lobby fit-window${wide ? ' lobby--wide' : ''}`}>
+    <div className={`sbr-stack lobby${wide ? ' lobby--wide' : ''}`}>
       <LobbyHead />
       <MyMatches matches={mine} wide={wide} />
       {(joinError ?? error) !== null ? <p className="lobby-error">{joinError ?? error}</p> : null}
@@ -106,20 +105,18 @@ export function Lobby(): ReactElement {
           No match is open right now.{can('match.create') ? ' Host one with “Host a match”.' : ''}
         </p>
       ) : null}
-      <ScrollBox className="lobby-scroll" role="region" aria-label="Matches" tabIndex={0}>
-        <ul className="lobby-list" data-testid="lobby-list">
-          {matches?.map((m) => (
-            <LobbyItem
-              key={m.code}
-              match={m}
-              canJoin={can('match.join')}
-              onJoin={join}
-              signIn={signIn}
-              wide={wide}
-            />
-          ))}
-        </ul>
-      </ScrollBox>
+      <ul className="lobby-list" data-testid="lobby-list">
+        {matches?.map((m) => (
+          <LobbyItem
+            key={m.code}
+            match={m}
+            canJoin={can('match.join')}
+            onJoin={join}
+            signIn={signIn}
+            wide={wide}
+          />
+        ))}
+      </ul>
     </div>
   );
 }

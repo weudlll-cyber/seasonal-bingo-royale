@@ -194,6 +194,16 @@ const TEXT_SIZES: readonly IntendedPart[] = [
     decision: 'owner decision of 2026-12-05',
   },
   { selector: '.last-ball', decision: 'owner decision of 2026-12-05' },
+  // The type scale (typeScale.css): titles 24-28 px, headings 18 px, secondary 15 px.
+  {
+    selector: [
+      '.shell-main :is(h1, h2, h3, .sbr-muted, small, .sbr-tap-link, .interlude-lead)',
+      '.shell-main :is(.sbr-muted, small) :is(span, a, strong, li)',
+      '.shell-main form a',
+      '.shell-main :is([data-testid^="host-"], [data-testid="registration"], [data-testid="arena-progress"]) :is(span, strong)',
+    ].join(', '),
+    decision: 'owner decision of 2026-12-06',
+  },
 ];
 
 // The own card's cells under the chat strip on a wide page stay 42 px, so the board is whole;
