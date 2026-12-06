@@ -160,7 +160,7 @@ export class MatchEngine {
     });
   }
 
-  join(matchId: string, playerId: string, human: boolean): Promise<void> {
+  join(matchId: string, playerId: string, human: boolean, startsWhenFull = true): Promise<void> {
     return this.runner.serial(matchId, async () => {
       const m = await this.runner.current(matchId);
       if (m.record.status !== 'lobby' || m.state.phase !== 'lobby') {
@@ -173,18 +173,20 @@ export class MatchEngine {
         ? { type: 'joinMatch', accountId: playerId, joinedAt, human: true }
         : { type: 'joinMatch', accountId: playerId, joinedAt };
       await this.runner.apply(matchId, [command], { actorAccountId: human ? playerId : null });
-      await startIfFull(this.flow, await this.runner.current(matchId));
+      if (startsWhenFull) await startIfFull(this.flow, await this.runner.current(matchId));
     });
   }
 
-  // Development only: fills the lobby up to `upTo` players with bots that mark on the draw.
+  // Development only: fills the lobby up to `upTo` players with bots that mark on the draw. It only
+  // fills: a full lobby does not start the match, not even under the start rule "when full"; the
+  // host starts it (owner decision of 2026-12-06).
   async fillWithBots(matchId: string, upTo: number): Promise<void> {
     const m = await this.runner.current(matchId);
     const target = Math.min(upTo, m.record.maxPlayers);
     let n = m.state.playerOrder.filter((id) => id.startsWith('bot-')).length;
     for (let count = m.state.playerOrder.length; count < target; count += 1) {
       n += 1;
-      await this.join(matchId, `bot-${String(n).padStart(2, '0')}`, false);
+      await this.join(matchId, `bot-${String(n).padStart(2, '0')}`, false, false);
     }
   }
 

@@ -23,3 +23,14 @@
   background: none;
   box-shadow: none;
 }
+
+/* A region or column that can take focus (a scroller reached by keyboard): no ring on a click,
+   a thin one on keyboard focus only, never a frame-like outline (owner decision of 2026-12-06). */
+:is(.sk-scroll-box, [role='region'])[tabindex]:not(:focus-visible) {
+  outline: none;
+}
+
+:is(.sk-scroll-box, [role='region'])[tabindex]:focus-visible {
+  outline: 1px solid var(--sk-focus-ring);
+  outline-offset: -1px;
+}

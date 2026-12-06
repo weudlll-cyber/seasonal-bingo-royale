@@ -28,6 +28,9 @@
   --sbr-lh-head: 1.2;
   --sbr-gap-row: 0.25rem;
   --sbr-gap-section: 1rem;
+
+  /* The thin line between list rows and entries: the kit's border at low strength. */
+  --sbr-divider: color-mix(in srgb, var(--sk-color-border) 60%, transparent);
 }
 
 .shell-main {

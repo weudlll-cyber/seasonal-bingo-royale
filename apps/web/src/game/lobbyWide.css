@@ -51,6 +51,11 @@
   border-top: 0;
 }
 
+/* A thin line between the rows (the first row has none above it). */
+.my-matches--wide .own-match + .own-match {
+  border-top: 1px solid var(--sbr-divider);
+}
+
 .my-matches--wide .own-match__open {
   min-height: var(--sk-min-target, 24px);
   padding-block: 0;

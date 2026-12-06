@@ -44,8 +44,8 @@
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
   gap: var(--sk-space-1);
-  /* No frame: a thin line tells the entries apart. */
-  border-top: 1px solid var(--sk-color-border);
+  /* No frame: a thin line tells the entries apart (owner decision of 2026-12-06). */
+  border-top: 1px solid var(--sbr-divider);
 }
 
 .lobby-item-head {
@@ -77,7 +77,7 @@
   justify-content: space-between;
   gap: var(--sk-space-1);
   padding: var(--sk-space-1) 0;
-  border-top: 1px solid var(--sk-color-border);
+  border-top: 1px solid var(--sbr-divider);
 }
 
 /* "new" after an asynchronous match with unseen events, behind a dot (D54) */

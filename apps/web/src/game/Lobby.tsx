@@ -13,7 +13,8 @@
  *                 player's unfinished matches come first, from the same answer (./MyMatches, D39).
  *                 Without a session it points to the sign-in buttons. The page scrolls as a whole
  *                 (the main's own scroller with the kit's "More below", owner decision of 2026-12-06);
- *                 no box of entries scrolls or clips. On a wide page
+ *                 no box of entries scrolls or clips. The entries are in ./lobbyOrder's order,
+ *                 the finished and cancelled ones last under their caption. On a wide page
  *                 (owner decision of 2026-11-28) the heading and its sentence share a line and a
  *                 card's first row holds the title, LIVE and the buttons; LIVE then stands for
  *                 the "Running" chip.
@@ -33,6 +34,7 @@ import { hrefOf, navigate } from '../shell/router.js';
 import { useScreens, useSession } from '../shell/session.js';
 import { useWideScreen } from '../useWideScreen.js';
 import { gameTypeName, problemText, rulesLine, runningBadge, statusName } from './labels.js';
+import { orderLobby } from './lobbyOrder.js';
 import { MyMatches } from './MyMatches.js';
 import { RegistrationStatus } from './Registration.js';
 import type { MatchSummary } from './useLiveMatch.js';
@@ -94,6 +96,18 @@ export function Lobby(): ReactElement {
         );
       });
   };
+  // Running, open, upcoming; the finished and cancelled apart under their caption.
+  const order = orderLobby(matches ?? [], Date.now());
+  const item = (m: MatchSummary): ReactElement => (
+    <LobbyItem
+      key={m.code}
+      match={m}
+      canJoin={can('match.join')}
+      onJoin={join}
+      signIn={signIn}
+      wide={wide}
+    />
+  );
   return (
     <div className={`sbr-stack lobby${wide ? ' lobby--wide' : ''}`}>
       <LobbyHead />
@@ -106,17 +120,16 @@ export function Lobby(): ReactElement {
         </p>
       ) : null}
       <ul className="lobby-list" data-testid="lobby-list">
-        {matches?.map((m) => (
-          <LobbyItem
-            key={m.code}
-            match={m}
-            canJoin={can('match.join')}
-            onJoin={join}
-            signIn={signIn}
-            wide={wide}
-          />
-        ))}
+        {order.open.map(item)}
       </ul>
+      {order.done.length === 0 ? null : (
+        <>
+          <h2 className="sbr-caption">Finished and cancelled</h2>
+          <ul className="lobby-list" data-testid="lobby-done">
+            {order.done.map(item)}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
