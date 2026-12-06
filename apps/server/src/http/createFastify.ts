@@ -10,7 +10,7 @@
  * Used by:        ./app
  * Spec:           docs/spec/02-software-architecture.md §3, docs/spec/09-deployment-architecture.md §1
  */
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, { LogController, type FastifyInstance, type FastifyServerOptions } from 'fastify';
 
 import type { Env } from '../config/env.js';
 
@@ -29,7 +29,8 @@ export function createFastify(env: Env): FastifyInstance {
   const proxies = env.SBR_TRUSTED_PROXIES;
   return Fastify({
     logger: loggerOptions,
-    disableRequestLogging: env.NODE_ENV === 'test',
+    // The request logging switch lives in the log controller (the option itself is deprecated).
+    logController: new LogController({ disableRequestLogging: env.NODE_ENV === 'test' }),
     trustProxy: proxies.length > 0 ? proxies : false,
     rewriteUrl: (request) => withoutBase(request.url ?? '/', env.SBR_BASE_PATH),
   });
