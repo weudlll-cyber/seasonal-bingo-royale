@@ -45,6 +45,24 @@ Owner decision of 2026-12-05: look "A, calm" for the live match. Spec: docs/spec
 ### Kit findings
 
 - None new.
+  ||||||| b9a3e3c
+
+## 2026-12-06 (night): kit v0.53.0 on `feat/kit-0.53` (draft PR; merge first, then `feat/arena-look`)
+
+### Standing notes
+
+- **The owner's local view is the production frame** (owner decision of 2026-12-06). Every task that ends with "dev server on a branch" ends with the game behind `sk-preview`: `pnpm preview` (one script, covered by `Bash(pnpm *)`), address `http://127.0.0.1:4490/preview/` (the stand-in website with the back link, the docked chat strip, the call slot and the "Coming soon" button; members Preview Admin 1001, Preview Tester 1002, Preview Member 1003). Reports give that address, not the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests. CLAUDE.md and CONTRIBUTING.md say it; docs/spec/08 and the operator guide point at the script. The preview serves the built client: no development badge and no "Test a match" entry; `pnpm preview-matches` makes two held test matches with bots.
+
+### Done
+
+- **Kit pinned to v0.53.0** (`package.json`, `apps/web/package.json`, lockfile). K141: Bingo had no scrollbar styling of its own to remove; its own scrolling boxes (11 CSS `overflow-y: auto`, not kit ScrollBoxes) are named in docs/concepts/kit-adoption.md §20 and stay.
+- **`e2e/previewStandIn.mjs`, its control port 4491 and `pnpm preview:test-rounds` removed**; the kit's "Coming soon" button replaces them. `e2e/testRoundsPreview.spec.ts` flips the flag with the button's request. Kept: `e2e/previewGame.mjs` and `e2e/previewConfig.mjs` (the game in website mode on 3902 is the game's own part; the kit's preview starts only the stand-in). New: `e2e/previewStart.mjs` (`pnpm preview`): builds the client, makes `sbr_preview` if missing, starts both. The preview e2e was not run against it in this piece (nothing was started); it runs when the preview is up at the end of the chain.
+- **Command guard:** `EnterWorktree` was already refused; added the judging of `$(...)` and backticks as command lines (`command-scan.mjs`, `command-guard.mjs`, 10 new cases in `commandGuard.test.ts`: 67 pass). Not done: a test that failed before its fix (the cases were written after the code). `.claude/settings.json` untouched.
+- **Docs:** kit-adoption §20 (including the note on Bingo's floor of 7 result rows, as the HANDBOOK asked), CONTRIBUTING, CLAUDE.md, spec 08 port table, operator guide, OPEN.
+
+### Checks
+
+Audit `pnpm audit --audit-level high`: nothing at high (4 moderate). Typecheck (all packages), lint of the touched files, `apps/web` unit tests (328) and the guard test: green. CI of the draft PR: see below once run.
 
 ## 2026-12-05: PR #90 merged, compare cleaned, release v1.2.0 and its rehearsal
 

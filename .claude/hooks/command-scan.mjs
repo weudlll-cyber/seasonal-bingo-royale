@@ -7,8 +7,11 @@
  *                 here-strings and heredocs read as data, comments skipped. It stops at the first
  *                 thing that chains commands (&&, ||, ;, |, a lone &, a second command line) or
  *                 that it cannot read reliably (an open quote, a heredoc without its end) and says
- *                 which, as one line that tells what to do instead. No decision about what the
- *                 words mean: that is ./command-guard.mjs.
+ *                 which, as one line that tells what to do instead. The text of every command
+ *                 substitution, `$(...)` (outside single quotes, inside double quotes too) and a pair
+ *                 of backticks (Bash only), is returned as `subs` for the guard to judge as command
+ *                 lines of their own (kit v0.53.0). No decision about what the words mean: that is
+ *                 ./command-guard.mjs.
  * Depends on:     node (no packages)
  * Used by:        ./command-guard.mjs; tested through apps/server/src/commandGuard.test.ts
  * Spec:           CLAUDE.md "Command guard"
@@ -16,6 +19,7 @@
 
 const UNBALANCED = 'The command has an open quote or heredoc, so it cannot be checked: fix the quoting and run one command.';
 const MULTILINE = 'Run one command per tool call: put one command on one line (one heredoc is fine), then call again for the next.';
+const UNCLOSED = 'The command has an unclosed command substitution, so it cannot be checked: fix it and run one command.';
 const chain = (token) => `Run one command per tool call: no "${token}" outside quotes; call each command on its own.`;
 
 // ---- scanning: one pass over the text, outside quotes -------------------------------------
@@ -28,15 +32,55 @@ const add = (s, text) => {
   s.word = (s.word ?? '') + text;
 };
 
+// Where the "(" of a "$(" at `open` closes: the index of its ")", or -1. Parentheses inside quotes
+// do not count; nested substitutions count as the text they are.
+function closeParen(cmd, open) {
+  let depth = 0;
+  let q = null;
+  for (let j = open; j < cmd.length; j += 1) {
+    const ch = cmd[j];
+    if (q) {
+      if (ch === '\\' && q === '"') j += 1;
+      else if (ch === q) q = null;
+    } else if (ch === "'" || ch === '"') q = ch;
+    else if (ch === '(') depth += 1;
+    else if (ch === ')') {
+      depth -= 1;
+      if (depth === 0) return j;
+    }
+  }
+  return -1;
+}
+
+// A command substitution at the cursor, "$(...)" (Bash and PowerShell) or a pair of backticks (Bash
+// only; for PowerShell the backtick is the escape): its text is kept for the guard to judge as a
+// command line of its own (kit v0.53.0), the word gets a placeholder and the cursor passes it.
+// Returns the index after it, 0 where there is none, -1 where it is not closed.
+function substitution(s, at) {
+  const { cmd, ps } = s;
+  const dollar = cmd[at] === '$' && cmd[at + 1] === '(';
+  if (!dollar && !(cmd[at] === '`' && !ps)) return 0;
+  const close = dollar ? closeParen(cmd, at + 1) : cmd.indexOf('`', at + 1);
+  if (close === -1) return -1;
+  s.subs.push(cmd.slice(at + (dollar ? 2 : 1), close));
+  s.word = (s.word ?? '') + '$()';
+  return close + 1;
+}
+
 // A quoted part: appended to the current word, without its quotes. PowerShell doubles a quote
-// to write it; in double quotes the escape character takes the next one.
+// to write it; in double quotes the escape character takes the next one and a command
+// substitution still runs (in single quotes it does not).
 function quoted(s, q) {
   const { cmd, ps } = s;
   s.word ??= '';
   let j = s.i + 1;
   while (j < cmd.length) {
     const ch = cmd[j];
-    if (ch === q && ps && cmd[j + 1] === q) {
+    const after = q === '"' && ch !== (ps ? '`' : '\\') ? substitution(s, j) : 0;
+    if (after === -1) return UNCLOSED;
+    if (after > 0) {
+      j = after;
+    } else if (ch === q && ps && cmd[j + 1] === q) {
       s.word += q;
       j += 2;
     } else if (ch === q) {
@@ -185,6 +229,12 @@ function step(s) {
 }
 
 function stepText(s, c) {
+  const after = substitution(s, s.i);
+  if (after === -1) return UNCLOSED;
+  if (after > 0) {
+    s.i = after;
+    return null;
+  }
   if (c === "'" || c === '"') return quoted(s, c);
   if (c === (s.ps ? '`' : '\\')) return escape(s);
   if (startsHereString(s)) return hereString(s);
@@ -197,11 +247,11 @@ function stepText(s, c) {
 
 // The words of the command, quotes removed, or the reason it cannot go on.
 export function scan(cmd, ps) {
-  const s = { cmd, ps, i: 0, words: [], word: null, docs: [] };
+  const s = { cmd, ps, i: 0, words: [], word: null, docs: [], subs: [] };
   while (s.i < cmd.length) {
     const problem = step(s);
-    if (problem) return { problem, words: [] };
+    if (problem) return { problem, words: [], subs: [] };
   }
   flush(s);
-  return { problem: null, words: s.words };
+  return { problem: null, words: s.words, subs: s.subs };
 }

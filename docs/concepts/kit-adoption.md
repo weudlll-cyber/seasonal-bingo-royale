@@ -447,3 +447,22 @@ Bingo takes test rounds now. While the website shows Bingo as "Coming soon", onl
 - **A test round's replay and verify page** are the tester's only: the same filter.
 
 **Kit findings of this move**: see docs/MORNING.md.
+
+## 20. v0.53.0, from v0.52.1 (branch `feat/kit-0.53`, draft PR, 2026-12-06)
+
+Pin `v0.53.0` everywhere §18 pinned `v0.52.1`; it takes v0.53.0 alone. `ops/kit/` is untouched. What the CHANGELOG's "Migration, per game" of v0.53.0 came to:
+
+| Kit                                       | Taken                                                                                                                                                                                                                                                             | Dropped from Bingo                                                             |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| K141, thin scrollbars in kit scroll boxes | `css/scrollbars.css` comes with `scroll-box.css` and `frames.css`; nothing to do. Bingo had no scrollbar styling of its own to remove (no `scrollbar-width`, `scrollbar-color` or `::-webkit-scrollbar` rule, no `scrollHint` leftover)                           | nothing                                                                        |
+| `sk-preview` "Coming soon" button         | `pnpm preview` (`e2e/previewStart.mjs`) starts the game in website mode and `sk-preview --testers-only` with the three members of the preview e2e; `e2e/testRoundsPreview.spec.ts` flips the flag with the button's request (`POST /preview/coming-soon?on=1\|0`) | `e2e/previewStandIn.mjs`, its control port 4491 and `pnpm preview:test-rounds` |
+| The kit's command guard (two additions)   | `EnterWorktree` was already refused here; the text of `$(...)` and of a pair of backticks is now judged as a command line of its own (`.claude/hooks/command-scan.mjs`, `command-guard.mjs`, cases in `apps/server/src/commandGuard.test.ts`)                     | nothing; `.claude/settings.json` is not touched                                |
+| `sk-compare` without scratch scripts      | `--run "pnpm compare"` and `--build "pnpm build"` are enough: used by the compare of the arena look (docs/MORNING.md)                                                                                                                                             | nothing                                                                        |
+
+**Bingo's own, and why**
+
+- **The 7-result-rows floor** stays a game floor above the kit's 3 (K138; HANDBOOK note of 2026-12-05: a game's own floor above 3 is its choice, and the result then scrolls more often on small screens). Nothing to build; this is the note the kit asked for.
+- **Bingo's own scrolling boxes** (CSS `overflow-y: auto`, not kit ScrollBoxes) keep the browser's scrollbar: `components/matchSide.css` (two), `game/arena.css`, `game/game.css`, `game/lobbyWide.css`, `game/wideBase.css` (three), `game/widePanels.css`, `shell/dock.css`. The kit says it does not change a game's own boxes; moving them to `ScrollBox` is a separate piece (docs/OPEN.md).
+- **The preview's members.** The kit's defaults are Host, Player and Tester; the preview e2e needs an admin, a tester who may host and a plain member with the ids 1001 to 1003, so `pnpm preview` names them with `--member` (same ids as the old stand-in).
+
+**The owner's local view is the production frame** (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`; the stand-in website at `/preview/` with the back link, the docked chat strip, the call slot and the "Coming soon" button), and a report gives the preview's address, not the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests and quick looks; the preview serves the built client, so it has no development badge or "Test a match" menu entry.
