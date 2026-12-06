@@ -144,6 +144,13 @@ const SECOND_MATCH = {
   testProfile: 'fast',
 };
 
+// The lobby lists a new match with its next refresh, not with the page's first answer: the look
+// waits until both open matches stand in it (the floor of the first two entries).
+async function bothListed(page: Page): Promise<void> {
+  const entries = page.locator('[data-testid="lobby-list"] > .lobby-item');
+  await expect.poll(() => entries.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+}
+
 // The lobby side: the console before the start, a player's waiting room and My matches.
 async function lobbyScreens(browser: Browser, host: Page, code: string): Promise<void> {
   await measure(host, 'console-lobby');
@@ -154,6 +161,7 @@ async function lobbyScreens(browser: Browser, host: Page, code: string): Promise
   expect(second.status(), 'create the second open match').toBe(201);
   const secondCode = ((await second.json()) as { code: string }).code;
   await visit(joiner, '', 'lobby-list');
+  await bothListed(joiner);
   await measure(joiner, 'lobby-open');
   await post(host, `/api/v1/matches/${secondCode}/abort`, { reason: 'test cleanup' });
   await joinFromLobby(joiner, code);
@@ -398,6 +406,7 @@ async function webLobby(
   const secondCode = ((await second.json()) as { code: string }).code;
   await player.goto(`${stack.origin}${BASE}/#/`);
   await expect(player.getByTestId('lobby-list')).toBeVisible({ timeout: 30_000 });
+  await bothListed(player);
   await sweep(player, 'lobby-open');
   await webStop(host, stack, secondCode);
   expect((await webPost(player, stack, `/matches/${code}/join`, {})).status()).toBe(204);
