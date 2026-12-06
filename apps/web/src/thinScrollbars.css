@@ -1,0 +1,33 @@
+/**
+ * @file   apps/web/src/thinScrollbars.css
+ * @module web
+ * @brief  The kit's thin scrollbar (K141) on the columns and boxes of Bingo that are not kit boxes.
+ *
+ * Responsibility: the kit shows a thin scrollbar only while the pointer is over a `.sk-scroll-box`,
+ *                 it has focus or is being scrolled (@seasonal/kit css/scrollbars.css, v0.53). The
+ *                 screen's columns, the "While you were away" box and the match log are scrolling
+ *                 boxes of Bingo's own, so they showed the browser's thick grey bar (owner finding of
+ *                 2026-12-06, evening). Here they get the same rule, with the kit's colours and the
+ *                 same conditions (a fine pointer that can hover; a coarse one keeps its own
+ *                 scrollbar), so a column that scrolls only when it must shows a bar only when it
+ *                 is used. The scrollbar keeps its gutter either way. A kit wish is collected
+ *                 (docs/kit-adoption.md: one class for any scrolling box).
+ * Used by:        ./main.tsx (import, after the kit's CSS)
+ * Spec:           docs/concepts/arena-look.md "More below"
+ */
+@media (hover: hover) and (pointer: fine) {
+  :is(.wide-col, .away-summary, [data-testid='match-log']) {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  :is(.wide-col, .away-summary, [data-testid='match-log']):is(:hover, :focus-within) {
+    scrollbar-color: var(--sk-color-text-muted) var(--sk-color-surface-2);
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.wide-col, .away-summary, [data-testid='match-log']) {
+    scrollbar-color: auto;
+  }
+}

@@ -51,6 +51,8 @@
 
 /* The cut's names are dense: 24 px high. */
 .interlude-names li {
+  /* A name moves to the next line as a whole (owner decision of 2026-12-06, evening). */
+  white-space: nowrap;
   min-height: 1.5rem;
   padding: 0 0.5rem;
   line-height: 1.5rem;

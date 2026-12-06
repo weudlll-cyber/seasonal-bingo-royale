@@ -94,7 +94,11 @@
 .rank-name {
   flex: 1 0 auto;
   max-width: calc(100% - 2.5rem);
-  overflow-wrap: anywhere;
+  /* A name is never hyphenated or broken inside (owner decision of 2026-12-06, evening): it moves
+     to the next line as a whole; one longer than the line is cut with an ellipsis. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Names that can be tapped, a profile's link or the button that picks the card to follow, take

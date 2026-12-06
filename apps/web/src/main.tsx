@@ -39,6 +39,7 @@ import './motion.css';
 import './typeScale.css';
 import './frameless.css';
 import './scrollFade.css';
+import './thinScrollbars.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

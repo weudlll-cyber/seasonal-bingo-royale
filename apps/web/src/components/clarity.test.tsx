@@ -152,6 +152,33 @@ describe('grouped standings (D23)', () => {
     ]);
     expect(screen.getByTestId('standing-owner-01').textContent).toContain('out in cut 1 · 10 pts');
   });
+});
+
+describe('the standings rows (D24)', () => {
+  it('keeps the own row in the strip below the list on one line: the out badge, the long text as its name', () => {
+    // The list has the own row out of view: the observer reports no part of it.
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private readonly callback: (e: { intersectionRatio: number }[]) => void) {}
+        observe(): void {
+          this.callback([{ intersectionRatio: 0 }]);
+        }
+        disconnect(): void {}
+      },
+    );
+    try {
+      render(<Standings result={result} view={playbackAt(result, 13)} />);
+      const pinned = screen.getByTestId('own-row-pinned');
+      expect(pinned.querySelector('.rank-out')?.textContent).toBe('out');
+      expect(pinned.querySelector('.rank-note [title]')?.getAttribute('title')).toBe(
+        'out in cut 1 · 10 pts',
+      );
+      expect(pinned.textContent).toContain('10 pts');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it('lets a watcher follow only players still in', () => {
     const follow = vi.fn();

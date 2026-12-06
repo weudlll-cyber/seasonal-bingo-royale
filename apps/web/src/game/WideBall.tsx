@@ -45,27 +45,20 @@ export function WideBall({
   // The host console: "Last numbers" has no heading before the first draw.
   readonly host?: boolean;
 }): ReactElement {
+  const ball = {
+    draws: view.drawsSoFar,
+    speedWindowMs: result.speedWindowMs,
+    showWindow: tapping,
+    roundOver: view.roundOver,
+    finished: view.finished,
+  };
   return (
     <>
       <div className="arena-ball">
         {match === undefined ? (
-          <CurrentBall
-            draws={view.drawsSoFar}
-            speedWindowMs={result.speedWindowMs}
-            showWindow={tapping}
-            roundOver={view.roundOver}
-            finished={view.finished}
-          />
+          <CurrentBall {...ball} />
         ) : (
-          <ArenaBall
-            beside
-            match={match}
-            draws={view.drawsSoFar}
-            speedWindowMs={result.speedWindowMs}
-            showWindow={tapping}
-            roundOver={view.roundOver}
-            finished={view.finished}
-          />
+          <ArenaBall beside match={match} {...ball} />
         )}
       </div>
       <div className="arena-ticker">

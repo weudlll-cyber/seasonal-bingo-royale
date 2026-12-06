@@ -25,6 +25,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
 import { MatchLogLink } from '../components/MatchLogLink.js';
+import { PatternsPanel } from '../components/PatternsPanel.js';
 import { PrizeList } from '../components/Playback.js';
 import { Standings } from '../components/Standings.js';
 import { EndActions } from '../game/EndActions.js';
@@ -136,6 +137,8 @@ function Round({ live, view }: Seen): ReactElement {
       <section className="wide-col wide-mid host-controls" data-sk-fit-fixed>
         <FinalNotice result={live.view} view={view} strip />
         <Controls live={live} view={view} />
+        {/* The spectator's "Patterns this round", in the room under the controls. */}
+        {live.view.gameType === 'royale' ? <PatternsPanel result={live.view} view={view} /> : null}
       </section>
     </>
   );

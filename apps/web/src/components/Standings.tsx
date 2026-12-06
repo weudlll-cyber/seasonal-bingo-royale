@@ -19,7 +19,14 @@
  * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23, D24), docs/spec/15-implementation-plan.md WP-08
  */
-import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 
 import { CountUp } from './CountUp.js';
 import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
@@ -139,15 +146,43 @@ interface RowProps {
   readonly moved: boolean;
 }
 
+// The row's note and whether it already says "out": in the final an out row names its cut and
+// points; in the strip below the list that stays on one line (the small "out" badge and the points,
+// the long text as the row's tooltip and for screen readers; owner decision of 2026-12-06, evening).
+function rowNote(
+  player: PlayerView,
+  noted: boolean,
+  pinned: boolean,
+): { readonly note: ReactNode; readonly outNoted: boolean } {
+  const points = player.outPoints ?? player.points;
+  const long = `out in cut ${String(player.eliminatedCut)} · ${String(points)} pts`;
+  if (noted && pinned) {
+    return {
+      note: (
+        <span title={long}>
+          {String(points)} pts<span className="sbr-visually-hidden">, {long}</span>
+        </span>
+      ),
+      outNoted: false,
+    };
+  }
+  if (noted) return { note: long, outNoted: true };
+  return {
+    note: (
+      <>
+        <CountUp value={player.points} /> pts
+      </>
+    ),
+    outNoted: false,
+  };
+}
+
 function PlayerRow(props: RowProps): ReactElement {
   const { rank, player, showSeasons, outNote, onFollow } = props;
-  const noted = outNote && player.eliminatedCut !== null;
-  const note = noted ? (
-    `out in cut ${String(player.eliminatedCut)} · ${String(player.outPoints ?? player.points)} pts`
-  ) : (
-    <>
-      <CountUp value={player.points} /> pts
-    </>
+  const { note, outNoted } = rowNote(
+    player,
+    outNote && player.eliminatedCut !== null,
+    props.pinned,
   );
   return (
     <RankRow
@@ -158,7 +193,7 @@ function PlayerRow(props: RowProps): ReactElement {
       seasons={showSeasons ? player.seasons : null}
       own={player.isOwner}
       out={player.eliminated}
-      outNoted={noted}
+      outNoted={outNoted}
       moved={props.moved}
       onSelect={
         onFollow === undefined || player.eliminated

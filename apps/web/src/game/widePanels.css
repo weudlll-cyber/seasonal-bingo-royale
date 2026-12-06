@@ -172,6 +172,20 @@
   padding-block: 0;
 }
 
+/* "Top of the round": plain rows with thin dividers, no grey box per row (owner decision of
+   2026-12-06, evening). */
+.interlude .rank-row {
+  border-radius: 0;
+}
+
+.interlude .rank-row:not(.is-own) {
+  background: none;
+}
+
+.interlude .rank-row + .rank-row {
+  border-top: var(--sbr-rule);
+}
+
 .interlude--compact .interlude-nav {
   display: flex;
   flex: none;
