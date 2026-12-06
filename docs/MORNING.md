@@ -1,5 +1,9 @@
 # Morning sheet
 
+## 2026-12-06 (late evening): CI finding `playerFit.spec.ts:268`
+
+CI on `af3c9ca` and `4ac9bdb` failed "console 1280x720 at 24 px: page height within the window" (742 > 720); my earlier report missed it. Cause: the "Patterns this round" panel under the host controls (`f94f9ed`). Fix: the host console shows `PatternsLine` with `wrap` instead (one line, wraps like text, no scroll box, no scrollbar); it is left out where its last line would be cut by the box that clips it. Measured behind the preview: shown at 1280x720 (16 px) and 1920x950, light and dark, no page scroll; **left out in the docked console at 24 px** (it was cut off there). Second finding of the local run: the phone's last numbers (five fixed columns, letter and number on one line) covered each other at 20 px (`player 390x844 at 20 px: text covered`); on a phone they are round-ended tags that wrap again. **Needs the owner's word:** the host console has no patterns line at 24 px in the docked layout (the spectator screen keeps it); a taller layout would need to give up another part.
+
 ## 2026-12-06 (evening): the owner's second test (`feat/arena-look`, draft PR #93)
 
 Nothing merged, no tag; merge order unchanged (PR #94, then PR #93). **Open <http://127.0.0.1:4490/preview/>**. All six pieces in one pass, one commit each, base `8fab1fd`. The sweep of the night-4 lobby screens (the "1 of the first 2" finding) was a sweep-screen defect, not the page: the lobby lists a new match with its next refresh, so the look now waits until both open matches stand in the list (`bothListed`); the re-check of that is in the evening's sweep below.
