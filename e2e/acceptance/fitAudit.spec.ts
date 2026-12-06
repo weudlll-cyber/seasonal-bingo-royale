@@ -131,13 +131,31 @@ async function drawUntil(host: Page, tapper: Page, done: string): Promise<void> 
   throw new Error(`not reached: ${done}`);
 }
 
+// A second open match, made only so the lobby shows two entries.
+const SECOND_MATCH = {
+  title: 'Sweep second',
+  gameType: 'royale',
+  drawMode: 'host',
+  missedNumbers: { kind: 'noAutoMark' },
+  countsForLeaderboard: false,
+  maxPlayers: 20,
+  roundPause: { kind: 'host' },
+  startRule: { kind: 'host' },
+  testProfile: 'fast',
+};
+
 // The lobby side: the console before the start, a player's waiting room and My matches.
 async function lobbyScreens(browser: Browser, host: Page, code: string): Promise<void> {
   await measure(host, 'console-lobby');
   const joiner = await newPage(browser, 'player-2');
-  // The lobby with an open match in it.
+  // The lobby with two open matches in it (the floor of the first two entries); the second is
+  // aborted after the look, never deleted.
+  const second = await post(host, '/api/v1/matches', SECOND_MATCH);
+  expect(second.status(), 'create the second open match').toBe(201);
+  const secondCode = ((await second.json()) as { code: string }).code;
   await visit(joiner, '', 'lobby-list');
   await measure(joiner, 'lobby-open');
+  await post(host, `/api/v1/matches/${secondCode}/abort`, { reason: 'test cleanup' });
   await joinFromLobby(joiner, code);
   await measure(joiner, 'waiting-room');
   await visit(joiner, '', 'my-matches');
@@ -374,9 +392,14 @@ async function webLobby(
   code: string,
 ): Promise<void> {
   await sweep(host, 'console-lobby');
+  // Two open matches for the lobby's floor; the second is aborted after the look.
+  const second = await webPost(host, stack, '/matches', SECOND_MATCH);
+  expect(second.status(), 'create the second open match').toBe(201);
+  const secondCode = ((await second.json()) as { code: string }).code;
   await player.goto(`${stack.origin}${BASE}/#/`);
   await expect(player.getByTestId('lobby-list')).toBeVisible({ timeout: 30_000 });
   await sweep(player, 'lobby-open');
+  await webStop(host, stack, secondCode);
   expect((await webPost(player, stack, `/matches/${code}/join`, {})).status()).toBe(204);
   await player.goto(`${stack.origin}${BASE}/#/match/${code}`);
   await expect(player.getByTestId('waiting-room')).toBeVisible({ timeout: 30_000 });
