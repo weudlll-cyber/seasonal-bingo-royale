@@ -1,0 +1,169 @@
+/**
+ * @file   apps/web/src/game/ballMachineArt.css
+ * @module web/game
+ * @brief  The draw machine's colours: theme variables and the drawing's parts (owner decision of 2026-12-06).
+ *
+ * Responsibility: the stage light, glass, rim, edge, spoke and tube colours for the light and dark
+ *                 theme (`--bm-*`), the gradient stops of ./BallMachine's SVG (they take their
+ *                 colours from those variables and from the column tone) and the stroke and fill
+ *                 of each drawn part (steel, pins, legs, rim, arcs, spokes, tube). Decoration only;
+ *                 the motion and the sizes are ./ballMachine.css, the column tones
+ *                 ./arenaLook.css.
+ * Used by:        ./ballMachine.css (@import)
+ * Spec:           docs/spec/01-game-design.md §13
+ */
+
+.arena {
+  /* Light theme: a warm white glow, a faintly grey rim so the clear drum reads on a pale page. */
+  --bm-glow-a: rgb(255 246 226 / 90%);
+  --bm-glow-b: rgb(255 246 226 / 0%);
+  --bm-glass-a: rgb(255 255 255 / 75%);
+  --bm-glass-b: rgb(255 255 255 / 14%);
+  --bm-rim: rgb(105 120 148 / 26%);
+  --bm-edge: rgb(255 255 255 / 95%);
+  --bm-spoke: rgb(105 120 148 / 45%);
+  --bm-tube-a: rgb(255 255 255 / 95%);
+  --bm-tube-b: rgb(150 165 190 / 30%);
+}
+
+:root[data-theme='dark'] .arena {
+  /* Dark theme: a blue studio glow, a glass of very low opacity. */
+  --bm-glow-a: rgb(70 150 255 / 55%);
+  --bm-glow-b: rgb(70 150 255 / 0%);
+  --bm-glass-a: rgb(255 255 255 / 22%);
+  --bm-glass-b: rgb(255 255 255 / 3%);
+  --bm-rim: rgb(255 255 255 / 22%);
+  --bm-edge: rgb(255 255 255 / 85%);
+  --bm-spoke: rgb(255 255 255 / 55%);
+  --bm-tube-a: rgb(255 255 255 / 45%);
+  --bm-tube-b: rgb(255 255 255 / 8%);
+}
+
+/* The gradients' stops take their colours from custom properties (and the tone of the gradient). */
+.bm-glow-a {
+  stop-color: var(--bm-glow-a);
+}
+.bm-glow-b {
+  stop-color: var(--bm-glow-b);
+}
+.bm-glass-a {
+  stop-color: var(--bm-glass-a);
+}
+.bm-glass-b {
+  stop-color: var(--bm-glass-b);
+}
+.bm-tube-a {
+  stop-color: var(--bm-tube-a);
+}
+.bm-tube-b {
+  stop-color: var(--bm-tube-b);
+}
+.bm-light {
+  stop-color: color-mix(in srgb, var(--tone), #fff 60%);
+}
+.bm-tone {
+  stop-color: var(--tone);
+}
+.bm-dark {
+  stop-color: color-mix(in srgb, var(--tone), #000 38%);
+}
+
+/* Brushed steel (a vertical gradient with a light top), the hub's, the floor shadow's stops. */
+.bm-steel-1 {
+  stop-color: #f2f5f9;
+}
+.bm-steel-2 {
+  stop-color: #b4bdc9;
+}
+.bm-steel-3 {
+  stop-color: #6f7a89;
+}
+.bm-hub-1 {
+  stop-color: #fff;
+}
+.bm-hub-2 {
+  stop-color: #aab4c1;
+}
+.bm-hub-3 {
+  stop-color: #5b6573;
+}
+.bm-shadow-a {
+  stop-color: #000;
+  stop-opacity: 0.4;
+}
+.bm-shadow-b {
+  stop-color: #000;
+  stop-opacity: 0;
+}
+
+.bm-pin {
+  fill: #39414d;
+}
+
+.bm-gleam {
+  fill: #fff;
+  fill-opacity: 0.9;
+}
+
+.bm-leg {
+  fill: none;
+  stroke: #98a3b1;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.bm-edge {
+  fill: none;
+  stroke: rgb(255 255 255 / 90%);
+  stroke-width: 1.4;
+}
+
+.bm-rim {
+  fill: none;
+  stroke: var(--bm-rim);
+  stroke-width: 7;
+}
+
+.bm-edge-ring {
+  fill: none;
+  stroke: var(--bm-edge);
+  stroke-width: 1.4;
+}
+
+.bm-arc {
+  fill: none;
+  stroke: rgb(255 255 255 / 85%);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.bm-arc-small {
+  stroke-width: 2.4;
+  stroke: rgb(255 255 255 / 60%);
+}
+
+.bm-spoke {
+  stroke: var(--bm-spoke);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+/* The tube's stroke is the gradient #bm-tube, set as an attribute in ./BallMachine. */
+.bm-tube {
+  fill: none;
+  stroke-width: 15;
+  stroke-linecap: butt;
+}
+
+.bm-tube-edge {
+  fill: none;
+  stroke: rgb(255 255 255 / 90%);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.bm-tube-end {
+  fill: none;
+  stroke: rgb(255 255 255 / 70%);
+  stroke-width: 1.4;
+}

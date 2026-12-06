@@ -1,12 +1,11 @@
 /**
  * @file   apps/web/src/game/ballMachine.css
  * @module web/game
- * @brief  The draw machine of the arena ("A2"): its colours, its motion and the draw animation.
+ * @brief  The draw machine of the arena ("A2"): its size, its motion and the draw animation.
  *
- * Responsibility: styles ./BallMachine's SVG (owner decision of 2026-12-06): the stage light (a
- *                 blue studio glow in the dark theme, a soft warm white one in the light), the
- *                 acrylic drum's glass, rim, edge line and specular arcs, the clear spokes that
- *                 turn once in about 9 s, the balls that hop lightly, the clear tube. On a new
+ * Responsibility: moves ./BallMachine's SVG (owner decision of 2026-12-06; its colours are
+ *                 ./ballMachineArt.css): the box of the drawing, the clear spokes that turn once
+ *                 in about 9 s, the balls that hop lightly. On a new
  *                 draw the small ball (`machine-drop`) drops out of the outlet, rolls down the
  *                 tube and jumps up to the real ball's place; there the real ball (./CurrentBall)
  *                 grows with a small overshoot and a short squash. Only transforms and opacity
@@ -14,37 +13,12 @@
  *                 (./drawTiming); under reduced motion the kit's motion.css switches every
  *                 animation off, so the machine stands still and the ball is simply there. All
  *                 sizes follow one unit, the drum's diameter `--g`, set by ./arenaLook.css and
- *                 ./wideLow.css; the drawing is 2 g wide and 1.285 g high. The colours are
- *                 decoration only; the column tones come from ./arenaLook.css.
+ *                 ./wideLow.css; the drawing is 2 g wide and 1.285 g high.
  * Used by:        ./BallMachine (import)
  * Spec:           docs/spec/01-game-design.md §13
  */
 
-.arena {
-  /* Light theme: a warm white glow, a faintly grey rim so the clear drum reads on a pale page. */
-  --bm-glow-a: rgb(255 246 226 / 90%);
-  --bm-glow-b: rgb(255 246 226 / 0%);
-  --bm-glass-a: rgb(255 255 255 / 75%);
-  --bm-glass-b: rgb(255 255 255 / 14%);
-  --bm-rim: rgb(105 120 148 / 26%);
-  --bm-edge: rgb(255 255 255 / 95%);
-  --bm-spoke: rgb(105 120 148 / 45%);
-  --bm-tube-a: rgb(255 255 255 / 95%);
-  --bm-tube-b: rgb(150 165 190 / 30%);
-}
-
-:root[data-theme='dark'] .arena {
-  /* Dark theme: a blue studio glow, a glass of very low opacity. */
-  --bm-glow-a: rgb(70 150 255 / 55%);
-  --bm-glow-b: rgb(70 150 255 / 0%);
-  --bm-glass-a: rgb(255 255 255 / 22%);
-  --bm-glass-b: rgb(255 255 255 / 3%);
-  --bm-rim: rgb(255 255 255 / 22%);
-  --bm-edge: rgb(255 255 255 / 85%);
-  --bm-spoke: rgb(255 255 255 / 55%);
-  --bm-tube-a: rgb(255 255 255 / 45%);
-  --bm-tube-b: rgb(255 255 255 / 8%);
-}
+@import './ballMachineArt.css';
 
 /* The machine and the ball at its tube's end; --g is the drum's diameter. */
 .arena-machine {
@@ -63,135 +37,6 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-}
-
-/* The gradients' stops take their colours from custom properties (and the tone of the gradient). */
-.bm-glow-a {
-  stop-color: var(--bm-glow-a);
-}
-.bm-glow-b {
-  stop-color: var(--bm-glow-b);
-}
-.bm-glass-a {
-  stop-color: var(--bm-glass-a);
-}
-.bm-glass-b {
-  stop-color: var(--bm-glass-b);
-}
-.bm-tube-a {
-  stop-color: var(--bm-tube-a);
-}
-.bm-tube-b {
-  stop-color: var(--bm-tube-b);
-}
-.bm-light {
-  stop-color: color-mix(in srgb, var(--tone), #fff 60%);
-}
-.bm-tone {
-  stop-color: var(--tone);
-}
-.bm-dark {
-  stop-color: color-mix(in srgb, var(--tone), #000 38%);
-}
-
-/* Brushed steel (a vertical gradient with a light top), the hub's, the floor shadow's stops. */
-.bm-steel-1 {
-  stop-color: #f2f5f9;
-}
-.bm-steel-2 {
-  stop-color: #b4bdc9;
-}
-.bm-steel-3 {
-  stop-color: #6f7a89;
-}
-.bm-hub-1 {
-  stop-color: #fff;
-}
-.bm-hub-2 {
-  stop-color: #aab4c1;
-}
-.bm-hub-3 {
-  stop-color: #5b6573;
-}
-.bm-shadow-a {
-  stop-color: #000;
-  stop-opacity: 0.4;
-}
-.bm-shadow-b {
-  stop-color: #000;
-  stop-opacity: 0;
-}
-
-.bm-pin {
-  fill: #39414d;
-}
-
-.bm-gleam {
-  fill: #fff;
-  fill-opacity: 0.9;
-}
-
-.bm-leg {
-  fill: none;
-  stroke: #98a3b1;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.bm-edge {
-  fill: none;
-  stroke: rgb(255 255 255 / 90%);
-  stroke-width: 1.4;
-}
-
-.bm-rim {
-  fill: none;
-  stroke: var(--bm-rim);
-  stroke-width: 7;
-}
-
-.bm-edge-ring {
-  fill: none;
-  stroke: var(--bm-edge);
-  stroke-width: 1.4;
-}
-
-.bm-arc {
-  fill: none;
-  stroke: rgb(255 255 255 / 85%);
-  stroke-width: 3.4;
-  stroke-linecap: round;
-}
-
-.bm-arc-small {
-  stroke-width: 2.4;
-  stroke: rgb(255 255 255 / 60%);
-}
-
-.bm-spoke {
-  stroke: var(--bm-spoke);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-}
-
-/* The tube's stroke is the gradient #bm-tube, set as an attribute in ./BallMachine. */
-.bm-tube {
-  fill: none;
-  stroke-width: 15;
-  stroke-linecap: butt;
-}
-
-.bm-tube-edge {
-  fill: none;
-  stroke: rgb(255 255 255 / 90%);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-
-.bm-tube-end {
-  fill: none;
-  stroke: rgb(255 255 255 / 70%);
-  stroke-width: 1.4;
 }
 
 /* A resting ball hops lightly: placed by its own custom properties (./BallMachine), moved by a

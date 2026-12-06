@@ -4,7 +4,7 @@
  * @brief  The game behind the kit's website stand-in, in one command (`pnpm preview`).
  *
  * Responsibility: the owner's local view is the production frame (owner decision of 2026-12-06):
- *                 builds the client, makes the preview database `sbr_preview` when it is missing,
+ *                 builds the client in development mode ("Test a match" works here too), makes the preview database `sbr_preview` when it is missing,
  *                 starts the game in website mode (./previewGame.mjs, port 3902) and the kit's
  *                 `sk-preview` in front of it (port 4490) with the three members the preview
  *                 tests use (1001 admin, 1002 tester who may host, 1003 member) and "Coming soon"
@@ -20,11 +20,20 @@ import { GAME_PORT, PROXY_SECRET, SITE_PORT } from './previewConfig.mjs';
 
 // One fixed command line through the shell (pnpm and docker are .cmd/.exe files on Windows);
 // nothing is escaped because nothing comes from outside.
-const run = (command) => spawnSync(command, { stdio: 'inherit', shell: true });
+const run = (command, env = {}) =>
+  spawnSync(command, { stdio: 'inherit', shell: true, env: { ...process.env, ...env } });
 
 // An existing database is fine: createdb then fails, which is ignored.
 run('docker exec sbr-dev-postgres-1 createdb -U sbr sbr_preview');
-if (run('pnpm --filter @sbr/web build').status !== 0) process.exit(1);
+// The client is built in development mode here, so the "Test a match" entry and its pages work
+// behind the stand-in as well (the server side has SBR_DEV from ./previewConfig.mjs). A production
+// build (`pnpm build`, the image) is never made this way and has none of it.
+if (
+  run('pnpm --filter @sbr/web exec vite build --mode development', { NODE_ENV: 'development' })
+    .status !== 0
+) {
+  process.exit(1);
+}
 
 const children = [
   spawn('node e2e/previewGame.mjs', { stdio: 'inherit', shell: true }),

@@ -21,6 +21,7 @@
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "e2e:quiet": "playwright test -c e2e/playwright.config.ts --reporter=dot",
     "sweep": "playwright test -c e2e/sweep.config.ts",
+    "build": "pnpm --filter @sbr/web build",
     "compare": "playwright test -c e2e/compare.config.ts",
     "e2e:preview": "playwright test -c e2e/preview.config.ts",
     "preview:game-website": "node e2e/previewGame.mjs",
