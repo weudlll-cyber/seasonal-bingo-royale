@@ -17,7 +17,7 @@
  *                 ../realtime/liveSteps
  * Spec:           docs/spec/06-realtime-architecture.md §4, §8; docs/spec/02-software-architecture.md §5
  */
-import type { LoadedMatch, StoredEvent } from '@sbr/application';
+import { landingOf, type LoadedMatch, type StoredEvent } from '@sbr/application';
 import type { RoundRecap, Step } from '@sbr/contracts';
 
 import type { DbPool } from '../db/pool.js';
@@ -137,6 +137,7 @@ export class LiveViews {
         roundIndex: round.roundIndex,
         idMap: entry.idMap,
         speedWindowMs: m.record.ruleset.marking.speedWindowMs,
+        landingMs: landingOf(m.record),
         manualTaps: new Set(taps),
       });
       entry.recap = { key, recap };

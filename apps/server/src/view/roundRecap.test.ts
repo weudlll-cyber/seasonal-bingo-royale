@@ -299,3 +299,26 @@ describe('round recap: fastest tapper (D20)', () => {
     ).toBe('b');
   });
 });
+
+describe('round recap: fastest tapper from the landing (01 §6)', () => {
+  const ids = ['a', 'b', 'c'];
+  it("times taps from the ball's landing; one before it counts as 0 ms (01 §6)", () => {
+    const log = [
+      ...opened(ids),
+      roundStart(0, ids),
+      ...draws,
+      // Landing at 2 s: 1 s (before it), then 2.5, 2.5, 2.5 and 4 s after the draw.
+      ...taps('a', [1_000, 2_500, 2_500, 2_500, 4_000]),
+      ended(0),
+    ];
+    const r = buildRoundRecap({
+      events: log,
+      roundIndex: 0,
+      idMap: names,
+      speedWindowMs: WINDOW,
+      landingMs: 2_000,
+      manualTaps: own([['a', 5]]),
+    });
+    expect(r?.fastest).toEqual({ name: 'a', averageMs: 700, taps: 5 });
+  });
+});

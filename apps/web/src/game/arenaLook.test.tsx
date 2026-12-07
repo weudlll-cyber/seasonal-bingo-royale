@@ -226,28 +226,30 @@ describe('the draw animation', () => {
     expect(off.result.current).toBe(false);
   });
 
-  // Owner decision of 2026-12-07: the speed-window bar starts when the ball is in sight, and
-  // still ends with the window (the draw is playable from its arrival).
-  it('shows the speed-window bar when the ball has landed, ending with the window', () => {
-    const bar = (arrive: boolean) => {
+  // Owner decision of 2026-12-07: the speed window opens when the ball has landed; the bar shows
+  // then and runs the whole window.
+  it('shows the speed-window bar when the ball has landed, for the whole window', () => {
+    const bar = (waitMs: number) => {
       cleanup();
-      render(
-        <CurrentBall
-          draws={[5]}
-          speedWindowMs={3_000}
-          roundOver={false}
-          arrive={arrive}
-          arriveMs={2_200}
-        />,
-      );
+      render(<CurrentBall draws={[5]} speedWindowMs={3_000} roundOver={false} waitMs={waitMs} />);
       const el = document.querySelector<HTMLElement>('.window-bar');
       return [
         el?.style.getPropertyValue('--win-delay'),
         el?.querySelector('span')?.style.getPropertyValue('--win-ms'),
       ];
     };
-    expect(bar(true)).toEqual(['2200ms', '800ms']);
-    expect(bar(false)).toEqual(['0ms', '3000ms']);
+    expect(bar(2_200)).toEqual(['2200ms', '3000ms']);
+    expect(bar(0)).toEqual(['0ms', '3000ms']);
+  });
+
+  it('announces the number only when its ball has landed', () => {
+    const live = (landed: boolean) => {
+      cleanup();
+      render(<CurrentBall draws={[5]} speedWindowMs={3_000} roundOver={false} landed={landed} />);
+      return document.querySelector('[aria-live]')?.textContent;
+    };
+    expect(live(false)).toBe('');
+    expect(live(true)).toBe('B 5');
   });
 });
 

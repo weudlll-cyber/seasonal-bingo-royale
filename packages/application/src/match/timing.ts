@@ -10,16 +10,19 @@
  *                 later taps are not known before playback, so noAutoMark uses the
  *                 default delay), and the timed-draw gap kept inside the allowed range,
  *                 which starts 1 s after the longest tap time (D10, D12); asynchronous
- *                 matches have their own range (01 §5).
+ *                 matches have their own range (01 §5); and when a draw's ball has landed,
+ *                 where its speed window and missed-number delay start (01 §6).
  * Depends on:     @sbr/contracts, @sbr/domain (types)
- * Used by:        ./engine, apps/server/src/dev/quicktest.ts, ../index, ./create
+ * Used by:        ./engine, ./flow, ./taps, apps/server/src/dev/quicktest.ts, ../index, ./create
  * Spec:           docs/spec/01-game-design.md §5, §6; docs/spec/15-implementation-plan.md WP-08
  */
 import {
   ASYNC_DRAW_INTERVAL_MS,
   DEFAULT_AUTO_MARK_DELAY_MS,
+  landingMs,
   REALTIME_DRAW_INTERVAL_MS,
   shortestDrawIntervalMs,
+  type DrawPace,
 } from '@sbr/contracts';
 import type { MatchMode, MissedNumbers } from '@sbr/domain';
 
@@ -55,6 +58,15 @@ export function withinDrawRange(
 ): number {
   const { min, max } = drawRange(speedWindowMs, missed, mode);
   return Math.min(max, Math.max(min, ms));
+}
+
+// How long after a draw its ball has landed on the screens, from the match's settings at the
+// moment: the speed window and the missed-number delay start then (01 §6, 2026-12-07).
+export function landingOf(record: {
+  readonly settings: DrawPace;
+  readonly ruleset: { readonly mode: MatchMode };
+}): number {
+  return landingMs(record.settings, record.ruleset.mode);
 }
 
 // Delay the server computes the owner's cards with: the chosen one, or the default

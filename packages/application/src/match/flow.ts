@@ -4,14 +4,16 @@
  * @brief  The timed flow of a live match: what each scheduled action does and schedules next.
  *
  * Responsibility: start_match, auto_start and lobby_close (./startRules, D16, D31),
- *                 start_round (first timed draw), a draw (auto-mark and window close), the window close (round end and
+ *                 start_round (first timed draw), a draw (auto-mark and window close, both timed
+ *                 from the ball's landing, 01 §6), the window close (round end and
  *                 cut in one batch, then a pause and the next round, stage or finish; else the
  *                 next timed draw; async ones per ./asyncCadence: quiet hours, catch-up). Steps
  *                 derive from the state, so a retried action or the start-up sweep
  *                 (resumeMatch) continues a match after a crash (02 §5.3). Host draws take the
  *                 same path (D8, D10); the host starts the next round after a host pause (D14)
  *                 or ends a timed pause early (D21).
- * Depends on:     @sbr/contracts, @sbr/domain, ./asyncCadence, ./ports, ./runner, ./startRules
+ * Depends on:     @sbr/contracts, @sbr/domain, ./asyncCadence, ./ports, ./runner, ./startRules,
+ *                 ./timing
  * Used by:        ./engine, ../index, ./startRules
  * Spec:           docs/spec/01-game-design.md §5, §6, §7 (D14, D21);
  *                 docs/spec/02-software-architecture.md §5.3; docs/spec/06-realtime-architecture.md §5, §6
@@ -31,6 +33,7 @@ import type {
 } from './ports.js';
 import type { MatchRunner } from './runner.js';
 import { autoStart, closeLobby } from './startRules.js';
+import { landingOf } from './timing.js';
 
 export interface FlowDeps {
   readonly runner: MatchRunner;
@@ -194,14 +197,20 @@ async function heldByQuietHours(deps: FlowDeps, matchId: string): Promise<boolea
 }
 
 // When the next number may be drawn: the match's timed-draw interval after the round's
-// last draw (D13 for host draws; never shorter than D12). Null before the round's first
-// draw (it may come at once) and outside a running round.
+// last draw (D13 for host draws; never shorter than D12), and never before that draw's
+// speed window has closed (from its landing, 01 §6). Null before the round's first draw
+// (it may come at once) and outside a running round.
 export function nextDrawAt(m: LoadedMatch): number | null {
   const round = m.state.currentRound;
   if (round === null || round.ended || round.draws.length === 0) return null;
   const last = m.drawTimes[round.draws.length - 1];
-  return last === undefined ? null : last + m.record.settings.drawIntervalMs;
+  if (last === undefined) return null;
+  return last + Math.max(m.record.settings.drawIntervalMs, windowEndMs(m));
 }
+
+// How long after its draw a number's speed window closes: landing plus the window.
+const windowEndMs = (m: LoadedMatch): number =>
+  landingOf(m.record) + m.record.ruleset.marking.speedWindowMs;
 
 // A draw may happen only while the round runs and the previous draw's window has closed.
 export function canDraw(m: LoadedMatch): boolean {
@@ -221,16 +230,16 @@ export async function draw(deps: FlowDeps, matchId: string, plannedAt?: number):
   const now = deps.clock.now(matchId);
   const rule = m.record.settings.missedNumbers;
   const tapping = m.record.settings.markingMode === 'manual';
-  // Scheduled before the window close: at the same moment the auto-mark runs first, so
-  // a number marked exactly at the window close still counts (D10).
+  const landed = now + landingOf(m.record);
+  // From the landing (01 §6), scheduled before the window close: at the same moment the
+  // auto-mark runs first, so a number marked exactly at the window close still counts (D10).
   if (tapping && rule.kind === 'autoMarkAfter') {
     const auto = { matchId, kind: 'auto_mark', drawIndex: made.drawIndex } as const;
-    await deps.scheduler.schedule({ ...auto, dueAt: now + rule.delayMs });
+    await deps.scheduler.schedule({ ...auto, dueAt: landed + rule.delayMs });
   }
-  const windowMs = m.record.ruleset.marking.speedWindowMs;
   const close = { matchId, kind: 'close_speed_window', drawIndex: made.drawIndex } as const;
   const planned = plannedAt === undefined ? {} : { plannedAt };
-  await deps.scheduler.schedule({ ...close, ...planned, dueAt: now + windowMs });
+  await deps.scheduler.schedule({ ...close, ...planned, dueAt: now + windowEndMs(m) });
   return true;
 }
 

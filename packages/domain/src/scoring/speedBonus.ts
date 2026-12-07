@@ -5,7 +5,8 @@
  *
  * Responsibility: linear decay from `maxBonus` at delta 0 to 0 at delta = window.
  *                 Negative deltas and deltas past the window return 0; this matches
- *                 "a tap within speedWindowMs after the draw earns a speed bonus" (01 §6).
+ *                 "a tap within speedWindowMs after the draw becomes visible earns a speed
+ *                 bonus" (01 §6); the caller measures the delta from the ball's landing.
  *                 The same bonus as steps over whole milliseconds, for a screen that
  *                 shows it without computing it (the Test a match, audit-3 H6).
  * Depends on:     nothing
@@ -25,7 +26,7 @@ export function speedBonus(cfg: SpeedBonusCfg, deltaMs: number): number {
   return Math.round(cfg.maxBonus * factor);
 }
 
-// The bonus a tap `untilMs` or less after the draw earns (after the previous step).
+// The bonus a tap `untilMs` or less after the window opened earns (after the previous step).
 export interface SpeedBonusStep {
   readonly untilMs: number;
   readonly bonus: number;

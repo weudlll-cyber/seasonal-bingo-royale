@@ -32,6 +32,7 @@ import { EndActions } from '../game/EndActions.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
 import { gameTypeName, progressText, rulesLine, statusName } from '../game/labels.js';
 import { MatchHead } from '../game/MatchHead.js';
+import type { BallFeed } from '../game/useLanding.js';
 import type { LiveState } from '../game/useLiveMatch.js';
 import { WideBall } from '../game/WideBall.js';
 import type { PlaybackView } from '../playback.js';
@@ -49,8 +50,9 @@ interface Seen {
 export function WideConsole({
   live,
   view,
+  ball,
   tools,
-}: Seen & { readonly tools?: ReactNode }): ReactElement {
+}: Seen & { readonly ball: BallFeed; readonly tools?: ReactNode }): ReactElement {
   const between =
     view.roundOver &&
     (live.match.waitingForHost ||
@@ -86,7 +88,7 @@ export function WideConsole({
       />
       <div className={`wide-grid wide-console wide-console--${moment}`}>
         {moment === 'result' ? <Ended live={live} view={view} /> : null}
-        {moment === 'round' ? <Round live={live} view={view} /> : null}
+        {moment === 'round' ? <Round live={live} view={view} ball={ball} /> : null}
         {moment === 'pause' ? <Pause live={live} view={view} /> : null}
         {moment === 'result' ? null : (
           <aside className="wide-col wide-right host-side">
@@ -113,7 +115,7 @@ function Prizes({ live, view }: Seen): ReactElement | null {
   return live.view.gameType === 'royale' ? null : <PrizeList result={live.view} view={view} />;
 }
 
-function Round({ live, view }: Seen): ReactElement {
+function Round({ live, view, ball }: Seen & { readonly ball: BallFeed }): ReactElement {
   // The machine gets smaller for each pattern beyond five, as on a player's screen (../game/arenaLook.css).
   const patterns = live.view.stagePlan[view.roundStage]?.activePatterns.length ?? 0;
   return (
@@ -130,6 +132,7 @@ function Round({ live, view }: Seen): ReactElement {
         <WideBall
           result={live.view}
           view={view}
+          ball={ball}
           tapping={live.view.markingMode !== 'auto'}
           last={10}
           match={live.match}

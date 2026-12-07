@@ -43,8 +43,14 @@ export async function liveSnap(page: Page): Promise<LiveSnap> {
     const num = (v: string | undefined | null) =>
       v === undefined || v === null || v === '' ? null : Number(v);
     const status = q('[data-testid^="owner-status-"]');
+    // A ball on its way (its announcement still empty) is not yet playable: the card takes the
+    // number when the ball has landed (01 §6), so the snapshot sees it only then.
+    const landedItem = () => {
+      const landed = (q('.ball-wrap [aria-live]')?.textContent ?? '') !== '';
+      return landed ? num(q('[data-testid="current-ball"]')?.dataset['item']) : null;
+    };
     return {
-      item: num(q('[data-testid="current-ball"]')?.dataset['item']),
+      item: landedItem(),
       ticker: all('[data-testid="draw-ticker"] > *').map((el) => Number(el.dataset['item'])),
       cells: all('[data-testid^="owner-cell-"]').map((el) => ({
         testId: el.dataset['testid'] ?? '',

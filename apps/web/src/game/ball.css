@@ -98,8 +98,9 @@
   height: 100%;
   background: var(--sk-color-autumn);
   transform-origin: left;
-  /* The bar empties over what is left of the window once it shows (`--win-ms`), so it ends when
-     the window ends, and turns slightly red in its last second (owner decision of 2026-12-06);
+  /* The bar empties over the whole window once it shows (`--win-ms`; the window opens at the
+     landing, 01 §6, owner decision of 2026-12-07), so it ends when the window ends, and turns
+     slightly red in its last second (owner decision of 2026-12-06);
      the red keeps the bar's contrast on its track. */
   animation:
     sbr-window var(--win-ms) linear var(--win-delay, 0ms) both,

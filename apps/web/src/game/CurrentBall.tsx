@@ -9,12 +9,12 @@
  *                 the name does not fit; it grows where the small ball of the draw machine lands,
  *                 `arrive`; no animation under reduced motion), with
  *                 a speed-window bar (none under automatic marking, where nobody taps) that
- *                 shows when the ball has landed (after the machine's draw animation, owner
- *                 decision of 2026-12-07) and runs down to the window's end, which still counts
- *                 from the moment the number arrived; before the first draw it
+ *                 shows when the ball has landed (`waitMs`, ./useLanding) and runs the whole
+ *                 window from there, as the server counts it (01 §6, owner decision of
+ *                 2026-12-07); before the first draw it
  *                 says so, and in the pause between rounds it says "Round over" in place of
  *                 the last number (D21); at the end of the match the last number stays with
- *                 "Match over". Announced to screen readers.
+ *                 "Match over". Announced to screen readers when the ball has landed.
  * Depends on:     react, ../components/SeasonIcon, ../types, ./ball.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §5, §6, §7 (D21), §13
@@ -33,11 +33,14 @@ interface CurrentBallProps {
   readonly roundOver: boolean;
   // The match is over: its last number stays, with "Match over" instead of "Round over".
   readonly finished?: boolean;
-  // The ball machine's draw animation: the ball is there at once (for a screen reader and the
-  // tests) and only its picture grows at the end of the tube (./ballMachine.css).
+  // The ball machine's draw animation: the ball is there at once (for the tests) and only its
+  // picture grows at the end of the tube (./ballMachine.css).
   readonly arrive?: boolean;
-  // How long that animation runs: the speed-window bar shows when the ball has landed.
-  readonly arriveMs?: number;
+  // How long after the draw the ball lands (./useLanding): the speed-window bar waits that long,
+  // then runs the whole window (01 §6). 0 for a draw that was already there.
+  readonly waitMs?: number;
+  // The ball has landed: only then does the screen reader hear the number (default: yes).
+  readonly landed?: boolean;
 }
 
 export function CurrentBall(props: CurrentBallProps): ReactElement {
@@ -55,10 +58,12 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
       </div>
     );
   }
-  const season = seasonOfSymbol(item);
-  const [letter, number] = season === null ? ballLabel(item).split(' ') : [null, null];
   return (
-    <div className="ball-wrap" aria-live="polite">
+    <div className="ball-wrap">
+      {/* The number is announced when its ball has landed (01 §6, 2026-12-07). */}
+      <span className="sk-visually-hidden" aria-live="polite">
+        {props.landed === false ? '' : ballLabel(item)}
+      </span>
       <div
         key={draws.length}
         className={props.arrive === true ? 'ball sk-ball ball-arrive' : 'ball sk-ball'}
@@ -66,37 +71,42 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
         data-item={item}
         data-tone={itemTone(item)}
         data-sk-face="tone"
-        aria-label={ballLabel(item)}
+        aria-hidden="true"
       >
-        {season === null ? (
-          <>
-            <span className="ball-letter">{letter}</span>
-            <span className="ball-number">{number}</span>
-          </>
-        ) : (
-          <>
-            {/* The arena look shows the name on the disc, the icon where the name does not fit. */}
-            <span className="ball-season-name" aria-hidden="true">
-              {ballLabel(item)}
-            </span>
-            <span className="ball-season-icon">
-              <SeasonIcon season={season} size="60%" />
-            </span>
-          </>
-        )}
+        <BallFace item={item} />
       </div>
       <BallNote
         finished={finished}
         windowMs={showWindow ? speedWindowMs : null}
-        delayMs={arrivalMs(props)}
+        delayMs={props.waitMs ?? 0}
         drawKey={`${String(draws.length)}-${String(shownAt)}`}
       />
     </div>
   );
 }
 
-// How long the ball is on its way: the draw animation's length when it plays, else none.
-const arrivalMs = (p: CurrentBallProps): number => (p.arrive === true ? (p.arriveMs ?? 0) : 0);
+// The ball's face: letter and number, or the season's name and icon.
+function BallFace({ item }: { readonly item: number }): ReactElement {
+  const season = seasonOfSymbol(item);
+  if (season === null) {
+    const [letter, number] = ballLabel(item).split(' ');
+    return (
+      <>
+        <span className="ball-letter">{letter}</span>
+        <span className="ball-number">{number}</span>
+      </>
+    );
+  }
+  return (
+    <>
+      {/* The arena look shows the name on the disc, the icon where the name does not fit. */}
+      <span className="ball-season-name">{ballLabel(item)}</span>
+      <span className="ball-season-icon">
+        <SeasonIcon season={season} size="60%" />
+      </span>
+    </>
+  );
+}
 
 // Under the ball: "Match over" at the end, else the speed-window bar for each new number
 // (`windowMs` null where nobody taps), shown once the ball has landed (`delayMs`).
@@ -111,19 +121,18 @@ function BallNote(props: {
   return <WindowBar key={props.drawKey} ms={props.windowMs} delayMs={props.delayMs} />;
 }
 
-// The speed window as a bar: hidden while the ball is on its way, then full, emptying over what
-// is left of the window, so it ends when the window ends (the window itself runs from the
-// draw's arrival, as the server counts it). No animation means a static bar.
+// The speed window as a bar: hidden while the ball is on its way, then full, emptying over the
+// whole window, which opens at the landing as the server counts it (01 §6, owner decision of
+// 2026-12-07). No animation means a static bar.
 function WindowBar(props: { readonly ms: number; readonly delayMs: number }): ReactElement {
-  const delay = Math.min(props.delayMs, props.ms);
   return (
     <div
       className="window-bar"
       role="presentation"
-      data-delay={delay}
-      style={{ '--win-delay': `${String(delay)}ms` } as CSSProperties}
+      data-delay={props.delayMs}
+      style={{ '--win-delay': `${String(props.delayMs)}ms` } as CSSProperties}
     >
-      <span style={{ '--win-ms': `${String(props.ms - delay)}ms` } as CSSProperties} />
+      <span style={{ '--win-ms': `${String(props.ms)}ms` } as CSSProperties} />
     </div>
   );
 }

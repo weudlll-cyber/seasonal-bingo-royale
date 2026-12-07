@@ -39,6 +39,9 @@ interface RecapInput {
   // Internal player id → the name the screens show.
   readonly idMap: ReadonlyMap<string, string>;
   readonly speedWindowMs: number;
+  // How long after a draw its ball landed and its window opened (01 §6); 0 where nothing
+  // animates (Test a match).
+  readonly landingMs?: number;
   // The player's own taps in the round, as `${playerId}:${cardIndex}:${cell}`.
   readonly manualTaps?: ReadonlySet<string>;
 }
@@ -191,15 +194,16 @@ function noteInRound(facts: RoundFacts, event: DomainEvent, at: number | undefin
   }
 }
 
-// A tap of the player's own inside the speed window: the time since its number was drawn.
+// A tap of the player's own inside the speed window: the time since its number's ball landed
+// (a tap before the landing counts as one at it, 01 §6).
 function noteTap(facts: RoundFacts, { event, at }: TimedEvent, input: RecapInput): void {
   if (event.type !== 'cellMarked' || at === undefined) return;
   const key = `${event.accountId}:${String(event.cardIndex)}:${String(event.cellIndex)}`;
   if (input.manualTaps?.has(key) !== true) return;
   const drawnAt = drawTimeOf(facts, event);
-  if (drawnAt === null) return;
-  const ms = at - drawnAt;
-  if (ms < 0 || ms > input.speedWindowMs) return;
+  if (drawnAt === null || at < drawnAt) return;
+  const ms = Math.max(0, at - drawnAt - (input.landingMs ?? 0));
+  if (ms > input.speedWindowMs) return;
   facts.taps.set(event.accountId, [...(facts.taps.get(event.accountId) ?? []), ms]);
 }
 

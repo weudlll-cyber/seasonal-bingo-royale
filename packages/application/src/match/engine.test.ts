@@ -9,10 +9,12 @@
  *                 open; switching to timed draws schedules the next draw one interval after
  *                 the switch (D8); the royale pause is 15 s by default and the host may
  *                 end a timed one early, which starts the next round once (D14, D21); a tap
- *                 inside the window earns the speed bonus, a later tap does not (01 §6).
- * Depends on:     ./engine, ./fakes, @sbr/domain, ./flow
+ *                 inside the window earns the speed bonus, a later tap does not, and the
+ *                 window and the auto-mark run from the ball's landing (01 §6, 2026-12-07).
+ * Depends on:     ./engine, ./fakes, @sbr/contracts, @sbr/domain, ./flow
  * Spec:           docs/spec/01-game-design.md §5–§7; docs/spec/06-realtime-architecture.md §4–§5
  */
+import { DRAW_ANIMATION_MAX_MS } from '@sbr/contracts';
 import type { MissedNumbers } from '@sbr/domain';
 import { describe, expect, it } from 'vitest';
 
@@ -21,6 +23,8 @@ import { nextDrawAt, waitingForHost } from './flow.js';
 import { fakeEngine } from './fakes.js';
 
 const setUp = fakeEngine;
+// A host draw's window closes once its ball has landed (2.2 s) and the 3 s window ran (01 §6).
+const NEXT_DRAW_MS = DRAW_ANIMATION_MAX_MS + 3_000;
 
 const base = {
   title: 't',
@@ -190,21 +194,32 @@ describe('host draws and draw control (D8, D13)', () => {
     const { engine, scheduler, clock, store, id } = await runningHostMatch();
     await engine.drawNext(id);
     await expect(engine.drawNext(id)).rejects.toEqual(new MatchError('DRAW_NOT_ALLOWED'));
+    // The 5 s interval has passed, but the window (from the landing) is still open.
     await scheduler.runUntil(engine, clock, clock.t + 5_000);
+    await expect(engine.drawNext(id)).rejects.toEqual(new MatchError('DRAW_NOT_ALLOWED'));
+    await scheduler.runUntil(engine, clock, clock.t + NEXT_DRAW_MS - 5_000);
     await engine.drawNext(id);
     expect(store.types(id).filter((t) => t === 'drawMade')).toHaveLength(2);
   });
 
   it('keeps Draw next locked until the timed interval since the last draw has passed (D13)', async () => {
     const { engine, scheduler, clock, id } = await runningHostMatch();
+    await engine.setDrawControl(id, 'host', 8_000);
     const first = clock.t;
     await engine.drawNext(id);
-    // The window (3 s) has closed, but the match's 5 s interval has not passed.
-    await scheduler.runUntil(engine, clock, first + 4_999);
-    expect(nextDrawAt(await engine.runner.current(id))).toBe(first + 5_000);
+    // The window (landing plus 3 s) has closed, but the match's 8 s interval has not passed.
+    await scheduler.runUntil(engine, clock, first + 7_999);
+    expect(nextDrawAt(await engine.runner.current(id))).toBe(first + 8_000);
     await expect(engine.drawNext(id)).rejects.toEqual(new MatchError('DRAW_TOO_EARLY'));
-    clock.t = first + 5_000;
+    clock.t = first + 8_000;
     await engine.drawNext(id);
+  });
+
+  it('times the next draw from the window close when that comes after the interval', async () => {
+    const { engine, clock, id } = await runningHostMatch();
+    const first = clock.t;
+    await engine.drawNext(id);
+    expect(nextDrawAt(await engine.runner.current(id))).toBe(first + NEXT_DRAW_MS);
   });
 
   it('refuses Draw next in timed mode, and resumes timed draws one interval after a switch', async () => {
@@ -238,8 +253,8 @@ async function tapAfter(ctx: Awaited<ReturnType<typeof runningHostMatch>>, delay
       const last = store.events.get(id)?.at(-1)?.event;
       return last?.type === 'cellMarked' ? last.markPoints : null;
     }
-    // The next host draw unlocks one timed interval (5 s) after this one (D13).
-    await scheduler.runUntil(engine, clock, clock.t + 5_000);
+    // The next host draw unlocks once this one's window has closed (D13, 01 §6).
+    await scheduler.runUntil(engine, clock, clock.t + NEXT_DRAW_MS);
   }
   return null;
 }
@@ -267,7 +282,7 @@ describe('taps waiting in the match queue', () => {
     let cells = [-1, -1];
     for (let i = 0; i < 30 && cells.some((c) => c < 0); i += 1) {
       await engine.drawNext(m.id);
-      await scheduler.runUntil(engine, clock, clock.t + 5_000);
+      await scheduler.runUntil(engine, clock, clock.t + NEXT_DRAW_MS);
       cells = [await drawnCell(engine, m.id, 'person'), await drawnCell(engine, m.id, 'other')];
     }
     let appends = 0;
@@ -292,7 +307,7 @@ describe('taps waiting in the match queue', () => {
     let cell = -1;
     for (let i = 0; i < 30 && cell < 0; i += 1) {
       await engine.drawNext(id);
-      await scheduler.runUntil(engine, clock, clock.t + 5_000);
+      await scheduler.runUntil(engine, clock, clock.t + NEXT_DRAW_MS);
       cell = await drawnCell(engine, id, 'person');
     }
     const sent: unknown[] = [];
@@ -307,12 +322,46 @@ describe('taps waiting in the match queue', () => {
   });
 });
 
-describe('taps (01 §6)', () => {
-  it('scores the speed bonus for a tap inside the window', async () => {
-    expect(await tapAfter(await runningHostMatch(), 500)).toBeGreaterThan(10);
+describe('taps (01 §6, the window from the landing)', () => {
+  // 10 points for the number plus the default largest speed bonus, 10.
+  const full = 20;
+
+  it('scores the full bonus for a tap before the ball has landed', async () => {
+    expect(await tapAfter(await runningHostMatch(), 500)).toBe(full);
+    expect(await tapAfter(await runningHostMatch(), DRAW_ANIMATION_MAX_MS)).toBe(full);
   });
 
-  it('scores no bonus for a tap after the window', async () => {
-    expect(await tapAfter(await runningHostMatch({ kind: 'noAutoMark' }), 4_000)).toBe(10);
+  it('scores a smaller bonus inside the window after the landing', async () => {
+    const points = await tapAfter(await runningHostMatch(), DRAW_ANIMATION_MAX_MS + 1_500);
+    expect(points).toBeGreaterThan(10);
+    expect(points).toBeLessThan(full);
+  });
+
+  it('scores a bonus at the window end, none after it', async () => {
+    const missed = { kind: 'noAutoMark' } as const;
+    expect(await tapAfter(await runningHostMatch(missed), NEXT_DRAW_MS - 300)).toBeGreaterThan(10);
+    expect(await tapAfter(await runningHostMatch(missed), NEXT_DRAW_MS + 1)).toBe(10);
+  });
+});
+
+describe('the window and the auto-mark from the landing (01 §6)', () => {
+  const dueOf = (ctx: ReturnType<typeof setUp>, kind: string) =>
+    ctx.scheduler.pending.find((a) => a.kind === kind)?.dueAt;
+
+  it('host draws: the landing is the longest animation', async () => {
+    const ctx = await runningHostMatch();
+    const drawnAt = ctx.clock.t;
+    await ctx.engine.drawNext(ctx.id);
+    expect(dueOf(ctx, 'close_speed_window')).toBe(drawnAt + DRAW_ANIMATION_MAX_MS + 3_000);
+    expect(dueOf(ctx, 'auto_mark')).toBe(drawnAt + DRAW_ANIMATION_MAX_MS + 3_000);
+  });
+
+  it('timed draws: the landing is half the interval, at most the longest animation', async () => {
+    const ctx = await runningHostMatch();
+    await ctx.engine.setDrawControl(ctx.id, 'auto', 4_000);
+    const drawAt = dueOf(ctx, 'draw') ?? 0;
+    await ctx.scheduler.runUntil(ctx.engine, ctx.clock, drawAt);
+    expect(dueOf(ctx, 'close_speed_window')).toBe(drawAt + 2_000 + 3_000);
+    expect(dueOf(ctx, 'auto_mark')).toBe(drawAt + 2_000 + 3_000);
   });
 });

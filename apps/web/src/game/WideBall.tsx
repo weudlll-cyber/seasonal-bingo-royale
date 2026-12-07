@@ -11,10 +11,11 @@
  *                 and the numbers are "Last numbers", small balls (owner decision of
  *                 2026-12-05), beside the drum under the ball, with the "Speed window" line under
  *                 the machine (2026-12-07); the host console passes none and keeps the plain
- *                 ball. Display only.
+ *                 ball, whose bar also waits for the landing (`plainFeed`, 01 §6). Display only.
  * Depends on:     react, ../components/DrawTicker, ./ArenaBall, ./CurrentBall, ./LastNumbers,
- *                 ./liveTypes (type), ./useLiveMatch (types), ../playback (types)
- * Used by:        ./WideArena, ../host/WideConsole
+ *                 ./liveTypes (type), ./useLanding (type), ./useLiveMatch (types),
+ *                 ../playback (types)
+ * Used by:        ./WideArena, ./MatchScreen (plainFeed), ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §6, §13; docs/concepts/fit-audit.md §12
  */
 import type { ComponentProps, ReactElement } from 'react';
@@ -25,17 +26,21 @@ import { ArenaBall } from './ArenaBall.js';
 import { CurrentBall } from './CurrentBall.js';
 import { LastNumbers, SpeedWindowLine } from './LastNumbers.js';
 import type { MatchSummary } from './liveTypes.js';
+import type { BallFeed } from './useLanding.js';
 import type { LiveState } from './useLiveMatch.js';
 
 export function WideBall({
   result,
   view,
+  ball: feed,
   tapping,
   last,
   match,
 }: {
   readonly result: LiveState['view'];
   readonly view: PlaybackView;
+  // The ball's draws, the newest one while it is on its way, and how it arrives (./useLanding).
+  readonly ball: BallFeed;
   // The viewer taps their own card.
   readonly tapping: boolean;
   // How many of the newest drawn numbers show (the plain ball's row).
@@ -44,15 +49,19 @@ export function WideBall({
   readonly match?: Pick<MatchSummary, 'settings' | 'mode'>;
 }): ReactElement {
   const ball = {
-    draws: view.drawsSoFar,
     speedWindowMs: result.speedWindowMs,
     showWindow: tapping,
     roundOver: view.roundOver,
     finished: view.finished,
   };
   if (match === undefined) {
-    const ticker = { speedWindowMs: result.speedWindowMs, showWindow: tapping, last };
-    return <PlainBall ball={ball} ticker={ticker} />;
+    const ticker = {
+      draws: view.drawsSoFar,
+      speedWindowMs: result.speedWindowMs,
+      showWindow: tapping,
+      last,
+    };
+    return <PlainBall ball={{ ...ball, ...plainFeed(feed) }} ticker={ticker} />;
   }
   // The arena: "Last numbers" stand beside the drum under the ball (owner decision of 2026-12-07,
   // so the left column fits without a scrollbar); the speed-window line under the machine.
@@ -67,7 +76,7 @@ export function WideBall({
   return (
     <>
       <div className="arena-ball">
-        <ArenaBall beside match={match} under={lastNumbers} {...ball} />
+        <ArenaBall beside match={match} ball={feed} under={lastNumbers} {...ball} />
       </div>
       {tapping ? (
         <div className="arena-ticker">
@@ -78,6 +87,14 @@ export function WideBall({
   );
 }
 
+// The plain ball (no machine, no animation): the newest number at once, its bar from the landing.
+export function plainFeed(
+  feed: BallFeed,
+): Pick<ComponentProps<typeof CurrentBall>, 'draws' | 'waitMs' | 'landed'> {
+  const { arrival } = feed;
+  return { draws: feed.draws, waitMs: arrival.fresh ? arrival.ms : 0, landed: arrival.landed };
+}
+
 // The host console: the plain ball and under it the row of the newest drawn numbers.
 function PlainBall({
   ball,
@@ -85,6 +102,8 @@ function PlainBall({
 }: {
   readonly ball: ComponentProps<typeof CurrentBall>;
   readonly ticker: {
+    // The landed draws: the newest number joins the row when its ball has landed.
+    readonly draws: readonly number[];
     readonly speedWindowMs: number;
     readonly showWindow: boolean;
     readonly last: number;
@@ -96,7 +115,7 @@ function PlainBall({
         <CurrentBall {...ball} />
       </div>
       <div className="arena-ticker">
-        <DrawTicker draws={ball.draws} paused={ball.roundOver} {...ticker} />
+        <DrawTicker paused={ball.roundOver} {...ticker} />
       </div>
     </>
   );

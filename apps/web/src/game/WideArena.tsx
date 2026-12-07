@@ -18,7 +18,7 @@
  * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../league/playerHref, ../playback (types),
  *                 ../shell/sharedCall, ./ArenaCards, ./AwaySummary, ./EndActions, ./HostLink,
  *                 ./Interlude, ./MatchHead, ./Registration (whenText), ./ResultCard, ./WideBall, ./labels,
- *                 ./useLiveMatch (types), ./wide.css
+ *                 ./useLanding (type), ./useLiveMatch (types), ./wide.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
@@ -47,6 +47,7 @@ import { MatchHead } from './MatchHead.js';
 import { whenText } from './Registration.js';
 import { ResultCard, winnerWithCard } from './ResultCard.js';
 import type { LiveState } from './useLiveMatch.js';
+import type { BallFeed } from './useLanding.js';
 import { WideBall } from './WideBall.js';
 import './wide.css';
 import './arenaLook.css';
@@ -54,6 +55,8 @@ import './arenaLook.css';
 export interface WideArenaProps {
   readonly live: LiveState;
   readonly view: PlaybackView;
+  // The ball's draws, the newest one while it is on its way, and how it arrives (./useLanding).
+  readonly ball: BallFeed;
   // The player this watching screen follows, and the choice of one (D24).
   readonly followed: string | null;
   readonly follow: (name: string | null) => void;
@@ -158,7 +161,14 @@ function RoundLeft(seen: Seen): ReactElement {
       data-sk-fit-fixed
     >
       <Notices {...seen} />
-      <WideBall result={live.view} view={view} tapping={tapping} last={5} match={live.match} />
+      <WideBall
+        result={live.view}
+        view={view}
+        tapping={tapping}
+        last={5}
+        ball={seen.ball}
+        match={live.match}
+      />
       <Goals {...seen} />
       <MatchLogLink banners={view.banners} />
     </ScrollBox>

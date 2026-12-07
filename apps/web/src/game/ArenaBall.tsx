@@ -3,32 +3,32 @@
  * @module web/game
  * @brief  The arena's ball: the machine with the current ball at the end of its tube.
  *
- * Responsibility: joins ./BallMachine and ./CurrentBall for a player's or spectator's screen
- *                 and the host console. On a wide page (`beside`) the ball stands in the free
- *                 room right of the drawing, as large as that room allows (owner decision of
- *                 2026-12-06), with `under` below it there ("Last numbers"). The draw animation's length comes from ./drawTiming; whether a
- *                 draw plays it from ./useDrawArrival; the gap to the next timed draw tells the
- *                 machine when to wind its drum up (./BallMachine). The ball
- *                 has its number and the screen reader hears it at the moment the draw arrives,
- *                 whatever the animation does; the speed-window bar shows when the ball has
- *                 landed (`arriveMs`, owner decision of 2026-12-07) and ends with the window.
- * Depends on:     react, ../useReducedMotion, ./BallMachine, ./CurrentBall, ./drawTiming,
- *                 ./liveTypes (type), ./useDrawArrival
+ * Responsibility: joins ./BallMachine and ./CurrentBall for a player's or spectator's screen.
+ *                 On a wide page (`beside`) the ball stands in the free room right of the
+ *                 drawing, as large as that room allows (owner decision of 2026-12-06), with
+ *                 `under` below it there ("Last numbers"). How the newest draw arrives comes
+ *                 from the screen (./useLanding): whether the machine plays it, how long until
+ *                 the ball lands (the speed-window bar waits that long, then runs the whole
+ *                 window, 01 §6, owner decision of 2026-12-07) and whether it has landed (the
+ *                 screen reader hears the number then). The gap to the next timed draw tells
+ *                 the machine when to wind its drum up (./BallMachine).
+ * Depends on:     react, @sbr/contracts, ./BallMachine, ./CurrentBall, ./liveTypes (type),
+ *                 ./useLanding (type)
  * Used by:        ./WideBall, ./MatchScreen
- * Spec:           docs/spec/01-game-design.md §13
+ * Spec:           docs/spec/01-game-design.md §6, §13
  */
+import { shortestGapMs } from '@sbr/contracts';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
-import { useReducedMotion } from '../useReducedMotion.js';
 import { BallMachine } from './BallMachine.js';
 import { CurrentBall } from './CurrentBall.js';
-import { drawAnimationMs, shortestGapMs } from './drawTiming.js';
 import type { MatchSummary } from './liveTypes.js';
-import { useDrawArrival } from './useDrawArrival.js';
+import type { BallFeed } from './useLanding.js';
 
 interface ArenaBallProps {
   readonly match: Pick<MatchSummary, 'settings' | 'mode'>;
-  readonly draws: readonly number[];
+  // The round's draws, the newest one even while it is on its way, and how it arrives.
+  readonly ball: BallFeed;
   readonly speedWindowMs: number;
   readonly showWindow: boolean;
   readonly roundOver: boolean;
@@ -40,14 +40,12 @@ interface ArenaBallProps {
 }
 
 export function ArenaBall(props: ArenaBallProps): ReactElement {
-  const { match, draws, speedWindowMs, showWindow, roundOver, finished, beside = false } = props;
-  const reduced = useReducedMotion();
-  const gapMs = shortestGapMs(match.settings, match.mode);
-  const ms = drawAnimationMs(gapMs);
+  const { match, ball, speedWindowMs, showWindow, roundOver, finished, beside = false } = props;
+  const { arrival, draws } = ball;
   const playing = !roundOver && !finished;
   // Neither a pause nor the end plays a draw: the ball stands at its final state.
-  const animate = useDrawArrival(draws.length, ms, !reduced && playing);
-  const ball = (
+  const animate = arrival.animate && playing;
+  const current = (
     <div className="arena-machine-ball">
       <CurrentBall
         draws={draws}
@@ -56,31 +54,33 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
         roundOver={roundOver}
         finished={finished}
         arrive={animate}
-        arriveMs={ms}
+        waitMs={arrival.fresh ? arrival.ms : 0}
+        landed={arrival.landed}
       />
     </div>
   );
   return (
     <div
       className={`arena-machine${beside ? ' arena-machine--beside' : ''}`}
-      style={{ '--draw-ms': `${String(ms)}ms` } as CSSProperties}
+      style={{ '--draw-ms': `${String(arrival.ms)}ms` } as CSSProperties}
       data-animating={animate ? 'true' : undefined}
     >
       <BallMachine
         item={draws.at(-1)}
         count={draws.length}
         animate={animate}
-        urgentMs={showWindow && playing ? speedWindowMs : null}
+        // The window closes its length after the landing; the next draw follows that close.
+        urgentMs={showWindow && playing ? arrival.ms + speedWindowMs : null}
         // The drum winds up before the next timed draw; none comes after a round or the match.
-        gapMs={playing ? gapMs : null}
+        gapMs={playing ? shortestGapMs(match.settings, match.mode) : null}
       />
       {beside ? (
         <div className="arena-machine-slot">
-          {ball}
+          {current}
           {props.under}
         </div>
       ) : (
-        ball
+        current
       )}
     </div>
   );

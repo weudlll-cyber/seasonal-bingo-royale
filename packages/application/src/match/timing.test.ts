@@ -6,14 +6,21 @@
  * Responsibility: the missed-number rule defaults to the auto-mark after the default delay
  *                 and never auto-marks inside the speed window; a timed-draw gap is kept
  *                 between 1 s after the longest tap time and the realtime maximum; the
- *                 owner's cards are computed with the chosen delay, or the default one.
+ *                 owner's cards are computed with the chosen delay, or the default one; a
+ *                 draw's ball lands (and its window opens) after half the shortest gap, at
+ *                 most 2.2 s: live, host draws, asynchronous catch-up.
  * Depends on:     @sbr/contracts, ./timing
  * Spec:           docs/spec/01-game-design.md §5, §6 (D9, D12)
  */
-import { DEFAULT_AUTO_MARK_DELAY_MS, REALTIME_DRAW_INTERVAL_MS } from '@sbr/contracts';
+import {
+  ASYNC_CATCH_UP,
+  DEFAULT_AUTO_MARK_DELAY_MS,
+  DRAW_ANIMATION_MAX_MS,
+  REALTIME_DRAW_INTERVAL_MS,
+} from '@sbr/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { chosenMissedNumbers, delayOf, withinDrawRange } from './timing.js';
+import { chosenMissedNumbers, delayOf, landingOf, withinDrawRange } from './timing.js';
 
 const WINDOW = 3_000;
 
@@ -48,5 +55,23 @@ describe('the timed-draw gap (D12)', () => {
     expect(withinDrawRange(8_000, WINDOW, missed)).toBe(8_000);
     // Without the auto-mark the longest tap time is the speed window.
     expect(withinDrawRange(1_000, WINDOW, { kind: 'noAutoMark' })).toBe(WINDOW + 1_000);
+  });
+});
+
+describe("a draw's landing, where its window starts (01 §6, 2026-12-07)", () => {
+  const at = (drawMode: 'auto' | 'host', drawIntervalMs: number, mode: 'realtime' | 'async') =>
+    landingOf({ settings: { drawMode, drawIntervalMs }, ruleset: { mode } });
+
+  it('is half the live interval, at most the longest animation', () => {
+    expect(at('auto', 4_000, 'realtime')).toBe(2_000);
+    expect(at('auto', 5_000, 'realtime')).toBe(DRAW_ANIMATION_MAX_MS);
+  });
+
+  it('is the longest animation when the host draws by hand', () => {
+    expect(at('host', 4_000, 'realtime')).toBe(DRAW_ANIMATION_MAX_MS);
+  });
+
+  it("follows an asynchronous match's catch-up pace, not its day-long interval", () => {
+    expect(at('auto', 15 * 60_000, 'async')).toBe(ASYNC_CATCH_UP.intervalMs / 2);
   });
 });

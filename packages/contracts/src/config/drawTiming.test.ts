@@ -1,18 +1,27 @@
 /**
- * @file   apps/web/src/game/drawTiming.test.ts
- * @module web/game
- * @brief  The draw animation's length: 2.2 s at most, half the shortest gap at most.
+ * @file   packages/contracts/src/config/drawTiming.test.ts
+ * @module contracts/config
+ * @brief  The draw animation's length (2.2 s at most, half the shortest gap at most) and the
+ *         landing that opens the speed window.
  *
  * Depends on: vitest, ./drawTiming
- * Spec:       docs/spec/01-game-design.md §13
+ * Spec:       docs/spec/01-game-design.md §6, §13
  */
 import { describe, expect, it } from 'vitest';
 
-import { DRAW_ANIMATION_MAX_MS, drawAnimationMs, shortestGapMs } from './drawTiming.js';
-import type { MatchSummary } from './liveTypes.js';
+import {
+  DRAW_ANIMATION_MAX_MS,
+  drawAnimationMs,
+  landingMs,
+  shortestGapMs,
+  type DrawPace,
+} from './drawTiming.js';
 
-const settings = (over: Partial<MatchSummary['settings']>): MatchSummary['settings'] =>
-  ({ drawMode: 'auto', drawIntervalMs: 5_000, ...over }) as MatchSummary['settings'];
+const pace = (over: Partial<DrawPace>): DrawPace => ({
+  drawMode: 'auto',
+  drawIntervalMs: 5_000,
+  ...over,
+});
 
 describe('drawAnimationMs', () => {
   it('is capped at 2.2 s on a slow match', () => {
@@ -35,14 +44,29 @@ describe('drawAnimationMs', () => {
 
 describe('shortestGapMs', () => {
   it('is the draw interval of a live match', () => {
-    expect(shortestGapMs(settings({ drawIntervalMs: 3_000 }), 'realtime')).toBe(3_000);
+    expect(shortestGapMs(pace({ drawIntervalMs: 3_000 }), 'realtime')).toBe(3_000);
   });
 
   it('is the catch-up pace of an asynchronous match, whose interval is long', () => {
-    expect(shortestGapMs(settings({ drawIntervalMs: 15 * 60_000 }), 'async')).toBe(2_000);
+    expect(shortestGapMs(pace({ drawIntervalMs: 15 * 60_000 }), 'async')).toBe(2_000);
   });
 
   it('is none where the host draws by hand', () => {
-    expect(shortestGapMs(settings({ drawMode: 'host' }), 'realtime')).toBeNull();
+    expect(shortestGapMs(pace({ drawMode: 'host' }), 'realtime')).toBeNull();
+  });
+});
+
+describe('landingMs (the speed window opens when the ball has landed, 2026-12-07)', () => {
+  it('is the animation of a live match with an interval', () => {
+    expect(landingMs(pace({ drawIntervalMs: 5_000 }), 'realtime')).toBe(2_200);
+    expect(landingMs(pace({ drawIntervalMs: 3_000 }), 'realtime')).toBe(1_500);
+  });
+
+  it('is the cap where the host draws by hand', () => {
+    expect(landingMs(pace({ drawMode: 'host' }), 'realtime')).toBe(DRAW_ANIMATION_MAX_MS);
+  });
+
+  it('follows the catch-up pace of an asynchronous match', () => {
+    expect(landingMs(pace({ drawIntervalMs: 15 * 60_000 }), 'async')).toBe(1_000);
   });
 });

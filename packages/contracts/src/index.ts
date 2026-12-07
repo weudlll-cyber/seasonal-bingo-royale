@@ -97,6 +97,12 @@ export {
 export { DEFAULT_ROUND_PAUSE_MS, MIN_ROUND_PAUSE_MS } from './config/defaults/roundPause.js';
 export { ASYNC_CATCH_UP } from './config/defaults/asyncCatchUp.js';
 export {
+  DRAW_ANIMATION_MAX_MS,
+  landingMs,
+  shortestGapMs,
+  type DrawPace,
+} from './config/drawTiming.js';
+export {
   SEASON_NAMES,
   type Card,
   type Cell,

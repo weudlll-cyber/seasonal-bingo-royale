@@ -10,7 +10,7 @@
  *                 outlet, rolls down the tube and jumps up to the real ball's place; there the
  *                 real ball (./CurrentBall) grows with a small overshoot and a short squash. Only
  *                 transforms and opacity move. The length of one draw is `--draw-ms`
- *                 (./drawTiming); under reduced motion the kit's motion.css switches every
+ *                 (@sbr/contracts drawTiming); under reduced motion the kit's motion.css switches every
  *                 animation off, so the drawn ball is simply there. All
  *                 sizes follow one unit, the drum's diameter `--g`, set by ./arenaLook.css and
  *                 ./wideLow.css; the drawing is 2 g wide and 1.285 g high.
