@@ -4,7 +4,8 @@
  * @brief  The wide match screens in low and narrow desktop windows.
  *
  * Responsibility: under 760 px high the page, the head and the parts stand closer and the ball
- *                 is smaller; at 1278×629 and lower the watched cards' cells are smaller; under
+ *                 is smaller; at 1278×629 and lower the pattern rows are as tall as their tick and
+ *                 the watched cards' cells are smaller; under
  *                 620 px the title takes the lead step and the numbers one row; under 1100 px
  *                 wide a watcher's round gives the left column more. Sizes follow the fit's
  *                 scale (./wideBase.css).
@@ -72,6 +73,18 @@
 
   .wide .pattern-rows {
     gap: 0;
+  }
+
+  /* Rows as tall as their tick: five patterns of the elimination stage left the log link 25 px
+     below the column on CI's Linux fonts (playColumns.spec, 2026-12-07). */
+  .arena-look.wide .pattern-rows li {
+    padding-block: 0;
+    line-height: 1.25;
+  }
+
+  .arena-look.wide .pattern-tick {
+    width: 1.125rem;
+    height: 1.125rem;
   }
 
   .wide .watch-card.live-card {
