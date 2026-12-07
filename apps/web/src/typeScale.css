@@ -52,6 +52,11 @@
   --sk-caption-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
 }
 
+/* Outside the arena look (a test match's result) the standings' heading stands closer to its list. */
+.shell-main .standings-panel:not(.arena-look *) > .sk-caption {
+  --sk-caption-space-below: 0.2rem;
+}
+
 .shell-main p.sk-caption {
   line-height: var(--sbr-lh-body);
 }

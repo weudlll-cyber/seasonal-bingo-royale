@@ -120,10 +120,6 @@
   padding: 0 0.25rem;
 }
 
-.wide :is(.side-panel, .standings-panel) h3 {
-  font-size: var(--sk-fit-font-size-lead);
-}
-
 .wide :is(.pattern-name, .pattern-points, .pattern-first, .rank-row) {
   font-size: var(--sk-fit-font-size-body);
 }
