@@ -213,7 +213,9 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: clamp(8px, calc(100cqw - 100%), 1.125rem);
+  /* The room: the cell's content less the number, plus its two 2 px borders; the 1 px offset and
+     the 2 px gap leave it 1 px short of a next number as wide. */
+  width: clamp(8px, calc(100cqw - 100% + 4px), 1.125rem);
   aspect-ratio: 1;
   border-radius: 50%;
 }
