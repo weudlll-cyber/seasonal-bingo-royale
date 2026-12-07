@@ -72,13 +72,13 @@
   --sk-ball-tone: var(--look-lilac);
 }
 
-/* The draw machine's column: the machine with the ball, then the numbers. The drum's diameter
-   `--g` is 165 px at 1280x720 with the dock (the whole left column still fits there), shrinks
-   with the window's height down to 80 px, grows with the window up to 208 px, and is smaller by
-   29 px for each pattern beyond five, so the left column never scrolls, and never wider than the
-   column less a ball of 104 px; the fit's scale follows.
-   The drawing is in units of it (./ballMachine.css); the ball stands right of the drawing, in
-   the room it leaves (./ballFlight.css). */
+/* The draw machine's column: the machine with the ball and "Last numbers" beside the drum (owner
+   decision of 2026-12-07), then the speed-window line and the patterns. The drum's diameter `--g`
+   shrinks with the window's height down to 80 px, grows with the window up to 208 px, and is
+   smaller by 29 px for each pattern beyond five, so the left column never scrolls, and the drawing
+   is never wider than the column less a room of 204 px (five small balls across); the fit's scale
+   follows. The drawing is in units of it (./ballMachine.css); the ball and the row stand right of
+   the drawing, in the room it leaves (./ballFlight.css). */
 
 .arena-look.wide .arena-machine {
   --g: calc(
@@ -86,8 +86,8 @@
       clamp(
         5rem,
         min(
-          (100vh - 30rem - max(0, var(--patterns, 5) - 5) * 1.83rem) / 1.45,
-          (100cqw - var(--sk-space-1) - 6.5rem) / 2
+          (100vh - 31.5rem - max(0, var(--patterns, 5) - 5) * 1.83rem) / 1.45,
+          (100cqw - var(--sk-space-1) - 12.75rem) / 2
         ),
         13rem
       )
@@ -179,9 +179,9 @@
    five (owner decision of 2026-12-06, evening): five equal grid columns that shrink with the
    column and never wrap; the oldest drops out at the right (./LastNumbers shows five). Their text is
    14 px at least. Higher specificity than the plain ticker's rules of the wide page. */
-.arena-look .arena-ticker .draw-ticker.last-balls {
+.arena-look .last-numbers .draw-ticker.last-balls {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, var(--sk-ball-size-medium)));
+  grid-template-columns: repeat(5, minmax(0, var(--last-ball, var(--sk-ball-size-medium))));
   gap: 0.35rem;
   max-height: none;
   overflow: visible;
@@ -214,7 +214,7 @@
    the ball is narrow (at 20 px a fifth of it is less than "O70" is wide: the sweep's "text
    covered"): the letter and number stay on one line there, and the balls are round-ended tags that
    wrap to a second row instead of five fixed columns. */
-.arena-look:not(.wide) .arena-ticker .draw-ticker.last-balls {
+.arena-look:not(.wide) .last-numbers .draw-ticker.last-balls {
   display: flex;
   flex-wrap: wrap;
 }

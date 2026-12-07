@@ -9,20 +9,21 @@
  *                 who cannot tap sees neither the bar nor the line. With `match` (the arena of
  *                 a player or spectator) the ball stands at the end of the ball machine's tube
  *                 and the numbers are "Last numbers", small balls (owner decision of
- *                 2026-12-05); the host console passes none and keeps the plain ball. Display
- *                 only.
+ *                 2026-12-05), beside the drum under the ball, with the "Speed window" line under
+ *                 the machine (2026-12-07); the host console passes none and keeps the plain
+ *                 ball. Display only.
  * Depends on:     react, ../components/DrawTicker, ./ArenaBall, ./CurrentBall, ./LastNumbers,
  *                 ./liveTypes (type), ./useLiveMatch (types), ../playback (types)
  * Used by:        ./WideArena, ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §6, §13; docs/concepts/fit-audit.md §12
  */
-import type { ReactElement } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 
 import { DrawTicker } from '../components/DrawTicker.js';
 import type { PlaybackView } from '../playback.js';
 import { ArenaBall } from './ArenaBall.js';
 import { CurrentBall } from './CurrentBall.js';
-import { LastNumbers } from './LastNumbers.js';
+import { LastNumbers, SpeedWindowLine } from './LastNumbers.js';
 import type { MatchSummary } from './liveTypes.js';
 import type { LiveState } from './useLiveMatch.js';
 
@@ -49,32 +50,53 @@ export function WideBall({
     roundOver: view.roundOver,
     finished: view.finished,
   };
+  if (match === undefined) {
+    const ticker = { speedWindowMs: result.speedWindowMs, showWindow: tapping, last };
+    return <PlainBall ball={ball} ticker={ticker} />;
+  }
+  // The arena: "Last numbers" stand beside the drum under the ball (owner decision of 2026-12-07,
+  // so the left column fits without a scrollbar); the speed-window line under the machine.
+  const lastNumbers = (
+    <LastNumbers
+      draws={view.drawsSoFar}
+      speedWindowMs={result.speedWindowMs}
+      showWindow={false}
+      paused={view.roundOver}
+    />
+  );
   return (
     <>
       <div className="arena-ball">
-        {match === undefined ? (
-          <CurrentBall {...ball} />
-        ) : (
-          <ArenaBall beside match={match} {...ball} />
-        )}
+        <ArenaBall beside match={match} under={lastNumbers} {...ball} />
+      </div>
+      {tapping ? (
+        <div className="arena-ticker">
+          <SpeedWindowLine speedWindowMs={result.speedWindowMs} />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+// The host console: the plain ball and under it the row of the newest drawn numbers.
+function PlainBall({
+  ball,
+  ticker,
+}: {
+  readonly ball: ComponentProps<typeof CurrentBall>;
+  readonly ticker: {
+    readonly speedWindowMs: number;
+    readonly showWindow: boolean;
+    readonly last: number;
+  };
+}): ReactElement {
+  return (
+    <>
+      <div className="arena-ball">
+        <CurrentBall {...ball} />
       </div>
       <div className="arena-ticker">
-        {match === undefined ? (
-          <DrawTicker
-            draws={view.drawsSoFar}
-            speedWindowMs={result.speedWindowMs}
-            showWindow={tapping}
-            paused={view.roundOver}
-            last={last}
-          />
-        ) : (
-          <LastNumbers
-            draws={view.drawsSoFar}
-            speedWindowMs={result.speedWindowMs}
-            showWindow={tapping}
-            paused={view.roundOver}
-          />
-        )}
+        <DrawTicker draws={ball.draws} paused={ball.roundOver} {...ticker} />
       </div>
     </>
   );
