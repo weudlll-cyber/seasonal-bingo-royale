@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "e2e/**/*.mjs",
+        "e2e/**/*.config.ts",
+        "e2e/**/global{Setup,Teardown,-setup,-teardown}.ts",
+        "e2e/testServer.ts",
+        "e2e/previewMatches.ts",
+        "ops/test/playwright.real-site.config.ts"
+      ],
+      "project": ["**/*.{ts,tsx,mjs}"],
+      "playwright": {
+        "config": ["e2e/**/*.config.ts"]
+      }
+    },
+    "apps/*": {
+      "project": ["**/*.{ts,tsx,mjs}"]
+    },
+    "apps/server": {
+      "entry": ["src/dev/**/*.{ts,tsx}", "src/cli.ts", "devStub.mjs"],
+      "project": ["**/*.{ts,tsx,mjs}"]
+    },
+    "load": {
+      "entry": ["*.mjs"],
+      "project": ["**/*.mjs"]
+    },
+    "packages/*": {
+      "project": ["**/*.{ts,tsx,mjs}"]
+    }
+  },
+  "lefthook": true,
+  "ignoreDependencies": ["pino-pretty"]
+}

@@ -44,7 +44,7 @@ const SIGN_IN = '/games/bingo/auth/website';
 const SECRET = randomBytes(32).toString('hex');
 
 // A member of the stand-in website.
-export type Member = StandInMember;
+type Member = StandInMember;
 
 export interface WebsiteStack {
   // The website's origin, e.g. http://127.0.0.1:51234, and the app's own (behind its proxy).

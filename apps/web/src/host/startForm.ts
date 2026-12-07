@@ -64,7 +64,7 @@ export interface StartValues {
 }
 
 // "Battle royale — Sat 21 Nov".
-export const defaultTitle = (gameType: GameType, now: Date): string =>
+const defaultTitle = (gameType: GameType, now: Date): string =>
   `${gameTypeName(gameType)} — ${now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}`;
 
 // The first start the preset allows (now, at a time, when full).

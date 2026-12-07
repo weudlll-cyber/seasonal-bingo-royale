@@ -17,7 +17,7 @@ import { io as connect, type Socket } from 'socket.io-client';
 import { startHarness, stopHarness, type Harness } from './harness.js';
 import { signIn, type Client } from './session.js';
 
-export interface IntentAnswer {
+interface IntentAnswer {
   readonly ok: boolean;
   readonly code?: string;
   readonly data?: unknown;

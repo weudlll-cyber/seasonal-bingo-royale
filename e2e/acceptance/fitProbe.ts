@@ -24,7 +24,7 @@ interface Rect {
   right: number;
 }
 
-export interface TextHit {
+interface TextHit {
   readonly sel: string;
   readonly px: number;
   readonly text: string;
@@ -285,7 +285,7 @@ const PARTS = [
 ];
 
 // Puts the probe into the current document (again after every navigation).
-export async function installProbe(page: Page): Promise<void> {
+async function installProbe(page: Page): Promise<void> {
   const has = await page.evaluate(() => 'sbrFitProbe' in window);
   if (has) return;
   const body = PARTS.map((f) => `const ${f.name} = ${f.toString()};`).join('\n');

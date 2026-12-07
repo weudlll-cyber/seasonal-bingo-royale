@@ -83,7 +83,7 @@ export interface FinishMatch {
 }
 // The time the next round starts after a round and its cut (D14 "wait N seconds"); the
 // application computes it (the domain has no clock) and records it in the event log.
-export interface ScheduleNextRound {
+interface ScheduleNextRound {
   readonly type: 'scheduleNextRound';
   readonly at: number;
 }

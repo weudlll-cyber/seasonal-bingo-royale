@@ -37,7 +37,7 @@ export function SeasonsOverview({
     // `open` follows the width when it changes; a viewer's own toggle stays until then.
     <details className="seasons-overview" open={desktop} data-testid="seasons-overview">
       <summary>What the seasons do</summary>
-      <ul>
+      <ul className="seasons-overview__list">
         {SEASON_NAMES.map((season) => (
           <li key={season} data-testid={`season-overview-${season}`}>
             <SeasonIcon season={season} size={SEASON_MARK_SIZE} onColor />

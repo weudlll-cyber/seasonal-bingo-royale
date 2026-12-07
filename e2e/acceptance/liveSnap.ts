@@ -13,7 +13,7 @@
  */
 import { expect, type Page } from '@playwright/test';
 
-export interface LiveCell {
+interface LiveCell {
   readonly testId: string;
   readonly value: number | null;
   readonly marked: boolean;

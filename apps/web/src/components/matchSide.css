@@ -117,7 +117,9 @@
   min-width: 0;
 }
 
-.recent-lines > ol {
+/* The event lists go by their class, so the kit's markers for lists in prose (plain.css,
+   v0.56.0) leave them alone. */
+.recent-lines__list {
   display: grid;
   gap: 2px;
   margin: 0;
@@ -176,7 +178,7 @@
   font-size: var(--sk-font-size-small);
 }
 
-.match-log ol {
+.match-log__list {
   margin: 0;
   padding-left: 0.5rem;
   list-style: none;

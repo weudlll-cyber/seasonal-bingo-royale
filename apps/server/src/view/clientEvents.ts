@@ -5,7 +5,7 @@
  *
  * Responsibility: (1) rename internal player ids (simulation p000..., account ids) in every event
  *                 to the names the client shows (owner-01 / bot-02 in the Test a match, display names
- *                 live), and list the ids a batch names (the gateway's name lookup); (2) replay the
+ *                 live); (2) replay the
  *                 log with the domain's evolve, at once or incrementally (`LiveReplay`, one per
  *                 live match), recording each tracked player's effect status on change, every
  *                 player's points after each stage start and first-round card, and what each cut
@@ -26,7 +26,7 @@ import {
 
 import { cutFactsOf } from './cutFacts.js';
 
-export function renameAccounts(
+function renameAccounts(
   events: readonly DomainEvent[],
   idMap: ReadonlyMap<string, string>,
 ): DomainEvent[] {
@@ -45,16 +45,6 @@ export function liveEvent(event: DomainEvent, viewer: string | null): DomainEven
     drawSequence: [],
     cardsByPlayer: viewer === null || own === undefined ? {} : { [viewer]: own },
   };
-}
-
-// Every account id the events name (the gateway looks up their display names).
-export function accountIdsIn(events: readonly DomainEvent[]): Set<string> {
-  const ids = new Set<string>();
-  mapAccounts(events, (id) => {
-    ids.add(id);
-    return id;
-  });
-  return ids;
 }
 
 function mapAccounts(
