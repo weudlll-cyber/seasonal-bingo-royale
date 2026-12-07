@@ -14,6 +14,8 @@ The first real move was made on 2026-12-01 (VPS, website in nginx mode, Bingo v1
 
 **Install v1.2.0 (or a later release), never v1.0.0.** The image of v1.0.0 contains `engine.io` 6.6.11 (GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process). v1.0.1 has `engine.io` 6.6.13 and `ws` 8.23.0 (GHSA-37g9-w4hg-h9qr, high). A published tag is never moved, so v1.0.0 stays as it is. v1.2.0 (2026-12-05) is the version to install; it has the same fixes as v1.0.1, the kit v0.52.1 and test rounds ("Test rounds in production" at the end of this guide). The newest release is in docs/TAGS.md.
 
+2026-12-07: master carries the arena look and kit v0.56.0 (PR #94 and #93); not yet released, so the server stays on v1.2.0 until a release is made and installed with the owner.
+
 ## Before you start
 
 Have at hand:
