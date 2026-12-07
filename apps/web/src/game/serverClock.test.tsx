@@ -24,10 +24,14 @@ vi.mock('./socket.js', () => ({
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe('a countdown on a wrong page clock', () => {
   it("shows the seconds left on the server's clock", async () => {
+    // The page's clock stands still (timers stay real), so a slow run does not lose a second
+    // between the set-up and the render (it read "9 s" under load, 2026-12-07).
+    vi.useFakeTimers({ toFake: ['Date'] });
     // The server is a minute ahead of this page; the first round is 10 s away by its clock.
     const serverNow = Date.now() + 60_000;
     const match = matchSummary({ startsAt: serverNow + 10_000, status: 'lobby' });
