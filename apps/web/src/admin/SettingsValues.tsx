@@ -29,7 +29,10 @@ export function SettingsValues(props: {
   const [draft, setDraft] = useState<Draft>(new Map());
   const [comment, setComment] = useState('');
   return (
-    <section className="sk-panel sbr-stack" aria-labelledby={`${props.idPrefix}-values-title`}>
+    <section
+      className="sk-panel sk-panel--bare sbr-stack"
+      aria-labelledby={`${props.idPrefix}-values-title`}
+    >
       <h2 id={`${props.idPrefix}-values-title`}>{props.title}</h2>
       <p className="sbr-muted">{props.intro}</p>
       {props.fields.map((f) => (

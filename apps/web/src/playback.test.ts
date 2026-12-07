@@ -124,11 +124,17 @@ describe('server facts in the playback (PLAYER-CLARITY)', () => {
 
   it('keeps who completed each pattern first this round and whether the viewer has it', () => {
     const r = withEvents(8, [scored('bot-02', true), scored('owner-01', false)]);
+    // The viewer's own completion keeps what the server awarded and that it was not first.
     expect(playbackAt(r, 10).roundPatterns).toEqual({
-      'rows-1': { firsts: ['bot-02'], mine: true },
+      'rows-1': { firsts: ['bot-02'], mine: true, award: { points: 100, first: false } },
     });
     // A new round starts with every pattern open again.
     expect(playbackAt(r, 15).roundPatterns).toEqual({});
+  });
+
+  it("keeps the viewer's award with its first flag when the viewer was first", () => {
+    const r = withEvents(8, [scored('owner-01', true)]);
+    expect(playbackAt(r, 10).roundPatterns['rows-1']?.award).toEqual({ points: 150, first: true });
   });
 
   it('logs a completed pattern in plain words', () => {

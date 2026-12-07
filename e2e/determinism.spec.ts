@@ -21,7 +21,8 @@ for (const gameType of GAME_TYPES) {
     const settings: RunSettings = { gameType, seed: 'e2e-determinism', bots: 12, marking: 'auto' };
     const first = await finalPlacement(page, settings);
     const second = await finalPlacement(page, settings);
-    expect(first).toMatch(/You finished #\d+ of 13/);
+    // Every place is a row (the own place is not repeated as a line): #1 down to #13.
+    expect(first).toMatch(/#1\b[\s\S]*#13\b/);
     expect(second).toBe(first);
   });
 }

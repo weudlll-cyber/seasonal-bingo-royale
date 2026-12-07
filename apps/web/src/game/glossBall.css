@@ -1,0 +1,52 @@
+/**
+ * @file   apps/web/src/game/glossBall.css
+ * @module web/game
+ * @brief  The glossy ball's shading on a card: a marked cell and the B I N G O heads.
+ *
+ * Responsibility: owner decision of 2026-12-06. The current ball and the last numbers are the kit's
+ *                 glossy ball (`sk-ball`, face "tone", K146, kit v0.55.0; ./CurrentBall,
+ *                 ./LastNumbers). A card's parts are Bingo's own and take the same shading here: a
+ *                 marked cell (a pseudo-element, which cannot carry the kit's class) and the
+ *                 B I N G O heads above a card through their `--letter-bg` (their white disc
+ *                 stays). Both read the tone from `--sk-ball-tone` (./arenaLook.css). A season cell
+ *                 is a plain grey cell until it is marked; marked, it is the same ball in its
+ *                 season colour (owner decision of 2026-12-06). Static: a mark dropping in is in
+ *                 ./arenaCards.css.
+ * Used by:        ./arenaLook.css (@import)
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
+ */
+
+/* A marked cell: the highlight over the shaded tone, as the kit's ball. */
+.arena-look .live-card [data-marked='true']::before {
+  background:
+    radial-gradient(ellipse 34% 24% at 31% 22%, rgb(255 255 255 / 85%), transparent),
+    radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--sk-ball-tone), #fff 45%),
+      var(--sk-ball-tone) 48%,
+      color-mix(in srgb, var(--sk-ball-tone), #000 38%)
+    );
+  color: var(--sk-color-on-season);
+  box-shadow:
+    0 0.18em 0.45em rgb(0 0 0 / 32%),
+    inset -0.08em -0.14em 0.28em rgb(0 0 0 / 28%);
+}
+
+/* The B I N G O heads: the same ball through `--letter-bg` and `--letter-ink` (./BingoHeader sets
+   its background and colour inline from them). */
+.arena-look .live-card [data-testid='bingo-letter'] {
+  --letter-bg:
+    radial-gradient(ellipse 34% 24% at 31% 22%, rgb(255 255 255 / 85%), transparent),
+    radial-gradient(circle at 50% 52%, #fff 66%, transparent 67.5%),
+    radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--sk-ball-tone), #fff 45%),
+      var(--sk-ball-tone) 48%,
+      color-mix(in srgb, var(--sk-ball-tone), #000 38%)
+    );
+  --letter-ink: var(--sk-color-on-season);
+
+  box-shadow:
+    0 0.18em 0.45em rgb(0 0 0 / 32%),
+    inset -0.08em -0.14em 0.28em rgb(0 0 0 / 28%);
+}

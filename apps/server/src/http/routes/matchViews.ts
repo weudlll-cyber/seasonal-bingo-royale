@@ -30,7 +30,13 @@ import type { DomainEvent } from '@sbr/domain';
 import { liveEvent } from '../../view/clientEvents.js';
 import { buildClientView } from '../../view/clientView.js';
 import type { LiveEntry } from '../../view/liveViews.js';
-import { buildWatchView, rankedIn, watches, type WatchQuery } from '../../view/watchView.js';
+import {
+  buildOwnOneToGo,
+  buildWatchView,
+  rankedIn,
+  watches,
+  type WatchQuery,
+} from '../../view/watchView.js';
 
 // `youHost` tells the viewer whether they created (and so may run) this match; null when
 // the summary goes to a whole room (the client keeps what it knew).
@@ -120,7 +126,7 @@ export function liveView(input: LiveViewInput) {
   const { players, cuts, ...rest } = view;
   // Players out and spectators watch the best players still in; players still in never
   // get another player's card (D24, 03 §11).
-  const watch = watches(m.state, me) ? buildWatchView(m.state, idMap, input.watch) : undefined;
+  const seen = viewerParts(m.state, { me, owner }, idMap, input.watch);
   return {
     match: matchSummary(m, me, clock),
     seq: replay.length,
@@ -129,7 +135,7 @@ export function liveView(input: LiveViewInput) {
     view: {
       ...rest,
       ...(recap === null ? {} : { recaps: [recap] }),
-      ...(watch === undefined ? {} : { watch }),
+      ...seen,
       // The server's order of the players still in, for equal points in the standings.
       rankedIn: rankedIn(m.state).map((id) => idMap.get(id) ?? id),
       ...(withPlayers ? { players } : {}),
@@ -137,6 +143,19 @@ export function liveView(input: LiveViewInput) {
       events,
     },
   };
+}
+
+// What only this viewer gets: the cards a watcher follows (D24), or for a player still in the
+// patterns one number away on their own cards ("one to go").
+function viewerParts(
+  state: LoadedMatch['state'],
+  { me, owner }: { readonly me: string | null; readonly owner: string | null },
+  idMap: LiveEntry['idMap'],
+  query: WatchQuery,
+) {
+  const watch = watches(state, me) ? buildWatchView(state, idMap, query) : undefined;
+  if (watch !== undefined) return { watch };
+  return owner === null ? {} : { ownOneToGo: buildOwnOneToGo(state, owner) };
 }
 
 // The client view with the viewer (a player, or null) as its owner, from the shared replay.

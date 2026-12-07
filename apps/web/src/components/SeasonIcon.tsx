@@ -38,6 +38,8 @@ interface SeasonIconProps {
   readonly earned?: boolean;
   // A dark silhouette, for an icon placed on its own season colour (badges).
   readonly ink?: boolean;
+  // The silhouette's colour where the kit's dark ink does not fit its ground (a marked cell).
+  readonly inkColor?: string;
 }
 
 export function SeasonIcon({
@@ -46,6 +48,7 @@ export function SeasonIcon({
   onColor = false,
   earned = true,
   ink = false,
+  inkColor,
 }: SeasonIconProps): ReactElement {
   if (!earned)
     return (
@@ -79,7 +82,7 @@ export function SeasonIcon({
         height: size,
         borderRadius: '50%',
         // The silhouette is the text colour filling the drawing's shape.
-        ...(ink ? { color: 'var(--sk-color-on-season)' } : {}),
+        ...(ink ? { color: inkColor ?? 'var(--sk-color-on-season)' } : {}),
         ...(onColor && !ink ? { backgroundColor: seasonColor(season) } : {}),
       }}
     />

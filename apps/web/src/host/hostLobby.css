@@ -27,3 +27,35 @@
     align-content: start;
   }
 }
+
+/* A fresh layout (owner decision of 2026-12-06): who is there on the left, a compact control
+   column on the right; every button at the kit's normal height, no page scroll with the dock. */
+@container page (min-width: 48rem) {
+  .host-lobby {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+  }
+}
+
+.host-lobby.sk-panel {
+  padding-block: 0;
+}
+
+.host-lobby__controls {
+  gap: var(--sk-space-1);
+}
+
+.host-lobby__controls .host-bots {
+  flex-wrap: wrap;
+  gap: var(--sk-space-1);
+}
+
+/* The reason field takes the row, "Abort match" under it. */
+.host-lobby__controls form {
+  display: grid;
+  gap: var(--sk-space-1);
+}
+
+.host-lobby__controls form .sk-input {
+  flex: none;
+  width: 100%;
+}

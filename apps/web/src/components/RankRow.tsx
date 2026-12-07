@@ -9,17 +9,21 @@
  *                 with "out"; the name as a profile link where the screen gives one, or a
  *                 name that can be selected (a watcher follows that player, D24), the name
  *                 alone: no step badges in a match's rows (owner decision of 2026-11-26); and
- *                 the group labels ("Still in", "Out of the match" after a divider).
+ *                 the group labels ("Still in", "Out of the match" after a divider); a place 1-3
+ *                 in the final placement wears a small glossy medal before its name; a row that
+ *                 moved up since the draw before wears a "▲" with its name ("moved up").
  *                 Season marks have shapes and names, so colour never carries meaning alone.
  * Depends on:     react, ./SeasonSet, ../types, ./results.css
  * Used by:        ./Standings, ./FinalPlacement, ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7.5, §8.4, §13
  */
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { SeasonSet } from './SeasonSet.js';
 import type { Season } from '../types.js';
 import './results.css';
+
+const MEDALS = ['gold', 'silver', 'bronze'] as const;
 
 // The profile link of a shown name, or null for a name without a profile (bots).
 export type ProfileHref = (name: string) => string | null;
@@ -30,7 +34,7 @@ interface RankRowProps {
   // The player's profile (live match screen only); plain text without it.
   readonly href?: string | null | undefined;
   // Points ("120 pts") or, in classic types, the prizes won.
-  readonly note: string;
+  readonly note: ReactNode;
   // The seasons collected (royale), null where seasons do not exist.
   readonly seasons: readonly Season[] | null;
   readonly own: boolean;
@@ -41,15 +45,28 @@ interface RankRowProps {
   readonly onSelect?: (() => void) | undefined;
   // The note already says the player is out ("out in cut 2 · 515 pts"): no "out" badge.
   readonly outNoted?: boolean;
+  // Moved up since the draw before (the live standings): a "▲" until the next draw.
+  readonly moved?: boolean;
+  // Place 1, 2 or 3 of the final placement: a small gold, silver or bronze medal before the name.
+  readonly medal?: number | undefined;
 }
 
 export function RankRow(props: RankRowProps): ReactElement {
   const { rank, note, seasons, own, out } = props;
-  const className = `rank-row${own ? ' is-own' : ''}${out ? ' is-out' : ''}`;
+  const moved = props.moved === true;
+  const className = `rank-row${own ? ' is-own' : ''}${out ? ' is-out' : ''}${moved ? ' is-moved' : ''}`;
   return (
     <li className={className} {...props.attrs}>
       <span className="rank-num">#{rank}</span>
+      {props.medal === undefined ? null : (
+        <span className="rank-medal" data-medal={MEDALS[props.medal - 1]} aria-hidden="true" />
+      )}
       <RankName {...props} />
+      {moved ? (
+        <span className="rank-moved" role="img" aria-label="moved up">
+          ▲
+        </span>
+      ) : null}
       {seasons === null ? null : <SeasonSet seasons={seasons} className="rank-seasons" />}
       <span className="rank-note">{note}</span>
       {out && props.outNoted !== true ? <span className="rank-out">out</span> : null}

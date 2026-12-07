@@ -31,7 +31,7 @@
 
 .match-head h1 {
   margin: 0;
-  font-size: var(--sk-fit-font-size-title);
+  font-size: var(--sbr-fs-title);
   overflow-wrap: anywhere;
 }
 
@@ -103,7 +103,11 @@
   gap: var(--sk-space-1);
   width: min(36rem, 100%);
   max-height: 100%;
+  padding: var(--sk-space-2);
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-raised);
 }
 
 .log-sheet__head {
@@ -115,7 +119,7 @@
 
 .log-sheet__head h2 {
   margin: 0;
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sbr-fs-section);
 }
 
 .log-sheet__lines {
@@ -160,12 +164,39 @@
 }
 
 .interlude--compact h3 {
-  font-size: var(--sk-fit-font-size-body);
+  font-size: var(--sbr-fs-section);
 }
 
 .interlude--compact .rank-row {
-  min-height: max(var(--sk-floor-row), calc(var(--fit, 1) * var(--sk-space-4)));
+  min-height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.5rem));
   padding-block: 0;
+}
+
+/* The final placement: plain rows, a thin divider between them, no grey box per row. */
+.sk-result .rank-row {
+  border-radius: 0;
+}
+
+.sk-result .rank-row:not(.is-own) {
+  background: none;
+}
+
+.sk-result .rank-row + .rank-row {
+  border-top: var(--sbr-rule);
+}
+
+/* "Top of the round": plain rows with thin dividers, no grey box per row (owner decision of
+   2026-12-06, evening). */
+.interlude .rank-row {
+  border-radius: 0;
+}
+
+.interlude .rank-row:not(.is-own) {
+  background: none;
+}
+
+.interlude .rank-row + .rank-row {
+  border-top: var(--sbr-rule);
 }
 
 .interlude--compact .interlude-nav {
@@ -215,6 +246,12 @@
   overflow: hidden;
   font-size: var(--sk-fit-font-size-small);
   white-space: nowrap;
+}
+
+/* The host console's line wraps like text instead of being cut or hidden. */
+.patterns-line--wrap {
+  overflow: visible;
+  white-space: normal;
 }
 
 /* In a low window the line does not fit under the recap. */

@@ -16,7 +16,8 @@
 
 /* The left column: the ball, the newest numbers in two rows. */
 .wide-left .arena-ball .ball {
-  --ball-size: calc(var(--fit, 1) * min(7rem, 15vh));
+  --ball-today: calc(var(--fit, 1) * min(7rem, 15vh));
+  --ball-size: var(--ball-today);
 }
 
 .wide-left .arena-ball {
@@ -50,7 +51,11 @@
   --card-padding: calc(var(--fit, 1) * var(--sk-space-2));
   --cell-size: max(
     var(--sk-hit-target),
-    min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3.6rem) / 5))
+    min(
+      4.1rem,
+      calc((100cqh - max(var(--fit, 1) * 8.75rem, 7.75rem)) / 5),
+      calc((100cqw - 3.6rem) / 5)
+    )
   );
   /* A large font's number leaves its season icon room in the cell. */
   --cell-font: max(1rem, min(var(--sk-fit-font-size-lead), calc(var(--cell-size) - 12px)));
@@ -61,7 +66,11 @@
 .sk-docked-main .wide .arena-cards .own-cards .live-card {
   --cell-size: max(
     calc(var(--sk-hit-target) - 2px),
-    min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3.6rem) / 5))
+    min(
+      4.1rem,
+      calc((100cqh - max(var(--fit, 1) * 8.75rem, 7.75rem)) / 5),
+      calc((100cqw - 3.6rem) / 5)
+    )
   );
 }
 
@@ -128,7 +137,11 @@
 .wide .watch-cards.is-following .watch-card.live-card {
   --cell-size: max(
     calc(var(--fit, 1) * 2.2rem),
-    min(4.1rem, calc((100cqh - max(var(--fit, 1) * 8rem, 7rem)) / 5), calc((100cqw - 3rem) / 5))
+    min(
+      4.1rem,
+      calc((100cqh - max(var(--fit, 1) * 8.75rem, 7.75rem)) / 5),
+      calc((100cqw - 3rem) / 5)
+    )
   );
   --cell-font: max(1rem, var(--sk-fit-font-size-lead));
 }

@@ -22,6 +22,7 @@ import type {
   OwnerStatus,
   PlayerSummary,
   QuickTestResult,
+  OwnOneToGo,
   WatchView,
 } from './clientView.js';
 import type { RoundRecap } from './roundRecap.js';
@@ -58,6 +59,9 @@ export interface LiveOwnFrame {
   readonly cards?: Readonly<Record<string, readonly Card[]>>;
   // The viewer's first-round card, in a step that sends the player list.
   readonly card?: Card;
+  // The patterns one number away on the viewer's own cards, with the cells that would complete
+  // them ("one to go"); for a player still in.
+  readonly oneToGo?: readonly OwnOneToGo[];
   // The watched cards (D24) of a player out or a spectator; null for a player still in.
   readonly watch: WatchView | null;
 }

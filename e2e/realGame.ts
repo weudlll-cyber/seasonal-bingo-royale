@@ -131,18 +131,32 @@ export async function stopMatch(page: Page, code: string): Promise<void> {
 // A spec is a development tool: a new match without a preset says so (an organizer creates one
 // only from a development tool, 2026-11-21); `devTools: undefined` sends the organizer's own.
 export async function post(page: Page, path: string, data: unknown): Promise<APIResponse> {
-  const session = (await (await page.request.get('/api/v1/session')).json()) as {
-    csrfToken: string;
-  };
+  const csrfToken = await csrfOf(page);
   const d = data as Record<string, unknown>;
   const body =
     path === '/api/v1/matches' && !('preset' in d) && !('devTools' in d)
       ? { ...d, devTools: true }
       : d;
   return page.request.post(path, {
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': session.csrfToken },
+    headers: { ...FROM_THIS_SITE, 'x-csrf-token': csrfToken },
     data: body,
   });
+}
+
+// The session's CSRF token, waited for: a sign-in still finishing can replace the session for a
+// moment with one that has none (the compare's live round, 2026-12-07: a POST went out without it).
+async function csrfOf(page: Page): Promise<string> {
+  let token: string | null = null;
+  await expect
+    .poll(async () => {
+      const session = (await (await page.request.get('/api/v1/session')).json()) as {
+        csrfToken?: string | null;
+      };
+      token = session.csrfToken ?? null;
+      return token;
+    })
+    .not.toBeNull();
+  return String(token);
 }
 
 // The current number on a screen (data-item of the ball), or null before the first draw.

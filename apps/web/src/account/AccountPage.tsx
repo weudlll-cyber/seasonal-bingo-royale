@@ -33,7 +33,10 @@ export function AccountPage(): ReactElement {
   const name = session?.account?.displayName ?? null;
   if (deleted) {
     return (
-      <section className="sk-panel sbr-stack account-page" data-testid="account-deleted">
+      <section
+        className="sk-panel sk-panel--bare sbr-stack account-page"
+        data-testid="account-deleted"
+      >
         <h1>Account deleted</h1>
         <p>Your account and your personal data have been deleted. Thank you for playing.</p>
         <a className="sk-btn" href={hrefOf({ name: 'lobby' })}>
@@ -44,7 +47,10 @@ export function AccountPage(): ReactElement {
   }
   if (name === null) {
     return (
-      <section className="sk-panel sbr-stack account-page" data-testid="account-page">
+      <section
+        className="sk-panel sk-panel--bare sbr-stack account-page"
+        data-testid="account-page"
+      >
         <h1>Your account</h1>
         <p>Sign in to see your account.</p>
         <a className="sk-btn sk-btn--primary" href={websiteSignIn ?? hrefOf({ name: 'signIn' })}>
@@ -54,7 +60,7 @@ export function AccountPage(): ReactElement {
     );
   }
   return (
-    <section className="sk-panel sbr-stack account-page" data-testid="account-page">
+    <section className="sk-panel sk-panel--bare sbr-stack account-page" data-testid="account-page">
       <h1>Your account</h1>
       <p>
         Signed in as <strong>{name}</strong> ·{' '}

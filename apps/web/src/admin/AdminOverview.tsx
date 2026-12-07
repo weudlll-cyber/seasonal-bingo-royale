@@ -87,7 +87,7 @@ export function AdminOverview(): ReactElement {
   if (load.kind === 'loading') return <p className="sbr-muted">Loading the Overview…</p>;
   if (load.kind === 'refused') {
     return (
-      <p className="sk-panel" data-testid="admin-refused">
+      <p className="sk-panel sk-panel--bare" data-testid="admin-refused">
         This page is for Admins.
       </p>
     );
@@ -104,7 +104,7 @@ export function AdminOverview(): ReactElement {
       </p>
       <MaintenancePanel value={maintenance} />
       <AdminSwitches value={switches} />
-      <section className="sk-panel sbr-stack" aria-labelledby="admin-matches-title">
+      <section className="sk-panel sk-panel--bare sbr-stack" aria-labelledby="admin-matches-title">
         <h2 id="admin-matches-title">Open and running matches</h2>
         {matches.length === 0 ? <p className="sbr-muted">No match is open or running.</p> : null}
         <ul className="admin-matches">
@@ -157,7 +157,10 @@ function MaintenancePanel({ value }: { readonly value: Maintenance }): ReactElem
       });
   };
   return (
-    <section className="sk-panel sbr-stack" aria-labelledby="admin-maintenance-title">
+    <section
+      className="sk-panel sk-panel--bare sbr-stack"
+      aria-labelledby="admin-maintenance-title"
+    >
       <h2 id="admin-maintenance-title">Maintenance</h2>
       <p data-testid="admin-maintenance-state">
         {state.on

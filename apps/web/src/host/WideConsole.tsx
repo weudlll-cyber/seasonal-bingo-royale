@@ -5,8 +5,9 @@
  *         2026-11-28).
  *
  * Responsibility: the match screens' head row (../game/MatchHead) with the code and status,
- *                 and columns by the match's moment: in a round, the ball, the newest numbers
- *                 and the log's link; the draw controls and abort; the standings. Between
+ *                 and columns by the match's moment: in a round (the arena look: no panels, the
+ *                 drawing machine with the current ball, the speed-window bar and the last
+ *                 numbers), the log's link; the draw controls and abort; the standings. Between
  *                 rounds, "Start next round" over the draw controls and abort in a column of
  *                 their own, so nothing covers them; the notices and the recap; the standings.
  *                 At the end the placement's list with its explanation and buttons under it,
@@ -24,6 +25,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
 import { MatchLogLink } from '../components/MatchLogLink.js';
+import { PatternsLine } from '../components/PatternsLine.js';
 import { PrizeList } from '../components/Playback.js';
 import { Standings } from '../components/Standings.js';
 import { EndActions } from '../game/EndActions.js';
@@ -61,7 +63,7 @@ export function WideConsole({
   return (
     <div
       ref={fitted}
-      className="host-console wide fit-window"
+      className="host-console arena-look wide fit-window"
       data-sk-game="bingo"
       data-testid="host-console"
       data-seq={live.seq}
@@ -113,19 +115,31 @@ function Prizes({ live, view }: Seen): ReactElement | null {
 function Round({ live, view }: Seen): ReactElement {
   return (
     <>
-      <section className="wide-col wide-left host-play" data-sk-fit-fixed>
+      {/* A column that can scroll at a low window is a focusable region (axe). */}
+      <ScrollBox
+        className="wide-col wide-left host-play"
+        role="region"
+        aria-label="The draw"
+        tabIndex={0}
+        data-sk-fit-fixed
+      >
         <WideBall
           result={live.view}
           view={view}
           tapping={live.view.markingMode !== 'auto'}
           last={10}
+          match={live.match}
         />
         <Prizes live={live} view={view} />
         <MatchLogLink banners={view.banners} />
-      </section>
+      </ScrollBox>
       <section className="wide-col wide-mid host-controls" data-sk-fit-fixed>
         <FinalNotice result={live.view} view={view} strip />
         <Controls live={live} view={view} />
+        {/* The round's patterns as one compact line that wraps (no panel, no scrollbar). */}
+        {live.view.gameType === 'royale' ? (
+          <PatternsLine result={live.view} view={view} wrap />
+        ) : null}
       </section>
     </>
   );
@@ -171,10 +185,7 @@ function Ended({ live, view }: Seen): ReactElement {
     <>
       <section className="wide-col wide-left host-end">
         <FinalPlacement result={live.view} view={view} wide />
-        <div className="wide-links">
-          <EndActions host code={live.match.code} />
-          <ResultCallLink />
-        </div>
+        <EndActions host code={live.match.code} call />
       </section>
       <section className="wide-col wide-mid" data-sk-fit-fixed>
         <Prizes live={live} view={view} />

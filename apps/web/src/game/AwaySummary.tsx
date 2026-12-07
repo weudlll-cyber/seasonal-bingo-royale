@@ -102,7 +102,7 @@ export function AwaySummary({ away }: { readonly away: AwayState }): ReactElemen
   if (summary === null) return null;
   return (
     <section
-      className="sk-panel away-summary"
+      className="sk-panel sk-panel--bare away-summary"
       data-testid="away-summary"
       data-draws={summary.draws}
       aria-label="While you were away"

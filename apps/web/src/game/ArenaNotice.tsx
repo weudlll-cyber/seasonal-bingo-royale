@@ -43,8 +43,7 @@ export function ArenaNotice({
     return (
       <>
         <FinalPlacement result={live.view} view={view} profileHref={playerHref} />
-        <EndActions host={false} code={live.match.code} />
-        <ResultCallLink />
+        <EndActions host={false} code={live.match.code} call />
       </>
     );
   }
@@ -73,12 +72,12 @@ export function ArenaNotice({
         </>
       )}
       {live.match.quietUntil !== null ? (
-        <p className="sk-panel" role="status" data-testid="quiet-hours">
+        <p className="sk-panel sk-panel--bare" role="status" data-testid="quiet-hours">
           Quiet hours — the next number comes {whenText(live.match.quietUntil, Date.now())}.
         </p>
       ) : null}
       {live.match.waitingForHost ? (
-        <p className="sk-panel" role="status" data-testid="waiting-for-host">
+        <p className="sk-panel sk-panel--bare" role="status" data-testid="waiting-for-host">
           Waiting for the host to start round {view.currentRound + 2}
         </p>
       ) : null}

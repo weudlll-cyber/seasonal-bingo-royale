@@ -1,0 +1,127 @@
+# The arena look: "A2"
+
+Owner decisions of 2026-12-05 ("A, calm": no frames, more motion, a draw machine) and 2026-12-06 ("A2": the realistic machine, glossy balls everywhere, balls that drop into the card). Branch `feat/arena-look` (draft PR #93, not merged until the owner has looked). The rules the screens follow are in [docs/spec/01-game-design.md](../spec/01-game-design.md) §13 ("The arena look").
+
+## What is the kit's, what is the game's
+
+| The kit's, unchanged                                                                                                                        | The game's own (owner decision of 2026-11-20: a game keeps its look on its field)                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Top bar, game bar, dock with chat strip and call slot, start card, `ResultFrame`                                                            | The draw machine, the glossy balls (current, last numbers, card heads), "Last numbers"              |
+| Buttons and fields (`components.css`), notice strips, `ScrollBox` with its "More below" strip and, since v0.53.0, its thin scrollbar (K141) | The card (round cells, balls that drop in, rings), the patterns list, the won pill, the large place |
+| Tokens (text, surface, accent, the four season colours, `--sk-color-on-season`), fonts, the motion switch-off under reduced motion          | The standings list and the golden "moved up" mark                                                   |
+
+No kit token is overridden; no kit file is touched. Text uses the kit's text tokens only. The game's own colours below are decoration, or a fill under the kit's dark `--sk-color-on-season` text; the sweep's contrast check judges them in light and dark. **The chat strip keeps the kit's height** (owner decision of 2026-12-06): a per-game height is a kit wish collected for a later kit release; nothing of Bingo's own is built for it (docs/OPEN.md).
+
+## The draw machine
+
+`BallMachine` draws one SVG (viewBox 330 × 212, hidden from assistive technology; no bitmap, canvas or WebGL, no script per frame). Back to front:
+
+| Part         | What it is                                                                                                                                                                                                                             |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage light  | A soft glow behind it, decoration: a blue studio glow (about `rgb(70 150 255 / 55%)`) in the dark theme, a warm white one in the light theme; an elliptical floor shadow under the base                                                |
+| Stand        | A brushed-steel base (vertical gradient, light top edge), a short pillar, two arc legs outside the drum from its axle mounts down to the base                                                                                          |
+| Drum         | Clear acrylic: a glassy fill (highlight at the upper left, very low opacity in dark), a thick translucent rim with a thin white edge line and two specular arcs; 13 balls in the column colours rest in its lower half and hop lightly |
+| Spokes, hub  | Three clear spokes with small clamps at the rim turn once in about 9 s; the steel hub (radial gradient) does not turn                                                                                                                  |
+| Outlet, tube | An outlet at the drum's lower right and a clear tube (translucent body, a bright upper edge) that curves out and slopes down to the right, on two small steel posts                                                                    |
+
+The drum's diameter `--g` is 165 px at 1280 × 720 with the dock (the whole left column fits there), shrinks with the window's height to 80 px, and grows with it up to 208 px (times the fit's scale); the drawing is 2 g wide and 1.285 g high. On a phone it is the same drawing with `--g` = 6 rem at most, and, as before, only in windows 800 px high or more (a lower one shows the ball alone, so the whole card stays in view).
+
+**A draw:** a small ball drops out of the outlet, rolls (rotating) down the whole tube, at its end jumps up in an arc to the current ball's place, where the real ball grows to full size with a small overshoot and a short squash and then rests. `drawTiming.ts` gives the length (2.2 s at most, half the shortest gap between draws); `useDrawArrival` decides on the render in which a draw arrives whether it plays; a new draw, the pause or the end puts the ball at its final state. The draw is visible to play at once: the ball, the card's ring, the announcement and the speed-window bar are not delayed. Under reduced motion nothing moves and the ball is in place. The speed-window bar stays under the current ball.
+
+## The balls
+
+One look (`glossBall.css`): the column colour with a specular highlight at the upper left, darker edges, a soft drop shadow, and a white centre disc with the letter and number in dark text; a season ball shows its name where it fits, its icon where it does not. The current ball is about 100 px at 1280 × 720, the last five numbers (newest first) about 52 px, the B I N G O heads above a card about 36 px (24 px on a phone). The machine's balls carry no text. A card's marked cell becomes such a ball without the disc, in its column's colour, and drops in from above with a small bounce in about 0.55 s; every cell follows the one rule below ("The cell rule"); plain cells keep the soft fill; a drawn, unmarked number keeps its ring, dot and slow pulse. Cells grow with the fit where there is room, never below the floors (numbers 16 px, cells 42 px under the chat strip on the wide page, 44 px on a phone).
+
+Since kit v0.55.0 (K146, 2026-12-07) the current ball and the last numbers are the kit's glossy ball (`sk-ball`, face "tone": the label on the colour; the colour `--sk-ball-tone`, Bingo's former `--tone`; the last numbers on the kit's medium size token, the current ball at the machine's size). The marked cell and the B I N G O heads keep the same shading in Bingo's `glossBall.css`. The look did not change (sk-compare, 2026-12-07).
+
+## The game's colours
+
+| Use                               | Light                  | Dark                     |
+| --------------------------------- | ---------------------- | ------------------------ |
+| Stage light                       | warm white at 90 %     | `rgb(70 150 255 / 55%)`  |
+| Glass of the drum (highlight)     | white at 75 %          | white at 22 %            |
+| Rim of the drum                   | grey at 26 %           | white at 22 %            |
+| Steel                             | `#f2f5f9` to `#6f7a89` | the same                 |
+| The fifth column (O), the violet  | `#9a7fd1`              | `#9a7fd1`                |
+| Soft fill of a plain cell         | `rgb(20 23 28 / 6 %)`  | `rgb(255 255 255 / 8 %)` |
+| Hint ring of a drawn number       | `#9a6700` (golden)     | `#ffc14d`                |
+| Gold of "▲" and the moved-up glow | `#9a6700`              | `#ffc14d`                |
+
+The column tones are the four season colours of the kit (B spring, I summer, N autumn, G winter) and a strong violet (O, `#9a7fd1`, dark text 5.6:1).
+
+## How it is built
+
+- **Scope:** the class `arena-look` on the two arena roots (`WideArena`, and the stacked arena of `MatchScreen`) scopes every rule in `arenaLook.css`, `arenaCards.css`, `glossBall.css` and the machine's; the wide host console during a running match carries it too (owner decision of 2026-12-06: no panels, the machine with the current ball, the speed-window bar and the last numbers on the left, Draw next, the host/timed switch and Abort in the middle, the dense standings on the right). Components shared with other screens (`CurrentBall`, `WideBall`, `Standings`, `TapGrid`, `CardGrid`, `PatternsPanel`) take the look through optional props or data attributes and render as before without them.
+- **Machine:** `BallMachine` (SVG, `ballMachine.css` for its colours and motion); `ArenaBall` joins it with `CurrentBall`, which sits over the drawing where the small ball lands.
+- **Last numbers:** `LastNumbers` keeps every draw as a child of `draw-ticker` (older ones `hidden`), as the plain ticker does.
+- **Cards:** `TapGrid` and `CardGrid` mark each cell with its column's tone, its season and, in a live card, a drawn but unmarked cell (`data-drawn`); the look is CSS on those attributes and on the card's `--cell-*` values and the heads' `--letter-bg`.
+- **Patterns:** `PatternsPanel` shows "first: <name>" beside a pattern once someone was first (visible, 14 px, muted); the bonus in brackets and "still open" are for screen readers. `PatternWon` says "First <pattern>! +n" when the viewer was first, else "<pattern>! +n", with the points the server awarded (the playback fold keeps them per pattern, `award`).
+- **Standings:** `useRankMoves` compares the order of two draws; `RankRow` shows the golden "▲" ("moved up"); the row slides up 18 px with a golden glow of 1.2 s. The own row is not sticky: it has a glass background and, when it scrolls out of view, the kit's strip below the list shows it.
+- **Sweep:** the spokes, the hopping balls, the draw, the landing ball, a mark dropping in and the four ideas below are declared as intended motion (owner decision of 2026-12-06) in `e2e/acceptance/arenaMotion.ts`; the current ball's text follows the ball (`TEXT_SIZES`).
+- **Files:** `ballMachine.css` (size and motion) with `ballMachineArt.css` (colours), `arenaLook.css` (tones, machine size, ball text, last numbers) with `arenaStatus.css` (patterns, pill, place, standings), `arenaTogo.css`, `arenaRain.css`; none over 300 lines.
+
+## No frames on any screen
+
+(The kit's result frame is no longer an exception since the evening of 2026-12-06: see "The owner's test of 2026-12-06, evening".)
+
+Owner decision of 2026-12-06: no Bingo screen draws a border, a panel surface or a box shadow around its own parts: the lobby with My matches, registration and the waiting room, the round, the pause, the end of a match outside the kit's result frame, the host console, the new-match form, the leaderboard, the account and admin pages, Test a match and Verify. `src/frameless.css` makes the kit's `.sk-panel` a layout box only (none of the kit's own parts uses it); the pages drop their own boxes at the source (admin match, seasons overview, league stats, the cut screen, the create-form steps). Parts are told apart by space, the small uppercase caption or a thin line (lobby entries, admin matches, the create form's steps).
+
+**What stays framed, and whose it is:** the kit's header and game bar, the dock with its chat and call slot, StartCard and ResultFrame (kit parts); the controls (fields, buttons, the segmented switch, chips, the start tiles that show their selection by a border, the "out" badge); the alert strips (`.notice-strip`, the maintenance banner) and the floating popover of the log link (it needs a surface to read over the page); the player's own bingo card (`.live-card`, a card, not a frame). A kit wish candidate: a frameless variant of `.sk-panel` (`--bare`), so a game need not strip it. Delivered in kit v0.55.0 (K149, 2026-12-07): every Bingo panel is `sk-panel sk-panel--bare` (the notice strip keeps the kit's panel), and `frameless.css` keeps only the focus rule of a scrolling region. The caption is the kit's `sk-caption` since then (K147).
+
+## The type scale and the spacing
+
+Defined once in `src/typeScale.css` (Bingo's own rem values; no kit token is overridden; the 32 px font setting still scales them):
+
+| Role                     | Size                                         | Notes                                                                        |
+| ------------------------ | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| Page title (h1)          | 24-28 px, bold                               | `clamp(1.5rem, 1.1rem + 0.9vw, 1.75rem)`: 28 px at 1280 px, 24 px on a phone |
+| Section heading (h2, h3) | 18 px, bold                                  | lobby entry titles, "My matches", the pause's heading                        |
+| Caption                  | 14 px, bold, uppercase, letter-spaced, muted | over a part of a screen (Standings, Patterns this round)                     |
+| Body                     | 16 px                                        |                                                                              |
+| Secondary text           | 15 px, muted                                 | `.sbr-muted`, `small`                                                        |
+
+Line spacing: body 1.4, headings 1.2; lists have no extra margins; rows 2-6 px apart, sections 12-20 px (16 px). Dense lists use the kit's dense-list rule: rows 24 px high, 2 px apart (the standings in the round, the pause and the host console; My matches in the lobby; every `.rank-list`, the leaderboard table and the cut's names in the pause, owner decision of 2026-12-06). The lobby is a plain page: every entry is in it, the docked main scrolls it as a whole, no inner box of entries scrolls. The scale applies to the leaderboard, the account and every admin page through `typeScale.css`; the sweep knows it as intended text sizes (`TEXT_SIZES`). The current ball is the larger of the machine's size and the column's: 100 px at 1280 × 720 (measured), 68 px at 1278 × 629. Sizes that come from the kit and are left as they are: the header, game bar, dock, StartCard and ResultFrame texts, the buttons' and fields' own text, and the arena's fit sizes where `--sk-fit-font-size-*` scale the cards and numbers (the current ball and card numbers keep their own sizes).
+
+## The four ideas (owner decision of 2026-12-06)
+
+- **One to go:** the server says which cells would complete a pattern of this round (`ownOneToGo` in the live view and in the player's own frame, built from the domain's `oneToGoCells`; the screen computes nothing). Those open cells wear a thin golden ring (a shape, not colour alone) and breathe with a slow glow; the pattern's line pulses once and says "one to go" to a screen reader. Own card only. Under reduced motion the ring stays, nothing moves.
+- **Points count up:** `CountUp` rolls the place line's points and the standings rows' points to the new value in 0.6 s; a screen reader gets only the final value (the moving digits are hidden from it); off under reduced motion.
+- **Machine urgency:** in the last second of the speed window the spokes whirl twice (ending where they began) and the speed-window bar turns slightly red (the red is mixed from the bar's orange and the kit's danger colour); purely visual, timing and scoring untouched; off under reduced motion.
+- **Ball rain:** when the player wins the full card (classic) or the final (royale), 14 small glossy balls in the column colours fall over the cards for about two seconds, once per win; `pointer-events: none`, clipped to the cards' box so the chat is never covered, hidden from screen readers, not made under reduced motion.
+
+## The cell rule (owner decision of 2026-12-06)
+
+One rule for every card cell, a season cell included:
+
+| State             | Look                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Not drawn         | A plain grey cell. A season cell shows its season icon and a thin ring in its season colour, but is grey.                      |
+| Drawn, not marked | The grey cell with the golden pulsing ring and its dot (a shape and a motion, never colour alone).                             |
+| Marked            | A glossy ball in its tone (the column's, or a season cell's own season colour) with a small dark check badge at the top right. |
+
+A marked season cell draws its icon as the one-colour silhouette (the kit's `data-sk-mono`) in the dark ink, 14 px at least (16 px where the cell has room), under the number; the check badge (16 px) sits at the corner and covers neither the number nor the icon. The dark ink has at least 5:1 on all four season colours and the violet, in both themes (there is no ball dark enough to need white). Screen readers keep reading the season with the cell (the icon is a named image). The hint ring is golden (`--look-hint`); the one-to-go ring is the same gold but an outline outside the cell that breathes, so the two stay apart.
+
+## The ball beside the drawing (owner decision of 2026-12-06)
+
+On a wide page the current ball stands in the free room right of the draw machine's drawing, inside the left column, as large as that room allows (the room's width and the drawing's height; never over the card, which is the next column): about 100 px or more at 1280 × 720. A new draw: the small ball rolls down the tube and is gone at its end; there the real ball appears small and flies over into its place, growing on the way (`ball-fly`, the second half of the draw's time), and stays until the next draw. Fairness and timing are unchanged (the ball is in the page, with its number, from the draw's arrival); reduced motion puts it in place. The machine gets smaller by 29 px of height for each pattern beyond five so the left column never scrolls (`--patterns`). Files: `ballFlight.css`, `ArenaBall.tsx` (`beside`).
+
+## The match log dialog
+
+"Whole match log" is a real dialog (`role="dialog"`, `aria-modal`) rendered into the page's body so no layout box can shrink it: its own surface and border, the page dimmed behind it by the kit's scrim, a heading, Close at its top right, focus moved into it and back to the link on close, Escape closes it. The same on the player's and the host's page.
+
+## The owner's test of 2026-12-06, evening
+
+Decisions of that evening, as facts:
+
+- **Lobby.** The lines between the "My matches" rows are 2 px and one step darker than the other dividers (`--sbr-rule`: the border colour a quarter toward the text colour, in both themes). The finished and cancelled entries have the same line between them; their heading is a section heading like "My matches" (same size, weight and colour) with a thin full-width line above it. The open and running cards have no line between them. The TEST and LIVE badges stand centred on the title's line and are the same size (2026-12-06, late evening: they sat high on the baseline like a superscript); in a "My matches" row the TEST badge stands apart from the title and no taller than the row; on the host's waiting page it stands beside the title.
+- **"More below" is a soft fade.** At the bottom edge of a scrolling box the kit's strip (a solid surface band with a border line) is replaced, by Bingo's own CSS (`scrollFade.css`, after the kit), with a fade from transparent to the page background, 2.5 rem high, with the text in its solid lower part. Since kit v0.54.0 (K143, 2026-12-07) the fade is the kit's own and Bingo's override is gone: clear at the top, the page colour (`--sk-scroll-fade`) from 45 % down, so nothing of the next row shows through the words; Bingo's scroll boxes stand on the page, so none sets `--sk-scroll-fade`.
+- **Balls.** The current ball and the "Last numbers" balls are the glossy ball in the column's tone with the number on the tone (no white disc; the white centre stays only on the B I N G O heads). "Last numbers" is always one row of five (a grid of five equal columns that shrinks with the column, 52 px at most), the oldest dropping out on the right; the column letter stands small above the number (on a phone, where every pixel counts, beside it). Its heading "Last numbers" shows only when a ball is listed under it (2026-12-06, late evening): at the first draw the current ball is the only one, so there is no heading, on the host console and the spectator screen alike.
+- **Season cells on the small read-only cards** (opponents, spectators, a bot's card): the ring encloses only the number; the season icon is a small badge (18 px, its own season colour, the dark silhouette 14 px) on the ring's top-right edge, so no line crosses it, in both states; in the right-hand column (O) it stands on the top-left edge, so it does not stick out past the card (2026-12-06, late evening). The player's own card keeps its icon under the number.
+- **Host console and spectator.** Patterns on the host console are one compact line under the host's controls ("Patterns this round: 1 row 100 pts · …", `PatternsLine` with `wrap`; owner decision of 2026-12-06, no scrollbar): it wraps like text at a large font, never scrolls, no box; where its last line would be cut by the box that clips it (the docked console at 24 px) it is left out there, it stays on the spectator screen. The columns that scroll show the kit's thin scrollbar rule (`thinScrollbars.css`: thin and transparent until the pointer is over the box or it has focus). "Top of the round" rows and the final placement's rows are plain rows with thin dividers, no grey box per row. A player's name is never broken inside (no hyphen break, no ellipsis): it moves to the next line as a whole. The own row in the strip below the standings stays on one line: the small "out" badge and the points; the long text ("out in cut 1 · 0 pts") is its tooltip and its text for screen readers.
+- **Check badge.** A marked cell's check is a white disc with a dark check and a thin dark rim, visible on the dark page as on the light one (2026-12-06, late evening: the dark disc vanished in the dark theme).
+- **Final result page.** No frame (since kit v0.54.0 the kit's `<ResultFrame frameless />`, K144; before, Bingo stripped the cards in `frameless.css`), one list with thin dividers; places 1 to 3 are normal rows with a small glossy gold, silver or bronze medal (the season colours and the text colours, no new fixed colour) before the name; the line "You finished #N of M" is gone (the big place stays in the player's status); "Back to the call" is a button in the row of "Back to the lobby" and "Verify this match": it stands first, all buttons are one row where their box holds them (narrower side padding, 44 px high), else one under the other, never one button alone on a second line (2026-12-06, late evening).
+- **The docked chat strip** is 150 px high in a desktop window under 760 px high (2026-12-06; the kit's `--sk-dock-low-height`, K142, kit v0.54.0).
+
+## Left for the owner
+
+Listed in docs/MORNING.md.

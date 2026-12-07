@@ -30,13 +30,15 @@ interface LiveCardProps {
   readonly draws: readonly number[];
   readonly roundOver: boolean;
   readonly canTap: boolean;
+  // The cells one number from a pattern of this round (the server says which).
+  readonly toGo?: readonly number[];
 }
 
 // The line under the card before the first tap.
 const HINT = 'Tap a drawn number on your card.';
 
 export function LiveCard(props: LiveCardProps): ReactElement {
-  const { code, cardIndex, card, marks, draws, roundOver, canTap } = props;
+  const { code, cardIndex, card, marks, draws, roundOver, canTap, toGo = [] } = props;
   const [feedback, setFeedback] = useState(HINT);
   const [lastTapped, setLastTapped] = useState<number | null>(null);
   const tap = (cell: number): void => {
@@ -61,7 +63,14 @@ export function LiveCard(props: LiveCardProps): ReactElement {
   };
   return (
     <section className="live-card" aria-label={`Your card ${String(cardIndex + 1)}`}>
-      <TapGrid card={card} marks={marks} lastTapped={lastTapped} onTap={tap} />
+      <TapGrid
+        card={card}
+        marks={marks}
+        lastTapped={lastTapped}
+        onTap={tap}
+        drawn={draws}
+        toGo={toGo}
+      />
       {canTap ? (
         <p
           className="live-card-feedback"

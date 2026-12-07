@@ -22,7 +22,11 @@ export function YourMatches(): ReactElement | null {
   const mine = (matches ?? []).filter(manageable);
   if (mine.length === 0) return null;
   return (
-    <section className="sk-panel sbr-stack" data-testid="your-matches" aria-label="Your matches">
+    <section
+      className="sk-panel sk-panel--bare sbr-stack"
+      data-testid="your-matches"
+      aria-label="Your matches"
+    >
       <h2>Your matches</h2>
       <ul className="own-matches">
         {mine.map((m) => (

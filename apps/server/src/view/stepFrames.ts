@@ -24,7 +24,13 @@ import { changesPlayers, matchSummary, viewerView } from '../http/routes/matchVi
 import { liveEvent } from './clientEvents.js';
 import { EMPTY_CARD } from './clientView.js';
 import type { LiveEntry } from './liveViews.js';
-import { buildWatchView, rankedIn, watches, type WatchQuery } from './watchView.js';
+import {
+  buildOwnOneToGo,
+  buildWatchView,
+  rankedIn,
+  watches,
+  type WatchQuery,
+} from './watchView.js';
 
 interface StepInput {
   readonly match: LoadedMatch;
@@ -110,6 +116,7 @@ function playerParts(input: OwnInput, player: { id: string; name: string }) {
   const cards = ownCards(input.room, replay.renamed, player.name);
   const parts: Partial<LiveOwnFrame> = {
     status: { from, entries: timeline.slice(from) },
+    oneToGo: buildOwnOneToGo(input.step.match.state, player.id),
     ...(Object.keys(cards).length === 0 ? {} : { cards }),
     ...(input.room.view.players === undefined
       ? {}

@@ -60,11 +60,11 @@ describe('season marks', () => {
     expect(set.querySelectorAll('[data-earned="false"]')).toHaveLength(2);
   });
 
-  it('puts four marks on each podium step of a royale', () => {
+  it('puts four marks on each of the first three rows of a royale final placement', () => {
     const result = royaleFixture();
     render(<FinalPlacement result={result} view={playbackAt(result, result.events.length)} />);
-    const steps = document.querySelectorAll('.podium-step');
-    expect(steps).toHaveLength(3);
-    for (const step of steps) expect(step.querySelectorAll('[data-season]')).toHaveLength(4);
+    const rows = [...document.querySelectorAll('[data-testid^="final-row-"]')].slice(0, 3);
+    expect(rows).toHaveLength(3);
+    for (const row of rows) expect(row.querySelectorAll('[data-season]')).toHaveLength(4);
   });
 });

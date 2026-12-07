@@ -35,7 +35,11 @@ export function StepUp(props: {
       });
   };
   return (
-    <section className="sk-panel sbr-stack" aria-labelledby="step-up-title" data-testid="step-up">
+    <section
+      className="sk-panel sk-panel--bare sbr-stack"
+      aria-labelledby="step-up-title"
+      data-testid="step-up"
+    >
       <h2 id="step-up-title">Confirm it is you</h2>
       <p>
         Your last confirmation is more than 10 minutes old. Enter the code from your authenticator

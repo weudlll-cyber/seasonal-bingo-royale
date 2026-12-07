@@ -146,8 +146,7 @@ function HostLive({
       {view.finished ? (
         <div className="sbr-stack host-end">
           <FinalPlacement result={result} view={view} />
-          <EndActions host code={live.match.code} />
-          <ResultCallLink />
+          <EndActions host code={live.match.code} call />
         </div>
       ) : null}
       {/* Ball, drawn numbers and the newest lines beside the controls; the standings in
@@ -201,7 +200,7 @@ function BetweenRounds({
 
 function NotYourMatch({ code }: { readonly code: string }): ReactElement {
   return (
-    <section className="sk-panel sbr-stack" data-testid="not-your-match">
+    <section className="sk-panel sk-panel--bare sbr-stack" data-testid="not-your-match">
       <h1>Only the host can run this match</h1>
       <p className="sbr-muted">You are signed in with another account. You can watch the match.</p>
       <a className="sk-btn sk-btn--primary" href={hrefOf({ name: 'match', code })}>

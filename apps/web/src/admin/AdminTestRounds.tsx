@@ -91,7 +91,7 @@ export function AdminTestRounds({ rounds, onChanged }: Props): ReactElement {
       });
   };
   return (
-    <section className="sk-panel sbr-stack" aria-labelledby="admin-tests-title">
+    <section className="sk-panel sk-panel--bare sbr-stack" aria-labelledby="admin-tests-title">
       <h2 id="admin-tests-title">Test rounds</h2>
       <p className="sbr-muted">
         Started while the website shows the game as "Coming soon". They count nowhere and only

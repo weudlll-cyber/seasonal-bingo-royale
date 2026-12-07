@@ -22,7 +22,7 @@
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
 import { ScrollBox, useFitScale } from '@seasonal/kit/react';
-import type { ReactElement } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 
 import { CutScreen } from '../components/CutScreen.js';
 import { FinalNotice } from '../components/FinalNotice.js';
@@ -47,6 +47,7 @@ import { whenText } from './Registration.js';
 import type { LiveState } from './useLiveMatch.js';
 import { WideBall } from './WideBall.js';
 import './wide.css';
+import './arenaLook.css';
 
 export interface WideArenaProps {
   readonly live: LiveState;
@@ -87,7 +88,7 @@ export function WideArena(props: WideArenaProps): ReactElement {
     // data-seq: the server's event number this screen shows (the play-through compares it).
     <div
       ref={fitted}
-      className="arena wide fit-window"
+      className="arena arena-look wide fit-window"
       data-sk-game="bingo"
       data-testid="arena"
       data-seq={live.seq}
@@ -141,16 +142,17 @@ function Notices({ live, view }: Seen): ReactElement {
 function RoundLeft(seen: Seen): ReactElement {
   const { live, view, watching } = seen;
   const tapping = !watching && live.view.markingMode !== 'auto';
+  // The column never scrolls: the machine gets smaller by the room each pattern beyond five takes
+  // (./arenaLook.css, owner decision of 2026-12-06).
+  const patterns = live.view.stagePlan[view.roundStage]?.activePatterns.length ?? 0;
   return (
-    <section className="wide-col wide-left" data-sk-fit-fixed>
+    <section
+      className="wide-col wide-left"
+      style={{ '--patterns': patterns } as CSSProperties}
+      data-sk-fit-fixed
+    >
       <Notices {...seen} />
-      <WideBall
-        result={live.view}
-        view={view}
-        tapping={tapping}
-        // A player still in: as many as two rows hold; a watcher: the last five.
-        last={watching ? 5 : 10}
-      />
+      <WideBall result={live.view} view={view} tapping={tapping} last={5} match={live.match} />
       <Goals {...seen} />
       <MatchLogLink banners={view.banners} />
     </section>
@@ -225,6 +227,7 @@ function Right(seen: Seen & { readonly status: boolean }): ReactElement {
         view={view}
         onFollow={watching ? follow : undefined}
         profileHref={playerHref}
+        showMoves
       />
     </aside>
   );
@@ -237,10 +240,7 @@ function ResultColumns(seen: Seen): ReactElement {
     <>
       <section className="wide-col wide-left">
         <FinalPlacement result={live.view} view={view} profileHref={playerHref} wide />
-        <div className="wide-links">
-          <EndActions host={false} code={live.match.code} />
-          <ResultCallLink />
-        </div>
+        <EndActions host={false} code={live.match.code} call />
       </section>
       {owner === undefined ? null : (
         <section

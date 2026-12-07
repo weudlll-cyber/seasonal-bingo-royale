@@ -23,7 +23,8 @@
   }
 
   .wide-left .arena-ball .ball {
-    --ball-size: calc(var(--fit, 1) * min(5.5rem, 12.5vh));
+    --ball-today: calc(var(--fit, 1) * min(5.5rem, 12.5vh));
+    --ball-size: var(--ball-today);
   }
 
   /* The small ball takes the smaller step, so its number stays inside. */
@@ -57,7 +58,8 @@
    column holds all of its parts, and smaller cells, so all four watched cards are whole. */
 @media (max-height: 649px) {
   .wide-left .arena-ball .ball {
-    --ball-size: calc(var(--fit, 1) * 4.25rem);
+    --ball-today: calc(var(--fit, 1) * 4.25rem);
+    --ball-size: var(--ball-today);
   }
 
   .wide-left .arena-ticker p {
@@ -66,10 +68,6 @@
 
   .wide-left .side-panel {
     padding-block: calc(var(--fit, 1) * 0.25rem);
-  }
-
-  .wide .side-panel h3 {
-    margin: 0;
   }
 
   .wide .pattern-rows {
@@ -101,15 +99,16 @@
   }
 }
 
-/* Lower still (1024×600 and the like): the kit's smaller type step for the title and the
-   panels' headings, one row of numbers. */
+/* Lower still (1024×600 and the like): the kit's smaller type step for the title, one row of
+   numbers (the panels' captions are the kit's at every height). */
 @media (max-height: 619px) {
   .wide .match-head h1 {
-    font-size: var(--sk-fit-font-size-lead);
+    font-size: var(--sbr-fs-section);
   }
 
   .wide-left .arena-ball .ball {
-    --ball-size: calc(var(--fit, 1) * 4rem);
+    --ball-today: calc(var(--fit, 1) * 4rem);
+    --ball-size: var(--ball-today);
   }
 
   .wide-left {
@@ -118,11 +117,6 @@
 
   .wide-left .arena-ticker .draw-ticker {
     max-height: calc(max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem)) + 0.25rem);
-  }
-
-  .wide :is(.side-panel, .standings-panel) h3 {
-    margin: 0;
-    font-size: var(--sk-fit-font-size-body);
   }
 
   .wide .pattern-rows {

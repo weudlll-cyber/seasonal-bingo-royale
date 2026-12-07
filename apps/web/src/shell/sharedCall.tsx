@@ -16,6 +16,11 @@ import { createContext, useContext, type ReactElement } from 'react';
 
 export const SharedCallContext = createContext<number | null>(null);
 
-export function ResultCallLink(): ReactElement {
-  return <BackToCall callId={useContext(SharedCallContext)} />;
+export function ResultCallLink({ className }: { readonly className?: string }): ReactElement {
+  const callId = useContext(SharedCallContext);
+  return className === undefined ? (
+    <BackToCall callId={callId} />
+  ) : (
+    <BackToCall callId={callId} className={className} />
+  );
 }

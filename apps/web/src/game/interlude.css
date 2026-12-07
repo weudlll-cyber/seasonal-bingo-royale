@@ -13,7 +13,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sk-space-2);
-  border-left: 4px solid var(--sk-color-accent);
 }
 
 .interlude-head {
@@ -43,14 +42,19 @@
 .interlude-names {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sk-space-1);
+  gap: 0.25rem var(--sk-space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The cut's names are dense: 24 px high. */
 .interlude-names li {
-  padding: 0.1rem 0.5rem;
+  /* A name moves to the next line as a whole (owner decision of 2026-12-06, evening). */
+  white-space: nowrap;
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+  line-height: 1.5rem;
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface-2);
 }

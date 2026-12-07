@@ -1,0 +1,219 @@
+/**
+ * @file   apps/web/src/game/arenaCards.css
+ * @module web/game
+ * @brief  The cards of the arena look "A2": round cells, glossy heads, balls that drop in, rings.
+ *
+ * Responsibility: the player's card and the watched cards without a frame (owner decisions of
+ *                 2026-12-05 and 2026-12-06). Cells are round with a soft fill and no border; B I
+ *                 N G O stand above the columns as glossy balls (./glossBall.css shades them); a
+ *                 season cell is grey until marked (its icon and a thin season ring show); a drawn
+ *                 number not yet marked shows a golden ring with a dot in its corner and a slow
+ *                 pulse (never colour alone); a mark turns any cell into a glossy ball in its
+ *                 tone (a season cell's own colour) with a small dark check badge, dropping in
+ *                 from above with a small bounce in 0.55 s. The sizes stay what
+ *                 ./liveCard.css, ./wideCards.css and ./watch.css set (numbers 16 px, cells
+ *                 42/44 px floors): only look is set here, through the card's `--cell-*` values
+ *                 (../components/CellFace) and the cells' data attributes (../components/OwnerCard).
+ * Used by:        ./arenaLook.css (@import)
+ * Spec:           docs/spec/01-game-design.md §4, §13; docs/concepts/arena-look.md
+ */
+
+/* The card stands on the page: no surface, no padding box, no shadow. */
+.arena-look .live-card {
+  --cell-bg: var(--look-soft);
+  --cell-free-bg: var(--look-soft);
+  --cell-ink: var(--sk-color-text);
+  --cell-radius: 50%;
+  /* A mark's fill is the cell's ::before (below), so the cell itself stays clear. */
+  --cell-marked-bg: transparent;
+  --cell-marked-ink: var(--sk-color-on-season);
+  --cell-marked-ring: transparent;
+
+  background: none;
+  box-shadow: none;
+  color: var(--sk-color-text);
+}
+
+.arena-look .live-card-feedback {
+  color: var(--sk-color-text-muted);
+  font-weight: var(--sk-font-weight-normal, 400);
+}
+
+/* B I N G O as glossy balls (./glossBall.css gives the shading): 36 px on a wide page (the cell's
+   width where that is less), 24 px on a phone, where every pixel of the card counts. */
+.arena-look .live-card [data-testid='bingo-letter'] {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  box-sizing: border-box;
+  width: min(2.25rem, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.arena-look:not(.wide) .live-card [data-testid='bingo-letter'] {
+  width: min(1.5rem, 100%);
+}
+
+/* A cell: round, its content above its own fill (the owner's buttons and the watched cards). */
+.arena-look .live-card [data-marked] {
+  position: relative;
+  isolation: isolate;
+}
+
+/* One rule for every cell (owner decision of 2026-12-06): not drawn, a plain grey cell; drawn and
+   not marked, the golden pulsing ring and its dot; marked, a glossy ball in its tone (the
+   column's, a season cell's own season colour) with a small dark check badge. A season cell is
+   grey until it is marked, with its icon and the thin ring in its season colour (the cell's own
+   border); marked, its icon is drawn larger in the dark ink and the badge is at the top right,
+   clear of the number and the icon. */
+.arena-look .own-cards .live-card {
+  --cell-icon: max(0.875rem, min(1rem, calc(var(--cell-size) - var(--cell-font) - 6px)));
+}
+
+/* A mark turns the cell into a glossy ball in its column's tone (./glossBall.css): it drops in
+   from above with a small bounce in 0.55 s. */
+.arena-look .live-card [data-marked='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.arena-look .live-card button.sbr-anim-mark {
+  animation: none;
+}
+
+.arena-look .live-card button.sbr-anim-mark::before {
+  animation: look-drop 0.55s ease-in both;
+}
+
+/* The badge shows once the ball has landed. */
+.arena-look .live-card button.sbr-anim-mark::after {
+  animation: look-badge 0.2s ease-out 0.5s both;
+}
+
+@keyframes look-badge {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes look-drop {
+  0% {
+    transform: translateY(-140%) scale(0.85);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(0) scale(1.1, 0.88);
+    animation-timing-function: ease-out;
+  }
+  75% {
+    transform: translateY(-9%) scale(0.97, 1.04);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* A marked cell wears a small check badge at its top right: a white disc with a dark check and a
+   thin dark rim, so it reads on the dark page (a dark disc vanished there, owner test of
+   2026-12-06) as well as on the light one and on the ball's colour. The tokens are the kit's
+   fixed `--sk-color-on-season` ink and white, in both themes. */
+.arena-look .live-card button[data-marked='true']::after {
+  content: '✓';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--sk-color-on-season);
+  color: var(--sk-color-on-season);
+  font-size: 0.875rem;
+  font-weight: var(--sk-font-weight-strong);
+  line-height: 1;
+}
+
+/* A drawn, unmarked number: a ring in the hint colour that pulses slowly, and a dot in the
+   corner, so the hint is a shape and a motion as well as a colour. */
+.arena-look .live-card button[data-drawn='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 3px solid var(--look-hint);
+  border-radius: 50%;
+  animation: look-pulse 2.4s ease-in-out infinite;
+}
+
+.arena-look .live-card button[data-drawn='true']::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--look-hint);
+}
+
+@keyframes look-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.55;
+  }
+}
+
+/* A small read-only card's season cell: the ring (the cell's own border) encloses the number only;
+   the season icon is a badge on the ring's top-right edge, on its own season colour, with the dark
+   silhouette of the kit's one-colour form, so no line crosses it and it reads in both states and
+   both themes (owner decision of 2026-12-06, evening). It stands above a drawn cell's hint ring
+   and dot (z-index 1, 2): the dot is inside the ring, the badge on its edge. */
+.arena-look .live-card .cell-season-badge {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+}
+
+/* In the right-hand column (O, the lilac tone) the badge stands on the ring's top-left edge: at the
+   top right it stuck out past the card's edge (owner decision of 2026-12-06, evening). The cell
+   to its left is a different column, so the badge sits in the gap and over no number. */
+.arena-look .live-card [data-tone='lilac'] .cell-season-badge {
+  right: auto;
+  left: -0.4rem;
+}
+
+/* The watched cards: the same cells, as today without their frame. */
+.arena-look .watch-card.live-card {
+  border-radius: 0;
+}

@@ -39,13 +39,14 @@ import {
   sweep,
   type AxeFinder,
   type Check,
-  type IntendedPart,
   type Size,
   type VisibleFloor,
 } from '@seasonal/kit/testing';
 
 import { REPO_ROOT } from '../devStack.js';
+import { ARENA_MOTION } from './arenaMotion.js';
 import { probe } from './fitProbe.js';
+import { TARGETS, TEXT_SIZES } from './kitSweepParts.js';
 import { SCAN, scanScreen } from './scrollScan.js';
 
 const sizeOf = (name: string): Size => {
@@ -95,14 +96,16 @@ export function sweepFindings(): string[] {
     .filter((line) => line !== '' && !/^(SEEN|DIVIDER) /.test(line));
 }
 
-// The screens meant to fit (K127): a lobby with a few matches, every match screen; the pages
-// without a match scroll like any page.
-const FITS = /lobby|waiting-room|royale|classic|round|spectator|interlude|results/;
+// The screens meant to fit (K127): every match screen; the lobby scrolls as a page (owner decision
+// of 2026-12-06), the pages without a match like any page.
+const FITS = /waiting-room|royale|classic|round|spectator|interlude|results/;
 
-// Such a screen in a desktop window at 16 px: neither the page nor the game area scrolls.
+// Such a screen in a desktop window at 16 px: neither the page nor the game area scrolls; the
+// lobby's game area may, its page never (owner decision of 2026-12-06).
 async function scrollLines(page: Page, screen: string): Promise<string[]> {
   const width = page.viewportSize()?.width ?? 0;
-  if (width < 960 || !FITS.test(screen)) return [];
+  const lobby = /^website-.*lobby/.test(screen);
+  if (width < 960 || !(FITS.test(screen) || lobby)) return [];
   const scrolls = await page.evaluate(() => {
     if (getComputedStyle(document.documentElement).fontSize !== '16px') return [];
     const over = (el: Element | null, name: string) =>
@@ -114,7 +117,7 @@ async function scrollLines(page: Page, screen: string): Promise<string[]> {
       ...over(document.querySelector('.sk-docked-main'), 'the game area'),
     ];
   });
-  return scrolls;
+  return lobby ? scrolls.filter((line) => line.includes('the page')) : scrolls;
 }
 
 // The development badge may lie over the test page's text (owner decision of 2026-11-30): it is
@@ -156,6 +159,15 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
     sizes: DESKTOPS,
   },
   {
+    // The lobby: its first two match entries whole at every size, with the dock.
+    on: /lobby-open/,
+    selector: '[data-testid="lobby-list"] > .lobby-item',
+    least: 2,
+    first: true,
+    decision: 'owner decision of 2026-12-06',
+    sizes: DESKTOPS,
+  },
+  {
     // The top 4 in a round and between rounds (a followed card stands alone).
     on: /spectator-4|interlude-spectator/,
     selector: '[data-testid="watch-cards"] .watch-card',
@@ -165,7 +177,7 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
   },
   {
     on: /^website-results-/,
-    selector: '.sk-result .podium-step, .sk-result .rank-row',
+    selector: '.sk-result .rank-row',
     least: 7,
     // The first 7 places, counted after the result's own scroller has brought them into view
     // (kit v0.50.1, K138): a game's floor above the kit's 3. The kit's own check of the first 3
@@ -174,27 +186,6 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
     first: true,
     decision: 'owner decision of 2026-11-24',
     sizes: [sizeOf('1280x720')],
-  },
-];
-
-// Text whose size follows its component, outside the kit's four tokens (G1 speaks of the wide
-// screens, which use them; phones and large fonts keep their screens): the ball's number and
-// letter take their size from the ball so they stay inside it, and a card's numbers follow its
-// cells, 16 px at least.
-const TEXT_SIZES: readonly IntendedPart[] = [
-  {
-    selector: '[data-testid="current-ball"] [class^="ball-"]',
-    decision: 'owner decision of 2026-11-01',
-  },
-  { selector: '[data-testid^="owner-cell-"]', decision: 'owner decision of 2026-11-20' },
-];
-
-// The own card's cells under the chat strip on a wide page stay 42 px, so the board is whole;
-// elsewhere a cell under 44 px is still a finding.
-const TARGETS: readonly IntendedPart[] = [
-  {
-    selector: '.sk-docked-main .wide [data-testid^="owner-cell-"]',
-    decision: 'K18, owner decision of 2026-11-27',
   },
 ];
 
@@ -213,9 +204,7 @@ const floorsOf = (screen: string): VisibleFloor[] =>
 // each result screen showed.
 export async function dividerWithinFloor(page: Page, screen: string): Promise<boolean> {
   const before = await page.evaluate(() => {
-    const parts = [
-      ...document.querySelectorAll('.sk-result :is(.podium-step, .rank-row, .rank-divider)'),
-    ];
+    const parts = [...document.querySelectorAll('.sk-result :is(.rank-row, .rank-divider)')];
     return parts.findIndex((part) => part.classList.contains('rank-divider'));
   });
   const within = before > 0 && before < 7;
@@ -261,7 +250,7 @@ export async function kitLooks(
   try {
     const floors = floorsOf(screen);
     if (screen.startsWith('website-results-')) await dividerWithinFloor(page, screen);
-    const named = { name: screen, open: shown, floors };
+    const named = { name: screen, open: shown, floors, intendedMotion: ARENA_MOTION };
     const looks = await sweep(page, [named], {
       axe: finderOf(screen),
       intendedTextSizes: TEXT_SIZES,

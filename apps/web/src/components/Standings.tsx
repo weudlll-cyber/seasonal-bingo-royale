@@ -11,15 +11,26 @@
  *                 (from the server); order and rule as 01 §7.5. The list scrolls on its own: a
  *                 named tab stop (WCAG 2.1.1). With `onFollow` (out player or spectator, D24)
  *                 names of players still in are buttons, else links to profiles (`profileHref`).
- * Depends on:     react, @seasonal/kit/react (useScrollHint), ./RankRow, ../playback, ../shell/session (useScreens),
+ *                 With `showMoves` a row that moved up since the draw before wears a "▲"
+ *                 (./useRankMoves).
+ * Depends on:     react, @seasonal/kit/react (useScrollHint), ./RankRow, ./useRankMoves, ../playback, ../shell/session (useScreens),
  *                 ../types,
  *                 ./matchSide.css
  * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23, D24), docs/spec/15-implementation-plan.md WP-08
  */
-import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 
+import { CountUp } from './CountUp.js';
 import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
+import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
 import './matchSide.css';
@@ -33,10 +44,17 @@ interface StandingsProps {
   readonly onFollow?: ((accountId: string) => void) | undefined;
   // Names link to profiles (the live match screen).
   readonly profileHref?: ProfileHref | undefined;
+  // Mark the rows that moved up since the draw before (the player's and spectator's screens).
+  readonly showMoves?: boolean;
 }
 
-export function Standings({ result, view, onFollow, profileHref }: StandingsProps): ReactElement {
+export function Standings(props: StandingsProps): ReactElement {
+  const { result, view, onFollow, profileHref, showMoves = false } = props;
   const royale = result.gameType === 'royale';
+  const moved = useRankMoves(
+    view.standings.map((p) => p.accountId),
+    view.drawsSoFar.length,
+  );
   const final = royale && result.stagePlan[view.currentStage]?.kind === 'final';
   const rows = useScreens().standingsRows;
   const shown = view.standings.filter((p, i) => i < rows || p.isOwner);
@@ -54,11 +72,12 @@ export function Standings({ result, view, onFollow, profileHref }: StandingsProp
       onFollow={onFollow}
       href={profileHref?.(player.accountId) ?? null}
       pinned={pin}
+      moved={showMoves && moved.has(player.accountId)}
     />
   );
   return (
-    <section className="sk-panel standings-panel" data-testid="standings-panel">
-      <h3>Standings</h3>
+    <section className="sk-panel sk-panel--bare standings-panel" data-testid="standings-panel">
+      <h3 className="sk-caption">Standings</h3>
       {/* The rows scroll inside the panel: a list with a name and a tab stop, so a keyboard can
           scroll it (WCAG 2.1.1); a region role would take the rows out of the list. */}
       <ol
@@ -124,14 +143,47 @@ interface RowProps {
   readonly href: string | null;
   // The copy of the viewer's row in the strip below the list.
   readonly pinned: boolean;
+  readonly moved: boolean;
+}
+
+// The row's note and whether it already says "out": in the final an out row names its cut and
+// points; in the strip below the list that stays on one line (the small "out" badge and the points,
+// the long text as the row's tooltip and for screen readers; owner decision of 2026-12-06, evening).
+function rowNote(
+  player: PlayerView,
+  noted: boolean,
+  pinned: boolean,
+): { readonly note: ReactNode; readonly outNoted: boolean } {
+  const points = player.outPoints ?? player.points;
+  const long = `out in cut ${String(player.eliminatedCut)} · ${String(points)} pts`;
+  if (noted && pinned) {
+    return {
+      note: (
+        <span title={long}>
+          {String(points)} pts<span className="sbr-visually-hidden">, {long}</span>
+        </span>
+      ),
+      outNoted: false,
+    };
+  }
+  if (noted) return { note: long, outNoted: true };
+  return {
+    note: (
+      <>
+        <CountUp value={player.points} /> pts
+      </>
+    ),
+    outNoted: false,
+  };
 }
 
 function PlayerRow(props: RowProps): ReactElement {
   const { rank, player, showSeasons, outNote, onFollow } = props;
-  const noted = outNote && player.eliminatedCut !== null;
-  const note = noted
-    ? `out in cut ${String(player.eliminatedCut)} · ${String(player.outPoints ?? player.points)} pts`
-    : `${String(player.points)} pts`;
+  const { note, outNoted } = rowNote(
+    player,
+    outNote && player.eliminatedCut !== null,
+    props.pinned,
+  );
   return (
     <RankRow
       rank={rank}
@@ -141,7 +193,8 @@ function PlayerRow(props: RowProps): ReactElement {
       seasons={showSeasons ? player.seasons : null}
       own={player.isOwner}
       out={player.eliminated}
-      outNoted={noted}
+      outNoted={outNoted}
+      moved={props.moved}
       onSelect={
         onFollow === undefined || player.eliminated
           ? undefined

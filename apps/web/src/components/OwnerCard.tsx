@@ -10,7 +10,8 @@
  *                 playback. With `auto` the card shows the server's marks. The parent remounts it
  *                 per round; between rounds the last number stays and every tap is refused.
  *                 It wears the live player screen's card look (../game/liveCard.css, imported
- *                 by ../game/arena.css).
+ *                 by ../game/arena.css); its cells carry their column's tone, and in a live
+ *                 match a drawn, unmarked cell says so (`drawn`, ../game/arenaLook.css).
  * Depends on:     react, ./BingoHeader, ./CellFace, ../manualMarking, ../useReducedMotion, ../types,
  *                 ../game/arena.css
  * Used by:        ./OwnerArea; TapGrid also by the live card (../game/LiveCard)
@@ -30,7 +31,7 @@ import {
   type ManualState,
 } from '../manualMarking.js';
 import { useReducedMotion } from '../useReducedMotion.js';
-import { ballLabel, type Card, type QuickTestResult } from '../types.js';
+import { ballLabel, columnTone, type Card, type QuickTestResult } from '../types.js';
 import '../game/arena.css';
 
 interface OwnerCardProps {
@@ -138,9 +139,41 @@ interface TapGridProps {
   readonly marks: readonly boolean[];
   readonly lastTapped: number | null;
   readonly onTap: (index: number) => void;
+  // The numbers drawn so far (the live card): a drawn cell not yet marked is `data-drawn`, which
+  // the arena look rings and pulses. The Test a match passes none.
+  readonly drawn?: readonly number[];
+  // The cells that would complete a pattern of this round ("one to go", from the server): an
+  // open one is `data-togo`, which the arena look rings and breathes.
+  readonly toGo?: readonly number[];
 }
 
-export function TapGrid({ card, marks, lastTapped, onTap }: TapGridProps): ReactElement {
+// The hints an open cell wears: a drawn number not yet marked, a cell one number from a pattern.
+function cellHints(
+  cell: Card['cells'][number],
+  index: number,
+  marked: boolean,
+  lists: {
+    readonly drawn?: readonly number[] | undefined;
+    readonly toGo?: readonly number[] | undefined;
+  },
+): { 'data-drawn'?: 'true'; 'data-togo'?: 'true' } {
+  if (marked) return {};
+  return {
+    ...(cell.kind !== 'free' && lists.drawn?.includes(cell.value) === true
+      ? { 'data-drawn': 'true' as const }
+      : {}),
+    ...(lists.toGo?.includes(index) === true ? { 'data-togo': 'true' as const } : {}),
+  };
+}
+
+export function TapGrid({
+  card,
+  marks,
+  lastTapped,
+  onTap,
+  drawn,
+  toGo,
+}: TapGridProps): ReactElement {
   const reduced = useReducedMotion();
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, index: number): void => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -174,11 +207,13 @@ export function TapGrid({ card, marks, lastTapped, onTap }: TapGridProps): React
             data-testid={`owner-cell-${String(i)}`}
             data-value={cell.kind === 'free' ? '' : String(cell.value)}
             data-marked={marked ? 'true' : 'false'}
+            {...cellHints(cell, i, marked, { drawn, toGo })}
+            data-tone={columnTone(i)}
             data-season={seasonOfCell(card, i) ?? undefined}
             className={animate ? 'sbr-anim-mark' : undefined}
             style={cellBoxStyle(card, i, marked)}
           >
-            <CellFace card={card} index={i} />
+            <CellFace card={card} index={i} marked={marked} />
           </button>
         );
       })}

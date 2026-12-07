@@ -34,26 +34,35 @@
 
 .my-matches--wide h2 {
   margin: 0;
-  font-size: var(--sk-font-size-body);
+  font-size: var(--sbr-fs-section);
   font-weight: var(--sk-font-weight-strong);
-  line-height: 2rem;
-}
-
-.my-matches-box {
-  max-height: 4.25rem;
-  overflow-y: auto;
+  line-height: 1.5rem;
 }
 
 .my-matches--wide .own-matches {
-  gap: 0;
+  gap: 0.25rem;
 }
 
 .my-matches--wide .own-match {
   flex-wrap: nowrap;
   box-sizing: border-box;
-  min-height: 2rem;
+  min-height: 1.5rem;
   padding: 0;
   border-top: 0;
+}
+
+/* A thin line between the rows (the first row has none above it). */
+/* The TEST badge after a title in a dense row: apart from the title, and no taller than the row
+   (24 px rows, the kit's dense list), still centred on the line. */
+.shell-main .own-match .sk-test-badge {
+  min-height: 0;
+  margin-inline: var(--sk-space-1) 0;
+  padding-block: 0.1rem;
+  vertical-align: middle;
+}
+
+.my-matches--wide .own-match + .own-match {
+  border-top: var(--sbr-rule);
 }
 
 .my-matches--wide .own-match__open {

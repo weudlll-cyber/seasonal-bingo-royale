@@ -1,0 +1,235 @@
+/**
+ * @file   apps/web/src/game/arenaLook.css
+ * @module web/game
+ * @brief  The look of a live match, "A, calm" (2026-12-05) in its form "A2" (2026-12-06): no frames.
+ *
+ * Responsibility: on the arena of a player or spectator (`.arena-look`, wide and phone, light and
+ *                 dark) the playfield stands on the page: no border, panel surface or shadow
+ *                 box around the left column's parts, the cards or the status and standings;
+ *                 they are told apart by space and a small uppercase caption. Here: the
+ *                 colour tones, the captions, the machine's size and the ball's text, the last
+ *                 numbers; the machine is ./ballMachine.css, the balls are the kit's glossy ball
+ *                 (`sk-ball`, K146) and a card's balls ./glossBall.css,
+ *                 the cards ./arenaCards.css, the patterns, pill, place and standings
+ *                 ./arenaStatus.css. The
+ *                 kit's frame (top bar, game bar, dock, buttons, fields, ResultFrame and the
+ *                 notice strips) and every kit token stay the kit's: nothing here overrides a
+ *                 token. The game's own colours below are decoration or a fill under the kit's
+ *                 dark `--sk-color-on-season` text. Motion is transforms and opacity only; the
+ *                 kit's motion.css switches it off under reduced motion.
+ * Used by:        ./WideArena, ./MatchScreen (import)
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
+ */
+@import './arenaCards.css';
+@import './glossBall.css';
+@import './arenaStatus.css';
+@import './arenaTogo.css';
+
+.arena-look {
+  /* The fifth column's tone (a strong violet, dark text 5.6:1), the soft fill of a plain cell,
+     the golden hint colour of a drawn number (owner decision of 2026-12-06). */
+  --look-lilac: #9a7fd1;
+  --look-soft: rgb(20 23 28 / 6%);
+  --look-hint: #9a6700;
+  --look-own: rgb(255 255 255 / 70%);
+  --look-gold: #9a6700;
+}
+
+:root[data-theme='dark'] .arena-look {
+  --look-soft: rgb(255 255 255 / 8%);
+  --look-hint: #ffc14d;
+  --look-own: rgb(255 255 255 / 12%);
+  --look-gold: #ffc14d;
+}
+
+/* A tone is a colour for a ball, a header disc or a mark; a season's own colour for its cell. It is
+   the kit's ball colour (`--sk-ball-tone`), set on the ball itself, over the kit's default. */
+.arena-look [data-tone='spring'] {
+  --sk-ball-tone: var(--sk-color-spring);
+}
+.arena-look [data-season][data-season='spring'] {
+  --sk-ball-tone: var(--sk-color-spring);
+}
+.arena-look [data-tone='summer'] {
+  --sk-ball-tone: var(--sk-color-summer);
+}
+.arena-look [data-season][data-season='summer'] {
+  --sk-ball-tone: var(--sk-color-summer);
+}
+.arena-look [data-tone='autumn'] {
+  --sk-ball-tone: var(--sk-color-autumn);
+}
+.arena-look [data-season][data-season='autumn'] {
+  --sk-ball-tone: var(--sk-color-autumn);
+}
+.arena-look [data-tone='winter'] {
+  --sk-ball-tone: var(--sk-color-winter);
+}
+.arena-look [data-season][data-season='winter'] {
+  --sk-ball-tone: var(--sk-color-winter);
+}
+.arena-look [data-tone='lilac'] {
+  --sk-ball-tone: var(--look-lilac);
+}
+
+/* The draw machine's column: the machine with the ball, then the numbers. The drum's diameter
+   `--g` is 165 px at 1280x720 with the dock (the whole left column still fits there), shrinks
+   with the window's height down to 80 px, grows with the window up to 208 px, and is smaller by
+   29 px for each pattern beyond five, so the left column never scrolls, and never wider than the
+   column less a ball of 104 px; the fit's scale follows.
+   The drawing is in units of it (./ballMachine.css); the ball stands right of the drawing, in
+   the room it leaves (./ballFlight.css). */
+
+.arena-look.wide .arena-machine {
+  --g: calc(
+    var(--fit, 1) *
+      clamp(
+        5rem,
+        min(
+          (100vh - 30rem - max(0, var(--patterns, 5) - 5) * 1.83rem) / 1.45,
+          (100cqw - var(--sk-space-1) - 6.5rem) / 2
+        ),
+        13rem
+      )
+  );
+}
+
+/* A phone: the same drawing, smaller (a drum of 96 px at most). */
+.arena-look:not(.wide) .arena-machine {
+  --g: min(6rem, 28vw);
+}
+
+/* A low phone window: the whole card must stay in view, as it was with the plain ball
+   (playerFit), so only the ball stands there, no drum and tube. */
+@media (max-height: 800px) {
+  .arena-look:not(.wide) .arena-machine {
+    width: auto;
+    height: auto;
+  }
+
+  .arena-look:not(.wide) .arena-machine .machine {
+    display: none;
+  }
+
+  .arena-look:not(.wide) .arena-machine-ball {
+    position: static;
+  }
+
+  .arena-look:not(.wide) .arena-ball .arena-machine .ball {
+    --ball-size: min(5.5rem, 25vw);
+  }
+
+  /* No caption over "Last numbers" here (a line less); the row is a region with its own name. */
+  .arena-look:not(.wide) .last-numbers > .sk-caption {
+    display: none;
+  }
+}
+
+/* No ball yet, or the pause ("Waiting for the first number", "Round over"): on a phone that card
+   is words that do not fit beside the drawing at a large font (the sweep's "text covered"), so
+   the drawing steps aside and the card stands in the column on its own. */
+.arena-look:not(.wide) .arena-machine:has(.ball--empty) {
+  width: auto;
+  height: auto;
+}
+
+.arena-look:not(.wide) .arena-machine:has(.ball--empty) .machine {
+  display: none;
+}
+
+.arena-look:not(.wide) .arena-machine:has(.ball--empty) .arena-machine-ball {
+  position: static;
+}
+
+/* The current ball: the letter and the number on the tone (the kit's `sk-ball` gives the shading).
+   Its text follows the ball (TEXT_SIZES in e2e/acceptance/kitSweep.ts). */
+.arena-look .arena-machine .ball-letter {
+  color: inherit;
+  font-size: max(var(--sk-font-size-small), calc(var(--ball-size) * 0.15));
+  filter: none;
+}
+
+.arena-look .arena-machine .ball-number {
+  font-size: max(var(--sk-font-size-body), calc(var(--ball-size) * 0.3));
+}
+
+/* A season's ball names the season on the disc where it fits (a ball of 88 px or more); on a
+   smaller one its icon stands there. */
+.arena-look .ball-season-name {
+  display: block;
+  font-size: 14px;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.arena-look .ball-season-icon {
+  display: none;
+}
+
+@media (max-height: 699px) {
+  .arena-look.wide .ball-season-name {
+    display: none;
+  }
+
+  .arena-look.wide .ball-season-icon {
+    display: contents;
+  }
+}
+
+/* "Last numbers": glossy balls in their column's tone, at most 52 px at 1280x720, always one row of
+   five (owner decision of 2026-12-06, evening): five equal grid columns that shrink with the
+   column and never wrap; the oldest drops out at the right (./LastNumbers shows five). Their text is
+   14 px at least. Higher specificity than the plain ticker's rules of the wide page. */
+.arena-look .arena-ticker .draw-ticker.last-balls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, var(--sk-ball-size-medium)));
+  gap: 0.35rem;
+  max-height: none;
+  overflow: visible;
+}
+
+.arena-look .last-numbers .last-balls > .last-ball {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  /* Square: the plain ticker's fixed row height (./arena.css, ./wideCards.css) gives way. */
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-weight: var(--sk-font-weight-strong);
+  line-height: 1;
+}
+
+/* The column letter stands small above the number, as on the big ball, so "O70" cannot read as
+   "070". */
+.arena-look .last-ball__letter {
+  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-weight: 400;
+}
+
+/* On a phone every pixel counts (playerFit, 360x640: the card ended 0.08 px low) and the room beside
+   the ball is narrow (at 20 px a fifth of it is less than "O70" is wide: the sweep's "text
+   covered"): the letter and number stay on one line there, and the balls are round-ended tags that
+   wrap to a second row instead of five fixed columns. */
+.arena-look:not(.wide) .arena-ticker .draw-ticker.last-balls {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.arena-look:not(.wide) .last-numbers .last-balls > .last-ball {
+  flex-direction: row;
+  gap: 0.15rem;
+  width: auto;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  aspect-ratio: auto;
+  padding-inline: 0.4rem;
+  border-radius: 999px;
+}
+
+.arena-look .last-window {
+  margin: var(--sk-space-1) 0 0;
+}

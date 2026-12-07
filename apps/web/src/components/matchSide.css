@@ -62,16 +62,10 @@
   font-size: var(--sk-font-size-small);
 }
 
-/* Patterns this round: one line per pattern */
+/* Patterns this round: one line per pattern. The panels are bare (no inline padding, K149). */
 .side-panel,
 .standings-panel {
-  padding: var(--sk-space-1) var(--sk-space-2);
-}
-
-.side-panel h3,
-.standings-panel h3 {
-  margin: 0 0 0.2rem;
-  font-size: var(--sk-font-size-lead);
+  padding-block: var(--sk-space-1);
 }
 
 .pattern-rows {
@@ -197,8 +191,12 @@
   min-height: 0;
 }
 
+/* Dense rows (the kit's dense list: 24 px rows, 4 px apart) and the list takes the panel down
+   to its end, so no empty band stays under "More below" (owner decision of 2026-12-06). */
 .standings-panel .rank-list {
-  --sk-scroll-gap: 2px;
+  --sk-scroll-gap: 0.25rem;
+  flex: 1 1 auto;
+  align-content: start;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;

@@ -49,16 +49,21 @@ describe('ranked rows', () => {
     expect(within(out).getAllByRole('img')).toHaveLength(4);
   });
 
-  it("states the owner's place big and puts places 1–3 on a podium", () => {
+  it('lists every place as a row, a medal before places 1–3, no repeated own-place line', () => {
     const result = royaleFixture();
     const view = playbackAt(result, result.events.length);
     render(<FinalPlacement result={result} view={view} />);
     // The kit's dense frame: one card, more places in a low window (K93).
     expect(screen.getByTestId('result').getAttribute('data-sk-density')).toBe('dense');
-    expect(screen.getByTestId('final-own').textContent).toBe('You finished #3 of 3');
-    const podium = document.querySelectorAll('.podium-step');
-    expect([...podium].map((s) => s.getAttribute('data-place'))).toEqual(['1', '2', '3']);
-    expect(podium[2]?.className).toContain('is-own');
+    expect(screen.queryByTestId('final-own')).toBeNull();
+    const rows = screen.getAllByTestId(/^final-row-/);
+    expect(rows.map((r) => r.getAttribute('data-place'))).toEqual(['1', '2', '3']);
+    expect(rows.map((r) => r.querySelector('.rank-medal')?.getAttribute('data-medal'))).toEqual([
+      'gold',
+      'silver',
+      'bronze',
+    ]);
+    expect(rows[2]?.className).toContain('is-own');
   });
 
   it('names a season draw in the ticker next to its icon', () => {

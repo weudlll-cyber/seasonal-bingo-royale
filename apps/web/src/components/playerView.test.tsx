@@ -35,7 +35,9 @@ describe('season cells', () => {
     render(<CardGrid accountId="bot-02" card={numberCard(0)} marks={[]} />);
     const icon = screen.getAllByRole('img', { name: 'Spring' })[0];
     expect(icon?.getAttribute('data-sk-season')).toBe('spring');
-    expect(icon?.parentElement?.parentElement?.style.border).toContain(SPRING);
+    // The ring is the cell's own border; the icon is a badge on its edge, not inside the line.
+    const cell = icon?.closest<HTMLElement>('div[data-season]');
+    expect(cell?.style.border).toContain(SPRING);
     const winter = screen.getAllByRole('img', { name: 'Winter' });
     expect(winter).toHaveLength(1);
     expect(winter[0]?.getAttribute('data-sk-season')).toBe('winter');
@@ -247,11 +249,12 @@ describe('spectator view', () => {
         .getAllByRole('img')
         .filter((i) => i.getAttribute('data-earned') === 'true'),
     ).toHaveLength(1);
-    const own = screen.getByTestId('final-own').textContent;
+    // The own place is not stated twice: no "You finished" line, the own row is highlighted.
+    expect(screen.queryByTestId('final-own')).toBeNull();
     const ownRow = screen
       .getAllByTestId(/^final-row-/)
       .find((r) => r.getAttribute('data-account') === 'owner-01');
-    expect(own).toBe(`You finished #${String(ownRow?.getAttribute('data-place'))} of 3`);
+    expect(ownRow?.className).toContain('is-own');
     expect(ownRow?.textContent).toContain('10 pts');
   });
 });

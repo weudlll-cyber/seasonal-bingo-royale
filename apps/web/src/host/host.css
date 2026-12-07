@@ -79,6 +79,19 @@
   flex-wrap: wrap;
 }
 
+/* The waiting console's title and its TEST badge on one line, the badge centred on it (owner
+   decision of 2026-12-06, evening); the code line and the dev jump below, each on its own line. */
+.host-console > .arena-head > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sk-space-1);
+}
+
+.host-console > .arena-head > div:first-child > :not(h1, .sk-test-badge) {
+  flex-basis: 100%;
+}
+
 .host-draw {
   width: 100%;
   min-height: 5.5rem;
@@ -120,9 +133,9 @@
   min-width: 0;
   gap: var(--sk-space-1);
   margin: 0;
-  padding: var(--sk-space-2);
-  border: 1px solid var(--sk-color-border);
-  border-radius: var(--sk-radius);
+  padding: var(--sk-space-1) 0;
+  border: 0;
+  border-top: 1px solid var(--sk-color-border);
 }
 
 .prize-grid {

@@ -18,7 +18,7 @@ import { useState, type ReactElement } from 'react';
 import { hrefOf } from '../shell/router.js';
 import { useLimits, useSession } from '../shell/session.js';
 import { nameRange, registerProblem, type RegisterValues } from './accountText.js';
-import { AccountField, FormError, useAccountSubmit } from './formParts.js';
+import { ACCOUNT_FORM, AccountField, FormError, useAccountSubmit } from './formParts.js';
 import './account.css';
 
 export function Register(): ReactElement | null {
@@ -35,7 +35,7 @@ export function Register(): ReactElement | null {
   );
   if (limits === null) return null;
   return (
-    <form className="sk-panel account-form" onSubmit={submit} data-testid="register-form">
+    <form className={ACCOUNT_FORM} onSubmit={submit} data-testid="register-form">
       <h1>Register</h1>
       <AccountField
         label="Display name"

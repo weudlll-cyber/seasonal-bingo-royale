@@ -11,16 +11,19 @@
  *                 active patterns in royale, open prizes in classic). Marks are not sent: they are
  *                 the public cellMarked events every screen already folds. No seed, draw order or
  *                 undrawn number. `rankedIn`: players still in, best first, also for the standings.
- * Depends on:     @sbr/contracts (WatchView, Card), @sbr/domain
+ *                 `buildOwnOneToGo`: the same for the viewer's own cards, with the cells that would
+ *                 complete each pattern (the "one to go" glow; the screen only draws it).
+ * Depends on:     @sbr/contracts (WatchView, OwnOneToGo, Card), @sbr/domain
  * Used by:        ../http/routes/matchViews (also `rankedIn` for every live view),
  *                 ../http/routes/matches
  * Spec:           docs/spec/01-game-design.md §13 (D24); docs/spec/06-realtime-architecture.md §8;
  *                 docs/spec/03-security-architecture.md §11
  */
-import type { CompactCard, WatchView } from '@sbr/contracts';
+import type { CompactCard, OwnOneToGo, WatchView } from '@sbr/contracts';
 import {
   byTieBreak,
   candidateOf,
+  oneToGoCells,
   oneToGoKeys,
   type MatchState,
   type RoundState,
@@ -92,7 +95,7 @@ function openOneToGo(
   round: RoundState,
   dealt: RoundState['cards'][string],
 ): readonly string[] {
-  const open = state.gameType === 'royale' ? round.stage.activePatterns : round.outstandingPrizes;
+  const open = openPrizes(state, round);
   const keys = new Set<string>();
   for (const c of dealt) {
     for (const key of oneToGoKeys(c.marks)) {
@@ -100,4 +103,23 @@ function openOneToGo(
     }
   }
   return open.filter((key) => keys.has(key));
+}
+
+// The prizes that can still score this round: the stage's active patterns in royale, the open
+// prizes in classic.
+function openPrizes(state: MatchState, round: RoundState): readonly string[] {
+  return state.gameType === 'royale' ? round.stage.activePatterns : round.outstandingPrizes;
+}
+
+// The viewer's own cards: per card and open pattern one number away, the cells that would
+// complete it. Empty before a round and for a player who is out.
+export function buildOwnOneToGo(state: MatchState, owner: string): readonly OwnOneToGo[] {
+  const round = state.currentRound;
+  if (round === null || state.players[owner]?.eliminatedAtRound !== null) return [];
+  const open = openPrizes(state, round);
+  return (round.cards[owner] ?? []).flatMap((c, cardIndex) =>
+    oneToGoCells(c.marks)
+      .filter((one) => open.includes(one.key) && !c.scoredPrizes.includes(one.key))
+      .map((one) => ({ prize: one.key, cardIndex, cells: one.cells })),
+  );
 }

@@ -15,11 +15,11 @@
 .lobby-head h1,
 .arena-head h1,
 .waiting h1 {
-  font-size: var(--sk-font-size-title);
+  font-size: var(--sbr-fs-title);
 }
 
 .lobby-item h2 {
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sbr-fs-section);
 }
 
 .lobby-error {
@@ -35,37 +35,33 @@
   list-style: none;
 }
 
-/* Desktop (owner decision of 2026-11-28): the lobby fills the window below the top bar and the
-   matches scroll in their box, a first row of them whole (the floor); the page itself does not
-   scroll. */
-@media (min-width: 960px) {
-  .lobby.fit-window {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-
-  .lobby.fit-window > * {
-    flex: none;
-  }
-
-  .lobby.fit-window > .lobby-scroll {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  .lobby.fit-window > .lobby-scroll:has(.lobby-item) {
-    min-height: 17rem;
-  }
-}
-
+/* The lobby is an ordinary page (owner decision of 2026-12-06, replacing the window-filling lobby
+   of 2026-11-28): no box of entries scrolls or clips; the main's own scroller, with the kit's
+   "More below", takes what is taller than the window. */
 .lobby-item {
   display: grid;
   /* As narrow as the phone at a large font: the title breaks, the rows wrap. */
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
   gap: var(--sk-space-1);
+}
+
+/* The finished and cancelled entries: the heading has a thin full-width line above it and the
+   entries a line between them; the open cards have none (owner decision of 2026-12-06, evening). */
+.lobby-done-head {
+  margin-top: var(--sk-space-2);
+  padding-top: var(--sk-space-2);
+  border-top: var(--sbr-rule);
+}
+
+/* One column, so the line between two entries runs the whole width. */
+.lobby .lobby-list[data-testid='lobby-done'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-testid='lobby-done'] > .lobby-item + .lobby-item {
+  padding-top: var(--sk-space-1);
+  border-top: var(--sbr-rule);
 }
 
 .lobby-item-head {
@@ -97,7 +93,7 @@
   justify-content: space-between;
   gap: var(--sk-space-1);
   padding: var(--sk-space-1) 0;
-  border-top: 1px solid var(--sk-color-border);
+  border-top: var(--sbr-rule);
 }
 
 /* "new" after an asynchronous match with unseen events, behind a dot (D54) */
@@ -140,7 +136,7 @@
 
 /* A short window: the lobby's and the waiting room's parts stand closer. */
 @media (min-width: 960px) and (max-height: 699px) {
-  .lobby.fit-window {
+  .lobby {
     gap: var(--sk-space-1);
   }
 
@@ -150,10 +146,6 @@
 
   .lobby .sk-panel {
     padding-block: var(--sk-space-1);
-  }
-
-  .lobby.fit-window > .lobby-scroll:has(.lobby-item) {
-    min-height: 15rem;
   }
 
   .waiting,
@@ -250,7 +242,7 @@
 
 .away-summary__head h2 {
   margin: 0;
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sbr-fs-section);
 }
 
 .away-summary ul {

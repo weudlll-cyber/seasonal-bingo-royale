@@ -1,0 +1,191 @@
+/**
+ * @file   apps/web/src/game/arenaStatus.css
+ * @module web/game
+ * @brief  The arena look's lists and status: patterns, the won pill, the place and the standings.
+ *
+ * Responsibility: on the arena of a player or spectator (`.arena-look`; the host's console too):
+ *                 the patterns as a plain list with "first: <name>" and the points, the pill that
+ *                 floats over the cards when a pattern is won, the large place line, the standings
+ *                 list with the own row on a light glass and the rows that moved up (a golden glow
+ *                 and "▲"). No frames; only transforms, opacity and colour move, and the kit's
+ *                 motion.css switches them off under reduced motion. The colours `--look-*` and
+ *                 the tones are ./arenaLook.css's.
+ * Used by:        ./arenaLook.css (@import)
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
+ */
+
+/* Patterns this round: a plain list. A circle (open, or autumn with a dark check once won), the
+   name, "first: <name>" beside it where someone was first (visible, 14 px, muted; owner decision
+   of 2026-12-06), the points at the right; a won line is bold, an open one muted. */
+.arena-look .pattern-rows li {
+  display: grid;
+  grid-template-areas: 'tick name first points';
+  grid-template-columns: 1.4rem auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sk-space-1);
+  padding: 0.15rem 0;
+  background: none;
+  color: var(--sk-color-text-muted);
+}
+
+.arena-look .pattern-tick {
+  grid-area: tick;
+}
+
+.arena-look .pattern-name {
+  grid-area: name;
+}
+
+.arena-look .pattern-points {
+  grid-area: points;
+}
+
+.arena-look .pattern-rows li.is-mine {
+  background: none;
+  color: var(--sk-color-text);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.arena-look .pattern-tick {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--sk-color-text-muted);
+  border-radius: 50%;
+  color: var(--sk-color-on-season);
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.arena-look li.is-mine .pattern-tick {
+  border-color: var(--sk-color-autumn);
+  background: var(--sk-color-autumn);
+}
+
+.arena-look .pattern-points {
+  color: inherit;
+  text-align: right;
+}
+
+.arena-look .pattern-first {
+  grid-area: first;
+  min-width: 0;
+  color: var(--sk-color-text-muted);
+  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-weight: var(--sk-font-weight-normal, 400);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* "still open" and the bonus in brackets are for a screen reader only. */
+.arena-look .pattern-open,
+.arena-look .pattern-bonus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The pill over the cards when the player wins a pattern: in view 2.4 s, scales in, floats up
+   and fades. The region is always there, so the pill is announced. */
+.arena-look .arena-cards,
+.arena-look .own-cards {
+  position: relative;
+}
+
+.arena-look .pattern-won-region {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.arena-look .pattern-won {
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--sk-radius-pill);
+  background: var(--sk-color-autumn);
+  color: var(--sk-color-on-season);
+  font-weight: var(--sk-font-weight-strong);
+  animation: look-pill 2.4s ease-out both;
+}
+
+@keyframes look-pill {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-0.6rem) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-1.6rem) scale(1);
+    opacity: 0;
+  }
+}
+
+/* The status: the place large, its line small and muted under it. */
+.arena-look .owner-status .place-big {
+  margin: 0;
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
+  font-weight: var(--sk-font-weight-heading);
+  line-height: 1.05;
+}
+
+.arena-look .owner-status-head {
+  color: var(--sk-color-text-muted);
+}
+
+/* Standings: a plain list, the own row on a light glass. When it scrolls out of view the kit's
+   strip below the list shows it (a sticky row would cover the rows it passes: the sweep's
+   "text covered"). */
+.arena-look .standings-panel .rank-row:nth-child(odd) {
+  background: none;
+}
+
+.arena-look .standings-panel .rank-row.is-own {
+  background: var(--look-own);
+  box-shadow: none;
+}
+
+/* A player who moved up slides up 18 px with a short golden glow (autumn, 1.2 s); the golden "▲"
+   stays until the next draw. Only that row animates, so a long list stays calm. */
+.arena-look .rank-row.is-moved {
+  animation:
+    look-rise 0.45s ease-out,
+    look-glow 1.2s ease-out;
+}
+
+.arena-look .rank-moved {
+  flex: none;
+  color: var(--look-gold);
+}
+
+@keyframes look-rise {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes look-glow {
+  from {
+    background-color: rgb(240 165 0 / 38%);
+    box-shadow: 0 0 0.9rem rgb(240 165 0 / 55%);
+  }
+  to {
+    background-color: transparent;
+    box-shadow: 0 0 0 rgb(240 165 0 / 0%);
+  }
+}

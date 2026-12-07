@@ -35,7 +35,7 @@ export function StartNextRound({
   const round = view.currentRound + 2;
   const early = !live.match.waitingForHost;
   return (
-    <section className="sk-panel sbr-stack" data-testid="host-next-round-panel">
+    <section className="sk-panel sk-panel--bare sbr-stack" data-testid="host-next-round-panel">
       <p>
         {early
           ? `The round is over. Round ${String(round)} starts after the pause, or now if you start it.`

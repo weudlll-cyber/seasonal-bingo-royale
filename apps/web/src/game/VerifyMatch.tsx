@@ -50,7 +50,7 @@ export function VerifyMatch({ code }: { readonly code: string }): ReactElement {
     };
   }, [code]);
   return (
-    <section className="sk-panel sbr-stack verify-page" data-testid="verify-page">
+    <section className="sk-panel sk-panel--bare sbr-stack verify-page" data-testid="verify-page">
       <h1>Verify this match</h1>
       <VerifyBody loaded={loaded} />
       <a className="sk-btn" href={hrefOf({ name: 'lobby' })}>

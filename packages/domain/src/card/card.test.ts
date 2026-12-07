@@ -21,6 +21,7 @@ import {
   completedPrizeKeys,
   completedPrizes,
   generateCard,
+  oneToGoCells,
   oneToGoKeys,
   rowOf,
   SEED_BYTES,
@@ -160,6 +161,26 @@ describe('oneToGoKeys', () => {
     expect(oneToGoKeys(marked([0, CARD_SIZE - 1, CELL_COUNT - CARD_SIZE]))).toEqual([
       'fourCorners',
     ]);
+  });
+});
+
+describe('oneToGoCells', () => {
+  const marked = (cells: readonly number[]): MarkMask => {
+    const marks = Array<Mark>(CELL_COUNT).fill(false);
+    for (const i of cells) marks[i] = true;
+    return marks;
+  };
+
+  it('names the one cell that would finish the row', () => {
+    expect(oneToGoCells(marked([5, 6, 7, 8])).find((one) => one.key === 'rows-1')?.cells).toEqual([
+      9,
+    ]);
+  });
+
+  it('agrees with oneToGoKeys and is empty on an empty card', () => {
+    const marks = marked([0, CARD_SIZE - 1, CELL_COUNT - CARD_SIZE]);
+    expect(oneToGoCells(marks).map((one) => one.key)).toEqual(oneToGoKeys(marks));
+    expect(oneToGoCells(marked([]))).toEqual([]);
   });
 });
 

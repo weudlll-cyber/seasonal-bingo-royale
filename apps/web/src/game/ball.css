@@ -19,6 +19,8 @@
   gap: var(--sk-space-1);
 }
 
+/* The shading, the shadow and the ink are the kit's glossy ball (`sk-ball`, K146, kit v0.55.0);
+   its size follows the arena's `--ball-size`. */
 .ball {
   display: grid;
   place-items: center;
@@ -26,14 +28,10 @@
   /* No container units here: a size container in the play area left Firefox with a stale
      height for the watched cards beside it. */
   --ball-size: clamp(8rem, 30vw, 11rem);
+  --sk-ball-size: var(--ball-size);
   width: var(--ball-size);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff, var(--color-ball) 45%, #c9d1dc);
-  color: var(--color-ball-ink);
-  box-shadow:
-    var(--sk-shadow-raised),
-    inset 0 -8px 18px rgb(0 0 0 / 18%);
   line-height: 1;
 }
 
@@ -61,6 +59,16 @@
   letter-spacing: -0.03em;
 }
 
+/* A season's ball: the icon (the arena look names the season on its disc instead, and the icon
+   only where the name does not fit: ./arenaLook.css). */
+.ball-season-name {
+  display: none;
+}
+
+.ball-season-icon {
+  display: contents;
+}
+
 .ball-note {
   margin: 0;
 }
@@ -78,7 +86,17 @@
   height: 100%;
   background: var(--sk-color-autumn);
   transform-origin: left;
-  animation: sbr-window linear forwards;
+  /* The bar empties over the window (`--win-ms`) and turns slightly red in its last second
+     (owner decision of 2026-12-06); the red keeps the bar's contrast on its track. */
+  animation:
+    sbr-window var(--win-ms) linear forwards,
+    sbr-window-urgent 1s linear max(0s, calc(var(--win-ms) - 1s)) both;
+}
+
+@keyframes sbr-window-urgent {
+  to {
+    background: color-mix(in srgb, var(--sk-color-autumn), var(--sk-color-danger) 65%);
+  }
 }
 
 @keyframes sbr-window {

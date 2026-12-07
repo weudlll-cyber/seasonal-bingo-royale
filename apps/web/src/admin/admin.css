@@ -34,10 +34,8 @@
 }
 
 .admin-match {
-  padding: var(--sk-space-2);
-  border: 1px solid var(--sk-color-border);
-  border-radius: var(--sk-radius);
-  background: var(--sk-color-surface-2);
+  padding: var(--sk-space-1) 0;
+  border-top: 1px solid var(--sk-color-border);
 }
 
 .admin-match-head {
@@ -90,6 +88,7 @@
 /* A switch (./AdminSwitches): the box, then its name and what changing it does */
 .admin-switch {
   display: flex;
+  min-height: var(--sk-hit-target);
   align-items: flex-start;
   gap: var(--sk-space-1);
 }

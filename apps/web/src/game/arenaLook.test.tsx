@@ -1,0 +1,291 @@
+// @vitest-environment jsdom
+/**
+ * @file   apps/web/src/game/arenaLook.test.tsx
+ * @module web/game
+ * @brief  The arena look's parts: last numbers, who moved up, the won pill, the draw's dressing.
+ *
+ * Responsibility: "Last numbers" shows the five draws before the current ball, newest first, and
+ *                 keeps the newest for the tests and screen readers; in the pause the newest
+ *                 five; a row that moved up since the draw before is named until the next
+ *                 draw; a pattern turning to "mine" shows the pill in a status region ("First
+ *                 <pattern>! +n" when the player was first, with the points the server awarded)
+ *                 and one already won at the start does not; a draw plays the machine's animation only
+ *                 when it arrives later (never at mount, never within the animation's length).
+ * Depends on:     @testing-library/react, ./LastNumbers, ./PatternWon, ./useDrawArrival,
+ *                 ../components/useRankMoves, ../test/quickTestFixture
+ * Spec:           docs/spec/01-game-design.md §13
+ */
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { useRankMoves } from '../components/useRankMoves.js';
+import type { PlaybackView } from '../playback.js';
+import { royaleFixture } from '../test/quickTestFixture.js';
+import { CountUp } from '../components/CountUp.js';
+import { PatternsPanel } from '../components/PatternsPanel.js';
+import { TapGrid } from '../components/OwnerCard.js';
+import { BallMachine } from './BallMachine.js';
+import { BallRain, playerWon, RAIN_MS } from './BallRain.js';
+import { prizeName } from './labels.js';
+import { LastNumbers } from './LastNumbers.js';
+import { PatternWon } from './PatternWon.js';
+import { useDrawArrival } from './useDrawArrival.js';
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+const DRAWS = [1, 16, 31, 46, 61, 75, 2];
+
+describe('last numbers', () => {
+  it('shows the five draws before the current ball, newest first', () => {
+    render(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused={false} />);
+    const balls = document.querySelectorAll('.last-ball');
+    expect([...balls].map((b) => b.getAttribute('data-item'))).toEqual([
+      '75',
+      '61',
+      '46',
+      '31',
+      '16',
+    ]);
+    expect(screen.getByTestId('draw-newest').getAttribute('data-item')).toBe('2');
+  });
+
+  it('keeps every draw as a child of the ticker, as the plain ticker does (the play-throughs count them)', () => {
+    render(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused={false} />);
+    expect(screen.getByTestId('draw-ticker').children).toHaveLength(DRAWS.length);
+    expect(document.querySelectorAll('.last-older')).toHaveLength(1);
+  });
+
+  it('shows the newest five in the pause, with no newest mark', () => {
+    render(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused />);
+    const balls = document.querySelectorAll('.last-ball');
+    expect([...balls].map((b) => b.getAttribute('data-item'))).toEqual([
+      '2',
+      '75',
+      '61',
+      '46',
+      '31',
+    ]);
+    expect(screen.queryByTestId('draw-newest')).toBeNull();
+  });
+
+  it('shows the column letter and the number as two parts, and read as one label', () => {
+    render(<LastNumbers draws={[70, 5]} speedWindowMs={3000} showWindow={false} paused />);
+    const ball = document.querySelector('.last-ball[data-item="70"]');
+    expect(ball?.querySelector('.last-ball__letter')?.textContent).toBe('O');
+    expect(ball?.textContent).toBe('O70O 70');
+  });
+
+  it('has its heading only over a listed ball, not while the current ball is the only one', () => {
+    const none = { speedWindowMs: 3000, showWindow: false, paused: false };
+    const { rerender } = render(<LastNumbers draws={[]} {...none} />);
+    expect(screen.queryByText('Last numbers')).toBeNull();
+    // Draw 1: the current ball shows it, nothing is listed under the heading yet.
+    rerender(<LastNumbers draws={[7]} {...none} />);
+    expect(screen.queryByText('Last numbers')).toBeNull();
+    rerender(<LastNumbers draws={[7, 8]} {...none} />);
+    expect(screen.getByText('Last numbers')).toBeTruthy();
+    // The pause between rounds lists the newest draw as well.
+    rerender(<LastNumbers draws={[7]} {...none} paused />);
+    expect(screen.getByText('Last numbers')).toBeTruthy();
+  });
+});
+
+describe('who moved up', () => {
+  it('names a row ranked higher than after the draw before, until the next draw', () => {
+    const { result, rerender } = renderHook(({ names, draws }) => useRankMoves(names, draws), {
+      initialProps: { names: ['a', 'b', 'c'], draws: 1 },
+    });
+    expect([...result.current]).toEqual([]);
+    rerender({ names: ['c', 'a', 'b'], draws: 2 });
+    expect([...result.current]).toEqual(['c']);
+    // The same draw, the order changes again: the mark stays as it was.
+    rerender({ names: ['c', 'b', 'a'], draws: 2 });
+    expect([...result.current]).toEqual(['c']);
+    // The next draw leaves the order as the last draw did: nobody moved since then.
+    rerender({ names: ['c', 'a', 'b'], draws: 3 });
+    expect([...result.current]).toEqual([]);
+  });
+});
+
+describe('the won pill', () => {
+  const result = royaleFixture();
+  const key = result.stagePlan[0]?.activePatterns[0] ?? 'row';
+  const viewWith = (
+    mine: boolean,
+    award?: { readonly points: number; readonly first: boolean },
+  ): PlaybackView =>
+    ({
+      roundStage: 0,
+      roundPatterns: { [key]: { mine, firsts: [], ...(award === undefined ? {} : { award }) } },
+    }) as unknown as PlaybackView;
+
+  it('shows a pill when a pattern turns to mine', () => {
+    const { rerender } = render(<PatternWon result={result} view={viewWith(false)} />);
+    expect(screen.getByTestId('pattern-won').textContent).toBe('');
+    rerender(<PatternWon result={result} view={viewWith(true)} />);
+    expect(screen.getByTestId('pattern-won').textContent).toMatch(/! \+\d+$/);
+    expect(screen.getByRole('status')).toBe(screen.getByTestId('pattern-won'));
+  });
+
+  it('says "First <pattern>! +n" with the points the server awarded when the player was first', () => {
+    const { rerender } = render(<PatternWon result={result} view={viewWith(false)} />);
+    rerender(<PatternWon result={result} view={viewWith(true, { points: 150, first: true })} />);
+    expect(screen.getByTestId('pattern-won').textContent).toBe(`First ${prizeName(key)}! +150`);
+  });
+
+  it('says "<pattern>! +n" without "First" when someone was faster', () => {
+    const { rerender } = render(<PatternWon result={result} view={viewWith(false)} />);
+    rerender(<PatternWon result={result} view={viewWith(true, { points: 100, first: false })} />);
+    expect(screen.getByTestId('pattern-won').textContent).toBe(`${prizeName(key)}! +100`);
+  });
+
+  it('shows none for a pattern already won when the screen opens', () => {
+    render(<PatternWon result={result} view={viewWith(true)} />);
+    expect(screen.getByTestId('pattern-won').textContent).toBe('');
+  });
+
+  it('takes the pill away after 2.4 s', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<PatternWon result={result} view={viewWith(false)} />);
+    rerender(<PatternWon result={result} view={viewWith(true)} />);
+    expect(screen.getByTestId('pattern-won').textContent).not.toBe('');
+    act(() => {
+      vi.advanceTimersByTime(2_400);
+    });
+    expect(screen.getByTestId('pattern-won').textContent).toBe('');
+  });
+});
+
+describe('the draw machine', () => {
+  it('is a hidden drawing with thirteen balls, three spokes and no text', () => {
+    render(<BallMachine item={undefined} count={0} animate={false} />);
+    const machine = screen.getByTestId('ball-machine');
+    expect(machine.getAttribute('aria-hidden')).toBe('true');
+    expect(machine.querySelectorAll('.machine-ball')).toHaveLength(13);
+    expect(machine.querySelectorAll('.bm-spoke')).toHaveLength(3);
+    expect(machine.textContent).toBe('');
+    expect(machine.querySelector('.machine-drop')).toBeNull();
+  });
+
+  it("shows the small ball of a draw, in the draw's tone, only while it is dressed", () => {
+    const { rerender } = render(<BallMachine item={52} count={4} animate />);
+    expect(document.querySelector('.machine-drop')?.getAttribute('data-tone')).toBe('winter');
+    rerender(<BallMachine item={52} count={4} animate={false} />);
+    expect(document.querySelector('.machine-drop')).toBeNull();
+  });
+});
+
+describe('the draw animation', () => {
+  it('plays for a draw that arrives later, not for one there at mount', () => {
+    const { result, rerender } = renderHook(({ n }) => useDrawArrival(n, 2_200, true), {
+      initialProps: { n: 3 },
+    });
+    expect(result.current).toBe(false);
+    rerender({ n: 4 });
+    expect(result.current).toBe(true);
+  });
+
+  it('skips a draw that follows another within the animation, and plays none when not allowed', () => {
+    const { result, rerender } = renderHook(({ n }) => useDrawArrival(n, 2_200, true), {
+      initialProps: { n: 3 },
+    });
+    rerender({ n: 4 });
+    rerender({ n: 5 });
+    expect(result.current).toBe(false);
+    const off = renderHook(({ n }) => useDrawArrival(n, 2_200, false), { initialProps: { n: 1 } });
+    off.rerender({ n: 2 });
+    expect(off.result.current).toBe(false);
+  });
+});
+
+describe('one to go', () => {
+  const result = royaleFixture();
+  const key = result.stagePlan[0]?.activePatterns[0] ?? 'rows-1';
+  const view = { roundStage: 0, roundOver: false, roundPatterns: {} } as unknown as PlaybackView;
+
+  it('pulses the pattern line the server says is one number away, and says so to a screen reader', () => {
+    const one = { ...result, ownOneToGo: [{ prize: key, cardIndex: 0, cells: [3] }] };
+    render(<PatternsPanel result={one} view={view} />);
+    const row = screen.getByTestId(`pattern-${key}`);
+    expect(row.className).toContain('is-togo');
+    expect(row.textContent).toContain('one to go');
+  });
+
+  it('has no cue without the server saying so, or once the round is over', () => {
+    const { rerender } = render(<PatternsPanel result={result} view={view} />);
+    expect(screen.getByTestId(`pattern-${key}`).className).not.toContain('is-togo');
+    const one = { ...result, ownOneToGo: [{ prize: key, cardIndex: 0, cells: [3] }] };
+    rerender(<PatternsPanel result={one} view={{ ...view, roundOver: true }} />);
+    expect(screen.getByTestId(`pattern-${key}`).className).not.toContain('is-togo');
+  });
+
+  it('marks only the open cells the server names as data-togo', () => {
+    const card = result.players.find((p) => p.card !== null)?.card;
+    if (card === undefined || card === null) throw new Error('fixture without a card');
+    const marks = card.cells.map((_c, i) => i === 4);
+    render(<TapGrid card={card} marks={marks} lastTapped={null} onTap={vi.fn()} toGo={[3, 4]} />);
+    expect(screen.getByTestId('owner-cell-3').getAttribute('data-togo')).toBe('true');
+    expect(screen.getByTestId('owner-cell-4').getAttribute('data-togo')).toBeNull();
+    expect(screen.getByTestId('owner-cell-5').getAttribute('data-togo')).toBeNull();
+  });
+});
+
+describe('points count up', () => {
+  it('shows the first value at once and rolls to a new one, final value for a screen reader', () => {
+    vi.useFakeTimers();
+    const { rerender, container } = render(<CountUp value={10} />);
+    expect(container.textContent).toBe('10');
+    rerender(<CountUp value={50} />);
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    // On its way: the moving digits are hidden from a screen reader, the final value is there.
+    expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    expect(container.querySelector('.sbr-visually-hidden')?.textContent).toBe('50');
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(container.textContent).toBe('50');
+  });
+});
+
+describe('the ball rain', () => {
+  it('falls once for a win, takes no taps, is hidden from screen readers and then goes', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<BallRain won={false} />);
+    expect(screen.queryByTestId('ball-rain')).toBeNull();
+    rerender(<BallRain won />);
+    const rain = screen.getByTestId('ball-rain');
+    expect(rain.getAttribute('aria-hidden')).toBe('true');
+    expect(rain.querySelectorAll('.rain-ball').length).toBeGreaterThan(5);
+    act(() => {
+      vi.advanceTimersByTime(RAIN_MS + 50);
+    });
+    expect(screen.queryByTestId('ball-rain')).toBeNull();
+    // Still won: it does not start again.
+    rerender(<BallRain won />);
+    expect(screen.queryByTestId('ball-rain')).toBeNull();
+  });
+
+  it('names a win: the full card of a classic match, first place at the end of a royale one', () => {
+    const me = { accountId: 'me', isOwner: true };
+    const classic = {
+      owners: [me],
+      finished: false,
+      standings: [],
+      prizeWinners: { fullCard: { decided: 'draw 40', accountIds: ['me'] } },
+    } as unknown as PlaybackView;
+    expect(playerWon('classic', classic)).toBe(true);
+    const royale = {
+      owners: [me],
+      finished: true,
+      standings: [me],
+      prizeWinners: {},
+    } as unknown as PlaybackView;
+    expect(playerWon('royale', royale)).toBe(true);
+    expect(playerWon('royale', { ...royale, finished: false })).toBe(false);
+  });
+});

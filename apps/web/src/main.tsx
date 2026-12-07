@@ -31,10 +31,17 @@ import '@seasonal/kit/call.css';
 import '@seasonal/kit/frames.css';
 import '@seasonal/kit/seasons.css';
 import '@seasonal/kit/components.css';
+// The frameless look's glossy ball and caption (K146, K147; kit v0.55.0).
+import '@seasonal/kit/ball.css';
+import '@seasonal/kit/plain.css';
 import '@sbr/ui/base.css';
 import '@seasonal/kit/motion.css';
 import '@sbr/ui/motion.css';
 import './motion.css';
+// Bingo's one type scale and no frames, after the kit's CSS (owner decision of 2026-12-06).
+import './typeScale.css';
+import './frameless.css';
+import './thinScrollbars.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

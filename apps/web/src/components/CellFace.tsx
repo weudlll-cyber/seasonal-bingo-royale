@@ -6,7 +6,10 @@
  * Responsibility: shared by the owner's tappable card and the read-only cards. A
  *                 royale season cell shows its number with the season icon and a
  *                 season-coloured frame; a classicSeasons symbol cell shows its icon on the
- *                 card colour, framed in its season colour; the free centre shows a star.
+ *                 card colour, framed in its season colour; the free centre shows a star. On the small read-only cards (`badge`) a season
+ *                 cell's ring encloses only its number and the icon sits as a small badge on the
+ *                 ring's top-right edge, on its own season colour, so no line crosses it (owner
+ *                 decision of 2026-12-06, evening).
  *                 Colours come from the live card's --cell-* values, else the theme tokens.
  * Depends on:     react, ./SeasonIcon, ../types
  * Used by:        ./OwnerCard, ./CardGrid
@@ -24,7 +27,21 @@ export function seasonOfCell(card: Card, index: number): Season | null {
   return SEASON_NAMES[position] ?? null;
 }
 
-export function CellFace({ card, index }: { card: Card; index: number }): ReactElement {
+// A marked cell sits on its filled ball: its season icon is the one-colour silhouette in the
+// cell's own ink (dark on the season colours, 5:1 or more), so it is never lost on its own colour.
+const MARKED_INK = 'var(--cell-marked-ink, var(--sk-color-on-season))';
+
+export function CellFace({
+  card,
+  index,
+  marked = false,
+  badge = false,
+}: {
+  card: Card;
+  index: number;
+  marked?: boolean;
+  badge?: boolean;
+}): ReactElement {
   const cell = card.cells[index];
   const season = seasonOfCell(card, index);
   if (cell === undefined || cell.kind === 'free')
@@ -34,11 +51,23 @@ export function CellFace({ card, index }: { card: Card; index: number }): ReactE
       </span>
     );
   if (cell.kind === 'symbol' && season !== null)
-    return <SeasonIcon season={season} size="1.6rem" />;
+    return <SeasonIcon season={season} size="1.6rem" ink={marked} inkColor={MARKED_INK} />;
   return (
     <span style={{ display: 'grid', placeItems: 'center', lineHeight: 1 }}>
       {cell.kind === 'number' ? String(cell.value) : '?'}
-      {season !== null ? <SeasonIcon season={season} size="var(--cell-icon, 0.8rem)" /> : null}
+      {season !== null && badge ? (
+        <span className="cell-season-badge" style={{ background: seasonColor(season) }}>
+          <SeasonIcon season={season} size="0.875rem" ink inkColor="var(--sk-color-on-season)" />
+        </span>
+      ) : null}
+      {season !== null && !badge ? (
+        <SeasonIcon
+          season={season}
+          size="var(--cell-icon, 0.8rem)"
+          ink={marked}
+          inkColor={MARKED_INK}
+        />
+      ) : null}
     </span>
   );
 }

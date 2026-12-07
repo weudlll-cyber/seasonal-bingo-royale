@@ -6,7 +6,7 @@
  * Responsibility: the colours, type, shape, spacing, motion timing and both themes come from
  *                 the kit (@seasonal/kit/tokens.css, the Seasonal Entertainment style; the
  *                 kit's early theme script sets data-theme before the first paint). This file
- *                 adds what only the game has: the arena tokens (bingo card, ball), and its own
+ *                 adds what only the game has: the arena tokens (the bingo card; the ball is the kit's), and its own
  *                 page margin (`--gutter` is the kit's `--sk-gutter`, never past a share of the
  *                 window; the kit's own parts read `--sk-gutter`, which a game does not set).
  *                 Components use these custom properties and never hard-code colours.
@@ -21,8 +21,6 @@
   --color-bingo-card-line: #d9d3c2;
   --color-bingo-card-marked: #12161c;
   --color-bingo-card-marked-ink: #f6f3ea;
-  --color-ball: #eef1f5;
-  --color-ball-ink: #12161c;
 
   /* Layout. The page's side margin grows with the font, but on a phone never past a share of
      the window (4.5vw is 16 px at 360 px): at a large font the content keeps its width (fit

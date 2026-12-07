@@ -54,6 +54,9 @@ export interface RoundPattern {
   // Everyone the server gave the first-player bonus (several on one draw, D45).
   readonly firsts: readonly string[];
   readonly mine: boolean;
+  // What the server gave the viewer's card when it completed the pattern (the first bonus and the
+  // stage included) and whether that completion was first: for the won pill (../game/PatternWon).
+  readonly award?: { readonly points: number; readonly first: boolean };
 }
 
 export type CutOutcome = 'survived' | 'saved' | 'eliminated';

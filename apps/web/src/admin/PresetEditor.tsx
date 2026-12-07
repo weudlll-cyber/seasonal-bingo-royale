@@ -50,7 +50,7 @@ export function PresetEditor(props: {
   const [draft, setDraft] = useState<Draft>(new Map());
   const [comment, setComment] = useState('');
   return (
-    <section className="sk-panel sbr-stack" aria-labelledby="preset-values-title">
+    <section className="sk-panel sk-panel--bare sbr-stack" aria-labelledby="preset-values-title">
       <h2 id="preset-values-title">Rules</h2>
       <p className="sbr-muted">
         A change applies to matches created afterwards; running matches keep their rules.

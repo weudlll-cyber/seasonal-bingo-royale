@@ -48,16 +48,10 @@
   min-height: 9rem;
   color: var(--sk-color-text);
   text-decoration: none;
-  border: 2px solid transparent;
 }
 
 .test-choice strong {
   font-size: var(--sk-font-size-lead);
-}
-
-.test-choice:hover,
-.test-choice:focus-visible {
-  border-color: var(--sk-color-accent);
 }
 
 .test-number {

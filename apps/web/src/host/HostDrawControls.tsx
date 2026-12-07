@@ -73,7 +73,7 @@ export function HostDrawControls({
   const paused = view.roundOver;
   return (
     <section
-      className="sk-panel sbr-stack"
+      className="sk-panel sk-panel--bare sbr-stack"
       aria-label="Draw control"
       data-testid="host-draw-controls"
     >

@@ -120,6 +120,21 @@ describe('start when full and the time limits (01 §7.6)', () => {
     expect(store.records.get(m.id)?.status).toBe('running');
   });
 
+  it('does not start a match whose places the host filled with bots (owner decision of 2026-12-06)', async () => {
+    const { store, scheduler, clock, engine } = fakeEngine();
+    const m = await engine.create(
+      { ...base, maxPlayers: 4, startRule: { kind: 'whenFull' } },
+      null,
+    );
+    await engine.fillWithBots(m.id, 4);
+    await scheduler.runUntil(engine, clock, clock.t + 60_000);
+    expect(store.records.get(m.id)?.startsAt).toBeNull();
+    expect(store.records.get(m.id)?.status).toBe('lobby');
+    // Only the host's Start begins it.
+    await engine.start(m.id, 10_000);
+    expect(store.records.get(m.id)?.startsAt).toBe(clock.t + 10_000);
+  });
+
   it('refuses a start time too soon or more than a week ahead', async () => {
     const { clock, engine } = fakeEngine();
     const at = (ms: number) => ({
@@ -195,8 +210,9 @@ describe('maintenance holds every start (D22)', () => {
       { ...base, maxPlayers: 4, startRule: { kind: 'whenFull' } },
       null,
     );
+    await engine.fillWithBots(m.id, 3);
     maintenance.on = true;
-    await engine.fillWithBots(m.id, 4);
+    await engine.join(m.id, 'person', true);
     await scheduler.runUntil(engine, clock, clock.t + 60_000);
     expect(store.records.get(m.id)?.startsAt).toBeNull();
     expect(store.records.get(m.id)?.status).toBe('lobby');

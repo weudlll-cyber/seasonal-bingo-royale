@@ -11,12 +11,14 @@
  *                 open lobby with a place left (signed-in players; full reads "Full"), "Watch" or
  *                 "View". Join calls POST /matches/:code/join and opens the match. A signed-in
  *                 player's unfinished matches come first, from the same answer (./MyMatches, D39).
- *                 Without a session it points to the sign-in buttons. On a desktop it fills the
- *                 window and the matches scroll in their own box (./game.css). On a wide page
+ *                 Without a session it points to the sign-in buttons. The page scrolls as a whole
+ *                 (the main's own scroller with the kit's "More below", owner decision of 2026-12-06);
+ *                 no box of entries scrolls or clips. The entries are in ./lobbyOrder's order,
+ *                 the finished and cancelled ones last under their caption. On a wide page
  *                 (owner decision of 2026-11-28) the heading and its sentence share a line and a
  *                 card's first row holds the title, LIVE and the buttons; LIVE then stands for
  *                 the "Running" chip.
- * Depends on:     react, @sbr/contracts (types), ../account/WebsiteSignIn, @seasonal/kit/react (ScrollBox),
+ * Depends on:     react, @sbr/contracts (types), ../account/WebsiteSignIn,
  *                 ../shell/http, ../shell/router, ../shell/session, ../useWideScreen,
  *                 ./useLiveMatch (types), ./labels, ./MyMatches, ./Registration, ./game.css
  * Used by:        ../shell/AppShell, ../host/YourMatches
@@ -26,13 +28,13 @@ import type { MyMatch } from '@sbr/contracts';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
-import { ScrollBox } from '@seasonal/kit/react';
 import { TestMark } from '../components/TestMark.js';
 import { api, ApiError } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useScreens, useSession } from '../shell/session.js';
 import { useWideScreen } from '../useWideScreen.js';
 import { gameTypeName, problemText, rulesLine, runningBadge, statusName } from './labels.js';
+import { orderLobby } from './lobbyOrder.js';
 import { MyMatches } from './MyMatches.js';
 import { RegistrationStatus } from './Registration.js';
 import type { MatchSummary } from './useLiveMatch.js';
@@ -94,32 +96,40 @@ export function Lobby(): ReactElement {
         );
       });
   };
+  // Running, open, upcoming; the finished and cancelled apart under their caption.
+  const order = orderLobby(matches ?? [], Date.now());
+  const item = (m: MatchSummary): ReactElement => (
+    <LobbyItem
+      key={m.code}
+      match={m}
+      canJoin={can('match.join')}
+      onJoin={join}
+      signIn={signIn}
+      wide={wide}
+    />
+  );
   return (
-    // fit-window: on a desktop the lobby fills the window and the matches scroll in their box.
-    <div className={`sbr-stack lobby fit-window${wide ? ' lobby--wide' : ''}`}>
+    <div className={`sbr-stack lobby${wide ? ' lobby--wide' : ''}`}>
       <LobbyHead />
       <MyMatches matches={mine} wide={wide} />
       {(joinError ?? error) !== null ? <p className="lobby-error">{joinError ?? error}</p> : null}
       {matches === null ? <p className="sbr-muted">Loading…</p> : null}
       {matches?.length === 0 ? (
-        <p className="sk-panel sbr-muted" data-testid="lobby-empty">
+        <p className="sk-panel sk-panel--bare sbr-muted" data-testid="lobby-empty">
           No match is open right now.{can('match.create') ? ' Host one with “Host a match”.' : ''}
         </p>
       ) : null}
-      <ScrollBox className="lobby-scroll" role="region" aria-label="Matches" tabIndex={0}>
-        <ul className="lobby-list" data-testid="lobby-list">
-          {matches?.map((m) => (
-            <LobbyItem
-              key={m.code}
-              match={m}
-              canJoin={can('match.join')}
-              onJoin={join}
-              signIn={signIn}
-              wide={wide}
-            />
-          ))}
-        </ul>
-      </ScrollBox>
+      <ul className="lobby-list" data-testid="lobby-list">
+        {order.open.map(item)}
+      </ul>
+      {order.done.length === 0 ? null : (
+        <>
+          <h2 className="lobby-done-head">Finished and cancelled</h2>
+          <ul className="lobby-list" data-testid="lobby-done">
+            {order.done.map(item)}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
@@ -163,7 +173,7 @@ function LobbyItem(props: LobbyItemProps): ReactElement {
     </div>
   );
   return (
-    <li className="sk-panel lobby-item" data-testid={`lobby-match-${m.code}`}>
+    <li className="sk-panel sk-panel--bare lobby-item" data-testid={`lobby-match-${m.code}`}>
       <div className="lobby-item-head">
         <h2>{m.title}</h2>
         <TestMark round={m.testRound} />

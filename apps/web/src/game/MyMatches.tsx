@@ -12,8 +12,8 @@
  *                 it in this tab. Hidden while the list is empty (a guest's is). The server
  *                 decides every fact; this only puts them into words. On a wide page (owner
  *                 decision of 2026-11-28) it is the kit's dense list with "My matches" on the
- *                 first row's line, a small "Open", two rows in sight and the rest scrolling.
- * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (ScrollBox), ../shell/router,
+ *                 first row's line, a small "Open"; every row is in the page, which scrolls as a whole.
+ * Depends on:     react, @sbr/contracts (types), ../shell/router,
  *                 ./Registration (whenText),
  *                 ./game.css
  * Used by:        ./Lobby
@@ -22,7 +22,6 @@
 import type { MyMatch } from '@sbr/contracts';
 import type { ReactElement } from 'react';
 
-import { ScrollBox } from '@seasonal/kit/react';
 import { TestMark } from '../components/TestMark.js';
 import { hrefOf } from '../shell/router.js';
 import { whenText } from './Registration.js';
@@ -93,33 +92,19 @@ export function MyMatches({
 }): ReactElement | null {
   if (matches.length === 0) return null;
   const now = Date.now();
-  const rows = (
-    <ul className={`own-matches${wide ? ' sk-dense-list' : ''}`}>
-      {matches.map((m) => (
-        <MyMatchRow key={m.code} match={m} now={now} wide={wide} />
-      ))}
-    </ul>
-  );
   return (
     <section
-      className={`sk-panel ${wide ? 'my-matches--wide' : 'sbr-stack'}`}
+      className={`sk-panel sk-panel--bare ${wide ? 'my-matches--wide' : 'sbr-stack'}`}
       data-testid="my-matches"
       aria-label="My matches"
     >
       <h2>My matches</h2>
-      {wide ? (
-        // Two rows in sight; the rest scroll (./game.css).
-        <ScrollBox
-          className="my-matches-box"
-          role="region"
-          aria-label="My matches list"
-          tabIndex={0}
-        >
-          {rows}
-        </ScrollBox>
-      ) : (
-        rows
-      )}
+      {/* Every entry is in the page; the page scrolls as a whole (owner decision of 2026-12-06). */}
+      <ul className={`own-matches${wide ? ' sk-dense-list' : ''}`}>
+        {matches.map((m) => (
+          <MyMatchRow key={m.code} match={m} now={now} wide={wide} />
+        ))}
+      </ul>
     </section>
   );
 }

@@ -18,10 +18,7 @@
   display: grid;
   gap: var(--sk-space-1);
   justify-items: start;
-  padding: var(--sk-space-2);
-  border: 1px solid var(--sk-color-success);
-  border-radius: var(--sk-radius);
-  background: var(--sk-color-surface-2);
+  padding: var(--sk-space-1) 0;
 }
 
 /* Desktop: one compact line (text, then the button) so the play area keeps its height. */
@@ -45,8 +42,11 @@
 }
 
 /* Ranked rows (standings, final placement) */
+/* Ranked lists are dense lists (the kit's rule of 2026-11-27, owner decision of 2026-12-06): rows
+   of 24 px, 4 px apart (the kit's gap: a 24 px target needs that room; sweep of 2026-12-06). */
 .rank-list {
   display: grid;
+  gap: 0.25rem;
   /* Rows never grow wider than the panel: a name too long for its line wraps */
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
@@ -62,8 +62,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  min-height: 2.25rem;
-  padding: 0.25rem 0.4rem;
+  min-height: 1.5rem;
+  padding: 0 0.4rem;
   border-radius: 8px;
   font-variant-numeric: tabular-nums;
 }
@@ -94,7 +94,9 @@
 .rank-name {
   flex: 1 0 auto;
   max-width: calc(100% - 2.5rem);
-  overflow-wrap: anywhere;
+  /* A name is never hyphenated or broken inside (owner decision of 2026-12-06, evening): it moves
+     to the next line as a whole (the row wraps its figures). */
+  white-space: nowrap;
 }
 
 /* Names that can be tapped, a profile's link or the button that picks the card to follow, take
@@ -104,6 +106,35 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--sk-min-target);
+}
+
+/* A final placement's first three: a small glossy medal before the name (owner decision of
+   2026-12-06, evening); the metals are the kit's season colours and its text colours, no new
+   fixed colour. */
+.rank-medal {
+  --metal: var(--sk-color-autumn);
+
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 36% 26% at 32% 24%, rgb(255 255 255 / 80%), transparent),
+    radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--metal), #fff 45%),
+      var(--metal) 50%,
+      color-mix(in srgb, var(--metal), #000 35%)
+    );
+  box-shadow: 0 0.08em 0.2em rgb(0 0 0 / 30%);
+}
+
+.rank-medal[data-medal='silver'] {
+  --metal: color-mix(in srgb, var(--sk-color-text-muted) 40%, var(--sk-color-on-live));
+}
+
+.rank-medal[data-medal='bronze'] {
+  --metal: var(--sk-color-summer);
 }
 
 .rank-seasons {
@@ -147,15 +178,6 @@
   letter-spacing: 0.08em;
 }
 
-/* The final placement's own content inside the kit's ResultFrame (./FinalPlacement); the frame's
-   look is the kit's (frames.css, K47). */
-.final-own {
-  margin: 0;
-  font-size: var(--sk-font-size-title);
-  font-weight: var(--sk-font-weight-heading);
-  line-height: 1.1;
-}
-
 /* Prize rows */
 .prize-rows {
   display: grid;
@@ -192,4 +214,38 @@
   margin: 0.3rem 0 0;
   color: var(--sk-color-text-muted);
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* The buttons after a match (../game/EndActions): all in one row where the box holds them, with
+   narrower side padding (the 44 px height stays); where it does not, one under the other, never
+   one button alone on a second line (owner decisions of 2026-12-06, evening). The box's width,
+   not the window's, decides: three buttons need about 34 rem, four (the host's) about 44 rem. */
+.end-actions-box {
+  container-type: inline-size;
+}
+
+.end-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sk-space-2);
+}
+
+@container (min-width: 34rem) {
+  .end-actions:not(:has(> :nth-child(4))) {
+    flex-direction: row;
+  }
+}
+
+@container (min-width: 44rem) {
+  .end-actions {
+    flex-direction: row;
+  }
+}
+
+.end-actions > .sk-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: var(--sk-space-2);
+  text-align: center;
 }
