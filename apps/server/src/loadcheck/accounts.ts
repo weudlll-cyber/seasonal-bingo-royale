@@ -21,7 +21,7 @@ import { deleteAccount } from '../auth/accounts.js';
 import { createSession } from '../auth/sessions.js';
 import type { DbPool } from '../db/pool.js';
 
-export const LOAD_ROLE = 'load_check';
+const LOAD_ROLE = 'load_check';
 const NAME_PREFIX = 'loadcheck-';
 
 export interface LoadClient {

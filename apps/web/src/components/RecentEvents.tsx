@@ -39,7 +39,7 @@ export function RecentEvents({
     <section className="recent-events" aria-label="Latest in the match">
       <div className="recent-lines" data-testid="recent-events" aria-live="polite">
         {mixed ? <RoundSeparator round={latest} /> : null}
-        <ol>
+        <ol className="recent-lines__list">
           {top.map((b, i) => {
             // The newest line fades in, unless the viewer prefers reduced motion (01 §13).
             const fade = i === 0 && !reduced ? 'sbr-anim-fade' : '';
@@ -70,7 +70,7 @@ export function LogRounds({ banners }: { readonly banners: readonly Banner[] }):
       {rounds.map((group) => (
         <section key={group.round}>
           {rounds.length > 1 ? <RoundSeparator round={group.round} /> : null}
-          <ol>
+          <ol className="match-log__list">
             {group.lines.map((b) => (
               <li key={b.key}>{b.text}</li>
             ))}

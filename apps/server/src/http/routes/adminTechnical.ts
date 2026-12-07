@@ -42,7 +42,7 @@ export interface AdminTechnicalDeps {
 }
 
 // How long a passed second step counts for a change (admin-area §7 row 10).
-export const STEP_UP_MS = 10 * 60_000;
+const STEP_UP_MS = 10 * 60_000;
 
 // True when the session passed its second step recently; else the 403 answer is sent.
 export function recentSecondStep(request: FastifyRequest, reply: FastifyReply): boolean {

@@ -28,7 +28,7 @@ import { buildWatchView, NO_WATCH_QUERY } from '../view/watchView.js';
 import type { SocketData } from './gateway.js';
 
 // Events closer together than this go out as one step.
-export const STEP_WINDOW_MS = 40;
+const STEP_WINDOW_MS = 40;
 
 // What one socket got of one match: its timeline's length, the player it follows (D24).
 export interface SocketLive {

@@ -125,7 +125,7 @@ function drawSettings(
 
 // When an asynchronous lobby closes (D31, D33): at the announced start time, else after the
 // ruleset's window (lobby.openMsAsync, 24 h) from creation; a realtime lobby has no end.
-export function lobbyClosesAt(rule: StartRule, ruleset: Ruleset, now: number): number | null {
+function lobbyClosesAt(rule: StartRule, ruleset: Ruleset, now: number): number | null {
   if (ruleset.mode !== 'async') return null;
   return rule.kind === 'at' ? rule.at : now + ruleset.lobby.openMsAsync;
 }

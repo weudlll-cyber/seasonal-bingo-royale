@@ -13,14 +13,14 @@
  */
 import type { Page } from '@playwright/test';
 
-export interface CellSnap {
+interface CellSnap {
   readonly testId: string;
   readonly value: number | null; // null for the free centre
   readonly marked: boolean;
   readonly season: string; // season of a season cell, else ''
 }
 
-export interface StandingSnap {
+interface StandingSnap {
   readonly id: string;
   readonly points: number;
   readonly seasons: number;
