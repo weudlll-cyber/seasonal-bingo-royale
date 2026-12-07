@@ -230,6 +230,8 @@
   flex: none;
   justify-content: center;
   min-height: var(--sk-hit-target);
-  padding-inline: var(--sk-space-2);
+  /* 0.75 rem a side: the three buttons are one row in the result's left column at 1280x720
+     (with 1 rem "Verify this match" stood alone on a second line, 2026-12-07). */
+  padding-inline: 0.75rem;
   text-align: center;
 }

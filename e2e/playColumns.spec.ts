@@ -13,8 +13,8 @@
  *                 text excepted; a box with visible overflow neither scrolls nor cuts), no
  *                 scrollbar anywhere is wider than
  *                 the thin one, and the viewer's own standings row shows whole with its points.
- *                 At the end the result's places #1 to #3 are whole in the window at the same
- *                 sizes. Owner decisions of 2026-12-07 (no scrollbar in the play columns; the
+ *                 At the end the result's places #1 to #3 are whole in the window and its
+ *                 end buttons stand in one row at the same sizes. Owner decisions of 2026-12-07 (no scrollbar in the play columns; the
  *                 result's first places). Matches aborted, accounts removed. Chromium only.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./websiteStack, ./layoutChecks,
  *                 ./acceptance/websiteSweep
@@ -180,7 +180,7 @@ async function reachStage(host: Page, code: string, stage: string): Promise<void
   expect(drawsInStage, `six draws in the ${stage}`).toBe(6);
 }
 
-// Places #1 to #3 of the result whole in the window, at every size.
+// Places #1 to #3 of the result whole in the window, and the end buttons in one row, at every size.
 async function firstPlacesWhole(page: Page, what: string): Promise<void> {
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
   for (const [width, height] of SIZES) {
@@ -199,6 +199,15 @@ async function firstPlacesWhole(page: Page, what: string): Promise<void> {
         .map((row) => row.textContent);
     });
     expect(cut, `${what} ${String(width)}x${String(height)}: places #1 to #3 cut`).toEqual([]);
+    // The end buttons stand in one row (each one's top within a pixel of the first's).
+    const tops = await page
+      .getByTestId('end-actions')
+      .evaluate((nav) => [...nav.children].map((b) => Math.round(b.getBoundingClientRect().top)));
+    const first = tops[0] ?? 0;
+    expect(
+      tops.every((top) => Math.abs(top - first) <= 1),
+      `${what} ${String(width)}x${String(height)}: the end buttons in one row (${tops.join(', ')})`,
+    ).toBe(true);
   }
 }
 
