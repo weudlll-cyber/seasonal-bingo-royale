@@ -1,5 +1,39 @@
 # Morning sheet
 
+## 2026-12-07 (evening): the owner's second test (`feat/arena-polish`, draft PR #99)
+
+**Open <http://127.0.0.1:4490/preview/>** (the preview serves `feat/arena-polish`, commit in the final report). Nothing on the VPS, no release, no tag, PR #99 not merged.
+
+### Done
+
+- **Piece 0, Renovate.** Only #98 (TypeScript 7) is open; it stays open while typescript-eslint does not support TypeScript 7. No other Renovate or security pull request.
+- **Piece 1, no scrollbar in the play columns** (`1a5d0d8`). What was needed, in the owner's order of preference: (1) "Last numbers" beside the drum, under the current ball, in a row that reaches one row below the drawing; the drawing leaves a room of 204 px for five small balls; in a column too narrow for that (a watcher's at 1280 px) the row stands under the machine across the column. (2) The host console's "Patterns reached" moved to the left column (where a player has "Patterns this round") and stands in two compact columns in a window under 800 px high. (3) Smaller: the small balls 32 px at most under 700 px high, and the drum's height budget counts the log's link (smaller only where the window's height sizes it, 1278x629 and lower). The host console, whose host does not tap, keeps the speed-window bar but drops its line of text under 700 px high. Nothing below the type scale, no button below 44 px. The viewer's own row: the pinned copy under the list shows whole with its points at every size (the probe's "#19 cut" was the list's own row out of view, not the pinned copy). New spec `e2e/playColumns.spec.ts` (Chromium, kept in the suite).
+- **Piece 2, the final result page** (`3df9daa`). Buttons: their own width, 44 px, one row with a small gap that wraps as a whole; Back to the lobby (primary), Back to the call, Verify this match. The chat strip is 100 px there at every window height (no kit token for it: a local override of `--sk-dock-height` in `shell/dock.css`, kit wish §22). Places #1 to #3 whole at the five sizes (checked by `playColumns.spec.ts`; the kit's K138 floor was not needed, no finding). **The card finding:** the result showed the viewer's own card from the fold (for a player out, their last round's card and marks, right) but with `view.drawsSoFar`, the current (final) round's draws, so final numbers such as 73 showed as drawn on an old card. Now the fold keeps per player the round, stage and draws of the round their card is from (`cardRound`, `cardStage`, `cardDraws`; the server keeps no per-round card state for the client, so the event log's fold is the source). The card has a heading ("Your card · final", "Your card · round 2 · out in cut 1"), a small "Winner's card" button shows the winner's final card and back, a spectator sees the winner's card; the server sends the winner's card to every viewer once the royale is over.
+- **Piece 3, during the match** (`28b0443`). 1. The speed-window bar shows when the ball has landed (playable, glow and announcement at arrival; `drawTiming` unchanged). 2. Check badges: 16 px at every root font; `seasonIcons.spec.ts` now measures every check against its number on the own card (it failed before: at 24 px the badge reached 1x5 px over the star). The watched cards' read-only cells wear no check. 3. Marked balls on the small cards are round. 4. Watched cards follow the standings order and glide 400 ms on a swap (`useGlide`; none under reduced motion). 5. "+50 % first" on an open pattern, a grey check and "first: <name>" once taken. 6. "Patterns reached" on the host console (one row per pattern, "first: <name> · draw <n> (<ball>)", "+N more", open ones muted, a short glow). 7. Focus rings for keyboard focus only (the docked main is no tab stop over a fit window; no ring after a click). 8. **"Not marked O 68: the tap was not accepted."** while 68 had its check: a second tap of the same cell (a held Space key, a double tap) went to the server while the first was on its way; the server accepted the first and refused the second, and the refusal's message replaced "Marked O 68". A cell is now sent once while its tap is on the way, and a refusal for a marked cell reads "O 68 is already marked" (unit tests in `liveGame.test.tsx`, failed before the fix). 9. Spring under a drawn, unmarked number: a darker shade of its own green in the light theme (about 4:1).
+- A flaky unit test fixed at its cause (`405162f`): the server-clock countdown lost a second under load.
+
+### Checks
+
+- Between pieces: typecheck, lint and format of the touched files, the web unit tests (79 files, 383 tests), the server's match-view tests; the dependency audit (4 moderate, no high).
+- Browser specs run locally, Chromium, one at a time: `seasonIcons.spec.ts` (passes), `playColumns.spec.ts` (passes; its first runs found the narrow column, the host's left column at 1278x629, the player's log link at 1278x629 and a broken `calc()` of mine, all fixed).
+- CI, Sweep and CodeQL on the head: see below.
+
+### Needs the owner's word
+
+- l) Under 700 px high the host console drops the "Speed window: 3 s after each draw" line (the bar stays). Proposal: keep; the host does not tap.
+- m) The probe's fit scale stays below 1 at 1278x629 (0.6 to 0.9): the kit's fit, allowed by the rules. Proposal: keep.
+
+### What to look at
+
+- Player, spectator and host at 1280x720 and 1915x1008, light and dark, through a whole royale: "Last numbers" beside the drum, no scrollbar in the left and middle columns, the bar starting when the ball lands, the round marks on the small cards, the cards gliding when #1 and #2 swap, the pattern hints, "Patterns reached" on the console, no ring around the play area after Space.
+- The final result: the buttons in one row, the smaller chat strip, the card's heading, "Winner's card" and back (as a player out of cut 1 and as a spectator).
+- "Test a match" seed: the preview's fast royale with bots.
+
+### Kit findings
+
+- Per-screen strip height at every window height (kit-adoption §22).
+- The docked main is always a Tab stop, so a click and a key press draw a ring around the play area (kit-adoption §22).
+
 ## 2026-12-07 (day): PR #94 and #93 merged, the polish branch (`feat/arena-polish`, draft PR #99)
 
 **Open <http://127.0.0.1:4490/preview/>** (the preview serves `feat/arena-polish`). Nothing on the VPS, no release, no tag.
