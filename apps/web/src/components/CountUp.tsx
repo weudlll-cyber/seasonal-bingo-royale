@@ -18,10 +18,10 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useReducedMotion } from '../useReducedMotion.js';
 
 // The roll's length.
-export const COUNT_UP_MS = 600;
+const COUNT_UP_MS = 600;
 
 // The number to show now: `value`, or on its way there from where it was.
-export function useCountUp(value: number, ms: number = COUNT_UP_MS): number {
+function useCountUp(value: number, ms: number = COUNT_UP_MS): number {
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(value);
   const shownRef = useRef(value);

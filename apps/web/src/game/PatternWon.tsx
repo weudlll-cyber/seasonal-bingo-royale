@@ -23,7 +23,7 @@ import type { QuickTestResult } from '../types.js';
 import { prizeName } from './labels.js';
 
 // How long the pill stays.
-export const PATTERN_PILL_MS = 2_400;
+const PATTERN_PILL_MS = 2_400;
 
 export function PatternWon({
   result,

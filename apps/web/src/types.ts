@@ -56,7 +56,7 @@ export function ballLabel(item: number): string {
 }
 
 // The column letter of a drawn number ("G" for 52); "?" for anything outside 1–75 (a symbol).
-export function columnLetter(item: number): string {
+function columnLetter(item: number): string {
   return BINGO_LETTERS[Math.floor((item - 1) / 15)] ?? '?';
 }
 
