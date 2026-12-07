@@ -154,15 +154,36 @@ async function checkScreen(page: Page, what: string): Promise<void> {
   }
 }
 
+// Whether the round is over: the host's console offers the next round, or the match ended.
+async function roundOver(host: Page): Promise<boolean> {
+  if (await host.getByRole('button', { name: /^Start next round/ }).isVisible()) return true;
+  return (await host.getByTestId('host-status').getAttribute('data-status')) === 'finished';
+}
+
 // The host's draw through the API; false when the round is over (the host starts the next).
+// DRAW_NOT_ALLOWED comes both while the last number's window is open and after the round, so
+// the console says which; a refused call counts against the host's rate limit (CI 47906043456:
+// treating every refusal as the round's end spent it, and the next round stayed RATE_LIMITED).
 async function draw(host: Page, code: string): Promise<boolean> {
-  for (let i = 0; i < 40; i += 1) {
+  for (let i = 0; i < 60; i += 1) {
     const r = await webPost(host, stack, `/matches/${code}/draw-next`, {});
     if (r.ok()) return true;
-    if (!(await r.text()).includes('DRAW_TOO_EARLY')) return false;
-    await host.waitForTimeout(300);
+    const answer = await r.text();
+    if (answer.includes('DRAW_NOT_ALLOWED') && (await roundOver(host))) return false;
+    await host.waitForTimeout(answer.includes('RATE_LIMITED') ? 5_000 : 500);
   }
-  throw new Error('the draw stayed too early');
+  throw new Error('no draw and no round end');
+}
+
+// Starts the next round once the console offers it (waits out a rate limit).
+async function nextRound(host: Page, code: string): Promise<void> {
+  for (let i = 0; i < 30; i += 1) {
+    const r = await webPost(host, stack, `/matches/${code}/next-round`, {});
+    if (r.ok()) return;
+    const limited = (await r.text()).includes('RATE_LIMITED');
+    await host.waitForTimeout(limited ? 5_000 : 1_000);
+    if (!limited) return;
+  }
 }
 
 // Draws until the stage `stage` has had six draws (starting next rounds on the way).
@@ -170,8 +191,7 @@ async function reachStage(host: Page, code: string, stage: string): Promise<void
   let drawsInStage = 0;
   for (let i = 0; i < 400 && drawsInStage < 6; i += 1) {
     if (!(await draw(host, code))) {
-      const next = await webPost(host, stack, `/matches/${code}/next-round`, {});
-      if (!next.ok()) await host.waitForTimeout(1000);
+      await nextRound(host, code);
       continue;
     }
     const head = (await host.locator('.match-head').textContent()) ?? '';
@@ -215,11 +235,9 @@ async function firstPlacesWhole(page: Page, what: string): Promise<void> {
 async function playToEnd(host: Page, code: string): Promise<void> {
   for (let i = 0; i < 600; i += 1) {
     if (await draw(host, code)) continue;
-    const next = await webPost(host, stack, `/matches/${code}/next-round`, {});
-    if (next.ok()) continue;
     const status = await host.getByTestId('host-status').getAttribute('data-status');
     if (status === 'finished') return;
-    await host.waitForTimeout(1000);
+    await nextRound(host, code);
   }
   throw new Error('the royale did not finish');
 }
