@@ -1,5 +1,40 @@
 # Morning sheet
 
+## 2026-12-07 (night): the owner's third look (`feat/arena-polish`, draft PR #99)
+
+**Open <http://127.0.0.1:4490/preview/>** (the preview serves the branch, commit in the final report). Nothing on the VPS, no release, no tag, PR #99 not merged.
+
+### What to look at
+
+- **A round as a player** (a live royale, timed draws): the ball rolls down the tube; only when it has landed does the number glow on your card, join "Last numbers" and become tappable, and the speed-window bar appears full and runs the whole 3 s. A tap is worth most right at the landing.
+- **The drum** turns calmly at all times, on the player's, the spectator's and the host's screens alike, also while the big ball is shown, and spins up just before each draw.
+- **After the result** (and in the pause between rounds): the call link reads "Join the call" (only while a shared call is live; the preview always reports one).
+
+### Done
+
+- **The speed window opens at the landing** (`61ffc31`, owner decision of 2026-12-07; docs/spec/01-game-design.md §6, §13). The window of a draw is [draw + landing, draw + landing + window], landing = min(2.2 s, half the shortest gap of the match's speed): timed draws half the interval, host draws 2.2 s, an asynchronous match half its catch-up pace. One function for the server and the screens (`landingMs`, moved from the web app to `packages/contracts/src/config/drawTiming.ts`), derived from the settings at the moment, never stored. Server: a tap's bonus counts from the landing (a tap before it counts as one at it), the missed-number auto-mark, the window's close and the earliest next draw follow the landing, the round recap's tap times too. Screens: the newest draw rides on the ball at once and reaches the cards, the glow, the taps, "Last numbers", the standings and the screen reader at the landing (`useLanding`); the bar waits for the landing and runs the whole window (it ran about 0.8 s before). Bots and the Test a match (no animation, landing 0) are unchanged.
+- **Finished matches keep their scores**: every mark's points are in the event log (`cellMarked.markPoints`), and replay and verification read them; they do not recompute speed bonuses. No ruleset version was needed.
+- **The drum** (`c1ffeca`). Cause, measured on the preview: after each draw the player's and spectator's screens had frames of 100 to 180 ms (the whole event log folded again on every render, the card glide measuring the layout on every render), and the drum's step clamped every frame to 1/30 s, so it turned at about a fifth of its speed. Now a long frame is stepped in pieces up to a quarter second, the log is folded once per update, and the glide measures only when the order or the size changed. The host's console looked good because its frames stayed short.
+- **"Join the call"** (`d1202b0`): the kit's `BackToCall` takes no label, so Bingo renders its own link (same address, test id and rule); kit wish in docs/concepts/kit-adoption.md §22.
+
+### Measured
+
+- The bar, new spec `e2e/speedWindowBar.spec.ts` (host draws, a player's screen): the landing 2211 to 2235 ms after the number (2200 expected), the bar's run 3027 to 3060 ms (3000 expected), each within the 150 ms the spec allows. The bar's start is read from its animation's timeline: the `animationstart` event once came 230 ms late (the page renders the landed draw into the cards at that moment) while the bar ended on time.
+- A full-length royale through the preview (timed draws every 5 s, 20 players, 23.7 min, 222 draws), as a player and as a spectator: the player's 139 bars ran 2964 ms at the median (2542 to 4185 ms; the outliers are not explained yet: three browser pages shared one process on a loaded machine, which can delay an animation's events, but that was not checked); the spectator, who does not tap, has no bar; the drum's longest still moment was 100 ms (player) and 50 ms (spectator); both screens showed "Join the call", none "Back to the call".
+- The drum loop's time per frame on the preview: median 0.5 ms, p95 1.2 ms, p99 2.1 ms on the player's screen (host 0.4 / 1.1 / 2.0 ms); one 28 ms frame on the player's.
+
+### Checks
+
+- Locally: typecheck, lint and format of the touched files; the unit tests of contracts, domain, application, server and web (some web files had to run alone: their test workers timed out starting in parallel on this machine); browser specs in Chromium: `speedWindowBar.spec.ts`, `playerFit.spec.ts`.
+- On `61ffc31`: CodeQL 47936271064 green, Sweep 47936277878 green (all three parts), CI 47936271626 red in the browser specs, four findings, fixed in the next commit: (1, 2) `playColumns.spec.ts` and `playerFit.spec.ts`: the kit's `setTheme` waits at most 5 s for the screen to rest, and the bar now waits 2.2 s and runs 3 s; the layout checks and the theme pictures of a live screen now run under reduced motion (`withoutMotion`, e2e/screens.ts), where nothing moves. (3) `speedWindowBar.spec.ts` read the previous draw's end before the new number reached the page (a test defect). (4) `websiteLogin.spec.ts`: its timed royale now draws every 5 s instead of 4 s (the window after the landing), so it waits up to 8 minutes for the end instead of 6.
+- CI on the final head: in the final report.
+
+### Needs the owner's word
+
+- **D12, the shortest draw interval** stays the window + 1 s. With the window after the landing, a timed draw now comes at the later of the interval and landing + window: 5.2 s at the default 5 s interval, 5 s at the 4 s minimum. Proposal: raise D12 by the landing (so the set interval is the real pace), or keep it and say "at least" on the form.
+- **"Speed window: 3 s after each draw"** (the line under the machine) still says "after each draw". Proposal: "Speed window: 3 s from when the ball lands".
+- **Network time** is not added: a tap counts when it reaches the server, as before.
+
 ## 2026-12-07 (evening): the owner's second test (`feat/arena-polish`, draft PR #99)
 
 **Open <http://127.0.0.1:4490/preview/>** (the preview serves `feat/arena-polish`, commit in the final report). Nothing on the VPS, no release, no tag, PR #99 not merged.

@@ -93,7 +93,8 @@ const leagueOf = async (ctx: APIRequestContext, name: string) => {
 test('website users sign in through the website and get league points when verified', async ({
   page,
 }) => {
-  test.setTimeout(8 * 60_000);
+  // Each timed draw waits for its ball's landing and window (5 s at a 4 s interval, 01 §6).
+  test.setTimeout(10 * 60_000);
   await browserSignIn(page);
   const host = await signedIn(9001);
   const created = await post(host, '/matches', {
@@ -126,7 +127,7 @@ test('website users sign in through the website and get league points when verif
           ((await (await host.get(`${BASE}/api/v1/matches/${code}`)).json()) as { status: string })
             .status,
         {
-          timeout: 6 * 60_000,
+          timeout: 8 * 60_000,
           intervals: [5_000],
         },
       )

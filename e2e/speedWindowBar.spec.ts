@@ -55,7 +55,10 @@ interface BarTimes {
 }
 
 // Records on the page, per draw: when the ball took the number, and when the bar's emptying
-// started and ended (performance.now()).
+// started and ended (performance.now()). The start is read from the animation's own timeline (its
+// start time plus its delay): the `animationstart` event can be dispatched late, at the landing
+// the page renders the landed draw into the cards (CI 47936271626 locally: the event 230 ms late,
+// the end on time).
 const watchBar = (page: Page) =>
   page.evaluate(() => {
     const w = window as unknown as { barLog: Record<string, number>[] };
@@ -70,9 +73,19 @@ const watchBar = (page: Page) =>
         w.barLog.push({ item: Number(item), drawnAt: performance.now() });
       }
     }).observe(document.body, { subtree: true, childList: true, attributes: true });
+    // When the bar's emptying began on the document timeline (the clock of performance.now()).
+    const startOf = (e: AnimationEvent): number => {
+      const run = (e.target as Element)
+        .getAnimations()
+        .find((a) => (a as CSSAnimation).animationName === 'sbr-window');
+      const start = run?.startTime;
+      if (typeof start !== 'number') return performance.now();
+      return start + (run?.effect?.getTiming().delay ?? 0);
+    };
     const note = (key: string) => (e: AnimationEvent) => {
       const entry = w.barLog.at(-1);
-      if (e.animationName === 'sbr-window' && entry !== undefined) entry[key] = performance.now();
+      if (e.animationName !== 'sbr-window' || entry === undefined) return;
+      entry[key] = key === 'startAt' ? startOf(e) : performance.now();
     };
     document.addEventListener('animationstart', note('startAt'), true);
     document.addEventListener('animationend', note('endAt'), true);
@@ -89,6 +102,19 @@ async function draw(host: Page, code: string): Promise<void> {
     await host.waitForTimeout((await r.text()).includes('RATE_LIMITED') ? 5_000 : 500);
   }
   throw new Error('the host could not draw');
+}
+
+// One draw: the landing 2.2 s after the number, the bar's run the window, each within 150 ms.
+function checkTimes(e: BarTimes): void {
+  const landing = e.startAt - e.drawnAt;
+  const run = e.endAt - e.startAt;
+  const measured = `item ${String(e.item)}: landing ${landing.toFixed(0)} ms, bar ${run.toFixed(0)} ms`;
+  test.info().annotations.push({ type: 'bar', description: measured });
+  // In the run's output, for the report.
+  console.log(`speed-window bar: ${measured}`);
+  const what = String(e.item);
+  expect(Math.abs(landing - DRAW_ANIMATION_MAX_MS), `landing of ${what}`).toBeLessThan(SLACK_MS);
+  expect(Math.abs(run - WINDOW_MS), `bar run of ${what}`).toBeLessThan(SLACK_MS);
 }
 
 test('the speed-window bar runs the whole window from the landing', async ({ browser }) => {
@@ -124,26 +150,15 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
     await watchBar(player);
     for (let n = 0; n < 3; n += 1) {
       await draw(host, code);
-      // The window closes after the landing and the window; the next draw is refused before.
+      // This draw's own entry, once its bar has run (the previous entry's end does not count:
+      // the new number may reach the page after the draw call has answered).
       await expect
-        .poll(async () => (await barLog(player)).at(-1)?.endAt, { timeout: 15_000 })
+        .poll(async () => (await barLog(player))[n]?.endAt, { timeout: 15_000 })
         .toBeDefined();
     }
     const log = await barLog(player);
     expect(log).toHaveLength(3);
-    for (const e of log) {
-      const landing = e.startAt - e.drawnAt;
-      const run = e.endAt - e.startAt;
-      const measured = `item ${String(e.item)}: landing ${landing.toFixed(0)} ms, bar ${run.toFixed(0)} ms`;
-      test.info().annotations.push({ type: 'bar', description: measured });
-      // In the run's output, for the report.
-      console.log(`speed-window bar: ${measured}`);
-      expect(
-        Math.abs(landing - DRAW_ANIMATION_MAX_MS),
-        `landing of ${String(e.item)}`,
-      ).toBeLessThan(SLACK_MS);
-      expect(Math.abs(run - WINDOW_MS), `bar run of ${String(e.item)}`).toBeLessThan(SLACK_MS);
-    }
+    for (const e of log) checkTimes(e);
   } finally {
     const match = await host.request.get(`${stack.origin}${BASE}/api/v1/matches/${code}`);
     const { status } = (await match.json()) as { status: string };

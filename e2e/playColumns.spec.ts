@@ -16,7 +16,7 @@
  *                 At the end the result's places #1 to #3 are whole in the window and its
  *                 end buttons stand in one row at the same sizes. Owner decisions of 2026-12-07 (no scrollbar in the play columns; the
  *                 result's first places). Matches aborted, accounts removed. Chromium only.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./websiteStack, ./layoutChecks,
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./websiteStack, ./layoutChecks, ./screens,
  *                 ./acceptance/websiteSweep
  * Spec:           docs/concepts/arena-look.md; docs/spec/01-game-design.md §13
  */
@@ -25,6 +25,7 @@ import { setTheme } from '@seasonal/kit/testing';
 
 import { BASE, signInMember, webPost } from './acceptance/websiteSweep.js';
 import { settled } from './layoutChecks.js';
+import { withoutMotion } from './screens.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 
 const SIZES = [
@@ -133,8 +134,13 @@ const faults = async (page: Page) => [
   ...(await ownRowCut(page)),
 ];
 
-// Every size and theme of one screen; the faults name the screen.
+// Every size and theme of one screen; the faults name the screen. Under reduced motion, so the
+// live screen comes to rest (./screens withoutMotion).
 async function checkScreen(page: Page, what: string): Promise<void> {
+  await withoutMotion(page, () => checkThemes(page, what));
+}
+
+async function checkThemes(page: Page, what: string): Promise<void> {
   for (const theme of THEMES) {
     await setTheme(page, theme);
     for (const [width, height] of SIZES) {
