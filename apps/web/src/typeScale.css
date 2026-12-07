@@ -45,6 +45,17 @@
   line-height: var(--sbr-lh-body);
 }
 
+/* The kit's caption at Bingo's measures: its size is read on the caption itself, so it follows the
+   arena's fit (the kit's token is resolved at the root, where no fit is: compare of 2026-12-07),
+   and a caption that is a paragraph keeps the body's line height. */
+.shell-main .sk-caption {
+  --sk-caption-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+}
+
+.shell-main p.sk-caption {
+  line-height: var(--sbr-lh-body);
+}
+
 /* A heading that is a caption takes the kit's caption rule whole (`:where` adds no weight). */
 .shell-main :is(h1, h2, h3, h4):where(:not(.sk-caption)) {
   margin-block: 0 var(--sbr-gap-row);
