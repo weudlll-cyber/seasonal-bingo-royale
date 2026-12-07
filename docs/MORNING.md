@@ -1,5 +1,44 @@
 # Morning sheet
 
+## 2026-12-07 (day): PR #94 and #93 merged, the polish branch (`feat/arena-polish`, draft PR #99)
+
+**Open <http://127.0.0.1:4490/preview/>** (the preview serves `feat/arena-polish`). Nothing on the VPS, no release, no tag.
+
+### Done
+
+- **Piece 0, Renovate.** #96 (the `fast-uri` override to v4) closed with its reason; a Renovate rule leaves that override's major alone (`renovate.json`, `14d8755`). #97 (jsdom 31) brought up to date and merged as `8f033f9`; master CI 47803960700 and CodeQL 47803960014 green. #98 (TypeScript 7) left open: `typescript-eslint` does not support TypeScript 7.0, so lint fails (verify run 47740083868). It needs a typescript-eslint release that supports TypeScript 7, not code changes in Bingo.
+- **Piece 1, the merges.** #94 (kit v0.56.0) merged as `1067cdb`, master CI 47807142816 and CodeQL 47807142368 green. #93 (arena look) merged as `394e456`, master CI 47814683282 and CodeQL 47814682275 green. Before #93 could merge, `ci.yml` had to change: the required check `scan / scan` never arrived when the scan job was skipped (a skipped reusable workflow reports as `scan`), so `scan` now runs on every pull request (`9af5ad3`; CLAUDE.md tier 2, kit-adoption §20c). Merged branches deleted on origin and locally (checked with `git ls-remote`); `../sbr-showcase/compare/` and `compare-0.56/` deleted, the videos kept.
+- **Piece 2, season icons never cover a number** (`fb7cda2`, `e344296`). Placement: on the small cards (spectator, a player who is out, a bot's card) the badge now stands against the number's own box, just right of its last digit (left of it in the O column). Its width is the room the number leaves in the cell, 18 px at most and 8 px at least: the cell is a size container, so the width is `100cqw - 100% + 4px`. So the badge can never reach over its own digits. It reaches into the 2 px gap and the next cell's empty edge, 1 px short of a number of the same width. The own card (also the host's own card and the card on the final result) keeps its icon under the number, now 2 px below the number's box (it touched by 1 px). New spec `e2e/seasonIcons.spec.ts` (Chromium, in the e2e suite): per season cell, the icon's box must not intersect the number's text box (a Range over the text), on the own card and the watched cards at 1280x720, 1920x950, 390x844 and the 24 px font. Before the fix it failed (own card 16x1 px, watched cards on the phone up to 9.6x8.5 px); after it, it passes.
+- **Piece 3, the drum turns and tumbles** (`f574ae6`). A 2D simulation (`drumSim.ts`: 18 balls, gravity, ball-to-ball collisions, the turning spokes, hub and wall; no dependency) is driven by one rAF loop (`useDrumMotion.ts`). It writes the balls' positions and the spokes' angle into the SVG. The drum turns calmly (one turn in 9 s) and spins up to one turn in 1.6 s about 1.5 s before each draw; the ball's flight and `drawTiming.ts` are unchanged. With reduced motion the drum turns slowly and nothing tumbles. The loop stops off screen (IntersectionObserver) and in a hidden tab. **Removed: the old wobble** (the balls' hop, the whirl and their keyframes in `ballMachine.css`, `BALL_SPOTS`/`hopOf` in `BallMachine.tsx`). **Cost:** a simulation step takes 0.06 ms median (p95 0.14 ms). A whole page's rAF work, with the drum, is 0.4–0.5 ms median and 1.1–1.6 ms p95 on the player, spectator and host screens (30 s each, light 1280x720 and dark 1920x950). Single long frames on the player page (152 and 497 ms) are page work, not the drum.
+- **Piece 4, the standings scrollbar** (`b00ae57`). The thick bar with arrows comes from a pointer that cannot hover (a touch screen, a pen): there the kit's thin rule does not apply, because it is hover-only. In headless Chromium the list was already thin. A zero-specificity rule (`thinScrollbars.css`) now gives Bingo's columns and the standings list a thin bar in the muted colour on every pointer. Where the pointer can hover, the kit's and Bingo's rules still hide it until used. It shows only when the list scrolls (`overflow-y: auto`), and the "More below" fade is unchanged.
+
+### Checks
+
+- Between pieces: typecheck, lint of the touched files, web unit tests (79 files, 375 tests), the new spec (Chromium); the dependency audit (4 moderate, no high).
+- On the head `e344296`: CI 47826257185 green, the Sweep in three parts 47826275268 green, CodeQL 47826256273 green; one run each, no fix needed. The first Sweep (47823592628, on `fb7cda2`) was cancelled when the badge's room changed.
+- Looked at (preview, light and dark, 1280x720 and 1920x950, plus 390x844 and the 24 px font): the own card, the watched cards and the own card on the final result.
+
+### Lines (branch against master)
+
+CellFace.tsx 103 → 116, ArenaBall.tsx 71 → 76, BallMachine.tsx 219 → 208, arenaCards.css 219 → 234, arenaLook.test.tsx 291 → 316, ballMachine.css 171 → 130, drumSim.ts new 195, drumSim.test.ts new 113, useDrumMotion.ts new 119, thinScrollbars.css 33 → 41, arenaMotion.ts 45 → 43, seasonIcons.spec.ts new 136; docs: arena-look.md, BACKLOG, OPEN, GO-LIVE. Reused: `shortestGapMs` and the draw timing for "a draw is near", `useReducedMotion`, the kit's scrollbar colours, `settled` and the e2e match helpers. Extracted: the simulation (`drumSim.ts`) and the loop (`useDrumMotion.ts`) out of `BallMachine.tsx`.
+
+- **Piece 5, the video v2.** `C:\Users\weudl\sbr-showcase\bingo-royale-showcase-v2.mp4` (56.1 s, 1920x1080, light, English subtitles burned in) and `bingo-royale-showcase-v2.srt`; v1 kept. The same script, content, subtitles and stand-in chat as v1. Draws now come every 4 s, so the drum turns calmly and spins up before each draw: the arena part opens 3 s before a draw, and a second drum shot before a draw in round 2 has its own subtitle ("The drum keeps turning and spins up before each draw."). Match `QVMMCR`, 12 bots, the fast test profile. Scripts: `record-v2.mjs`, `edit-v2.mjs`; raw recording in `raw-v2/`. Nothing in the repository.
+
+### Open
+
+- PR #99 is not merged (the task does not allow it); #98 stays open (k).
+
+### Needs the owner's word
+
+- i) At the 24 px font on 1280x720 the watched cards' numbers fill their cells, so the badge is an 8 px season-coloured dot beside the number (it may not cover a digit). Proposal: keep; a larger badge there needs fewer or larger watched cards.
+- j) On the own card in the light theme, the Spring icon under a drawn, unmarked number is faint (light green on the light grey cell; seen on the final result). Not changed here (no new colour). Proposal: a darker Spring ink for the icon on the grey cell, if the owner wants it.
+- k) #98 (TypeScript 7) waits for typescript-eslint. Proposal: leave it open; Renovate brings it again once the linter supports TypeScript 7.
+
+### Kit findings
+
+- A caller that skips a job using a reusable workflow gets a check named after the job (`scan`), not `job / job` (`scan / scan`), so a required check never arrives and the merge is blocked. The kit's template should keep the scan job unconditional, or say so.
+- The kit's thin scrollbar rule is `(hover: hover) and (pointer: fine)` only: on a touch-capable laptop the browser's thick bar with arrows shows. A thin bar for every pointer (always in colour where it cannot hover) would fit the kit better.
+
 ## 2026-12-07 (night): Renovate, kit v0.54.0 to v0.56.0, the six points, the full look, the video
 
 Nothing of PR #93 or #94 is merged. **Open <http://127.0.0.1:4490/preview/>** (the preview serves `feat/arena-look`).
