@@ -5,8 +5,8 @@
  *
  * Responsibility: runs ./drumSim frame by frame (60 a second) and checks what the owner asked of
  *                 the machine (2026-12-07): the balls are carried up by the turning drum and fall
- *                 back, never leave the drum, settle when it stands, and every screen computes
- *                 the same machine.
+ *                 back, never leave the drum, settle when it stands, keep the real speed through
+ *                 long frames, and every screen computes the same machine.
  * Depends on:     vitest, ./drumSim
  * Spec:           docs/spec/01-game-design.md §13
  */
@@ -101,6 +101,21 @@ describe('the drum simulation: speed', () => {
     run(drum, 6, 0);
     const speed = Math.max(...drum.balls.map((b) => Math.hypot(b.vx, b.vy)));
     expect(speed).toBeLessThan(5);
+  });
+
+  it('keeps turning at the real speed through long frames (a busy page)', () => {
+    // The drum at its calm speed; 150 ms frames turn it as far as 10 ms frames over the same time.
+    const busy = createDrum();
+    const smooth = createDrum();
+    for (let i = 0; i < 4; i += 1) stepDrum(busy, 0.15, CALM_OMEGA);
+    for (let i = 0; i < 60; i += 1) stepDrum(smooth, 0.01, CALM_OMEGA);
+    expect(busy.angle).toBeCloseTo(smooth.angle, 2);
+  });
+
+  it('drops the time of a stalled frame past a quarter second', () => {
+    const drum = createDrum();
+    stepDrum(drum, 5, CALM_OMEGA);
+    expect(drum.angle).toBeCloseTo(CALM_OMEGA * 0.25, 3);
   });
 
   it('computes the same machine on every screen', () => {

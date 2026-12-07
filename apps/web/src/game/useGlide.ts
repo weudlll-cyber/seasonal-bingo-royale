@@ -3,8 +3,9 @@
  * @module web/game
  * @brief  Lets the children of a box glide to their new places when their order changes.
  *
- * Responsibility: after each render, the box's children that carry `data-glide` (a stable key)
- *                 are measured; when the order changed since the render before, a child whose
+ * Responsibility: after a render with a new order (or a new size of the box), the box's children
+ *                 that carry `data-glide` (a stable key) are measured; when the order changed
+ *                 since they were measured before, a child whose
  *                 place moved starts where it was and glides to its new place in `ms` (a "first,
  *                 last, invert, play" move with the browser's own animation, transform only).
  *                 Nothing glides under reduced motion (`still`), at the first render, or where
@@ -14,7 +15,7 @@
  * Used by:        ./WatchCards
  * Spec:           docs/spec/01-game-design.md §13 (D24); docs/concepts/arena-look.md
  */
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 // Each child's place at the render before, by its key.
 type Places = Map<string, DOMRect>;
@@ -33,14 +34,28 @@ export function useGlide<T extends HTMLElement>(
   still: boolean,
 ): RefObject<T | null> {
   const box = useRef<T>(null);
-  // The places and the order at the render before (every render measures, so a resize between
-  // two orders is already in them).
+  // The places and the order when last measured. A render with the same order and a box of the
+  // same size measures nothing: every render measuring forced a layout in each update of the
+  // match (2026-12-07); a new size of the box marks the places stale.
   const before = useRef<{ places: Places; order: string } | null>(null);
+  const stale = useRef(true);
+  useEffect(() => {
+    const el = box.current;
+    if (el === null || typeof ResizeObserver !== 'function') return undefined;
+    const seen = new ResizeObserver(() => {
+      stale.current = true;
+    });
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+    };
+  }, []);
   useLayoutEffect(() => {
     const el = box.current;
-    if (el === null) return;
-    const now = placesOf(el);
     const last = before.current;
+    if (el === null || (last?.order === order && !stale.current)) return;
+    const now = placesOf(el);
+    stale.current = false;
     before.current = { places: now, order };
     if (last === null || last.order === order || still) return;
     for (const child of el.querySelectorAll<HTMLElement>(':scope > [data-glide]')) {

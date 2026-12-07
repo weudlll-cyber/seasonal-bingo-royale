@@ -10,7 +10,8 @@
  *                 the balls are carried up and tumble back down. The turning speed eases towards
  *                 the speed asked for, so a speed-up shows as the drum winding up. Units are the
  *                 drawing's (./BallMachine: the drum's centre at (90, 84), its inside radius 74).
- *                 One `stepDrum` is a frame; it runs a few fixed sub-steps for a stable stack.
+ *                 One `stepDrum` is a frame of real time: chunks of at most 1/30 s, each in a
+ *                 few fixed sub-steps for a stable stack, so a long frame loses no turn.
  * Depends on:     nothing
  * Used by:        ./useDrumMotion, ./BallMachine (the start positions)
  * Spec:           docs/spec/01-game-design.md §13
@@ -44,7 +45,12 @@ const WALL_FRICTION = 0.25;
 const DAMPING = 0.15;
 const SPIN_EASE = 2.5;
 const SUB_STEPS = 4;
+// One chunk of a frame's time is simulated at most this long (a stable stack); a longer frame
+// runs several chunks, so the drum keeps the real time and never seems to stop while the page
+// is busy (2026-12-07: frames of 100 to 180 ms after each draw on a player's screen lost most of
+// their turn). Past `MAX_CATCH_UP` the time is dropped (a stalled tab must not run seconds).
 const MAX_FRAME = 1 / 30;
+const MAX_CATCH_UP = 0.25;
 
 // The balls at rest in rows from the drum's floor up, centred, as many as fit in each row.
 export function startBalls(count: number = DRUM_BALLS): DrumBall[] {
@@ -67,9 +73,19 @@ export function createDrum(count: number = DRUM_BALLS): DrumState {
   return { angle: 0, omega: CALM_OMEGA, balls: startBalls(count) };
 }
 
-// One frame of `seconds`; the drum eases towards `targetOmega`.
+// One frame of `seconds` (up to `MAX_CATCH_UP`), in chunks of at most `MAX_FRAME`; the drum
+// eases towards `targetOmega`.
 export function stepDrum(drum: DrumState, seconds: number, targetOmega: number): void {
-  const h = Math.min(Math.max(seconds, 0), MAX_FRAME) / SUB_STEPS;
+  let left = Math.min(Math.max(seconds, 0), MAX_CATCH_UP);
+  while (left > 0) {
+    const chunk = Math.min(left, MAX_FRAME);
+    stepChunk(drum, chunk, targetOmega);
+    left -= chunk;
+  }
+}
+
+function stepChunk(drum: DrumState, seconds: number, targetOmega: number): void {
+  const h = seconds / SUB_STEPS;
   for (let s = 0; s < SUB_STEPS; s += 1) {
     drum.omega += (targetOmega - drum.omega) * Math.min(1, h * SPIN_EASE);
     drum.angle = (drum.angle + drum.omega * h) % (2 * Math.PI);
