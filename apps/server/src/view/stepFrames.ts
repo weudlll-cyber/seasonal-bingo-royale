@@ -10,7 +10,7 @@
  *                 fetch carries (../http/routes/matchViews); `leaveOutUnchanged` drops summary and
  *                 order if unchanged. Per socket: who the viewer plays as, their effect timeline
  *                 after what the socket got, their own round-start and first-round cards, watched
- *                 cards (D24).
+ *                 cards (D24; every viewer gets the winner's once a royale is over).
  * Depends on:     @sbr/application (types), @sbr/contracts (types), @sbr/domain (types),
  *                 ../http/routes/matchViews, ./clientEvents, ./clientView, ./liveViews (types),
  *                 ./watchView
@@ -29,6 +29,7 @@ import {
   buildWatchView,
   rankedIn,
   watches,
+  winnerQuery,
   type WatchQuery,
 } from './watchView.js';
 
@@ -130,7 +131,7 @@ export function ownFrame(input: OwnInput): { frame: LiveOwnFrame; sentStatus: nu
   const { match: m, entry } = input.step;
   const player = playerOf(m, entry, input.accountId);
   const own = player === null ? { parts: {}, sent: 0 } : playerParts(input, player);
-  const watch = watches(m.state, input.accountId) ? watchedBy(input, m, entry.idMap) : null;
+  const watch = watchedBy(input, m, entry.idMap);
   const frame: LiveOwnFrame = { s: input.room.s, me: player?.name ?? null, ...own.parts, watch };
   return { frame, sentStatus: own.sent };
 }
@@ -150,8 +151,13 @@ function ownCards(
   return cards;
 }
 
+// The watched cards of the socket (D24): none for a player still in; once a royale is over every
+// viewer follows the winner, as a state fetch gives it (./watchView `winnerQuery`).
 function watchedBy(input: OwnInput, m: LoadedMatch, idMap: LiveEntry['idMap']): WatchView | null {
-  if (input.follow === null) return input.watchedTop() ?? null;
   const query: WatchQuery = { follow: input.follow, knownRound: null, known: [] };
+  const atEnd = winnerQuery(m.state, idMap, query);
+  if (atEnd !== null) return buildWatchView(m.state, idMap, atEnd) ?? null;
+  if (!watches(m.state, input.accountId)) return null;
+  if (input.follow === null) return input.watchedTop() ?? null;
   return buildWatchView(m.state, idMap, query) ?? null;
 }

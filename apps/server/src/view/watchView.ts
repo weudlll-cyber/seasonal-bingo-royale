@@ -4,7 +4,7 @@
  * @brief  The live cards a player who is out, or a spectator, watches (D24).
  *
  * Responsibility: decide who watches (not a player of the match, or a player who is out; never one
- *                 still in) and build what they get: the 4 best-ranked players still in (01 §8.4),
+ *                 still in; everyone once a royale is over, following the winner) and build what they get: the 4 best-ranked players still in (01 §8.4),
  *                 the compact card layouts of the current round for watched players (top 4 and a
  *                 followed player) the screen does not hold yet, and per watched player the
  *                 patterns one number away that can still score this round ("1 to go": the stage's
@@ -15,7 +15,7 @@
  *                 complete each pattern (the "one to go" glow; the screen only draws it).
  * Depends on:     @sbr/contracts (WatchView, OwnOneToGo, Card), @sbr/domain
  * Used by:        ../http/routes/matchViews (also `rankedIn` for every live view),
- *                 ../http/routes/matches
+ *                 ../http/routes/matches, ./stepFrames, ../realtime/liveSteps
  * Spec:           docs/spec/01-game-design.md §13 (D24); docs/spec/06-realtime-architecture.md §8;
  *                 docs/spec/03-security-architecture.md §11
  */
@@ -45,6 +45,19 @@ export const NO_WATCH_QUERY: WatchQuery = { follow: null, knownRound: null, know
 export function watches(state: MatchState, viewer: string | null): boolean {
   const p = viewer === null ? undefined : state.players[viewer];
   return p === undefined || p.eliminatedAtRound !== null;
+}
+
+// Once a royale is over every viewer watches, with the winner followed: the result shows the
+// winner's final card (owner decision of 2026-12-07; nothing is left to hide then). Null before
+// the end, and in classic. The state fetch and the live frames both ask here, so they agree.
+export function winnerQuery(
+  state: MatchState,
+  idMap: ReadonlyMap<string, string>,
+  query: WatchQuery,
+): WatchQuery | null {
+  if (state.phase !== 'finished' || state.gameType !== 'royale') return null;
+  const winner = state.finalPlacement.find((p) => p.place === 1)?.accountId;
+  return winner === undefined ? null : { ...query, follow: idMap.get(winner) ?? winner };
 }
 
 // The players still in, best first by the tie-break chain (01 §8.4); also sent with every

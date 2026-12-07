@@ -36,6 +36,7 @@ import {
   buildWatchView,
   rankedIn,
   watches,
+  winnerQuery,
   type WatchQuery,
 } from '../../view/watchView.js';
 
@@ -148,26 +149,23 @@ export function liveView(input: LiveViewInput) {
 
 // What only this viewer gets: the cards a watcher follows (D24), or for a player still in the
 // patterns one number away on their own cards ("one to go"). Once a royale is over every viewer
-// watches, with the winner followed: the result shows the winner's final card (owner decision
-// of 2026-12-07; nothing is left to hide then).
+// watches, with the winner followed (../../view/watchView `winnerQuery`; the live frames ask the
+// same, ../../view/stepFrames).
 function viewerParts(
   state: LoadedMatch['state'],
   { me, owner }: { readonly me: string | null; readonly owner: string | null },
   idMap: LiveEntry['idMap'],
   query: WatchQuery,
 ) {
-  const winner = finishedRoyaleWinner(state);
-  const asked = winner === null ? query : { ...query, follow: idMap.get(winner) ?? winner };
+  const atEnd = winnerQuery(state, idMap, query);
   const watch =
-    watches(state, me) || winner !== null ? buildWatchView(state, idMap, asked) : undefined;
+    atEnd !== null
+      ? buildWatchView(state, idMap, atEnd)
+      : watches(state, me)
+        ? buildWatchView(state, idMap, query)
+        : undefined;
   if (watch !== undefined) return { watch };
   return owner === null ? {} : { ownOneToGo: buildOwnOneToGo(state, owner) };
-}
-
-// The winner of a royale that is over (place 1 of the final placement), else null.
-function finishedRoyaleWinner(state: LoadedMatch['state']): string | null {
-  if (state.phase !== 'finished' || state.gameType !== 'royale') return null;
-  return state.finalPlacement.find((p) => p.place === 1)?.accountId ?? null;
 }
 
 // The client view with the viewer (a player, or null) as its owner, from the shared replay.
