@@ -37,7 +37,10 @@ export function LeaderboardPage({ periodId }: { readonly periodId: string | null
   const items = periods.kind === 'ready' ? periods.value.items : [];
   const period = items.find((p) => p.id === periodId) ?? items[0];
   return (
-    <section className="sk-panel sbr-stack league-page" data-testid="leaderboard-page">
+    <section
+      className="sk-panel sk-panel--bare sbr-stack league-page"
+      data-testid="leaderboard-page"
+    >
       <header className="league-head">
         <h1>Leaderboard</h1>
         {items.length > 1 && period !== undefined ? (

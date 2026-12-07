@@ -1,32 +1,30 @@
 /**
  * @file   apps/web/src/game/glossBall.css
  * @module web/game
- * @brief  The glossy lottery ball of the arena look "A2": one look for every ball that is shown.
+ * @brief  The glossy ball's shading on a card: a marked cell and the B I N G O heads.
  *
- * Responsibility: owner decision of 2026-12-06. A ball is its tone (`--tone`, ./arenaLook.css) with
- *                 a specular highlight at the upper left, darker edges and a soft drop shadow,
- *                 and the number on the tone under dark text (owner decision of 2026-12-06,
- *                 evening: no white disc on the current ball and the last numbers any more). One
- *                 rule gives it to the current ball, the last numbers and a card's marked cell;
- *                 the B I N G O heads above a card get it through their `--letter-bg` (their white
- *                 disc stays). A season cell is a plain grey cell until it is marked; marked, it is the same ball in
- *                 its season colour (owner decision of 2026-12-06). Static: the motion of balls
- *                 is in ./ballMachine.css (the draw) and ./arenaCards.css (a mark dropping in).
+ * Responsibility: owner decision of 2026-12-06. The current ball and the last numbers are the kit's
+ *                 glossy ball (`sk-ball`, face "tone", K146, kit v0.55.0; ./CurrentBall,
+ *                 ./LastNumbers). A card's parts are Bingo's own and take the same shading here: a
+ *                 marked cell (a pseudo-element, which cannot carry the kit's class) and the
+ *                 B I N G O heads above a card through their `--letter-bg` (their white disc
+ *                 stays). Both read the tone from `--sk-ball-tone` (./arenaLook.css). A season cell
+ *                 is a plain grey cell until it is marked; marked, it is the same ball in its
+ *                 season colour (owner decision of 2026-12-06). Static: a mark dropping in is in
+ *                 ./arenaCards.css.
  * Used by:        ./arenaLook.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
  */
 
-/* The ball: the highlight over the shaded tone. */
-.arena-look .arena-machine .ball:not(.ball--empty),
-.arena-look .last-balls > .last-ball,
+/* A marked cell: the highlight over the shaded tone, as the kit's ball. */
 .arena-look .live-card [data-marked='true']::before {
   background:
     radial-gradient(ellipse 34% 24% at 31% 22%, rgb(255 255 255 / 85%), transparent),
     radial-gradient(
       circle at 35% 30%,
-      color-mix(in srgb, var(--tone), #fff 45%),
-      var(--tone) 48%,
-      color-mix(in srgb, var(--tone), #000 38%)
+      color-mix(in srgb, var(--sk-ball-tone), #fff 45%),
+      var(--sk-ball-tone) 48%,
+      color-mix(in srgb, var(--sk-ball-tone), #000 38%)
     );
   color: var(--sk-color-on-season);
   box-shadow:
@@ -42,9 +40,9 @@
     radial-gradient(circle at 50% 52%, #fff 66%, transparent 67.5%),
     radial-gradient(
       circle at 35% 30%,
-      color-mix(in srgb, var(--tone), #fff 45%),
-      var(--tone) 48%,
-      color-mix(in srgb, var(--tone), #000 38%)
+      color-mix(in srgb, var(--sk-ball-tone), #fff 45%),
+      var(--sk-ball-tone) 48%,
+      color-mix(in srgb, var(--sk-ball-tone), #000 38%)
     );
   --letter-ink: var(--sk-color-on-season);
 

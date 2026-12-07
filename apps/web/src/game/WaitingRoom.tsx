@@ -60,7 +60,7 @@ export function WaitingRoom({
         <SeasonsOverview result={live.view} />
         <div className="sbr-stack waiting-main">
           <Countdown startsAt={live.match.startsAt} />
-          <section className="sk-panel">
+          <section className="sk-panel sk-panel--bare">
             <h2>
               Players {live.match.players} / {live.match.maxPlayers}
             </h2>

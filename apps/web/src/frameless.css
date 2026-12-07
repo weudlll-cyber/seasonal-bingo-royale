@@ -1,28 +1,21 @@
 /**
  * @file   apps/web/src/frameless.css
  * @module web
- * @brief  No frames on any Bingo screen (owner decision of 2026-12-06).
+ * @brief  No frames on any Bingo screen (owner decision of 2026-12-06): the focus of a region.
  *
  * Responsibility: Bingo's parts stand on the page background: no border, panel surface or box
  *                 shadow. They are told apart by space, the small uppercase caption
- *                 (./typeScale.css) or a thin divider line where a list needs one. The kit's
- *                 `.sk-panel` is only a layout box here; the page styles drop their own boxes at
- *                 the source (admin match, seasons overview, league stats, cut screen, create-form
- *                 steps). What stays framed is the kit's own (StartCard, the dock and its chat, the
- *                 header and game bar), the controls (fields, segmented switch,
- *                 chips, start tiles), the alert strips and the floating popover; the list is in
- *                 docs/MORNING.md.
+ *                 (./typeScale.css) or a thin divider line where a list needs one. Bingo's panels
+ *                 are the kit's bare panel (`sk-panel sk-panel--bare`, K149, kit v0.55.0), only a
+ *                 layout box; the notice strip keeps the kit's panel look. The page styles drop
+ *                 their own boxes at the source (admin match, seasons overview, league stats, cut
+ *                 screen, create-form steps). What stays framed is the kit's own (StartCard, the
+ *                 dock and its chat, the header and game bar), the controls (fields, segmented
+ *                 switch, chips, start tiles), the alert strips and the floating popover; the list
+ *                 is in docs/MORNING.md. This file keeps the focus rule of a region that scrolls.
  * Used by:        ./main.tsx (import, after the kit's CSS and ./typeScale.css)
  * Spec:           docs/concepts/arena-look.md "No frames"
  */
-.sk-panel:not(.notice-strip),
-.sk-panel--inset {
-  padding-inline: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
 
 /* A region or column that can take focus (a scroller reached by keyboard): no ring on a click,
    a thin one on keyboard focus only, never a frame-like outline (owner decision of 2026-12-06). */

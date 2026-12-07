@@ -59,13 +59,13 @@
   stop-color: var(--bm-tube-b);
 }
 .bm-light {
-  stop-color: color-mix(in srgb, var(--tone), #fff 60%);
+  stop-color: color-mix(in srgb, var(--sk-ball-tone), #fff 60%);
 }
 .bm-tone {
-  stop-color: var(--tone);
+  stop-color: var(--sk-ball-tone);
 }
 .bm-dark {
-  stop-color: color-mix(in srgb, var(--tone), #000 38%);
+  stop-color: color-mix(in srgb, var(--sk-ball-tone), #000 38%);
 }
 
 /* Brushed steel (a vertical gradient with a light top), the hub's, the floor shadow's stops. */

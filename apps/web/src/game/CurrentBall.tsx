@@ -3,8 +3,9 @@
  * @module web/game
  * @brief  The current number, large, with its letter ("G 52") or its season icon (D7).
  *
- * Responsibility: show the latest draw of the round as a ball (on the arena a glossy ball with
- *                 its letter and number on a white disc, or the season's name, or its icon where
+ * Responsibility: show the latest draw of the round as a ball (the kit's glossy ball, `sk-ball`
+ *                 with face "tone", K146: its letter and number on its colour, or the season's
+ *                 name, or its icon where
  *                 the name does not fit; it grows where the small ball of the draw machine lands,
  *                 `arrive`; no animation under reduced motion), with
  *                 a speed-window bar that runs down from the moment the number appeared (none
@@ -56,10 +57,11 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
     <div className="ball-wrap" aria-live="polite">
       <div
         key={draws.length}
-        className={props.arrive === true ? 'ball ball-arrive' : 'ball'}
+        className={props.arrive === true ? 'ball sk-ball ball-arrive' : 'ball sk-ball'}
         data-testid="current-ball"
         data-item={item}
         data-tone={itemTone(item)}
+        data-sk-face="tone"
         aria-label={ballLabel(item)}
       >
         {season === null ? (

@@ -5,9 +5,10 @@
  *
  * Responsibility: `AccountField` — label, input, optional hint; `useAccountSubmit` — runs the
  *                 server call once (busy while it runs), shows the refusal as a sentence
- *                 (./accountText) and goes to the lobby when it succeeds; `FormError`.
+ *                 (./accountText) and goes to the lobby when it succeeds; `FormError`;
+ *                 `ACCOUNT_FORM`, the classes of an account form.
  * Depends on:     react, ../shell/router, ../shell/session, ./accountText
- * Used by:        ./SignIn, ./Register, ./AccountPage
+ * Used by:        ./SignIn, ./Register, ./AccountPage, ./PasswordReset, ./TwoFactor
  * Spec:           docs/spec/05-api-design.md §2.1
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
@@ -15,6 +16,9 @@ import { useState, type ReactElement, type SyntheticEvent } from 'react';
 import { navigate } from '../shell/router.js';
 import { useLimits } from '../shell/session.js';
 import { accountError } from './accountText.js';
+
+// An account form: the kit's bare panel (K149), a narrow column (./account.css).
+export const ACCOUNT_FORM = 'sk-panel sk-panel--bare account-form';
 
 interface AccountFieldProps {
   readonly label: string;

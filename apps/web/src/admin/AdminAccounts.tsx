@@ -107,7 +107,7 @@ function WebsiteNote(): ReactElement {
     <div className="admin-page sbr-stack" data-testid="admin-accounts">
       <h1>Players and accounts</h1>
       <AdminNav current="accounts" />
-      <p className="sk-panel">
+      <p className="sk-panel sk-panel--bare">
         Accounts and roles come from the website: who may start games and who is an admin is set
         there.
       </p>
@@ -124,7 +124,7 @@ function SearchForm(props: {
 }): ReactElement {
   return (
     <form
-      className="sk-panel sbr-stack"
+      className="sk-panel sk-panel--bare sbr-stack"
       onSubmit={(e) => {
         e.preventDefault();
         props.onSearch(props.query.trim());

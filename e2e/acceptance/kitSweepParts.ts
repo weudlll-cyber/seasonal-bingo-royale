@@ -22,9 +22,10 @@ export const TEXT_SIZES: readonly IntendedPart[] = [
     decision: 'owner decision of 2026-11-01',
   },
   { selector: '[data-testid^="owner-cell-"]', decision: 'owner decision of 2026-11-20' },
-  // The arena look's captions and small balls: 14 px at least (owner decision of 2026-12-05).
+  // The arena look's captions (the kit's `sk-caption`, K147) and small balls: 14 px at least (owner
+  // decision of 2026-12-05).
   {
-    selector: '.arena-caption, .arena-look .side-panel > h3, .arena-look .standings-panel > h3',
+    selector: '.arena-look .sk-caption',
     decision: 'owner decision of 2026-12-05',
   },
   { selector: '.last-ball', decision: 'owner decision of 2026-12-05' },

@@ -53,7 +53,7 @@ export function AdminSwitches({ value }: { readonly value: Switches }): ReactEle
   const changed =
     draft.guests !== saved.guests || draft.emailVerification !== saved.emailVerification;
   return (
-    <section className="sk-panel sbr-stack" aria-labelledby="admin-switches-title">
+    <section className="sk-panel sk-panel--bare sbr-stack" aria-labelledby="admin-switches-title">
       <h2 id="admin-switches-title">Switches</h2>
       {(['guests', 'emailVerification'] as const).map((key) => (
         <SwitchRow

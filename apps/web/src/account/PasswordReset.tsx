@@ -21,7 +21,7 @@ import { api } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
 import { useLimits } from '../shell/session.js';
 import { accountError } from './accountText.js';
-import { AccountField, FormError } from './formParts.js';
+import { ACCOUNT_FORM, AccountField, FormError } from './formParts.js';
 import './account.css';
 
 // Runs the request; null while idle, the sentence once answered.
@@ -53,7 +53,7 @@ export function ForgotPassword(): ReactElement {
     return 'If an account uses this e-mail address, a link to choose a new password is on its way. It works for one hour.';
   });
   return (
-    <form className="sk-panel account-form" onSubmit={submit} data-testid="forgot-form">
+    <form className={ACCOUNT_FORM} onSubmit={submit} data-testid="forgot-form">
       <h1>Forgot your password?</h1>
       {done === null ? (
         <>
@@ -109,7 +109,7 @@ export function ResetPassword(): ReactElement {
       ? 'The two passwords differ.'
       : error;
   return (
-    <form className="sk-panel account-form" onSubmit={submit} data-testid="reset-form">
+    <form className={ACCOUNT_FORM} onSubmit={submit} data-testid="reset-form">
       <h1>Choose a new password</h1>
       {done === null ? (
         <>

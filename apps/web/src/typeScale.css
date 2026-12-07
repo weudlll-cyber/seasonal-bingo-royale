@@ -15,11 +15,10 @@
  * Spec:           docs/concepts/arena-look.md "The type scale and the spacing"
  */
 :root {
-  /* Page title 24-28 px (scaled down on a phone), section heading 18 px, caption 14 px,
-     body 16 px, secondary text 15 px. */
+  /* Page title 24-28 px (scaled down on a phone), section heading 18 px, body 16 px, secondary
+     text 15 px; the caption is the kit's (14 px, below). */
   --sbr-fs-title: clamp(1.5rem, 1.1rem + 0.9vw, 1.75rem);
   --sbr-fs-section: 1.125rem;
-  --sbr-fs-caption: 0.875rem;
   --sbr-fs-body: 1rem;
   --sbr-fs-secondary: 0.9375rem;
 
@@ -36,13 +35,18 @@
      darker than the divider (owner decision of 2026-12-06, evening): the border colour pulled a
      quarter toward the text colour, so it is stronger in light and in dark. */
   --sbr-rule: 2px solid color-mix(in srgb, var(--sk-color-border) 75%, var(--sk-color-text) 25%);
+
+  /* The caption is the kit's (`.sk-caption`, K147, kit v0.55.0): no space above it, it is the first
+     line of its part. */
+  --sk-caption-space-above: 0;
 }
 
 .shell-main {
   line-height: var(--sbr-lh-body);
 }
 
-.shell-main :is(h1, h2, h3, h4) {
+/* A heading that is a caption takes the kit's caption rule whole (`:where` adds no weight). */
+.shell-main :is(h1, h2, h3, h4):where(:not(.sk-caption)) {
   margin-block: 0 var(--sbr-gap-row);
   line-height: var(--sbr-lh-head);
 }
@@ -53,22 +57,13 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-.shell-main :is(h2, h3),
+.shell-main :is(h2, h3):where(:not(.sk-caption)),
 .shell-main .lobby-item h2,
 .shell-main .interlude--compact h3,
 .shell-main .away-summary__head h2,
 .shell-main .log-sheet__head h2 {
   font-size: var(--sbr-fs-section);
   font-weight: var(--sk-font-weight-strong);
-}
-
-/* The caption: the small uppercase label over a part of a screen. */
-.shell-main .sbr-caption,
-.shell-main :is(.side-panel, .standings-panel) > h3 {
-  color: var(--sk-color-text-muted);
-  font-size: var(--sbr-fs-caption);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .shell-main :is(ul, ol) {

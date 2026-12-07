@@ -34,13 +34,13 @@ export function PatternsPanel({
   const toGo = new Set(view.roundOver ? [] : (result.ownOneToGo ?? []).map((o) => o.prize));
   return (
     <section
-      className="sk-panel side-panel"
+      className="sk-panel sk-panel--bare side-panel"
       data-testid="patterns-panel"
       aria-label="Patterns this round"
       // Scrolls where the column is short: a named tab stop, so a keyboard can reach it.
       tabIndex={0}
     >
-      <h3>Patterns this round</h3>
+      <h3 className="sk-caption">Patterns this round</h3>
       <ul className="pattern-rows">
         {keys.map((key) => (
           <PatternRow key={key} prize={key} result={result} view={view} toGo={toGo.has(key)} />

@@ -94,7 +94,7 @@ export function MyMatches({
   const now = Date.now();
   return (
     <section
-      className={`sk-panel ${wide ? 'my-matches--wide' : 'sbr-stack'}`}
+      className={`sk-panel sk-panel--bare ${wide ? 'my-matches--wide' : 'sbr-stack'}`}
       data-testid="my-matches"
       aria-label="My matches"
     >

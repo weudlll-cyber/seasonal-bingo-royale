@@ -13,7 +13,7 @@ import { useState, type ReactElement } from 'react';
 
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
-import { AccountField, FormError, useAccountSubmit } from './formParts.js';
+import { ACCOUNT_FORM, AccountField, FormError, useAccountSubmit } from './formParts.js';
 import './account.css';
 
 export function SignIn(): ReactElement {
@@ -22,7 +22,7 @@ export function SignIn(): ReactElement {
   const [password, setPassword] = useState('');
   const { error, busy, submit } = useAccountSubmit(() => signIn(email.trim(), password));
   return (
-    <form className="sk-panel account-form" onSubmit={submit} data-testid="sign-in-form">
+    <form className={ACCOUNT_FORM} onSubmit={submit} data-testid="sign-in-form">
       <h1>Sign in</h1>
       <AccountField
         label="E-mail"

@@ -105,7 +105,7 @@ function Header({ result, view }: PlaybackProps): ReactElement {
 export function PrizeList({ result, view }: PlaybackProps): ReactElement {
   return (
     // It scrolls where the column is short: a named tab stop (WCAG 2.1.1).
-    <section className="sk-panel" aria-label="Prizes" tabIndex={0}>
+    <section className="sk-panel sk-panel--bare" aria-label="Prizes" tabIndex={0}>
       <h3>Prizes</h3>
       <ul className="prize-rows" data-testid="prize-list">
         {result.tickedPrizes.map((key) => {

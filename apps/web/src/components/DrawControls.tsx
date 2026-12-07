@@ -32,7 +32,7 @@ export function DrawControls(props: DrawControlsProps): ReactElement {
   const { control, effectiveSec, canDraw, onChange, onDrawNext } = props;
   const hostMode = control.mode === 'host';
   return (
-    <section className="sk-panel sbr-stack" role="group" aria-label="Draw control">
+    <section className="sk-panel sk-panel--bare sbr-stack" role="group" aria-label="Draw control">
       <button
         type="button"
         className="sk-btn sk-btn--primary host-draw"

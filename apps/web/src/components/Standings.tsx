@@ -76,8 +76,8 @@ export function Standings(props: StandingsProps): ReactElement {
     />
   );
   return (
-    <section className="sk-panel standings-panel" data-testid="standings-panel">
-      <h3>Standings</h3>
+    <section className="sk-panel sk-panel--bare standings-panel" data-testid="standings-panel">
+      <h3 className="sk-caption">Standings</h3>
       {/* The rows scroll inside the panel: a list with a name and a tab stop, so a keyboard can
           scroll it (WCAG 2.1.1); a region role would take the rows out of the list. */}
       <ol

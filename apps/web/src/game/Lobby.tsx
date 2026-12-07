@@ -115,7 +115,7 @@ export function Lobby(): ReactElement {
       {(joinError ?? error) !== null ? <p className="lobby-error">{joinError ?? error}</p> : null}
       {matches === null ? <p className="sbr-muted">Loading…</p> : null}
       {matches?.length === 0 ? (
-        <p className="sk-panel sbr-muted" data-testid="lobby-empty">
+        <p className="sk-panel sk-panel--bare sbr-muted" data-testid="lobby-empty">
           No match is open right now.{can('match.create') ? ' Host one with “Host a match”.' : ''}
         </p>
       ) : null}
@@ -173,7 +173,7 @@ function LobbyItem(props: LobbyItemProps): ReactElement {
     </div>
   );
   return (
-    <li className="sk-panel lobby-item" data-testid={`lobby-match-${m.code}`}>
+    <li className="sk-panel sk-panel--bare lobby-item" data-testid={`lobby-match-${m.code}`}>
       <div className="lobby-item-head">
         <h2>{m.title}</h2>
         <TestMark round={m.testRound} />

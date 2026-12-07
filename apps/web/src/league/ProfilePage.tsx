@@ -27,7 +27,7 @@ import './league.css';
 export function ProfilePage({ displayName }: { readonly displayName: string }): ReactElement {
   const loaded = useApiGet<PlayerProfile>(api, `/players/${encodeURIComponent(displayName)}`);
   return (
-    <section className="sk-panel sbr-stack league-page" data-testid="profile-page">
+    <section className="sk-panel sk-panel--bare sbr-stack league-page" data-testid="profile-page">
       {loaded.kind === 'ready' ? (
         <Profile p={loaded.value} />
       ) : (

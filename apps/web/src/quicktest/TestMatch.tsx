@@ -42,7 +42,7 @@ export function TestMatchSection(): ReactElement {
   // A failed step; kept here, so one after the match exists shows beside its code.
   const [error, setError] = useState<string | null>(null);
   return (
-    <section className="sk-panel sbr-stack test-section" data-testid="test-match">
+    <section className="sk-panel sk-panel--bare sbr-stack test-section" data-testid="test-match">
       <h2>Play a test match</h2>
       <p>
         A live match on this server with bots. This tab becomes your player screen, exactly as

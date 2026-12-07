@@ -47,7 +47,10 @@ export function LeagueCorrections(props: {
       });
   };
   return (
-    <section className="sk-panel sbr-stack" aria-labelledby="league-corrections-title">
+    <section
+      className="sk-panel sk-panel--bare sbr-stack"
+      aria-labelledby="league-corrections-title"
+    >
       <h2 id="league-corrections-title">Corrections</h2>
       <p className="sbr-muted">
         Adds or takes away league points this season and on the all-time board. The player sees the

@@ -16,7 +16,7 @@ import { useEffect, useState, type ReactElement, type SyntheticEvent } from 'rea
 
 import { api, ApiError } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
-import { AccountField, FormError } from './formParts.js';
+import { ACCOUNT_FORM, AccountField, FormError } from './formParts.js';
 import './account.css';
 
 const problem = (e: unknown): string =>
@@ -48,7 +48,7 @@ function Enrol({ done }: { readonly done: (codes: readonly string[]) => void }):
   };
   const secret = qr === null ? '' : (new URL(qr.uri).searchParams.get('secret') ?? '');
   return (
-    <form className="sk-panel account-form" onSubmit={submit} data-testid="tfa-enrol">
+    <form className={ACCOUNT_FORM} onSubmit={submit} data-testid="tfa-enrol">
       <h1>Set up two-factor sign-in</h1>
       <p>
         Admin accounts sign in with a code from an authenticator app. Scan this code with the app,
@@ -90,7 +90,7 @@ function Codes({
   readonly onDone: () => void;
 }): ReactElement {
   return (
-    <section className="sk-panel account-form" data-testid="tfa-recovery">
+    <section className={ACCOUNT_FORM} data-testid="tfa-recovery">
       <h1>Your recovery codes</h1>
       <p>
         Each one signs you in once if the app is lost. Keep them somewhere safe; they are shown only
@@ -127,7 +127,7 @@ function Verify({ onDone }: { readonly onDone: () => void }): ReactElement {
       });
   };
   return (
-    <form className="sk-panel account-form" onSubmit={submit} data-testid="tfa-verify">
+    <form className={ACCOUNT_FORM} onSubmit={submit} data-testid="tfa-verify">
       <h1>Two-factor sign-in</h1>
       <AccountField
         label={recovery ? 'Recovery code' : 'Code from the app'}

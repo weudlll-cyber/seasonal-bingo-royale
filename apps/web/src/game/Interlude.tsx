@@ -83,7 +83,7 @@ export function Interlude(props: InterludeProps): ReactElement {
   }
   return (
     <section
-      className="sk-panel interlude"
+      className="sk-panel sk-panel--bare interlude"
       data-testid="interlude"
       aria-label="Round recap"
       aria-live="polite"
@@ -125,7 +125,7 @@ function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactEle
   const lead = recapLead(card, recap);
   return (
     <section
-      className="sk-panel interlude interlude--compact"
+      className="sk-panel sk-panel--bare interlude interlude--compact"
       data-testid="interlude"
       aria-label="Round recap"
     >

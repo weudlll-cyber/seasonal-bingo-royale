@@ -95,7 +95,10 @@ export function AdminPresets(): ReactElement {
       {message === null ? null : <p role="status">{message}</p>}
       {list === null || current === null ? null : (
         <>
-          <section className="sk-panel sbr-stack" aria-labelledby="preset-pick-title">
+          <section
+            className="sk-panel sk-panel--bare sbr-stack"
+            aria-labelledby="preset-pick-title"
+          >
             <h2 id="preset-pick-title">Preset</h2>
             <label className="sk-field">
               <span>Preset to edit</span>

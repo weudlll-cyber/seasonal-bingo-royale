@@ -4,8 +4,9 @@
  * @brief  "Last numbers": the draws before the newest as a row of small balls, newest first.
  *
  * Responsibility: the arena's version of the drawn-numbers row (owner decision of 2026-12-05):
- *                 the five draws before the current ball as round balls in their column's tone,
- *                 dark text, the letter and the number (a season symbol: its icon and name).
+ *                 the five draws before the current ball as the kit's glossy balls (`sk-ball`,
+ *                 K146) in their column's tone, dark text, the letter and the number (a season
+ *                 symbol: its icon and name), under the kit's caption (`sk-caption`, K147).
  *                 In the pause between rounds no ball is current, so the newest five show. The
  *                 newest draw stays in the row for a screen reader and the tests
  *                 (`draw-newest`, visually hidden while the big ball shows it). The speed-window
@@ -40,7 +41,7 @@ export function LastNumbers({
     <div className="last-numbers">
       {/* The heading stands only over a ball: at the first draw the current ball is the only one
           (owner decision of 2026-12-06, evening). */}
-      {draws.length > skip ? <p className="arena-caption">Last numbers</p> : null}
+      {draws.length > skip ? <p className="sk-caption">Last numbers</p> : null}
       <div
         className="draw-ticker last-balls"
         data-testid="draw-ticker"
@@ -74,15 +75,18 @@ function Current({ item }: { readonly item: number }): ReactElement {
   );
 }
 
-// One small ball: a season symbol has its icon and its name, a number its letter and number.
+// One small ball, the kit's glossy ball with the label on its colour (`sk-ball`, face "tone"; its
+// colour is the column's tone, ./arenaLook.css): a season symbol has its icon and its name, a
+// number its letter and number.
 function Ball({ item, shown }: { readonly item: number; readonly shown: boolean }): ReactElement {
   const season = seasonOfSymbol(item);
   return (
     <span
-      className={shown ? 'last-ball' : 'last-older'}
+      className={shown ? 'last-ball sk-ball' : 'last-older'}
       hidden={!shown}
       data-item={item}
       data-tone={itemTone(item)}
+      data-sk-face="tone"
     >
       {/* Read as "G 52"; shown as the letter small above the number. */}
       {season === null ? (

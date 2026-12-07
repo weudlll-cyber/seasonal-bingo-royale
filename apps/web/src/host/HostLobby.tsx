@@ -51,7 +51,7 @@ export function HostLobby({
   };
   return (
     // Two columns where there is width (./hostLobby.css): who is there, and what the host does.
-    <section className="sk-panel host-lobby">
+    <section className="sk-panel sk-panel--bare host-lobby">
       <div className="sbr-stack host-lobby__info">
         <OpenNotice match={live.match} />
         <h2>

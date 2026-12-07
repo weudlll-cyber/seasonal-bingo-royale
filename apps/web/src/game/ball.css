@@ -19,6 +19,8 @@
   gap: var(--sk-space-1);
 }
 
+/* The shading, the shadow and the ink are the kit's glossy ball (`sk-ball`, K146, kit v0.55.0);
+   its size follows the arena's `--ball-size`. */
 .ball {
   display: grid;
   place-items: center;
@@ -26,14 +28,10 @@
   /* No container units here: a size container in the play area left Firefox with a stale
      height for the watched cards beside it. */
   --ball-size: clamp(8rem, 30vw, 11rem);
+  --sk-ball-size: var(--ball-size);
   width: var(--ball-size);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff, var(--color-ball) 45%, #c9d1dc);
-  color: var(--color-ball-ink);
-  box-shadow:
-    var(--sk-shadow-raised),
-    inset 0 -8px 18px rgb(0 0 0 / 18%);
   line-height: 1;
 }
 

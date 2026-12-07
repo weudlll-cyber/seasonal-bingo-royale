@@ -8,7 +8,8 @@
  *                 box around the left column's parts, the cards or the status and standings;
  *                 they are told apart by space and a small uppercase caption. Here: the
  *                 colour tones, the captions, the machine's size and the ball's text, the last
- *                 numbers; the machine is ./ballMachine.css, the balls' shading ./glossBall.css,
+ *                 numbers; the machine is ./ballMachine.css, the balls are the kit's glossy ball
+ *                 (`sk-ball`, K146) and a card's balls ./glossBall.css,
  *                 the cards ./arenaCards.css, the patterns, pill, place and standings
  *                 ./arenaStatus.css. The
  *                 kit's frame (top bar, game bar, dock, buttons, fields, ResultFrame and the
@@ -41,60 +42,34 @@
   --look-gold: #ffc14d;
 }
 
-/* A tone is a colour for a ball, a header disc or a mark; a season's own colour for its cell. */
+/* A tone is a colour for a ball, a header disc or a mark; a season's own colour for its cell. It is
+   the kit's ball colour (`--sk-ball-tone`), set on the ball itself, over the kit's default. */
 .arena-look [data-tone='spring'] {
-  --tone: var(--sk-color-spring);
+  --sk-ball-tone: var(--sk-color-spring);
 }
 .arena-look [data-season][data-season='spring'] {
-  --tone: var(--sk-color-spring);
+  --sk-ball-tone: var(--sk-color-spring);
 }
 .arena-look [data-tone='summer'] {
-  --tone: var(--sk-color-summer);
+  --sk-ball-tone: var(--sk-color-summer);
 }
 .arena-look [data-season][data-season='summer'] {
-  --tone: var(--sk-color-summer);
+  --sk-ball-tone: var(--sk-color-summer);
 }
 .arena-look [data-tone='autumn'] {
-  --tone: var(--sk-color-autumn);
+  --sk-ball-tone: var(--sk-color-autumn);
 }
 .arena-look [data-season][data-season='autumn'] {
-  --tone: var(--sk-color-autumn);
+  --sk-ball-tone: var(--sk-color-autumn);
 }
 .arena-look [data-tone='winter'] {
-  --tone: var(--sk-color-winter);
+  --sk-ball-tone: var(--sk-color-winter);
 }
 .arena-look [data-season][data-season='winter'] {
-  --tone: var(--sk-color-winter);
+  --sk-ball-tone: var(--sk-color-winter);
 }
 .arena-look [data-tone='lilac'] {
-  --tone: var(--look-lilac);
-}
-
-/* No frames: the parts stand on the page. The kit's notice strips keep their look. */
-.arena-look .sk-panel:not(.notice-strip),
-.arena-look .side-panel,
-.arena-look .standings-panel {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.arena-look .side-panel,
-.arena-look .standings-panel {
-  padding-inline: 0;
-}
-
-/* The small uppercase caption over each part: bold, letter-spaced, muted, never under 14 px. */
-.arena-look :is(.side-panel, .standings-panel) > h3,
-.arena-look .arena-caption {
-  margin: 0 0 var(--sk-space-1);
-  color: var(--sk-color-text-muted);
-  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
-  font-weight: var(--sk-font-weight-strong);
-  letter-spacing: 0.1em;
-  overflow-wrap: anywhere;
-  text-transform: uppercase;
+  --sk-ball-tone: var(--look-lilac);
 }
 
 /* The draw machine's column: the machine with the ball, then the numbers. The drum's diameter
@@ -145,7 +120,7 @@
   }
 
   /* No caption over "Last numbers" here (a line less); the row is a region with its own name. */
-  .arena-look:not(.wide) .last-numbers > .arena-caption {
+  .arena-look:not(.wide) .last-numbers > .sk-caption {
     display: none;
   }
 }
@@ -166,7 +141,8 @@
   position: static;
 }
 
-/* The current ball: the letter and the number on the tone (./glossBall.css gives the shading). Its text follows the ball (TEXT_SIZES in e2e/acceptance/kitSweep.ts). */
+/* The current ball: the letter and the number on the tone (the kit's `sk-ball` gives the shading).
+   Its text follows the ball (TEXT_SIZES in e2e/acceptance/kitSweep.ts). */
 .arena-look .arena-machine .ball-letter {
   color: inherit;
   font-size: max(var(--sk-font-size-small), calc(var(--ball-size) * 0.15));
@@ -205,7 +181,7 @@
    14 px at least. Higher specificity than the plain ticker's rules of the wide page. */
 .arena-look .arena-ticker .draw-ticker.last-balls {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, calc(var(--fit, 1) * 3.25rem)));
+  grid-template-columns: repeat(5, minmax(0, var(--sk-ball-size-medium)));
   gap: 0.35rem;
   max-height: none;
   overflow: visible;
