@@ -12,7 +12,9 @@
  *                 screen, create-form steps). What stays framed is the kit's own (StartCard, the
  *                 dock and its chat, the header and game bar), the controls (fields, segmented
  *                 switch, chips, start tiles), the alert strips and the floating popover; the list
- *                 is in docs/MORNING.md. This file keeps the focus rule of a region that scrolls.
+ *                 is in docs/MORNING.md. This file keeps the focus rules: a region that scrolls
+ *                 rings thinly on keyboard focus only; a box that is no tab stop never rings; a
+ *                 control rings only on keyboard focus (owner finding of 2026-12-07).
  * Used by:        ./main.tsx (import, after the kit's CSS and ./typeScale.css)
  * Spec:           docs/concepts/arena-look.md "No frames"
  */
@@ -23,7 +25,27 @@
   outline: none;
 }
 
-:is(.sk-scroll-box, [role='region'])[tabindex]:focus-visible {
+:is(.sk-scroll-box, [role='region'])[tabindex]:not([tabindex='-1']):focus-visible {
   outline: 1px solid var(--sk-focus-ring);
   outline-offset: -1px;
+}
+
+/* A box that is no tab stop (the game area over a live screen, ./shell/DockedChat) takes focus
+   only from a click on an empty spot: never a ring, not even after a key (owner finding of
+   2026-12-07; the kit draws the game area's ring, so this wins over it). */
+.sk-docked-main[tabindex='-1']:focus-visible,
+[tabindex='-1']:is(.sk-scroll-box, [role='region']):focus-visible {
+  outline: none;
+}
+
+/* A control clicked with the mouse shows no ring (a standings name showed the browser's blue
+   box, owner finding of 2026-12-07); keyboard focus keeps the kit's ring on that control. */
+:is(button, a, [role='button']):focus:not(:focus-visible) {
+  outline: none;
+}
+
+.rank-name-btn:focus-visible,
+.rank-name a:focus-visible {
+  outline: 2px solid var(--sk-focus-ring);
+  outline-offset: 2px;
 }

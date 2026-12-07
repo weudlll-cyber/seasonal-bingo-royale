@@ -73,12 +73,24 @@
   margin: 0;
 }
 
+/* While the drawn ball is still on its way (`--win-delay`, the machine's draw animation) the bar
+   is not there; it appears full when the ball lands (owner decision of 2026-12-07). */
 .window-bar {
   width: min(14rem, 70%);
   height: 6px;
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-surface-2);
   overflow: hidden;
+  animation: sbr-window-show 0s var(--win-delay, 0ms) both;
+}
+
+@keyframes sbr-window-show {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
 }
 
 .window-bar span {
@@ -86,11 +98,13 @@
   height: 100%;
   background: var(--sk-color-autumn);
   transform-origin: left;
-  /* The bar empties over the window (`--win-ms`) and turns slightly red in its last second
-     (owner decision of 2026-12-06); the red keeps the bar's contrast on its track. */
+  /* The bar empties over what is left of the window once it shows (`--win-ms`), so it ends when
+     the window ends, and turns slightly red in its last second (owner decision of 2026-12-06);
+     the red keeps the bar's contrast on its track. */
   animation:
-    sbr-window var(--win-ms) linear forwards,
-    sbr-window-urgent 1s linear max(0s, calc(var(--win-ms) - 1s)) both;
+    sbr-window var(--win-ms) linear var(--win-delay, 0ms) both,
+    sbr-window-urgent 1s linear
+      max(var(--win-delay, 0ms), calc(var(--win-delay, 0ms) + var(--win-ms) - 1s)) both;
 }
 
 @keyframes sbr-window-urgent {

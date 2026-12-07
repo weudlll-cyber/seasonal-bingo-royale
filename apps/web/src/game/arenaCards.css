@@ -14,6 +14,7 @@
  *                 ./liveCard.css, ./wideCards.css and ./watch.css set (numbers 16 px, cells
  *                 42/44 px floors): only look is set here, through the card's `--cell-*` values
  *                 (../components/CellFace) and the cells' data attributes (../components/OwnerCard).
+ *                 A marked ball is round in any cell; the result card has a heading row.
  * Used by:        ./arenaLook.css (@import)
  * Spec:           docs/spec/01-game-design.md §4, §13; docs/concepts/arena-look.md
  */
@@ -73,14 +74,31 @@
   --cell-icon: max(0.875rem, min(1rem, calc(var(--cell-size) - var(--cell-font) - 6px)));
 }
 
+/* The Spring icon under a drawn, unmarked number in the light theme: its own greens, darker (the
+   same hue), so it stands 4:1 and more against the cell (owner decision of 2026-12-07; the light
+   greens #afb84e and #c1ca55 were under 2:1 there). */
+:root:not([data-theme='dark'])
+  .arena-look
+  .live-card
+  button[data-drawn='true']
+  .sk-season-icon[data-sk-season='spring']:not([data-sk-mono]) {
+  filter: brightness(0.55);
+}
+
 /* A mark turns the cell into a glossy ball in its column's tone (./glossBall.css): it drops in
-   from above with a small bounce in 0.55 s. */
+   from above with a small bounce in 0.55 s. The ball is round in a cell that is not square (a
+   watched card's cells are wider than high, owner finding of 2026-12-07): as high as the cell,
+   as wide as high, centred (`translate`, so the drop's `transform` stays its own). */
 .arena-look .live-card [data-marked='true']::before {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 50%;
   z-index: -1;
+  aspect-ratio: 1;
   border-radius: 50%;
+  translate: -50% 0;
 }
 
 .arena-look .live-card button.sbr-anim-mark {
@@ -139,13 +157,15 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 1rem;
-  height: 1rem;
+  /* 16 px at every root font: at 24 px a badge of 1 rem reached over the number or star
+     (e2e/seasonIcons.spec.ts, 2026-12-07); its check keeps the 14 px floor. */
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 0 1px var(--sk-color-on-season);
   color: var(--sk-color-on-season);
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: var(--sk-font-weight-strong);
   line-height: 1;
 }
@@ -226,6 +246,20 @@
 .arena-look .live-card [data-tone='lilac'] .cell-season-badge {
   right: calc(100% + 1px);
   left: auto;
+}
+
+/* The result's card (./ResultCard): its heading and the "Winner's card" button on one row above
+   it (owner decision of 2026-12-07). */
+.arena-look .result-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-1);
+}
+
+.arena-look .result-card-head > .sk-caption {
+  margin: 0;
 }
 
 /* The watched cards: the same cells, as today without their frame. */

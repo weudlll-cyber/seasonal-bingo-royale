@@ -10,7 +10,8 @@
  *                 `ASYNC_CATCH_UP.intervalMs`, and a host who draws by hand has no fixed gap
  *                 (the cap alone). The animation only dresses a draw that is already visible to
  *                 play: nothing here delays the card's glow, the announcement or the speed
- *                 window (docs/spec/01-game-design.md §13).
+ *                 window (docs/spec/01-game-design.md §13); only the window's bar waits for the
+ *                 ball to land (./CurrentBall, owner decision of 2026-12-07).
  * Depends on:     @sbr/contracts (ASYNC_CATCH_UP), ./liveTypes (type)
  * Used by:        ./ArenaBall
  * Spec:           docs/spec/01-game-design.md §13

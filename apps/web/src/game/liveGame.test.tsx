@@ -7,7 +7,8 @@
  * Responsibility: the latest draw's window is open until its speedWindowClosed; the rules
  *                 read in the Test a match's words, never "auto" alone; the player's card
  *                 refuses undrawn numbers and taps after the round end without asking the
- *                 server, and sends a tap on a drawn number as a `mark` intent; Draw next is
+ *                 server, and sends a tap on a drawn number as a `mark` intent, once while it is on
+ *                 the way, and a refusal of a cell the card shows marked says so; Draw next is
  *                 disabled right after a press until the new draw has arrived.
  * Depends on:     @testing-library/react, ./LiveCard, ./labels, ../host/HostDrawControls,
  *                 ./useLiveMatch, ../playback, ../test/quickTestFixture, ../types
@@ -24,17 +25,21 @@ import { drawLine, missedLine } from './labels.js';
 import { LiveCard } from './LiveCard.js';
 import type { LiveState, MatchSummary } from './useLiveMatch.js';
 
+type Answer = { ok: true } | { ok: false; code: string };
 const sent: { t: string; data: unknown }[] = [];
+// The server's answer to the next intent (a test may hold it back).
+let reply: () => Promise<Answer> = () => Promise.resolve({ ok: true });
 vi.mock('./socket.js', () => ({
   intent: (t: string, data: unknown) => {
     sent.push({ t, data });
-    return Promise.resolve({ ok: true });
+    return reply();
   },
 }));
 
 afterEach(() => {
   cleanup();
   sent.length = 0;
+  reply = () => Promise.resolve({ ok: true });
 });
 
 const ev = (type: string): DomainEventLike => ({ type }) as unknown as DomainEventLike;
@@ -66,18 +71,17 @@ describe('window state and wording', () => {
   });
 });
 
-describe('the live card', () => {
-  const card = numberCard(0); // numbers 1..24 around the free centre
-  const props = {
-    code: 'ABC',
-    cardIndex: 0,
-    card,
-    marks: [],
-    draws: [5],
-    roundOver: false,
-    canTap: true,
-  };
+const props = {
+  code: 'ABC',
+  cardIndex: 0,
+  card: numberCard(0), // numbers 1..24 around the free centre
+  marks: [],
+  draws: [5],
+  roundOver: false,
+  canTap: true,
+};
 
+describe('the live card', () => {
   it('refuses an undrawn number and a tap after the round end without asking the server', () => {
     const { rerender } = render(<LiveCard {...props} />);
     fireEvent.click(screen.getByTestId('owner-cell-0')); // number 1, not drawn
@@ -100,6 +104,39 @@ describe('the live card', () => {
     render(<LiveCard {...props} />);
     fireEvent.click(screen.getByTestId('owner-cell-4'));
     expect(sent).toEqual([{ t: 'mark', data: { code: 'ABC', cardIndex: 0, cell: 4 } }]);
+  });
+});
+
+describe('a tap on the way', () => {
+  // Owner finding of 2026-12-07: "Not marked O 68: the tap was not accepted." while 68 showed its
+  // check. A held Space key (or a double tap) sent the cell twice; the server marked the first
+  // and refused the second, whose answer overwrote "Marked".
+  it('sends a cell once while its tap is on the way', () => {
+    reply = () => new Promise<Answer>(() => undefined);
+    render(<LiveCard {...props} />);
+    fireEvent.click(screen.getByTestId('owner-cell-4'));
+    fireEvent.click(screen.getByTestId('owner-cell-4'));
+    fireEvent.keyDown(screen.getByTestId('owner-cell-4'), { key: ' ' });
+    expect(sent).toHaveLength(1);
+  });
+
+  it('says a refused tap was already marked when the card shows the mark', async () => {
+    let answer: (a: Answer) => void = () => undefined;
+    reply = () => new Promise<Answer>((resolve) => (answer = resolve));
+    const { rerender } = render(<LiveCard {...props} />);
+    fireEvent.click(screen.getByTestId('owner-cell-4'));
+    // The missed-number rule marked it first; then the server refuses the tap.
+    const marks = Array.from({ length: 25 }, (_, i) => i === 4);
+    rerender(<LiveCard {...props} marks={marks} />);
+    answer({ ok: false, code: 'MARK_REJECTED' });
+    await screen.findByText('B 5 is already marked');
+  });
+
+  it('still names a real refusal in plain words', async () => {
+    reply = () => Promise.resolve({ ok: false, code: 'MARK_REJECTED' });
+    render(<LiveCard {...props} />);
+    fireEvent.click(screen.getByTestId('owner-cell-4'));
+    await screen.findByText('Not marked B 5: the tap was not accepted.');
   });
 });
 

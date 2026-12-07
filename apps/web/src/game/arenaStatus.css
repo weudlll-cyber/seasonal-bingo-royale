@@ -69,18 +69,23 @@
   text-align: right;
 }
 
+/* Beside the points: "+50 % first" while open, a grey check and "first: <name>" once taken (owner
+   decision of 2026-12-07), small and muted. A name is never cut (fit F7): a long one wraps. */
 .arena-look .pattern-first {
   grid-area: first;
   min-width: 0;
   color: var(--sk-color-text-muted);
   font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   font-weight: var(--sk-font-weight-normal, 400);
-  text-align: left;
+  text-align: right;
   overflow-wrap: anywhere;
 }
 
-/* "still open" and the bonus in brackets are for a screen reader only. */
-.arena-look .pattern-open,
+.arena-look .pattern-first-check {
+  margin-inline-end: 0.2em;
+}
+
+/* "one to go" is for a screen reader only (the card's glow shows it). */
 .arena-look .pattern-bonus {
   position: absolute;
   width: 1px;

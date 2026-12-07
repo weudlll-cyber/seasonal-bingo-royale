@@ -9,7 +9,9 @@
  *                 font: per season cell, the box of its icon (the badge on the small cards, the
  *                 icon under the number on the own card) must not intersect the box of the
  *                 rendered number text (a Range over its text node). Owner finding of 2026-12-07:
- *                 the badge covered the second digit ("3?", "4?"). Chromium only (CSS rules, one
+ *                 the badge covered the second digit ("3?", "4?"). Every marked cell's check badge
+ *                 (its `::after`, on the own card: the watched cards wear none) is measured the
+ *                 same way against its number or star (owner finding of 2026-12-07, the same day). Chromium only (CSS rules, one
  *                 engine measures them). Match aborted afterwards, also on failure.
  * Depends on:     @playwright/test, ./realGame, ./layoutChecks
  * Spec:           docs/concepts/arena-look.md "Season cells"; docs/spec/01-game-design.md §13
@@ -85,7 +87,57 @@ const coveredNumbers = (page: Page, cards: string) =>
     return { measured, covered };
   }, cards);
 
-async function checkCards(page: Page, cards: string, what: string): Promise<void> {
+// Every marked cell of the visible cards whose check badge (the cell's `::after`, a box placed by
+// its top and right) intersects the box of the cell's number text (owner finding of 2026-12-07:
+// a check covered a number). The badge's box is computed from its resolved style.
+const checksOverNumbers = (page: Page, cards: string) =>
+  page.evaluate((selector) => {
+    const textOf = (cell: Element) => {
+      const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n !== null; n = walk.nextNode()) {
+        const hidden = n.parentElement?.closest('.sbr-visually-hidden, .sk-season-icon');
+        if ((n.textContent ?? '').trim() !== '' && (hidden ?? null) === null) return n;
+      }
+      return undefined;
+    };
+    const badgeOf = (cell: Element) => {
+      const s = getComputedStyle(cell, '::after');
+      if (s.content !== '"✓"') return null;
+      const c = cell.getBoundingClientRect();
+      const box = getComputedStyle(cell);
+      const right = c.right - parseFloat(box.borderRightWidth) - parseFloat(s.right);
+      const top = c.top + parseFloat(box.borderTopWidth) + parseFloat(s.top);
+      return { left: right - parseFloat(s.width), right, top, bottom: top + parseFloat(s.height) };
+    };
+    const covered: string[] = [];
+    let measured = 0;
+    for (const card of [...document.querySelectorAll<HTMLElement>(selector)]) {
+      if (!card.checkVisibility()) continue;
+      for (const cell of card.querySelectorAll('button[data-marked="true"]')) {
+        const badge = badgeOf(cell);
+        const text = textOf(cell);
+        if (badge === null || text === undefined) continue;
+        measured += 1;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const t = range.getBoundingClientRect();
+        const w = Math.min(t.right, badge.right) - Math.max(t.left, badge.left);
+        const h = Math.min(t.bottom, badge.bottom) - Math.max(t.top, badge.top);
+        if (w > 0.5 && h > 0.5)
+          covered.push(`${text.textContent ?? ''}: ${w.toFixed(1)}x${h.toFixed(1)} px`);
+      }
+    }
+    return { measured, covered };
+  }, cards);
+
+// `withChecks`: the cards' cells are buttons that wear a check when marked (the own card); the
+// watched cards' read-only cells show a marked number as a ball, without a check.
+async function checkCards(
+  page: Page,
+  cards: string,
+  what: string,
+  withChecks: boolean,
+): Promise<void> {
   for (const { name, size, font } of VIEWS) {
     await page.setViewportSize(size);
     await page.evaluate((px) => {
@@ -95,6 +147,10 @@ async function checkCards(page: Page, cards: string, what: string): Promise<void
       const { measured, covered } = await coveredNumbers(page, cards);
       expect(measured, `${what} ${name}: season cells measured`).toBeGreaterThan(0);
       expect(covered, `${what} ${name}: icons over numbers`).toEqual([]);
+      if (!withChecks) return;
+      const checks = await checksOverNumbers(page, cards);
+      expect(checks.measured, `${what} ${name}: checks measured`).toBeGreaterThan(0);
+      expect(checks.covered, `${what} ${name}: checks over numbers`).toEqual([]);
     });
   }
   await page.evaluate(() => {
@@ -102,7 +158,7 @@ async function checkCards(page: Page, cards: string, what: string): Promise<void
   });
 }
 
-test('a season icon never covers its number, on the own and the watched cards', async ({
+test('a season icon or a check never covers its number, on the own and the watched cards', async ({
   browser,
 }, info) => {
   test.skip(info.project.name !== 'chromium', 'Chromium only');
@@ -124,12 +180,12 @@ test('a season icon never covers its number, on the own and the watched cards', 
     await signIn(player, 'host');
     await player.goto(`/#/match/${code}`);
     await expect(player.locator('.own-cards .live-card').first()).toBeVisible({ timeout: 20_000 });
-    await checkCards(player, '.own-cards .live-card', 'own card');
+    await checkCards(player, '.own-cards .live-card', 'own card', true);
     const watcher = await (await browser.newContext()).newPage();
     await signIn(watcher, 'player-1');
     await watcher.goto(`/#/match/${code}`);
     await expect(watcher.getByTestId('watch-cards')).toBeVisible({ timeout: 20_000 });
-    await checkCards(watcher, '[data-testid^="watch-card-"]', 'watched cards');
+    await checkCards(watcher, '[data-testid^="watch-card-"]', 'watched cards', false);
   } finally {
     await stopMatch(host, code);
   }

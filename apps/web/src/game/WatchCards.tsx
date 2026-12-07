@@ -8,22 +8,30 @@
  *                 points, the marks as they happen (the fold of the public cellMarked events) in
  *                 the look of a player's own card, and "1 to go: <pattern>" from the server (a
  *                 wide page shows "1 to go" in the one-line head, the patterns for a screen
- *                 reader and as its hint, owner decision of 2026-11-28). A
- *                 card keeps its slot while its player stays in the set, so the cards do not jump.
- *                 A followed player's card alone and larger with "Back to the top 4"; when that
- *                 player goes out, the top again with a line saying so.
- * Depends on:     react, @seasonal/kit/react (useScrollTabStop), ../components/CardGrid, ./labels, ../playback, ../types, ./watch.css
+ *                 reader and as its hint, owner decision of 2026-11-28). The cards stand in the
+ *                 standings' order, #1 #2 on top and #3 #4 below; when places swap, the cards
+ *                 glide calmly to their new slots in 400 ms (./useGlide; none under reduced
+ *                 motion; owner decision of 2026-12-07, replacing the stable slots). A followed
+ *                 player's card alone and larger with "Back to the top 4"; when that player goes
+ *                 out, the top again with a line saying so.
+ * Depends on:     react, @seasonal/kit/react (useScrollTabStop), ../components/CardGrid,
+ *                 ../useReducedMotion, ./labels, ../playback, ../types, ./useGlide, ./watch.css
  * Used by:        ./ArenaCards
  * Spec:           docs/spec/01-game-design.md §13 (D24)
  */
 import { useScrollTabStop } from '@seasonal/kit/react';
-import { useRef, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 
 import { CardGrid } from '../components/CardGrid.js';
+import { useReducedMotion } from '../useReducedMotion.js';
 import { prizeName } from './labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { WatchView } from '../types.js';
+import { useGlide } from './useGlide.js';
 import './watch.css';
+
+// How long two cards take to swap their places.
+const GLIDE_MS = 400;
 
 interface WatchCardsProps {
   readonly watch: WatchView;
@@ -34,12 +42,13 @@ interface WatchCardsProps {
 }
 
 export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): ReactElement {
-  const slots = useStableSlots(watch.top);
-  const stop = useScrollTabStop();
   const target =
     followed === null ? undefined : view.standings.find((p) => p.accountId === followed);
   const following = target !== undefined && !target.eliminated;
-  const names = following ? [target.accountId] : slots;
+  // The standings' order: #1 #2 on top, #3 #4 below; a swap glides (none under reduced motion).
+  const names = following ? [target.accountId] : watch.top;
+  const grid = useGlide<HTMLDivElement>(names.join(' '), GLIDE_MS, useReducedMotion());
+  useScrollTabStop(grid);
   return (
     <section
       className={`watch-cards${following ? ' is-following' : ''}`}
@@ -58,7 +67,7 @@ export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): 
       ) : null}
       {/* On a phone the cards scroll sideways: the kit makes the row a tab stop while it scrolls
           (WCAG 2.1.1). */}
-      <div className="watch-grid" role="group" aria-label="Watched cards" ref={stop}>
+      <div className="watch-grid" role="group" aria-label="Watched cards" ref={grid}>
         {names.map((name) => {
           const player = view.standings.find((p) => p.accountId === name);
           return player === undefined ? null : (
@@ -101,7 +110,11 @@ function WatchedCard({
     </p>
   );
   return (
-    <div className="live-card watch-card" data-testid={`watch-card-${player.accountId}`}>
+    <div
+      className="live-card watch-card"
+      data-testid={`watch-card-${player.accountId}`}
+      data-glide={player.accountId}
+    >
       <CardGrid
         accountId={player.accountId}
         card={card}
@@ -110,16 +123,4 @@ function WatchedCard({
       />
     </div>
   );
-}
-
-// The watched names in slots: a name keeps its slot while it stays in the set; a new name
-// takes a slot that was freed, in the server's order.
-function useStableSlots(top: readonly string[]): readonly string[] {
-  const held = useRef<readonly string[]>([]);
-  const kept = held.current.map((name) => (top.includes(name) ? name : null));
-  const fresh = top.filter((name) => !kept.includes(name));
-  const next = kept.map((name) => name ?? fresh.shift() ?? null);
-  const slots = [...next, ...fresh].filter((name): name is string => name !== null);
-  held.current = slots;
-  return slots;
 }

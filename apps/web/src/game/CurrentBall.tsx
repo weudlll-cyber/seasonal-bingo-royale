@@ -8,8 +8,10 @@
  *                 name, or its icon where
  *                 the name does not fit; it grows where the small ball of the draw machine lands,
  *                 `arrive`; no animation under reduced motion), with
- *                 a speed-window bar that runs down from the moment the number appeared (none
- *                 under automatic marking, where nobody taps); before the first draw it
+ *                 a speed-window bar (none under automatic marking, where nobody taps) that
+ *                 shows when the ball has landed (after the machine's draw animation, owner
+ *                 decision of 2026-12-07) and runs down to the window's end, which still counts
+ *                 from the moment the number arrived; before the first draw it
  *                 says so, and in the pause between rounds it says "Round over" in place of
  *                 the last number (D21); at the end of the match the last number stays with
  *                 "Match over". Announced to screen readers.
@@ -34,6 +36,8 @@ interface CurrentBallProps {
   // The ball machine's draw animation: the ball is there at once (for a screen reader and the
   // tests) and only its picture grows at the end of the tube (./ballMachine.css).
   readonly arrive?: boolean;
+  // How long that animation runs: the speed-window bar shows when the ball has landed.
+  readonly arriveMs?: number;
 }
 
 export function CurrentBall(props: CurrentBallProps): ReactElement {
@@ -84,28 +88,42 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
       <BallNote
         finished={finished}
         windowMs={showWindow ? speedWindowMs : null}
+        delayMs={arrivalMs(props)}
         drawKey={`${String(draws.length)}-${String(shownAt)}`}
       />
     </div>
   );
 }
 
+// How long the ball is on its way: the draw animation's length when it plays, else none.
+const arrivalMs = (p: CurrentBallProps): number => (p.arrive === true ? (p.arriveMs ?? 0) : 0);
+
 // Under the ball: "Match over" at the end, else the speed-window bar for each new number
-// (`windowMs` null where nobody taps).
+// (`windowMs` null where nobody taps), shown once the ball has landed (`delayMs`).
 function BallNote(props: {
   readonly finished: boolean;
   readonly windowMs: number | null;
+  readonly delayMs: number;
   readonly drawKey: string;
 }): ReactElement | null {
   if (props.finished) return <p className="sbr-muted ball-note">Match over</p>;
-  return props.windowMs === null ? null : <WindowBar key={props.drawKey} ms={props.windowMs} />;
+  if (props.windowMs === null) return null;
+  return <WindowBar key={props.drawKey} ms={props.windowMs} delayMs={props.delayMs} />;
 }
 
-// The speed window as a bar that empties over its length; no animation means a static bar.
-function WindowBar({ ms }: { readonly ms: number }): ReactElement {
+// The speed window as a bar: hidden while the ball is on its way, then full, emptying over what
+// is left of the window, so it ends when the window ends (the window itself runs from the
+// draw's arrival, as the server counts it). No animation means a static bar.
+function WindowBar(props: { readonly ms: number; readonly delayMs: number }): ReactElement {
+  const delay = Math.min(props.delayMs, props.ms);
   return (
-    <div className="window-bar" role="presentation">
-      <span style={{ '--win-ms': `${String(ms)}ms` } as CSSProperties} />
+    <div
+      className="window-bar"
+      role="presentation"
+      data-delay={delay}
+      style={{ '--win-delay': `${String(delay)}ms` } as CSSProperties}
+    >
+      <span style={{ '--win-ms': `${String(props.ms - delay)}ms` } as CSSProperties} />
     </div>
   );
 }

@@ -12,7 +12,9 @@
  *                 dock stays mounted from lobby to match to console, so the chat keeps its room
  *                 and what was typed. The dock's call slot holds the website's view of the one
  *                 shared call, shown only while it is live (kit K77, ./sharedCall). Standalone:
- *                 no dock, no frame, no request (./dock.css).
+ *                 no dock, no frame, no request (./dock.css). Over a live screen (`.fit-window`,
+ *                 which never scrolls) the game area is no tab stop, so no click puts a focus
+ *                 ring around the whole play area (owner finding of 2026-12-07).
  * Depends on:     react, @seasonal/kit/react (DockedScreen, WebsiteChatFrame, useScrollHint), ./router (types),
  *                 ./session, ./sharedCall, ./dock.css; the game area takes the kit's
  *                 `sk-scroll-box` sign (useScrollHint)
@@ -20,7 +22,15 @@
  * Spec:           docs/spec/07-integration-architecture.md §6; Seasonal Entertainment docs/EMBED.md
  */
 import { DockedScreen, WebsiteChatFrame, useScrollHint } from '@seasonal/kit/react';
-import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 
 import type { Route } from './router.js';
 import { useSession } from './session.js';
@@ -57,6 +67,7 @@ export function DockedChat({
     area.current?.classList.add('sk-scroll-box');
   });
   useScrollHint(area);
+  useNoStopOverFit(area);
   // The live shared call, as the dock's slot reports it; the results link back to it.
   const [call, setCall] = useState<number | null>(null);
   return (
@@ -71,4 +82,24 @@ export function DockedChat({
       </DockedScreen>
     </SharedCallContext.Provider>
   );
+}
+
+// The kit makes the game area a tab stop because it may scroll. A live screen (`.fit-window`)
+// never scrolls it: there it is no tab stop, so a click on an empty spot followed by a key no
+// longer draws a focus ring around the whole play area (owner finding of 2026-12-07). Other
+// screens keep the stop. Followed as the area's content changes.
+function useNoStopOverFit(area: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const el = area.current;
+    if (el === null) return undefined;
+    const set = (): void => {
+      el.tabIndex = el.querySelector(':scope > .fit-window') === null ? 0 : -1;
+    };
+    set();
+    const seen = new MutationObserver(set);
+    seen.observe(el, { childList: true });
+    return () => {
+      seen.disconnect();
+    };
+  }, [area]);
 }

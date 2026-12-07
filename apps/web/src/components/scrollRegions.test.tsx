@@ -10,7 +10,8 @@
  *                 keyboard to reach them (docs/concepts/fit-audit.md §7). The drawn numbers
  *                 are a named region and a tab stop; the standings stay a list (a region role
  *                 would take its items out of it) with a name and a tab stop; under the docked
- *                 chat the patterns and status panels scroll too (the same).
+ *                 chat the status panel scrolls too (the same). The patterns panel never scrolls
+ *                 and is no tab stop (owner decision of 2026-12-07).
  * Depends on:     @testing-library/react, ./DrawTicker, ./Standings, ./PatternsPanel,
  *                 ./OwnerStatusPanel, ../playback, ../test/quickTestFixture
  * Spec:           docs/concepts/fit-audit.md §7; WCAG 2.1.1
@@ -51,12 +52,13 @@ describe('regions that scroll on their own', () => {
     expect(list.getAttribute('tabindex')).toBe('0');
   });
 
-  // Under the docked chat (1280×720) the side column is shorter, and its panels scroll.
-  it('the patterns panel is a named region a keyboard can reach', () => {
+  // The patterns never scroll (one line each, the column fits; owner decision of 2026-12-07), so
+  // the panel is a named region and no tab stop: no focus ring around a whole region.
+  it('the patterns panel is a named region, not a tab stop', () => {
     const result = royaleFixture();
     render(<PatternsPanel result={result} view={playbackAt(result, 11)} />);
     const panel = screen.getByRole('region', { name: 'Patterns this round' });
-    expect(panel.getAttribute('tabindex')).toBe('0');
+    expect(panel.hasAttribute('tabindex')).toBe(false);
   });
 
   it('the owner status panel can take focus', () => {

@@ -29,6 +29,7 @@ import { PatternsPanel } from '../components/PatternsPanel.js';
 import { TapGrid } from '../components/OwnerCard.js';
 import { BallMachine } from './BallMachine.js';
 import { BallRain, playerWon, RAIN_MS } from './BallRain.js';
+import { CurrentBall } from './CurrentBall.js';
 import { DRUM_BALLS } from './drumSim.js';
 import { drawIsNear, WIND_UP_MS } from './useDrumMotion.js';
 import { prizeName } from './labels.js';
@@ -223,6 +224,30 @@ describe('the draw animation', () => {
     const off = renderHook(({ n }) => useDrawArrival(n, 2_200, false), { initialProps: { n: 1 } });
     off.rerender({ n: 2 });
     expect(off.result.current).toBe(false);
+  });
+
+  // Owner decision of 2026-12-07: the speed-window bar starts when the ball is in sight, and
+  // still ends with the window (the draw is playable from its arrival).
+  it('shows the speed-window bar when the ball has landed, ending with the window', () => {
+    const bar = (arrive: boolean) => {
+      cleanup();
+      render(
+        <CurrentBall
+          draws={[5]}
+          speedWindowMs={3_000}
+          roundOver={false}
+          arrive={arrive}
+          arriveMs={2_200}
+        />,
+      );
+      const el = document.querySelector<HTMLElement>('.window-bar');
+      return [
+        el?.style.getPropertyValue('--win-delay'),
+        el?.querySelector('span')?.style.getPropertyValue('--win-ms'),
+      ];
+    };
+    expect(bar(true)).toEqual(['2200ms', '800ms']);
+    expect(bar(false)).toEqual(['0ms', '3000ms']);
   });
 });
 
