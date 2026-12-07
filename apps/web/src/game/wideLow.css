@@ -3,15 +3,30 @@
  * @module web/game
  * @brief  The wide match screens in low and narrow desktop windows.
  *
- * Responsibility: under 760 px high the page, the head and the parts stand closer and the ball
- *                 is smaller; at 1278×629 and lower the pattern rows are as tall as their tick and
- *                 the watched cards' cells are smaller; under
+ * Responsibility: under 800 px high the pattern rows are as tall as their tick; under 760 px high
+ *                 the page, the head and the parts stand closer and the ball is smaller; at
+ *                 1278×629 and lower the watched cards' cells are smaller; under
  *                 620 px the title takes the lead step and the numbers one row; under 1100 px
  *                 wide a watcher's round gives the left column more. Sizes follow the fit's
  *                 scale (./wideBase.css).
  * Used by:        ./wide.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
  */
+
+/* Under 800 px high the pattern rows are as tall as their tick: with the five patterns of the
+   elimination stage the log link fell 25 px below the left column at 1278x629 and 21 px at
+   1366x768 on CI's Linux fonts (playColumns.spec, 2026-12-07); about 34 px back, nothing hidden. */
+@media (max-height: 799px) {
+  .arena-look.wide .pattern-rows li {
+    padding-block: 0;
+    line-height: 1.25;
+  }
+
+  .arena-look.wide .pattern-tick {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
 
 /* A low window: the page, the head and the parts stand closer. */
 @media (max-height: 759px) {
@@ -73,18 +88,6 @@
 
   .wide .pattern-rows {
     gap: 0;
-  }
-
-  /* Rows as tall as their tick: five patterns of the elimination stage left the log link 25 px
-     below the column on CI's Linux fonts (playColumns.spec, 2026-12-07). */
-  .arena-look.wide .pattern-rows li {
-    padding-block: 0;
-    line-height: 1.25;
-  }
-
-  .arena-look.wide .pattern-tick {
-    width: 1.125rem;
-    height: 1.125rem;
   }
 
   .wide .watch-card.live-card {
