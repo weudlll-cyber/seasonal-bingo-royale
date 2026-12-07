@@ -7,11 +7,18 @@
  *                 ./header.css). On desktop a live screen (.fit-window: the arena, the running
  *                 host console) fills the window below the bar exactly, so the page does not
  *                 scroll during a round; the `page` container the match screens' desktop layouts
- *                 ask (a large font stacks them). The maintenance page and banner. Colours come from
- *                 @sbr/ui.
+ *                 ask (a large font stacks them). The docked chat strip's low height (150 px, the
+ *                 kit's token). The maintenance page and banner. Colours come from @sbr/ui.
  * Used by:        ./AppShell; the `page` container: ../host/hostLobby.css
  * Spec:           docs/spec/01-game-design.md §13
  */
+
+/* The docked chat strip in a desktop window under 760 px high is 150 px (owner decision of
+   2026-12-06; the kit's token, kit v0.54.0, K142, 100 to 190 allowed). The kit's call slot and
+   the dock's reserve read it themselves; Bingo does not call `callSlot` of its own. */
+:root {
+  --sk-dock-low-height: 150px;
+}
 
 /* The page column keeps its width whether or not the page needs a scrollbar. Only with
    a mouse: touch screens overlay their scrollbars (nothing shifts), and in mobile WebKit

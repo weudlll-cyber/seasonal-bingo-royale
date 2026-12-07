@@ -1,0 +1,44 @@
+# @file   .github/workflows/knip.yml
+# @module ci
+# @brief  knip, nightly and by hand: unused files, exports and dependencies, reported, never
+#         failing (kit K151, kit HANDBOOK "Check tiers"). From the kit's docs/templates/knip.yml
+#         (v0.56.0).
+#
+# Responsibility: installs without scripts and runs knip with Bingo's knip.json (the kit's
+#                 docs/templates/knip.json plus Bingo's entry points). The findings go to the run's
+#                 summary as a table; the run is green whatever knip finds (`--no-exit-code`), and
+#                 red only where knip itself cannot run (a broken config). It has no `push` and no
+#                 `pull_request` trigger: knip is never a check of a change (owner decision of
+#                 2026-12-06), only the nightly report. A finding is fixed in a change of its own,
+#                 or knip.json learns why it is not one.
+# Bingo's own:    the cron minute (03:37, after the sweep's 02:41).
+name: knip
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Nightly, on master.
+    - cron: '37 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  knip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      # Reports only: the findings as a table in the run's summary and as lines in the log.
+      - name: knip (report only)
+        run: |
+          pnpm exec knip --no-progress --no-exit-code --reporter markdown >> "$GITHUB_STEP_SUMMARY"
+          pnpm exec knip --no-progress --no-exit-code

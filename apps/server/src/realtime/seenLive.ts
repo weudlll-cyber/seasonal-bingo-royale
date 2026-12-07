@@ -18,7 +18,7 @@
 import type { DbPool } from '../db/pool.js';
 
 // At most one write per match in this time.
-export const SEEN_EVERY_MS = 10_000;
+const SEEN_EVERY_MS = 10_000;
 
 const RECORD_SEEN = `
   UPDATE sbr.match_entries e

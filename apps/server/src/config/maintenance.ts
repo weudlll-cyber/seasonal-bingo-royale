@@ -17,7 +17,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-export interface Maintenance {
+interface Maintenance {
   // What the operator wrote with `sbr maintenance on "<reason>"`; null without one.
   readonly reason: string | null;
 }

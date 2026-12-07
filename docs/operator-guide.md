@@ -222,7 +222,7 @@ It asks you to type the environment's name (`prod`), then removes the game's con
 
 ## 8b. Test matches in the local preview
 
-For looking at the match screens on your own PC, never on a server (it needs the development tools). Start the preview as [CONTRIBUTING.md](../CONTRIBUTING.md) says ("Look at website mode locally"), then, from the repository's root:
+For looking at the match screens on your own PC, never on a server (it needs the development tools). Start the preview with `pnpm preview` ([CONTRIBUTING.md](../CONTRIBUTING.md), "Look at website mode locally"), then, from the repository's root:
 
 ```powershell
 pnpm preview-matches

@@ -26,7 +26,8 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-.seasons-overview ul {
+/* By its class, so the kit's markers for lists in prose (plain.css, v0.56.0) leave it alone. */
+.seasons-overview__list {
   display: grid;
   gap: var(--sk-space-1);
   margin: var(--sk-space-1) 0 0;

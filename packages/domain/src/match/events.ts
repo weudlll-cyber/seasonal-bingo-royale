@@ -121,7 +121,7 @@ export interface MatchFinished {
   readonly placement: readonly { readonly accountId: string; readonly place: number }[];
 }
 // When the next round starts (epoch ms), so the countdown survives a restart.
-export interface NextRoundScheduled {
+interface NextRoundScheduled {
   readonly type: 'nextRoundScheduled';
   readonly at: number;
 }

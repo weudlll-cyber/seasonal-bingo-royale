@@ -29,6 +29,15 @@ Everything in this repository is English: code, comments, commit messages, docs,
 
 The Seasonal projects' one rule (kit HANDBOOK "How we check"; owner decisions of 2026-11-06, 2026-11-23, 2026-11-25, 2026-11-27 and 2026-11-28, kit K82, K110 and K127). "Done" for a piece means built, pushed and quick-checked.
 
+### Check tiers
+
+The kit's four tiers (kit HANDBOOK "Check tiers", K150, since v0.56.0; owner decisions of 2026-11-23, 2026-11-26 and 2026-12-06). Where the sections below are stricter, they win.
+
+1. **Every change, locally:** lint and format check of the touched files; typecheck; the fast tests of the touched packages with a quiet reporter; a browser spec only when the change touches what that spec checks, that one spec in one browser. The dependency audit before a task's first push and after a red `security` job. Never a full local run (`verify`, the whole browser suite, full coverage), unless a GitHub run is red and its log cannot explain why.
+2. **On GitHub, per pull request:** the full `verify`; the browser specs of what changed; the image build and scan only when a Dockerfile, a compose file or a lockfile changed. A docs-only change (Markdown at the root, `docs/**`, `reports/**`, `.github/**/*.md`; never `docs/PRIVACY-DATA.md`, which the server reads) runs only the `docs` job (format check of the changed files) and `security`; the other jobs report as skipped. The detection is the kit's `changes.yml` (`ci.yml` job `changes`) and fails closed: without a base or a working diff every job runs. CodeQL runs as before.
+3. **Nightly:** the whole browser suite (`browsers.yml`), the image build and scan (`ci.yml` on its schedule), the sweep in three parts (`sweep.yml`) and knip (`knip.yml`, report only, never on a pull request, never blocking).
+4. **Before any production release:** everything, including the sweep in parts, the before/after images for the owner (`sk-compare`) and ZAP.
+
 ### A small task
 
 - Locally, before each push: the typecheck, the lint of the touched files and the fast tests of the changed files; when the change touches what a browser spec checks (a UI text, test id, route or event wording: `rg` over `e2e/` and `**/*.test.*`), that one spec in one browser, never the whole browser suite.
@@ -68,6 +77,7 @@ The kit's four rules (kit HANDBOOK "Where a check may look and write", K125; own
 - Browser tests, sweeps and measurements never write the owner's development database: they use their own database, made empty and dropped afterwards (`pnpm test-server`, ports 3901 and 5392; docs/spec/08-devops-architecture.md §1.1). No old test data is kept or carried over, and nothing in the development database is deleted (D64).
 - Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky outcome is a test defect, not a flaky run to repeat.
 - A website-mode part is looked at in the kit's local preview (`sk-preview`, kit OPERATIONS "The local website-mode preview"; CONTRIBUTING.md "Look at website mode locally") before a merge, on a database of its own; the real shared call only on the website.
+- The owner's local view is the production frame (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`, address `http://127.0.0.1:4490/preview/`: the website stand-in with the back link, the docked chat strip, the call slot and the "Coming soon" button), and the report gives that address instead of the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests.
 
 ## Working cheaply
 

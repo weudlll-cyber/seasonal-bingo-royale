@@ -31,7 +31,7 @@ import type { SettingsDocument, SettingsStore } from './settings.js';
 
 export const PRESET_PREFIX = 'preset:';
 
-export const PresetSchema = z.strictObject({
+const PresetSchema = z.strictObject({
   name: z.string().trim().min(3).max(60),
   gameType: GameTypeSchema,
   mode: z.enum(['realtime', 'async']),

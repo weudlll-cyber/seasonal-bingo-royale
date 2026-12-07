@@ -40,7 +40,7 @@ export interface SessionLengths {
   readonly adminAbsoluteHours: number;
 }
 
-export const DEFAULT_SESSION_LENGTHS: SessionLengths = {
+const DEFAULT_SESSION_LENGTHS: SessionLengths = {
   playerIdleDays: 7,
   playerAbsoluteDays: 30,
   adminIdleMinutes: 30,

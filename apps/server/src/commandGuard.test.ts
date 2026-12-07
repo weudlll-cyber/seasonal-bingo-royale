@@ -6,8 +6,9 @@
  * Responsibility: runs the hook as Claude Code does (the tool call as JSON on stdin) and checks the
  *                 exit code (0 passes, 2 refuses) and that a refusal says one line on stderr:
  *                 chained commands, git worktree, force-push and history rewrites, an agent with
- *                 worktree isolation, the EnterWorktree tool, and what it cannot read (open quotes). Quoted separators
- *                 and one heredoc pass.
+ *                 worktree isolation, the EnterWorktree tool, the text of $(...) and backticks judged
+ *                 as a command line of its own (kit v0.53.0), and what it cannot read (open quotes).
+ *                 Quoted separators and one heredoc pass.
  * Depends on:     node:child_process, vitest
  * Used by:        pnpm test (the server's unit project); CLAUDE.md "Command guard"
  * Spec:           CLAUDE.md "Command guard"
@@ -55,6 +56,10 @@ const ALLOWED = [
   'bash -c "echo hello"',
   'git -C some/dir status',
   'FOO=1 git status',
+  'echo $(date)',
+  'echo "$(git rev-parse HEAD)"',
+  "echo '$(a; b)'",
+  'echo `date`',
 ];
 
 const CHAINED = [
@@ -68,6 +73,9 @@ const CHAINED = [
   'echo "a" && echo "b"',
   'bash -c "echo a; echo b"',
   'sh -c "git log | head"',
+  'echo $(git status; git log)',
+  'echo "$(git log | head)"',
+  'echo `git status && git log`',
 ];
 
 const GIT_RULES = [
@@ -85,9 +93,19 @@ const GIT_RULES = [
   'git replace a b',
   'bash -c "git worktree add x"',
   'sudo git push --force',
+  'echo $(git worktree list)',
+  'echo "$(git push --force)"',
+  'echo $(echo $(git replace a b))',
 ];
 
-const UNREADABLE = ['echo "abc', "echo 'abc", "cat <<'EOF'\nno end here\n", 'echo "a\\"'];
+const UNREADABLE = [
+  'echo "abc',
+  "echo 'abc",
+  "cat <<'EOF'\nno end here\n",
+  'echo "a\\"',
+  'echo $(date',
+  'echo `date',
+];
 
 describe('the command guard: what passes', () => {
   it.each(ALLOWED)('lets %j through', (command) => {
@@ -143,6 +161,9 @@ describe('the command guard: what it refuses', () => {
       expect(powershell('powershell -Command "Get-Date; Get-Date"').code).toBe(2);
       expect(powershell('powershell -EncodedCommand AAAA').code).toBe(2);
       expect(powershell('Write-Output "open').code).toBe(2);
+      expect(powershell('Write-Output $(Get-Date; Get-Date)').code).toBe(2);
+      expect(powershell('Write-Output "$(git push --force)"').code).toBe(2);
+      expect(powershell('Write-Output $(Get-Date)').code).toBe(0);
     },
     SLOW,
   );

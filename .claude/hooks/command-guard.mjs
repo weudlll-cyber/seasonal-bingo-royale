@@ -10,7 +10,8 @@
  *                 (--force*, -f, a +refspec), rewrites history (filter-branch, filter-repo,
  *                 replace), an Agent/Task call with isolation "worktree", and the EnterWorktree
  *                 tool. A shell started from the command (bash -c, powershell -Command, cmd /c) is
- *                 read the same way. A command it cannot read reliably (an open quote, a heredoc
+ *                 read the same way, and so is the text of a command substitution, `$(...)` or
+ *                 backticks (kit v0.53.0). A command it cannot read reliably (an open quote, a heredoc
  *                 without its end, an encoded command) is refused too: it fails closed.
  *                 Everything else passes. The reading of the text is ./command-scan.mjs.
  * Depends on:     ./command-scan.mjs; node (no packages); Windows and Linux
@@ -86,9 +87,18 @@ function inspect(words, depth) {
   return depth < 3 ? shellProblem(name, args, depth) : null;
 }
 
+// The text of a command substitution is a command line of its own: a chain, `git worktree` or a
+// force-push inside `$(...)` or backticks is refused like outside (nested ones through analyze).
 function analyze(command, ps, depth = 0) {
-  const { problem, words } = scan(command, ps);
-  return problem ?? inspect(words, depth);
+  const { problem, words, subs } = scan(command, ps);
+  if (problem) return problem;
+  if (depth < 3) {
+    for (const sub of subs) {
+      const found = analyze(sub, ps, depth + 1);
+      if (found) return found;
+    }
+  }
+  return inspect(words, depth);
 }
 
 // ---- the hook ---------------------------------------------------------------------------
