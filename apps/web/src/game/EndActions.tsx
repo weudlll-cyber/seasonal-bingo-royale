@@ -5,7 +5,7 @@
  *
  * Responsibility: under the final placement or the cancelled page: "Verify this match"
  *                 (the revealed seed, 01 §9) and "Back to the lobby" for everyone; the host
- *                 also gets "Host another match" first; with `call` "Back to the call" follows
+ *                 also gets "Host another match" first; with `call` "Join the call" follows
  *                 "Back to the lobby", a button of the same style. The buttons keep their own
  *                 width, side by side in one row that wraps as a row where the box is narrow
  *                 (../components/results.css; owner decision of 2026-12-07). Links only, through
@@ -26,7 +26,7 @@ export function EndActions({
 }: {
   readonly host: boolean;
   readonly code: string;
-  // The result of a played match: "Back to the call" joins the buttons (only while a call is live).
+  // The result of a played match: "Join the call" joins the buttons (only while a call is live).
   readonly call?: boolean;
 }): ReactElement {
   return (

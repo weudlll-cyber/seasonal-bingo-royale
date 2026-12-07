@@ -78,13 +78,16 @@ describe('the shared call (kit K77)', () => {
     expect(screen.queryByTestId('shared-call-frame')).toBeNull();
   });
 
-  it('links back to a live call after a result, and shows nothing without one', () => {
+  it('offers to join a live call after a result, and shows nothing without one', () => {
     const { rerender } = render(
       <SharedCallContext.Provider value={7}>
         <ResultCallLink />
       </SharedCallContext.Provider>,
     );
-    expect(screen.getByTestId('back-to-call').getAttribute('href')).toBe('/calls/7');
+    const link = screen.getByTestId('back-to-call');
+    expect(link.getAttribute('href')).toBe('/calls/7');
+    // "Join the call": the game cannot know whether the viewer came from the call (2026-12-07).
+    expect(link.textContent).toBe('Join the call');
     rerender(<ResultCallLink />);
     expect(screen.queryByTestId('back-to-call')).toBeNull();
   });
