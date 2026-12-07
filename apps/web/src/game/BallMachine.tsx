@@ -6,50 +6,30 @@
  * Responsibility: pure decoration (aria-hidden), owner decision of 2026-12-06 ("A2"). One SVG, back
  *                 to front: a stage light, the floor shadow, the steel base, pillar and two arc
  *                 legs, the acrylic drum (glass, a thick rim with a thin white edge and two
- *                 specular arcs, thirteen balls in the column colours bouncing lightly in its lower
- *                 half), three clear spokes with clamps that turn (the steel hub does not), the
- *                 outlet and the clear tube on two posts. On every new draw one small ball drops
- *                 out of the outlet, rolls down the tube and jumps up to where the real ball
- *                 (./CurrentBall, set by ./ballMachine.css over the same box) grows. Everything
- *                 moves by transform and opacity from CSS, no script per frame, no bitmap.
+ *                 specular arcs, eighteen balls in the column colours), three clear spokes with
+ *                 clamps that turn with the drum (the steel hub does not), the outlet and the
+ *                 clear tube on two posts. The drum turns and tumbles its balls (./drumSim, moved
+ *                 by ./useDrumMotion, owner decision of 2026-12-07): calm between draws, wound up
+ *                 before a draw. On every new draw one small ball drops out of the outlet, rolls
+ *                 down the tube and jumps up to where the real ball (./CurrentBall, set by
+ *                 ./ballMachine.css over the same box) grows; that flight is CSS. No bitmap.
  *                 The drawing's units are fixed (viewBox 330 x 212, the drum 164 wide); the box
  *                 scales it. The balls carry no text.
- * Depends on:     react, ../types (itemTone, columnTone), ./ballMachine.css
+ * Depends on:     react, ../types (itemTone, columnTone), ../useReducedMotion, ./drumSim,
+ *                 ./useDrumMotion, ./ballMachine.css
  * Used by:        ./ArenaBall
  * Spec:           docs/spec/01-game-design.md §13
  */
-import type { CSSProperties, ReactElement } from 'react';
+import { useEffect, useRef, type ReactElement, type RefObject } from 'react';
 
 import { COLUMN_TONES, columnTone, itemTone } from '../types.js';
+import { useReducedMotion } from '../useReducedMotion.js';
+import { DRUM, startBalls } from './drumSim.js';
+import { drawIsNear, useDrumMotion } from './useDrumMotion.js';
 import './ballMachine.css';
 
-// Where the thirteen balls rest in the drum's lower half (centre x, y in drawing units), in three
-// rows that fit the curve; each one's hop, pace and start are fixed by its place, so every screen
-// shows the same machine and nothing is random.
-const BALL_SPOTS: readonly (readonly [number, number])[] = [
-  [62, 105],
-  [84, 105],
-  [106, 105],
-  [128, 105],
-  [51, 124],
-  [72, 124],
-  [93, 124],
-  [114, 124],
-  [135, 124],
-  [58.5, 143],
-  [79.5, 143],
-  [100.5, 143],
-  [121.5, 143],
-];
-
-function hopOf(i: number): CSSProperties {
-  return {
-    '--hop': `${String(-(4 + (i % 4) * 2))}px`,
-    '--sway': `${String(((i % 3) - 1) * 2)}px`,
-    '--dur': `${(1.3 + (i % 5) * 0.23).toFixed(2)}s`,
-    '--delay': `-${((i * 0.37) % 2).toFixed(2)}s`,
-  } as CSSProperties;
-}
+// Where the balls start: at rest on the drum's floor, the same on every screen (./drumSim).
+const START = startBalls();
 
 // One glossy ball's colours: light at the upper left, the tone, a darker edge.
 function ToneGradient({ tone }: { readonly tone: string }): ReactElement {
@@ -114,41 +94,39 @@ function Stand(): ReactElement {
   );
 }
 
-// The drum: glass, rim, the balls, the turning spokes, the fixed hub.
-function Drum({ whirl }: { readonly whirl: WhirlProps | null }): ReactElement {
+// The drum: glass, rim, the balls, the turning spokes, the fixed hub. The balls' centres and
+// the spokes' turn are written each frame by ./useDrumMotion through these refs.
+function Drum({
+  balls,
+  spokes,
+}: {
+  readonly balls: RefObject<(SVGCircleElement | null)[]>;
+  readonly spokes: RefObject<SVGGElement | null>;
+}): ReactElement {
   return (
     <g>
       <circle cx="90" cy="84" r="80" fill="url(#bm-glass)" />
-      {BALL_SPOTS.map(([x, y], i) => (
+      {START.map((ball, i) => (
         <circle
-          key={`${String(x)}-${String(y)}`}
+          // The balls never change order: the index is their identity.
+          key={i}
+          ref={(node) => {
+            balls.current[i] = node;
+          }}
           className="machine-ball"
-          cx={x}
-          cy={y}
-          r="10.5"
+          cx={ball.x}
+          cy={ball.y}
+          r={DRUM.ball}
           fill={`url(#bm-${columnTone(i)})`}
-          style={hopOf(i)}
         />
       ))}
-      <g className="machine-spokes">
-        {/* Urgency: in the last second of the speed window the spokes whirl once more (a visual
-            cue only; the window itself is the server's). Restarts with every draw. */}
-        <g
-          key={whirl?.count}
-          className={whirl === null ? undefined : 'machine-whirl'}
-          style={
-            whirl === null
-              ? undefined
-              : ({ '--win-ms': `${String(whirl.windowMs)}ms` } as CSSProperties)
-          }
-        >
-          {[0, 120, 240].map((deg) => (
-            <g key={deg} transform={`rotate(${String(deg)} 90 84)`}>
-              <line x1="90" y1="84" x2="90" y2="12" className="bm-spoke" />
-              <rect x="85" y="8" width="10" height="9" rx="2.5" fill="url(#bm-steel)" />
-            </g>
-          ))}
-        </g>
+      <g ref={spokes} className="machine-spokes">
+        {[0, 120, 240].map((deg) => (
+          <g key={deg} transform={`rotate(${String(deg)} 90 84)`}>
+            <line x1="90" y1="84" x2="90" y2="12" className="bm-spoke" />
+            <rect x="85" y="8" width="10" height="9" rx="2.5" fill="url(#bm-steel)" />
+          </g>
+        ))}
       </g>
       <circle cx="90" cy="84" r="76" className="bm-rim" />
       <circle cx="90" cy="84" r="81.5" className="bm-edge-ring" />
@@ -174,29 +152,40 @@ function Tube(): ReactElement {
   );
 }
 
-// What the last second of the speed window needs: the draw it belongs to and the window's length.
-interface WhirlProps {
-  readonly count: number;
-  readonly windowMs: number;
-}
-
 export function BallMachine({
   item,
   count,
   animate,
   urgentMs = null,
+  gapMs = null,
 }: {
   // The newest draw, whose ball drops (undefined before the first draw).
   readonly item: number | undefined;
   // The number of draws so far: a new one restarts the drop.
   readonly count: number;
   readonly animate: boolean;
-  // The speed window's length where someone taps (null: no urgency cue).
+  // The speed window's length where someone taps (null: none shown).
   readonly urgentMs?: number | null;
+  // The gap to the next timed draw (null: the host draws, or no draw is coming).
+  readonly gapMs?: number | null;
 }): ReactElement {
-  const whirl = urgentMs === null || item === undefined ? null : { count, windowMs: urgentMs };
+  const svg = useRef<SVGSVGElement | null>(null);
+  const spokes = useRef<SVGGElement | null>(null);
+  const balls = useRef<(SVGCircleElement | null)[]>([]);
+  // When the newest draw arrived here; the drum winds up as the next one nears (./useDrumMotion).
+  const arrivedAt = useRef(0);
+  useEffect(() => {
+    arrivedAt.current = performance.now();
+  }, [count]);
+  const fast = useRef<(now: number) => boolean>(() => false);
+  useEffect(() => {
+    fast.current = (now: number) =>
+      item !== undefined && drawIsNear(now - arrivedAt.current, gapMs, urgentMs);
+  }, [item, gapMs, urgentMs]);
+  useDrumMotion({ svg, spokes, balls, fast }, useReducedMotion());
   return (
     <svg
+      ref={svg}
       className="machine"
       viewBox="0 0 330 212"
       aria-hidden="true"
@@ -206,7 +195,7 @@ export function BallMachine({
       <Defs />
       <ellipse cx="150" cy="100" rx="150" ry="104" fill="url(#bm-glow)" />
       <Stand />
-      <Drum whirl={whirl} />
+      <Drum balls={balls} spokes={spokes} />
       <Tube />
       {animate && item !== undefined ? (
         <g key={count} className="machine-drop" data-tone={itemTone(item)}>

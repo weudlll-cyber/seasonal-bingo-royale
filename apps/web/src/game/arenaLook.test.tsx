@@ -10,8 +10,11 @@
  *                 draw; a pattern turning to "mine" shows the pill in a status region ("First
  *                 <pattern>! +n" when the player was first, with the points the server awarded)
  *                 and one already won at the start does not; a draw plays the machine's animation only
- *                 when it arrives later (never at mount, never within the animation's length).
- * Depends on:     @testing-library/react, ./LastNumbers, ./PatternWon, ./useDrawArrival,
+ *                 when it arrives later (never at mount, never within the animation's length);
+ *                 the drum spins fast as a drawn ball leaves, before a timed draw and in the speed
+ *                 window's last second, and not for ever.
+ * Depends on:     @testing-library/react, ./LastNumbers, ./PatternWon, ./useDrawArrival, ./drumSim,
+ *                 ./useDrumMotion,
  *                 ../components/useRankMoves, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §13
  */
@@ -26,6 +29,8 @@ import { PatternsPanel } from '../components/PatternsPanel.js';
 import { TapGrid } from '../components/OwnerCard.js';
 import { BallMachine } from './BallMachine.js';
 import { BallRain, playerWon, RAIN_MS } from './BallRain.js';
+import { DRUM_BALLS } from './drumSim.js';
+import { drawIsNear, WIND_UP_MS } from './useDrumMotion.js';
 import { prizeName } from './labels.js';
 import { LastNumbers } from './LastNumbers.js';
 import { PatternWon } from './PatternWon.js';
@@ -160,11 +165,11 @@ describe('the won pill', () => {
 });
 
 describe('the draw machine', () => {
-  it('is a hidden drawing with thirteen balls, three spokes and no text', () => {
+  it('is a hidden drawing with the drum’s balls, three spokes and no text', () => {
     render(<BallMachine item={undefined} count={0} animate={false} />);
     const machine = screen.getByTestId('ball-machine');
     expect(machine.getAttribute('aria-hidden')).toBe('true');
-    expect(machine.querySelectorAll('.machine-ball')).toHaveLength(13);
+    expect(machine.querySelectorAll('.machine-ball')).toHaveLength(DRUM_BALLS);
     expect(machine.querySelectorAll('.bm-spoke')).toHaveLength(3);
     expect(machine.textContent).toBe('');
     expect(machine.querySelector('.machine-drop')).toBeNull();
@@ -175,6 +180,26 @@ describe('the draw machine', () => {
     expect(document.querySelector('.machine-drop')?.getAttribute('data-tone')).toBe('winter');
     rerender(<BallMachine item={52} count={4} animate={false} />);
     expect(document.querySelector('.machine-drop')).toBeNull();
+  });
+});
+
+describe('when the drum spins fast', () => {
+  it('as the drawn ball leaves, and before the next timed draw', () => {
+    expect(drawIsNear(200, 8_000, null)).toBe(true);
+    expect(drawIsNear(3_000, 8_000, null)).toBe(false);
+    expect(drawIsNear(8_000 - WIND_UP_MS, 8_000, null)).toBe(true);
+    expect(drawIsNear(7_900, 8_000, null)).toBe(true);
+  });
+
+  it('not for ever when a timed draw is late', () => {
+    expect(drawIsNear(20_000, 8_000, null)).toBe(false);
+  });
+
+  it('in the last second of the speed window when the host draws (no fixed gap)', () => {
+    expect(drawIsNear(3_000, null, 5_000)).toBe(false);
+    expect(drawIsNear(4_500, null, 5_000)).toBe(true);
+    expect(drawIsNear(6_000, null, 5_000)).toBe(false);
+    expect(drawIsNear(6_000, null, null)).toBe(false);
   });
 });
 

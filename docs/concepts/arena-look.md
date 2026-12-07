@@ -1,6 +1,6 @@
 # The arena look: "A2"
 
-Owner decisions of 2026-12-05 ("A, calm": no frames, more motion, a draw machine) and 2026-12-06 ("A2": the realistic machine, glossy balls everywhere, balls that drop into the card). Branch `feat/arena-look` (draft PR #93, not merged until the owner has looked). The rules the screens follow are in [docs/spec/01-game-design.md](../spec/01-game-design.md) §13 ("The arena look").
+Owner decisions of 2026-12-05 ("A, calm": no frames, more motion, a draw machine) and 2026-12-06 ("A2": the realistic machine, glossy balls everywhere, balls that drop into the card). On master since 2026-12-07 (PR #93); the polish after the owner's test of 2026-12-07 is on branch `feat/arena-polish` (draft PR #99). The rules the screens follow are in [docs/spec/01-game-design.md](../spec/01-game-design.md) §13 ("The arena look").
 
 ## What is the kit's, what is the game's
 
@@ -14,15 +14,17 @@ No kit token is overridden; no kit file is touched. Text uses the kit's text tok
 
 ## The draw machine
 
-`BallMachine` draws one SVG (viewBox 330 × 212, hidden from assistive technology; no bitmap, canvas or WebGL, no script per frame). Back to front:
+**How it moves (owner decision of 2026-12-07).** The drum turns all the time: calmly between draws (one turn in about 9 s) and clearly faster, winding up over about a second, from 1.5 s before a timed draw, while a drawn ball leaves the outlet, and in the last second of the speed window (where the host's next draw comes after it; the host's own time is not known ahead). Its 18 balls are a small 2D simulation (`drumSim.ts`: gravity, collisions with each other, the hub and the wall; the wall drags them along and the three spokes lift them like paddles), stepped in one `requestAnimationFrame` loop per machine (`useDrumMotion.ts`) that writes the balls' centres and the spokes' turn into the SVG, so they are carried up and tumble back down; every screen starts the same. The drawn ball still drops, rolls down the tube and flies as before (CSS, `drawTiming.ts` unchanged). Under reduced motion the drum turns at a third of its calm speed and the balls rest. The loop stops when the machine is off screen or the tab is hidden. Cost: the simulation step 0.06 ms per frame (median, 0.14 ms p95), all animation-frame work of a match page 0.5 ms median and 1.1 to 1.6 ms p95 (measured 2026-12-07 on the owner's PC class, player, spectator and host, light and dark). It replaces the balls' hop, the spokes' CSS turn and the whirl of the window's last second.
 
-| Part         | What it is                                                                                                                                                                                                                             |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stage light  | A soft glow behind it, decoration: a blue studio glow (about `rgb(70 150 255 / 55%)`) in the dark theme, a warm white one in the light theme; an elliptical floor shadow under the base                                                |
-| Stand        | A brushed-steel base (vertical gradient, light top edge), a short pillar, two arc legs outside the drum from its axle mounts down to the base                                                                                          |
-| Drum         | Clear acrylic: a glassy fill (highlight at the upper left, very low opacity in dark), a thick translucent rim with a thin white edge line and two specular arcs; 13 balls in the column colours rest in its lower half and hop lightly |
-| Spokes, hub  | Three clear spokes with small clamps at the rim turn once in about 9 s; the steel hub (radial gradient) does not turn                                                                                                                  |
-| Outlet, tube | An outlet at the drum's lower right and a clear tube (translucent body, a bright upper edge) that curves out and slopes down to the right, on two small steel posts                                                                    |
+`BallMachine` draws one SVG (viewBox 330 × 212, hidden from assistive technology; no bitmap, canvas or WebGL). Back to front:
+
+| Part         | What it is                                                                                                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage light  | A soft glow behind it, decoration: a blue studio glow (about `rgb(70 150 255 / 55%)`) in the dark theme, a warm white one in the light theme; an elliptical floor shadow under the base                                               |
+| Stand        | A brushed-steel base (vertical gradient, light top edge), a short pillar, two arc legs outside the drum from its axle mounts down to the base                                                                                         |
+| Drum         | Clear acrylic: a glassy fill (highlight at the upper left, very low opacity in dark), a thick translucent rim with a thin white edge line and two specular arcs; 18 balls in the column colours that the turning drum tumbles (below) |
+| Spokes, hub  | Three clear spokes with small clamps at the rim turn with the drum; the steel hub (radial gradient) does not turn                                                                                                                     |
+| Outlet, tube | An outlet at the drum's lower right and a clear tube (translucent body, a bright upper edge) that curves out and slopes down to the right, on two small steel posts                                                                   |
 
 The drum's diameter `--g` is 165 px at 1280 × 720 with the dock (the whole left column fits there), shrinks with the window's height to 80 px, and grows with it up to 208 px (times the fit's scale); the drawing is 2 g wide and 1.285 g high. On a phone it is the same drawing with `--g` = 6 rem at most, and, as before, only in windows 800 px high or more (a lower one shows the ball alone, so the whole card stays in view).
 
@@ -52,12 +54,12 @@ The column tones are the four season colours of the kit (B spring, I summer, N a
 ## How it is built
 
 - **Scope:** the class `arena-look` on the two arena roots (`WideArena`, and the stacked arena of `MatchScreen`) scopes every rule in `arenaLook.css`, `arenaCards.css`, `glossBall.css` and the machine's; the wide host console during a running match carries it too (owner decision of 2026-12-06: no panels, the machine with the current ball, the speed-window bar and the last numbers on the left, Draw next, the host/timed switch and Abort in the middle, the dense standings on the right). Components shared with other screens (`CurrentBall`, `WideBall`, `Standings`, `TapGrid`, `CardGrid`, `PatternsPanel`) take the look through optional props or data attributes and render as before without them.
-- **Machine:** `BallMachine` (SVG, `ballMachine.css` for its colours and motion); `ArenaBall` joins it with `CurrentBall`, which sits over the drawing where the small ball lands.
+- **Machine:** `BallMachine` (SVG, `ballMachineArt.css` for its colours, `ballMachine.css` for its size and the draw; the drum's motion is `drumSim.ts` and `useDrumMotion.ts`); `ArenaBall` joins it with `CurrentBall`, which sits over the drawing where the small ball lands.
 - **Last numbers:** `LastNumbers` keeps every draw as a child of `draw-ticker` (older ones `hidden`), as the plain ticker does.
 - **Cards:** `TapGrid` and `CardGrid` mark each cell with its column's tone, its season and, in a live card, a drawn but unmarked cell (`data-drawn`); the look is CSS on those attributes and on the card's `--cell-*` values and the heads' `--letter-bg`.
 - **Patterns:** `PatternsPanel` shows "first: <name>" beside a pattern once someone was first (visible, 14 px, muted); the bonus in brackets and "still open" are for screen readers. `PatternWon` says "First <pattern>! +n" when the viewer was first, else "<pattern>! +n", with the points the server awarded (the playback fold keeps them per pattern, `award`).
 - **Standings:** `useRankMoves` compares the order of two draws; `RankRow` shows the golden "▲" ("moved up"); the row slides up 18 px with a golden glow of 1.2 s. The own row is not sticky: it has a glass background and, when it scrolls out of view, the kit's strip below the list shows it.
-- **Sweep:** the spokes, the hopping balls, the draw, the landing ball, a mark dropping in and the four ideas below are declared as intended motion (owner decision of 2026-12-06) in `e2e/acceptance/arenaMotion.ts`; the current ball's text follows the ball (`TEXT_SIZES`).
+- **Sweep:** the turning spokes and tumbling balls (2026-12-07), the draw, the landing ball, a mark dropping in and the four ideas below are declared as intended motion (owner decision of 2026-12-06) in `e2e/acceptance/arenaMotion.ts`; the current ball's text follows the ball (`TEXT_SIZES`).
 - **Files:** `ballMachine.css` (size and motion) with `ballMachineArt.css` (colours), `arenaLook.css` (tones, machine size, ball text, last numbers) with `arenaStatus.css` (patterns, pill, place, standings), `arenaTogo.css`, `arenaRain.css`; none over 300 lines.
 
 ## No frames on any screen
@@ -86,7 +88,7 @@ Line spacing: body 1.4, headings 1.2; lists have no extra margins; rows 2-6 px a
 
 - **One to go:** the server says which cells would complete a pattern of this round (`ownOneToGo` in the live view and in the player's own frame, built from the domain's `oneToGoCells`; the screen computes nothing). Those open cells wear a thin golden ring (a shape, not colour alone) and breathe with a slow glow; the pattern's line pulses once and says "one to go" to a screen reader. Own card only. Under reduced motion the ring stays, nothing moves.
 - **Points count up:** `CountUp` rolls the place line's points and the standings rows' points to the new value in 0.6 s; a screen reader gets only the final value (the moving digits are hidden from it); off under reduced motion.
-- **Machine urgency:** in the last second of the speed window the spokes whirl twice (ending where they began) and the speed-window bar turns slightly red (the red is mixed from the bar's orange and the kit's danger colour); purely visual, timing and scoring untouched; off under reduced motion.
+- **Machine urgency:** in the last second of the speed window the drum winds up (since 2026-12-07; before, the spokes whirled twice) and the speed-window bar turns slightly red (the red is mixed from the bar's orange and the kit's danger colour); purely visual, timing and scoring untouched; off under reduced motion.
 - **Ball rain:** when the player wins the full card (classic) or the final (royale), 14 small glossy balls in the column colours fall over the cards for about two seconds, once per win; `pointer-events: none`, clipped to the cards' box so the chat is never covered, hidden from screen readers, not made under reduced motion.
 
 ## The cell rule (owner decision of 2026-12-06)

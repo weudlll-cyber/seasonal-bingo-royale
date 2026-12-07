@@ -4,14 +4,14 @@
  * @brief  The draw machine of the arena ("A2"): its size, its motion and the draw animation.
  *
  * Responsibility: moves ./BallMachine's SVG (owner decision of 2026-12-06; its colours are
- *                 ./ballMachineArt.css): the box of the drawing, the clear spokes that turn once
- *                 in about 9 s, the balls that hop lightly. On a new
- *                 draw the small ball (`machine-drop`) drops out of the outlet, rolls down the
- *                 tube and jumps up to the real ball's place; there the real ball (./CurrentBall)
- *                 grows with a small overshoot and a short squash. Only transforms and opacity
- *                 move, nothing per frame from script. The length of one draw is `--draw-ms`
+ *                 ./ballMachineArt.css): the box of the drawing and the draw animation. The drum's
+ *                 turn and its tumbling balls are not CSS: ./useDrumMotion moves them (since
+ *                 2026-12-07). On a new draw the small ball (`machine-drop`) drops out of the
+ *                 outlet, rolls down the tube and jumps up to the real ball's place; there the
+ *                 real ball (./CurrentBall) grows with a small overshoot and a short squash. Only
+ *                 transforms and opacity move. The length of one draw is `--draw-ms`
  *                 (./drawTiming); under reduced motion the kit's motion.css switches every
- *                 animation off, so the machine stands still and the ball is simply there. All
+ *                 animation off, so the drawn ball is simply there. All
  *                 sizes follow one unit, the drum's diameter `--g`, set by ./arenaLook.css and
  *                 ./wideLow.css; the drawing is 2 g wide and 1.285 g high.
  * Used by:        ./BallMachine (import)
@@ -38,47 +38,6 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-}
-
-/* A resting ball hops lightly: placed by its own custom properties (./BallMachine), moved by a
-   transform only. */
-.machine-ball {
-  animation: machine-hop var(--dur) ease-in-out var(--delay) infinite alternate;
-}
-
-@keyframes machine-hop {
-  from {
-    transform: translate(calc(var(--sway) * -1), 0);
-  }
-  to {
-    transform: translate(var(--sway), var(--hop));
-  }
-}
-
-/* The spokes turn about the hub, once in about 9 s; the hub itself does not. */
-.machine-spokes {
-  transform-origin: 90px 84px;
-  animation: machine-turn 9s linear infinite;
-}
-
-/* The last second of the speed window (owner decision of 2026-12-06): two quick extra turns that
-   end where they began, so the spokes speed up and settle without a jump; `--win-ms` is the
-   window's length, set per draw by ./BallMachine. */
-.machine-whirl {
-  transform-origin: 90px 84px;
-  animation: machine-whirl 1s ease-in max(0s, calc(var(--win-ms) - 1s)) both;
-}
-
-@keyframes machine-whirl {
-  to {
-    transform: rotate(720deg);
-  }
-}
-
-@keyframes machine-turn {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* The ball of a new draw: out of the outlet, down the whole tube (it rolls), then up in an arc to
