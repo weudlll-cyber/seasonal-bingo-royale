@@ -14,9 +14,12 @@
 #                 The kit's check tiers (K150, v0.56.0): the job `changes` (the kit's changes.yml)
 #                 tells a docs-only change, which runs only `docs` (links and the changed files'
 #                 format) and `security` (gitleaks); the other jobs report as skipped, which
-#                 satisfies a required check. The image and its scan run only when a Dockerfile, a
-#                 compose file or the lockfile changed, and every night (the schedule has no base,
-#                 so the detection fails closed); the nightly run is the image, its scan and security.
+#                 satisfies a required check. The image runs only when a Dockerfile, a compose file
+#                 or the lockfile changed, and every night (the schedule has no base, so the
+#                 detection fails closed); the scan runs on every pull request, because its
+#                 required check `scan / scan` never arrives when the caller skips it (a skipped
+#                 reusable workflow reports as `scan`). The nightly run is the image, its scan and
+#                 security.
 # Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/, the kit's scan.yml
 #                 and changes.yml
 # Spec:           docs/spec/08-devops-architecture.md §3–§4, docs/spec/03-security-architecture.md §18
@@ -235,8 +238,10 @@ jobs:
     # started app. Blocking (owner decision: from the first release on, K113): a high or critical finding of
     # Trivy, a high-risk alert of ZAP and a scan that could not run fail the run; ZAP's other
     # alerts are warnings in the job summary. Bingo has no image check of its own besides it.
-    needs: changes
-    if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/master') && needs.changes.outputs.image != 'false' }}
+    # Not gated on the change detection: `scan / scan` is a required check of master, and a
+    # reusable workflow the caller skips reports as `scan`, so the required name would never
+    # arrive and block the merge (found on PR #93, 2026-12-07).
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/master' }}
     uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.52.1
     permissions:
       contents: read
