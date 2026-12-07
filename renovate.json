@@ -36,6 +36,13 @@
       "allowedVersions": "<=5.12.7"
     },
     {
+      "description": "The fast-uri overrides of pnpm-workspace.yaml lift each pinned line to its lowest fixed patch (dependency audit rule); ajv expects fast-uri ^3, so the 3.x override never moves to a new major (PR #96, closed 2026-12-07).",
+      "matchFileNames": ["pnpm-workspace.yaml"],
+      "matchPackageNames": ["fast-uri"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "The kit is never grouped and never automerged: a kit move is its own task with migration lines (kit ADOPTION.md, K1).",
       "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
       "groupName": null,
