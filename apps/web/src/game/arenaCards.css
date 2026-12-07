@@ -191,26 +191,39 @@
    the season icon is a badge on the ring's top-right edge, on its own season colour, with the dark
    silhouette of the kit's one-colour form, so no line crosses it and it reads in both states and
    both themes (owner decision of 2026-12-06, evening). It stands above a drawn cell's hint ring
-   and dot (z-index 1, 2): the dot is inside the ring, the badge on its edge. */
+   and dot (z-index 1, 2): the dot is inside the ring, the badge on its edge.
+   The badge never covers a number (owner finding of 2026-12-07: "3?", "4?"; e2e/seasonIcons.spec):
+   it is placed against the number's own box (`.cell-num`), just right of its last digit, and is
+   as wide as the room the number leaves in the cell (the cell is a size container: 100cqw is the
+   cell, 100 % the number), so it reaches into the 2 px gap and the next cell's empty edge, 18 px
+   at most, 8 px at least. On a phone and at a large font it shrinks with that room. */
+.arena-look .live-card div[data-marked] {
+  container-type: inline-size;
+}
+
+.arena-look .live-card .cell-num {
+  position: relative;
+}
+
 .arena-look .live-card .cell-season-badge {
   position: absolute;
-  top: -0.4rem;
-  right: -0.4rem;
+  bottom: 45%;
+  left: calc(100% + 1px);
   z-index: 3;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: clamp(8px, calc(100cqw - 100%), 1.125rem);
+  aspect-ratio: 1;
   border-radius: 50%;
 }
 
-/* In the right-hand column (O, the lilac tone) the badge stands on the ring's top-left edge: at the
-   top right it stuck out past the card's edge (owner decision of 2026-12-06, evening). The cell
-   to its left is a different column, so the badge sits in the gap and over no number. */
+/* In the right-hand column (O, the lilac tone) the badge stands left of the number: at the right
+   it stuck out past the card's edge (owner decision of 2026-12-06, evening). The cell to its left
+   is a different column, so the badge reaches into the gap and over no number. */
 .arena-look .live-card [data-tone='lilac'] .cell-season-badge {
-  right: auto;
-  left: -0.4rem;
+  right: calc(100% + 1px);
+  left: auto;
 }
 
 /* The watched cards: the same cells, as today without their frame. */

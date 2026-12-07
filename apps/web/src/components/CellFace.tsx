@@ -8,8 +8,9 @@
  *                 season-coloured frame; a classicSeasons symbol cell shows its icon on the
  *                 card colour, framed in its season colour; the free centre shows a star. On the small read-only cards (`badge`) a season
  *                 cell's ring encloses only its number and the icon sits as a small badge on the
- *                 ring's top-right edge, on its own season colour, so no line crosses it (owner
- *                 decision of 2026-12-06, evening).
+ *                 ring's top edge, on its own season colour, so no line crosses it (owner
+ *                 decision of 2026-12-06, evening); the badge stands beside the number's own box
+ *                 (`.cell-num`), never over a digit (owner finding of 2026-12-07).
  *                 Colours come from the live card's --cell-* values, else the theme tokens.
  * Depends on:     react, ./SeasonIcon, ../types
  * Used by:        ./OwnerCard, ./CardGrid
@@ -53,13 +54,21 @@ export function CellFace({
   if (cell.kind === 'symbol' && season !== null)
     return <SeasonIcon season={season} size="1.6rem" ink={marked} inkColor={MARKED_INK} />;
   return (
-    <span style={{ display: 'grid', placeItems: 'center', lineHeight: 1 }}>
-      {cell.kind === 'number' ? String(cell.value) : '?'}
+    // The gap keeps the icon under the number clear of the number's text box (owner finding of
+    // 2026-12-07, e2e/seasonIcons.spec).
+    <span style={{ display: 'grid', placeItems: 'center', rowGap: '2px', lineHeight: 1 }}>
       {season !== null && badge ? (
-        <span className="cell-season-badge" style={{ background: seasonColor(season) }}>
-          <SeasonIcon season={season} size="0.875rem" ink inkColor="var(--sk-color-on-season)" />
+        // The badge stands beside the number's own box, so it never covers a digit
+        // (../game/arenaCards.css; owner finding of 2026-12-07).
+        <span className="cell-num">
+          {numberText(cell)}
+          <span className="cell-season-badge" style={{ background: seasonColor(season) }}>
+            <SeasonIcon season={season} size="78%" ink inkColor="var(--sk-color-on-season)" />
+          </span>
         </span>
-      ) : null}
+      ) : (
+        numberText(cell)
+      )}
       {season !== null && !badge ? (
         <SeasonIcon
           season={season}
@@ -70,6 +79,10 @@ export function CellFace({
       ) : null}
     </span>
   );
+}
+
+function numberText(cell: Card['cells'][number]): string {
+  return cell.kind === 'number' ? String(cell.value) : '?';
 }
 
 export function cellBoxStyle(card: Card, index: number, marked: boolean): CSSProperties {
