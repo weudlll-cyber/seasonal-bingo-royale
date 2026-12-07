@@ -144,12 +144,16 @@ function Notices({ live, view }: Seen): ReactElement {
 function RoundLeft(seen: Seen): ReactElement {
   const { live, view, watching } = seen;
   const tapping = !watching && live.view.markingMode !== 'auto';
-  // The column never scrolls: the machine gets smaller by the room each pattern beyond five takes
-  // (./arenaLook.css, owner decision of 2026-12-06).
+  // The column never scrolls at the usual sizes: the machine gets smaller by the room each pattern
+  // beyond five takes (./arenaLook.css, owner decision of 2026-12-06). Only at the largest font
+  // can it not fit: then it scrolls as a focusable region (axe), like the pause's column.
   const patterns = live.view.stagePlan[view.roundStage]?.activePatterns.length ?? 0;
   return (
-    <section
+    <ScrollBox
       className="wide-col wide-left"
+      role="region"
+      aria-label="The draw"
+      tabIndex={0}
       style={{ '--patterns': patterns } as CSSProperties}
       data-sk-fit-fixed
     >
@@ -157,7 +161,7 @@ function RoundLeft(seen: Seen): ReactElement {
       <WideBall result={live.view} view={view} tapping={tapping} last={5} match={live.match} />
       <Goals {...seen} />
       <MatchLogLink banners={view.banners} />
-    </section>
+    </ScrollBox>
   );
 }
 

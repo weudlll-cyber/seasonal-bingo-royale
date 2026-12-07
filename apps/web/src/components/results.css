@@ -234,4 +234,7 @@
      (with 1 rem "Verify this match" stood alone on a second line, 2026-12-07). */
   padding-inline: 0.75rem;
   text-align: center;
+  /* Never wider than the row: at 320 px and the 32 px font a button's words wrap inside it
+     (the sweep saw "Back to the lobby" reach past the window, 2026-12-07). */
+  max-width: 100%;
 }
