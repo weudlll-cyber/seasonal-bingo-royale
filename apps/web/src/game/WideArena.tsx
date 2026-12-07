@@ -9,14 +9,15 @@
  *                 log's link at the left, the cards in the middle (a player still in: their
  *                 own; others: the watched ones), and at the right a player's short status
  *                 over the standings; between rounds, the notice strips and the recap at the
- *                 left, the cards, the standings; at the end the placement's list, the own
- *                 card and the status with the patterns. Where the columns cannot hold their
+ *                 left, the cards, the standings; at the end the placement's list, the result
+ *                 card (./ResultCard: the own card of the last round, or the winner's) and the
+ *                 status with the patterns. Where the columns cannot hold their
  *                 parts, the kit's fit scales the screen (owner decision of 2026-11-30); the
  *                 parts that must fit are marked, the long lists are not. Nothing is computed
  *                 here.
  * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../league/playerHref, ../playback (types),
  *                 ../shell/sharedCall, ./ArenaCards, ./AwaySummary, ./EndActions, ./HostLink,
- *                 ./Interlude, ./MatchHead, ./Registration (whenText), ./WideBall, ./labels,
+ *                 ./Interlude, ./MatchHead, ./Registration (whenText), ./ResultCard, ./WideBall, ./labels,
  *                 ./useLiveMatch (types), ./wide.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
@@ -44,6 +45,7 @@ import { currentRecap, Interlude } from './Interlude.js';
 import { progressText } from './labels.js';
 import { MatchHead } from './MatchHead.js';
 import { whenText } from './Registration.js';
+import { ResultCard, winnerWithCard } from './ResultCard.js';
 import type { LiveState } from './useLiveMatch.js';
 import { WideBall } from './WideBall.js';
 import './wide.css';
@@ -76,7 +78,7 @@ export function WideArena(props: WideArenaProps): ReactElement {
     : currentRecap(live.view.recaps, view) === null
       ? 'round'
       : 'pause';
-  const withCard = moment !== 'result' || owner !== undefined;
+  const withCard = moment !== 'result' || hasResultCard(seen);
   // Fitted again whenever what stands on the screen may have changed.
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
@@ -233,7 +235,12 @@ function Right(seen: Seen & { readonly status: boolean }): ReactElement {
   );
 }
 
-// At the end: the placement's list, the own card, the status with the patterns.
+// The result has a card to show: the viewer's own, or the winner's.
+const hasResultCard = ({ live, view, owner }: Seen): boolean =>
+  owner !== undefined || winnerWithCard(live, view) !== undefined;
+
+// At the end: the placement's list, the result card (own or winner's), the status with the
+// patterns.
 function ResultColumns(seen: Seen): ReactElement {
   const { live, view, owner } = seen;
   return (
@@ -242,13 +249,9 @@ function ResultColumns(seen: Seen): ReactElement {
         <FinalPlacement result={live.view} view={view} profileHref={playerHref} wide />
         <EndActions host={false} code={live.match.code} call />
       </section>
-      {owner === undefined ? null : (
-        <section
-          className="wide-col wide-mid arena-cards"
-          aria-label="Your cards"
-          data-sk-fit-fixed
-        >
-          <OwnCards live={live} view={view} />
+      {!hasResultCard(seen) ? null : (
+        <section className="wide-col wide-mid arena-cards" aria-label="Cards" data-sk-fit-fixed>
+          <ResultCard live={live} view={view} />
         </section>
       )}
       <aside className="wide-col wide-right" data-sk-fit-fixed>

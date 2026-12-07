@@ -216,36 +216,20 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* The buttons after a match (../game/EndActions): all in one row where the box holds them, with
-   narrower side padding (the 44 px height stays); where it does not, one under the other, never
-   one button alone on a second line (owner decisions of 2026-12-06, evening). The box's width,
-   not the window's, decides: three buttons need about 34 rem, four (the host's) about 44 rem. */
-.end-actions-box {
-  container-type: inline-size;
-}
-
+/* The buttons after a match (../game/EndActions): each at its own width (its words and padding),
+   side by side in one row with a small gap, 44 px high; where the box is too narrow the row wraps
+   as a row, never a stack of full-width buttons (owner decision of 2026-12-07). */
 .end-actions {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--sk-space-2);
-}
-
-@container (min-width: 34rem) {
-  .end-actions:not(:has(> :nth-child(4))) {
-    flex-direction: row;
-  }
-}
-
-@container (min-width: 44rem) {
-  .end-actions {
-    flex-direction: row;
-  }
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--sk-space-1);
 }
 
 .end-actions > .sk-btn {
-  flex: 1 1 auto;
+  flex: none;
   justify-content: center;
+  min-height: var(--sk-hit-target);
   padding-inline: var(--sk-space-2);
   text-align: center;
 }

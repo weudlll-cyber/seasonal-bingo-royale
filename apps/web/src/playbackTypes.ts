@@ -26,6 +26,11 @@ export interface PlayerView {
   readonly isOwner: boolean;
   readonly cards: readonly Card[];
   readonly marks: readonly (readonly boolean[])[];
+  // The round the cards were dealt in, its stage, and the numbers drawn in it: a player who is
+  // out keeps the card of their last round with that round's draws (never a later round's).
+  readonly cardRound: number | null;
+  readonly cardStage: number | null;
+  readonly cardDraws: readonly number[];
   readonly points: number;
   readonly seasonsActivated: number;
   // The seasons the player has activated, in activation order, each once (royale).
@@ -54,6 +59,10 @@ export interface RoundPattern {
   // Everyone the server gave the first-player bonus (several on one draw, D45).
   readonly firsts: readonly string[];
   readonly mine: boolean;
+  // How many completions came after the first ones (the host console's "+N more").
+  readonly later: number;
+  // The draw it was first completed on (its index in the round and its ball).
+  readonly firstDraw?: { readonly index: number; readonly item: number };
   // What the server gave the viewer's card when it completed the pattern (the first bonus and the
   // stage included) and whether that completion was first: for the won pill (../game/PatternWon).
   readonly award?: { readonly points: number; readonly first: boolean };

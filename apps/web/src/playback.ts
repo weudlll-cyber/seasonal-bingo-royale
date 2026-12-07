@@ -75,6 +75,9 @@ function foldEvents(result: QuickTestResult, step: number): FoldState {
           // Live screens get only their own cards; other players start with none.
           cards: p.card === null ? [] : [p.card],
           marks: p.card === null ? [] : [freeMarks(p.card)],
+          cardRound: null,
+          cardStage: null,
+          cardDraws: [],
           points: 0,
           seasonsActivated: 0,
           seasons: [],
@@ -164,10 +167,20 @@ function startRound(
   state.roundPatterns = {};
   state.drawsSoFar = [];
   state.totalDraws = ev.drawSequence.length;
-  // Every round deals new cards (royale); marks start again from the free centre.
+  // Every round deals new cards (royale); marks start again from the free centre. A dealt
+  // player's card shares the round's list of draws (it grows with each drawMade); a player not
+  // dealt keeps the card and the draws of their last round.
   for (const [id, p] of state.players) {
     const cards = ev.cardsByPlayer[id];
-    if (cards !== undefined) state.players.set(id, { ...p, cards, marks: cards.map(freeMarks) });
+    if (cards === undefined) continue;
+    state.players.set(id, {
+      ...p,
+      cards,
+      marks: cards.map(freeMarks),
+      cardRound: ev.roundIndex,
+      cardStage: state.stageIndex,
+      cardDraws: state.drawsSoFar,
+    });
   }
 }
 

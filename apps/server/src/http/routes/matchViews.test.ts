@@ -9,8 +9,9 @@
  *                 viewer's own cards (none for the host), no draw order, and the player list only
  *                 first-round cards (NIGHT-5; the list was 169 of 175 KiB per screen and draw).
  *                 Every view names the players still in, best first (`rankedIn`, 01 §8.4). Watched
- *                 cards (D24) go to spectators and players who are out, never to a player still in;
- *                 and the cut facts (D23).
+ *                 cards (D24) go to spectators and players who are out, never to a player still in
+ *                 while the match runs; once a royale is over every viewer gets the winner's card
+ *                 (2026-12-07); and the cut facts (D23).
  * Depends on:     @sbr/application, @sbr/domain, ./matchViews, ../../view/liveViews,
  *                 ../../view/watchView
  * Spec:           docs/spec/06-realtime-architecture.md §8; docs/spec/05-api-design.md §2.3
@@ -66,15 +67,19 @@ const record = {
 const GOLDEN = [{ ladder: 'holder' as const, name: 'Golden', icon: '/media/g.webp' }];
 const stepsBook = { [me]: GOLDEN };
 
+type State = LoadedMatch['state'];
+// The same match still running (the simulation has finished it).
+const running = { ...sim.state, phase: 'running' } as State;
+
 // The view of `viewer` (a player, or the host who plays not) with the events after
-// `since`, the match at `seq`.
+// `since`, the match at `seq` (the simulation's finished state unless another is given).
 async function viewSince(
   since: number,
   seq = stored.length,
   viewer: string | null = me,
-  watch: WatchQuery = NO_WATCH_QUERY,
+  { watch = NO_WATCH_QUERY, state = sim.state }: { watch?: WatchQuery; state?: State } = {},
 ) {
-  const match = { record, state: sim.state, seq } as unknown as LoadedMatch;
+  const match = { record, state, seq } as unknown as LoadedMatch;
   const views = new LiveViews({
     events: (_id, after) => Promise.resolve(stored.filter((e) => e.seq > after)),
     names: () => Promise.resolve({}),
@@ -167,14 +172,14 @@ describe('the summary of an ended match (NIGHT-5)', () => {
   });
 });
 
-describe('the watched cards (D24)', () => {
-  const stillIn = sim.state.playerOrder.filter(
-    (id) => sim.state.players[id]?.eliminatedAtRound === null,
-  );
-  const out = sim.state.playerOrder.find((id) => sim.state.players[id]?.eliminatedAtRound !== null);
-  const best = stillIn.map((id) => candidateOf(sim.state, id)).sort(byTieBreak);
-  const round = sim.state.currentRound?.roundIndex ?? -1;
+const stillIn = sim.state.playerOrder.filter(
+  (id) => sim.state.players[id]?.eliminatedAtRound === null,
+);
+const out = sim.state.playerOrder.find((id) => sim.state.players[id]?.eliminatedAtRound !== null);
+const best = stillIn.map((id) => candidateOf(sim.state, id)).sort(byTieBreak);
+const round = sim.state.currentRound?.roundIndex ?? -1;
 
+describe('the watched cards (D24)', () => {
   it('gives a spectator the 4 best players still in with their cards, no draw order', async () => {
     const view = await viewSince(0, stored.length, 'a-spectator');
     expect(view.watch?.top).toEqual(best.slice(0, 4).map((c) => c.accountId));
@@ -195,18 +200,16 @@ describe('the watched cards (D24)', () => {
     // Two views of 200 players: under a full parallel run more than the default 5 s.
   }, 20_000);
 
-  it('gives a player still in no other card', async () => {
-    expect((await viewSince(0, stored.length, stillIn[0] ?? '')).watch).toBeUndefined();
+  it('gives a player still in no other card while the match runs', async () => {
+    const view = await viewSince(0, stored.length, stillIn[0] ?? '', { state: running });
+    expect(view.watch).toBeUndefined();
   });
 
   it('sends no card the screen already holds for this round, and adds a followed player', async () => {
     const top = best.slice(0, 4).map((c) => c.accountId);
     const followed = best[6]?.accountId ?? '';
-    const view = await viewSince(0, stored.length, 'a-spectator', {
-      follow: followed,
-      knownRound: round,
-      known: top,
-    });
+    const watch = { follow: followed, knownRound: round, known: top };
+    const view = await viewSince(0, stored.length, 'a-spectator', { watch, state: running });
     expect(Object.keys(view.watch?.cards ?? {})).toEqual([followed]);
     expect(Object.keys(view.watch?.oneToGo ?? {}).sort()).toEqual([...top, followed].sort());
   });
@@ -222,6 +225,18 @@ describe('the watched cards (D24)', () => {
     for (const margin of facts.flatMap((c) => Object.values(c.saved))) {
       expect(margin).toBeGreaterThanOrEqual(1);
       expect(margin).toBeLessThanOrEqual(3);
+    }
+  });
+});
+
+// Owner decision of 2026-12-07: the result shows the winner's final card to every viewer.
+describe("the winner's card at the end", () => {
+  it('goes to every viewer once the royale is over, a finalist included', async () => {
+    const winner = sim.state.finalPlacement.find((p) => p.place === 1)?.accountId ?? '';
+    const finalist = stillIn.find((id) => id !== winner) ?? '';
+    for (const viewer of [finalist, 'a-spectator', out ?? '']) {
+      const view = await viewSince(0, stored.length, viewer);
+      expect(Object.keys(view.watch?.cards ?? {})).toContain(winner);
     }
   });
 });

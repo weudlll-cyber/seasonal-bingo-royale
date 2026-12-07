@@ -99,21 +99,36 @@ export function applyScoring(state: FoldState, ev: DomainEventLike): void {
 // Who took the first-player bonus this round (the server's flag; several on one draw,
 // D45), whether the viewer has it, what it was awarded, and the line.
 function notePattern(state: FoldState, ev: Extract<DomainEventLike, { type: 'patternScored' }>) {
-  const was = state.roundPatterns[ev.prizeKey] ?? { firsts: [], mine: false };
+  const was = state.roundPatterns[ev.prizeKey] ?? { firsts: [], mine: false, later: 0 };
   const takes = ev.firstInRound && !was.firsts.includes(ev.accountId);
   const owner = state.players.get(ev.accountId)?.isOwner === true;
   // The viewer's first completion of the pattern keeps what it was awarded.
   const award = owner && !was.mine ? { points: ev.points, first: ev.firstInRound } : was.award;
+  const firstDraw = firstDrawOf(was, takes, state);
   state.roundPatterns[ev.prizeKey] = {
     firsts: takes ? [...was.firsts, ev.accountId] : was.firsts,
     mine: was.mine || owner,
+    later: was.later + (takes ? 0 : 1),
     ...(award === undefined ? {} : { award }),
+    ...(firstDraw === undefined ? {} : { firstDraw }),
   };
   pushBanner(
     state,
     `pt-${String(state.roundIndex)}-${ev.prizeKey}-${ev.accountId}-${String(ev.cardIndex)}`,
     patternLine(ev.accountId, ev.prizeKey, ev.points, ev.firstInRound),
   );
+}
+
+// The draw a pattern was first completed on: kept once known, else the round's newest draw when
+// this completion takes the first bonus.
+function firstDrawOf(
+  was: RoundPattern,
+  takes: boolean,
+  state: FoldState,
+): RoundPattern['firstDraw'] {
+  if (was.firstDraw !== undefined || !takes) return was.firstDraw;
+  const item = state.drawsSoFar.at(-1);
+  return item === undefined ? undefined : { index: state.drawsSoFar.length - 1, item };
 }
 
 function markCell(p: PlayerView, cardIndex: number, cellIndex: number, points: number): PlayerView {
