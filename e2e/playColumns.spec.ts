@@ -12,12 +12,16 @@
  *                 clips (the columns included) has content higher than its box (screen-reader
  *                 text excepted; a box with visible overflow neither scrolls nor cuts), no
  *                 scrollbar anywhere is wider than
- *                 the thin one, and the viewer's own standings row shows whole with its points.
- *                 At the end the result's places #1 to #3 are whole in the window and its
- *                 end buttons stand in one row at the same sizes. Owner decisions of 2026-12-07 (no scrollbar in the play columns; the
- *                 result's first places). Matches aborted, accounts removed. Chromium only.
+ *                 the thin one, the viewer's own standings row shows whole with its points, and
+ *                 every standings row (the own one and its pinned copy too) is one line, and the
+ *                 watched cards' cells are round, no smaller than their numbers (./roundCells).
+ *                 At the end, with a live call (three buttons), the result's places #1 to #3 are
+ *                 whole in the window and its end buttons stand in one row at the same sizes.
+ *                 Owner decisions of 2026-12-07 (no scrollbar in the play columns; the result's
+ *                 first places) and the picture review of 2026-12-08. Matches aborted, accounts
+ *                 removed. Chromium only.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./websiteStack, ./layoutChecks, ./screens,
- *                 ./acceptance/websiteSweep
+ *                 ./sharedCallStandIn, ./roundCells, ./acceptance/websiteSweep
  * Spec:           docs/concepts/arena-look.md; docs/spec/01-game-design.md §13
  */
 import { expect, test, type Browser, type Page } from '@playwright/test';
@@ -26,6 +30,8 @@ import { setTheme } from '@seasonal/kit/testing';
 import { BASE, signInMember, webPost } from './acceptance/websiteSweep.js';
 import { settled } from './layoutChecks.js';
 import { withoutMotion } from './screens.js';
+import { roundCellFaults } from './roundCells.js';
+import { callSays } from './sharedCallStandIn.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 
 const SIZES = [
@@ -128,10 +134,31 @@ const ownRowCut = (page: Page) =>
     return whole && points ? [] : [`own standings row not whole: ${own.textContent}`];
   });
 
+// Every standings row on one line, the own row and its pinned copy included: its points stand
+// level with its rank (picture review of 2026-12-08: "35 pts" under the own row with "▲").
+const rowsOnTwoLines = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('.standings-panel .rank-row, [data-testid="own-row-pinned"]')]
+      .filter((row) => row.checkVisibility())
+      .flatMap((row) => {
+        const middle = (el: Element | null) => {
+          const r = el?.getBoundingClientRect();
+          return r === undefined ? null : r.top + r.height / 2;
+        };
+        const num = middle(row.querySelector('.rank-num'));
+        const note = middle(row.querySelector('.rank-note'));
+        if (num === null || note === null || Math.abs(num - note) <= 2) return [];
+        return [`standings row on two lines: ${row.textContent}`];
+      }),
+  );
+
 const faults = async (page: Page) => [
   ...(await columnOverflow(page)),
   ...(await wideBars(page)),
   ...(await ownRowCut(page)),
+  ...(await rowsOnTwoLines(page)),
+  // The watched cards (spectator, player out): round cells, balls no smaller than numbers.
+  ...(await roundCellFaults(page, '[data-testid^="watch-card-"]')).faults,
 ];
 
 // Every size and theme of one screen; the faults name the screen. Under reduced motion, so the
@@ -206,9 +233,13 @@ async function reachStage(host: Page, code: string, stage: string): Promise<void
   expect(drawsInStage, `six draws in the ${stage}`).toBe(6);
 }
 
-// Places #1 to #3 of the result whole in the window, and the end buttons in one row, at every size.
+// Places #1 to #3 of the result whole in the window, and the end buttons in one row, at every
+// size: with a live call, so all three show ("Join the call" made "Verify this match" stand alone
+// at 1280x720, picture review of 2026-12-08).
 async function firstPlacesWhole(page: Page, what: string): Promise<void> {
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
+  await callSays(page, 'ready', { call: 7, status: 'live', signedIn: true });
+  await expect(page.getByTestId('end-actions').locator('a')).toHaveCount(3);
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(700);

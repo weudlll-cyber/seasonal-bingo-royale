@@ -113,8 +113,15 @@
       )
     )
   );
-  /* A card's numbers: 16 px or more (owner decision of 2026-11-20). */
-  --cell-font: max(1rem, var(--sk-fit-font-size-body));
+  /* A watched card's numbers: the body size where the cell holds them; in a short cell the number
+     gives way first, down to the readable floor (14 px at the normal root, 0.875 rem), before its
+     round ball would be smaller than it (below; picture review of 2026-12-08). Two digits are
+     1.45 of the type size wide. The 16 px of the owner decision of 2026-11-20 still holds for
+     the own card. */
+  --cell-font: max(
+    0.875rem,
+    min(var(--sk-fit-font-size-body), calc((var(--cell-size) - 4px) / 1.45))
+  );
 
   border-radius: var(--sk-radius);
 }
@@ -123,7 +130,7 @@
   gap: 2px !important;
 }
 
-/* A watched card is wider than high, so its 16 px numbers keep apart in a low window: the
+/* A watched card is wider than high, so its numbers keep apart in a low window: the
    columns take the width the half leaves, and a season's icon stands beside its number. */
 .wide .watch-card > div > div {
   --cell-wide: min(calc(var(--cell-size) * 1.6), calc((min(50cqw, 20rem) - 1.5rem) / 5));
@@ -131,8 +138,25 @@
   grid-template-columns: repeat(5, var(--cell-wide)) !important;
 }
 
+/* A watched cell is round in its wider column: as wide as high (its grey disc, its season ring
+   and its marked ball, ./arenaCards.css), and never smaller than its number's text box (two
+   digits: 1.45 of the type size wide, 1.2 high) inside its 2 px ring, centred. Where the row is
+   lower than that, the round box reaches into the gaps above and below (negative margins), so
+   the card keeps its height and all four stay whole (picture review of 2026-12-08: flat ovals and
+   balls smaller than their numbers at 1278x629; e2e/seasonIcons.spec.ts). */
 .wide .watch-card > div > div > div {
-  width: var(--cell-wide) !important;
+  --cell-round: max(var(--cell-size), calc(1.45 * var(--cell-font) + 4px));
+
+  justify-self: center;
+  width: var(--cell-round) !important;
+  height: var(--cell-round) !important;
+  margin-block: calc((var(--cell-size) - var(--cell-round)) / 2);
+}
+
+/* The season badge's room is the column's, beside the round cell: from the number's last digit to
+   the column's edge (`--cell-wide`), plus the 2 px gap. */
+.wide .watch-card.live-card .cell-season-badge {
+  width: clamp(8px, calc((var(--cell-wide) - 100%) / 2 + 1px), 1.125rem);
 }
 
 .wide .watch-card > div > div > div > span {

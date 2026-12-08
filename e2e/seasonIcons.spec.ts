@@ -5,15 +5,19 @@
  *
  * Responsibility: in a running royale round (the host plays along; 11 players, three draws) the
  *                 host's own card on the player screen and the watched cards on a spectator's
- *                 screen are measured at 1280x720, 1920x950, 390x844 and 1280x720 at a 24 px root
+ *                 screen are measured at the picture review's six sizes (1280x720, 1278x629,
+ *                 1366x768, 1920x950, 1915x1008, 390x844) and 1280x720 at a 24 px root
  *                 font: per season cell, the box of its icon (the badge on the small cards, the
  *                 icon under the number on the own card) must not intersect the box of the
  *                 rendered number text (a Range over its text node). Owner finding of 2026-12-07:
  *                 the badge covered the second digit ("3?", "4?"). Every marked cell's check badge
  *                 (its `::after`, on the own card: the watched cards wear none) is measured the
- *                 same way against its number or star (owner finding of 2026-12-07, the same day). Chromium only (CSS rules, one
- *                 engine measures them). Match aborted afterwards, also on failure.
- * Depends on:     @playwright/test, ./realGame, ./layoutChecks
+ *                 same way against its number or star (owner finding of 2026-12-07, the same day).
+ *                 The watched cards' cells are round, their balls and rings 1:1 within 5 % and
+ *                 no smaller than their numbers' text boxes (./roundCells; picture review of
+ *                 2026-12-08). Chromium only (CSS rules, one engine measures them). Match
+ *                 aborted afterwards, also on failure.
+ * Depends on:     @playwright/test, ./realGame, ./layoutChecks, ./roundCells
  * Spec:           docs/concepts/arena-look.md "Season cells"; docs/spec/01-game-design.md §13
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -28,10 +32,15 @@ import {
   stopMatch,
 } from './realGame.js';
 import { settled } from './layoutChecks.js';
+import { roundCellFaults } from './roundCells.js';
 
+// The six sizes of the picture review (2026-12-08) and one large root font.
 const VIEWS = [
   { name: '1280x720', size: { width: 1280, height: 720 }, font: 16 },
+  { name: '1278x629', size: { width: 1278, height: 629 }, font: 16 },
+  { name: '1366x768', size: { width: 1366, height: 768 }, font: 16 },
   { name: '1920x950', size: { width: 1920, height: 950 }, font: 16 },
+  { name: '1915x1008', size: { width: 1915, height: 1008 }, font: 16 },
   { name: '390x844', size: { width: 390, height: 844 }, font: 16 },
   { name: '1280x720 at 24 px', size: { width: 1280, height: 720 }, font: 24 },
 ] as const;
@@ -130,14 +139,10 @@ const checksOverNumbers = (page: Page, cards: string) =>
     return { measured, covered };
   }, cards);
 
-// `withChecks`: the cards' cells are buttons that wear a check when marked (the own card); the
-// watched cards' read-only cells show a marked number as a ball, without a check.
-async function checkCards(
-  page: Page,
-  cards: string,
-  what: string,
-  withChecks: boolean,
-): Promise<void> {
+// `own`: the cards' cells are buttons that wear a check when marked (the own card); the watched
+// cards' read-only cells show a marked number as a ball, without a check, and are round
+// (./roundCells: ball box >= number box, ring 1:1 within 5 %).
+async function checkCards(page: Page, cards: string, what: string, own: boolean): Promise<void> {
   for (const { name, size, font } of VIEWS) {
     await page.setViewportSize(size);
     await page.evaluate((px) => {
@@ -147,10 +152,15 @@ async function checkCards(
       const { measured, covered } = await coveredNumbers(page, cards);
       expect(measured, `${what} ${name}: season cells measured`).toBeGreaterThan(0);
       expect(covered, `${what} ${name}: icons over numbers`).toEqual([]);
-      if (!withChecks) return;
-      const checks = await checksOverNumbers(page, cards);
-      expect(checks.measured, `${what} ${name}: checks measured`).toBeGreaterThan(0);
-      expect(checks.covered, `${what} ${name}: checks over numbers`).toEqual([]);
+      if (own) {
+        const checks = await checksOverNumbers(page, cards);
+        expect(checks.measured, `${what} ${name}: checks measured`).toBeGreaterThan(0);
+        expect(checks.covered, `${what} ${name}: checks over numbers`).toEqual([]);
+        return;
+      }
+      const round = await roundCellFaults(page, cards);
+      expect(round.balls, `${what} ${name}: marked balls measured`).toBeGreaterThan(0);
+      expect(round.faults, `${what} ${name}: round cells`).toEqual([]);
     });
   }
   await page.evaluate(() => {

@@ -17,7 +17,7 @@
  *                 Standalone: no chat, no request for the embed page. Matches aborted, account
  *                 removed. Chromium only.
  *                 The dock's slot holds the website's shared call only while it is live (K77).
- * Depends on:     @playwright/test, ./websiteStack, ./screens, ./devStack
+ * Depends on:     @playwright/test, ./websiteStack, ./screens, ./devStack, ./sharedCallStandIn
  * Spec:           docs/spec/07-integration-architecture.md §6; docs/spec/01-game-design.md §13
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -25,6 +25,7 @@ import { PHONE, setTheme } from '@seasonal/kit/testing';
 
 import { CLIENT_URL } from './devStack.js';
 import { captureThemes, SHOTS_DIR } from './screens.js';
+import { callSays } from './sharedCallStandIn.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 import { FROM_THIS_SITE } from './fromThisSite.js';
 
@@ -289,19 +290,6 @@ test('a bar and a sheet on a phone', async ({ page }) => {
     await expect(bar).toBeVisible();
   }
 });
-
-// The stand-in's view of the shared call says what the test tells it to.
-async function callSays(page: Page, type: string, fields: Record<string, unknown>): Promise<void> {
-  const element = await page.getByTestId('shared-call-frame').elementHandle();
-  const view = await element.contentFrame();
-  expect(view).toBeTruthy();
-  await view?.evaluate(
-    ([t, f]) => {
-      (window as unknown as { say: (type: unknown, fields: unknown) => void }).say(t, f);
-    },
-    [type, fields] as const,
-  );
-}
 
 test('the shared call shows in the dock only while it is live', async ({ page }) => {
   await page.setViewportSize(WIDE);

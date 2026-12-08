@@ -87,9 +87,9 @@
   color: var(--sk-color-text-muted);
 }
 
-/* The name gets the row's free width first: it never shrinks below its own width. When
-   name, seasons and points do not fit one line (a phone, a large font), the seasons and
-   points move to a second line, at the right; only a name longer than the whole line
+/* The name gets the row's free width first: it never shrinks below its own width. On desktop
+   widths its type gives way instead (below); on a phone, or below the name's floor, the seasons
+   and points move to a second line, at the right; only a name longer than the whole line
    wraps (fit audit F7). */
 .rank-name {
   flex: 1 0 auto;
@@ -156,6 +156,27 @@
   font-size: var(--sk-font-size-small);
 }
 
+/* Desktop widths: every row one line; where it lacks room the name's type gives way
+   (../components/useRowFit), never the points, and only below the name's floor of 14 px may the
+   row wrap (`is-wrapping`; picture review of 2026-12-08). Before that, an out row drops its
+   season marks (`is-terse`), as on a phone: its seasons no longer count. They stay measurable,
+   so the fit's answer does not depend on whether they show. */
+@media (min-width: 481px) {
+  .rank-row {
+    flex-wrap: nowrap;
+  }
+
+  .rank-row.is-wrapping {
+    flex-wrap: wrap;
+  }
+
+  .rank-row.is-terse .rank-seasons {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
 /* Phones: the small type size leaves the names room next to icons and points */
 @media (max-width: 480px) {
   .rank-row {
@@ -217,24 +238,38 @@
 }
 
 /* The buttons after a match (../game/EndActions): each at its own width (its words and padding),
-   side by side in one row with a small gap, 44 px high; where the box is too narrow the row wraps
-   as a row, never a stack of full-width buttons (owner decision of 2026-12-07). */
+   44 px high, side by side in one row with a small gap while the box holds them all; else
+   (`is-stacked`, ../game/useOneRow) all one under the other at their own widths: never one button
+   alone on a second line and never a stack of full-width buttons (owner decision of 2026-12-07,
+   picture review of 2026-12-08). */
 .end-actions {
   display: flex;
-  flex-flow: row wrap;
+  flex-flow: row nowrap;
   align-items: center;
   gap: var(--sk-space-1);
+}
+
+.end-actions.is-stacked {
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .end-actions > .sk-btn {
   flex: none;
   justify-content: center;
   min-height: var(--sk-hit-target);
-  /* 0.75 rem a side: the three buttons are one row in the result's left column at 1280x720
-     (with 1 rem "Verify this match" stood alone on a second line, 2026-12-07). */
-  padding-inline: 0.75rem;
+  /* 0.6 rem a side: the three buttons with "Join the call" are one row in the result's left
+     column at 1278x629 and 1280x720 (with 0.75 rem "Verify this match" stood alone on a second
+     line, picture review of 2026-12-08). */
+  padding-inline: 0.6rem;
   text-align: center;
-  /* Never wider than the row: at 320 px and the 32 px font a button's words wrap inside it
-     (the sweep saw "Back to the lobby" reach past the window, 2026-12-07). */
+  /* In a row a button's words stay on one line, so its width is what the row measures. */
+  white-space: nowrap;
+}
+
+/* Stacked: never wider than the box; at 320 px and the 32 px font a button's words wrap inside
+   it (the sweep saw "Back to the lobby" reach past the window, 2026-12-07). */
+.end-actions.is-stacked > .sk-btn {
   max-width: 100%;
+  white-space: normal;
 }
