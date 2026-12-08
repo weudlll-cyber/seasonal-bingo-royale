@@ -49,11 +49,16 @@
 
 /* A card's numbers: a share of the cell's room inside the ball's 2 px ring (`--cell-share`: two
    digits are at most 1.45 of the type size wide; 2.2 where the cell's corners hold badges),
-   never under the card numbers' floor, never above `--cell-type`. The cell is its room, never
-   less than its least size and never narrower than its number's share. */
+   never under its floor (`--cell-floor`: the card numbers' 16 px at the normal root, owner
+   decision of 2026-11-20; a watched card's the general text floor, 14 px, decision of
+   2026-12-08), never above `--cell-type`. The cell is its room, never less than its least size
+   and never narrower than its number's share. */
 .wide .live-card {
   --cell-share: 1.45;
-  --cell-font: max(1rem, min(var(--cell-type), calc((var(--cell-room) - 4px) / var(--cell-share))));
+  --cell-font: max(
+    var(--cell-floor, 1rem),
+    min(var(--cell-type), calc((var(--cell-room) - 4px) / var(--cell-share)))
+  );
   --cell-size: max(
     var(--cell-least, 0px),
     var(--cell-room),
@@ -96,6 +101,7 @@
 .wide .watch-card.live-card {
   --card-padding: var(--w-gap);
   --cell-room: var(--watch-cell);
+  --cell-floor: var(--sk-floor-text);
   --cell-type: var(--sk-fit-font-size-body);
 
   border-radius: var(--sk-radius);
@@ -103,11 +109,6 @@
 
 .wide .watch-card > div {
   gap: 2px !important;
-}
-
-/* A watched card's B I N G O balls are its cells' size. */
-.wide .watch-card.live-card [data-testid='bingo-letter'] {
-  width: var(--cell-size);
 }
 
 /* A watched card's columns are 1.6 cells wide, the round cell in the middle and a season's icon

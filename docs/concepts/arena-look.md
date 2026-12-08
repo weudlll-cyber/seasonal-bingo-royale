@@ -200,7 +200,7 @@ Three findings from the 96 review pictures (branch `fix/kit-0.57.1`), solved by 
   - At 1278x629 the watched cards' cells were flat ovals, and their balls were smaller than their numbers.
   - Every cell is as wide as high and never smaller than its number. Its number's type is a share of the cell, down to the card numbers' 16 px floor, and where the floor holds, the cell follows the number.
   - Checked in `e2e/seasonIcons.spec.ts` at the review's six sizes and a 24 px root font, and under the docked chat strip in `e2e/playColumns.spec.ts` (`e2e/roundCells.ts`).
-  - In the lowest window under the chat strip this makes the four watched cards taller than their column: that point needs the owner's word (docs/MORNING.md).
+  - In the owner's window under the chat strip (1278x629) the four watched cards fit their column since the decision below ("Watched cards").
 
 ## Scaling rules
 
@@ -273,7 +273,7 @@ One rule replaces the 22 (owner rule of 2026-12-08, evening).
 - the round's ball (5.5 u) and the drum (3.75 u, 1.25 u less for each pattern beyond five, about a pattern's row);
 - "Last numbers" (2.5 u at most, under a caption of 1.1 u);
 - the own card's cell room (3.25 u) and a watched card's (1.6 u);
-- the B I N G O balls (2.25 u; on a watched card, the cell's size);
+- the B I N G O balls (2.25 u; a watched card has none);
 - the rows' heights (1.5 u), the pattern tick (1.125 u) and the host's draw button (4 u).
 
 **The text** takes the kit's scaled tokens on `--fit`. It is never above its size and never below the kit's floors, which follow the root font.
@@ -283,7 +283,7 @@ One rule replaces the 22 (owner rule of 2026-12-08, evening).
 **A cell is never smaller than its number.**
 
 - The number's type is the cell's room less the ball's 2 px ring, divided by the number's share. The share is 1.45 on a watched card (two digits are at most 1.45 of the type wide) and 2.2 on the own and the followed card, whose corners hold the season and check badges.
-- The type is never under the card numbers' floor (1 rem) and never above its token.
+- The type is never under its floor and never above its token. The floor is the card numbers' 16 px (1 rem, owner decision of 2026-11-20) on the own card, and the general text floor of 14 px on a watched card (decision of 2026-12-08).
 - The cell is the largest of three: its room, its least size (the 44 px target, or 42 px above the chat strip, K18), and its number's share plus the ring.
 - So where the floor holds the type, the cell follows the type, and every ball and season ring is round and at least as large as its number (finding 3).
 - A watched card's column is 1.6 cells wide, but never wider than a fifth of the card (each of the four cards is its own width's container) and never narrower than the cell.
@@ -320,11 +320,24 @@ One rule replaces the 22 (owner rule of 2026-12-08, evening).
 
 The 14 groups of phone and layout-switch rules above are unchanged.
 
-**What the one scale cannot fit (needs the owner's word, docs/MORNING.md):**
+### Watched cards (decision of 2026-12-08, late evening)
 
-- In the lowest window under the chat strip (1278x629), the four watched cards need 400 px of height and the middle column has 319: they are 81 px short.
-- The cause: a 16 px number in a round ball takes a 27 px row, and two cards of six rows need that height.
-- `e2e/playColumns.spec.ts` reports this point with its size and px; it does not fail on it.
+The four watched cards (a spectator's and a player's who is out) did not fit the owner's window under the chat strip on the one scale alone: at 1278x629 they needed 400 px in a column of 319. Two changes, the same at every size, close it:
+
+- **No B I N G O row on a watched card.** Its balls carry the column colours (`CardGrid` `letters`, `apps/web/src/game/WatchCards.tsx`). The own card keeps its row.
+- **A watched card's numbers take the general text floor, 14 px** at the normal root (`--cell-floor`, `apps/web/src/game/wideCards.css`). The own card's numbers keep 16 px. The floor only matters where the space is tight; at larger sizes the watched numbers are as large as before.
+
+Measured (`e2e/playColumns.spec.ts`, which now asserts that the cards fit at every size it covers):
+
+| Window, under the chat strip | Cards  | Column |
+| ---------------------------- | ------ | ------ |
+| 1278x629                     | 312 px | 319 px |
+| 1280x720                     | 325 px | 409 px |
+| 1366x768                     | 330 px | 417 px |
+| 1920x950                     | 392 px | 598 px |
+| 1915x1008                    | 392 px | 656 px |
+
+The balls stay round and at least as large as their numbers (`e2e/roundCells.ts`).
 
 ## Left for the owner
 

@@ -6,20 +6,17 @@ The owner's rule of 2026-12-08 (evening): no special solutions for particular re
 
 ### Needs the owner's word
 
-- **The four watched cards in the owner's window under the chat strip (1278x629).** The one scale cannot fit them without a rule of their own:
-  - The cards need 400 px of height and the middle column has 319: they are **81 px short**. The middle column scrolls there, for a spectator in every stage and for a player who is out.
-  - The cause: a card number keeps its 16 px floor (owner decision of 2026-11-20), and a round ball at least as large as its number (finding 3) needs a 27 px row. Two cards of six rows, with their heads, take 400 px.
-  - Every other size of the round passes: 1280x720, 1366x768, 1920x950 and 1915x1008 under the strip, 1280x720 at the 16, 20 and 24 px fonts, light and dark.
-  - `e2e/playColumns.spec.ts` reports the point ("open point: … +81 px"); it does not fail on it.
-  - **Proposals**, in the order I would choose:
-    1. The watched cards are a list of four, so in that window the middle column may scroll with the kit's fade, keeping the first two cards whole (CLAUDE.md "A list longer than the window scrolls inside its box"). This needs no rule and is what the build does now.
-    2. A watched card's numbers take the small text floor (14 px), so its rows are 24 px. The cards would still be about 46 px short, so this still needs proposal 1.
-    3. In the spectator's round, a watched card leaves out its B I N G O row (the column colours stay on the balls). This saves about 53 px; with proposal 2 they would fit.
-- **The speed-window bar spec (`e2e/speedWindowBar.spec.ts`) on this PC.** Locally the draw's update arrives 150 ms after the server's draw, so the bar is shorter by design (`useLanding` `lateMs`). The spec allows 100 ms. On CI the delay is about 55 ms and the spec passes. Proposal: none needed while CI passes; on a slower runner the spec should compare the bar with the window less the measured delay.
+- **The speed-window bar spec (`e2e/speedWindowBar.spec.ts`) on this PC.** Locally the draw's update arrives 150 ms after the server's draw, so the bar is shorter by design (`useLanding` `lateMs`). The spec allows 100 ms. On CI the delay is about 55 ms and the spec passed on `232bd9e` before that run was cancelled for the next head. Proposal: none needed while CI passes; on a slower runner the spec should compare the bar with the window less the measured delay.
 - **Kit finding:** the kit does not export `FIT_FLOORS` (only `MIN_POINTER_TARGET`). `useSpaceScale.ts` repeats the floor 0.6 with a comment. Proposal: the kit exports `FIT_FLOORS`.
 
 ### Done
 
+- **The four watched cards in the owner's window under the chat strip (1278x629)** (decision of 2026-12-08, late evening; docs/concepts/arena-look.md "Watched cards", docs/concepts/fit-audit.md §19):
+  - On the one scale alone the cards needed 400 px in a column of 319.
+  - A watched card now has no B I N G O row, and its numbers take the general text floor of 14 px. The own card keeps its row and its 16 px.
+  - The cards now take **312 px in the column's 319**, round balls at least as large as their numbers. At 1280x720, 1366x768, 1920x950 and 1915x1008 under the strip they take 325, 330, 392 and 392 px of 409, 417, 598 and 656.
+  - `e2e/playColumns.spec.ts` asserts the fit at every size it covers again. The probe and the sweep hold watched numbers against 14 px and the own card's against 16 px.
+  - A new unit test (`clarity.test.tsx`, the missing letter row) failed first.
 - **The inventory** (piece 1, `fbcbc0d`): docs/concepts/arena-look.md "Scaling rules". It found 22 special cases on the wide match screens; the 14 groups of phone and layout-switch rules are kept.
 - **One scale** (piece 2):
   - `apps/web/src/game/useSpaceScale.ts` measures the wide screen's own box and sets `--space`: 1 at 1280x720 under the chat strip, counted in root-font steps, the smaller of width and height. It also sets the kit's `--fit` and `data-sk-fit-scale` (clamped 0.6 to 1).

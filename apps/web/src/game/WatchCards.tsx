@@ -6,7 +6,8 @@
  * Responsibility: "Top 4 still in": the cards of the best players still in as the server
  *                 names them (a phone shows the first 2, ./arena.css), each with the player's
  *                 figure as a bust (../components/PlayerFigure), place, name and points, the marks as they happen (the fold of the public cellMarked events) in
- *                 the look of a player's own card, and "1 to go: <pattern>" from the server (a
+ *                 the look of a player's own card without its B I N G O row (the column colours
+ *                 are on the balls; decision of 2026-12-08), and "1 to go: <pattern>" from the server (a
  *                 wide page shows "1 to go" in the one-line head, the patterns for a screen
  *                 reader and as its hint, owner decision of 2026-11-28). The cards stand in the
  *                 standings' order, #1 #2 on top and #3 #4 below; when places swap, the cards
@@ -124,6 +125,7 @@ function WatchedCard({
         card={card}
         marks={player.marks[0] ?? []}
         heading={heading}
+        letters={false}
       />
     </div>
   );

@@ -11,7 +11,8 @@
  *                 final's closable notice (all start at 0, how it is won); standings groups with
  *                 the cut and points at that moment; only players still in can be followed;
  *                 watched cards (name, place, points, "1 to go"), the followed player alone with
- *                 "Back to the top 4", and a note when that player went out.
+ *                 "Back to the top 4", a note when that player went out, and no letter row on a
+ *                 watched card (2026-12-08).
  * Depends on:     @testing-library/react, ./PatternsPanel, ./RecentEvents, ./FinalNotice,
  *                 ./Standings, ../game/WatchCards, ../playback, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §7.5, §8.1, §13 (D23, D24)
@@ -298,5 +299,18 @@ describe('the watched cards (D24)', () => {
       'owner-01 is out — back to the top 4',
     );
     expect(screen.getByTestId('watch-card-bot-02')).toBeTruthy();
+  });
+});
+
+// Decision of 2026-12-08: a watched card has no B I N G O row; its balls carry the column colours.
+describe('a watched card without its letter row (2026-12-08)', () => {
+  it('leaves out the letters and keeps the 25 coloured cells', () => {
+    const watch = { top: ['bot-02'], cards: {}, oneToGo: {} };
+    render(
+      <WatchCards watch={watch} view={playbackAt(result, 15)} followed={null} onBack={vi.fn()} />,
+    );
+    const card = screen.getByTestId('watch-card-bot-02');
+    expect(within(card).queryAllByTestId('bingo-letter')).toEqual([]);
+    expect(card.querySelectorAll('[data-tone]')).toHaveLength(25);
   });
 });

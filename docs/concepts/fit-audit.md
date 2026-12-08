@@ -578,3 +578,15 @@ A floor of three at every size and font that I added at first (`first: true`, `f
 The spectator's card column (`.wide-mid`) needs no tab stop of Bingo's own any more: the kit's `useScrollTabStop` gives a scrolling ancestor with nothing focusable `tabindex="0"` (v0.52.1). The full matrix had no axe finding on `website-interlude-spectator` at 1920×950 and 32 px.
 
 The open chat sheet at 320×568: see §17 (looked at on 2026-12-04, nothing to fix).
+
+## 19. Watched cards: 14 px numbers, no letter row (decision of 2026-12-08)
+
+Since the decision of 2026-12-08 (late evening), the four watched cards (a spectator's and a player's who is out) differ from the own card in two ways, the same at every size:
+
+- **Numbers.** A watched card's numbers take the general text floor, 14 px at the browser's default font (`--sk-floor-text`). The own card's numbers keep the 16 px floor of §6.
+- **No letter row.** A watched card has no B I N G O row; its balls carry the column colours.
+
+What follows from it:
+
+- On the wide match screens a watched cell is still at least as large as its number, so the four cards fit the owner's window under the chat strip: 312 px in a column of 319 at 1278x629 (docs/concepts/arena-look.md "Watched cards").
+- The checks follow the decision. `./fitProbe` (`e2e/acceptance/fitProbe.ts`) holds a watched card's numbers against 14 px times the font scale and every other card's against 16 px. The sweep declares the watched numbers as sized by their cells (`e2e/acceptance/kitSweepParts.ts`).
