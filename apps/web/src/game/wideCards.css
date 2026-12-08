@@ -127,11 +127,29 @@
   grid-auto-flow: column;
 }
 
+/* One line, as the cell size above counts it (owner decision of 2026-11-28): a head that wrapped
+   ("#1 Sweep_Player · 123 pts · 1 to go") made its row taller and left two cards out of sight
+   (sweep of 2026-12-08). The name stays whole; the points and "1 to go" give way with an
+   ellipsis, their whole text in the title and for screen readers. */
 .wide .watch-head {
+  display: flex;
+  justify-content: center;
+  gap: 0.25em;
   max-width: 100%;
+  overflow: hidden;
   font-size: var(--sk-fit-font-size-small);
   line-height: 1.2;
-  text-align: center;
+  white-space: nowrap;
+}
+
+.wide .watch-head > strong {
+  flex: none;
+}
+
+.wide .watch-tail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wide .watch-cards.is-following .watch-card.live-card {

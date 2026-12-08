@@ -8,7 +8,8 @@
  *                 points, the marks as they happen (the fold of the public cellMarked events) in
  *                 the look of a player's own card, and "1 to go: <pattern>" from the server (a
  *                 wide page shows "1 to go" in the one-line head, the patterns for a screen
- *                 reader and as its hint, owner decision of 2026-11-28). The cards stand in the
+ *                 reader and as its hint, owner decision of 2026-11-28; the name stays whole and
+ *                 the tail of points and "1 to go" gives way, 2026-12-08). The cards stand in the
  *                 standings' order, #1 #2 on top and #3 #4 below; when places swap, the cards
  *                 glide calmly to their new slots in 400 ms (./useGlide; none under reduced
  *                 motion; owner decision of 2026-12-07, replacing the stable slots). A followed
@@ -95,18 +96,23 @@ function WatchedCard({
 }): ReactElement | null {
   const card = player.cards[0];
   if (card === undefined) return null;
+  const patterns = oneToGo.map(prizeName).join(', ');
+  // One line on a wide page: the name whole, the tail gives way (./wideCards.css, 2026-12-08).
+  const tail = `· ${String(player.points)} pts${oneToGo.length > 0 ? ' · 1 to go' : ''}`;
   const heading = (
     <p className="watch-head">
       <strong>
         #{String(place)} {player.accountId}
       </strong>{' '}
-      · {String(player.points)} pts
-      {oneToGo.length > 0 ? (
-        <span className="watch-togo" title={oneToGo.map(prizeName).join(', ')}>
-          {' '}
-          · 1 to go<span className="watch-togo__names">: {oneToGo.map(prizeName).join(', ')}</span>
-        </span>
-      ) : null}
+      <span className="watch-tail" title={oneToGo.length > 0 ? `${tail}: ${patterns}` : tail}>
+        · {String(player.points)} pts
+        {oneToGo.length > 0 ? (
+          <span className="watch-togo" title={patterns}>
+            {' '}
+            · 1 to go<span className="watch-togo__names">: {patterns}</span>
+          </span>
+        ) : null}
+      </span>
     </p>
   );
   return (

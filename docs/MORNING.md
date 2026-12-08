@@ -41,8 +41,9 @@ Full royales through the preview, 20 players with bots, the default 5.5 s, on th
 
 ### Checks
 
-- Locally: typecheck, lint and format of the touched files; the unit tests of contracts, application, server and web (web files two at a time); browser spec in Chromium: `speedWindowBar.spec.ts`.
-- CI, Sweep (three parts) and CodeQL on the new head: in the final report.
+- Locally: typecheck, lint and format of the touched files; the unit tests of contracts, application, server and web (web files two at a time); browser specs in Chromium: `speedWindowBar.spec.ts`, then after the fixes below `drawControl.spec.ts` and `playerFit.spec.ts`.
+- On `6a0e618`: CodeQL 47993429502 green; CI 47993430548 red, two findings from the new shortest interval: `markingLabels.test.tsx` still expected "Timed (every 5 seconds)" (now 5.5), and `drawControl.spec.ts` set 2 s in the seed check, which raises it to the 5.5 s floor, beyond the spec's 5 s bound (it now sets 6 s, above the floor, so it still proves the set value is used). Sweep 47993428501: parts 1 and 2 green, part 3 one finding: `website-interlude-spectator` at 1280×720 and 1278×629, 2 of at least 4 watched cards in sight. Cause, reproduced on the preview: a watched card's head wrapped to two lines ("#1 Sweep_Player · 123 pts · 1 to go" on CI's fonts, when that player has one to go, which depends on the draw), and the cards' size counts a one-line head (owner decision of 2026-11-28), so the first row grew to 213 px and pushed the second out of its 400 px column. Now the head stays one line on a wide page: the name whole, the points and "1 to go" give way with an ellipsis (their whole text in the title and for screen readers). On the preview with that head: 4 of 4 whole at both sizes.
+- On the fix's head: CI, CodeQL and the sweep's re-check of `website-interlude-spectator` (probe, floors, axe): in the final report.
 
 ### Needs the owner's word
 

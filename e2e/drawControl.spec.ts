@@ -13,7 +13,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { startRun } from './quickTest.js';
 
-const INTERVAL_SEC = 2;
+// Above the shortest interval (5.5 s with the 3 s window, D12 of 2026-12-08), so the timed
+// draw shows the set value, not the floor it would be raised to.
+const INTERVAL_SEC = 6;
 
 const shown = (page: Page): Promise<number> =>
   page.getByTestId('draw-ticker').locator(':scope > *').count();

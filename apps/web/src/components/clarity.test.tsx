@@ -300,3 +300,19 @@ describe('the watched cards (D24)', () => {
     expect(screen.getByTestId('watch-card-bot-02')).toBeTruthy();
   });
 });
+
+// The sweep of 2026-12-08: a head that wrapped left two cards out of sight. On a wide page the
+// head is one line: the name whole, the tail (points, "1 to go") the part that gives way.
+describe('the watched card head (2026-12-08)', () => {
+  it('keeps the name apart from the tail that may give way, with the tail whole in its title', () => {
+    const watch = { top: ['bot-02'], cards: {}, oneToGo: { 'bot-02': ['fullCard'] } };
+    const view = playbackAt(result, 15);
+    render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
+    const head = screen.getByTestId('watch-card-bot-02').querySelector('.watch-head');
+    expect(head?.querySelector(':scope > strong')?.textContent).toBe('#1 bot-02');
+    const tail = head?.querySelector(':scope > .watch-tail');
+    const points = view.standings.find((p) => p.accountId === 'bot-02')?.points;
+    expect(tail?.getAttribute('title')).toBe(`· ${String(points)} pts · 1 to go: Full card`);
+    expect(tail?.textContent).toContain('1 to go: Full card');
+  });
+});
