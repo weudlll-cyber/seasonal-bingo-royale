@@ -144,6 +144,32 @@ Decisions of that day, as facts:
 - **Final result page.** The chat strip is 100 px high there at every window height (a local override of the kit's `--sk-dock-height`; a per-screen height is a kit wish). The buttons keep their own width, 44 px high, in one row with a small gap, in the order Back to the lobby (primary), Join the call, Verify this match; the row wraps as a whole, never one full-width stack. Places #1 to #3 show whole without scrolling at the sizes above.
 - **The result card.** Its heading names whose card and which round it is: "Your card · final" for a finalist, "Your card · round N · out in cut C" for a player out, who sees the card as it was at the end of their last round (its own draws, not the final's). A small "Winner's card" button shows the winner's final card and back; a spectator sees the winner's card with its heading. The server sends the winner's card to every viewer once the match is over.
 
+## The speed-window bar measured (2026-12-08)
+
+The bar's timing was measured, not judged by eye (decision of 2026-12-08: the bar runs the speed window ±100 ms from the landing on every draw a player can tap). The measurement plays full royales through the preview. It records for every draw, on the player's screen and the host console:
+
+- when the update's WebSocket frame came;
+- when the ball rendered;
+- every instance of the bar's animation, read from the animation's own timeline;
+- the tab's visibility;
+- every frame longer than 50 ms.
+
+The table is in docs/MORNING.md. Before the fix, every bar ran its full 3 s once shown, but it started late, 837 ms after the landing at the median on the player's screen. Two causes, both fixed:
+
+- **The bar was mounted twice per draw.** Its key held a time that an effect set after the render, so the bar started again once that effect ran: 373 ms later at the median on a busy page. Now the key is the draw itself.
+- **Everything counted from the render, not from the draw.** The ball rendered 473 ms (median, up to about a second) after the update reached the page: the page folds the log and renders the cards first. The room now stamps when a step's frame arrived. The landing hold, the ball's flight and the bar (with its wait) count from that moment (`useStartedAt`: the draw's new CSS animations get the arrival as their start time on the document timeline). A late render then shows them where they should already be.
+
+The same matches measured the pace of timed draws (D12 of 2026-12-08: the set interval is the real pace). At 5.5 s the draws came every 5.7 to 5.8 s at the median. The server's timed work polled every 250 ms, so a draw and its window close each waited for the next poll. Once the two waits together passed the 0.3 s margin, the next draw came late. Now the server wakes at the due time of its own timed work (docs/spec/02-software-architecture.md §5.3): the draws come every 5.50 s at the median (5.46 to 5.54 s for 90 % of them, read on the screen).
+
+`e2e/speedWindowBar.spec.ts` checks 20 consecutive draws on every run:
+
+- one bar per draw;
+- the landing 2.2 s after the draw's step arrived;
+- the run 3 s;
+- each within 100 ms.
+
+**The line under the machine** reads "Speed window: N s from when the ball lands", with the match's own window.
+
 ## Left for the owner
 
 Listed in docs/MORNING.md.

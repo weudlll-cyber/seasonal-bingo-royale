@@ -4,7 +4,8 @@
  * @brief  PgScheduler: timed match commands as rows in scheduled_actions (02 §5.3).
  *
  * Responsibility: `schedule` and `cancel` implement the engine's Scheduler port. The loop
- *                 polls every 250 ms, claims due rows with FOR UPDATE SKIP LOCKED and a
+ *                 wakes at the due time of each action this instance schedules and polls
+ *                 every 250 ms for the rest (D12 of 2026-12-08), claims due rows with FOR UPDATE SKIP LOCKED and a
  *                 30-second lease (safe with several instances), runs each through the
  *                 engine in due order, and marks it done. A failing action is retried up to
  *                 five times with a growing delay. Because pending work lives in the
@@ -35,7 +36,12 @@ interface ActionRow {
 
 export class PgScheduler implements Scheduler {
   private readonly owner = `sbr-${randomUUID()}`;
+  private run: ((action: ScheduledAction) => Promise<void>) | null = null;
   private timer: NodeJS.Timeout | null = null;
+  // When the armed timer fires; the earliest wake asked for while a tick runs.
+  private wakeAt = Number.POSITIVE_INFINITY;
+  private soonest = Number.POSITIVE_INFINITY;
+  private ticking = false;
   private running: Promise<void> | null = null;
 
   constructor(private readonly pool: DbPool) {}
@@ -50,6 +56,10 @@ export class PgScheduler implements Scheduler {
        VALUES ($1, $2, $3, to_timestamp($4 / 1000.0))`,
       [action.matchId, action.kind, JSON.stringify(payload), action.dueAt],
     );
+    // Its own actions run at their due time, not at the next poll: a timed draw and its
+    // window close each waited up to 250 ms, and the draws drifted past the set interval
+    // (D12 of 2026-12-08).
+    this.arm(action.dueAt);
   }
 
   async cancel(matchId: string, kind?: ActionKind): Promise<void> {
@@ -61,22 +71,53 @@ export class PgScheduler implements Scheduler {
   }
 
   start(run: (action: ScheduledAction) => Promise<void>): void {
-    const tick = (): void => {
-      this.running = this.runDue(run)
-        .catch((error: unknown) => {
-          console.error('[sbr] scheduler tick failed:', error);
-        })
-        .finally(() => {
-          if (this.timer !== null) this.timer = setTimeout(tick, POLL_MS);
-        });
-    };
-    this.timer = setTimeout(tick, POLL_MS);
+    this.run = run;
+    this.arm(Date.now() + POLL_MS);
   }
 
   async stop(): Promise<void> {
+    this.run = null;
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
+    this.wakeAt = Number.POSITIVE_INFINITY;
     await this.running;
+  }
+
+  // The next tick at `at` (epoch ms) unless one comes sooner. Ticks never overlap: a wake
+  // asked for during a tick is taken when it ends. The poll stays for other instances' rows.
+  private arm(at: number): void {
+    if (this.run === null) return;
+    if (this.ticking) {
+      this.soonest = Math.min(this.soonest, at);
+      return;
+    }
+    if (at >= this.wakeAt) return;
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.wakeAt = at;
+    this.timer = setTimeout(
+      () => {
+        this.tick();
+      },
+      Math.max(0, at - Date.now()),
+    );
+  }
+
+  private tick(): void {
+    const run = this.run;
+    this.timer = null;
+    this.wakeAt = Number.POSITIVE_INFINITY;
+    if (run === null) return;
+    this.ticking = true;
+    this.running = this.runDue(run)
+      .catch((error: unknown) => {
+        console.error('[sbr] scheduler tick failed:', error);
+      })
+      .finally(() => {
+        this.ticking = false;
+        const next = Math.min(Date.now() + POLL_MS, this.soonest);
+        this.soonest = Number.POSITIVE_INFINITY;
+        this.arm(next);
+      });
   }
 
   // Claims every due action (leases expire after 30 s, so a crashed instance's work is

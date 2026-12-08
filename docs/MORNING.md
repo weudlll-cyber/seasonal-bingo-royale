@@ -1,5 +1,55 @@
 # Morning sheet
 
+## 2026-12-08: the speed-window bar measured, the set interval is the pace (`feat/arena-polish`, draft PR #99)
+
+**Open <http://127.0.0.1:4490/preview/>** (the preview serves the branch, commit in the final report). Nothing on the VPS, no release, no tag, PR #99 not merged.
+
+### What to look at
+
+- **A timed royale as a player** (default 5.5 s): the bar appears full when the ball lands and runs the whole 3 s on every draw, also on a busy screen. Only the last draw of a round can lose the bar's last moments to "Round over" (see below).
+- **The line under the machine**: "Speed window: 3 s from when the ball lands" (the match's own window).
+- **The pace**: a draw every 5.5 s, as set. The new-match form refuses less than 5.5 s with the reason ("Draws need at least 5.5 seconds between them: the ball lands, the longest tap time runs, then 0.3 seconds.").
+
+### Done
+
+- **D12, the set interval is the real pace** (`312c509`; docs/spec/01-game-design.md §5 D12, docs/concepts/admin-values.md). The shortest interval is the landing plus the longest tap time (the speed window or the auto-mark delay, whichever is longer) plus 0.3 s, at least 2 s. **The new lowest interval is 5.5 s** with the 3 s window (7.5 s with a 5 s auto-mark delay). The defaults of the four realtime rulesets and the organizer's quick and normal speeds are 5.5 s, relaxed 8 s. The scheduler plans each timed draw one interval after the previous one's planned time, so a late draw does not delay the ones after it.
+- **The server's timed work runs on time** (this commit; docs/spec/02-software-architecture.md §5.3). The measurement showed the draws at 5.7 to 5.8 s instead of 5.5 s: the timed work polled every 250 ms, so a draw and its window close each waited for the next poll, and together they passed the 0.3 s margin. The server now wakes at the due time of its own timed work; the poll stays for other instances. After the fix: 5.50 s at the median.
+- **The bar starts at the landing** (`f626596`). Two causes of a late start, both fixed: the bar was mounted twice per draw (its key held a time an effect set after the render, so it started again 373 ms later at the median), and the landing counted from the render, which came 473 ms (median, up to about 1 s) after the update reached the page. Now the key is the draw, the room stamps when a step's frame arrived, and the landing, the ball's flight and the bar count from that moment.
+- **The line under the machine** reads "Speed window: N s from when the ball lands", with the match's window.
+- **The check stays in the suite** (`f43019a`): `e2e/speedWindowBar.spec.ts` follows 20 consecutive host draws on a player's screen: one bar per draw, the landing 2.2 s after the draw's step arrived, the run 3 s, each within 100 ms.
+
+### Measured
+
+Full royales through the preview, 20 players with bots, the default 5.5 s, on the player's screen and the host console at once. A bar's run is from its animation's own timeline; "start − landing" compares the bar's start with the draw's frame + 2.2 s. The frame times come from the measuring script, whose busy loop stamps a frame up to about 80 ms after the page got it, hence the small negative values.
+
+| Match                                           | Draws | Screen | Bars | Run min | Run median | Run max | Start − landing      | Outside 2900–3100 ms         |
+| ----------------------------------------------- | ----- | ------ | ---- | ------- | ---------- | ------- | -------------------- | ---------------------------- |
+| Before the fix, timed (old code)                | 221   | player | 115  | 2268    | 3000       | 3000    | median 837, max 1846 | the late start; causes fixed |
+| QMR75C, timed, 23.0 min                         | 220   | player | 220  | 2728    | 3000       | 3000    | −84 to −1            | 1, the round's end           |
+|                                                 |       | host   | 220  | 3000    | 3000       | 3000    | −81 to −1            | none                         |
+| GHH3G9, timed, 22.8 min                         | 221   | player | 221  | 2867    | 3000       | 3000    | −39 to 0             | 1, the round's end           |
+|                                                 |       | host   | 221  | 3000    | 3000       | 3000    | −44 to −1            | none                         |
+| GDM995, host draws, 22.9 min                    | 220   | player | 220  | 3000    | 3000       | 3000    | −63 to +1            | none                         |
+|                                                 |       | host   | 220  | 3000    | 3000       | 3000    | −62 to +1            | none                         |
+| JASDNK, timed, with the scheduler fix, 22.1 min | 223   | player | 223  | 2790    | 3000       | 3000    | −41 to 0             | 2, the round's end           |
+|                                                 |       | host   | 223  | 3000    | 3000       | 3000    | −42 to 0             | none                         |
+
+- **Every bar outside 2900 to 3100 ms is the last draw of a round** (2728, 2867, 2811 and 2790 ms; the next draw came 25 s later, after the pause). The server ends the round at the window's close on its own clock; on these draws the update reached the player's page 130 to 270 ms after the server's draw (the page was busy: long frames of 550 to 1230 ms in the headless browser just before), so its bar would have ended that much after the server's close, and "Round over" replaced it 130 to 270 ms before its end. A tap then would not have counted: the server's window was already closed. Not changed: closing later would change the rule.
+- **The pace** (draw to draw, within rounds, read on the host's screen): timed before the scheduler fix 5804 ms (QMR75C) and 5691 ms (GHH3G9) at the median; after it 5502 ms (5460 to 5536 ms for 90 % of the draws, 5415 to 5624 ms in all). The host-draw match ran at 5930 ms: the script's host pressed "Draw next" up to 0.6 s after it unlocked.
+- Tab visibility did not change in any match; one bar per draw everywhere.
+- A first host-draw match (H9AUXW) was aborted: the measuring script asked to draw about three times a second and reached the API's 120 calls a minute, so no draw got through. It now asks at most every 0.6 s.
+
+### Checks
+
+- Locally: typecheck, lint and format of the touched files; the unit tests of contracts, application, server and web (web files two at a time); browser spec in Chromium: `speedWindowBar.spec.ts`.
+- CI, Sweep (three parts) and CodeQL on the new head: in the final report.
+
+### Needs the owner's word
+
+- **Stored presets** in an existing database keep their old speeds (the organizer's quick 4 s, normal 5 s). A match made from one is raised to 5.5 s; saving such a preset is refused until its quick speed is raised. Proposal: leave it (the admin sees the reason) or raise stored values once on the next update.
+- **The network time** of a draw is not counted: a page that gets the update late starts the bar late by that much, and the bar's end then comes after the server's close (the round's end above shows it). Proposal: send the server's draw time with the step and count from it with the clock offset the page already keeps; the bar would then end with the server's window.
+- Noticed, not changed: `Simulation.tsx` falls back to a 5 s interval (`?? 5`) where the server's value is missing.
+
 ## 2026-12-07 (night): the owner's third look (`feat/arena-polish`, draft PR #99)
 
 **Open <http://127.0.0.1:4490/preview/>** (the preview serves the branch, commit in the final report). Nothing on the VPS, no release, no tag, PR #99 not merged.
