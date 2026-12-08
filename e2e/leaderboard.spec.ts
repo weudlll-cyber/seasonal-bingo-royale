@@ -39,9 +39,9 @@ test.afterEach(async ({ browser }) => {
 });
 
 // The worst case of the match below: a row is certain once all 75 numbers are drawn, one
-// every 4 s, after the 10 s countdown, with half a minute to spare (CI run 44959191596: the
+// every 5.5 s, after the 10 s countdown, with half a minute to spare (CI run 44959191596: the
 // first row came with number 44, past a fixed 180 s).
-const TO_THE_END_MS = 10_000 + 75 * 4_000 + 30_000;
+const TO_THE_END_MS = 10_000 + 75 * 5_500 + 30_000;
 
 test('a played match shows on the profile and gives no league points with bots', async ({
   browser,
@@ -55,14 +55,14 @@ test('a played match shows on the profile and gives no league points with bots',
   await signIn(one, 'player-1');
   await signIn(two, 'player-2');
   // A classic match with the leaderboard switch on: one round, over at the first row, drawn
-  // by the server every 4 s, the shortest gap (D12; host presses waited ~5 s each for the
+  // by the server every 5.5 s, the shortest gap (D12; host presses waited ~5 s each for the
   // D13 lock plus WebKit's round trips and ran past the timeout).
   const code = await hostMatch(host, {
     title: 'League check',
     gameType: 'classic',
     prizes: ['rows-1'],
     drawMode: 'auto',
-    intervalSec: 4,
+    intervalSec: 5.5,
     missed: 'autoMarkAfter',
     maxPlayers: 20,
     leaderboard: true,

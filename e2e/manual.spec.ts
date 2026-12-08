@@ -78,7 +78,7 @@ async function tapInsideWindow(page: Page): Promise<Set<string>> {
 test('tapping: drawn marks, undrawn is refused, a missed number is marked after 3 s', async ({
   page,
 }) => {
-  // Realtime pace: one draw every 5 s (ruleset drawIntervalMs), so the round takes time.
+  // Realtime pace: one draw every 5.5 s (ruleset drawIntervalMs), so the round takes time.
   test.setTimeout(180_000);
   await startRun(page, { gameType: 'classic', seed: 'e2e-manual', bots: 3, marking: 'manual' });
   const feedback = page.getByTestId('owner-feedback');

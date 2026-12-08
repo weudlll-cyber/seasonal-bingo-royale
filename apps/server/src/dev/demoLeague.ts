@@ -16,7 +16,7 @@
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/12-testing-strategy.md §8
  */
 import type { MatchEngine } from '@sbr/application';
-import { START_COUNTDOWN_MS } from '@sbr/contracts';
+import { shortestDrawIntervalMs, START_COUNTDOWN_MS } from '@sbr/contracts';
 import type { FastifyInstance } from 'fastify';
 
 import { deleteAccount, ensureDevAccount } from '../auth/accounts.js';
@@ -56,8 +56,8 @@ async function startDemoLeague(deps: DemoDeps): Promise<string[]> {
         title: `Demo league ${String(n)}`,
         gameType: 'royale',
         drawMode: 'auto',
-        // The shortest gap: the 3 s speed window and the 3 s mark delay + 1 s (D12).
-        drawIntervalMs: 4_000,
+        // The shortest gap for the 3 s speed window and the 3 s mark delay (D12).
+        drawIntervalMs: shortestDrawIntervalMs(3_000, 3_000),
         missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
         countsForLeaderboard: true,
         maxPlayers: DEMO_NAMES.length,

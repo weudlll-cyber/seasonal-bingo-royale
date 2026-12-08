@@ -9,7 +9,7 @@
  *                 window, the delay the owner's cards are computed with (the owner's
  *                 later taps are not known before playback, so noAutoMark uses the
  *                 default delay), and the timed-draw gap kept inside the allowed range,
- *                 which starts 1 s after the longest tap time (D10, D12); asynchronous
+ *                 which starts at landing + longest tap time + 0.3 s (D10, D12); asynchronous
  *                 matches have their own range (01 §5); and when a draw's ball has landed,
  *                 where its speed window and missed-number delay start (01 §6).
  * Depends on:     @sbr/contracts, @sbr/domain (types)
@@ -36,8 +36,9 @@ export function chosenMissedNumbers(
   return { kind: 'autoMarkAfter', delayMs: Math.max(speedWindowMs, rule.delayMs) };
 }
 
-// Allowed timed-draw gap: from 1 s after the match's longest tap time (D12; so the round
-// end and classic prizes are decided before the next number, D10) to the realtime max;
+// Allowed timed-draw gap: from the landing + the match's longest tap time + 0.3 s (D12,
+// 2026-12-08; so the set interval is the real pace, and the round end and classic prizes are
+// decided before the next number, D10) to the realtime max;
 // an asynchronous match draws every minute to every day (01 §5).
 export function drawRange(
   speedWindowMs: number,

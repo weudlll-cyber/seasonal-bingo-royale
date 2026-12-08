@@ -20,7 +20,8 @@ export interface Combo extends Omit<NewMatch, 'title'> {
 }
 
 // The fast test profile (development only): a short royale, 8 players in every match, timed
-// draws at the shortest interval the missed-number rule allows (D12: 3 s + 1 s).
+// draws at the shortest interval the missed-number rule allows (D12: landing 2.2 s + 3 s +
+// 0.3 s, 2026-12-08).
 export const FIELD = 8;
 const FAST = { fast: true, maxPlayers: FIELD } as const;
 
@@ -29,7 +30,7 @@ export const COMBOS: readonly Combo[] = [
     name: 'royale-timed',
     gameType: 'royale',
     drawMode: 'auto',
-    intervalSec: 4,
+    intervalSec: 5.5,
     missed: 'autoMarkAfter',
     switches: true,
     ...FAST,
@@ -47,7 +48,7 @@ export const COMBOS: readonly Combo[] = [
     name: 'classicSeasons-timed',
     gameType: 'classicSeasons',
     drawMode: 'auto',
-    intervalSec: 4,
+    intervalSec: 5.5,
     missed: 'noAutoMark',
     switches: false,
     ...FAST,
@@ -64,7 +65,7 @@ export const COMBOS: readonly Combo[] = [
     name: 'classic-timed',
     gameType: 'classic',
     drawMode: 'auto',
-    intervalSec: 4,
+    intervalSec: 5.5,
     missed: 'autoMarkAfter',
     prizes: ['fullCard'],
     switches: false,

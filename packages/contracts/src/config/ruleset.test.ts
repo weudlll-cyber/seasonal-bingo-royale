@@ -15,7 +15,10 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_PRIZE_SELECTION,
   DEFAULT_RULESETS,
+  DRAW_ANIMATION_MAX_MS,
+  REALTIME_DRAW_INTERVAL_MS,
   RulesetSchema,
+  shortestDrawIntervalMs,
   classicRealtimeDefault,
   classicSeasonsRealtimeDefault,
   royaleAsyncDefault,
@@ -74,6 +77,27 @@ describe('RulesetSchema — defaults', () => {
       expect(ruleset.defaultPrizes).toEqual([...DEFAULT_PRIZE_SELECTION]);
       expect(ruleset.countsForLeaderboard).toBe(false);
     }
+  });
+
+  // D12 of 2026-12-08: the set interval is the real pace, so no default lies below it.
+  it('every realtime interval leaves room for the landing, the window and 0.3 s', () => {
+    for (const ruleset of everyDefault) {
+      const shortest = shortestDrawIntervalMs(ruleset.marking.speedWindowMs, null);
+      expect(ruleset.draws.intervalMsRealtime).toBeGreaterThanOrEqual(shortest);
+    }
+  });
+});
+
+describe('shortestDrawIntervalMs (D12, 2026-12-08)', () => {
+  it('is the landing + the longest tap time + 0.3 s', () => {
+    expect(shortestDrawIntervalMs(3_000, null)).toBe(DRAW_ANIMATION_MAX_MS + 3_300);
+    expect(shortestDrawIntervalMs(3_000, 5_000)).toBe(DRAW_ANIMATION_MAX_MS + 5_300);
+  });
+
+  it('counts a landing of half the interval when that is shorter, never below 2 s', () => {
+    // 1 s window: I = I / 2 + 1.3 s gives 2.6 s, its landing 1.3 s.
+    expect(shortestDrawIntervalMs(1_000, null)).toBe(2_600);
+    expect(shortestDrawIntervalMs(500, null)).toBe(REALTIME_DRAW_INTERVAL_MS.min);
   });
 });
 

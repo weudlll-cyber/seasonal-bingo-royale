@@ -482,7 +482,7 @@ async function royaleToResult(host: Page, player: Page, stack: WebsiteStack): Pr
     title: 'Sweep divider',
     gameType: 'royale',
     drawMode: 'auto',
-    drawIntervalMs: 4_000,
+    drawIntervalMs: 5_500,
     missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
     countsForLeaderboard: false,
     maxPlayers: 16,

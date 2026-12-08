@@ -25,7 +25,7 @@ test.afterEach(async ({ browser }) => {
 });
 
 test('verify a finished match from the final screen', async ({ browser }, info) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   const context = await browser.newContext();
   const host = await context.newPage();
   await signIn(host, 'host');
@@ -33,9 +33,9 @@ test('verify a finished match from the final screen', async ({ browser }, info) 
     title: 'Verify me',
     gameType: 'classic',
     prizes: ['rows-1'],
-    // Timed draws every 4 s: the shortest gap (the 3 s speed window + 1 s, D12).
+    // Timed draws every 5.5 s: the shortest gap (landing 2.2 s, the 3 s window, 0.3 s; D12).
     drawMode: 'auto',
-    intervalSec: 4,
+    intervalSec: 5.5,
     missed: 'noAutoMark',
     // More cards, an earlier first row: about 23 numbers on average, at most ~35.
     maxPlayers: 60,
@@ -48,9 +48,9 @@ test('verify a finished match from the final screen', async ({ browser }, info) 
     await expect(early.getByTestId('verify-not-over')).toBeVisible();
     await expect(early.getByTestId('verify-seed')).toHaveCount(0);
     await early.close();
-    // The server draws until the first row ends the match (at most ~35 numbers × 4 s).
+    // The server draws until the first row ends the match (at most ~35 numbers × 5.5 s).
     const end = host.getByTestId('end-actions');
-    await expect(end).toBeVisible({ timeout: 180_000 });
+    await expect(end).toBeVisible({ timeout: 240_000 });
     await host.getByTestId('verify-link').click();
     const verdict = host.getByTestId('verify-verdict');
     await expect(verdict).toHaveAttribute('data-verified', 'true');

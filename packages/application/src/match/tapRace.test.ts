@@ -19,8 +19,9 @@ import type { MatchEngine } from './engine.js';
 import { fakeEngine } from './fakes.js';
 
 const PEOPLE = ['p1', 'p2', 'p3'];
-// A host draw's window closes once its ball has landed and the 3 s window ran (01 §6).
-const NEXT_DRAW_MS = DRAW_ANIMATION_MAX_MS + 3_000;
+// A host draw's window closes once its ball has landed and the 3 s window ran (01 §6); the
+// next draw unlocks at the default interval, 0.3 s later (D12, D13, 2026-12-08).
+const NEXT_DRAW_MS = DRAW_ANIMATION_MAX_MS + 3_000 + 300;
 
 // A host-drawn classic match with three people and bots, running. Every append records its
 // event types in `batches`; after `hold()` appends wait until `open()`, and `started` resolves

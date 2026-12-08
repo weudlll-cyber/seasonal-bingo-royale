@@ -176,12 +176,12 @@ async function startRound(deps: FlowDeps, matchId: string): Promise<void> {
 }
 
 // The first timed draw from now (a round's first, or after switching to timed draws): one
-// interval away; an asynchronous one outside the quiet hours, with its planned time (01 §5).
+// interval away; an asynchronous one outside the quiet hours (01 §5). Both carry their
+// planned time, which the next timed draw is counted from.
 export function firstTimedDraw(record: MatchRecord, now: number): ScheduledAction {
   const matchId = record.id;
   const c = cadenceOf(record);
-  if (c === null) return { matchId, kind: 'draw', dueAt: now + record.settings.drawIntervalMs };
-  const dueAt = firstAsyncDraw(now, c);
+  const dueAt = c === null ? now + record.settings.drawIntervalMs : firstAsyncDraw(now, c);
   return { matchId, kind: 'draw', dueAt, plannedAt: dueAt };
 }
 
@@ -219,7 +219,7 @@ export function canDraw(m: LoadedMatch): boolean {
   return round.windowClosedThrough === round.draws.length - 1;
 }
 
-// `plannedAt`: an asynchronous timed draw's planned time, passed on to its window close.
+// `plannedAt`: a timed draw's planned time, passed on to its window close.
 export async function draw(deps: FlowDeps, matchId: string, plannedAt?: number): Promise<boolean> {
   const before = await deps.runner.current(matchId);
   if (!canDraw(before)) return false;
@@ -263,8 +263,11 @@ async function closeWindow(deps: FlowDeps, action: ScheduledAction): Promise<voi
   await deps.scheduler.schedule(nextTimedDraw(m, drawIndex, deps.clock.now(matchId), action));
 }
 
-// The timed draw after draw `drawIndex`: one interval after it (realtime), or after its
-// planned time with quiet hours and the catch-up after downtime (async, 06 §6).
+// The timed draw after draw `drawIndex`: one interval after its planned time, so a draw that
+// ran a little late does not delay the ones after it and the set interval is the real pace
+// (realtime, D12 of 2026-12-08: the window has closed before then); a draw behind by more
+// than that starts the count again from now. Asynchronous: with quiet hours and the catch-up
+// after downtime (06 §6).
 function nextTimedDraw(
   m: LoadedMatch,
   drawIndex: number,
@@ -273,15 +276,12 @@ function nextTimedDraw(
 ): ScheduledAction {
   const matchId = m.record.id;
   const drawnAt = m.drawTimes[drawIndex] ?? now;
+  const plannedAt = close.plannedAt ?? drawnAt;
   const c = cadenceOf(m.record);
   if (c === null) {
-    return {
-      matchId,
-      kind: 'draw',
-      dueAt: Math.max(now, drawnAt + m.record.settings.drawIntervalMs),
-    };
+    const dueAt = Math.max(now, plannedAt + m.record.settings.drawIntervalMs);
+    return { matchId, kind: 'draw', dueAt, plannedAt: dueAt };
   }
-  const plannedAt = close.plannedAt ?? drawnAt;
   const next = nextAsyncDraw({ plannedAt, drawnAt, now, cadence: c, catchUp: ASYNC_CATCH_UP });
   return { matchId, kind: 'draw', ...next };
 }

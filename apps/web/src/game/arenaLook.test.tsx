@@ -58,6 +58,12 @@ describe('last numbers', () => {
     expect(screen.getByTestId('draw-newest').getAttribute('data-item')).toBe('2');
   });
 
+  // 2026-12-08: the window runs from the landing, with the match's own length.
+  it('names the speed window from when the ball lands, with the configured seconds', () => {
+    render(<LastNumbers draws={DRAWS} speedWindowMs={4500} showWindow paused={false} />);
+    expect(screen.getByText('Speed window: 4.5 s from when the ball lands')).toBeTruthy();
+  });
+
   it('keeps every draw as a child of the ticker, as the plain ticker does (the play-throughs count them)', () => {
     render(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused={false} />);
     expect(screen.getByTestId('draw-ticker').children).toHaveLength(DRAWS.length);

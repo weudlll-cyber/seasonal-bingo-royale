@@ -67,7 +67,7 @@ Complete blueprint for implementation by Claude Code. The code follows it; what 
 |---|---|---|
 | D10 | Last number and classic prizes | A round's last number stays tappable inside its speed window; a classic prize is decided when the window of the draw that first completes it closes and goes to everyone who has it by then ([01](01-game-design.md) §3a.1, §6). |
 | D11 | Royale multiplier | The royale default stages use the stage multiplier 1 ([01](01-game-design.md) §7.2). |
-| D12 | Shortest timed-draw interval | 1 s longer than the match's longest tap time (speed window, or the missed-number delay when “mark after N s” is chosen); enforced in the create form, the host's live seconds field and the server ([01](01-game-design.md) §5). |
+| D12 | Shortest timed-draw interval | The set interval is the real pace (2026-12-08): at least the ball's landing + the match's longest tap time (speed window, or the missed-number delay when “mark after N s” is chosen) + 0.3 s, 5.5 s with the 3 s window; timed draws come exactly one interval apart; enforced in the create form, the host's live seconds field and the server ([01](01-game-design.md) §5). Until 2026-12-08: the longest tap time + 1 s. |
 | D13 | Host draws | Draw next stays locked for the match's timed interval since the last draw and shows the remaining seconds; the server refuses an early draw ([01](01-game-design.md) §5). |
 | D14 | Pause between royale rounds | Chosen at creation: wait N seconds (default 15 since D21, minimum 3) or the host starts the next round ([01](01-game-design.md) §7.1). |
 | D15 | Cut screen button | “Keep playing” for a survivor, “Watch” for an eliminated player ([01](01-game-design.md) §13). |

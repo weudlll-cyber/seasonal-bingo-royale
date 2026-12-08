@@ -15,7 +15,8 @@ import { presetFields } from './presetFields.js';
 describe('the Organizer part of a preset', () => {
   it('starts from today: the ruleset interval as normal, 2 to 200 players, every start', () => {
     const live = organizerDefaults(royaleRealtimeDefault);
-    expect(live.speedsMs).toEqual({ relaxed: 8_000, normal: 5_000, quick: 4_000 });
+    // Quick stays at the shortest interval, 5.5 s (D12, 2026-12-08).
+    expect(live.speedsMs).toEqual({ relaxed: 8_000, normal: 5_500, quick: 5_500 });
     expect(live.players).toEqual({ min: 2, max: 200, start: 20 });
     expect(live.starts).toEqual({ now: true, at: true, whenFull: true });
     expect(organizerDefaults(royaleAsyncDefault).speedsMs).toEqual({
@@ -38,8 +39,8 @@ describe('the Organizer part of a preset', () => {
   });
 
   it('checks a speed against the mode and the shortest interval (D12)', () => {
-    expect(speedProblem(royaleRealtimeDefault, 4_000)).toBeNull();
-    expect(speedProblem(royaleRealtimeDefault, 3_000)).not.toBeNull();
+    expect(speedProblem(royaleRealtimeDefault, 5_500)).toBeNull();
+    expect(speedProblem(royaleRealtimeDefault, 5_000)).not.toBeNull();
     expect(speedProblem(royaleAsyncDefault, 5_000)).not.toBeNull();
   });
 
@@ -54,7 +55,7 @@ describe('the Organizer part of a preset', () => {
     expect(own.find((f) => f.path === 'organizer.speedsMs.quick')).toMatchObject({
       unit: 's',
       scale: 1000,
-      min: 4_000,
+      min: 5_500,
       max: 60_000,
     });
     const away = presetFields(royaleAsyncDefault, organizerDefaults(royaleAsyncDefault));

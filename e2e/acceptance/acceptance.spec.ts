@@ -34,8 +34,8 @@ interface Combo {
 }
 
 const GAME_TYPES: readonly GameType[] = ['royale', 'classicSeasons', 'classic'];
-// The fastest timed draws allowed: one second more than the 3 s speed window (D10).
-const TIMED_SEC = 4;
+// The fastest timed draws allowed: landing 2.2 s, the 3 s speed window, 0.3 s (D12, 2026-12-08).
+const TIMED_SEC = 5.5;
 const SCREENS = path.join(REPO_ROOT, 'reports', 'screens', 'latest', 'acceptance');
 
 function combos(): Combo[] {

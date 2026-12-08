@@ -70,7 +70,8 @@ describe('the Organizer starts a match from a preset (admin-area §3)', () => {
     const royale = list.find((p) => p.id === 'royale-realtime');
     expect(royale).toMatchObject({
       name: 'Battle royale',
-      speedsMs: { relaxed: 8_000, normal: 5_000, quick: 4_000 },
+      // Quick stays at the shortest interval, 5.5 s (D12, 2026-12-08).
+      speedsMs: { relaxed: 8_000, normal: 5_500, quick: 5_500 },
       players: { min: 2, max: 200, start: 20 },
     });
     expect(royale?.['ruleset']).toBeUndefined();
@@ -92,7 +93,7 @@ describe('the Organizer starts a match from a preset (admin-area §3)', () => {
       'SELECT draw_interval_ms, ruleset_name FROM sbr.matches WHERE code = $1',
       [r.json<{ code: string }>().code],
     );
-    expect(row.rows[0]).toEqual({ draw_interval_ms: 4_000, ruleset_name: 'royale-realtime' });
+    expect(row.rows[0]).toEqual({ draw_interval_ms: 5_500, ruleset_name: 'royale-realtime' });
   });
 
   it('refuses what the preset decides or does not allow', async () => {

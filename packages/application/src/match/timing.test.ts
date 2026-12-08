@@ -5,7 +5,7 @@
  *
  * Responsibility: the missed-number rule defaults to the auto-mark after the default delay
  *                 and never auto-marks inside the speed window; a timed-draw gap is kept
- *                 between 1 s after the longest tap time and the realtime maximum; the
+ *                 between landing + longest tap time + 0.3 s and the realtime maximum; the
  *                 owner's cards are computed with the chosen delay, or the default one; a
  *                 draw's ball lands (and its window opens) after half the shortest gap, at
  *                 most 2.2 s: live, host draws, asynchronous catch-up.
@@ -49,12 +49,22 @@ describe('the missed-number rule (D9)', () => {
 describe('the timed-draw gap (D12)', () => {
   const missed = { kind: 'autoMarkAfter', delayMs: 5_000 } as const;
 
-  it('is at least 1 s after the longest tap time and at most the realtime maximum', () => {
-    expect(withinDrawRange(1_000, WINDOW, missed)).toBe(6_000);
+  // 2026-12-08: the landing, the longest tap time, then 0.3 s; at most the realtime maximum.
+  it('is at least the landing plus the longest tap time plus 0.3 s', () => {
+    expect(withinDrawRange(1_000, WINDOW, missed)).toBe(DRAW_ANIMATION_MAX_MS + 5_000 + 300);
     expect(withinDrawRange(10 * 60_000, WINDOW, missed)).toBe(REALTIME_DRAW_INTERVAL_MS.max);
     expect(withinDrawRange(8_000, WINDOW, missed)).toBe(8_000);
-    // Without the auto-mark the longest tap time is the speed window.
-    expect(withinDrawRange(1_000, WINDOW, { kind: 'noAutoMark' })).toBe(WINDOW + 1_000);
+    // Without the auto-mark the longest tap time is the speed window: 5.5 s.
+    expect(withinDrawRange(1_000, WINDOW, { kind: 'noAutoMark' })).toBe(5_500);
+  });
+
+  it('leaves the whole window, landing included, inside every allowed interval', () => {
+    const shortest = withinDrawRange(1_000, WINDOW, { kind: 'noAutoMark' });
+    const landing = landingOf({
+      settings: { drawMode: 'auto', drawIntervalMs: shortest },
+      ruleset: { mode: 'realtime' },
+    });
+    expect(landing + WINDOW).toBeLessThan(shortest);
   });
 });
 

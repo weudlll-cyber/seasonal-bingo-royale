@@ -56,7 +56,7 @@ test('an eliminated player has no card to tap and sends no mark', async ({ brows
     title: 'Eliminated cannot mark',
     gameType: 'royale',
     drawMode: 'auto',
-    intervalSec: 4,
+    intervalSec: 5.5,
     // Nothing is marked for a player who does not tap: they stay at 0 points.
     missed: 'noAutoMark',
     // The host starts each next round, so the test reads the cut screen before round 2.

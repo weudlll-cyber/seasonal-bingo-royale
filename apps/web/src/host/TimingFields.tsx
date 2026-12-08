@@ -6,8 +6,9 @@
  * Responsibility: the start rule, only the starts the preset allows (I start it; a set time at
  *                 least a minute ahead with "Start automatically at the start time", default off,
  *                 D16; when full; 01 §7.6); the shortest timed-draw interval for the game type and
- *                 missed-number rule (shared rule from @sbr/contracts: 1 s over the longest tap
- *                 time) with a plain message below it; the royale pause ("Wait a few seconds", N
+ *                 missed-number rule (shared rule from @sbr/contracts: the landing, the longest
+ *                 tap time and 0.3 s, 2026-12-08) with a plain message below it; the royale
+ *                 pause ("Wait a few seconds", N
  *                 in the server's range, or "I start each round myself"); the start countdown as
  *                 the server sends it. Ranges come from the session's limits (admin-area §8 (m));
  *                 the server enforces both too. Every option fits a 390 px phone.
@@ -54,7 +55,7 @@ export function rulesetIntervalMs(gameType: GameType): number {
 // The plain message for seconds below the shortest interval (D12), or null when fine.
 export function intervalProblem(chosenMs: number, shortestMs: number): string | null {
   if (chosenMs >= shortestMs) return null;
-  return `Draws need at least ${secondsText(shortestMs)} seconds between them: 1 second more than the longest tap time.`;
+  return `Draws need at least ${secondsText(shortestMs)} seconds between them: the ball lands, the longest tap time runs, then 0.3 seconds.`;
 }
 
 export type RoundPauseChoice =

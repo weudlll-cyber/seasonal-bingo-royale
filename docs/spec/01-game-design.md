@@ -149,7 +149,7 @@ flag on.
 
 | Mode | Default draw interval | Allowed range |
 |---|---|---|
-| Realtime | 5 s | 2 s – 60 s |
+| Realtime | 5.5 s (D12, 2026-12-08) | 2 s – 60 s |
 | Asynchronous | 15 min | 1 min – 24 h |
 
 - Asynchronous matches may define **quiet hours** (no draws, e.g. 00:00–07:00 in the match’s time zone).
@@ -159,7 +159,12 @@ flag on.
   - `host` — the next item is drawn only when the host presses **Draw next**.
 
   The host can switch between the two modes at any time during the match, and change the `auto` interval. This applies to all three game types, realtime and asynchronous. The speed window (§6) always starts when a draw becomes visible: when its ball has landed (§13; **owner decision of 2026-12-07**). The draw order never depends on timing or mode: it is fixed by the match seed (§9).
-- **Shortest interval (D12):** the timed-draw interval of a realtime match is at least 1 second longer than the match's longest tap time: max(speed window, the missed-number delay when “mark after N s” is chosen) + 1 s, and never below the 2 s of the table. The create form and the host's live seconds field refuse a shorter value with a plain message; the server keeps the interval in range as well.
+- **Shortest interval (D12, decision of 2026-12-08):** the interval the host sets is the real pace. A timed draw comes exactly one interval after the previous one was due (a draw that ran a little late does not push the ones after it). So the interval of a realtime match is at least the ball's landing, then the match's longest tap time, then 0.3 s:
+  - the landing is the draw animation (§13: at most 2.2 s, at most half the interval);
+  - the longest tap time is max(speed window, the missed-number delay when “mark after N s” is chosen);
+  - the interval is never below the 2 s of the table.
+
+  With the 3 s window that is 5.5 s, which is now the default interval of every realtime ruleset. The create form and the host's live seconds field refuse a shorter value with a plain message; the server keeps the interval in range as well. A preset stored before this change keeps its speeds, and a match created from it gets the shortest interval instead (until 2026-12-08 the rule was the longest tap time + 1 s, 4 s with the 3 s window, and the real pace was the later of the interval and landing + window).
 - **Host draws keep the timed pace (D13):** with `host` draws, Draw next stays locked until the moment the next number would have been drawn under timed draws — the match's interval since the round's last draw (so never shorter than D12). The button shows the remaining seconds. The server refuses a draw that comes too early. The round's first draw is not locked.
 - Every drawn number is shown with its column letter (e.g. “G 52”); a drawn season symbol is shown as its icon.
 

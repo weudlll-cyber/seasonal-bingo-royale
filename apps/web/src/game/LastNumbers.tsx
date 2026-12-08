@@ -63,8 +63,8 @@ export function LastNumbers({
   );
 }
 
-// "Speed window: 3 s after each draw": under the row on a phone, under the machine on a wide page
-// (./WideBall).
+// "Speed window: 3 s from when the ball lands", with the match's own window (2026-12-08):
+// under the row on a phone, under the machine on a wide page (./WideBall).
 export function SpeedWindowLine({
   speedWindowMs,
 }: {
@@ -72,7 +72,7 @@ export function SpeedWindowLine({
 }): ReactElement {
   return (
     <p className="sbr-muted last-window">
-      Speed window: {secondsText(speedWindowMs)} s after each draw
+      Speed window: {secondsText(speedWindowMs)} s from when the ball lands
     </p>
   );
 }
