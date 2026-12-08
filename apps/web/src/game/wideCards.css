@@ -139,9 +139,18 @@
    digits: 1.45 of the type size wide, 1.2 high) inside its 2 px ring, centred. Where the row is
    lower than that, the round box reaches into the gaps above and below (negative margins), so
    the card keeps its height and all four stay whole (picture review of 2026-12-08: flat ovals and
-   balls smaller than their numbers at 1278x629; e2e/seasonIcons.spec.ts). */
+   balls smaller than their numbers at 1278x629; e2e/seasonIcons.spec.ts). It never reaches the
+   next row's digits (their middle, ±0.45 of the type size, one row and 2 px away): in the lowest
+   rows (1024x600 under the chat strip, the sweep's "text covered") the number is at its floor
+   and the ball gives way after it, as the owner's rule says. */
 .wide .watch-card > div > div > div {
-  --cell-round: max(var(--cell-size), calc(1.45 * var(--cell-font) + 4px));
+  --cell-round: max(
+    var(--cell-size),
+    min(
+      calc(1.45 * var(--cell-font) + 4px),
+      calc(2 * (var(--cell-size) + 2px) - 0.9 * var(--cell-font))
+    )
+  );
 
   justify-self: center;
   width: var(--cell-round) !important;

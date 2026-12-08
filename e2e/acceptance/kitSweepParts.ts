@@ -4,8 +4,8 @@
  * @brief  What the sweep is told is meant: text sizes and target sizes that follow their component.
  *
  * Responsibility: the kit probe's intended text sizes (the ball, the cells, the arena look's captions,
- *                 the type scale of 2026-12-06) and intended target sizes (the 42 px cells of K18),
- *                 each with its owner decision.
+ *                 the type scale of 2026-12-06, a ranked row's name that gives way) and intended
+ *                 target sizes (the 42 px cells of K18), each with its owner decision.
  * Depends on:     @seasonal/kit/testing (type)
  * Used by:        ./kitSweep
  * Spec:           docs/concepts/fit-audit.md §11; docs/concepts/arena-look.md
@@ -38,6 +38,15 @@ export const TEXT_SIZES: readonly IntendedPart[] = [
       '.shell-main :is([data-testid^="host-"], [data-testid="registration"], [data-testid="arena-progress"]) :is(span, strong)',
     ].join(', '),
     decision: 'owner decision of 2026-12-06',
+  },
+  // A ranked row's name that gives way so the row stays one line (apps/web/src/components/
+  // useRowFit, its size set on the element): the name shrinks, never the points, down to its
+  // floor of 0.875 rem, which the text floor still checks. A name at its usual size has none set
+  // and stays on the scale.
+  {
+    selector:
+      '.rank-row .rank-name[style*="font-size"], .rank-row .rank-name[style*="font-size"] *',
+    decision: 'owner decisions of 2026-12-08 (picture review: one-line standings rows)',
   },
 ];
 
