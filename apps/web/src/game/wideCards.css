@@ -85,6 +85,15 @@
   gap: 0.25rem;
 }
 
+/* A head that wrapped (a name and its figures, fit F7; ./useWrappedHeads): the five rows of
+   cells give up its second line and follow the height that is left, down to the cells of
+   1024×600 (12 px), so all four cards stay whole (sweep of 2026-12-08: "#1 Sweep_Player · 123
+   pts · 1 to go" left two out of sight at 1280×720 and 1278×629). */
+.wide .watch-cards[data-head-lines='2'] {
+  --watch-head-extra: calc(1.2 * var(--sk-fit-font-size-small));
+  --watch-cell-floor: 0.75rem;
+}
+
 .wide .watch-cards:not(.is-following) .watch-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: min(100%, 40rem);
@@ -97,8 +106,11 @@
   --cell-size: min(
     calc((min(50cqw, 20rem) - 2rem) / 5),
     max(
-      calc(var(--fit, 1) * 1.5rem),
-      min(3.4rem, calc((50cqh - max(var(--fit, 1) * 4.75rem, 4.5rem)) / 5))
+      var(--watch-cell-floor, calc(var(--fit, 1) * 1.5rem)),
+      min(
+        3.4rem,
+        calc((50cqh - max(var(--fit, 1) * 4.75rem, 4.5rem) - var(--watch-head-extra, 0px)) / 5)
+      )
     )
   );
   /* A card's numbers: 16 px or more (owner decision of 2026-11-20). */
@@ -127,29 +139,11 @@
   grid-auto-flow: column;
 }
 
-/* One line, as the cell size above counts it (owner decision of 2026-11-28): a head that wrapped
-   ("#1 Sweep_Player · 123 pts · 1 to go") made its row taller and left two cards out of sight
-   (sweep of 2026-12-08). The name stays whole; the points and "1 to go" give way with an
-   ellipsis, their whole text in the title and for screen readers. */
 .wide .watch-head {
-  display: flex;
-  justify-content: center;
-  gap: 0.25em;
   max-width: 100%;
-  overflow: hidden;
   font-size: var(--sk-fit-font-size-small);
   line-height: 1.2;
-  white-space: nowrap;
-}
-
-.wide .watch-head > strong {
-  flex: none;
-}
-
-.wide .watch-tail {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
 }
 
 .wide .watch-cards.is-following .watch-card.live-card {

@@ -301,18 +301,41 @@ describe('the watched cards (D24)', () => {
   });
 });
 
-// The sweep of 2026-12-08: a head that wrapped left two cards out of sight. On a wide page the
-// head is one line: the name whole, the tail (points, "1 to go") the part that gives way.
-describe('the watched card head (2026-12-08)', () => {
-  it('keeps the name apart from the tail that may give way, with the tail whole in its title', () => {
-    const watch = { top: ['bot-02'], cards: {}, oneToGo: { 'bot-02': ['fullCard'] } };
-    const view = playbackAt(result, 15);
+// The sweep of 2026-12-08: a head that wrapped ("#1 Sweep_Player · 123 pts · 1 to go") pushed
+// two of the four cards out of sight. The cards keep room for a second head line only then.
+describe('the watched cards with a head that wraps (2026-12-08)', () => {
+  const watch = { top: ['bot-02', 'bot-03'], cards: {}, oneToGo: { 'bot-02': ['fullCard'] } };
+  const view = playbackAt(result, 15);
+
+  // jsdom has no layout: each head measures `headPx` high with 20 px lines.
+  const withHeads = (headPx: number): void => {
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) =>
+      el instanceof HTMLElement && el.classList.contains('watch-head')
+        ? ({ lineHeight: '20px' } as CSSStyleDeclaration)
+        : real(el),
+    );
+    // Everything else measures nothing, as in jsdom.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return new DOMRect(0, 0, 200, this.classList.contains('watch-head') ? headPx : 0);
+    });
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('marks the cards when a head runs to two lines', () => {
+    withHeads(40);
     render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
-    const head = screen.getByTestId('watch-card-bot-02').querySelector('.watch-head');
-    expect(head?.querySelector(':scope > strong')?.textContent).toBe('#1 bot-02');
-    const tail = head?.querySelector(':scope > .watch-tail');
-    const points = view.standings.find((p) => p.accountId === 'bot-02')?.points;
-    expect(tail?.getAttribute('title')).toBe(`· ${String(points)} pts · 1 to go: Full card`);
-    expect(tail?.textContent).toContain('1 to go: Full card');
+    expect(screen.getByTestId('watch-cards').dataset['headLines']).toBe('2');
+  });
+
+  it('keeps the one-line size while every head is one line', () => {
+    withHeads(20);
+    render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
+    expect(screen.getByTestId('watch-cards').dataset['headLines']).toBe('1');
   });
 });

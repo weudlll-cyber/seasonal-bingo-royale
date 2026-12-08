@@ -96,8 +96,12 @@
     --cell-size: min(
       calc((min(50cqw, 20rem) - 2rem) / 5),
       max(
-        calc(var(--fit, 1) * 1.3rem),
-        min(3.4rem, calc((50cqh - max(var(--fit, 1) * 4.75rem, 4.5rem)) / 5))
+        /* Room for a head's second line when one wrapped (./wideCards.css, 2026-12-08). */
+          var(--watch-cell-floor, calc(var(--fit, 1) * 1.3rem)),
+        min(
+          3.4rem,
+          calc((50cqh - max(var(--fit, 1) * 4.75rem, 4.5rem) - var(--watch-head-extra, 0px)) / 5)
+        )
       )
     );
   }
