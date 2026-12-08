@@ -1,4 +1,4 @@
-# Adopting @seasonal/kit (v0.34.0; v0.57.0 adopted 2026-12-08, §23)
+# Adopting @seasonal/kit (v0.34.0; v0.57.1 adopted 2026-12-08, §24)
 
 Status: written 2026-11-22 on branch `feat/kit-adoption` (night chain part B, piece B0), before any code moves. Each piece B1–B7 updates its row when it lands.
 
@@ -524,3 +524,16 @@ Pin `v0.57.0` everywhere: the root, `apps/web`, and now also `apps/server` and `
 
 - `ops/lib/website-route.sh`: the default header list (`SK_WEBSITE_HEADERS`, "the seven headers") lacks `X-Acting-User-Figure`, so a game that relies on the default would neither pass the figure nor clear a forged one. Bingo is not affected: it passes its own list (`SK_ROUTE_IDENTITY_HEADERS` from `ops/lib/websiteApply.sh`), which now names the figure; `apps/server/test/websiteRoute.integration.test.ts` checks both in nginx and Caddy. **Wish:** add the figure to the default list.
 - The website stand-in (`sk-preview`, `testing/standInContract`) sends no `x-acting-user-figure`; it clears every browser-sent `x-acting-*`. So the preview shows each member's random figure of their id, which is what the website sends for a member who never chose one. **Wish:** a `figure` per `--member`, so a chosen figure can be looked at locally.
+
+**Correction of the first finding (2026-12-08, later):** Bingo was affected after all, by the two headers of test rounds: its own list named the figure but not `X-Acting-User-Can-Test` or `X-Game-Testers-Only` (and v1.2.0's list neither of the three), so a browser could send them to the sign-in. Fixed with v0.57.1 (§24).
+
+## 24. v0.57.1 adopted, from v0.57.0 (branch `fix/kit-0.57.1`, 2026-12-08): the identity headers in the route (K154)
+
+A security fix. Pin `v0.57.1` in the root, `apps/web`, `apps/server` and `load`; `ops/kit/lib/website-route.sh` is the kit's again (`kitOpsCopy.test.ts`). The reusable workflows stay where they were (v0.57.1 changed none). Read first: the kit's CHANGELOG 0.57.1, ADOPTION "The identity headers in the route", DECISIONS K154.
+
+- **What was open:** the route copied and cleared only the headers of Bingo's own list, which lacked `X-Acting-User-Can-Test` and `X-Game-Testers-Only`. The server reads both through the kit's names (`apps/server/src/http/routes/websiteSignIn.ts` `namesOf`), so a browser could send "May test: true" or "Coming soon: false" to the sign-in route and the proxy passed it beside the real secret. The run of the new route test against v0.57.0's route showed both forged values arriving at the game in nginx and Caddy, on the sign-in route (member and guest answers) and on every other path.
+- **The list (Bingo keeps its own):** the env file may rename eight headers (`SBR_WEBSITE_HEADER_*`), so Bingo still passes `SK_ROUTE_IDENTITY_HEADERS`; `header_names` (`ops/lib/websiteApply.sh`) now appends each of the kit's ten (`SK_WEBSITE_HEADERS`) it does not name yet, compared without case. With no rename that is exactly the ten; with a rename the kit's name of that header is copied and cleared too, which the kit requires.
+- **Tests:** `apps/server/test/websiteRoute.integration.test.ts` forges all ten from a list of its own (not the route's) in nginx and Caddy: the website's values reach the game on the sign-in route (member: nine values, guest: only `X-Acting-Guest`), nothing forged reaches it on `/`, the API or the WebSocket upgrade; and the installer's list keeps a renamed header and names all ten. `apps/server/test/websiteForgedTester.integration.test.ts`: a sign-in carrying `X-Acting-User-Can-Test: true` without the secret, with a wrong one or from an untrusted address is refused (403, no session, no account), and the header on a later request gives a member no tester rights. `ops/test/website-vps.sh` forges the two as well and checks `"mayTest":false`.
+- **On a server:** `sbr update` runs inside the command that started it, so its route step is the earlier version's scripts (kit `admin-update.sh`: `game_install_stack`, then `game_before_start` in the same process). The new verb `sbr route` (`ops/lib/hooks.sh`) writes the route file again with the installed scripts, reloads and checks through the website; run once after `sbr update v1.3.0` (docs/GO-LIVE.md).
+
+**Kit finding (v0.57.1):** a game's update hook that writes the route (`game_before_start`) runs the previous version's functions. ADOPTION's "run the installer's route step again after adopting" is the right advice; the kit could say that an update alone does not do it, or re-run the new version's `sbr` for `game_before_start`.

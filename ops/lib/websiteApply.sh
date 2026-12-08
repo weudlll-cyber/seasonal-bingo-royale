@@ -19,8 +19,12 @@ caddy_route_target() {
   [[ -n ${SBR_SITE_DIR:-} ]] && printf '%s/deploy/site/routes/bingo.caddy' "$SBR_SITE_DIR"
 }
 
-# header_names <env>: HEADERS (all identity headers, in order) and SECRET: the env file's
-# names, else the app's defaults (07 §2.3).
+# header_names <env>: HEADERS (all identity headers) and SECRET (07 §2.3). HEADERS: the eight
+# the env file may rename (else the app's defaults), then every one of the kit's ten
+# (SK_WEBSITE_HEADERS, ../kit/lib/website-route.sh) not named yet: the two of test rounds, which
+# the app reads under the kit's names, and a default a rename replaced. So the route copies and
+# clears all ten and a browser can forge none (kit K154, v0.57.1); the kit refuses a list
+# without them.
 header_names() {
   local file="$SBR_ETC/$1.env" key name
   # A dry run has written no env file: the route file it would write is not shown anyway.
@@ -32,6 +36,10 @@ header_names() {
     STEPS:X-Acting-User-Steps GUEST:X-Acting-Guest FIGURE:X-Acting-User-Figure; do
     name=$(env_value "$file" "SBR_WEBSITE_HEADER_${key%%:*}")
     HEADERS+=("${name:-${key#*:}}")
+  done
+  # Header names have no case (the kit compares them so too).
+  for name in $SK_WEBSITE_HEADERS; do
+    [[ " ${HEADERS[*],,} " == *" ${name,,} "* ]] || HEADERS+=("$name")
   done
 }
 
