@@ -29,7 +29,7 @@ import {
 } from 'react';
 
 import { CountUp } from './CountUp.js';
-import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
+import { GroupLabel, OutNote, RankRow, type ProfileHref } from './RankRow.js';
 import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
@@ -166,7 +166,8 @@ function rowNote(
       outNoted: false,
     };
   }
-  if (noted) return { note: long, outNoted: true };
+  if (noted)
+    return { note: <OutNote cut={player.eliminatedCut} points={points} />, outNoted: true };
   return {
     note: (
       <>

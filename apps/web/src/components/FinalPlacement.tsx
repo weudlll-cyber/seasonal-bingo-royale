@@ -27,10 +27,10 @@
  * Spec:           docs/spec/01-game-design.md §3a.2, §7.5, §13
  */
 import { ResultFrame, ScrollBox } from '@seasonal/kit/react';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import type { PlaybackProps } from './Playback.js';
-import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
+import { GroupLabel, OutNote, RankRow, type ProfileHref } from './RankRow.js';
 import { prizeName } from '../game/labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult, Season } from '../types.js';
@@ -163,11 +163,11 @@ function finalNote(
   view: PlaybackView,
   player: PlayerView | undefined,
   p: Placed,
-): string {
+): ReactNode {
   if (result.gameType === 'royale') {
     const cut = player?.eliminatedCut ?? null;
     if (cut === null) return `${String(p.points)} pts`;
-    return `out in cut ${String(cut)} · ${String(player?.outPoints ?? p.points)} pts`;
+    return <OutNote cut={cut} points={player?.outPoints ?? p.points} />;
   }
   const won = result.tickedPrizes.filter((k) =>
     view.prizeWinners[k]?.accountIds.includes(p.accountId),

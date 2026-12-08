@@ -158,9 +158,11 @@
 
 /* Desktop widths: every row one line; where it lacks room the name's type gives way
    (../components/useRowFit), never the points, and only below the name's floor of 14 px may the
-   row wrap (`is-wrapping`; picture review of 2026-12-08). Before that, an out row drops its
-   season marks (`is-terse`), as on a phone: its seasons no longer count. They stay measurable,
-   so the fit's answer does not depend on whether they show. */
+   row wrap (`is-wrapping`; picture review of 2026-12-08). Before that, an out row leaves out its
+   season marks and its note's "out in cut K · " (`is-terse`), as on a phone and in the pinned
+   strip: its seasons no longer count, "Out of the match" above it says it is out, and the lead
+   stays for screen readers. Both stay measurable, so the fit's answer does not depend on whether
+   they show. */
 @media (min-width: 481px) {
   .rank-row {
     flex-wrap: nowrap;
@@ -174,6 +176,16 @@
     position: absolute;
     visibility: hidden;
     pointer-events: none;
+  }
+
+  /* Out of sight, not out of the accessibility tree; its text keeps its width for the fit. */
+  .rank-row.is-terse .rank-note-cut {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

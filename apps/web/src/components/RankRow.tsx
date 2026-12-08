@@ -115,6 +115,23 @@ function RankName({
   );
 }
 
+// An out row's note, "out in cut K · P pts" (D23); on a narrow desktop row its lead may be left
+// out of sight, never the points (./useRowFit `is-terse`).
+export function OutNote({
+  cut,
+  points,
+}: {
+  readonly cut: number | null;
+  readonly points: number;
+}): ReactElement {
+  return (
+    <>
+      <span className="rank-note-cut">out in cut {String(cut)} · </span>
+      {String(points)} pts
+    </>
+  );
+}
+
 // Names a group of rows ("Still in", "Out of the match" after a divider); not a row of
 // its own for screen readers.
 export function GroupLabel({

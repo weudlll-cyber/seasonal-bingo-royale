@@ -114,14 +114,10 @@
     )
   );
   /* A watched card's numbers: the body size where the cell holds them; in a short cell the number
-     gives way first, down to the readable floor (14 px at the normal root, 0.875 rem), before its
-     round ball would be smaller than it (below; picture review of 2026-12-08). Two digits are
-     1.45 of the type size wide. The 16 px of the owner decision of 2026-11-20 still holds for
-     the own card. */
-  --cell-font: max(
-    0.875rem,
-    min(var(--sk-fit-font-size-body), calc((var(--cell-size) - 4px) / 1.45))
-  );
+     gives way first, down to the card numbers' floor (16 px at the normal root, 1 rem: owner
+     decision of 2026-11-20), before its round ball would be smaller than it (below; picture
+     review of 2026-12-08). Two digits are 1.45 of the type size wide. */
+  --cell-font: max(1rem, min(var(--sk-fit-font-size-body), calc((var(--cell-size) - 4px) / 1.45)));
 
   border-radius: var(--sk-radius);
 }

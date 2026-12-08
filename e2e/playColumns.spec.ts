@@ -148,7 +148,17 @@ const rowsOnTwoLines = (page: Page) =>
         const num = middle(row.querySelector('.rank-num'));
         const note = middle(row.querySelector('.rank-note'));
         if (num === null || note === null || Math.abs(num - note) <= 2) return [];
-        return [`standings row on two lines: ${row.textContent}`];
+        // What the fit saw (../apps/web/src/components/useRowFit): its classes, the name's size,
+        // the row's width and each part's.
+        const parts = [...row.children]
+          .map(
+            (c) =>
+              `${c.className || c.tagName} ${String(Math.round(c.getBoundingClientRect().width))}`,
+          )
+          .join(', ');
+        const name = row.querySelector<HTMLElement>('.rank-name');
+        const how = `${row.className}; name ${name === null ? '-' : getComputedStyle(name).fontSize}; row ${String(row.clientWidth)}: ${parts}`;
+        return [`standings row on two lines: ${row.textContent} (${how})`];
       }),
   );
 
