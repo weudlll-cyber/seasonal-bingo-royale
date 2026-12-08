@@ -11,7 +11,8 @@
  *                 screen a box that fills it. The game area above the strip keeps Bingo's fit
  *                 rules (a live screen, `.fit-window`, fills it, ./shell.css); every other
  *                 screen keeps its height and the area scrolls, so the strip never leaves sight
- *                 and no text goes under a floor. Standalone installs have no dock: today's page.
+ *                 and no text goes under a floor. The final result has the low strip at every
+ *                 height (2026-12-07). Standalone installs have no dock: today's page.
  * Used by:        ./DockedChat
  * Spec:           docs/concepts/kit-adoption.md §5 B7, §8; docs/concepts/fit-audit.md §8
  */
@@ -53,6 +54,15 @@
 
 .sk-docked-main > * {
   flex: none;
+}
+
+/* The final result (a player's, a spectator's, the host's) gives the game the room: the strip is
+   the kit's low strip (100 px) at every window height there; every other screen keeps its strip
+   (owner decision of 2026-12-07). The kit sets the height on the docked box for every screen
+   alike, so Bingo overrides it here: a kit wish, "per-screen strip height at every window height"
+   (docs/concepts/kit-adoption.md). */
+.sk-docked:not([data-sk-view='phone']):has(.wide-grid--result, .wide-console--result) {
+  --sk-dock-height: 100px;
 }
 
 /* "More below" is shown under the docked chat only (owner decision of 2026-11-24): a standalone

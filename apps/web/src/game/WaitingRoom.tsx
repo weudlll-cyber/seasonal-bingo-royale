@@ -5,12 +5,13 @@
  *
  * Responsibility: show the match's title, game type, prizes (classic types) and rules in
  *                 plain words, in a royale what each season does (./SeasonsOverview, a disclosure
- *                 under those facts), every player who joined, the registration status
+ *                 under those facts), every player who joined (their figure's bust before the
+ *                 name, ../components/PlayerFigure, 2026-12-08), the registration status
  *                 (./Registration: the host, a set time with a live countdown, or places
  *                 left, or "Full"), and the 10-second countdown to the first round once it runs. A signed-in
  *                 player who has not joined yet gets a Join button while a place is left. No host link here: the host's console has its own tab
  *                 (Manage in the lobby, the test page opens it; QUICKTEST-GUIDE-2).
- * Depends on:     react, ../account/WebsiteSignIn, ../components/StepBadges, ../shell/http, ../shell/session, ../shell/session,
+ * Depends on:     react, ../account/WebsiteSignIn, ../components/PlayerFigure, ../components/StepBadges, ../shell/http, ../shell/session, ../shell/session,
  *                 ../playback (types), ./useLiveMatch, ./labels, ./Registration, ./SeasonsOverview
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §3a, §5, §6; docs/spec/05-api-design.md §2.3
@@ -18,6 +19,7 @@
 import type { ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
+import { PlayerBust } from '../components/PlayerFigure.js';
 import { NameSteps, StepsByName } from '../components/StepBadges.js';
 import { TestMark } from '../components/TestMark.js';
 import type { PlaybackView } from '../playback.js';
@@ -68,7 +70,7 @@ export function WaitingRoom({
               <StepsByName players={live.view.players}>
                 {view.standings.map((p) => (
                   <li key={p.accountId} className={p.isOwner ? 'is-me' : undefined}>
-                    {p.accountId}
+                    <PlayerBust name={p.accountId} /> {p.accountId}
                     <NameSteps name={p.accountId} />
                     {p.isOwner ? ' (you)' : ''}
                   </li>

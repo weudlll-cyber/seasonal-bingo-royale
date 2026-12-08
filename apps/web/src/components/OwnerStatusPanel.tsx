@@ -14,14 +14,16 @@
  *                 screens, owner decision of 2026-11-28): the running effects in a few words,
  *                 the four season marks on one line with what all four give; at the end no
  *                 effect and no shield. The short form also shows the place large ("21st",
- *                 ../game/ordinal) over the line that names the rank.
- * Depends on:     react, ./CountUp (the points roll up), ./SeasonIcon, ../game/ordinal, ../game/seasonText, ../playbackTypes, ../types
+ *                 ../game/ordinal) over the line that names the rank, the viewer's full figure
+ *                 beside it (./PlayerFigure, 2026-12-08; laughing for the match's winner).
+ * Depends on:     react, ./CountUp (the points roll up), ./PlayerFigure, ./SeasonIcon, ../game/ordinal, ../game/seasonText, ../playbackTypes, ../types
  * Used by:        ./OwnerArea
  * Spec:           docs/spec/01-game-design.md §8.2, §8.3, §13; docs/spec/15-implementation-plan.md WP-08
  */
 import { Fragment, type ReactElement, type ReactNode } from 'react';
 
 import { CountUp } from './CountUp.js';
+import { PlayerFull } from './PlayerFigure.js';
 import { SEASON_MARK_SIZE, SeasonIcon } from './SeasonIcon.js';
 import {
   boostSentence,
@@ -82,6 +84,8 @@ export function OwnerStatusPanel(props: OwnerStatusPanelProps): ReactElement {
       {/* The wide screens' large place ("21st"), a picture of the rank the line below names. */}
       {props.short === true ? (
         <p className="place-big" aria-hidden="true">
+          {/* The viewer's figure beside the place, as tall as its line; laughing for the winner. */}
+          <PlayerFull name={accountId} size="1em" happy={props.over === true && rank === 1} />
           {ordinal(rank)}
         </p>
       ) : null}

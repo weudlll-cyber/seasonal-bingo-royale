@@ -7,17 +7,18 @@
  *                 round starts stripped of cards and draw order, the summary without `youHost`, the
  *                 players still in, the pause recap or null, and stage baselines, cut facts and
  *                 player list (no cards) only when the step changes them — the same values a state
- *                 fetch carries (../http/routes/matchViews); `leaveOutUnchanged` drops summary and
+ *                 fetch carries (../http/routes/matchViews) — and the newest draw's time and landing
+ *                 on the server's clock (`drawn`, 2026-12-08); `leaveOutUnchanged` drops summary and
  *                 order if unchanged. Per socket: who the viewer plays as, their effect timeline
  *                 after what the socket got, their own round-start and first-round cards, watched
- *                 cards (D24).
- * Depends on:     @sbr/application (types), @sbr/contracts (types), @sbr/domain (types),
+ *                 cards (D24; every viewer gets the winner's once a royale is over).
+ * Depends on:     @sbr/application (landingOf, types), @sbr/contracts (types), @sbr/domain (types),
  *                 ../http/routes/matchViews, ./clientEvents, ./clientView, ./liveViews (types),
  *                 ./watchView
  * Used by:        ../realtime/liveSteps, ./stepFrames.test, test/liveSteps.integration.test.ts
  * Spec:           docs/spec/06-realtime-architecture.md §4, §8; docs/spec/01-game-design.md §9, §13
  */
-import type { ClockFacts, LoadedMatch } from '@sbr/application';
+import { landingOf, type ClockFacts, type LoadedMatch } from '@sbr/application';
 import type { LiveOwnFrame, LiveStepFrame, RoundRecap, WatchView } from '@sbr/contracts';
 
 import { changesPlayers, matchSummary, viewerView } from '../http/routes/matchViews.js';
@@ -29,6 +30,7 @@ import {
   buildWatchView,
   rankedIn,
   watches,
+  winnerQuery,
   type WatchQuery,
 } from './watchView.js';
 
@@ -53,10 +55,15 @@ export function roomFrame(input: StepInput): LiveStepFrame {
   const players = events.some((e) => changesPlayers(e.event))
     ? viewerView(m, entry, null).players
     : undefined;
+  // The step's newest draw and its landing on the server's clock (the window opens there).
+  const draw = events.filter((e) => e.event.type === 'drawMade').at(-1);
   return {
     s: replay.length,
     since,
     events,
+    ...(draw === undefined
+      ? {}
+      : { drawn: { at: draw.at, landsAt: draw.at + landingOf(m.record) } }),
     match: matchSummary(m, null, input.clock),
     view: {
       rankedIn: rankedIn(m.state).map((id) => idMap.get(id) ?? id),
@@ -130,7 +137,7 @@ export function ownFrame(input: OwnInput): { frame: LiveOwnFrame; sentStatus: nu
   const { match: m, entry } = input.step;
   const player = playerOf(m, entry, input.accountId);
   const own = player === null ? { parts: {}, sent: 0 } : playerParts(input, player);
-  const watch = watches(m.state, input.accountId) ? watchedBy(input, m, entry.idMap) : null;
+  const watch = watchedBy(input, m, entry.idMap);
   const frame: LiveOwnFrame = { s: input.room.s, me: player?.name ?? null, ...own.parts, watch };
   return { frame, sentStatus: own.sent };
 }
@@ -150,8 +157,13 @@ function ownCards(
   return cards;
 }
 
+// The watched cards of the socket (D24): none for a player still in; once a royale is over every
+// viewer follows the winner, as a state fetch gives it (./watchView `winnerQuery`).
 function watchedBy(input: OwnInput, m: LoadedMatch, idMap: LiveEntry['idMap']): WatchView | null {
-  if (input.follow === null) return input.watchedTop() ?? null;
   const query: WatchQuery = { follow: input.follow, knownRound: null, known: [] };
+  const atEnd = winnerQuery(m.state, idMap, query);
+  if (atEnd !== null) return buildWatchView(m.state, idMap, atEnd) ?? null;
+  if (!watches(m.state, input.accountId)) return null;
+  if (input.follow === null) return input.watchedTop() ?? null;
   return buildWatchView(m.state, idMap, query) ?? null;
 }

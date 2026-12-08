@@ -4,14 +4,16 @@
  * @brief  The timed flow of a live match: what each scheduled action does and schedules next.
  *
  * Responsibility: start_match, auto_start and lobby_close (./startRules, D16, D31),
- *                 start_round (first timed draw), a draw (auto-mark and window close), the window close (round end and
+ *                 start_round (first timed draw), a draw (auto-mark and window close, both timed
+ *                 from the ball's landing, 01 §6), the window close (round end and
  *                 cut in one batch, then a pause and the next round, stage or finish; else the
  *                 next timed draw; async ones per ./asyncCadence: quiet hours, catch-up). Steps
  *                 derive from the state, so a retried action or the start-up sweep
  *                 (resumeMatch) continues a match after a crash (02 §5.3). Host draws take the
  *                 same path (D8, D10); the host starts the next round after a host pause (D14)
  *                 or ends a timed pause early (D21).
- * Depends on:     @sbr/contracts, @sbr/domain, ./asyncCadence, ./ports, ./runner, ./startRules
+ * Depends on:     @sbr/contracts, @sbr/domain, ./asyncCadence, ./ports, ./runner, ./startRules,
+ *                 ./timing
  * Used by:        ./engine, ../index, ./startRules
  * Spec:           docs/spec/01-game-design.md §5, §6, §7 (D14, D21);
  *                 docs/spec/02-software-architecture.md §5.3; docs/spec/06-realtime-architecture.md §5, §6
@@ -31,6 +33,7 @@ import type {
 } from './ports.js';
 import type { MatchRunner } from './runner.js';
 import { autoStart, closeLobby } from './startRules.js';
+import { landingOf } from './timing.js';
 
 export interface FlowDeps {
   readonly runner: MatchRunner;
@@ -173,12 +176,12 @@ async function startRound(deps: FlowDeps, matchId: string): Promise<void> {
 }
 
 // The first timed draw from now (a round's first, or after switching to timed draws): one
-// interval away; an asynchronous one outside the quiet hours, with its planned time (01 §5).
+// interval away; an asynchronous one outside the quiet hours (01 §5). Both carry their
+// planned time, which the next timed draw is counted from.
 export function firstTimedDraw(record: MatchRecord, now: number): ScheduledAction {
   const matchId = record.id;
   const c = cadenceOf(record);
-  if (c === null) return { matchId, kind: 'draw', dueAt: now + record.settings.drawIntervalMs };
-  const dueAt = firstAsyncDraw(now, c);
+  const dueAt = c === null ? now + record.settings.drawIntervalMs : firstAsyncDraw(now, c);
   return { matchId, kind: 'draw', dueAt, plannedAt: dueAt };
 }
 
@@ -194,14 +197,20 @@ async function heldByQuietHours(deps: FlowDeps, matchId: string): Promise<boolea
 }
 
 // When the next number may be drawn: the match's timed-draw interval after the round's
-// last draw (D13 for host draws; never shorter than D12). Null before the round's first
-// draw (it may come at once) and outside a running round.
+// last draw (D13 for host draws; never shorter than D12), and never before that draw's
+// speed window has closed (from its landing, 01 §6). Null before the round's first draw
+// (it may come at once) and outside a running round.
 export function nextDrawAt(m: LoadedMatch): number | null {
   const round = m.state.currentRound;
   if (round === null || round.ended || round.draws.length === 0) return null;
   const last = m.drawTimes[round.draws.length - 1];
-  return last === undefined ? null : last + m.record.settings.drawIntervalMs;
+  if (last === undefined) return null;
+  return last + Math.max(m.record.settings.drawIntervalMs, windowEndMs(m));
 }
+
+// How long after its draw a number's speed window closes: landing plus the window.
+const windowEndMs = (m: LoadedMatch): number =>
+  landingOf(m.record) + m.record.ruleset.marking.speedWindowMs;
 
 // A draw may happen only while the round runs and the previous draw's window has closed.
 export function canDraw(m: LoadedMatch): boolean {
@@ -210,7 +219,7 @@ export function canDraw(m: LoadedMatch): boolean {
   return round.windowClosedThrough === round.draws.length - 1;
 }
 
-// `plannedAt`: an asynchronous timed draw's planned time, passed on to its window close.
+// `plannedAt`: a timed draw's planned time, passed on to its window close.
 export async function draw(deps: FlowDeps, matchId: string, plannedAt?: number): Promise<boolean> {
   const before = await deps.runner.current(matchId);
   if (!canDraw(before)) return false;
@@ -221,16 +230,16 @@ export async function draw(deps: FlowDeps, matchId: string, plannedAt?: number):
   const now = deps.clock.now(matchId);
   const rule = m.record.settings.missedNumbers;
   const tapping = m.record.settings.markingMode === 'manual';
-  // Scheduled before the window close: at the same moment the auto-mark runs first, so
-  // a number marked exactly at the window close still counts (D10).
+  const landed = now + landingOf(m.record);
+  // From the landing (01 §6), scheduled before the window close: at the same moment the
+  // auto-mark runs first, so a number marked exactly at the window close still counts (D10).
   if (tapping && rule.kind === 'autoMarkAfter') {
     const auto = { matchId, kind: 'auto_mark', drawIndex: made.drawIndex } as const;
-    await deps.scheduler.schedule({ ...auto, dueAt: now + rule.delayMs });
+    await deps.scheduler.schedule({ ...auto, dueAt: landed + rule.delayMs });
   }
-  const windowMs = m.record.ruleset.marking.speedWindowMs;
   const close = { matchId, kind: 'close_speed_window', drawIndex: made.drawIndex } as const;
   const planned = plannedAt === undefined ? {} : { plannedAt };
-  await deps.scheduler.schedule({ ...close, ...planned, dueAt: now + windowMs });
+  await deps.scheduler.schedule({ ...close, ...planned, dueAt: now + windowEndMs(m) });
   return true;
 }
 
@@ -254,8 +263,11 @@ async function closeWindow(deps: FlowDeps, action: ScheduledAction): Promise<voi
   await deps.scheduler.schedule(nextTimedDraw(m, drawIndex, deps.clock.now(matchId), action));
 }
 
-// The timed draw after draw `drawIndex`: one interval after it (realtime), or after its
-// planned time with quiet hours and the catch-up after downtime (async, 06 §6).
+// The timed draw after draw `drawIndex`: one interval after its planned time, so a draw that
+// ran a little late does not delay the ones after it and the set interval is the real pace
+// (realtime, D12 of 2026-12-08: the window has closed before then); a draw behind by more
+// than that starts the count again from now. Asynchronous: with quiet hours and the catch-up
+// after downtime (06 §6).
 function nextTimedDraw(
   m: LoadedMatch,
   drawIndex: number,
@@ -264,15 +276,12 @@ function nextTimedDraw(
 ): ScheduledAction {
   const matchId = m.record.id;
   const drawnAt = m.drawTimes[drawIndex] ?? now;
+  const plannedAt = close.plannedAt ?? drawnAt;
   const c = cadenceOf(m.record);
   if (c === null) {
-    return {
-      matchId,
-      kind: 'draw',
-      dueAt: Math.max(now, drawnAt + m.record.settings.drawIntervalMs),
-    };
+    const dueAt = Math.max(now, plannedAt + m.record.settings.drawIntervalMs);
+    return { matchId, kind: 'draw', dueAt, plannedAt: dueAt };
   }
-  const plannedAt = close.plannedAt ?? drawnAt;
   const next = nextAsyncDraw({ plannedAt, drawnAt, now, cadence: c, catchUp: ASYNC_CATCH_UP });
   return { matchId, kind: 'draw', ...next };
 }

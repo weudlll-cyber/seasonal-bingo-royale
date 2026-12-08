@@ -24,6 +24,8 @@ export interface HistoryEntry {
   readonly id: number;
   readonly at: number;
   readonly actor: string | null;
+  // Made by the server itself (a stored preset raised after an update), not by an account.
+  readonly bySystem?: boolean;
   readonly action: string;
   readonly target: string;
   readonly diff: Readonly<Record<string, unknown>>;

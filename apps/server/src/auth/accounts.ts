@@ -99,9 +99,11 @@ export async function deleteAccount(pool: DbPool, accountId: string): Promise<vo
     await client.query('UPDATE sbr.matches SET created_by = NULL WHERE created_by = $1', [
       accountId,
     ]);
-    await client.query('UPDATE sbr.match_entries SET account_id = NULL WHERE account_id = $1', [
-      accountId,
-    ]);
+    // The figure goes with the link: a deleted player shows as "deleted player …" only.
+    await client.query(
+      'UPDATE sbr.match_entries SET account_id = NULL, figure = NULL WHERE account_id = $1',
+      [accountId],
+    );
     await client.query('DELETE FROM sbr.accounts WHERE id = $1', [accountId]);
     await client.query('COMMIT');
   } catch (error) {

@@ -9,8 +9,9 @@
  *                 how many, whether they gave league points and if not why, a link to the
  *                 match) exactly as sent — no e-mail, no real name (01 §10) — and the corrections
  *                 of the player's league points with their reasons (admin-area §4). An unknown
- *                 name says so.
- * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (StepBadges, useApiGet), ../game/labels,
+ *                 name says so. The player's figure bust stands before the name.
+ * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (StepBadges, useApiGet),
+ *                 ../components/PlayerFigure, ../game/labels,
  *                 ../shell/router, ../shell/http, ./league.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/05-api-design.md §2.2
@@ -19,6 +20,7 @@ import type { LeagueOutcome, PlayerProfile, ProfileMatch } from '@sbr/contracts'
 import { StepBadges, useApiGet } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
+import { PlayerBust } from '../components/PlayerFigure.js';
 import { pointsDelta } from '../game/labels.js';
 import { api } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
@@ -55,7 +57,7 @@ function Profile({ p }: { readonly p: PlayerProfile }): ReactElement {
   return (
     <>
       <h1 data-testid="profile-name">
-        {p.displayName}
+        <PlayerBust name={p.displayName} code={p.figure} /> {p.displayName}
         <StepBadges steps={p.steps} />
       </h1>
       <dl className="league-stats">

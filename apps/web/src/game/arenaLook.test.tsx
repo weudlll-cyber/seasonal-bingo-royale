@@ -10,8 +10,14 @@
  *                 draw; a pattern turning to "mine" shows the pill in a status region ("First
  *                 <pattern>! +n" when the player was first, with the points the server awarded)
  *                 and one already won at the start does not; a draw plays the machine's animation only
- *                 when it arrives later (never at mount, never within the animation's length).
- * Depends on:     @testing-library/react, ./LastNumbers, ./PatternWon, ./useDrawArrival,
+ *                 when it arrives later (never at mount, never within the animation's length);
+ *                 the drum spins fast as a drawn ball leaves, before a timed draw and in the speed
+ *                 window's last second, and not for ever; the speed-window bar mounts once per
+ *                 draw and runs shorter by how late its update came, ending with the server's
+ *                 window; the speed-window line names the match's own window from the landing.
+ * Depends on:     @testing-library/react, ./LastNumbers, ./PatternWon, ./useDrawArrival, ./drumSim,
+ *                 ./useLanding,
+ *                 ./useDrumMotion,
  *                 ../components/useRankMoves, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §13
  */
@@ -26,10 +32,14 @@ import { PatternsPanel } from '../components/PatternsPanel.js';
 import { TapGrid } from '../components/OwnerCard.js';
 import { BallMachine } from './BallMachine.js';
 import { BallRain, playerWon, RAIN_MS } from './BallRain.js';
+import { CurrentBall } from './CurrentBall.js';
+import { DRUM_BALLS } from './drumSim.js';
+import { drawIsNear, WIND_UP_MS } from './useDrumMotion.js';
 import { prizeName } from './labels.js';
 import { LastNumbers } from './LastNumbers.js';
 import { PatternWon } from './PatternWon.js';
 import { useDrawArrival } from './useDrawArrival.js';
+import { lateBehindServer } from './useLanding.js';
 
 afterEach(() => {
   cleanup();
@@ -50,6 +60,12 @@ describe('last numbers', () => {
       '16',
     ]);
     expect(screen.getByTestId('draw-newest').getAttribute('data-item')).toBe('2');
+  });
+
+  // 2026-12-08: the window runs from the landing, with the match's own length.
+  it('names the speed window from when the ball lands, with the configured seconds', () => {
+    render(<LastNumbers draws={DRAWS} speedWindowMs={4500} showWindow paused={false} />);
+    expect(screen.getByText('Speed window: 4.5 s from when the ball lands')).toBeTruthy();
   });
 
   it('keeps every draw as a child of the ticker, as the plain ticker does (the play-throughs count them)', () => {
@@ -160,11 +176,11 @@ describe('the won pill', () => {
 });
 
 describe('the draw machine', () => {
-  it('is a hidden drawing with thirteen balls, three spokes and no text', () => {
+  it('is a hidden drawing with the drum’s balls, three spokes and no text', () => {
     render(<BallMachine item={undefined} count={0} animate={false} />);
     const machine = screen.getByTestId('ball-machine');
     expect(machine.getAttribute('aria-hidden')).toBe('true');
-    expect(machine.querySelectorAll('.machine-ball')).toHaveLength(13);
+    expect(machine.querySelectorAll('.machine-ball')).toHaveLength(DRUM_BALLS);
     expect(machine.querySelectorAll('.bm-spoke')).toHaveLength(3);
     expect(machine.textContent).toBe('');
     expect(machine.querySelector('.machine-drop')).toBeNull();
@@ -175,6 +191,26 @@ describe('the draw machine', () => {
     expect(document.querySelector('.machine-drop')?.getAttribute('data-tone')).toBe('winter');
     rerender(<BallMachine item={52} count={4} animate={false} />);
     expect(document.querySelector('.machine-drop')).toBeNull();
+  });
+});
+
+describe('when the drum spins fast', () => {
+  it('as the drawn ball leaves, and before the next timed draw', () => {
+    expect(drawIsNear(200, 8_000, null)).toBe(true);
+    expect(drawIsNear(3_000, 8_000, null)).toBe(false);
+    expect(drawIsNear(8_000 - WIND_UP_MS, 8_000, null)).toBe(true);
+    expect(drawIsNear(7_900, 8_000, null)).toBe(true);
+  });
+
+  it('not for ever when a timed draw is late', () => {
+    expect(drawIsNear(20_000, 8_000, null)).toBe(false);
+  });
+
+  it('in the last second of the speed window when the host draws (no fixed gap)', () => {
+    expect(drawIsNear(3_000, null, 5_000)).toBe(false);
+    expect(drawIsNear(4_500, null, 5_000)).toBe(true);
+    expect(drawIsNear(6_000, null, 5_000)).toBe(false);
+    expect(drawIsNear(6_000, null, null)).toBe(false);
   });
 });
 
@@ -198,6 +234,85 @@ describe('the draw animation', () => {
     const off = renderHook(({ n }) => useDrawArrival(n, 2_200, false), { initialProps: { n: 1 } });
     off.rerender({ n: 2 });
     expect(off.result.current).toBe(false);
+  });
+
+  // Owner decision of 2026-12-07: the speed window opens when the ball has landed; the bar shows
+  // then and runs the whole window.
+  it('shows the speed-window bar when the ball has landed, for the whole window', () => {
+    const bar = (waitMs: number) => {
+      cleanup();
+      render(<CurrentBall draws={[5]} speedWindowMs={3_000} roundOver={false} waitMs={waitMs} />);
+      const el = document.querySelector<HTMLElement>('.window-bar');
+      return [
+        el?.style.getPropertyValue('--win-delay'),
+        el?.querySelector('span')?.style.getPropertyValue('--win-ms'),
+      ];
+    };
+    expect(bar(2_200)).toEqual(['2200ms', '3000ms']);
+    expect(bar(0)).toEqual(['0ms', '3000ms']);
+  });
+
+  it('announces the number only when its ball has landed', () => {
+    const live = (landed: boolean) => {
+      cleanup();
+      render(<CurrentBall draws={[5]} speedWindowMs={3_000} roundOver={false} landed={landed} />);
+      return document.querySelector('[aria-live]')?.textContent;
+    };
+    expect(live(false)).toBe('');
+    expect(live(true)).toBe('B 5');
+  });
+});
+
+describe('the speed-window bar (2026-12-08)', () => {
+  // A second mount restarted the bar's wait after a late effect (373 ms median on a busy
+  // player screen), so the bar showed late.
+  it('mounts the bar once per draw', async () => {
+    const view = (draws: number[]) => (
+      <CurrentBall draws={draws} speedWindowMs={3_000} roundOver={false} waitMs={2_200} />
+    );
+    const { container, rerender } = render(view([5]));
+    let mounts = 0;
+    const seen = new MutationObserver((records) => {
+      for (const r of records)
+        for (const n of r.addedNodes)
+          if (n instanceof HTMLElement && n.matches('.window-bar')) mounts += 1;
+    });
+    seen.observe(container, { subtree: true, childList: true });
+    rerender(view([5, 20]));
+    await Promise.resolve();
+    seen.disconnect();
+    expect(mounts).toBe(1);
+  });
+
+  // Owner decision of 2026-12-08: an update 300 ms behind the server's draw gives a bar 300 ms
+  // shorter that ends with the server's window, on any clock offset.
+  it('runs shorter by how late the update came and ends with the server window', () => {
+    for (const offsetMs of [0, 5_000, -2_000]) {
+      // This page: performance.now() 10 000 is epoch 1 000 000; the server drew 300 ms earlier.
+      const now = { perf: 10_000, epoch: 1_000_000 };
+      const drawnAtServer = now.epoch + offsetMs - 300;
+      const landsAt = drawnAtServer + 2_200;
+      const late = lateBehindServer(now.perf, 2_200, { landsAt, offsetMs }, now);
+      expect(late).toBe(300);
+      cleanup();
+      render(
+        <CurrentBall
+          draws={[5]}
+          speedWindowMs={3_000}
+          roundOver={false}
+          waitMs={2_200}
+          lateMs={late}
+        />,
+      );
+      const bar = document.querySelector<HTMLElement>('.window-bar span');
+      expect(bar?.style.getPropertyValue('--win-ms')).toBe('2700ms');
+      // The bar ends at its arrival + landing + 2.7 s: the server's landing + the 3 s window.
+      const serverLandsHere = now.perf - (now.epoch + offsetMs - landsAt);
+      expect(now.perf + 2_200 + 2_700).toBe(serverLandsHere + 3_000);
+    }
+    // Without the server's landing or the clock offset the bar runs the whole window.
+    expect(lateBehindServer(0, 2_200, { landsAt: undefined, offsetMs: 0 })).toBe(0);
+    expect(lateBehindServer(0, 2_200, { landsAt: 5, offsetMs: null })).toBe(0);
   });
 });
 

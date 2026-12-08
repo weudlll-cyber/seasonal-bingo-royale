@@ -23,7 +23,8 @@ export const royaleRealtimeDefault: Ruleset = RulesetSchema.parse({
   countsForLeaderboard: true,
   general: { ...DEFAULT_GENERAL },
   draws: {
-    intervalMsRealtime: 5_000,
+    // The shortest interval for the 3 s window (D12, 2026-12-08): landing + window + 0.3 s.
+    intervalMsRealtime: 5_500,
     intervalMsAsync: 15 * 60_000,
     quietHours: null,
   },

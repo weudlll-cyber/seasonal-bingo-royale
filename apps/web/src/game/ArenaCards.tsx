@@ -68,7 +68,9 @@ export function OwnCards({
           cardIndex={cardIndex}
           card={card}
           marks={owner.marks[cardIndex] ?? []}
-          draws={view.drawsSoFar}
+          // The draws of the card's own round: a player out never sees a later round's numbers
+          // as drawn on their last card (owner finding of 2026-12-07).
+          draws={owner.cardDraws}
           roundOver={view.roundOver}
           canTap={canTap}
           toGo={toGoCells(live.view.ownOneToGo, cardIndex, view.roundOver)}

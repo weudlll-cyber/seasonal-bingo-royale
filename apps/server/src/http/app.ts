@@ -14,7 +14,7 @@
  *                 match secrets. The caller owns the lifecycle (listen, scheduler, close, pool).
  * Depends on:     fastify, ./createFastify, ./testersGate, ../website/testersOnlySetup,
  *                 @fastify/rate-limit, prom-client (indirectly), ../db/pool,
- *                 ../admin/presets, ../admin/settings, @seasonal/kit/server (SessionEnds), ../auth/sessionPlugin,
+ *                 ../admin/presets, ../admin/presetFloor, ../admin/settings, @seasonal/kit/server (SessionEnds), ../auth/sessionPlugin,
  *                 ../website/accountFeed, ../config/env, ../config/features,
  *                 ../config/maintenance, ../config/seedKey, ../dev/devClock, ./plugins/problem,
  *                 ./plugins/securityHeaders, ./gameRoutes, ./signIn, ./routes/health,
@@ -33,6 +33,7 @@ import {
 import { SessionEnds, sessionCookie } from '@seasonal/kit/server';
 import type { FastifyInstance } from 'fastify';
 
+import { raiseOldPresetSpeeds } from '../admin/presetFloor.js';
 import { Presets } from '../admin/presets.js';
 import { SettingsStore } from '../admin/settings.js';
 import { SocketLimits } from '../realtime/socketLimits.js';
@@ -122,6 +123,8 @@ async function loadSettings(pool: DbPool, env: Env) {
   // The built-in presets, unless an earlier start seeded them (../admin/presets).
   const presets = new Presets(settings);
   await presets.seed();
+  // Stored live presets below the shortest draw interval, raised once (../admin/presetFloor).
+  await raiseOldPresetSpeeds(settings);
   // The screen values the session answer sends (admin-area §8 (i)), as they are now.
   const screens = () => clientScreensOf(screenSettingsOf(settings.get('screens')));
   return {

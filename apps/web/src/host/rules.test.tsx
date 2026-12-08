@@ -4,7 +4,8 @@
  * @module web/host
  * @brief  The owner's timing rules on screen: D12 (interval), D13 (Draw next lock), D14 and D21 (pause).
  *
- * Responsibility: the match body sends the royale pause choice; the live seconds field
+ * Responsibility: the match body sends the royale pause choice; the create form refuses
+ *                 seconds below landing + window + 0.3 s; the live seconds field
  *                 does not send a too-short interval (the speeds of a new match are checked
  *                 against D12 with its preset, @sbr/contracts speedProblem); Draw next counts down while it
  *                 is locked; the console offers "Start next round" and players read
@@ -23,7 +24,7 @@ import type { LiveState, MatchSummary } from '../game/useLiveMatch.js';
 import { matchSummary, renderInSession, serveMatch, show } from '../test/matchFixture.js';
 import { playbackAt } from '../playback.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
-import { createBody } from './createForm.js';
+import { createBody, INITIAL, intervalMessage } from './createForm.js';
 import { HostConsole } from './HostConsole.js';
 import { HostDrawControls } from './HostDrawControls.js';
 
@@ -76,6 +77,16 @@ describe('D12: the shortest timed-draw interval', () => {
     fireEvent.blur(field);
     expect(sent).not.toHaveBeenCalled();
     expect(screen.getByText(/at least 6 seconds/)).toBeTruthy();
+  });
+
+  // 2026-12-08: the landing (2.2 s), the 3 s window, then 0.3 s: the set interval is the pace.
+  it('refuses 5 s in a new royale and takes 5.5 s', () => {
+    const at = (intervalSec: number) =>
+      intervalMessage({ ...INITIAL, draw: { ...INITIAL.draw, intervalSec } });
+    expect(at(5)).toBe(
+      'Draws need at least 5.5 seconds between them: the ball lands, the longest tap time runs, then 0.3 seconds.',
+    );
+    expect(at(5.5)).toBeNull();
   });
 });
 

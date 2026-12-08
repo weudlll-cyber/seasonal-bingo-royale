@@ -24,7 +24,9 @@ import { PatternsPanel } from './PatternsPanel.js';
 import { RecentEvents } from './RecentEvents.js';
 import { Standings } from './Standings.js';
 import { WatchCards } from '../game/WatchCards.js';
-import { playbackAt } from '../playback.js';
+import { resultCardHeading } from '../game/ResultCard.js';
+import { HostPatterns } from '../host/HostPatterns.js';
+import { playbackAt, type PlayerView } from '../playback.js';
 import { numberCard, royaleFixture } from '../test/quickTestFixture.js';
 import type { QuickTestResult } from '../types.js';
 
@@ -56,12 +58,67 @@ describe('patterns this round', () => {
     expect(screen.getByTestId('pattern-fourCorners').textContent).toContain('still open');
   });
 
+  // Owner decision of 2026-12-07: an open pattern shows its first-completion bonus beside the
+  // points; a taken one shows "first: <name>" and no bonus hint.
+  it('shows "+50 % first" on an open pattern only', () => {
+    const r = withEvents(8, [scored('bot-02', true)]);
+    render(<PatternsPanel result={r} view={playbackAt(r, 10)} />);
+    const open = screen.getByTestId('pattern-fourCorners');
+    expect(open.querySelector('[aria-hidden="true"]')?.textContent).toBe('+50 % first');
+    expect(open.textContent).toContain('still open, +50 % for the first');
+    const taken = screen.getByTestId('pattern-rows-1');
+    expect(taken.querySelector('[data-testid="pattern-first-bonus"]')).toBeNull();
+    expect(taken.textContent).not.toContain('+50 % first');
+  });
+
   it('names everyone the server gave the first bonus on the same draw (D45)', () => {
     const r = withEvents(8, [scored('bot-02', true), scored('owner-01', true)]);
     render(<PatternsPanel result={r} view={playbackAt(r, 10)} />);
     expect(screen.getByTestId('pattern-rows-1').textContent).toContain(
       'first: bot-02, owner-01 (+50 %)',
     );
+  });
+});
+
+// Owner finding of 2026-12-07: a player out in cut 1 saw the final's draws as drawn on their card.
+describe('the card a player out keeps', () => {
+  it("keeps the draws of the player's last round, never a later round's", () => {
+    const end = playbackAt(result, result.events.length);
+    const owner = end.owners[0];
+    expect(owner?.eliminated).toBe(true);
+    const roundOf = owner?.cardRound ?? -1;
+    expect(roundOf).toBeLessThan(end.currentRound);
+    // The draws of that round: the drawMade events between its start and the next start.
+    const starts = result.events.flatMap((e, i) => (e.type === 'roundStarted' ? [i] : []));
+    const own = result.events
+      .slice(starts[roundOf], starts[roundOf + 1])
+      .flatMap((e) => (e.type === 'drawMade' ? [e.item] : []));
+    expect(owner?.cardDraws).toEqual(own);
+    expect(owner?.cardDraws).not.toEqual(end.drawsSoFar);
+    expect(resultCardHeading(owner as PlayerView, 'own', false)).toBe(
+      `Your card · round ${String(roundOf + 1)} · out in cut 1`,
+    );
+  });
+});
+
+// Owner decision of 2026-12-07: the host console lists the stage's patterns, reached first.
+describe("the host console's patterns reached", () => {
+  it('names the first completer, the draw and how many came after; open ones below', () => {
+    const r = withEvents(8, [
+      scored('bot-02', true),
+      scored('owner-01', false),
+      scored('bot-03', false),
+    ]);
+    const view = playbackAt(r, 11);
+    render(<HostPatterns result={r} view={view} />);
+    const rows = [...screen.getByTestId('host-patterns').querySelectorAll('li')];
+    const reached = screen.getByTestId('host-pattern-rows-1');
+    expect(rows[0]).toBe(reached);
+    const draw = view.roundPatterns['rows-1']?.firstDraw;
+    expect(draw).toBeDefined();
+    expect(reached.textContent).toContain(`first: bot-02 · draw ${String((draw?.index ?? 0) + 1)}`);
+    expect(reached.textContent).toContain('+2 more');
+    expect(screen.getByTestId('host-pattern-fourCorners').className).toContain('is-open');
   });
 });
 
@@ -206,6 +263,22 @@ describe('the watched cards (D24)', () => {
     expect(screen.getByTestId('watch-card-bot-03')).toBeTruthy();
   });
 
+  // Owner decision of 2026-12-07: the cards follow the standings (#1 #2 top, #3 #4 below), no
+  // longer a slot each card keeps.
+  it('follows the standings order when two places swap', () => {
+    const cards = () =>
+      [...document.querySelectorAll('[data-testid^="watch-card-"]')].map((c) =>
+        c.getAttribute('data-testid'),
+      );
+    const { rerender } = render(
+      <WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />,
+    );
+    expect(cards()).toEqual(['watch-card-bot-02', 'watch-card-bot-03']);
+    const swapped = { ...watch, top: ['bot-03', 'bot-02'] };
+    rerender(<WatchCards watch={swapped} view={view} followed={null} onBack={vi.fn()} />);
+    expect(cards()).toEqual(['watch-card-bot-03', 'watch-card-bot-02']);
+  });
+
   it('shows a followed player alone, with the way back', () => {
     const back = vi.fn();
     render(<WatchCards watch={watch} view={view} followed="bot-03" onBack={back} />);
@@ -225,5 +298,44 @@ describe('the watched cards (D24)', () => {
       'owner-01 is out — back to the top 4',
     );
     expect(screen.getByTestId('watch-card-bot-02')).toBeTruthy();
+  });
+});
+
+// The sweep of 2026-12-08: a head that wrapped ("#1 Sweep_Player · 123 pts · 1 to go") pushed
+// two of the four cards out of sight. The cards keep room for a second head line only then.
+describe('the watched cards with a head that wraps (2026-12-08)', () => {
+  const watch = { top: ['bot-02', 'bot-03'], cards: {}, oneToGo: { 'bot-02': ['fullCard'] } };
+  const view = playbackAt(result, 15);
+
+  // jsdom has no layout: each head measures `headPx` high with 20 px lines.
+  const withHeads = (headPx: number): void => {
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) =>
+      el instanceof HTMLElement && el.classList.contains('watch-head')
+        ? ({ lineHeight: '20px' } as CSSStyleDeclaration)
+        : real(el),
+    );
+    // Everything else measures nothing, as in jsdom.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return new DOMRect(0, 0, 200, this.classList.contains('watch-head') ? headPx : 0);
+    });
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('marks the cards when a head runs to two lines', () => {
+    withHeads(40);
+    render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
+    expect(screen.getByTestId('watch-cards').dataset['headLines']).toBe('2');
+  });
+
+  it('keeps the one-line size while every head is one line', () => {
+    withHeads(20);
+    render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
+    expect(screen.getByTestId('watch-cards').dataset['headLines']).toBe('1');
   });
 });

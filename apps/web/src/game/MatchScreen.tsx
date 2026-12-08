@@ -11,10 +11,13 @@
  *                 for host); names link to profiles;
  *                 ./MatchCancelled (D17); async matches show "While you were away" on top
  *                 (./AwaySummary, 01 §11). A wide page takes the columns of ./WideArena
- *                 instead. Remounted per code.
- * Depends on:     react, ../playback, ../components/* (ScrollBox), ./useLiveMatch, ./ArenaBall,
- *                 ./ArenaCards, ./ArenaNotice, ./AwaySummary, ./CurrentBall, ./HostLink,
- *                 ./LastNumbers, ./WaitingRoom, ./MatchCancelled, ./WideArena, ./labels,
+ *                 instead. The newest draw reaches everything but the ball when its ball has
+ *                 landed (./useLanding, 01 §6). Every player shown has their figure
+ *                 (../components/PlayerFigure, 2026-12-08). Remounted per code.
+ * Depends on:     react, ../playback (types), ../components/* (ScrollBox, PlayerFigure), ./useLiveMatch,
+ *                 ./useLanding, ./ArenaBall, ./ArenaCards, ./ArenaNotice, ./AwaySummary,
+ *                 ./CurrentBall, ./HostLink, ./LastNumbers, ./WaitingRoom, ./MatchCancelled,
+ *                 ./WideArena, ./WideBall (plainFeed), ./labels,
  *                 ./liveTypes (type), ../league/playerHref,
  *                 ../useWideScreen, ./arena.css, ./game.css
  * Used by:        ../shell/AppShell; BallAndNumbers also by ../host/HostConsole
@@ -25,13 +28,14 @@ import { useState, type ReactElement } from 'react';
 import { DrawTicker } from '../components/DrawTicker.js';
 import { inPlay, OwnerStatusFor } from '../components/OwnerArea.js';
 import { PatternsPanel } from '../components/PatternsPanel.js';
+import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { RecentEvents } from '../components/RecentEvents.js';
 import { TestMark } from '../components/TestMark.js';
 import { ScrollBox } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { playerHref } from '../league/playerHref.js';
-import { playbackAt, type PlaybackView } from '../playback.js';
+import type { PlaybackView } from '../playback.js';
 import { OwnCards, Watching } from './ArenaCards.js';
 import { ArenaNotice } from './ArenaNotice.js';
 import { AwaySummary, useAwaySummary } from './AwaySummary.js';
@@ -42,9 +46,11 @@ import { progressText, rulesLine, runningBadge } from './labels.js';
 import { LastNumbers } from './LastNumbers.js';
 import type { MatchSummary } from './liveTypes.js';
 import { MatchCancelled } from './MatchCancelled.js';
+import { useLiveLanding, type BallFeed } from './useLanding.js';
 import { useLiveMatch, type LiveState } from './useLiveMatch.js';
 import { WaitingRoom } from './WaitingRoom.js';
 import { WideArena, type WideArenaProps } from './WideArena.js';
+import { plainFeed } from './WideBall.js';
 import { useWideScreen } from '../useWideScreen.js';
 import './arena.css';
 import './game.css';
@@ -60,14 +66,30 @@ export function MatchScreen({ code }: { readonly code: string }): ReactElement {
     setFollowed(name);
     follow(name);
   };
-  if (live === null) {
+  // The newest draw reaches the cards when its ball has landed (01 §6, ./useLanding).
+  const { view, ball } = useLiveLanding(live);
+  if (live === null || view === null) {
     return <p className="sbr-muted">{error ?? 'Loading the match…'}</p>;
   }
-  const view = playbackAt(live.view, live.view.events.length);
-  if (live.match.status === 'lobby') return <WaitingRoom live={live} view={view} />;
   if (live.match.status === 'aborted') return <MatchCancelled live={live} />;
   const Screen = wide ? WideArena : Arena;
-  return <Screen live={live} view={view} followed={followed} follow={choose} away={away} />;
+  // Every player shown on the screen has their figure (../components/PlayerFigure, 2026-12-08).
+  return (
+    <FiguresProvider players={live.view.players}>
+      {live.match.status === 'lobby' ? (
+        <WaitingRoom live={live} view={view} />
+      ) : (
+        <Screen
+          live={live}
+          view={view}
+          ball={ball}
+          followed={followed}
+          follow={choose}
+          away={away}
+        />
+      )}
+    </FiguresProvider>
+  );
 }
 
 interface CardsBoxProps {
@@ -104,7 +126,8 @@ function CardsBox({ live, view, watching, followed, choose }: CardsBoxProps): Re
   );
 }
 
-function Arena({ live, view, followed, follow: choose, away }: WideArenaProps): ReactElement {
+function Arena(props: WideArenaProps): ReactElement {
+  const { live, view, ball, followed, follow: choose, away } = props;
   const result = live.view;
   const owner = view.owners[0];
   // A player out (after the round of their cut) or a spectator watches the top 4 (D24).
@@ -122,7 +145,7 @@ function Arena({ live, view, followed, follow: choose, away }: WideArenaProps): 
         {/* Ball, drawn numbers, the newest lines and the whole card (or the watched cards)
             in view at once (arena.css). */}
         <section className="arena-play">
-          <BallAndNumbers result={result} view={view} match={live.match} />
+          <BallAndNumbers result={result} view={view} ball={ball} match={live.match} />
           <CardsBox
             live={live}
             view={view}
@@ -159,10 +182,13 @@ function Arena({ live, view, followed, follow: choose, away }: WideArenaProps): 
 export function BallAndNumbers({
   result,
   view,
+  ball,
   match,
 }: {
   readonly result: LiveState['view'];
   readonly view: PlaybackView;
+  // The ball's draws, the newest one while it is on its way, and how it arrives (./useLanding).
+  readonly ball: BallFeed;
   // The match, for the arena's ball machine; none on the host console.
   readonly match?: Pick<MatchSummary, 'settings' | 'mode'>;
 }): ReactElement {
@@ -173,7 +199,7 @@ export function BallAndNumbers({
       <div className="arena-ball">
         {match === undefined ? (
           <CurrentBall
-            draws={view.drawsSoFar}
+            {...plainFeed(ball)}
             speedWindowMs={result.speedWindowMs}
             showWindow={tapping}
             roundOver={view.roundOver}
@@ -182,7 +208,7 @@ export function BallAndNumbers({
         ) : (
           <ArenaBall
             match={match}
-            draws={view.drawsSoFar}
+            ball={ball}
             speedWindowMs={result.speedWindowMs}
             showWindow={tapping}
             roundOver={view.roundOver}

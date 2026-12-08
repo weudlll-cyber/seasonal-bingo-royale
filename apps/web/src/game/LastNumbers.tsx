@@ -10,7 +10,8 @@
  *                 In the pause between rounds no ball is current, so the newest five show. The
  *                 newest draw stays in the row for a screen reader and the tests
  *                 (`draw-newest`, visually hidden while the big ball shows it). The speed-window
- *                 line stays under the row where the viewer taps. Display only.
+ *                 line (`SpeedWindowLine`) stays under the row on a phone where the viewer taps;
+ *                 a wide page sets it under the machine, the row beside the drum. Display only.
  * Depends on:     react, ../components/SeasonIcon, ../types
  * Used by:        ./WideBall, ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §6, §13
@@ -57,12 +58,22 @@ export function LastNumbers({
           return <Ball key={key} item={item} shown={i < skip + SHOWN} />;
         })}
       </div>
-      {showWindow ? (
-        <p className="sbr-muted last-window">
-          Speed window: {secondsText(speedWindowMs)} s after each draw
-        </p>
-      ) : null}
+      {showWindow ? <SpeedWindowLine speedWindowMs={speedWindowMs} /> : null}
     </div>
+  );
+}
+
+// "Speed window: 3 s from when the ball lands", with the match's own window (2026-12-08):
+// under the row on a phone, under the machine on a wide page (./WideBall).
+export function SpeedWindowLine({
+  speedWindowMs,
+}: {
+  readonly speedWindowMs: number;
+}): ReactElement {
+  return (
+    <p className="sbr-muted last-window">
+      Speed window: {secondsText(speedWindowMs)} s from when the ball lands
+    </p>
   );
 }
 

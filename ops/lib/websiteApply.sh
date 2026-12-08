@@ -29,7 +29,7 @@ header_names() {
   HEADERS=()
   for key in ID:X-Acting-User-Id NAME:X-Acting-User ROLES:X-Acting-User-Roles \
     EMAIL_VERIFIED:X-Acting-User-Email-Verified CAN_HOST:X-Acting-User-Can-Host \
-    STEPS:X-Acting-User-Steps GUEST:X-Acting-Guest; do
+    STEPS:X-Acting-User-Steps GUEST:X-Acting-Guest FIGURE:X-Acting-User-Figure; do
     name=$(env_value "$file" "SBR_WEBSITE_HEADER_${key%%:*}")
     HEADERS+=("${name:-${key#*:}}")
   done

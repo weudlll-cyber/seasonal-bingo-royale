@@ -53,7 +53,7 @@ describe('start form labels', () => {
       'Leave open (tap later, no bonus)',
     ]);
     expect(optionTexts('start-draw-mode')).toEqual([
-      'Timed (every 5 seconds)',
+      'Timed (every 5.5 seconds)',
       'Host presses Draw next',
     ]);
     expect(container.textContent).toContain('Missed numbers');

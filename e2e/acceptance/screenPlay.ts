@@ -64,7 +64,7 @@ export async function openMatch(
     title: 'Test match',
     gameType,
     drawMode: 'auto',
-    intervalSec: 4,
+    intervalSec: 5.5,
     missed,
     maxPlayers: 11,
     // Royale: the host starts each next round (D14), see nextRound.

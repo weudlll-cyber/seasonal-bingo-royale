@@ -1,0 +1,79 @@
+/**
+ * @file   apps/web/src/game/useGlide.ts
+ * @module web/game
+ * @brief  Lets the children of a box glide to their new places when their order changes.
+ *
+ * Responsibility: after a render with a new order (or a new size of the box), the box's children
+ *                 that carry `data-glide` (a stable key) are measured; when the order changed
+ *                 since they were measured before, a child whose
+ *                 place moved starts where it was and glides to its new place in `ms` (a "first,
+ *                 last, invert, play" move with the browser's own animation, transform only).
+ *                 Nothing glides under reduced motion (`still`), at the first render, or where
+ *                 the browser has no Element.animate (tests). Display only: the order itself
+ *                 comes from the caller.
+ * Depends on:     react
+ * Used by:        ./WatchCards
+ * Spec:           docs/spec/01-game-design.md §13 (D24); docs/concepts/arena-look.md
+ */
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+
+// Each child's place at the render before, by its key.
+type Places = Map<string, DOMRect>;
+
+function placesOf(box: HTMLElement): Places {
+  const places: Places = new Map();
+  for (const child of box.querySelectorAll<HTMLElement>(':scope > [data-glide]')) {
+    places.set(child.dataset['glide'] ?? '', child.getBoundingClientRect());
+  }
+  return places;
+}
+
+export function useGlide<T extends HTMLElement>(
+  order: string,
+  ms: number,
+  still: boolean,
+): RefObject<T | null> {
+  const box = useRef<T>(null);
+  // The places and the order when last measured. A render with the same order and a box of the
+  // same size measures nothing: every render measuring forced a layout in each update of the
+  // match (2026-12-07); a new size of the box marks the places stale.
+  const before = useRef<{ places: Places; order: string } | null>(null);
+  const stale = useRef(true);
+  useEffect(() => {
+    const el = box.current;
+    if (el === null || typeof ResizeObserver !== 'function') return undefined;
+    const seen = new ResizeObserver(() => {
+      stale.current = true;
+    });
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const el = box.current;
+    const last = before.current;
+    if (el === null || (last?.order === order && !stale.current)) return;
+    const now = placesOf(el);
+    stale.current = false;
+    before.current = { places: now, order };
+    if (last === null || last.order === order || still) return;
+    for (const child of el.querySelectorAll<HTMLElement>(':scope > [data-glide]')) {
+      const key = child.dataset['glide'] ?? '';
+      glide(child, last.places.get(key), now.get(key), ms);
+    }
+  });
+  return box;
+}
+
+// One child from where it was to where it is now; nothing for a new child or a step under 1 px.
+function glide(child: HTMLElement, from: DOMRect | undefined, to: DOMRect | undefined, ms: number) {
+  if (from === undefined || to === undefined || typeof child.animate !== 'function') return;
+  const dx = from.left - to.left;
+  const dy = from.top - to.top;
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+  child.animate(
+    [{ transform: `translate(${String(dx)}px, ${String(dy)}px)` }, { transform: 'none' }],
+    { duration: ms, easing: 'ease-in-out' },
+  );
+}

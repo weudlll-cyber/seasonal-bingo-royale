@@ -48,6 +48,16 @@ const ENTRIES = [
     diff: { reason: 'Wrong prizes' },
     undoable: false,
   },
+  {
+    id: 5,
+    at: Date.UTC(2026, 11, 8, 9, 0),
+    actor: null,
+    bySystem: true,
+    action: 'settings.change',
+    target: 'preset:royale-realtime@3',
+    diff: { from: {}, to: {}, comment: 'Timed draws raised to the shortest interval, 5.5 s (D12)' },
+    undoable: true,
+  },
 ];
 
 // What the environment gives a document's values it leaves out (admin-area §8 (p)).
@@ -114,6 +124,10 @@ describe('the History (admin-area §4, §6)', () => {
     expect(second.textContent).toContain('a removed account');
     expect(second.textContent).toContain('ABC123');
     expect(within(second).queryByRole('button', { name: 'Undo this change' })).toBeNull();
+    // A raise after an update (2026-12-08): made by the system, not by a removed account.
+    const raised = screen.getByTestId('admin-history-5');
+    expect(raised.textContent).toContain('the system');
+    expect(raised.textContent).not.toContain('a removed account');
     fireEvent.click(within(first).getByRole('button', { name: 'Undo this change' }));
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));

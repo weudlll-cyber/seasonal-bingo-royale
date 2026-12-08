@@ -9,8 +9,9 @@
  *                 finished matches, those with bots too, with their place, player count and
  *                 whether they gave league points or why not, and the corrections of the
  *                 player's league points with their reasons (admin-area §4). Test rounds (K139)
- *                 are in none of it. Computed on read; no e-mail, real name or id.
- * Depends on:     @sbr/contracts (types), ../db/pool, ./corrections
+ *                 are in none of it. Computed on read; no e-mail, real name or id. The
+ *                 player's figure code (kit K153) comes with the name.
+ * Depends on:     @sbr/contracts (types), ../db/pool, ../view/playerFigures, ./corrections
  * Used by:        ../http/routes/profiles
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/05-api-design.md §2.2
  */
@@ -23,6 +24,7 @@ import type {
 } from '@sbr/contracts';
 
 import type { DbPool } from '../db/pool.js';
+import { ACCOUNT_FIGURE_COLUMNS, figureOf } from '../view/playerFigures.js';
 import { correctionsOf, publicCorrection } from './corrections.js';
 
 // A bot played in match `m`.
@@ -43,8 +45,15 @@ export async function playerProfile(
   displayName: string,
   recent: number,
 ): Promise<PlayerProfile | null> {
-  const found = await pool.query<{ id: string; display_name: string; steps: Step[] }>(
-    'SELECT id, display_name, steps FROM sbr.accounts WHERE display_name_key = $1',
+  const found = await pool.query<{
+    id: string;
+    display_name: string;
+    steps: Step[];
+    figure: string | null;
+    figure_seed: string;
+  }>(
+    `SELECT a.id, a.display_name, a.steps, ${ACCOUNT_FIGURE_COLUMNS}
+       FROM sbr.accounts a WHERE a.display_name_key = $1`,
     [displayName],
   );
   const account = found.rows[0];
@@ -62,6 +71,7 @@ export async function playerProfile(
   const t = totals.rows[0];
   return {
     displayName: account.display_name,
+    figure: figureOf(account.figure, account.figure_seed),
     ...(account.steps.length === 0 ? {} : { steps: account.steps }),
     matchesPlayed: t?.played ?? 0,
     wins: t?.wins ?? 0,

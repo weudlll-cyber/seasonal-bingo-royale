@@ -10,7 +10,8 @@
  *                 events; player list only with a join, first round start or finish. Round starts
  *                 carry only the viewer's cards, no draw order (NIGHT-5); a royale pause adds the
  *                 recap (D20); `rankedIn` names players still in, best first (01 §8.4). Players out
- *                 and spectators get `watch` cards (D24); players still in never.
+ *                 and spectators get `watch` cards (D24); players still in never, until a royale
+ *                 is over: then every viewer gets the winner's final card (2026-12-07).
  * Depends on:     @sbr/application, @sbr/contracts (types), ../../view/clientView, ../../view/liveViews (types),
  *                 @sbr/domain, ../../view/clientEvents, ../../view/watchView
  * Used by:        ./matches, ../../realtime/gateway
@@ -35,6 +36,7 @@ import {
   buildWatchView,
   rankedIn,
   watches,
+  winnerQuery,
   type WatchQuery,
 } from '../../view/watchView.js';
 
@@ -146,14 +148,22 @@ export function liveView(input: LiveViewInput) {
 }
 
 // What only this viewer gets: the cards a watcher follows (D24), or for a player still in the
-// patterns one number away on their own cards ("one to go").
+// patterns one number away on their own cards ("one to go"). Once a royale is over every viewer
+// watches, with the winner followed (../../view/watchView `winnerQuery`; the live frames ask the
+// same, ../../view/stepFrames).
 function viewerParts(
   state: LoadedMatch['state'],
   { me, owner }: { readonly me: string | null; readonly owner: string | null },
   idMap: LiveEntry['idMap'],
   query: WatchQuery,
 ) {
-  const watch = watches(state, me) ? buildWatchView(state, idMap, query) : undefined;
+  const atEnd = winnerQuery(state, idMap, query);
+  const watch =
+    atEnd !== null
+      ? buildWatchView(state, idMap, atEnd)
+      : watches(state, me)
+        ? buildWatchView(state, idMap, query)
+        : undefined;
   if (watch !== undefined) return { watch };
   return owner === null ? {} : { ownOneToGo: buildOwnOneToGo(state, owner) };
 }
@@ -178,6 +188,7 @@ export function viewerView(m: LoadedMatch, entry: LiveEntry, owner: string | nul
     idMap,
     owners,
     steps: entry.steps,
+    figures: entry.figures,
     replay,
     ownCardsOnly: true,
   });

@@ -142,7 +142,7 @@
   font-size: var(--sk-fit-font-size-body);
 }
 
-/* "Back to the call" and the log's link share a line where it holds both. */
+/* "Join the call" and the log's link share a line where it holds both. */
 .wide-links {
   display: flex;
   flex-wrap: wrap;
@@ -246,12 +246,6 @@
   overflow: hidden;
   font-size: var(--sk-fit-font-size-small);
   white-space: nowrap;
-}
-
-/* The host console's line wraps like text instead of being cut or hidden. */
-.patterns-line--wrap {
-  overflow: visible;
-  white-space: normal;
 }
 
 /* In a low window the line does not fit under the recap. */

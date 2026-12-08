@@ -4,12 +4,16 @@
  * @brief  "Patterns this round" (royale): what can still be scored and who was first (01 §8.1).
  *
  * Responsibility: every pattern active in the round's stage with its points (from the
- *                 server's view of the ruleset); a tick when the viewer's card has it this
- *                 round; "first: <name> (+50 %)" once someone completed it first (every name
- *                 the server gave the bonus on that draw, D45), "still open" before. In the
- *                 arena look "first: <name>" shows, 14 px muted, beside the name (owner
- *                 decision of 2026-12-06), the bonus and "still open" are for screen readers. Who completed what comes from the server's patternScored events
- *                 (the fold, ../playbackScoring); nothing is evaluated here.
+ *                 server's view of the ruleset); a filled circle with a check when the viewer's
+ *                 card has it this round. Beside the points, small and muted: "+50 % first"
+ *                 while it is open (the first-completion bonus, D45), and a grey check with
+ *                 "first: <name>" once someone completed it first (every name the server gave
+ *                 the bonus on that draw), no bonus hint then (owner decision of 2026-12-07).
+ *                 A long name wraps, never cut (fit F7); the names are the tooltip too.
+ *                 A screen reader hears it whole ("still open, +50 % for the first", "first:
+ *                 <name> (+50 %)"). Who completed what comes from the server's patternScored
+ *                 events (the fold, ../playbackScoring); nothing is evaluated here. The panel
+ *                 never scrolls, so it is a named region and no tab stop.
  * Depends on:     react, ../game/labels, ../playback, ../types, ./matchSide.css
  * Used by:        ../game/MatchScreen, ../game/WideArena
  * Spec:           docs/spec/01-game-design.md §8.1, §13
@@ -37,8 +41,6 @@ export function PatternsPanel({
       className="sk-panel sk-panel--bare side-panel"
       data-testid="patterns-panel"
       aria-label="Patterns this round"
-      // Scrolls where the column is short: a named tab stop, so a keyboard can reach it.
-      tabIndex={0}
     >
       <h3 className="sk-caption">Patterns this round</h3>
       <ul className="pattern-rows">
@@ -76,13 +78,16 @@ function PatternRow({
       </span>
       <span className="pattern-name">{prizeName(key)}</span>
       {toGo ? <span className="pattern-bonus"> one to go</span> : null}
-      <span className="pattern-points">{String(result.patternPoints[key] ?? 0)} pts</span>
       <FirstBy firsts={p?.firsts ?? []} bonus={result.firstBonusPercent} />
+      <span className="pattern-points">{String(result.patternPoints[key] ?? 0)} pts</span>
     </li>
   );
 }
 
-// "first: <name>" (visible) with the bonus for a screen reader, or "still open".
+// Beside the points: an open pattern's first-completion bonus ("+50 % first", D45); once someone
+// completed it first a small grey check and "first: <name>" (the whole names as the tooltip),
+// no bonus hint. A screen reader hears "still open, +50 % for the first" or "first: <name>
+// (+50 %)".
 function FirstBy({
   firsts,
   bonus,
@@ -90,13 +95,24 @@ function FirstBy({
   readonly firsts: readonly string[];
   readonly bonus: number;
 }): ReactElement {
+  const percent = `+${String(bonus)} %`;
   if (firsts.length === 0) {
-    return <span className="pattern-first pattern-open sbr-muted">still open</span>;
+    return (
+      <span className="pattern-first pattern-open sbr-muted" data-testid="pattern-first-bonus">
+        <span aria-hidden="true">{`${percent} first`}</span>
+        <span className="sbr-visually-hidden">{`still open, ${percent} for the first`}</span>
+      </span>
+    );
   }
+  const names = firsts.join(', ');
   return (
-    <span className="pattern-first sbr-muted">
-      {`first: ${firsts.join(', ')}`}
-      <span className="pattern-bonus">{` (+${String(bonus)} %)`}</span>
+    <span className="pattern-first sbr-muted" title={`first: ${names}`}>
+      <span className="pattern-first-check" aria-hidden="true">
+        ✓
+      </span>
+      {/* Its own element, so "first: <name>" is found as a text of its own (clarityScreens). */}
+      <span>{`first: ${names}`}</span>
+      <span className="sbr-visually-hidden">{` (${percent})`}</span>
     </span>
   );
 }

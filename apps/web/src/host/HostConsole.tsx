@@ -12,8 +12,10 @@
  *                 with a reason (./AbortMatch); fills the window on desktop; final placement on
  *                 top at the end; after a result the way back to a live shared call. Dev builds:
  *                 async "Jump ahead" (./JumpAhead, lazy). While a match runs and at its end a
- *                 wide page takes ./WideConsole instead.
- * Depends on:     react, ../playback, ../components/* (ScrollBox), ../game/*, ./AbortMatch,
+ *                 wide page takes ./WideConsole instead. Every player shown has their figure
+ *                 (../components/PlayerFigure, 2026-12-08).
+ * Depends on:     react, ../playback (types), ../components/* (ScrollBox, PlayerFigure), ../game/* (useLanding:
+ *                 the newest draw at its landing, 01 §6), ./AbortMatch,
  *                 ./HostDrawControls, ./HostLobby, ./JumpAhead (development only),
  *                 ./StartNextRound, ./WideConsole, ./host.css, ../shell/router,
  *                 ../shell/sharedCall, ../useWideScreen
@@ -24,6 +26,7 @@ import { lazy, Suspense, type ReactElement } from 'react';
 
 import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
+import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { TestMark } from '../components/TestMark.js';
 import { ScrollBox } from '@seasonal/kit/react';
@@ -38,8 +41,9 @@ import './host.css';
 import { gameTypeName, progressText, rulesLine, runningBadge, statusName } from '../game/labels.js';
 import { hrefOf } from '../shell/router.js';
 import { ResultCallLink } from '../shell/sharedCall.js';
+import { useLiveLanding, type BallFeed } from '../game/useLanding.js';
 import { useLiveMatch, type LiveState } from '../game/useLiveMatch.js';
-import { playbackAt, type PlaybackView } from '../playback.js';
+import type { PlaybackView } from '../playback.js';
 import { HostDrawControls } from './HostDrawControls.js';
 import { AbortMatch } from './AbortMatch.js';
 import { HostLobby } from './HostLobby.js';
@@ -56,18 +60,41 @@ const JumpAhead = import.meta.env.DEV
 export function HostConsole({ code }: { readonly code: string }): ReactElement {
   const { live, error } = useLiveMatch(code);
   const wide = useWideScreen();
-  if (live === null) return <p className="sbr-muted">{error ?? 'Loading the match…'}</p>;
+  // The newest draw reaches everything but the ball when its ball has landed, as on a
+  // player's screen (../game/useLanding, 01 §6).
+  const { view, ball } = useLiveLanding(live);
+  if (live === null || view === null) {
+    return <p className="sbr-muted">{error ?? 'Loading the match…'}</p>;
+  }
   // Only the match's host gets controls (the server refuses everyone else as well).
   if (live.match.youHost !== true) return <NotYourMatch code={code} />;
-  const view = playbackAt(live.view, live.view.events.length);
   const playing = live.match.status === 'running';
-  if (wide && (playing || live.match.status === 'finished')) {
-    return <WideConsole live={live} view={view} tools={<DevJump live={live} />} />;
-  }
+  // Every player shown has their figure (../components/PlayerFigure, 2026-12-08).
+  return (
+    <FiguresProvider players={live.view.players}>
+      {wide && (playing || live.match.status === 'finished') ? (
+        <WideConsole live={live} view={view} ball={ball} tools={<DevJump live={live} />} />
+      ) : (
+        <NarrowConsole live={live} view={view} ball={ball} />
+      )}
+    </FiguresProvider>
+  );
+}
+
+// The console on a narrow page, and in the lobby or after an abort on any page.
+function NarrowConsole({
+  live,
+  view,
+  ball,
+}: {
+  readonly live: LiveState;
+  readonly view: PlaybackView;
+  readonly ball: BallFeed;
+}): ReactElement {
   return (
     // fit-window: while the match runs the console fills the window below the top bar.
     <div
-      className={`sbr-stack host-console${playing ? ' fit-window' : ''}`}
+      className={`sbr-stack host-console${live.match.status === 'running' ? ' fit-window' : ''}`}
       data-testid="host-console"
       data-seq={live.seq}
     >
@@ -80,7 +107,7 @@ export function HostConsole({ code }: { readonly code: string }): ReactElement {
       {live.match.status === 'lobby' ? <HostLobby live={live} view={view} /> : null}
       {live.match.status === 'aborted' ? <MatchCancelled live={live} titled={false} /> : null}
       {live.match.status === 'running' || live.match.status === 'finished' ? (
-        <HostLive live={live} view={view} />
+        <HostLive live={live} view={view} ball={ball} />
       ) : null}
     </div>
   );
@@ -135,9 +162,11 @@ const ended = (live: LiveState): boolean =>
 function HostLive({
   live,
   view,
+  ball,
 }: {
   readonly live: LiveState;
   readonly view: PlaybackView;
+  readonly ball: BallFeed;
 }): ReactElement {
   const result = live.view;
   const running = live.match.status === 'running';
@@ -152,7 +181,7 @@ function HostLive({
       {/* Ball, drawn numbers and the newest lines beside the controls; the standings in
           a bounded panel beside both (host.css). */}
       <section className="host-play">
-        <BallAndNumbers result={result} view={view} />
+        <BallAndNumbers result={result} view={view} ball={ball} />
       </section>
       <ScrollBox as="section" className="host-controls">
         <FinalNotice result={result} view={view} />

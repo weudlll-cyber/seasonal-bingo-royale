@@ -64,7 +64,7 @@ test('one player, two matches, a tab each (D39)', async ({ browser }, info) => {
     const live = await startedRoyale(host, tab1, {
       title: 'Evening royale',
       drawMode: 'auto',
-      drawIntervalMs: 4_000,
+      drawIntervalMs: 5_500,
     });
     codes.push(live);
     const slow = await startedRoyale(host, tab1, {

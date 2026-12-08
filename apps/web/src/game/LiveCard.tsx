@@ -7,15 +7,17 @@
  *                 columns, season cells, "G 52" names, keyboard taps). The marks shown are
  *                 the server's; a tap on a drawn number goes to the gateway as a `mark`
  *                 intent and the answer becomes the feedback line ("Marked G 52", or why not
- *                 in plain words). Before the first tap the line is the hint, marked so that
- *                 a very low phone can leave it out of sight.
+ *                 in plain words). A cell is sent once while its tap is on the way (a held key
+ *                 or a double tap); a refusal of a cell the card shows marked by then says "G 52
+ *                 is already marked" (owner finding of 2026-12-07). Before the first tap the
+ *                 line is the hint, marked so that a very low phone can leave it out of sight.
  *                 Taps on undrawn numbers and after the round end are answered here
  *                 without a round trip (the server would refuse them too, 01 §6).
  * Depends on:     react, ../components/OwnerCard (TapGrid), ./socket, ../types, ./labels
  * Used by:        ./ArenaCards
  * Spec:           docs/spec/01-game-design.md §4, §6, §13; docs/spec/06-realtime-architecture.md §4.1
  */
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 
 import { TapGrid } from '../components/OwnerCard.js';
 import { ballLabel, type Card } from '../types.js';
@@ -37,10 +39,27 @@ interface LiveCardProps {
 // The line under the card before the first tap.
 const HINT = 'Tap a drawn number on your card.';
 
+// The answer to a tap, naming the number ("Marked G 52"); a refusal in plain words, except where
+// the card already shows the mark (the missed-number rule marked it first): then it says so.
+function answerText(
+  answer: Awaited<ReturnType<typeof intent>>,
+  label: string,
+  markedNow: boolean,
+): string {
+  if (answer.ok) return `Marked ${label}`;
+  if (markedNow) return `${label} is already marked`;
+  return `Not marked ${label}: ${problemText(answer.code)}`;
+}
+
 export function LiveCard(props: LiveCardProps): ReactElement {
   const { code, cardIndex, card, marks, draws, roundOver, canTap, toGo = [] } = props;
   const [feedback, setFeedback] = useState(HINT);
   const [lastTapped, setLastTapped] = useState<number | null>(null);
+  // The cells whose tap is on the way: a held key or a double tap sends a cell once.
+  const pending = useRef(new Set<number>());
+  // The newest marks, for an answer that arrives after the card has changed.
+  const latest = useRef(marks);
+  latest.current = marks;
   const tap = (cell: number): void => {
     const c = card.cells[cell];
     if (!canTap || c === undefined || c.kind === 'free' || marks[cell] === true) return;
@@ -52,13 +71,12 @@ export function LiveCard(props: LiveCardProps): ReactElement {
       setFeedback('Not drawn yet — refused');
       return;
     }
+    if (pending.current.has(cell)) return;
+    pending.current.add(cell);
     setLastTapped(cell);
     void intent('mark', { code, cardIndex, cell }).then((answer) => {
-      // Names the number, e.g. "Marked G 52"; a refusal in plain words.
-      const label = ballLabel(c.value);
-      setFeedback(
-        answer.ok ? `Marked ${label}` : `Not marked ${label}: ${problemText(answer.code)}`,
-      );
+      pending.current.delete(cell);
+      setFeedback(answerText(answer, ballLabel(c.value), latest.current[cell] === true));
     });
   };
   return (

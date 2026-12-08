@@ -26,13 +26,15 @@ export async function openSession(
   request: FastifyRequest,
   reply: FastifyReply,
   // playerDays: a member's or guest's absolute lifetime in website mode (7 days); else the
-  // Technical section's (30 unless changed).
+  // Technical section's (30 unless changed). playerDays and figure are the website sign-in's.
   deps: {
     readonly pool: DbPool;
     readonly cookie: SessionCookie;
     readonly sessionEnds: SessionEnds;
     readonly playerDays?: number;
     readonly technical?: LiveTechnical;
+    // The player figure's code from the website's sign-in, when it sent a valid one.
+    readonly figure?: string | null;
   },
   accountId: string,
 ): Promise<void> {
@@ -45,7 +47,10 @@ export async function openSession(
     deps.pool,
     accountId,
     request.headers['user-agent'] ?? null,
-    lengths,
+    {
+      lengths,
+      figure: deps.figure ?? null,
+    },
   );
   giveCookie(reply, deps.cookie, token, lengths);
 }

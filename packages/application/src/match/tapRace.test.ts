@@ -8,9 +8,10 @@
  *                 arrival (the speed bonus does not shrink while they wait); taps that arrive
  *                 while a draw is being stored come right after that draw, in the next batch,
  *                 once each.
- * Depends on:     vitest, @sbr/domain (types), ./fakes, ./engine (types)
+ * Depends on:     vitest, @sbr/contracts, @sbr/domain (types), ./fakes, ./engine (types)
  * Spec:           docs/spec/12-testing-strategy.md §5; docs/spec/01-game-design.md §6
  */
+import { DRAW_ANIMATION_MAX_MS } from '@sbr/contracts';
 import type { DomainEvent } from '@sbr/domain';
 import { describe, expect, it } from 'vitest';
 
@@ -18,6 +19,9 @@ import type { MatchEngine } from './engine.js';
 import { fakeEngine } from './fakes.js';
 
 const PEOPLE = ['p1', 'p2', 'p3'];
+// A host draw's window closes once its ball has landed and the 3 s window ran (01 §6); the
+// next draw unlocks at the default interval, 0.3 s later (D12, D13, 2026-12-08).
+const NEXT_DRAW_MS = DRAW_ANIMATION_MAX_MS + 3_000 + 300;
 
 // A host-drawn classic match with three people and bots, running. Every append records its
 // event types in `batches`; after `hold()` appends wait until `open()`, and `started` resolves
@@ -87,7 +91,7 @@ async function drawUntil(
     await r.engine.drawNext(r.id);
     const cells = await Promise.all(PEOPLE.map((p) => openCell(r.engine, r.id, p)));
     if (await ready(cells)) return cells;
-    await r.scheduler.runUntil(r.engine, r.clock, r.clock.t + 5_000);
+    await r.scheduler.runUntil(r.engine, r.clock, r.clock.t + NEXT_DRAW_MS);
   }
   throw new Error('no draw gave every person an open cell');
 }
@@ -115,17 +119,19 @@ describe('taps while a batch or a draw is being stored (12 §5)', () => {
     r.hold();
     const first = r.engine.mark(r.id, 'p1', 0, cells[0] ?? -1);
     await r.started();
-    r.clock.t = drawnAt + 400;
+    // 400 ms after the ball landed (the window opens there, 01 §6).
+    const arrived = drawnAt + DRAW_ANIMATION_MAX_MS + 400;
+    r.clock.t = arrived;
     const during = [
       r.engine.mark(r.id, 'p2', 0, cells[1] ?? -1),
       r.engine.mark(r.id, 'p3', 0, cells[2] ?? -1),
     ];
     // The next batch runs late: a bonus timed by the batch instead of the arrival would be 0.
-    r.clock.t = drawnAt + 2_999;
+    r.clock.t = drawnAt + DRAW_ANIMATION_MAX_MS + 2_999;
     r.open();
     expect(await Promise.all([first, ...during])).toEqual([true, true, true]);
     expect(r.batches.slice(before)).toEqual([['cellMarked'], ['cellMarked', 'cellMarked']]);
-    expect(sent).toEqual([drawnAt, drawnAt + 400, drawnAt + 400]);
+    expect(sent).toEqual([drawnAt, arrived, arrived]);
     const marks = marksOf(r.published);
     for (const p of PEOPLE) expect(marks.filter((e) => e.accountId === p)).toHaveLength(1);
     expect(marks.find((e) => e.accountId === 'p2')?.markPoints).toBeGreaterThan(10);
@@ -134,7 +140,7 @@ describe('taps while a batch or a draw is being stored (12 §5)', () => {
   it('come right after a draw being stored, in the next batch, each once', async () => {
     const r = await race();
     const cells = await drawUntil(r, (c) => Promise.resolve(c.every((x) => x >= 0)));
-    await r.scheduler.runUntil(r.engine, r.clock, r.clock.t + 5_000);
+    await r.scheduler.runUntil(r.engine, r.clock, r.clock.t + NEXT_DRAW_MS);
     const before = r.batches.length;
     r.hold();
     const drawing = r.engine.drawNext(r.id);

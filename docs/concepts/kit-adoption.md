@@ -1,4 +1,4 @@
-# Adopting @seasonal/kit (v0.34.0)
+# Adopting @seasonal/kit (v0.34.0; v0.57.0 adopted 2026-12-08, §23)
 
 Status: written 2026-11-22 on branch `feat/kit-adoption` (night chain part B, piece B0), before any code moves. Each piece B1–B7 updates its row when it lands.
 
@@ -502,5 +502,25 @@ Nothing in the kit was changed; each point was overridden in Bingo's own CSS aft
 - **"More below" as a fade** (delivered, K143) (`scroll-box.css`, `.sk-scroll-box[data-sk-more='true']::after`): the kit's strip is a band with a solid surface ground and a border line. Bingo overrides it in `src/scrollFade.css` with a fade from transparent to the page background (height `--sbr-fade`). **Wish:** the sign as a fade (or a token for its ground and height), so a game need not override a kit pseudo-element; the sweep's `underSign` knows the sign by its kit shape.
 - **A frameless result frame** (delivered, K144) (`frames.css`, `.sk-result-first, .sk-result-middle, .sk-result-more`: border, radius, card colour): overridden in `src/frameless.css`. **Wish:** a frameless variant of `ResultFrame` (`panel` without the card look).
 - **One class for any scrolling box** (`scrollbars.css`): the thin scrollbar rule is limited to `.sk-scroll-box`, `.sk-result-reveal` and `.sk-result-places`; Bingo's own columns (`.wide-col`, the away summary, the match log) get the same rule in `src/thinScrollbars.css`. **Wish:** a class that carries only the scrollbar rule.
-- **`BackToCall`** takes a `className`, which Bingo uses (`sk-btn`) to put it in the row of the end buttons; nothing to change.
+- **`BackToCall`** takes a `className`, which Bingo used (`sk-btn`) to put it in the row of the end buttons; since 2026-12-07 Bingo renders its own "Join the call" link instead (§22).
 - **Found with v0.54.0 (2026-12-07):** `sk-compare --build "pnpm build"` fails where the base has no such script (the `--run` fallback does not cover `--build`); on a gradient page the fade's solid lower part (the page colour) reads as a soft band; the fade's clear upper part can show the next row beside the words (Bingo's lobby). Wishes: the `--build` fallback, and a fade ground that can melt into a gradient.
+
+## 22. Kit wishes and findings of the owner's test of 2026-12-07 (branch `feat/arena-polish`, draft PR #99)
+
+Nothing in the kit was changed; each point is handled in Bingo's own code, and a wish is collected:
+
+- **Per-screen strip height at every window height.** The owner wants a smaller chat strip on the final result page only, at every window height. The kit has one height for every screen (`--sk-dock-height` on `.sk-docked`, 190 px, and `--sk-dock-low-height` under a 760 px window, K142). Bingo sets `--sk-dock-height: 100px` on `.sk-docked:not([data-sk-view='phone']):has(.wide-grid--result, .wide-console--result)` in `src/shell/dock.css`, a local override. **Wish:** a per-screen strip height (a prop of `DockedScreen` or a token the page may set on its main), honoured at every window height.
+- **The docked main is always a Tab stop.** `DockedScreen` renders `.sk-docked-main` with `tabIndex: 0`, so a click on an empty spot of the play area focuses it, and a key press after it (Space to draw or to mark) makes Chrome match `:focus-visible`: a ring around the whole play area (owner finding of 2026-12-07). Bingo gives the main `tabIndex = -1` while it holds a fit window, which never scrolls (`useNoStopOverFit`, `src/shell/DockedChat.tsx`), and draws no ring on a box with `tabindex="-1"` (`src/frameless.css`). **Wish:** the kit's `useScrollTabStop` on the docked main, so it is a stop only while it can scroll.
+- **`BackToCall`'s label.** The kit's link reads "Back to the call" and takes no label (v0.56.0: only `className`). The game cannot know whether the viewer came from the call, and the website stand-in (`sk-preview`) always reports a live call, so the label misleads (owner finding of 2026-12-07; the owner decided "Join the call"). Bingo renders its own link instead (`ResultCallLink`, `src/shell/sharedCall.tsx`): the same address (`/calls/<id>`), the same test id (`back-to-call`), the same rule (only while the website reports a live shared call), the label "Join the call". **Wish:** BackToCall's label should be "Join the call" (the game cannot know whether the viewer came from the call), or a `label` prop.
+
+## 23. v0.57.0 adopted, from v0.56.0 (branch `feat/arena-polish`, draft PR #99, 2026-12-08)
+
+Pin `v0.57.0` everywhere: the root, `apps/web`, and now also `apps/server` and `load` (both were on `v0.52.1`). Read first: the kit's CHANGELOG and the HANDBOOK section "The player figure". Taken:
+
+- **The player figure (K153).** The server reads the figure through the kit only: `identityFrom` takes the `X-Acting-User-Figure` header (its name in Bingo's `IdentityHeaders`, `SBR_WEBSITE_HEADER_FIGURE`) and keeps the code when `parseFigure` accepts it. A missing or refused code becomes `figureCode(randomFigure(seed))`: the website user id (the subject, exactly `String(id)`, the website's own seed), the account id standalone, a bot's name (`apps/server/src/view/playerFigures.ts`). The page draws only with the kit's `Figure` (`apps/web/src/components/PlayerFigure.tsx`): `view="bust"` before names, `view="full"` beside the viewer's place and for the winner, `expression="laugh"` for the winner, `decorative` where the name stands beside it. Where and why: docs/concepts/arena-look.md "The player figure"; spec D69.
+- **Nothing else changed in Bingo** for v0.57.0: the other exports Bingo uses kept their shape (typecheck and the unit tests green).
+
+**Kit findings of v0.57.0 (2026-12-08):**
+
+- `ops/lib/website-route.sh`: the default header list (`SK_WEBSITE_HEADERS`, "the seven headers") lacks `X-Acting-User-Figure`, so a game that relies on the default would neither pass the figure nor clear a forged one. Bingo is not affected: it passes its own list (`SK_ROUTE_IDENTITY_HEADERS` from `ops/lib/websiteApply.sh`), which now names the figure; `apps/server/test/websiteRoute.integration.test.ts` checks both in nginx and Caddy. **Wish:** add the figure to the default list.
+- The website stand-in (`sk-preview`, `testing/standInContract`) sends no `x-acting-user-figure`; it clears every browser-sent `x-acting-*`. So the preview shows each member's random figure of their id, which is what the website sends for a member who never chose one. **Wish:** a `figure` per `--member`, so a chosen figure can be looked at locally.

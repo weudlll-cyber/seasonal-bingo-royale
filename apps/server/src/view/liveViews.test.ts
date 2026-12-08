@@ -54,6 +54,7 @@ function views(book: Record<string, string> = names, reads = { log: 0 }): LiveVi
     },
     names: () => Promise.resolve({ ...book }),
     steps: () => Promise.resolve({}),
+    figures: () => Promise.resolve({}),
     manualTaps: () => Promise.resolve([]),
   });
 }
@@ -82,6 +83,7 @@ function heldFirstRead(book: Record<string, string>) {
       return read;
     },
     steps: () => Promise.resolve({}),
+    figures: () => Promise.resolve({}),
     manualTaps: () => Promise.resolve([]),
   });
   return { live, reading, release };

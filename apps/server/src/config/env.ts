@@ -120,6 +120,8 @@ const envSchema = z.object({
   SBR_WEBSITE_HEADER_CAN_HOST: headerName('X-Acting-User-Can-Host'),
   SBR_WEBSITE_HEADER_STEPS: headerName('X-Acting-User-Steps'),
   SBR_WEBSITE_HEADER_GUEST: headerName('X-Acting-Guest'),
+  // The member's player figure code (kit K153; the website sends it from 2026-12-08).
+  SBR_WEBSITE_HEADER_FIGURE: headerName('X-Acting-User-Figure'),
   // The website's chat in website mode (07 §6): its embed page on the same site and the room
   // the website made for the game (the website's docs/EMBED.md, "The embedded games' rooms").
   SBR_CHAT_PATH: z

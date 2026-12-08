@@ -7,13 +7,14 @@
  *                 min/max bounds and a cross-field refinement that captures the
  *                 royale-vs-classic shape (classic forbids stages/cuts/jackpot and
  *                 requires `defaultPrizes`; royale forbids `defaultPrizes`).
- * Depends on:     zod, ./gameType, ./prizes
+ * Depends on:     zod, ./drawTiming, ./gameType, ./prizes
  * Used by:        apps/server (match creation, validation), apps/admin (editor),
  *                 defaults in ./defaults/*, future packages that persist the document, ../index
  * Spec:           docs/spec/01-game-design.md §3a, §4–§9; docs/spec/11-admin-panel.md §4
  */
 import { z } from 'zod';
 
+import { DRAW_ANIMATION_MAX_MS } from './drawTiming.js';
 import { GameTypeSchema, isClassic } from './gameType.js';
 import { BuiltinPrizeKeySchema, PrizeKeySchema, PrizeListSchema } from './prizes.js';
 
@@ -35,17 +36,22 @@ export const ASYNC_DRAW_INTERVAL_MS = Object.freeze({ min: 60_000, max: 86_400_0
 // chosen delay is never shorter than the ruleset speed window.
 export const DEFAULT_AUTO_MARK_DELAY_MS = 3_000;
 
-// Shortest timed-draw interval of a match (D12): 1 s longer than its longest tap time —
-// the speed window, or the missed-number delay when "mark after N s" is chosen — and
-// never below the realtime minimum. Host draws unlock after the same interval (D13).
-const GAP_AFTER_TAP_TIME_MS = 1_000;
+// Shortest timed-draw interval of a match (D12, decision of 2026-12-08): the ball's landing,
+// then its longest tap time — the speed window, or the missed-number delay when "mark after
+// N s" is chosen — then 0.3 s, so the set interval is the real pace (the window has closed
+// before the next draw is due); never below the realtime minimum. The landing is the draw
+// animation, at most 2.2 s and at most half the interval (./drawTiming), so the shortest
+// interval I solves I = min(2.2 s, I / 2) + tap + gap: 5.5 s for a 3 s window, a value the
+// half-second fields can hold. Host draws unlock after the same interval (D13).
+const GAP_AFTER_TAP_TIME_MS = 300;
 
 export function shortestDrawIntervalMs(
   speedWindowMs: number,
   autoMarkDelayMs: number | null,
 ): number {
-  const longestTap = Math.max(speedWindowMs, autoMarkDelayMs ?? 0);
-  return Math.max(REALTIME_DRAW_INTERVAL_MS.min, longestTap + GAP_AFTER_TAP_TIME_MS);
+  const afterLanding = Math.max(speedWindowMs, autoMarkDelayMs ?? 0) + GAP_AFTER_TAP_TIME_MS;
+  const landing = Math.min(DRAW_ANIMATION_MAX_MS, afterLanding);
+  return Math.max(REALTIME_DRAW_INTERVAL_MS.min, landing + afterLanding);
 }
 
 // Start rules (01 §7.6): the countdown the players see before the first round, and how far

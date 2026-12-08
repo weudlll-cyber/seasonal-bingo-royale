@@ -6,14 +6,15 @@
  * Responsibility: the layout is two columns (owner decision of 2026-12-06): the notice, the
  *                 registration status and the players on the left, a compact control column on the
  *                 right with every button at the kit's normal height. The notice "Your match is open — players can join now from the lobby (code …)"
- *                 with the registration status (../game/Registration); the joined players; "Fill
+ *                 with the registration status (../game/Registration); the joined players, each
+ *                 with their figure's bust (../components/PlayerFigure, 2026-12-08); "Fill
  *                 with N players" (dev only, N within the server's player range; it only fills,
  *                 it never starts the match); for a set start time the switch "Start automatically
  *                 at the start time" (until the countdown runs) and the notice when the automatic
  *                 start found too few players; Start match (disabled with the reason while
  *                 maintenance is on, D22) or the running countdown; "Abort match" with a reason
  *                 (./AbortMatch), which leads every screen to the cancelled-match page (D17).
- * Depends on:     react, ../game/labels, ../game/Registration, ../game/useLiveMatch, ../playback,
+ * Depends on:     react, ../components/PlayerFigure, ../game/labels, ../game/Registration, ../game/useLiveMatch, ../playback,
  *                 ../shell/http, ../shell/session, ../shell/useMaintenance, ./TimingFields,
  *                 ./AbortMatch, ./hostLobby.css
  * Used by:        ./HostConsole
@@ -21,6 +22,7 @@
  */
 import { useState, type ReactElement } from 'react';
 
+import { PlayerBust } from '../components/PlayerFigure.js';
 import { problemText } from '../game/labels.js';
 import { RegistrationStatus } from '../game/Registration.js';
 import type { LiveState } from '../game/useLiveMatch.js';
@@ -59,7 +61,9 @@ export function HostLobby({
         </h2>
         <ul className="waiting-players" data-testid="host-players">
           {view.standings.map((p) => (
-            <li key={p.accountId}>{p.accountId}</li>
+            <li key={p.accountId}>
+              <PlayerBust name={p.accountId} /> {p.accountId}
+            </li>
           ))}
         </ul>
       </div>

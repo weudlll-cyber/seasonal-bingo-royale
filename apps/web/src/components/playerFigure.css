@@ -1,0 +1,22 @@
+/**
+ * @file   apps/web/src/components/playerFigure.css
+ * @module web
+ * @brief  The player figure's place in a row and beside the viewer's place (./PlayerFigure).
+ *
+ * Responsibility: a bust is as tall as its row's text (1.25em, the kit sets the height), never
+ *                 shrinks and never makes the row taller (its line box is the text's); a full
+ *                 figure stands on the line it shares, never larger than that line.
+ * Spec:           kit docs/HANDBOOK.md "The player figure"; docs/concepts/arena-look.md
+ */
+
+.player-bust {
+  flex: none;
+  /* Centred on the row's text without adding to its height. */
+  margin-block: -0.125em;
+  vertical-align: middle;
+}
+
+.player-full {
+  flex: none;
+  vertical-align: bottom;
+}

@@ -1,5 +1,331 @@
 # Morning sheet
 
+## 2026-12-08, later: old preset speeds, the server's landing time, kit v0.57.0 and the player figure (PR #99, merged)
+
+PR #99 is merged into master. Nothing on the VPS, no release, no tag: v1.3.0 and the server update come after the new website is live.
+
+### Needs the owner's word
+
+- **The preview still serves the old commit, so the pictures (piece 3) are not taken.** Ending this run's first `pnpm preview` left its game process listening on port 3902 (PID 55520, `a0f0969`). Stopping it was refused by the session's permission check, so the preview could not restart on the new code. **Proposal:** stop that process (`taskkill /PID 55520 /T /F`), then run `pnpm preview` on master and `node ../sbr-showcase/review.mjs`. The script is written but has not run yet. It plays one full-length timed royale with the host, a player who taps, a player who never taps (and so drops out) and a guest watching. It saves the eight screens at 1280x720, 1278x629, 1366x768, 1920x950, 1915x1008 and 390x844, light and dark, into `../sbr-showcase/review-2026-12-08/` as `<screen>-<size>-<theme>.png`. Its last line lists any screen it could not reach.
+- **Kit wishes** (docs/concepts/kit-adoption.md §23):
+  - the kit's default route header list should name `X-Acting-User-Figure` (Bingo passes its own list, so it is not affected);
+  - the stand-in `sk-preview` should take a figure per member.
+
+### Done
+
+- **Old preset speeds** (`04e29c8`). At server start, a stored realtime preset whose timed-draw speed is under the shortest interval (5.5 s with the 3 s window) is raised once to it: the ruleset's interval and every organizer speed. The change is written through the settings store, so the History shows it as made by "the system" with the comment "Timed draws raised to the shortest interval, 5.5 s (D12)". A second start changes nothing. Saving below the floor stays refused. This runs on every start, `sbr update` included. Tests: `presetFloor.test.ts`, `test/presetFloor.integration.test.ts`.
+- **The network delay** (`04e29c8`). Each draw's update carries the server's draw time and landing time (`drawn: { at, landsAt }`). The page counts the bar from the server's landing, corrected by the kit's clock offset. A 300 ms late update gets a bar 300 ms shorter that ends on the server's window end (`arenaLook.test.tsx`, with offsets 0, +5 s and −2 s).
+- **The seed check** uses the shared draw timing (`04e29c8`). Its window ends at the landing plus the window, as live; the `?? 5` is gone. Two seed-check tests counted the window from the draw and were red on the piece's CI run. They now wait for the landing (`5253ea1`).
+- **Kit v0.57.0 and the player figure** (`5253ea1`; spec D69, 07 §2.3; docs/concepts/arena-look.md "The player figure"):
+  - **Where the code comes from.** The website's `X-Acting-User-Figure` is read through the kit (`identityFrom`, `parseFigure`), kept with the session and copied into the match entry on joining (migration 0028). Without a valid code, the kit's random figure is drawn from the website user id: the same value the website draws with (the kit accepts only a canonical decimal id). Standalone uses the account id, a bot its name.
+  - **The route file** copies the header from the website's answer and clears a browser's own, like the other identity headers. This is checked in nginx and Caddy (`websiteRoute.integration.test.ts`); the VPS stub sends it too.
+- **Docs:** spec D69 and 07 §2.3, arena-look, kit-adoption §23, PRIVACY-DATA (the figure code), admin-values (`SBR_WEBSITE_HEADER_FIGURE`), BACKLOG, OPEN, GO-LIVE.
+
+### Where the figure shows, and where not
+
+- **Bust before the name:**
+  - the live standings and the pinned own row;
+  - the final placement and the podium (laughing for place 1);
+  - "Top of the round" (the recap rows);
+  - the watched cards' heads;
+  - the waiting room;
+  - the host lobby's list;
+  - the leaderboard rows and the profile heading.
+
+  The bust is 1.25em (the row's text height, pulled into the line), so no row grows. The Sweep's no-scroll and top-3 checks are green.
+
+- **Full figure:** beside the viewer's own place in the player status; the winner on the final result card, laughing.
+- **Decorative everywhere:** a name always stands beside the figure. No motion. The kit's outline reads on light and dark.
+- **Left out:**
+  - "My matches" shows no player name;
+  - the seed check's bots have no codes, so the seed check shows no figure.
+- **Random figures are the expected state today.** The live website sends each member's figure from its master `6d2d2d1`, but the game's server runs v1.2.0. Even after the update, a member who never chose a figure gets the same random figure on both sides. The local preview's stand-in sends none, so it shows the members' random figures.
+
+### Checks
+
+- **Locally, between pieces:** typecheck, lint of the touched files, the unit tests of the touched packages. Also the integration tests the changes reach: preset floor, figures, the leaderboard, the website rules, and the route file in nginx and Caddy.
+- **On the head `5253ea1`:**
+
+  | Check     | Run         | Result |
+  | --------- | ----------- | ------ |
+  | CI        | 48053891197 | green  |
+  | CodeQL    | 48053890402 | green  |
+  | The Sweep | 48053898360 | green  |
+
+  The piece 1 head `04e29c8` had a red CI (48043237667): the two seed-check tests above, fixed in `5253ea1`.
+
+- **Full runs:** one Sweep, no other full run.
+- **Not run:** no full-length realtime royale played this run (it is part of the picture script, which waits for the preview); the new profile check was written after its code, so it was not seen failing first.
+- **Renovate:**
+  - #98 (TypeScript 7) stays open and red, since typescript-eslint does not support it yet;
+  - no other Renovate or security PR was open.
+
+### Lines before → after (this run, `a0f0969..5253ea1`)
+
+- **New:**
+
+  | File                                                  | Lines |
+  | ----------------------------------------------------- | ----- |
+  | apps/server/src/admin/presetFloor.ts                  | 75    |
+  | apps/server/src/view/playerFigures.ts                 | 52    |
+  | apps/server/src/db/migrations/0028_player_figures.sql | 14    |
+  | apps/web/src/components/PlayerFigure.tsx              | 103   |
+  | apps/web/src/components/playerFigure.css              | 22    |
+
+  Tests:
+
+  | File                                               | Lines |
+  | -------------------------------------------------- | ----- |
+  | apps/server/src/admin/presetFloor.test.ts          | 69    |
+  | apps/server/test/presetFloor.integration.test.ts   | 104   |
+  | apps/server/test/playerFigures.integration.test.ts | 98    |
+  | apps/web/src/components/playerFigure.test.tsx      | 82    |
+
+- **Server:**
+
+  | File                         | Before | After |
+  | ---------------------------- | ------ | ----- |
+  | admin/settings.ts            | 210    | 211   |
+  | auth/accounts.ts             | 148    | 150   |
+  | auth/sessions.ts             | 203    | 207   |
+  | config/env.ts                | 215    | 217   |
+  | http/app.ts                  | 290    | 293   |
+  | http/routes/adminSettings.ts | 145    | 150   |
+  | http/routes/auth.ts          | 295    | 292   |
+  | http/routes/matchViews.ts    | 194    | 195   |
+  | http/routes/websiteSignIn.ts | 144    | 149   |
+  | http/sessionStart.ts         | 70     | 75    |
+  | leaderboard/boards.ts        | 118    | 123   |
+  | leaderboard/profiles.ts      | 115    | 125   |
+  | match/projections.ts         | 142    | 151   |
+  | view/clientView.ts           | 137    | 145   |
+  | view/liveViews.ts            | 167    | 175   |
+  | view/stepFrames.ts           | 163    | 169   |
+
+- **Web:**
+
+  | File                            | Before | After |
+  | ------------------------------- | ------ | ----- |
+  | admin/AdminHistory.tsx          | 118    | 118   |
+  | admin/changeText.ts             | 107    | 109   |
+  | components/OwnerStatusPanel.tsx | 246    | 250   |
+  | components/Podium.tsx           | 59     | 62    |
+  | components/RankRow.tsx          | 109    | 114   |
+  | drawControl.ts                  | 69     | 80    |
+  | game/ArenaBall.tsx              | 95     | 96    |
+  | game/CurrentBall.tsx            | 142    | 146   |
+  | game/MatchScreen.tsx            | 253    | 268   |
+  | game/ResultCard.tsx             | 109    | 116   |
+  | game/WaitingRoom.tsx            | 124    | 126   |
+  | game/WatchCards.tsx             | 133    | 136   |
+  | game/WideBall.tsx               | 127    | 128   |
+  | game/liveTypes.ts               | 76     | 81    |
+  | game/matchRoom.ts               | 92     | 94    |
+  | game/useLanding.ts              | 156    | 204   |
+  | host/HostConsole.tsx            | 232    | 240   |
+  | host/HostLobby.tsx              | 216    | 220   |
+  | league/LeaderboardPage.tsx      | 198    | 201   |
+  | league/ProfilePage.tsx          | 161    | 163   |
+  | quicktest/Simulation.tsx        | 152    | 152   |
+  | shell/session.tsx               | 208    | 214   |
+  | useDrawTicker.ts                | 96     | 99    |
+
+- **Contracts:**
+
+  | File                | Before | After |
+  | ------------------- | ------ | ----- |
+  | http/leaderboard.ts | 146    | 150   |
+  | index.ts            | 156    | 157   |
+  | view/clientView.ts  | 234    | 238   |
+  | view/liveFrames.ts  | 67     | 73    |
+
+- **Ops:**
+
+  | File                 | Before | After |
+  | -------------------- | ------ | ----- |
+  | lib/websiteApply.sh  | 145    | 145   |
+  | test/stub-website.py | 114    | 116   |
+  | test/website-vps.sh  | 230    | 230   |
+
+Every source file is within 300 lines. Every new file has the standard header.
+
+- **Removed:** the client's own `?? 5` seconds in the seed check.
+- **Extracted:** `ACCOUNT_FIGURE_COLUMNS` and `figureOf` (`playerFigures.ts`), shared by the live views, the boards and the profile.
+- **Reused:**
+  - the kit's `identityFrom`, `parseFigure`, `randomFigure`, `figureCode`, `Figure`, `clockOffset` and `applyTheme`;
+  - the contracts' `landingMs` and `speedRange`;
+  - the settings store's `change`.
+- **Changed shape:**
+  - `createSession` takes its lengths and figure in one options object;
+  - `openSession` takes the figure with its deps (like `playerDays`); the lint's parameter limit.
+
+## 2026-12-08: the speed-window bar measured, the set interval is the pace (`feat/arena-polish`, draft PR #99)
+
+**Open <http://127.0.0.1:4490/preview/>** (the preview serves the branch, commit in the final report). Nothing on the VPS, no release, no tag, PR #99 not merged.
+
+### What to look at
+
+- **A timed royale as a player** (default 5.5 s): the bar appears full when the ball lands and runs the whole 3 s on every draw, also on a busy screen. Only the last draw of a round can lose the bar's last moments to "Round over" (see below).
+- **The line under the machine**: "Speed window: 3 s from when the ball lands" (the match's own window).
+- **The pace**: a draw every 5.5 s, as set. The new-match form refuses less than 5.5 s with the reason ("Draws need at least 5.5 seconds between them: the ball lands, the longest tap time runs, then 0.3 seconds.").
+
+### Done
+
+- **D12, the set interval is the real pace** (`312c509`; docs/spec/01-game-design.md §5 D12, docs/concepts/admin-values.md). The shortest interval is the landing plus the longest tap time (the speed window or the auto-mark delay, whichever is longer) plus 0.3 s, at least 2 s. **The new lowest interval is 5.5 s** with the 3 s window (7.5 s with a 5 s auto-mark delay). The defaults of the four realtime rulesets and the organizer's quick and normal speeds are 5.5 s, relaxed 8 s. The scheduler plans each timed draw one interval after the previous one's planned time, so a late draw does not delay the ones after it.
+- **The server's timed work runs on time** (this commit; docs/spec/02-software-architecture.md §5.3). The measurement showed the draws at 5.7 to 5.8 s instead of 5.5 s: the timed work polled every 250 ms, so a draw and its window close each waited for the next poll, and together they passed the 0.3 s margin. The server now wakes at the due time of its own timed work; the poll stays for other instances. After the fix: 5.50 s at the median.
+- **The bar starts at the landing** (`f626596`). Two causes of a late start, both fixed: the bar was mounted twice per draw (its key held a time an effect set after the render, so it started again 373 ms later at the median), and the landing counted from the render, which came 473 ms (median, up to about 1 s) after the update reached the page. Now the key is the draw, the room stamps when a step's frame arrived, and the landing, the ball's flight and the bar count from that moment.
+- **The line under the machine** reads "Speed window: N s from when the ball lands", with the match's window.
+- **The check stays in the suite** (`f43019a`): `e2e/speedWindowBar.spec.ts` follows 20 consecutive host draws on a player's screen: one bar per draw, the landing 2.2 s after the draw's step arrived, the run 3 s, each within 100 ms.
+
+### Measured
+
+Full royales through the preview, 20 players with bots, the default 5.5 s, on the player's screen and the host console at once. A bar's run is from its animation's own timeline; "start − landing" compares the bar's start with the draw's frame + 2.2 s. The frame times come from the measuring script, whose busy loop stamps a frame up to about 80 ms after the page got it, hence the small negative values.
+
+| Match                                           | Draws | Screen | Bars | Run min | Run median | Run max | Start − landing      | Outside 2900–3100 ms         |
+| ----------------------------------------------- | ----- | ------ | ---- | ------- | ---------- | ------- | -------------------- | ---------------------------- |
+| Before the fix, timed (old code)                | 221   | player | 115  | 2268    | 3000       | 3000    | median 837, max 1846 | the late start; causes fixed |
+| QMR75C, timed, 23.0 min                         | 220   | player | 220  | 2728    | 3000       | 3000    | −84 to −1            | 1, the round's end           |
+|                                                 |       | host   | 220  | 3000    | 3000       | 3000    | −81 to −1            | none                         |
+| GHH3G9, timed, 22.8 min                         | 221   | player | 221  | 2867    | 3000       | 3000    | −39 to 0             | 1, the round's end           |
+|                                                 |       | host   | 221  | 3000    | 3000       | 3000    | −44 to −1            | none                         |
+| GDM995, host draws, 22.9 min                    | 220   | player | 220  | 3000    | 3000       | 3000    | −63 to +1            | none                         |
+|                                                 |       | host   | 220  | 3000    | 3000       | 3000    | −62 to +1            | none                         |
+| JASDNK, timed, with the scheduler fix, 22.1 min | 223   | player | 223  | 2790    | 3000       | 3000    | −41 to 0             | 2, the round's end           |
+|                                                 |       | host   | 223  | 3000    | 3000       | 3000    | −42 to 0             | none                         |
+
+- **Every bar outside 2900 to 3100 ms is the last draw of a round** (2728, 2867, 2811 and 2790 ms; the next draw came 25 s later, after the pause). The server ends the round at the window's close on its own clock; on these draws the update reached the player's page 130 to 270 ms after the server's draw (the page was busy: long frames of 550 to 1230 ms in the headless browser just before), so its bar would have ended that much after the server's close, and "Round over" replaced it 130 to 270 ms before its end. A tap then would not have counted: the server's window was already closed. Not changed: closing later would change the rule.
+- **The pace** (draw to draw, within rounds, read on the host's screen): timed before the scheduler fix 5804 ms (QMR75C) and 5691 ms (GHH3G9) at the median; after it 5502 ms (5460 to 5536 ms for 90 % of the draws, 5415 to 5624 ms in all). The host-draw match ran at 5930 ms: the script's host pressed "Draw next" up to 0.6 s after it unlocked.
+- Tab visibility did not change in any match; one bar per draw everywhere.
+- A first host-draw match (H9AUXW) was aborted: the measuring script asked to draw about three times a second and reached the API's 120 calls a minute, so no draw got through. It now asks at most every 0.6 s.
+
+### Checks
+
+- Locally: typecheck, lint and format of the touched files; the unit tests of contracts, application, server and web (web files two at a time); browser specs in Chromium: `speedWindowBar.spec.ts`, then after the fixes below `drawControl.spec.ts` and `playerFit.spec.ts`.
+- On `6a0e618`: CodeQL 47993429502 green; CI 47993430548 red, two findings from the new shortest interval: `markingLabels.test.tsx` still expected "Timed (every 5 seconds)" (now 5.5), and `drawControl.spec.ts` set 2 s in the seed check, which raises it to the 5.5 s floor, beyond the spec's 5 s bound (it now sets 6 s, above the floor, so it still proves the set value is used). Sweep 47993428501: parts 1 and 2 green, part 3 one finding: `website-interlude-spectator` at 1280×720 and 1278×629, 2 of at least 4 watched cards in sight. Cause, reproduced on the preview: a watched card's head wrapped to two lines ("#1 Sweep_Player · 123 pts · 1 to go" on CI's fonts, when that player has one to go, which depends on the draw), and the cards' size counts a one-line head (owner decision of 2026-11-28), so the first row grew to 213 px and pushed the second out of its 400 px column. A first fix (`9864bd8`) kept the head on one line with an ellipsis on the figures; its CI 48002092189 was red on the rule that nothing is cut with an ellipsis (rows wrap their figures, fit F7; CodeQL 48002091611 green), so it is replaced. Now a head may wrap as F7 says, and the cards make room for it: the screen measures whether a head wrapped (`useWrappedHeads`), and only then the cells give up that second line and follow the height that is left, down to the 12 px cells 1024×600 already shows. Heads of one line keep today's size. Measured on the preview with the sweep's head and the longest one (24-character name, 4-digit points, "1 to go"): 4 of 4 whole at 1280×720 (cells 21 px instead of 25), 1278×629 (12 px instead of 18), 1920×950 and 1024×600.
+- On the fix's head: CI, CodeQL and the sweep's re-check of `website-interlude-spectator` (probe, floors, axe): in the final report.
+
+### Needs the owner's word
+
+- **Stored presets** in an existing database keep their old speeds (the organizer's quick 4 s, normal 5 s). A match made from one is raised to 5.5 s; saving such a preset is refused until its quick speed is raised. Proposal: leave it (the admin sees the reason) or raise stored values once on the next update.
+- **The network time** of a draw is not counted: a page that gets the update late starts the bar late by that much, and the bar's end then comes after the server's close (the round's end above shows it). Proposal: send the server's draw time with the step and count from it with the clock offset the page already keeps; the bar would then end with the server's window.
+- Noticed, not changed: `Simulation.tsx` falls back to a 5 s interval (`?? 5`) where the server's value is missing.
+
+## 2026-12-07 (night): the owner's third look (`feat/arena-polish`, draft PR #99)
+
+**Open <http://127.0.0.1:4490/preview/>** (the preview serves the branch, commit in the final report). Nothing on the VPS, no release, no tag, PR #99 not merged.
+
+### What to look at
+
+- **A round as a player** (a live royale, timed draws): the ball rolls down the tube; only when it has landed does the number glow on your card, join "Last numbers" and become tappable, and the speed-window bar appears full and runs the whole 3 s. A tap is worth most right at the landing.
+- **The drum** turns calmly at all times, on the player's, the spectator's and the host's screens alike, also while the big ball is shown, and spins up just before each draw.
+- **After the result** (and in the pause between rounds): the call link reads "Join the call" (only while a shared call is live; the preview always reports one).
+
+### Done
+
+- **The speed window opens at the landing** (`61ffc31`, owner decision of 2026-12-07; docs/spec/01-game-design.md §6, §13). The window of a draw is [draw + landing, draw + landing + window], landing = min(2.2 s, half the shortest gap of the match's speed): timed draws half the interval, host draws 2.2 s, an asynchronous match half its catch-up pace. One function for the server and the screens (`landingMs`, moved from the web app to `packages/contracts/src/config/drawTiming.ts`), derived from the settings at the moment, never stored. Server: a tap's bonus counts from the landing (a tap before it counts as one at it), the missed-number auto-mark, the window's close and the earliest next draw follow the landing, the round recap's tap times too. Screens: the newest draw rides on the ball at once and reaches the cards, the glow, the taps, "Last numbers", the standings and the screen reader at the landing (`useLanding`); the bar waits for the landing and runs the whole window (it ran about 0.8 s before). Bots and the Test a match (no animation, landing 0) are unchanged.
+- **Finished matches keep their scores**: every mark's points are in the event log (`cellMarked.markPoints`), and replay and verification read them; they do not recompute speed bonuses. No ruleset version was needed.
+- **The drum** (`c1ffeca`). Cause, measured on the preview: after each draw the player's and spectator's screens had frames of 100 to 180 ms (the whole event log folded again on every render, the card glide measuring the layout on every render), and the drum's step clamped every frame to 1/30 s, so it turned at about a fifth of its speed. Now a long frame is stepped in pieces up to a quarter second, the log is folded once per update, and the glide measures only when the order or the size changed. The host's console looked good because its frames stayed short.
+- **"Join the call"** (`d1202b0`): the kit's `BackToCall` takes no label, so Bingo renders its own link (same address, test id and rule); kit wish in docs/concepts/kit-adoption.md §22.
+
+### Measured
+
+- The bar, new spec `e2e/speedWindowBar.spec.ts` (host draws, a player's screen): the landing 2211 to 2235 ms after the number (2200 expected), the bar's run 3027 to 3060 ms (3000 expected), each within the 150 ms the spec allows. The bar's start is read from its animation's timeline: the `animationstart` event once came 230 ms late (the page renders the landed draw into the cards at that moment) while the bar ended on time.
+- A full-length royale through the preview (timed draws every 5 s, 20 players, 23.7 min, 222 draws), as a player and as a spectator: the player's 139 bars ran 2964 ms at the median (2542 to 4185 ms; the outliers are not explained yet: three browser pages shared one process on a loaded machine, which can delay an animation's events, but that was not checked); the spectator, who does not tap, has no bar; the drum's longest still moment was 100 ms (player) and 50 ms (spectator); both screens showed "Join the call", none "Back to the call".
+- The drum loop's time per frame on the preview: median 0.5 ms, p95 1.2 ms, p99 2.1 ms on the player's screen (host 0.4 / 1.1 / 2.0 ms); one 28 ms frame on the player's.
+
+### Checks
+
+- Locally: typecheck, lint and format of the touched files; the unit tests of contracts, domain, application, server and web (some web files had to run alone: their test workers timed out starting in parallel on this machine); browser specs in Chromium: `speedWindowBar.spec.ts`, `playerFit.spec.ts`.
+- On `61ffc31`: CodeQL 47936271064 green, Sweep 47936277878 green (all three parts), CI 47936271626 red in the browser specs, four findings, fixed in the next commit: (1, 2) `playColumns.spec.ts` and `playerFit.spec.ts`: the kit's `setTheme` waits at most 5 s for the screen to rest, and the bar now waits 2.2 s and runs 3 s; the layout checks and the theme pictures of a live screen now run under reduced motion (`withoutMotion`, e2e/screens.ts), where nothing moves. (3) `speedWindowBar.spec.ts` read the previous draw's end before the new number reached the page (a test defect). (4) `websiteLogin.spec.ts`: its timed royale now draws every 5 s instead of 4 s (the window after the landing), so it waits up to 8 minutes for the end instead of 6.
+- CI on the final head: in the final report.
+
+### Needs the owner's word
+
+- **D12, the shortest draw interval** stays the window + 1 s. With the window after the landing, a timed draw now comes at the later of the interval and landing + window: 5.2 s at the default 5 s interval, 5 s at the 4 s minimum. Proposal: raise D12 by the landing (so the set interval is the real pace), or keep it and say "at least" on the form.
+- **"Speed window: 3 s after each draw"** (the line under the machine) still says "after each draw". Proposal: "Speed window: 3 s from when the ball lands".
+- **Network time** is not added: a tap counts when it reaches the server, as before.
+
+## 2026-12-07 (evening): the owner's second test (`feat/arena-polish`, draft PR #99)
+
+**Open <http://127.0.0.1:4490/preview/>** (the preview serves `feat/arena-polish`, commit in the final report). Nothing on the VPS, no release, no tag, PR #99 not merged.
+
+### Done
+
+- **Piece 0, Renovate.** Only #98 (TypeScript 7) is open; it stays open while typescript-eslint does not support TypeScript 7. No other Renovate or security pull request.
+- **Piece 1, no scrollbar in the play columns** (`1a5d0d8`). What was needed, in the owner's order of preference: (1) "Last numbers" beside the drum, under the current ball, in a row that reaches one row below the drawing; the drawing leaves a room of 204 px for five small balls; in a column too narrow for that (a watcher's at 1280 px) the row stands under the machine across the column. (2) The host console's "Patterns reached" moved to the left column (where a player has "Patterns this round") and stands in two compact columns in a window under 800 px high. (3) Smaller: the small balls 32 px at most under 700 px high, and the drum's height budget counts the log's link (smaller only where the window's height sizes it, 1278x629 and lower). The host console, whose host does not tap, keeps the speed-window bar but drops its line of text under 700 px high. Nothing below the type scale, no button below 44 px. The viewer's own row: the pinned copy under the list shows whole with its points at every size (the probe's "#19 cut" was the list's own row out of view, not the pinned copy). New spec `e2e/playColumns.spec.ts` (Chromium, kept in the suite).
+- **Piece 2, the final result page** (`3df9daa`). Buttons: their own width, 44 px, one row with a small gap that wraps as a whole; Back to the lobby (primary), Back to the call, Verify this match. The chat strip is 100 px there at every window height (no kit token for it: a local override of `--sk-dock-height` in `shell/dock.css`, kit wish §22). Places #1 to #3 whole at the five sizes (checked by `playColumns.spec.ts`; the kit's K138 floor was not needed, no finding). **The card finding:** the result showed the viewer's own card from the fold (for a player out, their last round's card and marks, right) but with `view.drawsSoFar`, the current (final) round's draws, so final numbers such as 73 showed as drawn on an old card. Now the fold keeps per player the round, stage and draws of the round their card is from (`cardRound`, `cardStage`, `cardDraws`; the server keeps no per-round card state for the client, so the event log's fold is the source). The card has a heading ("Your card · final", "Your card · round 2 · out in cut 1"), a small "Winner's card" button shows the winner's final card and back, a spectator sees the winner's card; the server sends the winner's card to every viewer once the royale is over.
+- **Piece 3, during the match** (`28b0443`). 1. The speed-window bar shows when the ball has landed (playable, glow and announcement at arrival; `drawTiming` unchanged). 2. Check badges: 16 px at every root font; `seasonIcons.spec.ts` now measures every check against its number on the own card (it failed before: at 24 px the badge reached 1x5 px over the star). The watched cards' read-only cells wear no check. 3. Marked balls on the small cards are round. 4. Watched cards follow the standings order and glide 400 ms on a swap (`useGlide`; none under reduced motion). 5. "+50 % first" on an open pattern, a grey check and "first: <name>" once taken. 6. "Patterns reached" on the host console (one row per pattern, "first: <name> · draw <n> (<ball>)", "+N more", open ones muted, a short glow). 7. Focus rings for keyboard focus only (the docked main is no tab stop over a fit window; no ring after a click). 8. **"Not marked O 68: the tap was not accepted."** while 68 had its check: a second tap of the same cell (a held Space key, a double tap) went to the server while the first was on its way; the server accepted the first and refused the second, and the refusal's message replaced "Marked O 68". A cell is now sent once while its tap is on the way, and a refusal for a marked cell reads "O 68 is already marked" (unit tests in `liveGame.test.tsx`, failed before the fix). 9. Spring under a drawn, unmarked number: a darker shade of its own green in the light theme (about 4:1).
+- A flaky unit test fixed at its cause (`405162f`): the server-clock countdown lost a second under load.
+- Found by my own look and the first CI and Sweep on the head, fixed:
+  - `bd50eb1`: "Verify this match" wrapped alone onto a second row at 1280x720; the end buttons have a smaller side padding, and `playColumns.spec.ts` checks that they stand in one row at the five sizes.
+  - `7e3eb27`: the state fetch gave every viewer of a finished royale the winner's card, the live frames did not, so a finalist's screen and a fresh fetch differed at the end (`liveSteps.integration.test.ts`). One rule now, `watchView.winnerQuery`, for both (spec 06 §4, §8).
+  - `7a0e78d` and the commit after `3956d69`: on CI's Linux fonts the player's left column with five patterns was 25 px too tall at 1278x629 and 21 px at 1366x768 (the log link fell below; Windows fonts fit). Under 800 px high a pattern row is as tall as its 18 px tick: about 34 px back, nothing hidden.
+  - `3956d69`: at the 32 px font, the end buttons reached past a 320 px window (now never wider than their row; the words wrap inside), and the round's left column scrolled without being a tab stop (axe). It is now a focusable region like the pause's column; at the usual sizes it still never scrolls.
+
+### Checks
+
+- Between pieces: typecheck, lint and format of the touched files, the web unit tests (79 files, 383 tests), the server's match-view tests; the dependency audit (4 moderate, no high).
+- Browser specs run locally, Chromium, one at a time: `seasonIcons.spec.ts` (passes), `playColumns.spec.ts` (passes; its first runs found the narrow column, the host's left column at 1278x629, the player's log link at 1278x629 and a broken `calc()` of mine, all fixed).
+- First runs on `966934a`: CodeQL 47899024100 green; CI 47899025749 red (the live frames' winner card, the 1278x629 left column on Linux fonts); Sweep 47899019601 red (the 32 px font findings). All fixed above, each fix checked once where it can act.
+- CI 47902489827 on `3956d69`: one red spec, the 1366x768 left column (fixed in the next commit). CI 47906043456 on `727c79a`: the sizes passed, but `playColumns.spec.ts` itself stalled in the pause after round 1. Its draw helper took every refused draw for the round's end and called "next round" each second; `DRAW_NOT_ALLOWED` also comes while the last number's window is open, and the refused calls spent the host's rate limit, so the real next round stayed `RATE_LIMITED` (seen in the CI trace). The helper now waits on that code and asks the console whether the round is over, and waits out a rate limit (a test defect, fixed at its cause). A focused Sweep re-check (47902347353: probe, floors and axe on the eight screens of the findings) runs on `3956d69`.
+- CI, Sweep and CodeQL on the final head: on PR #99 and in the final report.
+- Line counts, the branch against `master` (source files): the largest are `WideArena.tsx` 263 -> 270, `arenaCards.css` 219 -> 268, `widePanels.css` 269 -> 263, `results.css` 251 -> 240, `playback.ts` 227 -> 240; new files `ResultCard.tsx` 109, `drumSim.ts` 195, `useDrumMotion.ts` 119, `useGlide.ts` 64, `HostPatterns.tsx` 90, `hostPatterns.css` 85. Every source file is at most 300 lines.
+
+### Needs the owner's word
+
+- l) Under 700 px high the host console drops the "Speed window: 3 s after each draw" line (the bar stays). Proposal: keep; the host does not tap.
+- m) The probe's fit scale stays below 1 at 1278x629 (0.6 to 0.9): the kit's fit, allowed by the rules. Proposal: keep.
+
+### What to look at
+
+- Player, spectator and host at 1280x720 and 1915x1008, light and dark, through a whole royale: "Last numbers" beside the drum, no scrollbar in the left and middle columns, the bar starting when the ball lands, the round marks on the small cards, the cards gliding when #1 and #2 swap, the pattern hints, "Patterns reached" on the console, no ring around the play area after Space.
+- The final result: the buttons in one row, the smaller chat strip, the card's heading, "Winner's card" and back (as a player out of cut 1 and as a spectator).
+- "Test a match" seed: the preview's fast royale with bots.
+
+### Kit findings
+
+- Per-screen strip height at every window height (kit-adoption §22).
+- The docked main is always a Tab stop, so a click and a key press draw a ring around the play area (kit-adoption §22).
+
+## 2026-12-07 (day): PR #94 and #93 merged, the polish branch (`feat/arena-polish`, draft PR #99)
+
+**Open <http://127.0.0.1:4490/preview/>** (the preview serves `feat/arena-polish`). Nothing on the VPS, no release, no tag.
+
+### Done
+
+- **Piece 0, Renovate.** #96 (the `fast-uri` override to v4) closed with its reason; a Renovate rule leaves that override's major alone (`renovate.json`, `14d8755`). #97 (jsdom 31) brought up to date and merged as `8f033f9`; master CI 47803960700 and CodeQL 47803960014 green. #98 (TypeScript 7) left open: `typescript-eslint` does not support TypeScript 7.0, so lint fails (verify run 47740083868). It needs a typescript-eslint release that supports TypeScript 7, not code changes in Bingo.
+- **Piece 1, the merges.** #94 (kit v0.56.0) merged as `1067cdb`, master CI 47807142816 and CodeQL 47807142368 green. #93 (arena look) merged as `394e456`, master CI 47814683282 and CodeQL 47814682275 green. Before #93 could merge, `ci.yml` had to change: the required check `scan / scan` never arrived when the scan job was skipped (a skipped reusable workflow reports as `scan`), so `scan` now runs on every pull request (`9af5ad3`; CLAUDE.md tier 2, kit-adoption §20c). Merged branches deleted on origin and locally (checked with `git ls-remote`); `../sbr-showcase/compare/` and `compare-0.56/` deleted, the videos kept.
+- **Piece 2, season icons never cover a number** (`fb7cda2`, `e344296`). Placement: on the small cards (spectator, a player who is out, a bot's card) the badge now stands against the number's own box, just right of its last digit (left of it in the O column). Its width is the room the number leaves in the cell, 18 px at most and 8 px at least: the cell is a size container, so the width is `100cqw - 100% + 4px`. So the badge can never reach over its own digits. It reaches into the 2 px gap and the next cell's empty edge, 1 px short of a number of the same width. The own card (also the host's own card and the card on the final result) keeps its icon under the number, now 2 px below the number's box (it touched by 1 px). New spec `e2e/seasonIcons.spec.ts` (Chromium, in the e2e suite): per season cell, the icon's box must not intersect the number's text box (a Range over the text), on the own card and the watched cards at 1280x720, 1920x950, 390x844 and the 24 px font. Before the fix it failed (own card 16x1 px, watched cards on the phone up to 9.6x8.5 px); after it, it passes.
+- **Piece 3, the drum turns and tumbles** (`f574ae6`). A 2D simulation (`drumSim.ts`: 18 balls, gravity, ball-to-ball collisions, the turning spokes, hub and wall; no dependency) is driven by one rAF loop (`useDrumMotion.ts`). It writes the balls' positions and the spokes' angle into the SVG. The drum turns calmly (one turn in 9 s) and spins up to one turn in 1.6 s about 1.5 s before each draw; the ball's flight and `drawTiming.ts` are unchanged. With reduced motion the drum turns slowly and nothing tumbles. The loop stops off screen (IntersectionObserver) and in a hidden tab. **Removed: the old wobble** (the balls' hop, the whirl and their keyframes in `ballMachine.css`, `BALL_SPOTS`/`hopOf` in `BallMachine.tsx`). **Cost:** a simulation step takes 0.06 ms median (p95 0.14 ms). A whole page's rAF work, with the drum, is 0.4–0.5 ms median and 1.1–1.6 ms p95 on the player, spectator and host screens (30 s each, light 1280x720 and dark 1920x950). Single long frames on the player page (152 and 497 ms) are page work, not the drum.
+- **Piece 4, the standings scrollbar** (`b00ae57`). The thick bar with arrows comes from a pointer that cannot hover (a touch screen, a pen): there the kit's thin rule does not apply, because it is hover-only. In headless Chromium the list was already thin. A zero-specificity rule (`thinScrollbars.css`) now gives Bingo's columns and the standings list a thin bar in the muted colour on every pointer. Where the pointer can hover, the kit's and Bingo's rules still hide it until used. It shows only when the list scrolls (`overflow-y: auto`), and the "More below" fade is unchanged.
+
+### Checks
+
+- Between pieces: typecheck, lint of the touched files, web unit tests (79 files, 375 tests), the new spec (Chromium); the dependency audit (4 moderate, no high).
+- On the head `e344296`: CI 47826257185 green, the Sweep in three parts 47826275268 green, CodeQL 47826256273 green; one run each, no fix needed. The first Sweep (47823592628, on `fb7cda2`) was cancelled when the badge's room changed.
+- Looked at (preview, light and dark, 1280x720 and 1920x950, plus 390x844 and the 24 px font): the own card, the watched cards and the own card on the final result.
+
+### Lines (branch against master)
+
+CellFace.tsx 103 → 116, ArenaBall.tsx 71 → 76, BallMachine.tsx 219 → 208, arenaCards.css 219 → 234, arenaLook.test.tsx 291 → 316, ballMachine.css 171 → 130, drumSim.ts new 195, drumSim.test.ts new 113, useDrumMotion.ts new 119, thinScrollbars.css 33 → 41, arenaMotion.ts 45 → 43, seasonIcons.spec.ts new 136; docs: arena-look.md, BACKLOG, OPEN, GO-LIVE. Reused: `shortestGapMs` and the draw timing for "a draw is near", `useReducedMotion`, the kit's scrollbar colours, `settled` and the e2e match helpers. Extracted: the simulation (`drumSim.ts`) and the loop (`useDrumMotion.ts`) out of `BallMachine.tsx`.
+
+- **Piece 5, the video v2.** `C:\Users\weudl\sbr-showcase\bingo-royale-showcase-v2.mp4` (56.1 s, 1920x1080, light, English subtitles burned in) and `bingo-royale-showcase-v2.srt`; v1 kept. The same script, content, subtitles and stand-in chat as v1. Draws now come every 4 s, so the drum turns calmly and spins up before each draw: the arena part opens 3 s before a draw, and a second drum shot before a draw in round 2 has its own subtitle ("The drum keeps turning and spins up before each draw."). Match `QVMMCR`, 12 bots, the fast test profile. Scripts: `record-v2.mjs`, `edit-v2.mjs`; raw recording in `raw-v2/`. Nothing in the repository.
+
+### Open
+
+- PR #99 is not merged (the task does not allow it); #98 stays open (k).
+
+### Needs the owner's word
+
+- i) At the 24 px font on 1280x720 the watched cards' numbers fill their cells, so the badge is an 8 px season-coloured dot beside the number (it may not cover a digit). Proposal: keep; a larger badge there needs fewer or larger watched cards.
+- j) On the own card in the light theme, the Spring icon under a drawn, unmarked number is faint (light green on the light grey cell; seen on the final result). Not changed here (no new colour). Proposal: a darker Spring ink for the icon on the grey cell, if the owner wants it.
+- k) #98 (TypeScript 7) waits for typescript-eslint. Proposal: leave it open; Renovate brings it again once the linter supports TypeScript 7.
+
+### Kit findings
+
+- A caller that skips a job using a reusable workflow gets a check named after the job (`scan`), not `job / job` (`scan / scan`), so a required check never arrives and the merge is blocked. The kit's template should keep the scan job unconditional, or say so.
+- The kit's thin scrollbar rule is `(hover: hover) and (pointer: fine)` only: on a touch-capable laptop the browser's thick bar with arrows shows. A thin bar for every pointer (always in colour where it cannot hover) would fit the kit better.
+
 ## 2026-12-07 (night): Renovate, kit v0.54.0 to v0.56.0, the six points, the full look, the video
 
 Nothing of PR #93 or #94 is merged. **Open <http://127.0.0.1:4490/preview/>** (the preview serves `feat/arena-look`).

@@ -261,6 +261,18 @@ describe('live frames equal full fetches (06 §8)', () => {
     }
   });
 
+  it('carry the server time of each step newest draw and its landing (2026-12-08)', () => {
+    const draws = roomFrames.filter((f) => f.events.some((e) => e.event.type === 'drawMade'));
+    expect(draws.length).toBeGreaterThan(0);
+    for (const f of draws) {
+      const at = f.events.filter((e) => e.event.type === 'drawMade').at(-1)?.at;
+      // Host draws land after the longest animation, 2.2 s (@sbr/contracts drawTiming).
+      expect(f.drawn).toEqual({ at, landsAt: (at ?? 0) + 2_200 });
+    }
+    const others = roomFrames.filter((f) => !f.events.some((e) => e.event.type === 'drawMade'));
+    expect(others.every((f) => f.drawn === undefined)).toBe(true);
+  });
+
   it('never give a player still in another card, the draw order or a seed (D24)', () => {
     const [player, watcher] = royale;
     expect(player).toBeDefined();

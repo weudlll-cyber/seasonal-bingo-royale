@@ -13,12 +13,15 @@
  *                 in the final placement wears a small glossy medal before its name; a row that
  *                 moved up since the draw before wears a "▲" with its name ("moved up").
  *                 Season marks have shapes and names, so colour never carries meaning alone.
- * Depends on:     react, ./SeasonSet, ../types, ./results.css
+ *                 The player's figure stands as a small bust before the name (./PlayerFigure,
+ *                 2026-12-08), laughing in the winner's row.
+ * Depends on:     react, ./PlayerFigure, ./SeasonSet, ../types, ./results.css
  * Used by:        ./Standings, ./FinalPlacement, ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7.5, §8.4, §13
  */
 import type { ReactElement, ReactNode } from 'react';
 
+import { PlayerBust } from './PlayerFigure.js';
 import { SeasonSet } from './SeasonSet.js';
 import type { Season } from '../types.js';
 import './results.css';
@@ -61,6 +64,8 @@ export function RankRow(props: RankRowProps): ReactElement {
       {props.medal === undefined ? null : (
         <span className="rank-medal" data-medal={MEDALS[props.medal - 1]} aria-hidden="true" />
       )}
+      {/* The player's figure before the name; the winner of the final placement laughs. */}
+      <PlayerBust name={props.name} happy={props.medal === 1} />
       <RankName {...props} />
       {moved ? (
         <span className="rank-moved" role="img" aria-label="moved up">

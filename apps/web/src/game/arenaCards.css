@@ -14,6 +14,7 @@
  *                 ./liveCard.css, ./wideCards.css and ./watch.css set (numbers 16 px, cells
  *                 42/44 px floors): only look is set here, through the card's `--cell-*` values
  *                 (../components/CellFace) and the cells' data attributes (../components/OwnerCard).
+ *                 A marked ball is round in any cell; the result card has a heading row.
  * Used by:        ./arenaLook.css (@import)
  * Spec:           docs/spec/01-game-design.md §4, §13; docs/concepts/arena-look.md
  */
@@ -73,14 +74,31 @@
   --cell-icon: max(0.875rem, min(1rem, calc(var(--cell-size) - var(--cell-font) - 6px)));
 }
 
+/* The Spring icon under a drawn, unmarked number in the light theme: its own greens, darker (the
+   same hue), so it stands 4:1 and more against the cell (owner decision of 2026-12-07; the light
+   greens #afb84e and #c1ca55 were under 2:1 there). */
+:root:not([data-theme='dark'])
+  .arena-look
+  .live-card
+  button[data-drawn='true']
+  .sk-season-icon[data-sk-season='spring']:not([data-sk-mono]) {
+  filter: brightness(0.55);
+}
+
 /* A mark turns the cell into a glossy ball in its column's tone (./glossBall.css): it drops in
-   from above with a small bounce in 0.55 s. */
+   from above with a small bounce in 0.55 s. The ball is round in a cell that is not square (a
+   watched card's cells are wider than high, owner finding of 2026-12-07): as high as the cell,
+   as wide as high, centred (`translate`, so the drop's `transform` stays its own). */
 .arena-look .live-card [data-marked='true']::before {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 50%;
   z-index: -1;
+  aspect-ratio: 1;
   border-radius: 50%;
+  translate: -50% 0;
 }
 
 .arena-look .live-card button.sbr-anim-mark {
@@ -139,13 +157,15 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 1rem;
-  height: 1rem;
+  /* 16 px at every root font: at 24 px a badge of 1 rem reached over the number or star
+     (e2e/seasonIcons.spec.ts, 2026-12-07); its check keeps the 14 px floor. */
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 0 1px var(--sk-color-on-season);
   color: var(--sk-color-on-season);
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: var(--sk-font-weight-strong);
   line-height: 1;
 }
@@ -191,26 +211,55 @@
    the season icon is a badge on the ring's top-right edge, on its own season colour, with the dark
    silhouette of the kit's one-colour form, so no line crosses it and it reads in both states and
    both themes (owner decision of 2026-12-06, evening). It stands above a drawn cell's hint ring
-   and dot (z-index 1, 2): the dot is inside the ring, the badge on its edge. */
+   and dot (z-index 1, 2): the dot is inside the ring, the badge on its edge.
+   The badge never covers a number (owner finding of 2026-12-07: "3?", "4?"; e2e/seasonIcons.spec):
+   it is placed against the number's own box (`.cell-num`), just right of its last digit, and is
+   as wide as the room the number leaves in the cell (the cell is a size container: 100cqw is the
+   cell, 100 % the number), so it reaches into the 2 px gap and the next cell's empty edge, 18 px
+   at most, 8 px at least. On a phone and at a large font it shrinks with that room. */
+.arena-look .live-card div[data-marked] {
+  container-type: inline-size;
+}
+
+.arena-look .live-card .cell-num {
+  position: relative;
+}
+
 .arena-look .live-card .cell-season-badge {
   position: absolute;
-  top: -0.4rem;
-  right: -0.4rem;
+  bottom: 45%;
+  left: calc(100% + 1px);
   z-index: 3;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 1.125rem;
-  height: 1.125rem;
+  /* The room: the cell's content less the number, plus its two 2 px borders; the 1 px offset and
+     the 2 px gap leave it 1 px short of a next number as wide. */
+  width: clamp(8px, calc(100cqw - 100% + 4px), 1.125rem);
+  aspect-ratio: 1;
   border-radius: 50%;
 }
 
-/* In the right-hand column (O, the lilac tone) the badge stands on the ring's top-left edge: at the
-   top right it stuck out past the card's edge (owner decision of 2026-12-06, evening). The cell
-   to its left is a different column, so the badge sits in the gap and over no number. */
+/* In the right-hand column (O, the lilac tone) the badge stands left of the number: at the right
+   it stuck out past the card's edge (owner decision of 2026-12-06, evening). The cell to its left
+   is a different column, so the badge reaches into the gap and over no number. */
 .arena-look .live-card [data-tone='lilac'] .cell-season-badge {
-  right: auto;
-  left: -0.4rem;
+  right: calc(100% + 1px);
+  left: auto;
+}
+
+/* The result's card (./ResultCard): its heading and the "Winner's card" button on one row above
+   it (owner decision of 2026-12-07). */
+.arena-look .result-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-1);
+}
+
+.arena-look .result-card-head > .sk-caption {
+  margin: 0;
 }
 
 /* The watched cards: the same cells, as today without their frame. */

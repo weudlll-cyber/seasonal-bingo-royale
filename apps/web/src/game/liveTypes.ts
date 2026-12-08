@@ -70,5 +70,12 @@ export interface MatchSummary {
   readonly youHost: boolean | null;
 }
 
-// What a screen holds (@sbr/contracts liveHeld).
-export type LiveState = LiveHeld<MatchSummary>;
+// What a screen holds (@sbr/contracts liveHeld), and when its last step's first frame reached
+// this page (performance.now(); none after a fetch): a draw's ball lands, and its speed-window
+// bar starts, counted from there, not from a render that came late (2026-12-08, ./useLanding);
+// and when the last step's draw lands on the server's clock (`landsAt`, ms since the epoch;
+// none after a fetch or for a step without a draw): the bar ends with the server's window.
+export type LiveState = LiveHeld<MatchSummary> & {
+  readonly receivedAt?: number;
+  readonly landsAt?: number;
+};

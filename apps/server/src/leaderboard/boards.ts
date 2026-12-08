@@ -8,8 +8,9 @@
  *                 wins, then Season Completes (01 §10), then display name, players equal on
  *                 the three sharing a rank (@sbr/application boardRanks, D28), a page at a
  *                 time; the caller's row and up to five rows on either side. Only display
- *                 names leave the database, never account ids.
- * Depends on:     @sbr/application (boardRanks), @sbr/contracts (types), ../db/pool
+ *                 names and figure codes leave the database, never account ids.
+ * Depends on:     @sbr/application (boardRanks), @sbr/contracts (types), ../db/pool,
+ *                 ../view/playerFigures
  * Used by:        ../http/routes/leaderboards
  * Spec:           docs/spec/05-api-design.md §2.4; docs/spec/01-game-design.md §10
  */
@@ -17,6 +18,7 @@ import { boardRanks } from '@sbr/application';
 import type { LeaderboardPeriod, LeaderboardRow, Step } from '@sbr/contracts';
 
 import type { DbPool } from '../db/pool.js';
+import { ACCOUNT_FIGURE_COLUMNS, figureOf } from '../view/playerFigures.js';
 
 interface PeriodRow {
   readonly id: string;
@@ -30,6 +32,8 @@ interface PeriodRow {
 
 interface EntryRow {
   readonly display_name: string;
+  readonly figure: string | null;
+  readonly figure_seed: string;
   readonly steps: Step[];
   readonly points: number;
   readonly wins: number;
@@ -44,7 +48,7 @@ const PERIOD_COLUMNS = `id, kind, name, starts_at, ends_at, status,
 // Every row of a period in board order; $1 the period, $2 the caller's account (or null).
 const ORDERED = `
   SELECT a.display_name, a.steps, le.points, le.wins, le.season_completes,
-         le.account_id IS NOT DISTINCT FROM $2::uuid AS is_you
+         le.account_id IS NOT DISTINCT FROM $2::uuid AS is_you, ${ACCOUNT_FIGURE_COLUMNS}
     FROM sbr.league_entries le JOIN sbr.accounts a ON a.id = le.account_id
    WHERE le.period_id = $1
    ORDER BY le.points DESC, le.wins DESC, le.season_completes DESC, a.display_name_key`;
@@ -95,6 +99,7 @@ async function rankedBoard(
   const r = await pool.query<EntryRow>(ORDERED, [periodId, accountId]);
   const rows = r.rows.map((e) => ({
     displayName: e.display_name,
+    figure: figureOf(e.figure, e.figure_seed),
     points: e.points,
     wins: e.wins,
     seasonCompletes: e.season_completes,

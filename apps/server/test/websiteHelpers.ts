@@ -5,11 +5,12 @@
  *
  * Responsibility: the website-mode settings under /games/bingo/ (the test runner's address as
  *                 the trusted proxy, a proxy secret), the identity headers of a visitor (with
- *                 may-host and steps),
+ *                 may-host, steps and the figure's code),
  *                 the proxy's request for GET <base>auth/website (peer, `next` and the proxy
  *                 secret adjustable), the session cookie of a response and GET /session.
  * Depends on:     fastify (types), ../src/index (types)
- * Used by:        ./websiteLogin.integration.test, ./websiteRules.integration.test
+ * Used by:        ./websiteLogin.integration.test, ./websiteRules.integration.test,
+ *                 ./playerFigures.integration.test (and others in website mode)
  * Spec:           docs/spec/07-integration-architecture.md §2.3
  */
 import type { LightMyRequestResponse } from 'fastify';
@@ -39,6 +40,8 @@ export interface Visitor {
   // both on the sign-in's answer only (K139).
   readonly canTest?: 'true' | 'false';
   readonly testersOnly?: 'true' | 'false';
+  // X-Acting-User-Figure: the player figure's code (kit K153).
+  readonly figure?: string;
 }
 
 export const headersOf = (v: Visitor) => ({
@@ -50,6 +53,7 @@ export const headersOf = (v: Visitor) => ({
   'x-acting-user-can-test': v.canTest ?? 'false',
   'x-game-testers-only': v.testersOnly ?? 'false',
   ...(v.steps === undefined ? {} : { 'x-acting-user-steps': v.steps }),
+  ...(v.figure === undefined ? {} : { 'x-acting-user-figure': v.figure }),
 });
 
 interface Via {

@@ -49,7 +49,7 @@ export function DrawTicker({
     <div>
       {showWindow ? (
         <p style={{ margin: '0 0 0.25rem', color: 'var(--sk-color-text-muted)' }}>
-          Speed window: {String(speedWindowMs / 1000)} s after each draw
+          Speed window: {String(speedWindowMs / 1000)} s from when the ball lands
         </p>
       ) : null}
       {/* Scrolls where a screen caps its height: named and focusable (WCAG 2.1.1). */}

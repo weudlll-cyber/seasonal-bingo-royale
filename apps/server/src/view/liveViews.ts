@@ -6,23 +6,24 @@
  * Responsibility: keep per match a `LiveReplay` of all players, extended only by events since the
  *                 last request; a fetch picks its viewer's slice instead of replaying the log
  *                 (NIGHT-3 piece 5). Updates per match run one at a time outside the command queue.
- *                 A changed player list rereads names and rebuilds the replay. In a royale pause
+ *                 A changed player list rereads names, steps and figures and rebuilds the replay. In a royale pause
  *                 the recap (./roundRecap, D20) is built once per round and event count, the same
  *                 for every screen, rebuilt from the log after a restart. Names are reread after 30
  *                 s and at once after a deletion ("deleted player …", audit S10). One instance
  *                 serves fetches and live frames (../realtime/liveSteps).
  * Depends on:     @sbr/application (types), @sbr/contracts (types), ../db/pool, ../match/codec,
- *                 ./clientEvents, ./playerNames, ./roundRecap
+ *                 ./clientEvents, ./playerFigures, ./playerNames, ./roundRecap
  * Used by:        ../http/app, ../http/routes/matches, ../http/routes/matchViews,
  *                 ../realtime/liveSteps
  * Spec:           docs/spec/06-realtime-architecture.md §4, §8; docs/spec/02-software-architecture.md §5
  */
-import type { LoadedMatch, StoredEvent } from '@sbr/application';
+import { landingOf, type LoadedMatch, type StoredEvent } from '@sbr/application';
 import type { RoundRecap, Step } from '@sbr/contracts';
 
 import type { DbPool } from '../db/pool.js';
 import { publicEvent } from '../match/codec.js';
 import { LiveReplay } from './clientEvents.js';
+import { playerFigures } from './playerFigures.js';
 import { playerNames, playerSteps } from './playerNames.js';
 import { buildRoundRecap, type TimedEvent } from './roundRecap.js';
 
@@ -32,6 +33,8 @@ interface LiveViewSources {
   // Player id → display name, and → Discord steps (only players with steps).
   readonly names: (matchId: string) => Promise<Readonly<Record<string, string>>>;
   readonly steps: (matchId: string) => Promise<Readonly<Record<string, readonly Step[]>>>;
+  // Player id → figure code (kit K153; ./playerFigures).
+  readonly figures: (matchId: string) => Promise<Readonly<Record<string, string>>>;
   // The marks of a round stored as the player's own taps, as `${playerId}:${card}:${cell}`.
   readonly manualTaps: (matchId: string, roundIndex: number) => Promise<readonly string[]>;
 }
@@ -41,6 +44,8 @@ export interface LiveEntry {
   readonly idMap: ReadonlyMap<string, string>;
   // Player id → Discord steps, read with the names (shown in the player list).
   readonly steps: ReadonlyMap<string, readonly Step[]>;
+  // Player id → figure code, read with the names (every screen that shows a player).
+  readonly figures: ReadonlyMap<string, string>;
   readonly players: number;
   // When the names were read: older than NAMES_TTL_MS, they are read again (audit S10).
   namesAt: number;
@@ -90,12 +95,14 @@ export class LiveViews {
       const names = await this.sources.names(id);
       const idMap = new Map(m.state.playerOrder.map((p) => [p, names[p] ?? p]));
       const steps = new Map(Object.entries(await this.sources.steps(id)));
+      const figures = new Map(Object.entries(await this.sources.figures(id)));
       // A deletion while the names were read: they count as stale, the next look reads again.
       const namesAt = this.deletions === deletionsBefore ? Date.now() : 0;
       entry = {
         replay: new LiveReplay(idMap, 'all'),
         idMap,
         steps,
+        figures,
         players,
         namesAt,
         timed: [],
@@ -137,6 +144,7 @@ export class LiveViews {
         roundIndex: round.roundIndex,
         idMap: entry.idMap,
         speedWindowMs: m.record.ruleset.marking.speedWindowMs,
+        landingMs: landingOf(m.record),
         manualTaps: new Set(taps),
       });
       entry.recap = { key, recap };
@@ -161,6 +169,7 @@ export function liveViewsOn(pool: DbPool, store: { events: LiveViewSources['even
     events: (id, afterSeq) => store.events(id, afterSeq),
     names: (id) => playerNames(pool, id),
     steps: (id) => playerSteps(pool, id),
+    figures: (id) => playerFigures(pool, id),
     manualTaps: (id, round) => manualTaps(pool, id, round),
   });
 }

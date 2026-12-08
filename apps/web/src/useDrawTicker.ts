@@ -7,7 +7,8 @@
  *                 in `auto` mode reveal one draw after each interval; in `host` mode
  *                 reveal one only when drawNext() is called. In both modes the close of a
  *                 draw's speed window — with what it decides: prizes, round end, cut — is
- *                 revealed when that window has run out (D10). Timed draws follow one
+ *                 revealed when that window has run out (D10), after the ball's landing as in a
+ *                 live match (./drawControl `windowEndMs`, 2026-12-08). Timed draws follow one
  *                 interval after the previous draw, or after a switch to `auto` / a new
  *                 interval. The draw order never changes. "Skip to end" jumps to the end.
  *                 A new result starts over.
@@ -21,6 +22,7 @@ import {
   autoIntervalMs,
   firstStep,
   nextStep,
+  windowEndMs,
   windowPending,
   type DrawControl,
 } from './drawControl.js';
@@ -53,6 +55,7 @@ export function useDrawTicker(result: QuickTestResult | null, control: DrawContr
   const { step } = current;
   const done = result === null || step >= result.events.length;
   const intervalMs = result === null ? 0 : autoIntervalMs(control, result);
+  const windowMs = result === null ? 0 : windowEndMs(control, result);
   useEffect(() => {
     clock.current = { ...clock.current, resumedAt: Date.now() };
   }, [control.mode, intervalMs]);
@@ -65,9 +68,9 @@ export function useDrawTicker(result: QuickTestResult | null, control: DrawContr
     const pending = windowPending(result.events, step);
     if (!pending && control.mode === 'host') return undefined;
     const { drawnAt, resumedAt } = clock.current;
-    const due = pending
-      ? drawnAt + result.speedWindowMs
-      : Math.max(drawnAt, resumedAt) + intervalMs;
+    // As a live match: the window closes after the landing and the window (01 §6); the next
+    // timed draw is planned only once that close is shown, one interval after the draw.
+    const due = pending ? drawnAt + windowMs : Math.max(drawnAt, resumedAt) + intervalMs;
     const id = window.setTimeout(
       () => {
         if (!pending) clock.current = { ...clock.current, drawnAt: Date.now() };
@@ -78,7 +81,7 @@ export function useDrawTicker(result: QuickTestResult | null, control: DrawContr
     return () => {
       window.clearTimeout(id);
     };
-  }, [result, step, done, control.skipped, control.mode, intervalMs]);
+  }, [result, step, done, control.skipped, control.mode, intervalMs, windowMs]);
   const drawNext = (): void => {
     if (result === null) return;
     clock.current = { ...clock.current, drawnAt: Date.now() };

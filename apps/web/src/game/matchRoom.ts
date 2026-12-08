@@ -10,7 +10,9 @@
  *                 held seq (one delta, no full reload); a (re)connect reloads everything. `match`
  *                 replaces the summary (the host flag kept when a room-wide update leaves it
  *                 out) and the view's draw interval. Following a player (D24) tells the server,
- *                 whose next steps then carry that player's cards (06 §4, §5, §8).
+ *                 whose next steps then carry that player's cards (06 §4, §5, §8). A step
+ *                 carries when its room frame reached the page (`receivedAt`, 2026-12-08) and, with
+ *                 a draw, when that draw lands on the server's clock (`landsAt`).
  * Depends on:     @sbr/contracts (applyStep), ../types, ./socket, ./useLiveMatch (types)
  * Used by:        ./useLiveMatch
  * Spec:           docs/spec/06-realtime-architecture.md §1, §4, §5, §8
@@ -33,25 +35,31 @@ interface RoomArgs {
 export function watchRoom({ code, held, load, setLive }: RoomArgs): () => void {
   const socket = gameSocket();
   let step: LiveStepFrame<MatchSummary> | null = null;
+  // When the step's room frame came: its draw's landing counts from here (./useLanding).
+  let arrived = 0;
   const watch = (): void => {
     step = null;
     void intent('match.watch', { code });
     load(true);
   };
   const onEvents = (frame: LiveStepFrame<MatchSummary>): void => {
-    if (frame.s > (held.current?.seq ?? 0)) step = frame;
+    if (frame.s <= (held.current?.seq ?? 0)) return;
+    step = frame;
+    arrived = performance.now();
   };
   const onOwn = (own: LiveOwnFrame): void => {
     const now = held.current;
     const room = step;
     step = null;
     if (now !== null && own.s <= now.seq) return;
-    const next = now === null || room?.s !== own.s ? null : applyStep(now, room, own);
-    if (next === null) {
+    const stepped = now === null || room?.s !== own.s ? null : applyStep(now, room, own);
+    if (stepped === null) {
       // A gap (frames that came while a fetch ran): one delta covers it, no full reload (06 §8).
       load(false);
       return;
     }
+    const landsAt = room?.drawn?.landsAt;
+    const next = { ...stepped, receivedAt: arrived, ...(landsAt === undefined ? {} : { landsAt }) };
     held.current = next;
     setLive(next);
   };
