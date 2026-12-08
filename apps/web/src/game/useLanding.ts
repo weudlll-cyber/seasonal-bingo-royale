@@ -13,10 +13,13 @@
  *                 ball whether to play the animation (never under reduced motion; the hold and
  *                 the bar's wait stay, they follow the server's timing, not the dressing). The
  *                 landing counts from when the update reached the page (`receivedAt`, from the
- *                 WebSocket room), not from a render that came late (measured 2026-12-08). The
+ *                 WebSocket room), not from a render that came late (measured 2026-12-08). An
+ *                 update that came late lands the ball here later than on the server: with the
+ *                 server's landing time (`landsAt`) and the session's clock offset the bar runs
+ *                 that much shorter and ends with the server's window (`lateMs`, 2026-12-08). The
  *                 event log is folded once per update and per landing, not on every render (a
  *                 render for a timer folded thousands of events again, 2026-12-07).
- * Depends on:     react, @sbr/contracts, ../playback, ../types (type), ../useReducedMotion,
+ * Depends on:     react, @sbr/contracts, ../playback, ../shell/session, ../types (type), ../useReducedMotion,
  *                 ./liveTypes (type), ./useDrawArrival
  * Used by:        ./MatchScreen, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §6, §13
@@ -25,6 +28,7 @@ import { landingMs } from '@sbr/contracts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { playbackAt, type PlaybackView } from '../playback.js';
+import { useClockOffset } from '../shell/session.js';
 import type { QuickTestResult } from '../types.js';
 import { useReducedMotion } from '../useReducedMotion.js';
 import type { MatchSummary } from './liveTypes.js';
@@ -43,6 +47,31 @@ export interface Arrival {
   readonly at: number;
   // The ball has landed: the number is announced.
   readonly landed: boolean;
+  // How much later the ball lands here than on the server's clock (an update that came late):
+  // the bar runs that much shorter, so it ends with the server's window (2026-12-08). 0 for a
+  // draw that was already there, or when the server's landing or the clock offset is unknown.
+  readonly lateMs: number;
+}
+
+// When a fresh draw's ball lands on the server's clock, and the offset to that clock.
+export interface ServerLanding {
+  readonly landsAt: number | undefined;
+  readonly offsetMs: number | null;
+}
+
+// How much later the ball lands on this page (`arrivedAt` + `landingMs`, performance.now())
+// than the server's landing (`landsAt`, server ms since the epoch, moved to this page's clock
+// with the offset); `now` pairs both clocks at one moment. Never below 0: a bar is never
+// longer than the window.
+export function lateBehindServer(
+  arrivedAt: number,
+  landingMs: number,
+  server: ServerLanding,
+  now = { perf: performance.now(), epoch: Date.now() },
+): number {
+  if (server.landsAt === undefined || server.offsetMs === null) return 0;
+  const serverLandsAtPerf = now.perf - (now.epoch + server.offsetMs - server.landsAt);
+  return Math.max(0, Math.round(arrivedAt + landingMs - serverLandsAtPerf));
 }
 
 export interface BallFeed {
@@ -81,11 +110,13 @@ type LandingMatch = Pick<MatchSummary, 'settings' | 'mode'>;
 const landingFor = (match: LandingMatch | undefined): number =>
   match === undefined ? 0 : landingMs(match.settings, match.mode);
 
-// `receivedAt`: when the update reached the page (performance.now()), else the render's time.
+// `receivedAt`: when the update reached the page (performance.now()), else the render's time;
+// `landsAt`: when its draw lands on the server's clock, when the update said so.
 export function useLanding(
   result: QuickTestResult | undefined,
   match: LandingMatch | undefined,
   receivedAt?: number,
+  landsAt?: number,
 ): Landed {
   const events = result?.events ?? NO_EVENTS;
   const newest = useMemo(() => newestDraw(events), [events]);
@@ -93,7 +124,8 @@ export function useLanding(
   const reduced = useReducedMotion();
   const target = newest.index;
   const fresh = useDrawArrival(target, ms, newest.open && ms > 0);
-  const at = useArrivedAt(target, receivedAt);
+  const server = { landsAt, offsetMs: useClockOffset() };
+  const { at, lateMs } = useArrivedAt(target, receivedAt, ms, server);
   // The draw on its way: its item while its ball has not landed, else null.
   const pending = useLandedAt(target, fresh, at + ms) < target ? newest.item : null;
   const cutoff = pending === null ? events.length : target;
@@ -106,7 +138,15 @@ export function useLanding(
     () => (pending === null ? (shown ?? []) : [...(shown ?? []), pending]),
     [pending, shown],
   );
-  const arrival = { fresh, animate: fresh && !reduced, ms, at, landed: pending === null };
+  const arrival = {
+    fresh,
+    animate: fresh && !reduced,
+    ms,
+    at,
+    landed: pending === null,
+    // A draw that was already there runs its whole bar.
+    lateMs: fresh ? lateMs : 0,
+  };
   return { view, ball: { draws, arrival } };
 }
 
@@ -116,20 +156,28 @@ export function useLiveLanding(
     readonly view: QuickTestResult;
     readonly match: LandingMatch;
     readonly receivedAt?: number;
+    readonly landsAt?: number;
   } | null,
 ): Landed {
-  return useLanding(live?.view, live?.match, live?.receivedAt);
+  return useLanding(live?.view, live?.match, live?.receivedAt, live?.landsAt);
 }
 
-// When the newest draw reached the page: the update's arrival, never later than the render
-// in which the draw first shows; kept until the next draw.
-function useArrivedAt(target: number, receivedAt: number | undefined): number {
-  const seen = useRef({ target, at: performance.now() });
+// When the newest draw reached the page (the update's arrival, never later than the render in
+// which the draw first shows) and how late its landing is behind the server's; kept until the
+// next draw.
+function useArrivedAt(
+  target: number,
+  receivedAt: number | undefined,
+  landingMs: number,
+  server: ServerLanding,
+): { readonly at: number; readonly lateMs: number } {
+  const seen = useRef({ target, at: performance.now(), lateMs: 0 });
   if (seen.current.target !== target) {
     const now = performance.now();
-    seen.current = { target, at: Math.min(now, receivedAt ?? now) };
+    const at = Math.min(now, receivedAt ?? now);
+    seen.current = { target, at, lateMs: lateBehindServer(at, landingMs, server) };
   }
-  return seen.current.at;
+  return seen.current;
 }
 
 // The log index of the newest draw whose ball has landed: a fresh draw at `landsAt`

@@ -183,7 +183,13 @@ export function useSession(): SessionContextValue {
 // Whole seconds left to a moment the server announced, on the server's clock (the kit's
 // `useCountdown`); null while the moment or the clock is unknown. Display only.
 export function useServerCountdown(at: number | null): number | null {
-  return useCountdown(at, useContext(SessionContext)?.clockOffsetMs ?? null);
+  return useCountdown(at, useClockOffset());
+}
+
+// The server's clock minus this page's (ms), from the session answer's round trip; null while
+// unknown or outside a session (a test that renders a screen alone).
+export function useClockOffset(): number | null {
+  return useContext(SessionContext)?.clockOffsetMs ?? null;
 }
 
 // The highest role a session holds, for the account chip: the owner changes the Technical

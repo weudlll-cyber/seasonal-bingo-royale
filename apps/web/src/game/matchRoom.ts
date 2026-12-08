@@ -11,7 +11,8 @@
  *                 replaces the summary (the host flag kept when a room-wide update leaves it
  *                 out) and the view's draw interval. Following a player (D24) tells the server,
  *                 whose next steps then carry that player's cards (06 §4, §5, §8). A step
- *                 carries when its room frame reached the page (`receivedAt`, 2026-12-08).
+ *                 carries when its room frame reached the page (`receivedAt`, 2026-12-08) and, with
+ *                 a draw, when that draw lands on the server's clock (`landsAt`).
  * Depends on:     @sbr/contracts (applyStep), ../types, ./socket, ./useLiveMatch (types)
  * Used by:        ./useLiveMatch
  * Spec:           docs/spec/06-realtime-architecture.md §1, §4, §5, §8
@@ -57,7 +58,8 @@ export function watchRoom({ code, held, load, setLive }: RoomArgs): () => void {
       load(false);
       return;
     }
-    const next = { ...stepped, receivedAt: arrived };
+    const landsAt = room?.drawn?.landsAt;
+    const next = { ...stepped, receivedAt: arrived, ...(landsAt === undefined ? {} : { landsAt }) };
     held.current = next;
     setLive(next);
   };

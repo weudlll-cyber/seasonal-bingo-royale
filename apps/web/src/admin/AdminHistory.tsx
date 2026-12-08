@@ -96,7 +96,7 @@ function HistoryItem(props: {
   return (
     <li className="admin-match sbr-stack" data-testid={`admin-history-${String(e.id)}`}>
       <p className="sbr-muted admin-match-facts">
-        {when(e.at)} · {e.actor ?? 'a removed account'}
+        {when(e.at)} · {e.bySystem === true ? 'the system' : (e.actor ?? 'a removed account')}
       </p>
       {changeLines(e, props.defaults).map((line) => (
         <p key={line}>{line}</p>

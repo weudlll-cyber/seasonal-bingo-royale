@@ -13,8 +13,10 @@
  *                 when it arrives later (never at mount, never within the animation's length);
  *                 the drum spins fast as a drawn ball leaves, before a timed draw and in the speed
  *                 window's last second, and not for ever; the speed-window bar mounts once per
- *                 draw; the speed-window line names the match's own window from the landing.
+ *                 draw and runs shorter by how late its update came, ending with the server's
+ *                 window; the speed-window line names the match's own window from the landing.
  * Depends on:     @testing-library/react, ./LastNumbers, ./PatternWon, ./useDrawArrival, ./drumSim,
+ *                 ./useLanding,
  *                 ./useDrumMotion,
  *                 ../components/useRankMoves, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §13
@@ -37,6 +39,7 @@ import { prizeName } from './labels.js';
 import { LastNumbers } from './LastNumbers.js';
 import { PatternWon } from './PatternWon.js';
 import { useDrawArrival } from './useDrawArrival.js';
+import { lateBehindServer } from './useLanding.js';
 
 afterEach(() => {
   cleanup();
@@ -279,6 +282,37 @@ describe('the speed-window bar (2026-12-08)', () => {
     await Promise.resolve();
     seen.disconnect();
     expect(mounts).toBe(1);
+  });
+
+  // Owner decision of 2026-12-08: an update 300 ms behind the server's draw gives a bar 300 ms
+  // shorter that ends with the server's window, on any clock offset.
+  it('runs shorter by how late the update came and ends with the server window', () => {
+    for (const offsetMs of [0, 5_000, -2_000]) {
+      // This page: performance.now() 10 000 is epoch 1 000 000; the server drew 300 ms earlier.
+      const now = { perf: 10_000, epoch: 1_000_000 };
+      const drawnAtServer = now.epoch + offsetMs - 300;
+      const landsAt = drawnAtServer + 2_200;
+      const late = lateBehindServer(now.perf, 2_200, { landsAt, offsetMs }, now);
+      expect(late).toBe(300);
+      cleanup();
+      render(
+        <CurrentBall
+          draws={[5]}
+          speedWindowMs={3_000}
+          roundOver={false}
+          waitMs={2_200}
+          lateMs={late}
+        />,
+      );
+      const bar = document.querySelector<HTMLElement>('.window-bar span');
+      expect(bar?.style.getPropertyValue('--win-ms')).toBe('2700ms');
+      // The bar ends at its arrival + landing + 2.7 s: the server's landing + the 3 s window.
+      const serverLandsHere = now.perf - (now.epoch + offsetMs - landsAt);
+      expect(now.perf + 2_200 + 2_700).toBe(serverLandsHere + 3_000);
+    }
+    // Without the server's landing or the clock offset the bar runs the whole window.
+    expect(lateBehindServer(0, 2_200, { landsAt: undefined, offsetMs: 0 })).toBe(0);
+    expect(lateBehindServer(0, 2_200, { landsAt: 5, offsetMs: null })).toBe(0);
   });
 });
 

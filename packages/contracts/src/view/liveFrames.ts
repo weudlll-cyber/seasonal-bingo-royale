@@ -8,7 +8,8 @@
  *                 applies without fetching. `LiveStepFrame` goes once to the match room: new events
  *                 (round starts without cards or draw order), the summary (no `youHost`), players
  *                 still in and recap (each left out when equal to what the room last got),
- *                 baselines, cut facts and player list only when a step changes them.
+ *                 baselines, cut facts and player list only when a step changes them, and the
+ *                 server's time of the step's newest draw and of its landing (`drawn`).
  *                 `LiveOwnFrame` follows on each socket: the viewer's role, effect-timeline
  *                 entries, own and watched cards (D24). Nothing in either is secret.
  * Depends on:     ./clientView, ./roundRecap
@@ -37,6 +38,11 @@ export interface LiveStepFrame<Summary = unknown> {
     readonly at: number;
     readonly event: DomainEventLike;
   }[];
+  // The step's newest draw on the server's clock (ms since the epoch): when it was drawn and
+  // when its ball lands, where the speed window opens (01 §6). A screen counts its bar to the
+  // server's window end from here, so an update that came late gets a shorter bar (owner
+  // decision of 2026-12-08). Left out when the step has no draw.
+  readonly drawn?: { readonly at: number; readonly landsAt: number };
   // The summary and the players still in: left out when equal to what the room last got; the
   // screen keeps what it holds (a screen that fetched holds the same, 06 §8).
   readonly match?: Summary;

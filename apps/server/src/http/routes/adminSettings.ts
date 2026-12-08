@@ -6,7 +6,8 @@
  * Responsibility: POST /api/v1/admin/switches { guests, emailVerification, comment? }
  *                 (`settings.edit`): a new version of the `features` settings document, applied at
  *                 once. GET /api/v1/admin/history?before=<id> (`admin.view`): every admin-area
- *                 change, newest first, 50 at a time, with who, old and new values and comment.
+ *                 change, newest first, 50 at a time, with who (`bySystem` when no account made
+ *                 it), old and new values and comment.
  *                 POST …/history/:id/undo (`settings.edit`): undoes that settings change as a new
  *                 version (admin-area §6, §8 (k)); 404 for no such change, 409 when nothing is left
  *                 to undo or it would leave a preset invalid or a kind unpublished. Permissions
@@ -45,7 +46,8 @@ const PAGE = 50;
 
 const HISTORY = `
   SELECT l.id, l.occurred_at, l.action, l.target_type, l.target_id, l.diff,
-         a.display_name AS actor, t.display_name AS target_name
+         a.display_name AS actor, l.actor_account_id IS NULL AS by_system,
+         t.display_name AS target_name
     FROM sbr.audit_log l LEFT JOIN sbr.accounts a ON a.id = l.actor_account_id
          LEFT JOIN sbr.accounts t
            ON l.target_type = 'account' AND t.id::text = l.target_id
@@ -60,6 +62,8 @@ interface HistoryRow {
   target_id: string;
   diff: Record<string, unknown>;
   actor: string | null;
+  // No account made the change: the server did, after an update (../../admin/presetFloor).
+  by_system: boolean;
   // An account the change was about (a correction), by name while it exists.
   target_name: string | null;
 }
@@ -98,6 +102,7 @@ export function registerAdminSettingsRoutes(app: FastifyInstance, deps: AdminSet
         id: Number(r.id),
         at: r.occurred_at.getTime(),
         actor: r.actor,
+        bySystem: r.by_system,
         action: r.action,
         target: r.target_type === 'account' ? (r.target_name ?? 'a removed account') : r.target_id,
         diff: r.diff,

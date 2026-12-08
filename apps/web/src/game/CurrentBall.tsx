@@ -12,7 +12,8 @@
  *                 shows when the ball has landed (`waitMs`, ./useLanding) and runs the whole
  *                 window from there, as the server counts it (01 §6, owner decision of
  *                 2026-12-07); mounted once per draw, and counted from when the draw reached
- *                 the page (`startAt`, ./useStartedAt; measured 2026-12-08); before the first draw it
+ *                 the page (`startAt`, ./useStartedAt; measured 2026-12-08), shorter by how late
+ *                 the update came (`lateMs`), so it ends with the server's window; before the first draw it
  *                 says so, and in the pause between rounds it says "Round over" in place of
  *                 the last number (D21); at the end of the match the last number stays with
  *                 "Match over". Announced to screen readers when the ball has landed.
@@ -46,6 +47,9 @@ interface CurrentBallProps {
   // When a fresh draw reached the page (performance.now()): its flight and bar count from there
   // (./useStartedAt). None for a draw that was already there.
   readonly startAt?: number | undefined;
+  // How much later the ball lands here than on the server (./useLanding `lateMs`): the bar
+  // runs that much shorter and ends with the server's window (2026-12-08).
+  readonly lateMs?: number;
 }
 
 export function CurrentBall(props: CurrentBallProps): ReactElement {
@@ -81,7 +85,7 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
       </div>
       <BallNote
         finished={finished}
-        windowMs={showWindow ? speedWindowMs : null}
+        windowMs={showWindow ? Math.max(0, speedWindowMs - (props.lateMs ?? 0)) : null}
         delayMs={props.waitMs ?? 0}
         drawKey={drawKey}
       />

@@ -90,13 +90,14 @@ export function WideBall({
 // The plain ball (no machine, no animation): the newest number at once, its bar from the landing.
 export function plainFeed(
   feed: BallFeed,
-): Pick<ComponentProps<typeof CurrentBall>, 'draws' | 'waitMs' | 'landed' | 'startAt'> {
+): Pick<ComponentProps<typeof CurrentBall>, 'draws' | 'waitMs' | 'landed' | 'startAt' | 'lateMs'> {
   const { arrival } = feed;
   return {
     draws: feed.draws,
     waitMs: arrival.fresh ? arrival.ms : 0,
     landed: arrival.landed,
     startAt: arrival.fresh ? arrival.at : undefined,
+    lateMs: arrival.lateMs,
   };
 }
 

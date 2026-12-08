@@ -7,8 +7,9 @@
  *                 apart from the player screen: settings left, replay right from 960 px (stacked
  *                 on a phone; ./quicktest.css). The start form until the first run, then one line
  *                 with "Change settings" and only the live draw control (`auto` or `host` "Draw
- *                 next", switchable, D8), never two at once. Plays back one draw at a time
- *                 (../useDrawTicker) through ../components/Playback, remounted for every run so no
+ *                 next", switchable, D8), never two at once. Plays back one draw at a time at the
+ *                 pace and landing of a live match (../useDrawTicker, ../drawControl, 2026-12-08)
+ *                 through ../components/Playback, remounted for every run so no
  *                 per-run state carries over (fresh-state rule).
  * Depends on:     react, ../api, ../components/*, ../drawControl, ../game/interludePlan (types),
  *                 ../game/labels, ../playback, ../types, ../useDrawTicker, ./quicktest.css
@@ -34,8 +35,6 @@ export function Simulation(): ReactElement {
     useSimulationRun();
   const { step, drawNext } = useDrawTicker(result, control);
   const view = useMemo(() => (result === null ? null : playbackAt(result, step)), [result, step]);
-  const effectiveSec =
-    result === null ? (control.intervalSec ?? 5) : autoIntervalMs(control, result) / 1000;
   return (
     <section className="sbr-stack test-section" data-testid="simulation">
       <header className="sbr-stack test-intro">
@@ -58,7 +57,8 @@ export function Simulation(): ReactElement {
           {formOpen || result === null || view === null ? null : (
             <DrawControls
               control={control}
-              effectiveSec={effectiveSec}
+              // The run's own interval in the server's range, as a live match draws it.
+              effectiveSec={autoIntervalMs(control, result) / 1000}
               canDraw={!view.finished}
               onChange={setControl}
               onDrawNext={drawNext}

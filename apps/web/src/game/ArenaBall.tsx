@@ -63,6 +63,7 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
         waitMs={arrival.fresh ? arrival.ms : 0}
         landed={arrival.landed}
         startAt={startAt}
+        lateMs={arrival.lateMs}
       />
     </div>
   );

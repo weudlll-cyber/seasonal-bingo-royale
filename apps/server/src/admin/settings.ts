@@ -26,7 +26,8 @@ export type SettingsDocument = Readonly<Record<string, unknown>>;
 export interface SettingsChange {
   readonly documentId: string;
   readonly next: SettingsDocument;
-  readonly actorAccountId: string;
+  // null: a change by the system, not an admin (./presetFloor, after an update).
+  readonly actorAccountId: string | null;
   readonly comment: string | null;
   readonly requestId: string | null;
 }

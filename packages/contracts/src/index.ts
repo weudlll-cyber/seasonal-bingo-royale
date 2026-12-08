@@ -50,6 +50,7 @@ export {
   OrganizerSchema,
   organizerDefaults,
   speedProblem,
+  speedRange,
   SPEEDS,
   type Organizer,
   type Speed,
