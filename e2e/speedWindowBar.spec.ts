@@ -6,11 +6,12 @@
  * Responsibility: behind the stand-in website (./websiteStack) a member hosts a classic match
  *                 for a full card (no one can win before 24 numbers, so no round end and no cut
  *                 interrupts the bars) with host draws that a second member plays. For 20
- *                 consecutive draws the player's screen records when the ball took the new number,
- *                 when the bar began to empty (its animation starts after its delay: the landing)
- *                 and when it was empty: the landing comes 2.2 s (the longest animation, host
- *                 draws) after the number, and the bar's visible run is the speed window, 3 s,
- *                 each within 100 ms (owner decisions of 2026-12-07 and 2026-12-08). The measured
+ *                 consecutive draws the player's screen records when the draw's step reached the
+ *                 page, how often a bar was mounted, when the bar began to empty (its animation
+ *                 starts after its delay: the landing) and when it was empty: one bar per draw, the
+ *                 landing 2.2 s (the longest animation, host draws) after the step, and the bar's
+ *                 run the speed window, 3 s, each within 100 ms (owner decisions of 2026-12-07
+ *                 and 2026-12-08). The measured
  *                 times are written to the report. Match aborted, accounts removed. Chromium only.
  * Depends on:     @playwright/test, @sbr/contracts, ./websiteStack, ./acceptance/websiteSweep
  * Spec:           docs/spec/01-game-design.md §6, §13
@@ -53,42 +54,69 @@ async function memberPage(browser: Browser, id: number): Promise<Page> {
 interface BarTimes {
   readonly item: number;
   readonly drawnAt: number;
+  readonly mounts: number;
   readonly startAt: number;
   readonly endAt: number;
 }
 
-// Records on the page, per draw: when the ball took the number, and when the bar's emptying
-// started and ended (the clock of performance.now()). The start is read from the animation's own
-// timeline (its start time plus its delay): the `animationstart` event can be dispatched late, at
-// the landing the page renders the landed draw into the cards (CI 47936271626 locally: the event
-// 230 ms late). The end is the `animationend` event's own time stamp, not when it was handled.
+// Before the page loads: when each step's room frame (`events`, ../apps/web/src/game/matchRoom)
+// reached the page, on the clock of performance.now(). The game counts a draw's landing from
+// there (2026-12-08), not from the render that shows it, which can come later.
+function recordStepFrames(): void {
+  const frames: number[] = [];
+  (window as unknown as { stepFrames: number[] }).stepFrames = frames;
+  const Native = window.WebSocket;
+  window.WebSocket = class extends Native {
+    constructor(url: string | URL, protocols?: string | string[]) {
+      super(url, protocols);
+      this.addEventListener('message', (e: MessageEvent) => {
+        if (typeof e.data === 'string' && e.data.includes('["events"')) frames.push(e.timeStamp);
+      });
+    }
+  };
+}
+
+// Records on the page, per draw: when its step reached the page (else when the ball took the
+// number), how often a bar was mounted for
+// it, and when the bar's emptying started and ended (the clock of performance.now()). Both are
+// read from the animation's own timeline (its start time plus its delay, plus its duration at the
+// end, read when it ended): its events can be dispatched late, at the landing the page renders
+// the landed draw into the cards (CI 47936271626 locally: `animationstart` 230 ms late). A bar
+// restarted by a second mount shows as two mounts (2026-12-08: 373 ms median late).
 const watchBar = (page: Page) =>
   page.evaluate(() => {
-    const w = window as unknown as { barLog: Record<string, number>[] };
+    const w = window as unknown as { barLog: Record<string, number>[]; stepFrames?: number[] };
     w.barLog = [];
     let last: string | undefined;
-    new MutationObserver(() => {
+    new MutationObserver((records) => {
       const item = document.querySelector<HTMLElement>('[data-testid="current-ball"]')?.dataset[
         'item'
       ];
       if (item !== undefined && item !== last) {
         last = item;
-        w.barLog.push({ item: Number(item), drawnAt: performance.now() });
+        const drawnAt = w.stepFrames?.at(-1) ?? performance.now();
+        w.barLog.push({ item: Number(item), drawnAt, mounts: 0 });
       }
+      const entry = w.barLog.at(-1);
+      for (const r of records)
+        for (const n of r.addedNodes)
+          if (entry !== undefined && n instanceof HTMLElement && n.matches('.window-bar'))
+            entry['mounts'] = (entry['mounts'] ?? 0) + 1;
     }).observe(document.body, { subtree: true, childList: true, attributes: true });
-    // When the bar's emptying began on the document timeline (the clock of performance.now()).
-    const startOf = (e: AnimationEvent): number => {
+    // Where the bar's emptying begins or ends on the document timeline.
+    const timeOf = (e: AnimationEvent, end: boolean): number => {
       const run = (e.target as Element)
         .getAnimations()
         .find((a) => (a as CSSAnimation).animationName === 'sbr-window');
       const start = run?.startTime;
-      if (typeof start !== 'number') return performance.now();
-      return start + (run?.effect?.getTiming().delay ?? 0);
+      const timing = run?.effect?.getComputedTiming();
+      if (typeof start !== 'number' || timing === undefined) return Number.NaN;
+      return start + (end ? Number(timing.endTime) : (timing.delay ?? 0));
     };
     const note = (key: string) => (e: AnimationEvent) => {
       const entry = w.barLog.at(-1);
       if (e.animationName !== 'sbr-window' || entry === undefined) return;
-      entry[key] = key === 'startAt' ? startOf(e) : e.timeStamp;
+      entry[key] = timeOf(e, key === 'endAt');
     };
     document.addEventListener('animationstart', note('startAt'), true);
     document.addEventListener('animationend', note('endAt'), true);
@@ -107,15 +135,17 @@ async function draw(host: Page, code: string): Promise<void> {
   throw new Error('the host could not draw');
 }
 
-// One draw: the landing 2.2 s after the number, the bar's run the window, each within 100 ms.
+// One draw: one bar, the landing 2.2 s after the number, the bar's run the window, each within
+// 100 ms.
 function checkTimes(e: BarTimes): void {
   const landing = e.startAt - e.drawnAt;
   const run = e.endAt - e.startAt;
-  const measured = `item ${String(e.item)}: landing ${landing.toFixed(0)} ms, bar ${run.toFixed(0)} ms`;
+  const measured = `item ${String(e.item)}: landing ${landing.toFixed(0)} ms, bar ${run.toFixed(0)} ms, mounted ${String(e.mounts)}x`;
   test.info().annotations.push({ type: 'bar', description: measured });
   // In the run's output, for the report.
   console.log(`speed-window bar: ${measured}`);
   const what = String(e.item);
+  expect(e.mounts, `bars mounted for ${what}`).toBe(1);
   expect(Math.abs(landing - DRAW_ANIMATION_MAX_MS), `landing of ${what}`).toBeLessThan(SLACK_MS);
   expect(Math.abs(run - WINDOW_MS), `bar run of ${what}`).toBeLessThan(SLACK_MS);
 }
@@ -148,7 +178,10 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
     await expect(host.getByTestId('host-status')).toHaveAttribute('data-status', 'running', {
       timeout: 30_000,
     });
+    await player.addInitScript(recordStepFrames);
     await player.goto(`${stack.origin}${BASE}/#/match/${code}`);
+    // A new hash alone loads no page: the reload runs the frame recorder before the game.
+    await player.reload();
     await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
     await watchBar(player);
     for (let n = 0; n < DRAWS; n += 1) {
