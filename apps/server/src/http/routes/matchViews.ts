@@ -188,6 +188,7 @@ export function viewerView(m: LoadedMatch, entry: LiveEntry, owner: string | nul
     idMap,
     owners,
     steps: entry.steps,
+    figures: entry.figures,
     replay,
     ownCardsOnly: true,
   });

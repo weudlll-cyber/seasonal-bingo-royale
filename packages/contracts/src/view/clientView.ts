@@ -54,6 +54,10 @@ export interface PlayerSummary {
   readonly shieldCharges: number;
   // The player's Discord steps from the website (website mode; left out when none).
   readonly steps?: readonly Step[];
+  // The player's figure code (kit K153): the one the website sent, else the kit's random figure
+  // of a stable seed the server keeps to itself; left out where the server has none (a deleted
+  // player, the seed check).
+  readonly figure?: string;
 }
 
 // The owner's effect status, sent by the server whenever it changes.

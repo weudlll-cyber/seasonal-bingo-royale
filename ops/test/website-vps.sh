@@ -149,7 +149,7 @@ check "the installer asked no website question and applied the route itself" "$(
 # Through the website's proxy, as a browser would.
 URL=http://127.0.0.1/games/bingo
 H='-H Host:example.org'
-FORGED='-H X-Acting-User-Id:1 -H X-Acting-User:Walter -H X-Acting-User-Roles:admin -H X-Acting-User-Email-Verified:true -H X-Acting-User-Can-Host:true -H X-Acting-Guest:false'
+FORGED='-H X-Acting-User-Id:1 -H X-Acting-User:Walter -H X-Acting-User-Roles:admin -H X-Acting-User-Email-Verified:true -H X-Acting-User-Can-Host:true -H X-Acting-Guest:false -H X-Acting-User-Figure:110d39702362002d00m'
 check "the app answers through the proxy" "$(vps "curl -s $H $URL/healthz")" 'ok'
 # The proxy secret: made by the installer, never printed, only in 0600 files.
 secret=$(vps '. /etc/sbr/prod.env && printf %s "$SBR_WEBSITE_PROXY_SECRET"')

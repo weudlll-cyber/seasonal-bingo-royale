@@ -12,8 +12,9 @@
  *                 ./MatchCancelled (D17); async matches show "While you were away" on top
  *                 (./AwaySummary, 01 §11). A wide page takes the columns of ./WideArena
  *                 instead. The newest draw reaches everything but the ball when its ball has
- *                 landed (./useLanding, 01 §6). Remounted per code.
- * Depends on:     react, ../playback (types), ../components/* (ScrollBox), ./useLiveMatch,
+ *                 landed (./useLanding, 01 §6). Every player shown has their figure
+ *                 (../components/PlayerFigure, 2026-12-08). Remounted per code.
+ * Depends on:     react, ../playback (types), ../components/* (ScrollBox, PlayerFigure), ./useLiveMatch,
  *                 ./useLanding, ./ArenaBall, ./ArenaCards, ./ArenaNotice, ./AwaySummary,
  *                 ./CurrentBall, ./HostLink, ./LastNumbers, ./WaitingRoom, ./MatchCancelled,
  *                 ./WideArena, ./WideBall (plainFeed), ./labels,
@@ -27,6 +28,7 @@ import { useState, type ReactElement } from 'react';
 import { DrawTicker } from '../components/DrawTicker.js';
 import { inPlay, OwnerStatusFor } from '../components/OwnerArea.js';
 import { PatternsPanel } from '../components/PatternsPanel.js';
+import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { RecentEvents } from '../components/RecentEvents.js';
 import { TestMark } from '../components/TestMark.js';
@@ -69,11 +71,24 @@ export function MatchScreen({ code }: { readonly code: string }): ReactElement {
   if (live === null || view === null) {
     return <p className="sbr-muted">{error ?? 'Loading the match…'}</p>;
   }
-  if (live.match.status === 'lobby') return <WaitingRoom live={live} view={view} />;
   if (live.match.status === 'aborted') return <MatchCancelled live={live} />;
   const Screen = wide ? WideArena : Arena;
+  // Every player shown on the screen has their figure (../components/PlayerFigure, 2026-12-08).
   return (
-    <Screen live={live} view={view} ball={ball} followed={followed} follow={choose} away={away} />
+    <FiguresProvider players={live.view.players}>
+      {live.match.status === 'lobby' ? (
+        <WaitingRoom live={live} view={view} />
+      ) : (
+        <Screen
+          live={live}
+          view={view}
+          ball={ball}
+          followed={followed}
+          follow={choose}
+          away={away}
+        />
+      )}
+    </FiguresProvider>
   );
 }
 

@@ -114,12 +114,9 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthDeps): void {
     // every game, 2026-11-09); standalone the player default.
     const days = deps.mode === 'website' ? WEBSITE_SESSION_DAYS : undefined;
     const lengths = sessionLengthsOf(deps.technical(), days);
-    const { token } = await createSession(
-      deps.pool,
-      null,
-      request.headers['user-agent'] ?? null,
+    const { token } = await createSession(deps.pool, null, request.headers['user-agent'] ?? null, {
       lengths,
-    );
+    });
     giveCookie(reply, deps.cookie, token, lengths);
     return reply.status(201).send({ kind: 'guest' });
   });

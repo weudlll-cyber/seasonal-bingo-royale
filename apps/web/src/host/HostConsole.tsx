@@ -12,8 +12,9 @@
  *                 with a reason (./AbortMatch); fills the window on desktop; final placement on
  *                 top at the end; after a result the way back to a live shared call. Dev builds:
  *                 async "Jump ahead" (./JumpAhead, lazy). While a match runs and at its end a
- *                 wide page takes ./WideConsole instead.
- * Depends on:     react, ../playback (types), ../components/* (ScrollBox), ../game/* (useLanding:
+ *                 wide page takes ./WideConsole instead. Every player shown has their figure
+ *                 (../components/PlayerFigure, 2026-12-08).
+ * Depends on:     react, ../playback (types), ../components/* (ScrollBox, PlayerFigure), ../game/* (useLanding:
  *                 the newest draw at its landing, 01 §6), ./AbortMatch,
  *                 ./HostDrawControls, ./HostLobby, ./JumpAhead (development only),
  *                 ./StartNextRound, ./WideConsole, ./host.css, ../shell/router,
@@ -25,6 +26,7 @@ import { lazy, Suspense, type ReactElement } from 'react';
 
 import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
+import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { TestMark } from '../components/TestMark.js';
 import { ScrollBox } from '@seasonal/kit/react';
@@ -67,10 +69,16 @@ export function HostConsole({ code }: { readonly code: string }): ReactElement {
   // Only the match's host gets controls (the server refuses everyone else as well).
   if (live.match.youHost !== true) return <NotYourMatch code={code} />;
   const playing = live.match.status === 'running';
-  if (wide && (playing || live.match.status === 'finished')) {
-    return <WideConsole live={live} view={view} ball={ball} tools={<DevJump live={live} />} />;
-  }
-  return <NarrowConsole live={live} view={view} ball={ball} />;
+  // Every player shown has their figure (../components/PlayerFigure, 2026-12-08).
+  return (
+    <FiguresProvider players={live.view.players}>
+      {wide && (playing || live.match.status === 'finished') ? (
+        <WideConsole live={live} view={view} ball={ball} tools={<DevJump live={live} />} />
+      ) : (
+        <NarrowConsole live={live} view={view} ball={ball} />
+      )}
+    </FiguresProvider>
+  );
 }
 
 // The console on a narrow page, and in the lobby or after an abort on any page.

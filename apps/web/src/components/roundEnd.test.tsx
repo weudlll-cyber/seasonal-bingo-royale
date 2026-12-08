@@ -5,8 +5,8 @@
  * @brief  A round's last number is tappable inside its window; then the round ends (D10).
  *
  * Responsibility: in the two-round fixture, draw 2 is round 1's last. While its speed
- *                 window runs the round is open: the number is shown and a tap marks it.
- *                 When the window closes the round ends: further taps are refused and
+ *                 window runs (from the ball's landing, as in a live match) the round is open:
+ *                 the number is shown and a tap marks it. When the window closes the round ends: further taps are refused and
  *                 nothing more is marked for the owner. The next draw deals round 2.
  * Depends on:     @testing-library/react, ../quicktest/Simulation, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §5, §6; docs/spec/15-implementation-plan.md WP-08
@@ -51,7 +51,10 @@ describe("a round's last number (D10)", () => {
     expect(marked('owner-cell-1')).toBe('true');
     expect(screen.queryByTestId('cut-screen')).toBeNull();
 
-    await wait(500); // the window closes: round end and cut
+    // The window opens when the ball lands (a host draw: 2.2 s) and runs 500 ms, as live.
+    await wait(2_600);
+    expect(screen.queryByTestId('cut-screen')).toBeNull();
+    await wait(100); // the window closes: round end and cut
     expect(screen.getByTestId('cut-screen')).toBeTruthy();
     fireEvent.click(screen.getByTestId('owner-cell-0'));
     expect(marked('owner-cell-0')).toBe('false');

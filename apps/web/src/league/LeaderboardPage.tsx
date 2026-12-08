@@ -5,13 +5,14 @@
  *
  * Responsibility: ask the server for the periods (active season first, then all-time, then past
  *                 seasons) and the chosen period's rows, 50 at a time with "Show more"; show
- *                 rank, name (a profile link), league points, wins and Season Completes exactly
+ *                 rank, the figure bust and name (a profile link), league points, wins and Season Completes exactly
  *                 as the server ranked them, equal players sharing a rank (the client computes
  *                 nothing, 01 §10, D28), the signed-in player's row highlighted, and their place
  *                 with neighbours when it is further down. States the counting rule (03 §11)
  *                 with the period's player minimum. A narrow board (a phone, a large font)
  *                 shows each row's figures as one line under the name (./league.css).
- * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (StepBadges, useApiGet), ../shell/http, ../shell/router, ../shell/session,
+ * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (StepBadges, useApiGet),
+ *                 ../components/PlayerFigure, ../shell/http, ../shell/router, ../shell/session,
  *                 ./league.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/05-api-design.md §2.4;
@@ -27,6 +28,7 @@ import type {
 } from '@sbr/contracts';
 import { useState, type ReactElement } from 'react';
 
+import { PlayerBust } from '../components/PlayerFigure.js';
 import { api } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
@@ -181,6 +183,7 @@ function BoardTable(props: {
           >
             <td>{r.rank}</td>
             <th scope="row">
+              <PlayerBust name={r.displayName} code={r.figure} />{' '}
               <a href={hrefOf({ name: 'player', displayName: r.displayName })}>{r.displayName}</a>
               <StepBadges steps={r.steps} />
               {r.isYou ? <span className="sbr-visually-hidden"> (you)</span> : null}

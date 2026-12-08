@@ -51,6 +51,8 @@ interface ClientViewInput {
   readonly owners: ReadonlyMap<string, string>;
   // Internal player id → Discord steps (website mode; players without steps left out).
   readonly steps?: ReadonlyMap<string, readonly Step[]>;
+  // Internal player id → figure code (kit K153; ./playerFigures).
+  readonly figures?: ReadonlyMap<string, string>;
   // The live view passes its per-match replay (all players, already extended); otherwise
   // one is built from `events` for the owners.
   readonly replay?: LiveReplay;
@@ -61,6 +63,11 @@ interface ClientViewInput {
 const stepsOf = (steps: ClientViewInput['steps'], id: string) => {
   const own = steps?.get(id);
   return own === undefined || own.length === 0 ? {} : { steps: own };
+};
+
+const figureOf = (figures: ClientViewInput['figures'], id: string) => {
+  const code = figures?.get(id);
+  return code === undefined ? {} : { figure: code };
 };
 
 export function buildClientView(input: ClientViewInput): ClientView {
@@ -84,6 +91,7 @@ export function buildClientView(input: ClientViewInput): ClientView {
       seasonsActivated: p === undefined ? 0 : countBits(p.effects.seasonsActivated),
       shieldCharges: p?.effects.shieldCharges ?? 0,
       ...stepsOf(input.steps, accountId),
+      ...figureOf(input.figures, accountId),
     };
   });
   return {

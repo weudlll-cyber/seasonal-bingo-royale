@@ -9,8 +9,9 @@
  *                 finish), and one `marks` row per marked cell with source and speed bonus. Each is
  *                 a data-modifying CTE part joining the version part `v` (./appendBatch), so it
  *                 writes only when the version check passed. New entries for joined players (bots
- *                 have no account) are a statement before it (a CTE could not update rows a sibling
- *                 inserts). Batched SQL with unnest. Pure SQL building.
+ *                 have no account; a member's figure code from their sign-in, K153) are a statement
+ *                 before it (a CTE could not update rows a sibling inserts). Batched SQL with
+ *                 unnest. Pure SQL building.
  * Depends on:     pg (PoolClient), @sbr/domain, @sbr/application (types)
  * Used by:        ./appendBatch
  * Spec:           docs/spec/04-database-design.md §3.3, §3.4; docs/spec/02-software-architecture.md §5.2
@@ -60,11 +61,19 @@ export function projectionParts(p: SqlParams, input: ProjectionInput): CtePart[]
 export async function insertEntries(client: PoolClient, input: ProjectionInput): Promise<void> {
   const joined = input.events.flatMap((e) => (e.type === 'playerJoined' ? [e.accountId] : []));
   if (joined.length === 0) return;
-  // A player has seen the match up to the join (the away summary starts there, 01 §11).
+  // A player has seen the match up to the join (the away summary starts there, 01 §11). A
+  // member's figure code comes from their newest live session that has one (the website's
+  // sign-in, kit K153), so the match shows the figure they joined with.
   await client.query(
-    `INSERT INTO sbr.match_entries (match_id, player_id, account_id, is_bot, last_seen_event_seq)
-     SELECT $1, p, CASE WHEN p ~* $3 THEN p::uuid END, p LIKE 'bot-%', $4
+    `INSERT INTO sbr.match_entries (match_id, player_id, account_id, is_bot, last_seen_event_seq,
+       figure)
+     SELECT $1, p, a.id, p LIKE 'bot-%', $4,
+            (SELECT s.figure FROM sbr.sessions s
+              WHERE s.account_id = a.id AND s.revoked_at IS NULL AND s.expires_at > now()
+                AND s.figure IS NOT NULL
+              ORDER BY s.created_at DESC LIMIT 1)
        FROM unnest($2::text[]) AS p
+       CROSS JOIN LATERAL (SELECT CASE WHEN p ~* $3 THEN p::uuid END AS id) a
      ON CONFLICT DO NOTHING`,
     [input.matchId, joined, UUID.source, input.seq],
   );

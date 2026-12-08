@@ -4,7 +4,8 @@
 #
 # Responsibility: answer GET <authorize path> as the website does since 2026-11-04: with the
 #                 cookie "stub_user=<id>" of a known user 204 and the identity headers (id, name,
-#                 roles, e-mail verified, may host, steps as base64url JSON); anyone else 204 with
+#                 roles, e-mail verified, may host, steps as base64url JSON, the player figure's
+#                 code, 2026-12-08); anyone else 204 with
 #                 only X-Acting-Guest: true (STUB_REFUSE=1: 401, as an older website did); a
 #                 request carrying the game's proxy secret header gets 500 (the secret must
 #                 never reach the website); without X-Original-Method 403, as the real website
@@ -24,11 +25,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 STEPS = [{"ladder": "holder", "name": "Golden", "icon": "/media/step-icons/golden.webp"}]
-# id: (name, roles, e-mail verified, may host, steps)
+# id: (name, roles, e-mail verified, may host, steps, figure). The figure is what the website
+# sends a member who never chose one: the kit's randomFigure(String(id)) as its code (K153).
 USERS = {
-    "1": ("Walter", "member", "true", "true", STEPS),
-    "2": ("Anna", "member", "false", "false", []),
-    "3": ("Ada", "member,admin", "true", "false", []),
+    "1": ("Walter", "member", "true", "true", STEPS, "110d39702362002d00m"),
+    "2": ("Anna", "member", "false", "false", [], "112248a02472030800c"),
+    "3": ("Ada", "member,admin", "true", "false", [], "112c0a7031981109000"),
 }
 ID_HEADER = os.environ.get("STUB_ID_HEADER", "X-Acting-User-Id")
 AUTHORIZE = os.environ.get("STUB_AUTHORIZE_PATH", "/api/games/bingo/authorize")
@@ -75,11 +77,11 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.answer(204, headers=[("X-Acting-Guest", "true")])
             return
-        name, roles, verified, can_host, steps = user
+        name, roles, verified, can_host, steps, figure = user
         self.answer(204, headers=[
             (ID_HEADER, uid), ("X-Acting-User", name), ("X-Acting-User-Roles", roles),
             ("X-Acting-User-Email-Verified", verified), ("X-Acting-User-Can-Host", can_host),
-            ("X-Acting-User-Steps", steps_header(steps)),
+            ("X-Acting-User-Steps", steps_header(steps)), ("X-Acting-User-Figure", figure),
         ])
 
     def feed(self, since):

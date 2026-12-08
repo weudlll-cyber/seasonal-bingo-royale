@@ -8,7 +8,8 @@
  *                 websiteSignInCheck (`steps: 'all'`): only a peer in SBR_TRUSTED_PROXIES with the
  *                 proxy secret (X-Sbr-Proxy-Secret, constant time; else 403); a guest or invalid
  *                 identity goes on to the login route; else the account by (site origin, user id)
- *                 (suspended 403), a fresh session of at most 7 days, redirect to `next` if under
+ *                 (suspended 403), a fresh session of at most 7 days that keeps the member's figure
+ *                 code (X-Acting-User-Figure, when the kit accepts it, K153), redirect to `next` if under
  *                 the base path (kit's safeNext, D43). Rate-limited. GET <base>auth/website/login
  *                 sends refused visitors to SBR_WEBSITE_LOGIN_PATH.
  * Depends on:     fastify, @seasonal/kit/server, ../../auth/websiteAccounts, ./auth,
@@ -68,6 +69,8 @@ const namesOf = (env: Env): IdentityHeaders => ({
   testersOnly: IDENTITY_HEADERS.testersOnly,
   steps: env.SBR_WEBSITE_HEADER_STEPS,
   guest: env.SBR_WEBSITE_HEADER_GUEST,
+  // The player figure (kit v0.57.0, K153): the kit checks the code with parseFigure.
+  figure: env.SBR_WEBSITE_HEADER_FIGURE,
 });
 
 // D43: the proxy sends a visitor the website does not know here; on to the website's login
@@ -136,8 +139,10 @@ export function registerWebsiteSignIn(app: FastifyInstance, deps: WebsiteSignInD
       const token = request.cookies[deps.cookie.name];
       request.session =
         token === undefined ? null : await findSession(deps.pool, token, lengthsOf(deps));
-      // In website mode a game session lives at most 7 days (2026-11-04).
-      await openSession(request, reply, { ...deps, playerDays: WEBSITE_SESSION_DAYS }, accountId);
+      // In website mode a game session lives at most 7 days (2026-11-04). The figure's code
+      // only when the kit's parseFigure accepted it (`identityFrom`, K153).
+      const opening = { ...deps, playerDays: WEBSITE_SESSION_DAYS, figure: who.figure ?? null };
+      await openSession(request, reply, opening, accountId);
       return reply.redirect(safeNext(request.query.next, base), 302);
     },
   );

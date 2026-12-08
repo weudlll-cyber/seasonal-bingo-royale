@@ -76,15 +76,18 @@ export async function createSession(
   pool: DbPool,
   accountId: string | null,
   userAgent: string | null,
-  lengths: SessionLengths = DEFAULT_SESSION_LENGTHS,
+  // `figure`: the player figure's code the website sent at this sign-in (kit K153), kept until
+  // the session ends and copied into the matches it joins (migration 0028).
+  start: { readonly lengths?: SessionLengths; readonly figure?: string | null } = {},
 ): Promise<{ readonly token: string; readonly csrfToken: string }> {
+  const lengths = start.lengths ?? DEFAULT_SESSION_LENGTHS;
   const token = randomBytes(32).toString('base64url');
   const csrfToken = randomBytes(32).toString('base64url');
   await pool.query(
-    `INSERT INTO sbr.sessions (account_id, token_hash, csrf_token, kind, expires_at, idle_expires_at, user_agent)
+    `INSERT INTO sbr.sessions (account_id, token_hash, csrf_token, kind, expires_at, idle_expires_at, user_agent, figure)
      SELECT $1, $2, $3, k.kind,
        now() + CASE k.kind WHEN 'admin' THEN make_interval(hours => $7) ELSE make_interval(days => $6) END,
-       now() + CASE k.kind WHEN 'admin' THEN make_interval(mins => $8) ELSE make_interval(days => $9) END, $4
+       now() + CASE k.kind WHEN 'admin' THEN make_interval(mins => $8) ELSE make_interval(days => $9) END, $4, $10
      FROM (SELECT CASE
        WHEN $1::uuid IS NULL THEN 'guest'
        WHEN EXISTS (SELECT 1 FROM sbr.role_assignments ra
@@ -100,6 +103,7 @@ export async function createSession(
       lengths.adminAbsoluteHours,
       lengths.adminIdleMinutes,
       lengths.playerIdleDays,
+      start.figure ?? null,
     ],
   );
   return { token, csrfToken };

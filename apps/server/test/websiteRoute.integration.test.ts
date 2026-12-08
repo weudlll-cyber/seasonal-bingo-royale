@@ -10,7 +10,9 @@
  *                 WebSocket upgrade. The website's session cookie (`__Host-se.sid`, `se.sid`
  *                 without Secure) goes to the website's authorize request only, never to the game
  *                 (HTTP, sign-in route, WebSocket upgrade); the game's own cookies still reach it,
- *                 the upgrade answers 101.
+ *                 the upgrade answers 101. The website's identity headers, the player figure
+ *                 among them (kit K153), reach the game on the sign-in route only; the ones a
+ *                 browser sends are cleared.
  * Depends on:     vitest, testcontainers, node:http, node:child_process, ops/lib/websiteApply.sh
  * Spec:           docs/spec/09-deployment-architecture.md §3; docs/spec/07-integration-architecture.md §2.3
  */
@@ -30,10 +32,12 @@ const HOST = 'host.testcontainers.internal';
 const SECRET = 'ab'.repeat(32);
 // The browser's cookies: the game's session, the website's session and another site cookie.
 const BROWSER = 'sbr_session=game1; __Host-se.sid=web1; theme=dark';
+// The member's player figure code as the website's authorize answer carries it (kit K153).
+const FIGURE = 'figure7code';
 
 interface Seen {
   site: string[];
-  app: { path: string; cookie: string; id: string; secret: string }[];
+  app: { path: string; cookie: string; id: string; secret: string; figure: string }[];
 }
 const seen: Seen = { site: [], app: [] };
 let site: http.Server;
@@ -55,7 +59,7 @@ function startSite(): http.Server {
     res.writeHead(
       204,
       member
-        ? { 'X-Acting-User-Id': '7', 'X-Acting-User': 'Walter' }
+        ? { 'X-Acting-User-Id': '7', 'X-Acting-User': 'Walter', 'X-Acting-User-Figure': FIGURE }
         : { 'X-Acting-Guest': 'true' },
     );
     res.end();
@@ -70,6 +74,7 @@ function startApp(): http.Server {
       cookie: req.headers.cookie ?? '',
       id: String(req.headers['x-acting-user-id'] ?? ''),
       secret: String(req.headers['x-sbr-proxy-secret'] ?? ''),
+      figure: String(req.headers['x-acting-user-figure'] ?? ''),
     });
   };
   const server = http.createServer((req, res) => {
@@ -149,15 +154,23 @@ async function startProxy(mode: 'nginx' | 'caddy', route: string): Promise<Start
     .start();
 }
 
-// One request through the proxy; `upgrade` asks for the WebSocket. Resolves with the status.
+// One request through the proxy; `upgrade` asks for the WebSocket, `forged` are headers a
+// browser adds. Resolves with the status.
 function request(
   proxy: StartedTestContainer,
   path: string,
-  upgrade = false,
-  cookie = BROWSER,
+  opts: {
+    readonly upgrade?: boolean;
+    readonly cookie?: string;
+    readonly forged?: Record<string, string>;
+  } = {},
 ): Promise<number> {
-  const headers: Record<string, string> = { Cookie: cookie, Origin: 'http://example.org' };
-  if (upgrade) {
+  const headers: Record<string, string> = {
+    Cookie: opts.cookie ?? BROWSER,
+    Origin: 'http://example.org',
+    ...opts.forged,
+  };
+  if (opts.upgrade === true) {
     Object.assign(headers, {
       Connection: 'Upgrade',
       Upgrade: 'websocket',
@@ -218,7 +231,7 @@ describe.each(['nginx', 'caddy'] as const)('the route file in %s', (mode) => {
 
   it('drops se.sid (without Secure) at the start of the header too', async () => {
     const cookie = 'se.sid=web2; sbr_session=game2';
-    expect(await request(proxyOf(mode), '/games/bingo/', false, cookie)).toBe(200);
+    expect(await request(proxyOf(mode), '/games/bingo/', { cookie })).toBe(200);
     expect(last()?.cookie.replace(/^; /, '')).toBe('sbr_session=game2');
   });
 
@@ -232,13 +245,19 @@ describe.each(['nginx', 'caddy'] as const)('the route file in %s', (mode) => {
       id: '7',
       secret: SECRET,
       cookie: 'sbr_session=game1; theme=dark',
+      figure: FIGURE,
     });
   });
 
+  it('clears identity headers a browser sends, the figure as the others', async () => {
+    const forged = { 'X-Acting-User-Id': '1', 'X-Acting-User-Figure': 'forged' };
+    expect(await request(proxyOf(mode), '/games/bingo/api/v1/session', { forged })).toBe(200);
+    expect(last()).toMatchObject({ id: '', figure: '' });
+  });
+
   it('upgrades the game socket without the website session', async () => {
-    expect(await request(proxyOf(mode), '/games/bingo/ws/?EIO=4&transport=websocket', true)).toBe(
-      101,
-    );
+    const ws = '/games/bingo/ws/?EIO=4&transport=websocket';
+    expect(await request(proxyOf(mode), ws, { upgrade: true })).toBe(101);
     expect(last()).toMatchObject({
       path: '/games/bingo/ws/?EIO=4&transport=websocket',
       cookie: 'sbr_session=game1; theme=dark',

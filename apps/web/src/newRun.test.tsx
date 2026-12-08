@@ -43,11 +43,12 @@ async function nextDraw(): Promise<void> {
   });
 }
 
-// The fixture's speed window, then one more flush: React schedules the timer of a step
-// only after the act() that showed it has finished.
+// The ball's landing (half the fixture's 1 s interval) and the fixture's 500 ms speed window,
+// then one more flush: React schedules the timer of a step only after the act() that showed
+// it has finished.
 async function closeWindow(): Promise<void> {
   await act(async () => {
-    await vi.advanceTimersByTimeAsync(500);
+    await vi.advanceTimersByTimeAsync(1000);
   });
   await act(async () => {
     await vi.advanceTimersByTimeAsync(0);

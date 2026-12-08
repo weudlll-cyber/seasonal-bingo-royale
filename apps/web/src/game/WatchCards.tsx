@@ -4,8 +4,8 @@
  * @brief  The live cards a player who is out, or a spectator, watches (D24).
  *
  * Responsibility: "Top 4 still in": the cards of the best players still in as the server
- *                 names them (a phone shows the first 2, ./arena.css), each with place, name and
- *                 points, the marks as they happen (the fold of the public cellMarked events) in
+ *                 names them (a phone shows the first 2, ./arena.css), each with the player's
+ *                 figure as a bust (../components/PlayerFigure), place, name and points, the marks as they happen (the fold of the public cellMarked events) in
  *                 the look of a player's own card, and "1 to go: <pattern>" from the server (a
  *                 wide page shows "1 to go" in the one-line head, the patterns for a screen
  *                 reader and as its hint, owner decision of 2026-11-28; a head that wraps, its
@@ -17,6 +17,7 @@
  *                 player's card alone and larger with "Back to the top 4"; when that player goes
  *                 out, the top again with a line saying so.
  * Depends on:     react, @seasonal/kit/react (useScrollTabStop), ../components/CardGrid,
+ *                 ../components/PlayerFigure,
  *                 ../useReducedMotion, ./labels, ../playback, ../types, ./useGlide,
  *                 ./useWrappedHeads, ./watch.css
  * Used by:        ./ArenaCards
@@ -26,6 +27,7 @@ import { useScrollTabStop } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { CardGrid } from '../components/CardGrid.js';
+import { PlayerBust } from '../components/PlayerFigure.js';
 import { useReducedMotion } from '../useReducedMotion.js';
 import { prizeName } from './labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
@@ -104,6 +106,7 @@ function WatchedCard({
   if (card === undefined) return null;
   const heading = (
     <p className="watch-head">
+      <PlayerBust name={player.accountId} />{' '}
       <strong>
         #{String(place)} {player.accountId}
       </strong>{' '}

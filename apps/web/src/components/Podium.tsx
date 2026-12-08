@@ -8,13 +8,15 @@
  *                 and a note (points or prizes), the viewer's own step highlighted; on a narrow
  *                 podium (a phone, a large font) the steps are rows, so names stay whole.
  *                 Extracted from the final placement so the round recap's top three (D20)
- *                 uses the same podium.
- * Depends on:     react, ./SeasonSet, ../types, ./podium.css
+ *                 uses the same podium. Each name has the player's figure as a small bust before
+ *                 it (./PlayerFigure, 2026-12-08), the first place laughing.
+ * Depends on:     react, ./PlayerFigure, ./SeasonSet, ../types, ./podium.css
  * Used by:        ./FinalPlacement, ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7 (D20), §7.5, §13
  */
 import type { ReactElement } from 'react';
 
+import { PlayerBust } from './PlayerFigure.js';
 import { SeasonSet } from './SeasonSet.js';
 import type { Season } from '../types.js';
 import './podium.css';
@@ -45,6 +47,7 @@ export function Podium({ entries }: { readonly entries: readonly PodiumEntry[] }
           >
             <span className="podium-place">{e.place}</span>
             <span className="podium-name">
+              <PlayerBust name={e.name} happy={e.place === 1} />{' '}
               {e.href == null ? e.name : <a href={e.href}>{e.name}</a>}
             </span>
             {e.seasons == null ? null : (

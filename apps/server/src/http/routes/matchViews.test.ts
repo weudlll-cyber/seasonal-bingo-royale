@@ -11,8 +11,9 @@
  *                 Every view names the players still in, best first (`rankedIn`, 01 §8.4). Watched
  *                 cards (D24) go to spectators and players who are out, never to a player still in
  *                 while the match runs; once a royale is over every viewer gets the winner's card
- *                 (2026-12-07); and the cut facts (D23).
- * Depends on:     @sbr/application, @sbr/domain, ./matchViews, ../../view/liveViews,
+ *                 (2026-12-07); and the cut facts (D23); the player list carries each player's
+ *                 figure code (kit K153, 2026-12-08).
+ * Depends on:     @sbr/application, @sbr/domain, @seasonal/kit, ./matchViews, ../../view/liveViews,
  *                 ../../view/watchView
  * Spec:           docs/spec/06-realtime-architecture.md §8; docs/spec/05-api-design.md §2.3
  */
@@ -23,6 +24,7 @@ import {
   type StoredEvent,
 } from '@sbr/application';
 import { byTieBreak, candidateOf, simulateMatch } from '@sbr/domain';
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { describe, expect, it, vi } from 'vitest';
 
 import { LiveViews } from '../../view/liveViews.js';
@@ -66,6 +68,9 @@ const record = {
 // The Discord steps the database holds per player id (website mode).
 const GOLDEN = [{ ladder: 'holder' as const, name: 'Golden', icon: '/media/g.webp' }];
 const stepsBook = { [me]: GOLDEN };
+// The figure code of every player (kit K153; ../../view/playerFigures), here the viewer's.
+const FIGURE = figureCode(randomFigure('member-1'));
+const figureBook = { [me]: FIGURE };
 
 type State = LoadedMatch['state'];
 // The same match still running (the simulation has finished it).
@@ -84,6 +89,7 @@ async function viewSince(
     events: (_id, after) => Promise.resolve(stored.filter((e) => e.seq > after)),
     names: () => Promise.resolve({}),
     steps: () => Promise.resolve(stepsBook),
+    figures: () => Promise.resolve(figureBook),
     manualTaps: () => Promise.resolve([]),
   });
   const entry = await views.entryFor(match);
@@ -129,6 +135,15 @@ describe('Discord steps in the player list (2026-11-04)', () => {
     const players = 'players' in view ? view.players : [];
     expect(players.find((p) => p.accountId === me)?.steps).toEqual(GOLDEN);
     expect(players.filter((p) => p.steps !== undefined)).toHaveLength(1);
+  });
+});
+
+describe('the player figure in the player list (kit K153, 2026-12-08)', () => {
+  it('carries each player figure code, and none where the server has none', async () => {
+    const view = await viewSince(0);
+    const players = 'players' in view ? view.players : [];
+    expect(players.find((p) => p.accountId === me)?.figure).toBe(FIGURE);
+    expect(players.filter((p) => p.figure !== undefined)).toHaveLength(1);
   });
 });
 

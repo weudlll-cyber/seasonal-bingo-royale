@@ -38,6 +38,8 @@ export interface LeaderboardRow {
   // Shared by players equal on points, wins and Season Completes: 1, 2, 2, 4 (D28).
   readonly rank: number;
   readonly displayName: string;
+  // The player's figure code (kit K153): their own from the website, else their random one.
+  readonly figure?: string;
   readonly points: number;
   readonly wins: number;
   readonly seasonCompletes: number;
@@ -83,6 +85,8 @@ export type LeagueOutcome = 'counted' | 'switchOff' | 'bots' | 'notVerified' | '
 
 export interface PlayerProfile {
   readonly displayName: string;
+  // As LeaderboardRow.figure.
+  readonly figure?: string;
   readonly steps?: readonly Step[];
   readonly matchesPlayed: number;
   readonly wins: number;

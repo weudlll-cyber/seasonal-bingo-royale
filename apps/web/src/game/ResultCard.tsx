@@ -9,13 +9,16 @@
  *                 2" or "Your card · final". A small button "Winner's card" shows the winner's
  *                 final card (the server sends it to every viewer once the match is over) and
  *                 "Your card" goes back. A spectator sees the winner's card with its heading.
- *                 Nothing to tap; display only.
- * Depends on:     react, ../playback (types), ./LiveCard, ./useLiveMatch (types)
+ *                 The winner's card heading has the winner's full figure, laughing
+ *                 (../components/PlayerFigure, 2026-12-08). Nothing to tap; display only.
+ * Depends on:     react, ../components/PlayerFigure, ../playback (types), ./LiveCard,
+ *                 ./useLiveMatch (types)
  * Used by:        ./WideArena
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
  */
 import { useState, type ReactElement } from 'react';
 
+import { PlayerFull } from '../components/PlayerFigure.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import { LiveCard } from './LiveCard.js';
 import type { LiveState } from './useLiveMatch.js';
@@ -90,6 +93,10 @@ function ShownCard(props: {
     <div className="own-cards result-card" data-testid="result-card">
       <div className="result-card-head">
         <p className="sk-caption" data-testid="result-card-heading">
+          {/* The winner's full figure, laughing, beside the heading that names them. */}
+          {props.whose === 'winner' ? (
+            <PlayerFull name={player.accountId} size="2.5em" happy />
+          ) : null}{' '}
           {resultCardHeading(player, props.whose, finalStage)}
         </p>
         {props.toggle}
