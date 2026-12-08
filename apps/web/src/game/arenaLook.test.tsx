@@ -12,7 +12,8 @@
  *                 and one already won at the start does not; a draw plays the machine's animation only
  *                 when it arrives later (never at mount, never within the animation's length);
  *                 the drum spins fast as a drawn ball leaves, before a timed draw and in the speed
- *                 window's last second, and not for ever.
+ *                 window's last second, and not for ever; the speed-window bar mounts once per
+ *                 draw; the speed-window line names the match's own window from the landing.
  * Depends on:     @testing-library/react, ./LastNumbers, ./PatternWon, ./useDrawArrival, ./drumSim,
  *                 ./useDrumMotion,
  *                 ../components/useRankMoves, ../test/quickTestFixture
@@ -256,6 +257,28 @@ describe('the draw animation', () => {
     };
     expect(live(false)).toBe('');
     expect(live(true)).toBe('B 5');
+  });
+});
+
+describe('the speed-window bar (2026-12-08)', () => {
+  // A second mount restarted the bar's wait after a late effect (373 ms median on a busy
+  // player screen), so the bar showed late.
+  it('mounts the bar once per draw', async () => {
+    const view = (draws: number[]) => (
+      <CurrentBall draws={draws} speedWindowMs={3_000} roundOver={false} waitMs={2_200} />
+    );
+    const { container, rerender } = render(view([5]));
+    let mounts = 0;
+    const seen = new MutationObserver((records) => {
+      for (const r of records)
+        for (const n of r.addedNodes)
+          if (n instanceof HTMLElement && n.matches('.window-bar')) mounts += 1;
+    });
+    seen.observe(container, { subtree: true, childList: true });
+    rerender(view([5, 20]));
+    await Promise.resolve();
+    seen.disconnect();
+    expect(mounts).toBe(1);
   });
 });
 

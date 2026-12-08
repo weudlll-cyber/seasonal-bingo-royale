@@ -11,18 +11,20 @@
  *                 a speed-window bar (none under automatic marking, where nobody taps) that
  *                 shows when the ball has landed (`waitMs`, ./useLanding) and runs the whole
  *                 window from there, as the server counts it (01 §6, owner decision of
- *                 2026-12-07); before the first draw it
+ *                 2026-12-07); mounted once per draw, and counted from when the draw reached
+ *                 the page (`startAt`, ./useStartedAt; measured 2026-12-08); before the first draw it
  *                 says so, and in the pause between rounds it says "Round over" in place of
  *                 the last number (D21); at the end of the match the last number stays with
  *                 "Match over". Announced to screen readers when the ball has landed.
- * Depends on:     react, ../components/SeasonIcon, ../types, ./ball.css
+ * Depends on:     react, ../components/SeasonIcon, ../types, ./useStartedAt, ./ball.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §5, §6, §7 (D21), §13
  */
-import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
+import { useRef, type CSSProperties, type ReactElement } from 'react';
 
 import { SeasonIcon } from '../components/SeasonIcon.js';
 import { ballLabel, itemTone, seasonOfSymbol } from '../types.js';
+import { useStartedAt } from './useStartedAt.js';
 import './ball.css';
 
 interface CurrentBallProps {
@@ -41,15 +43,17 @@ interface CurrentBallProps {
   readonly waitMs?: number;
   // The ball has landed: only then does the screen reader hear the number (default: yes).
   readonly landed?: boolean;
+  // When a fresh draw reached the page (performance.now()): its flight and bar count from there
+  // (./useStartedAt). None for a draw that was already there.
+  readonly startAt?: number | undefined;
 }
 
 export function CurrentBall(props: CurrentBallProps): ReactElement {
   const { draws, speedWindowMs, roundOver, finished = false, showWindow = true } = props;
   const item = draws.at(-1);
-  const [shownAt, setShownAt] = useState(() => Date.now());
-  useEffect(() => {
-    setShownAt(Date.now());
-  }, [item, draws.length]);
+  const drawKey = `${String(draws.length)}-${String(item)}`;
+  const wrap = useRef<HTMLDivElement>(null);
+  useStartedAt(wrap, drawKey, props.startAt);
   // In the pause between rounds the last number is not shown as if the round still ran.
   if (item === undefined || (roundOver && !finished)) {
     return (
@@ -59,7 +63,7 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
     );
   }
   return (
-    <div className="ball-wrap">
+    <div className="ball-wrap" ref={wrap}>
       {/* The number is announced when its ball has landed (01 §6, 2026-12-07). */}
       <span className="sk-visually-hidden" aria-live="polite">
         {props.landed === false ? '' : ballLabel(item)}
@@ -79,7 +83,7 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
         finished={finished}
         windowMs={showWindow ? speedWindowMs : null}
         delayMs={props.waitMs ?? 0}
-        drawKey={`${String(draws.length)}-${String(shownAt)}`}
+        drawKey={drawKey}
       />
     </div>
   );

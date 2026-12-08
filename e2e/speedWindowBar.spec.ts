@@ -3,14 +3,15 @@
  * @module e2e
  * @brief  The speed-window bar runs the whole window from the ball's landing (01 §6).
  *
- * Responsibility: behind the stand-in website (./websiteStack) a member hosts a royale with host
- *                 draws that a second member plays. For three draws the player's screen records
- *                 when the ball took the new number, when the bar began to empty (its animation
- *                 starts after its delay: the landing) and when it was empty: the landing comes
- *                 2.2 s (the longest animation, host draws) after the number, and the bar's
- *                 visible run is the speed window, 3 s, each within 150 ms (owner decision of
- *                 2026-12-07). The measured times are written to the report. Match aborted,
- *                 accounts removed. Chromium only.
+ * Responsibility: behind the stand-in website (./websiteStack) a member hosts a classic match
+ *                 for a full card (no one can win before 24 numbers, so no round end and no cut
+ *                 interrupts the bars) with host draws that a second member plays. For 20
+ *                 consecutive draws the player's screen records when the ball took the new number,
+ *                 when the bar began to empty (its animation starts after its delay: the landing)
+ *                 and when it was empty: the landing comes 2.2 s (the longest animation, host
+ *                 draws) after the number, and the bar's visible run is the speed window, 3 s,
+ *                 each within 100 ms (owner decisions of 2026-12-07 and 2026-12-08). The measured
+ *                 times are written to the report. Match aborted, accounts removed. Chromium only.
  * Depends on:     @playwright/test, @sbr/contracts, ./websiteStack, ./acceptance/websiteSweep
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
@@ -23,7 +24,9 @@ import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 const HOST = 9151;
 const PLAYER = 9152;
 const WINDOW_MS = 3_000;
-const SLACK_MS = 150;
+const SLACK_MS = 100;
+// Consecutive draws measured; a full card needs at least 24.
+const DRAWS = 20;
 
 let stack: WebsiteStack;
 
@@ -55,10 +58,10 @@ interface BarTimes {
 }
 
 // Records on the page, per draw: when the ball took the number, and when the bar's emptying
-// started and ended (performance.now()). The start is read from the animation's own timeline (its
-// start time plus its delay): the `animationstart` event can be dispatched late, at the landing
-// the page renders the landed draw into the cards (CI 47936271626 locally: the event 230 ms late,
-// the end on time).
+// started and ended (the clock of performance.now()). The start is read from the animation's own
+// timeline (its start time plus its delay): the `animationstart` event can be dispatched late, at
+// the landing the page renders the landed draw into the cards (CI 47936271626 locally: the event
+// 230 ms late). The end is the `animationend` event's own time stamp, not when it was handled.
 const watchBar = (page: Page) =>
   page.evaluate(() => {
     const w = window as unknown as { barLog: Record<string, number>[] };
@@ -85,7 +88,7 @@ const watchBar = (page: Page) =>
     const note = (key: string) => (e: AnimationEvent) => {
       const entry = w.barLog.at(-1);
       if (e.animationName !== 'sbr-window' || entry === undefined) return;
-      entry[key] = key === 'startAt' ? startOf(e) : performance.now();
+      entry[key] = key === 'startAt' ? startOf(e) : e.timeStamp;
     };
     document.addEventListener('animationstart', note('startAt'), true);
     document.addEventListener('animationend', note('endAt'), true);
@@ -104,7 +107,7 @@ async function draw(host: Page, code: string): Promise<void> {
   throw new Error('the host could not draw');
 }
 
-// One draw: the landing 2.2 s after the number, the bar's run the window, each within 150 ms.
+// One draw: the landing 2.2 s after the number, the bar's run the window, each within 100 ms.
 function checkTimes(e: BarTimes): void {
   const landing = e.startAt - e.drawnAt;
   const run = e.endAt - e.startAt;
@@ -118,18 +121,18 @@ function checkTimes(e: BarTimes): void {
 }
 
 test('the speed-window bar runs the whole window from the landing', async ({ browser }) => {
-  test.setTimeout(5 * 60_000);
+  // 20 host draws, each unlocked 5.5 s after the one before (D12, D13).
+  test.setTimeout(6 * 60_000);
   const host = await memberPage(browser, HOST);
   const created = await webPost(host, stack, '/matches', {
     title: 'Speed window bar',
-    gameType: 'royale',
+    gameType: 'classic',
+    prizes: ['fullCard'],
     drawMode: 'host',
     missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
     countsForLeaderboard: false,
     maxPlayers: 6,
-    roundPause: { kind: 'host' },
     startRule: { kind: 'host' },
-    testProfile: 'fast',
   });
   expect(created.status(), 'create the match').toBe(201);
   const { code } = (await created.json()) as { code: string };
@@ -148,7 +151,7 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
     await player.goto(`${stack.origin}${BASE}/#/match/${code}`);
     await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
     await watchBar(player);
-    for (let n = 0; n < 3; n += 1) {
+    for (let n = 0; n < DRAWS; n += 1) {
       await draw(host, code);
       // This draw's own entry, once its bar has run (the previous entry's end does not count:
       // the new number may reach the page after the draw call has answered).
@@ -157,7 +160,7 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
         .toBeDefined();
     }
     const log = await barLog(player);
-    expect(log).toHaveLength(3);
+    expect(log).toHaveLength(DRAWS);
     for (const e of log) checkTimes(e);
   } finally {
     const match = await host.request.get(`${stack.origin}${BASE}/api/v1/matches/${code}`);

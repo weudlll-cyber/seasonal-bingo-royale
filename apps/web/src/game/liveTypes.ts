@@ -70,5 +70,7 @@ export interface MatchSummary {
   readonly youHost: boolean | null;
 }
 
-// What a screen holds (@sbr/contracts liveHeld).
-export type LiveState = LiveHeld<MatchSummary>;
+// What a screen holds (@sbr/contracts liveHeld), and when its last step's first frame reached
+// this page (performance.now(); none after a fetch): a draw's ball lands, and its speed-window
+// bar starts, counted from there, not from a render that came late (2026-12-08, ./useLanding).
+export type LiveState = LiveHeld<MatchSummary> & { readonly receivedAt?: number };

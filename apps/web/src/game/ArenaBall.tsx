@@ -11,19 +11,21 @@
  *                 the ball lands (the speed-window bar waits that long, then runs the whole
  *                 window, 01 §6, owner decision of 2026-12-07) and whether it has landed (the
  *                 screen reader hears the number then). The gap to the next timed draw tells
- *                 the machine when to wind its drum up (./BallMachine).
+ *                 the machine when to wind its drum up (./BallMachine). The flight and the bar
+ *                 count from when the draw reached the page (./useStartedAt, 2026-12-08).
  * Depends on:     react, @sbr/contracts, ./BallMachine, ./CurrentBall, ./liveTypes (type),
- *                 ./useLanding (type)
+ *                 ./useLanding (type), ./useStartedAt
  * Used by:        ./WideBall, ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import { shortestGapMs } from '@sbr/contracts';
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import { BallMachine } from './BallMachine.js';
 import { CurrentBall } from './CurrentBall.js';
 import type { MatchSummary } from './liveTypes.js';
 import type { BallFeed } from './useLanding.js';
+import { useStartedAt } from './useStartedAt.js';
 
 interface ArenaBallProps {
   readonly match: Pick<MatchSummary, 'settings' | 'mode'>;
@@ -45,6 +47,10 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
   const playing = !roundOver && !finished;
   // Neither a pause nor the end plays a draw: the ball stands at its final state.
   const animate = arrival.animate && playing;
+  // The machine's flight counts from the draw's arrival, as the ball and its bar do.
+  const startAt = arrival.fresh ? arrival.at : undefined;
+  const root = useRef<HTMLDivElement>(null);
+  useStartedAt(root, `${String(draws.length)}-${String(draws.at(-1))}`, startAt);
   const current = (
     <div className="arena-machine-ball">
       <CurrentBall
@@ -56,11 +62,13 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
         arrive={animate}
         waitMs={arrival.fresh ? arrival.ms : 0}
         landed={arrival.landed}
+        startAt={startAt}
       />
     </div>
   );
   return (
     <div
+      ref={root}
       className={`arena-machine${beside ? ' arena-machine--beside' : ''}`}
       style={{ '--draw-ms': `${String(arrival.ms)}ms` } as CSSProperties}
       data-animating={animate ? 'true' : undefined}
