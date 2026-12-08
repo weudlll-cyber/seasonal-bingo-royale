@@ -134,8 +134,9 @@
   outline: 1px solid var(--sk-color-accent);
 }
 
-/* A short window: the lobby's and the waiting room's parts stand closer. */
-@media (min-width: 960px) and (max-height: 699px) {
+/* A desktop: the lobby's and the waiting room's parts stand close, at every window height (one
+   style, owner rule of 2026-12-08; the phone keeps its own). */
+@media (min-width: 960px) {
   .lobby {
     gap: var(--sk-space-1);
   }

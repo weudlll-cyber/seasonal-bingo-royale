@@ -184,11 +184,23 @@ Every player has the kit's figure (kit v0.57.0, K153; spec D69):
 
 ## The picture review of 2026-12-08
 
-Three findings from the 96 review pictures (branch `fix/kit-0.57.1`):
+Three findings from the 96 review pictures (branch `fix/kit-0.57.1`), solved by the one scale ("Scaling rules" below), not by rules or measures of their own:
 
-- **The buttons after a match.** With "Join the call" a result has three buttons, and at 1280x720 "Verify this match" stood alone on a second line (the column is 446 px, the row needed 448). The buttons keep their own width with 0.6 rem a side and stand in one row while it holds them all; otherwise they all stand one under the other at their own widths, never two and one (`apps/web/src/game/useOneRow.ts`, `components/results.css`). Checked in `e2e/playColumns.spec.ts` with a live call at 1280x720, 1278x629, 1366x768, 1920x950 and 1915x1008.
-- **Standings rows on one line.** The own row's bold name and its "▲" pushed "35 pts" to a second line at 1280x720. On desktop widths every ranked row is one line: the name's type gives way by what the row lacks, down to 14 px (0.875 rem: the floor grows with the reader's font size); the rank, marks and points keep their size; where that is not enough, the row of a player who is out leaves out its season marks and the "out in cut K · " of its note, as on a phone and in the pinned strip (owner decision of 2026-12-06): the seasons no longer count, "Out of the match" above the row says it is out, the lead stays for screen readers and the points always show (the final's "#9 bot-06 out in cut 2 · 80 pts" and the own "#16 … out in cut 1 · 30 pts" at 1280x720); only below that floor does the row wrap as before (fit F7). Names are never cut, never ellipsised and never broken inside (`apps/web/src/components/useRowFit.ts`). Phones keep the wrap. Checked in `e2e/playColumns.spec.ts` (the points level with the rank in every standings row and the pinned own row, player, spectator and host, every stage, both themes).
-- **Round watched cells.** At 1278x629 the watched cards' cells are wider than high, so their grey discs, season rings and marked balls were flat ovals and the balls were lower than their numbers. A watched cell is now round in its wider column, as wide as high, and never smaller than its number's text box (two digits: 1.45 of the type size wide). In a short row the number gives way first, down to the card numbers' 16 px (1 rem, owner decision of 2026-11-20; `e2e/playerFit.spec.ts` at 24 px), and then the round cell reaches into the 2 px gaps above and below (negative margins), so the cards keep their height. It never reaches the next row's digits: in the lowest rows (1024x600 under the chat strip, where the re-check sweep found "text covered") the number is at its floor and the ball gives way after it, as the owner's rule says. The season badge takes its room from the column (`apps/web/src/game/wideCards.css`). Checked in `e2e/seasonIcons.spec.ts` at the review's six sizes and a 24 px root font, and under the docked chat strip in `e2e/playColumns.spec.ts` (`e2e/roundCells.ts`: ball box ≥ number box, cell 1:1 within 5 %).
+- **The buttons after a match.**
+  - With "Join the call" a result has three buttons, and at 1280x720 "Verify this match" stood alone on a second line.
+  - On the wide screens the buttons stand in one row. Their padding (0.75 u a side) and gap are steps of the scale, their text is the scaled body type, and their height is the touch target.
+  - Checked in `e2e/playColumns.spec.ts` with a live call.
+- **Standings rows on one line.**
+  - The own row's bold name and its "▲" pushed "35 pts" to a second line at 1280x720.
+  - On the wide screens a ranked row never wraps. The rank's column is 2.4 of its own type, and the gaps are the scale's.
+  - The name keeps its whole width: never cut, ellipsised or broken.
+  - Phones keep the wrap.
+  - Checked in `e2e/playColumns.spec.ts`: the points are level with the rank in every standings row and the pinned own row, for player, spectator and host, at every stage, in both themes.
+- **Round watched cells.**
+  - At 1278x629 the watched cards' cells were flat ovals, and their balls were smaller than their numbers.
+  - Every cell is as wide as high and never smaller than its number. Its number's type is a share of the cell, down to the card numbers' 16 px floor, and where the floor holds, the cell follows the number.
+  - Checked in `e2e/seasonIcons.spec.ts` at the review's six sizes and a 24 px root font, and under the docked chat strip in `e2e/playColumns.spec.ts` (`e2e/roundCells.ts`).
+  - In the lowest window under the chat strip this makes the four watched cards taller than their column: that point needs the owner's word (docs/MORNING.md).
 
 ## Scaling rules
 
@@ -243,6 +255,76 @@ The stacked phone layout is its own layout; these rules choose it or belong to i
 | `apps/web/src/game/WideArena.tsx:86`, `apps/web/src/host/WideConsole.tsx:63` (`useFitScale`)                                                                                                    | the kit's fit: scales the screen down only when its height overflows                                  |                                                                                        | replace by the space scale (below), which the kit's tokens follow |
 
 Count before: 22 special cases on the wide match screens (the 22 rows above: 15 media, container and viewport-unit rules, the per-size cell rules, 3 JS measures with their classes and the kit fit's height-only scale); 14 groups of phone, layout-switch and non-size rules kept.
+
+### The one scale (after)
+
+One rule replaces the 22 (owner rule of 2026-12-08, evening).
+
+**The space.**
+
+- `apps/web/src/game/useSpaceScale.ts` measures the wide screen's own box: the game area under the chat strip, or the window below the top bar.
+- It sets `--space`, the smaller of the box's width over 75 root-font steps and its height over 29. The value is 1 at 1280x720 under the website's chat strip (1200 x 464 px).
+- It counts in root-font steps, so a larger font makes the space smaller by the same factor.
+- It replaces `useFitScale` on the wide screens: it sets `--fit` and `data-sk-fit-scale` itself (the same scale held between the kit's floor 0.6 and 1).
+
+**The unit.** `--u` is `--space` times 1 rem (`apps/web/src/game/wideBase.css`). Every box that holds no text is a fixed number of units:
+
+- the kit's spacing steps (0.5, 1, 1.5, 2.5 u) and the screen's gap (0.25 u);
+- the round's ball (5.5 u) and the drum (3.75 u, 1.25 u less for each pattern beyond five, about a pattern's row);
+- "Last numbers" (2.5 u at most, under a caption of 1.1 u);
+- the own card's cell room (3.25 u) and a watched card's (1.6 u);
+- the B I N G O balls (2.25 u; on a watched card, the cell's size);
+- the rows' heights (1.5 u), the pattern tick (1.125 u) and the host's draw button (4 u).
+
+**The text** takes the kit's scaled tokens on `--fit`. It is never above its size and never below the kit's floors, which follow the root font.
+
+**Boxes that hold text follow their text.** The text columns' least widths (13 rem and 15 rem) and the standings' least height (11 rem) are in root-font steps, as the text's floor is.
+
+**A cell is never smaller than its number.**
+
+- The number's type is the cell's room less the ball's 2 px ring, divided by the number's share. The share is 1.45 on a watched card (two digits are at most 1.45 of the type wide) and 2.2 on the own and the followed card, whose corners hold the season and check badges.
+- The type is never under the card numbers' floor (1 rem) and never above its token.
+- The cell is the largest of three: its room, its least size (the 44 px target, or 42 px above the chat strip, K18), and its number's share plus the ring.
+- So where the floor holds the type, the cell follows the type, and every ball and season ring is round and at least as large as its number (finding 3).
+- A watched card's column is 1.6 cells wide, but never wider than a fifth of the card (each of the four cards is its own width's container) and never narrower than the cell.
+
+**One line, one row.**
+
+- A ranked row on a wide screen never wraps (finding 2):
+  - rank, name, marks and points stand side by side;
+  - the rank's column is 2.4 of its own type;
+  - the name keeps its whole width.
+- The result's buttons stand in one row with 0.75 u a side (finding 1).
+- Nothing is measured per row or per button any more.
+
+**Rules that follow the content, not the size, stay:**
+
+- the drum's step per pattern;
+- "Last numbers" under the machine on a screen without an own card (`.wide-grid:not(:has(.own-cards))`, the console);
+- a followed card's columns;
+- the column shares of each screen. The console gives the machine and the patterns reached 1.05 shares, the controls 0.85 and the standings 1.1, so the host's patterns stand in two columns, one line each, on every wide console.
+
+**Count after:** 0 special cases for a window or font size on the wide match screens. Removed:
+
+- `wideLow.css` (its five media blocks);
+- the 619 px rule of `widePanels.css`;
+- the 699 px rules of `arenaLook.css`, `ballFlight.css` and `hostPatterns.css`, and the 799 px rule of `hostPatterns.css`;
+- the lobby's 699 px condition in `game.css`;
+- the `@container (width < 23.25rem)` rule of `ballFlight.css`;
+- the `vh`, `cqh` and window `cqw` sizes of `wideBase.css`, `wideCards.css` and `arenaLook.css`;
+- `useWrappedHeads.ts` with `data-head-lines`;
+- `useRowFit.ts` with `is-terse` and `is-wrapping`;
+- `useOneRow.ts` with `is-stacked`;
+- the round cells' negative margins;
+- `useFitScale` on the wide screens.
+
+The 14 groups of phone and layout-switch rules above are unchanged.
+
+**What the one scale cannot fit (needs the owner's word, docs/MORNING.md):**
+
+- In the lowest window under the chat strip (1278x629), the four watched cards need 400 px of height and the middle column has 319: they are 81 px short.
+- The cause: a 16 px number in a round ball takes a 27 px row, and two cards of six rows need that height.
+- `e2e/playColumns.spec.ts` reports this point with its size and px; it does not fail on it.
 
 ## Left for the owner
 

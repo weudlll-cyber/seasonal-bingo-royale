@@ -11,18 +11,16 @@
  *                 over the standings; between rounds, the notice strips and the recap at the
  *                 left, the cards, the standings; at the end the placement's list, the result
  *                 card (./ResultCard: the own card of the last round, or the winner's) and the
- *                 status with the patterns. Where the columns cannot hold their
- *                 parts, the kit's fit scales the screen (owner decision of 2026-11-30); the
- *                 parts that must fit are marked, the long lists are not. Nothing is computed
- *                 here.
- * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../league/playerHref, ../playback (types),
+ *                 status with the patterns. Every size follows the one scale of the space the screen
+ *                 has (./useSpaceScale, owner rule of 2026-12-08). Nothing is computed here.
+ * Depends on:     react, @seasonal/kit/react, ../components/*, ../league/playerHref, ../playback (types),
  *                 ../shell/sharedCall, ./ArenaCards, ./AwaySummary, ./EndActions, ./HostLink,
  *                 ./Interlude, ./MatchHead, ./Registration (whenText), ./ResultCard, ./WideBall, ./labels,
- *                 ./useLanding (type), ./useLiveMatch (types), ./wide.css
+ *                 ./useLanding (type), ./useLiveMatch (types), ./useSpaceScale, ./wide.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
-import { ScrollBox, useFitScale } from '@seasonal/kit/react';
+import { ScrollBox } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement } from 'react';
 
 import { CutScreen } from '../components/CutScreen.js';
@@ -48,6 +46,7 @@ import { whenText } from './Registration.js';
 import { ResultCard, winnerWithCard } from './ResultCard.js';
 import type { LiveState } from './useLiveMatch.js';
 import type { BallFeed } from './useLanding.js';
+import { useSpaceScale } from './useSpaceScale.js';
 import { WideBall } from './WideBall.js';
 import './wide.css';
 import './arenaLook.css';
@@ -82,13 +81,8 @@ export function WideArena(props: WideArenaProps): ReactElement {
       ? 'round'
       : 'pause';
   const withCard = moment !== 'result' || hasResultCard(seen);
-  // Fitted again whenever what stands on the screen may have changed.
-  const fitted = useFitScale<HTMLDivElement>(
-    'bingo',
-    `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`,
-    true,
-    { afterFonts: true },
-  );
+  // The one scale, from the space the screen has.
+  const fitted = useSpaceScale<HTMLDivElement>();
   return (
     // data-seq: the server's event number this screen shows (the play-through compares it).
     <div

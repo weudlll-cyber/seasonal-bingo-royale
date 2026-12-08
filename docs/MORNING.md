@@ -1,5 +1,98 @@
 # Morning sheet
 
+## 2026-12-08, evening: one scale for the wide match screens (`fix/kit-0.57.1`, draft PR #101)
+
+The owner's rule of 2026-12-08 (evening): no special solutions for particular resolutions or font sizes, except the phone layout; everything follows one style that scales with the available size. No merge, no release, no tag, nothing on the VPS. Kit v0.57.1 and the ten identity headers (`98f6d70`, `73cc858`) are unchanged.
+
+### Needs the owner's word
+
+- **The four watched cards in the owner's window under the chat strip (1278x629).** The one scale cannot fit them without a rule of their own:
+  - The cards need 400 px of height and the middle column has 319: they are **81 px short**. The middle column scrolls there, for a spectator in every stage and for a player who is out.
+  - The cause: a card number keeps its 16 px floor (owner decision of 2026-11-20), and a round ball at least as large as its number (finding 3) needs a 27 px row. Two cards of six rows, with their heads, take 400 px.
+  - Every other size of the round passes: 1280x720, 1366x768, 1920x950 and 1915x1008 under the strip, 1280x720 at the 16, 20 and 24 px fonts, light and dark.
+  - `e2e/playColumns.spec.ts` reports the point ("open point: … +81 px"); it does not fail on it.
+  - **Proposals**, in the order I would choose:
+    1. The watched cards are a list of four, so in that window the middle column may scroll with the kit's fade, keeping the first two cards whole (CLAUDE.md "A list longer than the window scrolls inside its box"). This needs no rule and is what the build does now.
+    2. A watched card's numbers take the small text floor (14 px), so its rows are 24 px. The cards would still be about 46 px short, so this still needs proposal 1.
+    3. In the spectator's round, a watched card leaves out its B I N G O row (the column colours stay on the balls). This saves about 53 px; with proposal 2 they would fit.
+- **The speed-window bar spec (`e2e/speedWindowBar.spec.ts`) on this PC.** Locally the draw's update arrives 150 ms after the server's draw, so the bar is shorter by design (`useLanding` `lateMs`). The spec allows 100 ms. On CI the delay is about 55 ms and the spec passes. Proposal: none needed while CI passes; on a slower runner the spec should compare the bar with the window less the measured delay.
+- **Kit finding:** the kit does not export `FIT_FLOORS` (only `MIN_POINTER_TARGET`). `useSpaceScale.ts` repeats the floor 0.6 with a comment. Proposal: the kit exports `FIT_FLOORS`.
+
+### Done
+
+- **The inventory** (piece 1, `fbcbc0d`): docs/concepts/arena-look.md "Scaling rules". It found 22 special cases on the wide match screens; the 14 groups of phone and layout-switch rules are kept.
+- **One scale** (piece 2):
+  - `apps/web/src/game/useSpaceScale.ts` measures the wide screen's own box and sets `--space`: 1 at 1280x720 under the chat strip, counted in root-font steps, the smaller of width and height. It also sets the kit's `--fit` and `data-sk-fit-scale` (clamped 0.6 to 1).
+  - `--u` is `--space` times 1 rem. Every box without text is a fixed number of units.
+  - The text takes the kit's scaled tokens.
+  - Boxes that hold text (the text columns' least widths, the standings' least height) are in root-font steps.
+  - A card cell is never narrower than its number: its share is 1.45 on a watched card and 2.2 on the own card, whose corners hold badges.
+  - A watched card's column is 1.6 cells, never more than a fifth of the card.
+  - All 22 special cases are gone, and none was added.
+  - The three findings come from the scale: wide ranked rows never wrap; the result's buttons stand in one row; cells are round and never smaller than their numbers.
+- **Retuned proportions:**
+  - the drum: 3.75 u, 1.25 u less per pattern beyond five;
+  - "Last numbers": 2.5 u at most;
+  - the console's columns: 1.05 / 0.85 / 1.1;
+  - the console shows no speed-window text line at any size (the host does not tap; the bar stays).
+- **Removed** (no dead code left):
+  - `wideLow.css`;
+  - `useWrappedHeads.ts` and its two tests in `clarity.test.tsx`;
+  - `useRowFit.ts` and `rankRowFit.test.tsx`;
+  - `useOneRow.ts` and `endActions.test.tsx`;
+  - the `is-terse`, `is-wrapping` and `is-stacked` CSS, and the out row's terse note;
+  - the media and container queries listed in arena-look.md;
+  - the sweep's declaration for names with a set size (`kitSweepParts.ts`).
+
+  `RankRow.tsx`, `Standings.tsx`, `FinalPlacement.tsx`, `EndActions.tsx` and `results.css` are back to master's code.
+
+- **Reused:** the kit's spacing tokens (redeclared on the wide root), its fit tokens and floors, `useWideScreen` as the phone switch, and `e2e/roundCells.ts`.
+- **New test:** `useSpaceScale.test.ts` (failed first with a wrong reference height).
+- **Checks before the push:**
+  - typecheck, lint and format of the touched files; the web unit tests (398, with the two removed and four added);
+  - the layout specs in Chromium (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `verifyMatch`, `chatEmbed`), all sizes and fonts they cover, light and dark: 15 passed in the seventh local round;
+  - the six rounds before it each found what the unit or the proportions did not yet hold. Two of those were a watched cell's 2 px ring and the 24 px root font's text columns. Each was fixed in the scale, never with a size rule.
+
+### Lines per touched file (against the branch head before this piece)
+
+| File                                          | Before | After |
+| --------------------------------------------- | ------ | ----- |
+| `apps/web/src/game/useSpaceScale.ts`          | -      | 85    |
+| `apps/web/src/game/useSpaceScale.test.ts`     | -      | 37    |
+| `apps/web/src/game/wideBase.css`              | 188    | 261   |
+| `apps/web/src/game/wideCards.css`             | 188    | 158   |
+| `apps/web/src/game/wideLow.css`               | 169    | -     |
+| `apps/web/src/game/widePanels.css`            | 263    | 256   |
+| `apps/web/src/game/wide.css`                  | 17     | 16    |
+| `apps/web/src/game/arenaLook.css`             | 235    | 215   |
+| `apps/web/src/game/ballFlight.css`            | 168    | 162   |
+| `apps/web/src/game/ballMachine.css`           | 130    | 130   |
+| `apps/web/src/game/arenaCards.css`            | 268    | 268   |
+| `apps/web/src/game/game.css`                  | 253    | 254   |
+| `apps/web/src/game/WideArena.tsx`             | 280    | 274   |
+| `apps/web/src/game/WatchCards.tsx`            | 136    | 130   |
+| `apps/web/src/game/useWrappedHeads.ts`        | 43     | -     |
+| `apps/web/src/game/useOneRow.ts`              | 47     | -     |
+| `apps/web/src/game/EndActions.tsx`            | 59     | 48    |
+| `apps/web/src/game/endActions.test.tsx`       | 64     | -     |
+| `apps/web/src/host/WideConsole.tsx`           | 202    | 201   |
+| `apps/web/src/host/hostPatterns.css`          | 85     | 82    |
+| `apps/web/src/components/useRowFit.ts`        | 195    | -     |
+| `apps/web/src/components/rankRowFit.test.tsx` | 203    | -     |
+| `apps/web/src/components/RankRow.tsx`         | 149    | 114   |
+| `apps/web/src/components/Standings.tsx`       | 214    | 213   |
+| `apps/web/src/components/FinalPlacement.tsx`  | 184    | 184   |
+| `apps/web/src/components/results.css`         | 287    | 240   |
+| `apps/web/src/components/clarity.test.tsx`    | 341    | 302   |
+| `e2e/playColumns.spec.ts`                     | 341    | 363   |
+| `e2e/acceptance/kitSweepParts.ts`             | 60     | 51    |
+
+Every source file is within 300 lines.
+
+### GitHub
+
+One round: CI, CodeQL and the three-part Sweep on this piece's head; the results are added in the next docs commit.
+
 ## 2026-12-08, later: old preset speeds, the server's landing time, kit v0.57.0 and the player figure (PR #99, merged)
 
 PR #99 is merged into master. Nothing on the VPS, no release, no tag: v1.3.0 and the server update come after the new website is live.

@@ -14,18 +14,15 @@
  *                 moved up since the draw before wears a "▲" with its name ("moved up").
  *                 Season marks have shapes and names, so colour never carries meaning alone.
  *                 The player's figure stands as a small bust before the name (./PlayerFigure,
- *                 2026-12-08), laughing in the winner's row. On desktop widths a row stays one
- *                 line: the name's type gives way, never the points (./useRowFit; picture
- *                 review of 2026-12-08).
- * Depends on:     react, ./PlayerFigure, ./SeasonSet, ./useRowFit, ../types, ./results.css
+ *                 2026-12-08), laughing in the winner's row.
+ * Depends on:     react, ./PlayerFigure, ./SeasonSet, ../types, ./results.css
  * Used by:        ./Standings, ./FinalPlacement, ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7.5, §8.4, §13
  */
-import { useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { PlayerBust } from './PlayerFigure.js';
 import { SeasonSet } from './SeasonSet.js';
-import { useRowFit } from './useRowFit.js';
 import type { Season } from '../types.js';
 import './results.css';
 
@@ -61,19 +58,15 @@ export function RankRow(props: RankRowProps): ReactElement {
   const { rank, note, seasons, own, out } = props;
   const moved = props.moved === true;
   const className = `rank-row${own ? ' is-own' : ''}${out ? ' is-out' : ''}${moved ? ' is-moved' : ''}`;
-  const row = useRef<HTMLLIElement>(null);
-  const nameRef = useRef<HTMLElement>(null);
-  // One line on desktop widths: the name's type gives way, never the points (./useRowFit).
-  useRowFit(row, nameRef);
   return (
-    <li ref={row} className={className} {...props.attrs}>
+    <li className={className} {...props.attrs}>
       <span className="rank-num">#{rank}</span>
       {props.medal === undefined ? null : (
         <span className="rank-medal" data-medal={MEDALS[props.medal - 1]} aria-hidden="true" />
       )}
       {/* The player's figure before the name; the winner of the final placement laughs. */}
       <PlayerBust name={props.name} happy={props.medal === 1} />
-      <RankName {...props} nameRef={nameRef} />
+      <RankName {...props} />
       {moved ? (
         <span className="rank-moved" role="img" aria-label="moved up">
           ▲
@@ -88,47 +81,19 @@ export function RankRow(props: RankRowProps): ReactElement {
 
 // A watcher's button to follow the player (D24), else the name, linked to the profile
 // where the screen gives one.
-function RankName({
-  name,
-  href,
-  own,
-  onSelect,
-  nameRef,
-}: RankRowProps & { readonly nameRef: RefObject<HTMLElement | null> }): ReactElement {
+function RankName({ name, href, own, onSelect }: RankRowProps): ReactElement {
   if (onSelect !== undefined)
     return (
-      <button
-        ref={nameRef as RefObject<HTMLButtonElement | null>}
-        type="button"
-        className="rank-name rank-name-btn"
-        onClick={onSelect}
-      >
+      <button type="button" className="rank-name rank-name-btn" onClick={onSelect}>
         {name}
         <span className="sbr-visually-hidden"> — show this card</span>
       </button>
     );
   return (
-    <span ref={nameRef} className="rank-name">
+    <span className="rank-name">
       {href == null ? name : <a href={href}>{name}</a>}
       {own ? <span className="sbr-visually-hidden"> (you)</span> : null}
     </span>
-  );
-}
-
-// An out row's note, "out in cut K · P pts" (D23); on a narrow desktop row its lead may be left
-// out of sight, never the points (./useRowFit `is-terse`).
-export function OutNote({
-  cut,
-  points,
-}: {
-  readonly cut: number | null;
-  readonly points: number;
-}): ReactElement {
-  return (
-    <>
-      <span className="rank-note-cut">out in cut {String(cut)} · </span>
-      {String(points)} pts
-    </>
   );
 }
 

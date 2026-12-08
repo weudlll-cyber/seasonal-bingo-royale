@@ -12,8 +12,8 @@
  *                 transforms and opacity move. The length of one draw is `--draw-ms`
  *                 (@sbr/contracts drawTiming); under reduced motion the kit's motion.css switches every
  *                 animation off, so the drawn ball is simply there. All
- *                 sizes follow one unit, the drum's diameter `--g`, set by ./arenaLook.css and
- *                 ./wideLow.css; the drawing is 2 g wide and 1.285 g high.
+ *                 sizes follow one unit, the drum's diameter `--g`, set by ./arenaLook.css;
+ *                 the drawing is 2 g wide and 1.285 g high.
  * Used by:        ./BallMachine (import)
  * Spec:           docs/spec/01-game-design.md §13
  */
@@ -98,7 +98,7 @@
 }
 
 /* The ball is 0.606 of the drum (about 100 px at 1280x720), and never smaller than the plain ball of
-   the same window (`--ball-today`, ./wideCards.css and ./wideLow.css): the wide column's rules
+   the same window (`--ball-today`, ./wideCards.css): the wide column's rules
    alone made it 88 px there (measured). More specific than those rules. */
 .arena-look .arena-ball .arena-machine .ball {
   --ball-size: max(calc(var(--g) * 0.606), var(--ball-today, 0px));

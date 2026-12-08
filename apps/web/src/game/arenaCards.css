@@ -40,14 +40,14 @@
   font-weight: var(--sk-font-weight-normal, 400);
 }
 
-/* B I N G O as glossy balls (./glossBall.css gives the shading): 36 px on a wide page (the cell's
+/* B I N G O as glossy balls (./glossBall.css gives the shading): 2.25 steps of the scale on a wide page (the cell's
    width where that is less), 24 px on a phone, where every pixel of the card counts. */
 .arena-look .live-card [data-testid='bingo-letter'] {
   display: grid;
   place-items: center;
   justify-self: center;
   box-sizing: border-box;
-  width: min(2.25rem, 100%);
+  width: min(calc(2.25 * var(--u, 1rem)), 100%);
   aspect-ratio: 1;
   border-radius: 50%;
   font-size: 1rem;

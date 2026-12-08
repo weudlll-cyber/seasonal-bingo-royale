@@ -7,8 +7,8 @@
  * Responsibility: the one head row (./MatchHead) with its settings link, the slim notice strips,
  *                 the recap in its compact form (./Interlude), the patterns' line, the status's
  *                 season marks, and the "Whole match log" link with the sheet it opens
- *                 (../components/MatchLogLink). Kit tokens only; the sizes follow the fit's
- *                 scale (./wide.css; the log's sheet over the screen does not).
+ *                 (../components/MatchLogLink). Kit tokens only; the sizes follow the screen's
+ *                 unit (./wideBase.css; the log's sheet over the screen does not).
  * Used by:        ./wide.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
@@ -132,7 +132,7 @@
 .notice-strip {
   display: block;
   margin: 0;
-  padding: calc(var(--fit, 1) * 0.25rem) var(--sk-space-2);
+  padding: var(--w-gap) var(--sk-space-2);
   font-size: var(--sk-fit-font-size-body);
   font-weight: var(--sk-font-weight-strong);
 }
@@ -155,7 +155,7 @@
 }
 
 .interlude--compact {
-  gap: calc(var(--fit, 1) * 0.25rem);
+  gap: var(--w-gap);
 }
 
 .interlude--compact .interlude-head {
@@ -168,7 +168,7 @@
 }
 
 .interlude--compact .rank-row {
-  min-height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.5rem));
+  min-height: max(var(--sk-floor-row), calc(1.5 * var(--u)));
   padding-block: 0;
 }
 
@@ -246,13 +246,6 @@
   overflow: hidden;
   font-size: var(--sk-fit-font-size-small);
   white-space: nowrap;
-}
-
-/* In a low window the line does not fit under the recap. */
-@media (max-height: 619px) {
-  .patterns-line {
-    display: none;
-  }
 }
 
 .season-marks {

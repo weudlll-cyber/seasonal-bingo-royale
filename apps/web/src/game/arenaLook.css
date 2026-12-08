@@ -74,24 +74,14 @@
 
 /* The draw machine's column: the machine with the ball and "Last numbers" beside the drum (owner
    decision of 2026-12-07), then the speed-window line and the patterns. The drum's diameter `--g`
-   shrinks with the window's height down to 80 px, grows with the window up to 208 px, and is
-   smaller by 29 px for each pattern beyond five, so the left column never scrolls, and the drawing
-   is never wider than the column less a room of 204 px (five small balls across); the fit's scale
-   follows. The drawing is in units of it (./ballMachine.css); the ball and the row stand right of
+   is 3.75 of the screen's units (./wideBase.css, owner rule of 2026-12-08), 1.25 units less (about
+   a pattern's row) for each pattern beyond five (2.5 at least), so the left column holds its
+   parts in the owner's window (1278x629 under the chat strip) too. The
+   drawing is in units of it (./ballMachine.css); the ball and the row stand right of
    the drawing, in the room it leaves (./ballFlight.css). */
 
 .arena-look.wide .arena-machine {
-  --g: calc(
-    var(--fit, 1) *
-      clamp(
-        5rem,
-        min(
-          (100vh - 31.5rem - max(0, var(--patterns, 5) - 5) * 1.83rem) / 1.45,
-          (100cqw - var(--sk-space-1) - 12.75rem) / 2
-        ),
-        13rem
-      )
-  );
+  --g: calc(max(2.5, 3.75 - max(0, var(--patterns, 5) - 5) * 1.25) * var(--u));
 }
 
 /* A phone: the same drawing, smaller (a drum of 96 px at most). */
@@ -165,24 +155,14 @@
   display: none;
 }
 
-@media (max-height: 699px) {
-  .arena-look.wide .ball-season-name {
-    display: none;
-  }
-
-  .arena-look.wide .ball-season-icon {
-    display: contents;
-  }
-}
-
-/* "Last numbers": glossy balls in their column's tone, at most 52 px at 1280x720, always one row of
+/* "Last numbers": glossy balls in their column's tone, at most 2.5 units (40 px at 1280x720 under the chat strip), always one row of
    five (owner decision of 2026-12-06, evening): five equal grid columns that shrink with the
    column and never wrap; the oldest drops out at the right (./LastNumbers shows five). Their text is
    14 px at least. Higher specificity than the plain ticker's rules of the wide page. */
 .arena-look .last-numbers .draw-ticker.last-balls {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, var(--last-ball, var(--sk-ball-size-medium))));
-  gap: 0.35rem;
+  gap: calc(0.35 * var(--u, 1rem));
   max-height: none;
   overflow: visible;
 }

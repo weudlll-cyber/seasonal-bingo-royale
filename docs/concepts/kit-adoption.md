@@ -315,10 +315,9 @@ Pin `v0.42.1` (`ada705c`), the reusable workflows too; `ops/kit/` did not change
 **What stays Bingo's own, and why**
 
 - **Card numbers of 16 px or more** (`--cell-font: max(1rem, …)`; F5, F6; owner decision of 2026-11-20): above the kit's 14 px text floor, which does not cover it.
-- **The cells' least sizes in rem** (`game/liveCard.css`, `watch.css`, `wideCards.css`, `wideLow.css`; F15): layout sizes that keep 16 px numbers apart as the font grows. The kit has no floor for a card cell; its row floor (1.375 rem) and target floor (44 px) are other sizes, and taking either would change the phone's cards.
+- **The cells' least sizes in rem** (`game/liveCard.css`, `watch.css`, `wideCards.css`; F15; on the wide screens since 2026-12-08 a cell is never narrower than its number, docs/concepts/arena-look.md "Scaling rules"): layout sizes that keep 16 px numbers apart as the font grows. The kit has no floor for a card cell; its row floor (1.375 rem) and target floor (44 px) are other sizes, and taking either would change the phone's cards.
 - **`useWideScreen`'s box one rem wide with a `ResizeObserver`** (piece 7): the form the kit's handbook names. A listener on `sk-root-font` would be shorter but hears only the sweep, not a reader who changes the font; the root element's own box need not change with the font. The sweep helpers and `e2e/fits.ts` have no reaction of their own.
 - **The hidden pattern names of a watched card** (`.watch-togo__names`): they are how the words are hidden, not a rule for the fit.
-- **The spare pixels of the one row of drawn numbers** (`game/wideLow.css`): a real overflow of the row, no hidden text.
 
 The cells' declaration is scoped to the wide page above the strip: a smaller cell elsewhere stays a finding. Since D68 (owner decision of 2026-11-30) the target floor sizes the phone's cells too (fit-audit.md §15).
 
