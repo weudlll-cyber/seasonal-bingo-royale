@@ -19,12 +19,13 @@
  *                 card's first row holds the title, LIVE and the buttons; LIVE then stands for
  *                 the "Running" chip.
  * Depends on:     react, @sbr/contracts (types), ../account/WebsiteSignIn,
- *                 ../shell/http, ../shell/router, ../shell/session, ../useWideScreen,
+ *                 ../shell/http, ../shell/router, ../shell/session, @seasonal/kit/react (useDockView),
  *                 ./useLiveMatch (types), ./labels, ./MyMatches, ./Registration, ./game.css
  * Used by:        ../shell/AppShell, ../host/YourMatches
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/01-game-design.md §3a, §5, §6, §13 (D39)
  */
 import type { MyMatch } from '@sbr/contracts';
+import { useDockView } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
@@ -32,7 +33,6 @@ import { TestMark } from '../components/TestMark.js';
 import { api, ApiError } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useScreens, useSession } from '../shell/session.js';
-import { useWideScreen } from '../useWideScreen.js';
 import { gameTypeName, problemText, rulesLine, runningBadge, statusName } from './labels.js';
 import { orderLobby } from './lobbyOrder.js';
 import { MyMatches } from './MyMatches.js';
@@ -79,7 +79,7 @@ export function useMatchList(): {
 
 export function Lobby(): ReactElement {
   const { can } = useSession();
-  const wide = useWideScreen();
+  const wide = useDockView() === 'desktop';
   // Website mode without an account: "Sign in to join" goes to the website login (D43).
   const signIn = useSignInToPlay();
   // Finished matches show their result, cancelled ones their end page (D17).

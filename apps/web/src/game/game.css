@@ -136,37 +136,35 @@
 
 /* A desktop: the lobby's and the waiting room's parts stand close, at every window height (one
    style, owner rule of 2026-12-08; the phone keeps its own). */
-@media (min-width: 960px) {
-  .lobby {
-    gap: var(--sk-space-1);
-  }
+:root[data-view='desktop'] .lobby {
+  gap: var(--sk-space-1);
+}
 
-  .lobby-head :is(h1, p) {
-    margin-block: 0;
-  }
+:root[data-view='desktop'] .lobby-head :is(h1, p) {
+  margin-block: 0;
+}
 
-  .lobby .sk-panel {
-    padding-block: var(--sk-space-1);
-  }
+:root[data-view='desktop'] .lobby .sk-panel {
+  padding-block: var(--sk-space-1);
+}
 
-  .waiting,
-  .waiting-body,
-  .waiting-main {
-    gap: var(--sk-space-1);
-  }
+:root[data-view='desktop'] .waiting,
+:root[data-view='desktop'] .waiting-body,
+:root[data-view='desktop'] .waiting-main {
+  gap: var(--sk-space-1);
+}
 
-  .waiting h1,
-  .waiting header p {
-    margin-block: 0;
-  }
+:root[data-view='desktop'] .waiting h1,
+:root[data-view='desktop'] .waiting header p {
+  margin-block: 0;
+}
 
-  .waiting header {
-    gap: 0;
-  }
+:root[data-view='desktop'] .waiting header {
+  gap: 0;
+}
 
-  .waiting .sk-panel {
-    padding-block: var(--sk-space-1);
-  }
+:root[data-view='desktop'] .waiting .sk-panel {
+  padding-block: var(--sk-space-1);
 }
 
 .countdown {

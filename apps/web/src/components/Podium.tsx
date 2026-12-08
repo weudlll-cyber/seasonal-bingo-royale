@@ -34,29 +34,24 @@ interface PodiumEntry {
 }
 
 export function Podium({ entries }: { readonly entries: readonly PodiumEntry[] }): ReactElement {
-  // The box measures the podium's width: too narrow for three names side by side, the
-  // steps become rows (podium.css).
+  // On the kit's phone view the steps are rows (podium.css).
   return (
-    <div className="podium-box">
-      <ol className="podium sk-dense-list">
-        {entries.map((e) => (
-          <li
-            key={e.name}
-            className={`podium-step podium-step--${String(e.place)}${e.own ? ' is-own' : ''}`}
-            {...e.attrs}
-          >
-            <span className="podium-place">{e.place}</span>
-            <span className="podium-name">
-              <PlayerBust name={e.name} happy={e.place === 1} />{' '}
-              {e.href == null ? e.name : <a href={e.href}>{e.name}</a>}
-            </span>
-            {e.seasons == null ? null : (
-              <SeasonSet seasons={e.seasons} className="podium-seasons" />
-            )}
-            <span className="podium-note">{e.note}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
+    <ol className="podium sk-dense-list">
+      {entries.map((e) => (
+        <li
+          key={e.name}
+          className={`podium-step podium-step--${String(e.place)}${e.own ? ' is-own' : ''}`}
+          {...e.attrs}
+        >
+          <span className="podium-place">{e.place}</span>
+          <span className="podium-name">
+            <PlayerBust name={e.name} happy={e.place === 1} />{' '}
+            {e.href == null ? e.name : <a href={e.href}>{e.name}</a>}
+          </span>
+          {e.seasons == null ? null : <SeasonSet seasons={e.seasons} className="podium-seasons" />}
+          <span className="podium-note">{e.note}</span>
+        </li>
+      ))}
+    </ol>
   );
 }

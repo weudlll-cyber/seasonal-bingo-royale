@@ -82,7 +82,7 @@
 /* A screen without the player's own card (a watcher's, the host's) gives the cards and the
    standings the width, so its left column is narrow at every size: the row of "Last numbers"
    stands under the machine across the column's whole width, the ball keeps the room beside the
-   drawing. Every column follows the one scale, so this never changes with the window. */
+   drawing. Every column follows the kit's fit, so this never changes with the window. */
 .wide-grid:not(:has(.own-cards)) .arena-machine,
 .wide-console .arena-machine {
   --last-ball: min(var(--last-cap), calc((100cqw - 1.4 * var(--u)) / 5));

@@ -12,15 +12,15 @@
  *                 rounds, "Start next round" over the draw controls and abort in a column of
  *                 their own, so nothing covers them; the notices and the recap; the standings.
  *                 At the end the placement's list with its explanation and buttons under it,
- *                 and the prizes and the log's link. Every size follows the one scale of the space
- *                 the screen has (../game/useSpaceScale, owner rule of 2026-12-08).
- * Depends on:     react, @seasonal/kit/react, ../components/*, ../game/* (useSpaceScale), ../playback (types), ../shell/sharedCall,
+ *                 and the prizes and the log's link. Where the columns cannot hold their parts,
+ *                 the kit's fit scales the screen (owner decision of 2026-11-30).
+ * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../game/*, ../playback (types), ../shell/sharedCall,
  *                 ./AbortMatch, ./HostDrawControls, ./HostPatterns, ./StartNextRound
  * Used by:        ./HostConsole
  * Spec:           docs/spec/05-api-design.md §3; docs/spec/01-game-design.md §13;
  *                 docs/concepts/fit-audit.md §12
  */
-import { ScrollBox } from '@seasonal/kit/react';
+import { ScrollBox, useFitScale } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { FinalNotice } from '../components/FinalNotice.js';
@@ -34,7 +34,6 @@ import { gameTypeName, progressText, rulesLine, statusName } from '../game/label
 import { MatchHead } from '../game/MatchHead.js';
 import type { BallFeed } from '../game/useLanding.js';
 import type { LiveState } from '../game/useLiveMatch.js';
-import { useSpaceScale } from '../game/useSpaceScale.js';
 import { WideBall } from '../game/WideBall.js';
 import type { PlaybackView } from '../playback.js';
 import { ResultCallLink } from '../shell/sharedCall.js';
@@ -60,8 +59,10 @@ export function WideConsole({
       live.match.nextRoundAt !== null ||
       currentRecap(live.view.recaps, view) !== null);
   const moment = view.finished ? 'result' : between ? 'pause' : 'round';
-  // The one scale, from the space the screen has.
-  const fitted = useSpaceScale<HTMLDivElement>();
+  // Fitted again whenever what stands on the screen may have changed.
+  const fitted = useFitScale<HTMLDivElement>('bingo', `${String(live.seq)} ${moment}`, true, {
+    afterFonts: true,
+  });
   return (
     <div
       ref={fitted}

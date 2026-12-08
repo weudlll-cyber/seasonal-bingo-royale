@@ -96,23 +96,17 @@
   color: var(--sk-color-text-muted);
 }
 
-/* A narrow board (a phone, or a large font: the width is measured in rem): the name gets
-   the whole row and the figures go under it as one line, so neither the name is cut nor
-   the table is wider than the window (fit audit F7, F11). The hidden cells leave the
-   accessibility tree with their columns; the line under the name carries the same figures. */
-.league-page {
-  container-type: inline-size;
+/* The kit's phone view (K155 of 2026-12-08): the name gets the whole row and the figures go
+   under it as one line, so neither the name is cut nor the table is wider than the window
+   (fit audit F7, F11). The hidden cells leave the accessibility tree with their columns; the
+   line under the name carries the same figures. */
+:root[data-view='phone'] .league-table td:not(:first-child),
+:root[data-view='phone'] .league-table thead th:nth-child(n + 3) {
+  display: none;
 }
 
-@container (max-width: 34rem) {
-  .league-table td:not(:first-child),
-  .league-table thead th:nth-child(n + 3) {
-    display: none;
-  }
-
-  .league-figures {
-    display: block;
-  }
+:root[data-view='phone'] .league-figures {
+  display: block;
 }
 
 .league-table td:first-child,
@@ -133,10 +127,8 @@
   margin: 0;
 }
 
-@media (min-width: 640px) {
-  .league-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+:root[data-view='desktop'] .league-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .league-stats > div {

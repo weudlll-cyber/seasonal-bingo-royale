@@ -5,7 +5,7 @@
  *
  * Responsibility: one in-page call per screen, size and font measures every visible text element
  *                 (own text nodes, form fields): size against 14 px times the user's font scale
- *                 (card numbers 16 px, a watched card's 14 px, 2026-12-08), text cut by an
+ *                 (every card number too, the kit's floor, 2026-12-08), text cut by an
  *                 ancestor's overflow or an ellipsis, text or boxes beyond the window sides outside
  *                 a scrolling box, page scroll, text covering text or covered by an element. In
  *                 the browser: `installProbe` puts their source in the page as one script (they
@@ -253,8 +253,7 @@ function runProbe(): Probe {
     const px = parseFloat(getComputedStyle(el).fontSize);
     const isCell = el.closest('[style*="cell-font"]') !== null;
     const hit = { sel: describeEl(el), px: Math.round(px * 10) / 10, text: snippet(el) };
-    const cellFloor = el.closest('.watch-card') === null ? 16 : 14; // header: 2026-12-08
-    if (isCell && px < cellFloor * scale - 0.05) result.smallCells.push(hit);
+    if (isCell && px < 14 * scale - 0.05) result.smallCells.push(hit);
     if (!isCell && px < 14 * scale - 0.05) result.smallText.push(hit);
     const c = cutText(el, frags);
     if (ellipsed(el)) result.cut.push({ sel: hit.sel, by: 'ellipsis', text: hit.text });

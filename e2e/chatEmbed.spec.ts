@@ -9,11 +9,10 @@
  *                 spans the page below the game, holds the frame of /embed/chat?room=bingo&theme=
  *                 <game theme> on the site's origin (the kit's WebsiteChatFrame), follows theme
  *                 switches and is there after a reload; at 390×844 the kit's bar sits at the bottom,
- *                 opens the chat as a sheet and closes it again. At 1280×720 with a 32 px root font
- *                 the player's round and the host console stack (the side column below the play
- *                 area, no heading or line wider than its box); at 16 px it stands beside. At
- *                 1900×860 it stays beside at 32 px with no panel's text running into the next;
- *                 on phones at 32 px the player's card is no wider than its box.
+ *                 opens the chat as a sheet and closes it again. At 1280×720 the player's round
+ *                 and the host console keep the kit's desktop view at 16 and 32 px (the side column
+ *                 beside the play area, no heading or line wider than its box; K155 of
+ *                 2026-12-08), and at 1900×860 at 32 px no panel's text runs into the next.
  *                 Standalone: no chat, no request for the embed page. Matches aborted, account
  *                 removed. Chromium only.
  *                 The dock's slot holds the website's shared call only while it is live (K77).
@@ -146,11 +145,9 @@ const columnsOf = (page: Page, play: string, side: string) =>
       const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect();
       const [left, right] = [box(a ?? ''), box(b ?? '')];
       const texts = [...document.querySelectorAll<HTMLElement>('.sk-docked-main :is(h1, h2, p)')];
-      // The side column of the stacked screens, or a wide page's right column.
+      // A wide page's right column.
       const panels = [
-        ...document.querySelectorAll<HTMLElement>(
-          ':is(.arena-side, .wide-right) > :not(.standings-panel)',
-        ),
+        ...document.querySelectorAll<HTMLElement>('.wide-right > :not(.standings-panel)'),
       ];
       return {
         short: panels
@@ -166,29 +163,17 @@ const columnsOf = (page: Page, play: string, side: string) =>
     [play, side],
   );
 
-// A screen's play and side columns: the wide page's and the stacked page's.
-interface Columns {
-  readonly wide: readonly [string, string];
-  readonly stacked: readonly [string, string];
-}
-const CONSOLE: Columns = {
-  wide: ['.wide-mid', '.wide-right'],
-  stacked: ['.host-controls', '.host-side'],
-};
-const ARENA: Columns = {
-  wide: ['.wide-mid', '.wide-right'],
-  stacked: ['.arena-play', '.arena-side'],
-};
+// A wide page's play and side columns (the player's round and the host console alike).
+const COLUMNS = ['.wide-mid', '.wide-right'] as const;
 
-// 16 px: the side column beside the play area; 32 px: below it, no text past its box.
-async function expectAdapts(page: Page, columns: Columns): Promise<void> {
+// At 16 and 32 px the side column stands beside the play area: the kit's desktop view at every
+// font, its fit making the room (K155 of 2026-12-08); no text past its box.
+async function expectBeside(page: Page): Promise<void> {
   for (const font of [16, 32]) {
     await atFont(page, font);
-    const [play, side] = font === 16 ? columns.wide : columns.stacked;
-    const what = `${play} at ${String(font)} px`;
     await expect
-      .poll(() => columnsOf(page, play, side), { message: what })
-      .toEqual({ below: font === 32, beside: font === 16, spilling: [], short: [] });
+      .poll(() => columnsOf(page, ...COLUMNS), { message: `beside at ${String(font)} px` })
+      .toEqual({ below: false, beside: true, spilling: [], short: [] });
   }
 }
 
@@ -197,32 +182,16 @@ const atFont = (page: Page, font: number) =>
     document.documentElement.style.fontSize = px === 16 ? '' : `${String(px)}px`;
   }, font);
 
-// How far the player's card reaches past the width of its box (0: it fits).
-const cardOverhang = (page: Page) =>
-  page.evaluate(() => {
-    const box = document.querySelector('.arena-cards')?.getBoundingClientRect();
-    const card = document.querySelector('.own-cards .live-card')?.getBoundingClientRect();
-    if (box === undefined || card === undefined) return -1;
-    return Math.max(0, Math.round(card.right - box.right), Math.round(box.left - card.left));
-  });
-
-// A wide window keeps the columns at 32 px, with every side panel as tall as its text; on a
-// phone the player's card fits the width (the game area scrolls up and down).
-async function expectRoomAndCard(page: Page): Promise<void> {
+// A wide window keeps the columns at 32 px, with every side panel as tall as its text.
+async function expectWideRoom(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1900, height: 860 });
   await atFont(page, 32);
   await expect
-    .poll(() => columnsOf(page, ...ARENA.wide), { message: 'wide at 32 px' })
+    .poll(() => columnsOf(page, ...COLUMNS), { message: 'wide at 32 px' })
     .toEqual({ below: false, beside: true, spilling: [], short: [] });
-  for (const size of [PHONE, { width: 360, height: 780 }]) {
-    await page.setViewportSize(size);
-    await expect
-      .poll(() => cardOverhang(page), { message: `card at ${String(size.width)} px, 32 px font` })
-      .toBe(0);
-  }
 }
 
-test('at a large font the match screens stack under the dock', async ({ page }) => {
+test('at a large font the match screens keep their columns under the dock', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await signInMember(page);
   const created = await post(page, '/matches', {
@@ -246,11 +215,11 @@ test('at a large font the match screens stack under the dock', async ({ page }) 
     await page.getByTestId('start-match').click();
     // After the 10 s countdown before the first round.
     await expect(page.getByTestId('host-draw-next')).toBeVisible({ timeout: 30_000 });
-    await expectAdapts(page, CONSOLE);
+    await expectBeside(page);
     await page.goto(`${stack.origin}${BASE}/#/match/${code}`);
     await expect(page.getByTestId('arena')).toBeVisible();
-    await expectAdapts(page, ARENA);
-    await expectRoomAndCard(page);
+    await expectBeside(page);
+    await expectWideRoom(page);
   } finally {
     await post(page, `/matches/${code}/abort`, { reason: 'test cleanup' });
   }

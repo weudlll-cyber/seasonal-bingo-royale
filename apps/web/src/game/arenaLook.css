@@ -84,35 +84,29 @@
   --g: calc(max(2.5, 3.75 - max(0, var(--patterns, 5) - 5) * 1.25) * var(--u));
 }
 
-/* A phone: the same drawing, smaller (a drum of 96 px at most). */
+/* A phone (the stacked arena is the kit's phone view only): the whole card must stay in view,
+   so only the ball stands there, no drum and tube (until 2026-12-08 only on a phone 800 px high
+   or lower; K155 leaves no height step of the game's own: docs/MORNING.md, kit wishes). */
 .arena-look:not(.wide) .arena-machine {
-  --g: min(6rem, 28vw);
+  width: auto;
+  height: auto;
 }
 
-/* A low phone window: the whole card must stay in view, as it was with the plain ball
-   (playerFit), so only the ball stands there, no drum and tube. */
-@media (max-height: 800px) {
-  .arena-look:not(.wide) .arena-machine {
-    width: auto;
-    height: auto;
-  }
+.arena-look:not(.wide) .arena-machine .machine {
+  display: none;
+}
 
-  .arena-look:not(.wide) .arena-machine .machine {
-    display: none;
-  }
+.arena-look:not(.wide) .arena-machine-ball {
+  position: static;
+}
 
-  .arena-look:not(.wide) .arena-machine-ball {
-    position: static;
-  }
+.arena-look:not(.wide) .arena-ball .arena-machine .ball {
+  --ball-size: 5.5rem;
+}
 
-  .arena-look:not(.wide) .arena-ball .arena-machine .ball {
-    --ball-size: min(5.5rem, 25vw);
-  }
-
-  /* No caption over "Last numbers" here (a line less); the row is a region with its own name. */
-  .arena-look:not(.wide) .last-numbers > .sk-caption {
-    display: none;
-  }
+/* No caption over "Last numbers" here (a line less); the row is a region with its own name. */
+.arena-look:not(.wide) .last-numbers > .sk-caption {
+  display: none;
 }
 
 /* No ball yet, or the pause ("Waiting for the first number", "Round over"): on a phone that card
@@ -147,7 +141,7 @@
    smaller one its icon stands there. */
 .arena-look .ball-season-name {
   display: block;
-  font-size: 14px;
+  font-size: var(--sk-floor-text);
   font-weight: var(--sk-font-weight-strong);
 }
 
@@ -178,7 +172,7 @@
   height: auto;
   aspect-ratio: 1;
   border-radius: 50%;
-  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   font-weight: var(--sk-font-weight-strong);
   line-height: 1;
 }
@@ -186,7 +180,7 @@
 /* The column letter stands small above the number, as on the big ball, so "O70" cannot read as
    "070". */
 .arena-look .last-ball__letter {
-  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   font-weight: 400;
 }
 

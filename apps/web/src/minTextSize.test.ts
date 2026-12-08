@@ -106,9 +106,11 @@ describe('minimum text size', () => {
     const name = /\n\.podium-name \{([^}]*)\}/.exec(podium)?.[1] ?? '';
     expect(name).toContain('white-space: nowrap;');
     expect(podium).not.toContain('overflow-wrap: anywhere');
-    // Rows below the width three 24-character names need side by side (fit audit §6).
-    const rows = Number(/@container \(max-width: ([\d.]+)rem\)/.exec(podium)?.[1] ?? 0);
-    expect(rows).toBeGreaterThanOrEqual(46);
+    // Rows on the kit's phone view, the one switch of the layout (K155 of 2026-12-08; it was a
+    // container width of the game's own, fit audit §6).
+    const rows = /\n:root\[data-view='phone'\] \.podium \{([^}]*)\}/.exec(podium)?.[1] ?? '';
+    expect(rows).toContain('grid-template-columns: minmax(0, 1fr);');
+    expect(podium).not.toContain('@container');
   });
 
   it('gives `small` the small size', () => {

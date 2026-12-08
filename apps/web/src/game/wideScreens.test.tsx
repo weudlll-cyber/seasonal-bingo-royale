@@ -34,10 +34,13 @@ const RECAP: RoundRecap = {
   facts: { numbersDrawn: 12, playersLeft: 11 },
 };
 
-// A desktop window: the desktop query matches, reduced motion does not.
+// A desktop window, the kit's desktop view (useDockView, K155 of 2026-12-08); reduced motion
+// does not match.
 beforeEach(() => {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query === '(min-width: 960px)',
+  vi.stubGlobal('innerWidth', 1280);
+  vi.stubGlobal('innerHeight', 800);
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }));

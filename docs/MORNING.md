@@ -1,5 +1,104 @@
 # Morning sheet
 
+## 2026-12-08, night: the kit's fit and switch points only, K155 (`fix/kit-0.57.1`, draft PR #101)
+
+Kit rule K155 (owner decision of 2026-12-08): no game rule for a particular window size or text size; only the kit's shared switch points and its two choices (`foldBelow`, `--sk-dock-low-height`). It replaces the evening's own scale below. Every card number follows the kit's 14 px floor (owner decision of 2026-12-08). Kit v0.57.1 and the ten identity headers are unchanged. No merge, no tag, no release.
+
+### Needs the owner's word
+
+- **Container units as lengths.** Kept, because they are lengths inside a box and never a switch: the ball's room beside the drum and "Last numbers" (`ballFlight.css`), a watched card's column at most a fifth of the card (`wideCards.css`), a season badge's room in its cell (`arenaCards.css`), the ball rain's fall (`arenaRain.css`). Proposal: keep them; if they count as "box measures", the kit would need a column-relative length (kit wish) and they go.
+- **Two content checks kept:** `PatternsLine.tsx` shows the patterns line only where it fits, `FittedNames.tsx` shows as many names as fit two lines. They choose words, not sizes. Proposal: keep.
+- **What looks different:** on a phone the own card's cells are the kit's 44 px at the default font (were about 58 px), and every phone shows the ball without the drum (only phones 800 px high or lower did); a large font no longer stacks a desktop's match screens; on large windows the wide screens stay at their 1280x720 size (the kit's fit never grows above 1); the result page has the chat strip of its window height (the 100 px override is gone).
+
+### Kit wishes (docs/concepts/kit-adoption.md §25)
+
+1. A fit that grows above 1 on a large window (`useFitScale`, an upper bound per game): the watched cards are 330 px at 1920x950 in a column of 599.
+2. A fit by width: on a phone at a 32 px root font the own card is wider than the window.
+3. A height step for the phone layout (a low phone's tap hint and drum).
+4. A CSS hook for `useDockView` on the root (`data-sk-view` on `html`); Bingo sets its own `data-view` from the kit's hook.
+5. A per-screen chat strip height (the result page).
+6. `FIT_FLOORS` in the package's entry (`dist/index.d.ts:27`).
+
+### Done
+
+- **The kit's fit:** `WideArena.tsx` and `WideConsole.tsx` use `useFitScale('bingo', signature, true, { afterFonts: true })` again; `--u` is `--fit` times 1 rem. `useSpaceScale.ts` and its test are removed.
+- **The kit's switch:** `AppShell.tsx` marks the kit's `useDockView()` on the root (`data-view`); `Lobby`, `MatchScreen`, `HostConsole` and `SeasonsOverview` take the same hook. `useWideScreen.ts` and `useDesktopWidth.ts` are removed.
+- **Every game size rule removed**, each with its line before, what it did and what replaces it: docs/concepts/arena-look.md "Every game size rule removed" (32 rows: 15 media and container queries, 3 hooks, the px and window-unit sizes).
+- **Card numbers:** every card at the kit's text floor; no 42 px cells (K18) any more, every cell the kit's 44 px.
+- **Specs and sweep:** `fitProbe` holds every card number at 14 px times the scale; `kitSweepParts` declares the cards' numbers at the kit's floor and no target below 44 px; the sweep's `edges` are the kit's switch points (899x600, 1280x759, 1599x950) with 1278x629; `playerFit` and the sweep's scroll check take the kit's desktop view (900 wide, landscape); `chatEmbed`'s large-font test now checks that the columns stay beside each other at 32 px (it checked the removed stacking); `minTextSize` checks the podium's rows on the phone view; the unit tests of the stacked screens set a phone window.
+- **New tests, each failed first:** the root's view mark (`dockedChat.test.tsx`, against the old `AppShell`), the podium's rows (`minTextSize.test.ts`, against the old `podium.css`).
+
+### The final grep
+
+`rg "@media|@container|matchMedia|innerWidth|innerHeight|ResizeObserver" apps/web/src` outside tests: `useGlide.ts:44`, `:45` (a moving row's glide, no size), `motion.css:43` and `useReducedMotion.ts` (reduced motion), `shell.css:26` and `thinScrollbars.css:26` (hover, fine pointer), `thinScrollbars.css:37` (forced colours). The kit's switch points are used through `useDockView` (the `data-view` selectors), `foldBelow={960}` (`Header.tsx`), `--sk-dock-low-height: 150px` (`shell.css`) and the kit's own `.sk-docked[data-sk-view]` (`dock.css`).
+
+### Measured: the four watched cards at 1278x629 under the chat strip
+
+317-318 px in a column of 318 px (every phase, light and dark); 330 px at 1280x720, 1366x768, 1920x950 and 1915x1008 (columns 409, 417, 599, 657 px).
+
+### Checks before the push
+
+- Typecheck (web and e2e), lint and format of the touched files; the web unit tests: 393 passed.
+- Browser specs in Chromium, light and dark (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `verifyMatch`, `chatEmbed`): two local rounds. Round 1: 12 passed, 3 failed: the bold own row's points cut by a few px in the round's standings column at 1920x950 (the columns' shares now 0.8 / 1.45 / 1.15), a 360x640 phone's card 30 px below the window (the drum; every phone now shows the ball without it), a check badge 1.5 px over a phone cell's number (the number is the cell over 2.4). Round 2, the five specs the fixes can change: 13 passed.
+
+### Lines per touched file (against `4c52284`)
+
+| File                                      | Before | After |
+| ----------------------------------------- | ------ | ----- |
+| `apps/web/src/useWideScreen.ts`           | 51     | -     |
+| `apps/web/src/useDesktopWidth.ts`         | 34     | -     |
+| `apps/web/src/game/useSpaceScale.ts`      | 85     | -     |
+| `apps/web/src/game/useSpaceScale.test.ts` | 37     | -     |
+| `apps/web/src/shell/AppShell.tsx`         | 174    | 186   |
+| `apps/web/src/game/WideArena.tsx`         | 274    | 280   |
+| `apps/web/src/host/WideConsole.tsx`       | 201    | 202   |
+| `apps/web/src/game/MatchScreen.tsx`       | 268    | 267   |
+| `apps/web/src/game/Lobby.tsx`             | 241    | 241   |
+| `apps/web/src/game/SeasonsOverview.tsx`   | 53     | 53    |
+| `apps/web/src/host/HostConsole.tsx`       | 240    | 239   |
+| `apps/web/src/components/Podium.tsx`      | 62     | 57    |
+| `apps/web/src/quicktest/Simulation.tsx`   | 152    | 152   |
+| `apps/web/src/components/podium.css`      | 140    | 134   |
+| `apps/web/src/components/results.css`     | 240    | 236   |
+| `apps/web/src/game/arena.css`             | 178    | 175   |
+| `apps/web/src/game/arenaCards.css`        | 268    | 267   |
+| `apps/web/src/game/arenaLook.css`         | 215    | 209   |
+| `apps/web/src/game/arenaStatus.css`       | 196    | 196   |
+| `apps/web/src/game/ball.css`              | 124    | 124   |
+| `apps/web/src/game/ballFlight.css`        | 162    | 162   |
+| `apps/web/src/game/game.css`              | 254    | 252   |
+| `apps/web/src/game/liveCard.css`          | 99     | 69    |
+| `apps/web/src/game/lobbyWide.css`         | 99     | 99    |
+| `apps/web/src/game/seasonsOverview.css`   | 80     | 78    |
+| `apps/web/src/game/watch.css`             | 109    | 99    |
+| `apps/web/src/game/wide.css`              | 16     | 16    |
+| `apps/web/src/game/wideBase.css`          | 261    | 261   |
+| `apps/web/src/game/wideCards.css`         | 159    | 151   |
+| `apps/web/src/host/host.css`              | 269    | 265   |
+| `apps/web/src/host/hostLobby.css`         | 61     | 57    |
+| `apps/web/src/host/hostPatterns.css`      | 82     | 82    |
+| `apps/web/src/league/league.css`          | 196    | 188   |
+| `apps/web/src/quicktest/quicktest.css`    | 94     | 90    |
+| `apps/web/src/shell/dock.css`             | 72     | 63    |
+| `apps/web/src/shell/shell.css`            | 116    | 104   |
+| `apps/web/src/typeScale.css`              | 115    | 118   |
+| `apps/web/src/minTextSize.test.ts`        | 118    | 120   |
+| `apps/web/src/game/plainEnglish.test.tsx` | 201    | 207   |
+| `apps/web/src/game/wideScreens.test.tsx`  | 106    | 109   |
+| `apps/web/src/host/rules.test.tsx`        | 183    | 189   |
+| `apps/web/src/shell/dockedChat.test.tsx`  | 148    | 151   |
+| `e2e/acceptance/fitProbe.ts`              | 300    | 299   |
+| `e2e/acceptance/kitSweep.ts`              | 272    | 272   |
+| `e2e/acceptance/kitSweepParts.ts`         | 54     | 46    |
+| `e2e/chatEmbed.spec.ts`                   | 316    | 285   |
+| `e2e/playerFit.spec.ts`                   | 311    | 312   |
+
+Every source file is within 300 lines.
+
+### GitHub
+
+One round on this head: CI, CodeQL and the three-part Sweep; the results follow in the next docs commit.
+
 ## 2026-12-08, evening: one scale for the wide match screens (`fix/kit-0.57.1`, draft PR #101)
 
 The owner's rule of 2026-12-08 (evening): no special solutions for particular resolutions or font sizes, except the phone layout; everything follows one style that scales with the available size. No merge, no release, no tag, nothing on the VPS. Kit v0.57.1 and the ten identity headers (`98f6d70`, `73cc858`) are unchanged.
@@ -7,7 +106,7 @@ The owner's rule of 2026-12-08 (evening): no special solutions for particular re
 ### Needs the owner's word
 
 - **The speed-window bar spec (`e2e/speedWindowBar.spec.ts`) on this PC.** Locally the draw's update arrives 150 ms after the server's draw, so the bar is shorter by design (`useLanding` `lateMs`). The spec allows 100 ms. On CI the delay is about 55 ms and the spec passed on `232bd9e` before that run was cancelled for the next head. Proposal: none needed while CI passes; on a slower runner the spec should compare the bar with the window less the measured delay.
-- **Kit finding:** the kit does not export `FIT_FLOORS` (only `MIN_POINTER_TARGET`). `useSpaceScale.ts` repeats the floor 0.6 with a comment. Proposal: the kit exports `FIT_FLOORS`.
+- **Kit finding (corrected the same night):** `FIT_FLOORS` is exported from the kit's `src/fit.ts` (`node_modules/@seasonal/kit/dist/fit.d.ts:37`), but the package's entry does not re-export it (`node_modules/@seasonal/kit/dist/index.d.ts:27`: only `MIN_POINTER_TARGET`, `FitGame`, `FitOptions`) and there is no `./fit` subpath. `useSpaceScale.ts` is gone since (K155, below).
 
 ### Done
 

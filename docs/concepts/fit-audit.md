@@ -583,10 +583,20 @@ The open chat sheet at 320×568: see §17 (looked at on 2026-12-04, nothing to f
 
 Since the decision of 2026-12-08 (late evening), the four watched cards (a spectator's and a player's who is out) differ from the own card in two ways, the same at every size:
 
-- **Numbers.** A watched card's numbers take the general text floor, 14 px at the browser's default font (`--sk-floor-text`). The own card's numbers keep the 16 px floor of §6.
+- **Numbers.** A watched card's numbers take the general text floor, 14 px at the browser's default font (`--sk-floor-text`). The own card's numbers kept the 16 px floor of §6 until K155 the same night (§20).
 - **No letter row.** A watched card has no B I N G O row; its balls carry the column colours.
 
 What follows from it:
 
-- On the wide match screens a watched cell is still at least as large as its number, so the four cards fit the owner's window under the chat strip: 312 px in a column of 319 at 1278x629 (docs/concepts/arena-look.md "Watched cards").
-- The checks follow the decision. `./fitProbe` (`e2e/acceptance/fitProbe.ts`) holds a watched card's numbers against 14 px times the font scale and every other card's against 16 px. The sweep declares the watched numbers as sized by their cells (`e2e/acceptance/kitSweepParts.ts`).
+- On the wide match screens a watched cell is still at least as large as its number, so the four cards fit the owner's window under the chat strip: 312 px in a column of 319 at 1278x629, and 317-318 px of 318 on the kit's fit since §20 (docs/concepts/arena-look.md "Watched cards").
+- The checks followed the decision (14 px for watched numbers, 16 px for the rest), until §20.
+
+## 20. The kit's floors and switch points only (K155 of 2026-12-08)
+
+Kit rule K155 (owner decision of 2026-12-08): a game has no rule of its own for a particular window size or text size; only the kit's shared switch points and its two choices (`foldBelow`, `--sk-dock-low-height`). With it:
+
+- **Card numbers.** The floor of 2026-11-20 (16 px for card numbers, §6) is replaced by the kit's text floor (`--sk-floor-text`, 14 px at the browser's default font) for every card number, own and watched alike (owner decision of 2026-12-08). It is a floor only: where a cell has room its number is larger. No kit wish for a card-number floor.
+- **Cells.** The 42 px cells above the chat strip (K18, §8) are gone: every cell keeps the kit's 44 px target.
+- **The switch.** The phone layout is the kit's `useDockView` (900 px wide and landscape for the desktop); Bingo's 960 px, 640 px and 480 px widths, the 800 px and 568 px heights and its container widths (46rem, 48rem, 34rem) are gone (docs/concepts/arena-look.md "The kit's fit and switch points only"). A large font no longer stacks a desktop's match screens; the kit's fit makes the room.
+- **The checks.** `./fitProbe` holds every card number against 14 px times the font scale; the sweep declares the cards' numbers as sized by their cells, at the kit's floor (`e2e/acceptance/kitSweepParts.ts`), and no target below 44 px. The sweep's `edges` are the kit's switch points: 899x600, 1280x759 and 1599x950, with the owner's 1278x629 (`e2e/acceptance/kitSweep.ts`).
+- **What the kit cannot do yet** (kit wishes, docs/MORNING.md): a fit by width (on a phone at a 32 px font the own card may be wider than the window), a height step for the phone layout (every phone now shows the ball without the drum, and a low phone keeps the tap hint), a per-screen strip height (the result page keeps the kit's strip), and the export of `FIT_FLOORS` from the package's entry.

@@ -4,9 +4,9 @@
  * @brief  The test page: the chooser, the test match's form and steps, the seed check.
  *
  * Responsibility: page width, the intro (heading and one sentence, even spacing), the two
- *                 large choices (side by side from 640 px), short number fields, the numbered
- *                 steps, and the seed check's settings column beside its replay from 960 px
- *                 (stacked on a phone). Everything else comes from the shared classes (sbr-*,
+ *                 large choices (side by side on the kit's desktop view), short number fields,
+ *                 the numbered steps, and the seed check's settings column beside its replay
+ *                 there (stacked on a phone; K155 of 2026-12-08). Everything else comes from the shared classes (sbr-*,
  *                 ../host/host.css). Colours from @sbr/ui tokens.
  * Used by:        ../App, ./TestMatch, ./Simulation
  * Spec:           docs/spec/01-game-design.md §13
@@ -35,10 +35,8 @@
   margin-bottom: var(--sk-space-4);
 }
 
-@media (min-width: 640px) {
-  .test-choices {
-    grid-template-columns: 1fr 1fr;
-  }
+:root[data-view='desktop'] .test-choices {
+  grid-template-columns: 1fr 1fr;
 }
 
 .test-choice {
@@ -86,9 +84,7 @@
   min-width: 0;
 }
 
-@media (min-width: 960px) {
-  .seed-grid {
-    grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
-    align-items: start;
-  }
+:root[data-view='desktop'] .seed-grid {
+  grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+  align-items: start;
 }

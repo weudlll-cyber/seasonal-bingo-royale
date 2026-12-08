@@ -3,10 +3,10 @@
  * @module e2e/acceptance
  * @brief  What the sweep is told is meant: text sizes and target sizes that follow their component.
  *
- * Responsibility: the kit probe's intended text sizes (the ball, the cells, the arena look's captions,
- *                 the type scale of 2026-12-06, the watched cards' numbers of 2026-12-08) and
- *                 intended target sizes (the 42 px cells of K18),
- *                 each with its owner decision.
+ * Responsibility: the kit probe's intended text sizes (the ball, the cards' numbers at the kit's
+ *                 floor of 2026-12-08, the arena look's captions, the type scale of 2026-12-06),
+ *                 each with its owner decision. No intended target sizes: every cell keeps the
+ *                 kit's 44 px (the 42 px cells of K18 went on 2026-12-08, K155).
  * Depends on:     @seasonal/kit/testing (type)
  * Used by:        ./kitSweep
  * Spec:           docs/concepts/fit-audit.md §11; docs/concepts/arena-look.md
@@ -16,15 +16,16 @@ import type { IntendedPart } from '@seasonal/kit/testing';
 // Text whose size follows its component, outside the kit's four tokens (G1 speaks of the wide
 // screens, which use them; phones and large fonts keep their screens): the ball's number and
 // letter take their size from the ball so they stay inside it, and a card's numbers follow its
-// cells, 16 px at least (a watched card's 14 px at least).
+// cells down to the kit's text floor (every card, owner decision of 2026-12-08).
 export const TEXT_SIZES: readonly IntendedPart[] = [
   {
     selector: '[data-testid="current-ball"] [class^="ball-"]',
     decision: 'owner decision of 2026-11-01',
   },
-  { selector: '[data-testid^="owner-cell-"]', decision: 'owner decision of 2026-11-20' },
-  // A watched card's numbers follow its cells down to the general text floor, 14 px.
-  { selector: '.watch-card .cell-num', decision: 'decision of 2026-12-08 (watched cards)' },
+  {
+    selector: '[data-testid^="owner-cell-"], .watch-card .cell-num',
+    decision: 'owner decision of 2026-12-08 (card numbers at the kit floor, K155)',
+  },
   // The arena look's captions (the kit's `sk-caption`, K147) and small balls: 14 px at least (owner
   // decision of 2026-12-05).
   {
@@ -41,14 +42,5 @@ export const TEXT_SIZES: readonly IntendedPart[] = [
       '.shell-main :is([data-testid^="host-"], [data-testid="registration"], [data-testid="arena-progress"]) :is(span, strong)',
     ].join(', '),
     decision: 'owner decision of 2026-12-06',
-  },
-];
-
-// The own card's cells under the chat strip on a wide page stay 42 px, so the board is whole;
-// elsewhere a cell under 44 px is still a finding.
-export const TARGETS: readonly IntendedPart[] = [
-  {
-    selector: '.sk-docked-main .wide [data-testid^="owner-cell-"]',
-    decision: 'K18, owner decision of 2026-11-27',
   },
 ];

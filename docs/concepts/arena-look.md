@@ -206,9 +206,9 @@ Three findings from the 96 review pictures (branch `fix/kit-0.57.1`), solved by 
 
 Owner rule of 2026-12-08, evening: no special solutions for particular window sizes or font sizes, except the phone layout; everything on the desktop follows one style that scales with the space it has. This section is the inventory taken on `fix/kit-0.57.1` at `1b704f7`, before the change: every rule in `apps/web` that applies only at a particular desktop width, height, aspect, font size or fit scale, and every rule this branch added for the three findings of the picture review. "Replace" means one shared scaling rule can take its place; "keep" names why it stays.
 
-### Phone and layout switches (kept)
+### Phone and layout switches (as found on 2026-12-08)
 
-The stacked phone layout is its own layout; these rules choose it or belong to it.
+The stacked phone layout is its own layout; these rules chose it or belonged to it. Kit rule K155 (2026-12-08, below) replaced every one of them: the verdicts of this table are the inventory's, not today's.
 
 | Rule                                                                                                                                                      | What it does                                                 | Verdict                                                                      |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
@@ -256,86 +256,85 @@ The stacked phone layout is its own layout; these rules choose it or belong to i
 
 Count before: 22 special cases on the wide match screens (the 22 rows above: 15 media, container and viewport-unit rules, the per-size cell rules, 3 JS measures with their classes and the kit fit's height-only scale); 14 groups of phone, layout-switch and non-size rules kept.
 
-### The one scale (after)
+### The kit's fit and switch points only (K155 of 2026-12-08)
 
-One rule replaces the 22 (owner rule of 2026-12-08, evening).
+Kit rule K155 (owner decision of 2026-12-08): a game has no rule of its own for a particular window size or text size. It may use only the kit's shared switch points (the phone layout under 900 px or in portrait and its steps, the low chat strip under 760 px high, "Signed in as" from 1600 px, the result's two columns from 900 px) and the kit's two choices (`foldBelow`, `--sk-dock-low-height` between 100 and 190 px). Where a game rule mirrors a kit switch point, the game uses the kit's own mechanism, not a copy.
 
-**The space.**
+A first answer the same evening, `useSpaceScale.ts` (a scale of the game's own from the game area's box), is itself such a rule and is gone. What stands now:
 
-- `apps/web/src/game/useSpaceScale.ts` measures the wide screen's own box: the game area under the chat strip, or the window below the top bar.
-- It sets `--space`, the smaller of the box's width over 75 root-font steps and its height over 29. The value is 1 at 1280x720 under the website's chat strip (1200 x 464 px).
-- It counts in root-font steps, so a larger font makes the space smaller by the same factor.
-- It replaces `useFitScale` on the wide screens: it sets `--fit` and `data-sk-fit-scale` itself (the same scale held between the kit's floor 0.6 and 1).
+**The fit.** The wide match screens (`WideArena.tsx`, `WideConsole.tsx`) use the kit's `useFitScale('bingo', signature, self, { afterFonts: true })`: the kit shrinks the screen's `[data-sk-fit-fixed]` columns until they fit in height (never above 1, never under the kit's 0.6) and sets `--fit` and `data-sk-fit-scale`. `--u` is `--fit` times 1 rem (`apps/web/src/game/wideBase.css`); every box without text is a fixed number of units, as before (the kit's spacing steps 0.5, 1, 1.5, 2.5 u, the gap 0.25 u, the ball 5.5 u, the drum 3.75 u less 1.25 u per pattern beyond five, "Last numbers" 2.5 u at most, the own cell 3.25 u, a watched cell 1.6 u, the B I N G O balls 2.25 u, rows 1.5 u, the tick 1.125 u, the host's draw button 4 u). The text takes the kit's `--sk-fit-font-size-*` tokens and floors.
 
-**The unit.** `--u` is `--space` times 1 rem (`apps/web/src/game/wideBase.css`). Every box that holds no text is a fixed number of units:
+**The one layout switch.** `AppShell.tsx` marks the kit's `useDockView()` on the root (`data-view`: `desktop` from 900 px wide in landscape, else `phone`). The match screens, the lobby and the seasons overview choose their layout from the same hook; every stylesheet switch is a selector on `:root[data-view='phone']` or `:root[data-view='desktop']`. `useWideScreen.ts` (960 px and 52 root-font steps) and `useDesktopWidth.ts` (960 px) are gone, so a large font no longer turns a desktop into the stacked layout: the kit's fit makes the room.
 
-- the kit's spacing steps (0.5, 1, 1.5, 2.5 u) and the screen's gap (0.25 u);
-- the round's ball (5.5 u) and the drum (3.75 u, 1.25 u less for each pattern beyond five, about a pattern's row);
-- "Last numbers" (2.5 u at most, under a caption of 1.1 u);
-- the own card's cell room (3.25 u) and a watched card's (1.6 u);
-- the B I N G O balls (2.25 u; a watched card has none);
-- the rows' heights (1.5 u), the pattern tick (1.125 u) and the host's draw button (4 u).
+**Card numbers.** Every card number, the own card's and the watched cards' alike, follows the kit's text floor (`--sk-floor-text`, 14 px at the normal root; owner decision of 2026-12-08). It is a floor only: numbers stay larger wherever there is room. The owner decision of 2026-11-20 (16 px for the own card) is replaced.
 
-**The text** takes the kit's scaled tokens on `--fit`. It is never above its size and never below the kit's floors, which follow the root font.
+**A cell is never smaller than its number** (unchanged): the number's type is the cell's room less the ball's 2 px ring over its share (1.45 on a watched card, 2.2 on the own and the followed card), between the kit's text floor and its token; the cell is the largest of its room, the kit's 44 px target (no 42 px cells under the chat strip any more; K18's 42 px was a game rule) and the number's share plus the ring.
 
-**Boxes that hold text follow their text.** The text columns' least widths (13 rem and 15 rem) and the standings' least height (11 rem) are in root-font steps, as the text's floor is.
+**Phones.** The own card's cell is 2.2 of the kit's lead size, never under the kit's 44 px target, its number the cell over 2.4 (so the check badge in its corner never covers it), never under the kit's text floor (`apps/web/src/game/liveCard.css`); a followed card the same; two watched cards 1.75 rem with the body size. No window or box measure: up to a 24 px root font five cells fit a 360 px phone; above that the card may be wider than the phone (a kit wish: a fit by width).
 
-**A cell is never smaller than its number.**
+#### Every game size rule removed (line numbers before, at `4c52284`)
 
-- The number's type is the cell's room less the ball's 2 px ring, divided by the number's share. The share is 1.45 on a watched card (two digits are at most 1.45 of the type wide) and 2.2 on the own and the followed card, whose corners hold the season and check badges.
-- The type is never under its floor and never above its token. The floor is the card numbers' 16 px (1 rem, owner decision of 2026-11-20) on the own card, and the general text floor of 14 px on a watched card (decision of 2026-12-08).
-- The cell is the largest of three: its room, its least size (the 44 px target, or 42 px above the chat strip, K18), and its number's share plus the ring.
-- So where the floor holds the type, the cell follows the type, and every ball and season ring is round and at least as large as its number (finding 3).
-- A watched card's column is 1.6 cells wide, but never wider than a fifth of the card (each of the four cards is its own width's container) and never narrower than the cell.
+| Rule (before)                                                                                                                                                                    | What it did                                                       | What replaces it                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `apps/web/src/game/useSpaceScale.ts` (whole file)                                                                                                                                | the game's own scale from the game area's box                     | the kit's `useFitScale`                                                                                          |
+| `apps/web/src/useWideScreen.ts:17`-`:23`, `:39` (matchMedia 960 px, innerWidth ≥ 52 root steps, ResizeObserver)                                                                  | wide match screens or stacked                                     | the kit's `useDockView`                                                                                          |
+| `apps/web/src/useDesktopWidth.ts:15`-`:24` (matchMedia 960 px)                                                                                                                   | the seasons overview's layout                                     | the kit's `useDockView`                                                                                          |
+| `apps/web/src/components/results.css:25` (min-width 960 px)                                                                                                                      | the cut screen as one line                                        | `:root[data-view='desktop']`                                                                                     |
+| `apps/web/src/components/results.css:160` (max-width 480 px)                                                                                                                     | smaller ranked rows, an out row's seasons hidden                  | `:root[data-view='phone']`                                                                                       |
+| `apps/web/src/components/podium.css:78`, `:81` (`@container`, 46rem)                                                                                                             | the podium as rows where three names do not fit                   | `:root[data-view='phone']`; the measuring box in `Podium.tsx` is gone                                            |
+| `apps/web/src/game/arena.css:121` (max-width 640 px)                                                                                                                             | the phone arena's head and gaps                                   | `:root[data-view='phone']`                                                                                       |
+| `apps/web/src/game/arena.css:172` (`min(5.5rem, 25vw)`)                                                                                                                          | the phone ball, a quarter of the width at most                    | 5.5 rem                                                                                                          |
+| `apps/web/src/game/arenaLook.css:89` (`min(6rem, 28vw)`)                                                                                                                         | the phone drum                                                    | none: a phone shows the ball without the drum (below)                                                            |
+| `apps/web/src/game/arenaLook.css:94` (max-height 800 px)                                                                                                                         | a low phone shows the ball without the drum                       | every phone does (the stacked arena is the kit's phone view), so a card stays whole on a 360x640 phone; kit wish |
+| `apps/web/src/game/game.css:139` (min-width 960 px)                                                                                                                              | the lobby and the waiting room closer on a desktop                | `:root[data-view='desktop']`                                                                                     |
+| `apps/web/src/game/liveCard.css:28`-`:33` (`4.5vw`, `15vw`, `100vw`, `24px`, `1.6vw`)                                                                                            | the card's padding, cells and numbers from the window's width     | the kit's spacing, lead size, target and text floor                                                              |
+| `apps/web/src/game/liveCard.css:60` (`8px`, `3px`)                                                                                                                               | a season icon's least size                                        | 0.5 rem, 0.2 rem                                                                                                 |
+| `apps/web/src/game/liveCard.css:75` (max-width 959 px; `100cqw`, `15vw`, `100svh`)                                                                                               | the phone card's cells from the box and the window's height       | the same cell as everywhere (above)                                                                              |
+| `apps/web/src/game/liveCard.css:89` (max-width 959 px and max-height 568 px)                                                                                                     | a low phone hides the tap hint                                    | none: the hint shows; kit wish                                                                                   |
+| `apps/web/src/game/seasonsOverview.css:64` (min-width 960 px)                                                                                                                    | the overview beside the waiting room                              | `:root[data-view='desktop']`                                                                                     |
+| `apps/web/src/game/watch.css:67` (max-width 959 px; `100cqw`, `100svh`, `1rem`)                                                                                                  | the phone's watched cards from the box and the window's height    | `:root[data-view='phone']`, 1.75 rem cells, the kit's body size                                                  |
+| `apps/web/src/host/host.css:50`, `:116` (max-width 959 px)                                                                                                                       | the phone console's order                                         | `:root[data-view='phone']`                                                                                       |
+| `apps/web/src/host/hostLobby.css:20`, `:33` (`@container page`, 48rem)                                                                                                           | the host lobby in two columns                                     | `:root[data-view='desktop']` (the first rule's columns were overridden by the second and are gone)               |
+| `apps/web/src/league/league.css:104`, `:107` (`@container`, 34rem)                                                                                                               | the board's figures under the name on a narrow page               | `:root[data-view='phone']`                                                                                       |
+| `apps/web/src/league/league.css:136` (min-width 640 px)                                                                                                                          | four league figures in a row                                      | `:root[data-view='desktop']`                                                                                     |
+| `apps/web/src/quicktest/quicktest.css:38` (min-width 640 px), `:89` (min-width 960 px)                                                                                           | the test choices and the seed check side by side                  | `:root[data-view='desktop']`                                                                                     |
+| `apps/web/src/shell/shell.css:43` (min-width 960 px; `:47` `100dvh`), `:66` (`container: page`), `:69` (`@container page`, 48rem)                                                | a live screen one window high; the page container                 | `:root[data-view='desktop']`, the kit's `--sk-visible-height`; the container is gone                             |
+| `apps/web/src/shell/dock.css:59`-`:65` (`--sk-dock-height: 100px` on the result)                                                                                                 | the result's strip at the kit's low height at every window height | none: the kit's strip height; kit wish (as before)                                                               |
+| `apps/web/src/game/wideCards.css:59` (`var(--cell-floor, 1rem)`), `:104`                                                                                                         | the own card's 16 px number floor, the watched card's 14 px       | the kit's text floor on every card                                                                               |
+| `apps/web/src/game/wideCards.css:80`-`:83` (`calc(hit - 2px)`)                                                                                                                   | 42 px own cells under the chat strip (K18)                        | the kit's 44 px target                                                                                           |
+| `apps/web/src/game/wideCards.css:135`, `apps/web/src/game/arenaCards.css:238` (`8px`)                                                                                            | a season badge's least size                                       | 0.5 rem                                                                                                          |
+| `apps/web/src/game/arenaCards.css:74` (`6px`), `:162`-`:163` (16 px), `:168` (14 px), `:192`-`:193` (7 px)                                                                       | a season icon's room, the check badge, its text, the hint dot     | 0.375 rem, the kit's badge floor, the kit's text floor, 0.4375 rem                                               |
+| `apps/web/src/game/arenaLook.css:150`, `:181`, `:189`, `apps/web/src/game/arenaStatus.css:78`, `apps/web/src/host/hostPatterns.css:49`, `apps/web/src/typeScale.css:52` (`14px`) | text at least 14 px                                               | the kit's text floor (`--sk-floor-text`)                                                                         |
+| `apps/web/src/typeScale.css:20` (`clamp(1.5rem, 1.1rem + 0.9vw, 1.75rem)`)                                                                                                       | the page title from the window's width                            | 1.4 of the kit's lead size                                                                                       |
+| `apps/web/src/game/ball.css:30` (`clamp(8rem, 30vw, 11rem)`), `:80` (6 px)                                                                                                       | the stacked ball from the window's width; the speed bar's height  | 4 of the kit's title size; 0.375 rem                                                                             |
 
-**One line, one row.**
+**Kept, and why** (the final `rg` over `apps/web/src` for `@media`, `@container`, `matchMedia`, `innerWidth`, `innerHeight` and `ResizeObserver`):
 
-- A ranked row on a wide screen never wraps (finding 2):
-  - rank, name, marks and points stand side by side;
-  - the rank's column is 2.4 of its own type;
-  - the name keeps its whole width.
-- The result's buttons stand in one row with 0.75 u a side (finding 1).
-- Nothing is measured per row or per button any more.
+- `apps/web/src/shell/Header.tsx` `foldBelow={960}`: the kit's choice.
+- `apps/web/src/shell/shell.css` `--sk-dock-low-height: 150px`: the kit's choice.
+- `apps/web/src/shell/dock.css` `.sk-docked[data-sk-view='phone']`: the kit's own phone view on its docked screen.
+- `apps/web/src/motion.css` and `apps/web/src/useReducedMotion.ts` (reduced motion), `apps/web/src/shell/shell.css` and `apps/web/src/thinScrollbars.css` (hover, fine pointer, forced colours): not a size.
+- `apps/web/src/game/useGlide.ts` (`ResizeObserver`): a moving row glides to its new place; it sets no size.
+- Tests that stub `matchMedia`, `innerWidth` and `innerHeight` to give the kit's hooks a window.
 
-**Rules that follow the content, not the size, stay:**
-
-- the drum's step per pattern;
-- "Last numbers" under the machine on a screen without an own card (`.wide-grid:not(:has(.own-cards))`, the console);
-- a followed card's columns;
-- the column shares of each screen. The console gives the machine and the patterns reached 1.05 shares, the controls 0.85 and the standings 1.1, so the host's patterns stand in two columns, one line each, on every wide console.
-
-**Count after:** 0 special cases for a window or font size on the wide match screens. Removed:
-
-- `wideLow.css` (its five media blocks);
-- the 619 px rule of `widePanels.css`;
-- the 699 px rules of `arenaLook.css`, `ballFlight.css` and `hostPatterns.css`, and the 799 px rule of `hostPatterns.css`;
-- the lobby's 699 px condition in `game.css`;
-- the `@container (width < 23.25rem)` rule of `ballFlight.css`;
-- the `vh`, `cqh` and window `cqw` sizes of `wideBase.css`, `wideCards.css` and `arenaLook.css`;
-- `useWrappedHeads.ts` with `data-head-lines`;
-- `useRowFit.ts` with `is-terse` and `is-wrapping`;
-- `useOneRow.ts` with `is-stacked`;
-- the round cells' negative margins;
-- `useFitScale` on the wide screens.
-
-The 14 groups of phone and layout-switch rules above are unchanged.
+Not in that list and kept, for the owner's word (docs/MORNING.md): container units used as lengths inside a box, never as a switch (`ballFlight.css`: the ball's room beside the drum and "Last numbers"; `wideCards.css`: a watched card's column, a fifth of the card at most; `arenaCards.css`: a season badge's room in its cell; `arenaRain.css`: the fall's path), and two content checks that choose words, not sizes (`PatternsLine.tsx`: the patterns line shows only where it fits; `FittedNames.tsx`: as many names as fit two lines).
 
 ### Watched cards (decision of 2026-12-08, late evening)
 
 The four watched cards (a spectator's and a player's who is out) did not fit the owner's window under the chat strip on the one scale alone: at 1278x629 they needed 400 px in a column of 319. Two changes, the same at every size, close it:
 
 - **No B I N G O row on a watched card.** Its balls carry the column colours (`CardGrid` `letters`, `apps/web/src/game/WatchCards.tsx`). The own card keeps its row.
-- **A watched card's numbers take the general text floor, 14 px** at the normal root (`--cell-floor`, `apps/web/src/game/wideCards.css`). The own card's numbers keep 16 px. The floor only matters where the space is tight; at larger sizes the watched numbers are as large as before.
+- **A watched card's numbers take the general text floor, 14 px** at the normal root. Since K155 (2026-12-08) every card number does (the kit's `--sk-floor-text`, `apps/web/src/game/wideCards.css`). The floor only matters where the space is tight; at larger sizes the numbers are as large as before.
 
-Measured (`e2e/playColumns.spec.ts`, which now asserts that the cards fit at every size it covers):
+Measured (`e2e/playColumns.spec.ts`, which asserts that the cards fit at every size it covers), on the one scale of the evening and on the kit's fit since K155 (2026-12-08; the fit never grows above 1, so the cards keep their 1280x720 size on larger windows: a kit wish):
 
-| Window, under the chat strip | Cards  | Column |
-| ---------------------------- | ------ | ------ |
-| 1278x629                     | 312 px | 319 px |
-| 1280x720                     | 325 px | 409 px |
-| 1366x768                     | 330 px | 417 px |
-| 1920x950                     | 392 px | 598 px |
-| 1915x1008                    | 392 px | 656 px |
+| Window, under the chat strip | Cards, one scale | Cards, kit's fit | Column (kit's fit) |
+| ---------------------------- | ---------------- | ---------------- | ------------------ |
+| 1278x629                     | 312 px           | 317-318 px       | 318 px             |
+| 1280x720                     | 325 px           | 330 px           | 409 px             |
+| 1366x768                     | 330 px           | 330 px           | 417 px             |
+| 1920x950                     | 392 px           | 330 px           | 599 px             |
+| 1915x1008                    | 392 px           | 330 px           | 657 px             |
 
 The balls stay round and at least as large as their numbers (`e2e/roundCells.ts`).
 

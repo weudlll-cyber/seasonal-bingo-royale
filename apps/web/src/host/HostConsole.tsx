@@ -18,7 +18,7 @@
  *                 the newest draw at its landing, 01 §6), ./AbortMatch,
  *                 ./HostDrawControls, ./HostLobby, ./JumpAhead (development only),
  *                 ./StartNextRound, ./WideConsole, ./host.css, ../shell/router,
- *                 ../shell/sharedCall, ../useWideScreen
+ *                 ../shell/sharedCall, @seasonal/kit/react (useDockView)
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/05-api-design.md §3; docs/spec/11-admin-panel.md §3.2; docs/spec/01-game-design.md §5
  */
@@ -29,7 +29,7 @@ import { FinalPlacement } from '../components/FinalPlacement.js';
 import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { TestMark } from '../components/TestMark.js';
-import { ScrollBox } from '@seasonal/kit/react';
+import { ScrollBox, useDockView } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
 import { BallAndNumbers } from '../game/MatchScreen.js';
@@ -49,7 +49,6 @@ import { AbortMatch } from './AbortMatch.js';
 import { HostLobby } from './HostLobby.js';
 import { StartNextRound } from './StartNextRound.js';
 import { WideConsole } from './WideConsole.js';
-import { useWideScreen } from '../useWideScreen.js';
 
 // Development only (time travel): a production build replaces import.meta.env.DEV with false
 // and leaves the module out.
@@ -59,7 +58,7 @@ const JumpAhead = import.meta.env.DEV
 
 export function HostConsole({ code }: { readonly code: string }): ReactElement {
   const { live, error } = useLiveMatch(code);
-  const wide = useWideScreen();
+  const wide = useDockView() === 'desktop';
   // The newest draw reaches everything but the ball when its ball has landed, as on a
   // player's screen (../game/useLanding, 01 §6).
   const { view, ball } = useLiveLanding(live);

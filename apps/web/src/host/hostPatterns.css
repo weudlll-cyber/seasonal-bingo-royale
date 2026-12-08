@@ -46,7 +46,7 @@
 .host-pattern__first {
   grid-column: 1 / -1;
   color: var(--sk-color-text-muted);
-  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   overflow-wrap: anywhere;
 }
 
@@ -60,8 +60,8 @@
 }
 
 /* The host, who does not tap, keeps the speed-window bar under the ball but not its line of
-   text (owner decision of 2026-12-07, then for low windows; at every size since the one scale,
-   owner rule of 2026-12-08). */
+   text (owner decision of 2026-12-07, then for low windows; at every size since K155,
+   2026-12-08). */
 .host-console.wide .host-play .arena-ticker {
   display: none;
 }

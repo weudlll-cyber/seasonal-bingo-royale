@@ -4,8 +4,8 @@
  * @brief  "Check a game by seed" on the test page: the seed simulation, replayed in this browser (WP-08).
  *
  * Responsibility: titled "Seed check (simulation)", a computed replay, not a live game; laid out
- *                 apart from the player screen: settings left, replay right from 960 px (stacked
- *                 on a phone; ./quicktest.css). The start form until the first run, then one line
+ *                 apart from the player screen: settings left, replay right on the kit's desktop
+ *                 view (stacked on a phone; ./quicktest.css). The start form until the first run, then one line
  *                 with "Change settings" and only the live draw control (`auto` or `host` "Draw
  *                 next", switchable, D8), never two at once. Plays back one draw at a time at the
  *                 pace and landing of a live match (../useDrawTicker, ../drawControl, 2026-12-08)

@@ -7,7 +7,7 @@
  *                 list with its heading on the first row's line, a small "Open" and two rows in
  *                 sight; the match cards two in a row (more where the width allows): the title,
  *                 LIVE and the buttons, the chips, the rules in small type. The classes come
- *                 with ../useWideScreen, so phones and large fonts keep ./game.css's lobby.
+ *                 with the kit's desktop view (useDockView), so phones keep ./game.css's lobby.
  * Used by:        ./game.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */

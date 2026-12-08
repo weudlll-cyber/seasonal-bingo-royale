@@ -536,3 +536,23 @@ A security fix. Pin `v0.57.1` in the root, `apps/web`, `apps/server` and `load`;
 - **On a server:** `sbr update` runs inside the command that started it, so its route step is the earlier version's scripts (kit `admin-update.sh`: `game_install_stack`, then `game_before_start` in the same process). The new verb `sbr route` (`ops/lib/hooks.sh`) writes the route file again with the installed scripts, reloads and checks through the website; run once after `sbr update v1.3.0` (docs/GO-LIVE.md).
 
 **Kit finding (v0.57.1):** a game's update hook that writes the route (`game_before_start`) runs the previous version's functions. ADOPTION's "run the installer's route step again after adopting" is the right advice; the kit could say that an update alone does not do it, or re-run the new version's `sbr` for `game_before_start`.
+
+## 25. K155: the kit's fit and switch points only (branch `fix/kit-0.57.1`, 2026-12-08)
+
+Kit rule K155 (owner decision of 2026-12-08): a game has no rule of its own for a particular window size or text size. Allowed are the kit's shared switch points (the phone layout under 900 px or in portrait and its steps, the low chat strip under 760 px high, "Signed in as" from 1600 px, the result's two columns from 900 px) and the kit's two choices (`foldBelow`, `--sk-dock-low-height` 100 to 190 px). The kit is unchanged (v0.57.1).
+
+- **The fit:** the wide match screens use the kit's `useFitScale` again (`WideArena.tsx`, `WideConsole.tsx`); `useSpaceScale.ts`, the game's own scale of the same evening, is removed with its test. `--u` is `--fit` times 1 rem.
+- **The switch:** `useDockView` (`@seasonal/kit/react`, `dockSight.js`) is the one choice between the phone and the desktop layout. `AppShell.tsx` marks it on the root as `data-view`; the stylesheets select on it. `useWideScreen.ts` and `useDesktopWidth.ts` are removed. The kit gives no CSS hook for its view outside the docked screen (`.sk-docked[data-sk-view]`), so the mark is Bingo's: one attribute set from the kit's hook, no width of its own.
+- **Floors:** every card number at `--sk-floor-text`, the check badge at `--sk-floor-badge`, every text floor of 14 px at `--sk-floor-text`; every cell at the kit's 44 px target.
+- **Removed:** every media query on a width or height, every container query, `matchMedia` on a width, `innerWidth`, the `ResizeObserver` of a size rule, and fixed px or window units for a width, height or text size (the list with line numbers: docs/concepts/arena-look.md "The kit's fit and switch points only").
+
+**Correction (finding of the same evening):** "the kit does not export `FIT_FLOORS`" was wrong as written. `FIT_FLOORS` is exported from the kit's `src/fit.ts` (`node_modules/@seasonal/kit/dist/fit.d.ts:37`); the package's entry does not re-export it (`node_modules/@seasonal/kit/dist/index.d.ts:27` exports only `MIN_POINTER_TARGET` and the types `FitGame`, `FitOptions`), and `package.json` has no `./fit` subpath, so a game cannot import it. Bingo needs it no more (the kit's fit holds its own floor).
+
+**Kit wishes** (what Bingo would need, and where):
+
+1. **A fit that grows above 1** on a large window: the kit's fit only shrinks, so the wide match screens are the same size at 1920x950 as at 1280x720 (the four watched cards 330 px in a column of 599). Where: `useFitScale` (`src/fit.ts`), an upper bound per game.
+2. **A fit by width:** on a phone the own card grows with the font (2.2 of the kit's lead size, its number the cell over 2.4); at a 32 px root font five cells are wider than a 390 px phone. Where: `useFitScale` measuring the fixed parts' width too, or a cell-size token that follows the window.
+3. **A height step for the phone layout:** a phone 800 px high or lower showed the ball without the drum, and one 568 px high or lower hid the tap hint (owner decision of 2026-11-30). Both rules are gone: every phone now shows the ball without the drum (the stacked arena is the phone view), and a low phone keeps the hint and scrolls. Where: a kit switch point for a low phone (as the low strip's 760 px).
+4. **A CSS hook for `useDockView`:** the kit marks its view only on its docked screen; a standalone install needs the game's own mark. Where: the kit's root (`AppHeader` or a `useViewMark`) setting `data-sk-view` on `html`.
+5. **A per-screen strip height** (as in §22): the result page kept the kit's low strip (100 px) at every window height; that override is gone and the result has the strip of its window. Where: `DockedScreen` or `--sk-dock-low-height` per screen.
+6. **`FIT_FLOORS` in the package's entry** (`dist/index.d.ts`), for a game that reads the floors.
