@@ -1,5 +1,164 @@
 # Morning sheet
 
+## 2026-12-08, later: old preset speeds, the server's landing time, kit v0.57.0 and the player figure (PR #99, merged)
+
+PR #99 is merged into master. Nothing on the VPS, no release, no tag: v1.3.0 and the server update come after the new website is live.
+
+### Needs the owner's word
+
+- **The preview still serves the old commit, so the pictures (piece 3) are not taken.** Ending this run's first `pnpm preview` left its game process listening on port 3902 (PID 55520, `a0f0969`). Stopping it was refused by the session's permission check, so the preview could not restart on the new code. **Proposal:** stop that process (`taskkill /PID 55520 /T /F`), then run `pnpm preview` on master and `node ../sbr-showcase/review.mjs`. The script is written but has not run yet. It plays one full-length timed royale with the host, a player who taps, a player who never taps (and so drops out) and a guest watching. It saves the eight screens at 1280x720, 1278x629, 1366x768, 1920x950, 1915x1008 and 390x844, light and dark, into `../sbr-showcase/review-2026-12-08/` as `<screen>-<size>-<theme>.png`. Its last line lists any screen it could not reach.
+- **Kit wishes** (docs/concepts/kit-adoption.md §23):
+  - the kit's default route header list should name `X-Acting-User-Figure` (Bingo passes its own list, so it is not affected);
+  - the stand-in `sk-preview` should take a figure per member.
+
+### Done
+
+- **Old preset speeds** (`04e29c8`). At server start, a stored realtime preset whose timed-draw speed is under the shortest interval (5.5 s with the 3 s window) is raised once to it: the ruleset's interval and every organizer speed. The change is written through the settings store, so the History shows it as made by "the system" with the comment "Timed draws raised to the shortest interval, 5.5 s (D12)". A second start changes nothing. Saving below the floor stays refused. This runs on every start, `sbr update` included. Tests: `presetFloor.test.ts`, `test/presetFloor.integration.test.ts`.
+- **The network delay** (`04e29c8`). Each draw's update carries the server's draw time and landing time (`drawn: { at, landsAt }`). The page counts the bar from the server's landing, corrected by the kit's clock offset. A 300 ms late update gets a bar 300 ms shorter that ends on the server's window end (`arenaLook.test.tsx`, with offsets 0, +5 s and −2 s).
+- **The seed check** uses the shared draw timing (`04e29c8`). Its window ends at the landing plus the window, as live; the `?? 5` is gone. Two seed-check tests counted the window from the draw and were red on the piece's CI run. They now wait for the landing (`5253ea1`).
+- **Kit v0.57.0 and the player figure** (`5253ea1`; spec D69, 07 §2.3; docs/concepts/arena-look.md "The player figure"):
+  - **Where the code comes from.** The website's `X-Acting-User-Figure` is read through the kit (`identityFrom`, `parseFigure`), kept with the session and copied into the match entry on joining (migration 0028). Without a valid code, the kit's random figure is drawn from the website user id: the same value the website draws with (the kit accepts only a canonical decimal id). Standalone uses the account id, a bot its name.
+  - **The route file** copies the header from the website's answer and clears a browser's own, like the other identity headers. This is checked in nginx and Caddy (`websiteRoute.integration.test.ts`); the VPS stub sends it too.
+- **Docs:** spec D69 and 07 §2.3, arena-look, kit-adoption §23, PRIVACY-DATA (the figure code), admin-values (`SBR_WEBSITE_HEADER_FIGURE`), BACKLOG, OPEN, GO-LIVE.
+
+### Where the figure shows, and where not
+
+- **Bust before the name:**
+  - the live standings and the pinned own row;
+  - the final placement and the podium (laughing for place 1);
+  - "Top of the round" (the recap rows);
+  - the watched cards' heads;
+  - the waiting room;
+  - the host lobby's list;
+  - the leaderboard rows and the profile heading.
+
+  The bust is 1.25em (the row's text height, pulled into the line), so no row grows. The Sweep's no-scroll and top-3 checks are green.
+
+- **Full figure:** beside the viewer's own place in the player status; the winner on the final result card, laughing.
+- **Decorative everywhere:** a name always stands beside the figure. No motion. The kit's outline reads on light and dark.
+- **Left out:**
+  - "My matches" shows no player name;
+  - the seed check's bots have no codes, so the seed check shows no figure.
+- **Random figures are the expected state today.** The live website sends each member's figure from its master `6d2d2d1`, but the game's server runs v1.2.0. Even after the update, a member who never chose a figure gets the same random figure on both sides. The local preview's stand-in sends none, so it shows the members' random figures.
+
+### Checks
+
+- **Locally, between pieces:** typecheck, lint of the touched files, the unit tests of the touched packages. Also the integration tests the changes reach: preset floor, figures, the leaderboard, the website rules, and the route file in nginx and Caddy.
+- **On the head `5253ea1`:**
+
+  | Check     | Run         | Result |
+  | --------- | ----------- | ------ |
+  | CI        | 48053891197 | green  |
+  | CodeQL    | 48053890402 | green  |
+  | The Sweep | 48053898360 | green  |
+
+  The piece 1 head `04e29c8` had a red CI (48043237667): the two seed-check tests above, fixed in `5253ea1`.
+
+- **Full runs:** one Sweep, no other full run.
+- **Not run:** no full-length realtime royale played this run (it is part of the picture script, which waits for the preview); the new profile check was written after its code, so it was not seen failing first.
+- **Renovate:**
+  - #98 (TypeScript 7) stays open and red, since typescript-eslint does not support it yet;
+  - no other Renovate or security PR was open.
+
+### Lines before → after (this run, `a0f0969..5253ea1`)
+
+- **New:**
+
+  | File                                                  | Lines |
+  | ----------------------------------------------------- | ----- |
+  | apps/server/src/admin/presetFloor.ts                  | 75    |
+  | apps/server/src/view/playerFigures.ts                 | 52    |
+  | apps/server/src/db/migrations/0028_player_figures.sql | 14    |
+  | apps/web/src/components/PlayerFigure.tsx              | 103   |
+  | apps/web/src/components/playerFigure.css              | 22    |
+
+  Tests:
+
+  | File                                               | Lines |
+  | -------------------------------------------------- | ----- |
+  | apps/server/src/admin/presetFloor.test.ts          | 69    |
+  | apps/server/test/presetFloor.integration.test.ts   | 104   |
+  | apps/server/test/playerFigures.integration.test.ts | 98    |
+  | apps/web/src/components/playerFigure.test.tsx      | 82    |
+
+- **Server:**
+
+  | File                         | Before | After |
+  | ---------------------------- | ------ | ----- |
+  | admin/settings.ts            | 210    | 211   |
+  | auth/accounts.ts             | 148    | 150   |
+  | auth/sessions.ts             | 203    | 207   |
+  | config/env.ts                | 215    | 217   |
+  | http/app.ts                  | 290    | 293   |
+  | http/routes/adminSettings.ts | 145    | 150   |
+  | http/routes/auth.ts          | 295    | 292   |
+  | http/routes/matchViews.ts    | 194    | 195   |
+  | http/routes/websiteSignIn.ts | 144    | 149   |
+  | http/sessionStart.ts         | 70     | 75    |
+  | leaderboard/boards.ts        | 118    | 123   |
+  | leaderboard/profiles.ts      | 115    | 125   |
+  | match/projections.ts         | 142    | 151   |
+  | view/clientView.ts           | 137    | 145   |
+  | view/liveViews.ts            | 167    | 175   |
+  | view/stepFrames.ts           | 163    | 169   |
+
+- **Web:**
+
+  | File                            | Before | After |
+  | ------------------------------- | ------ | ----- |
+  | admin/AdminHistory.tsx          | 118    | 118   |
+  | admin/changeText.ts             | 107    | 109   |
+  | components/OwnerStatusPanel.tsx | 246    | 250   |
+  | components/Podium.tsx           | 59     | 62    |
+  | components/RankRow.tsx          | 109    | 114   |
+  | drawControl.ts                  | 69     | 80    |
+  | game/ArenaBall.tsx              | 95     | 96    |
+  | game/CurrentBall.tsx            | 142    | 146   |
+  | game/MatchScreen.tsx            | 253    | 268   |
+  | game/ResultCard.tsx             | 109    | 116   |
+  | game/WaitingRoom.tsx            | 124    | 126   |
+  | game/WatchCards.tsx             | 133    | 136   |
+  | game/WideBall.tsx               | 127    | 128   |
+  | game/liveTypes.ts               | 76     | 81    |
+  | game/matchRoom.ts               | 92     | 94    |
+  | game/useLanding.ts              | 156    | 204   |
+  | host/HostConsole.tsx            | 232    | 240   |
+  | host/HostLobby.tsx              | 216    | 220   |
+  | league/LeaderboardPage.tsx      | 198    | 201   |
+  | league/ProfilePage.tsx          | 161    | 163   |
+  | quicktest/Simulation.tsx        | 152    | 152   |
+  | shell/session.tsx               | 208    | 214   |
+  | useDrawTicker.ts                | 96     | 99    |
+
+- **Contracts:**
+
+  | File                | Before | After |
+  | ------------------- | ------ | ----- |
+  | http/leaderboard.ts | 146    | 150   |
+  | index.ts            | 156    | 157   |
+  | view/clientView.ts  | 234    | 238   |
+  | view/liveFrames.ts  | 67     | 73    |
+
+- **Ops:**
+
+  | File                 | Before | After |
+  | -------------------- | ------ | ----- |
+  | lib/websiteApply.sh  | 145    | 145   |
+  | test/stub-website.py | 114    | 116   |
+  | test/website-vps.sh  | 230    | 230   |
+
+Every source file is within 300 lines. Every new file has the standard header.
+
+- **Removed:** the client's own `?? 5` seconds in the seed check.
+- **Extracted:** `ACCOUNT_FIGURE_COLUMNS` and `figureOf` (`playerFigures.ts`), shared by the live views, the boards and the profile.
+- **Reused:**
+  - the kit's `identityFrom`, `parseFigure`, `randomFigure`, `figureCode`, `Figure`, `clockOffset` and `applyTheme`;
+  - the contracts' `landingMs` and `speedRange`;
+  - the settings store's `change`.
+- **Changed shape:**
+  - `createSession` takes its lengths and figure in one options object;
+  - `openSession` takes the figure with its deps (like `playerDays`); the lint's parameter limit.
+
 ## 2026-12-08: the speed-window bar measured, the set interval is the pace (`feat/arena-polish`, draft PR #99)
 
 **Open <http://127.0.0.1:4490/preview/>** (the preview serves the branch, commit in the final report). Nothing on the VPS, no release, no tag, PR #99 not merged.

@@ -16,6 +16,8 @@ The first real move was made on 2026-12-01 (VPS, website in nginx mode, Bingo v1
 
 2026-12-07: master carries the arena look and kit v0.56.0 (PR #94 and #93); not yet released, so the server stays on v1.2.0 until a release is made and installed with the owner.
 
+2026-12-08: master carries the arena look, kit v0.57.0 and the player figures (PR #99, with migration 0028 and the figure header in the route file); not yet released. v1.3.0 and the server update come after the new website is live; that update rewrites the route file, so the website's proxy then passes `X-Acting-User-Figure`.
+
 ## Before you start
 
 Have at hand:

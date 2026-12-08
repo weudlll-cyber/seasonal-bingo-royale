@@ -170,6 +170,18 @@ The same matches measured the pace of timed draws (D12 of 2026-12-08: the set in
 
 **The line under the machine** reads "Speed window: N s from when the ball lands", with the match's own window.
 
+**A late update (2026-12-08).** Each draw's update carries the server's draw time and landing time (`drawn: { at, landsAt }`). The page counts the bar from the server's landing, corrected by the clock offset (the kit's `clockOffset`): an update 300 ms late gets a bar 300 ms shorter that ends where the server's window ends. The seed check's window uses the same timing values as a live match (the landing, then the window).
+
+## The player figure (decision of 2026-12-08)
+
+Every player has the kit's figure (kit v0.57.0, K153; spec D69):
+
+- **Busts before names** in every dense row: the standings (live and the pinned own row), the final placement, the podium, the recap's "Top of the round", the watched cards' heads, the waiting room, the host lobby's list, the leaderboard and the profile. The bust is the row text's height (1.25em, pulled into the line with a negative margin), so no row grows; the no-scroll and top-3 checks stay as they were.
+- **Full figures** beside the viewer's own place in the player status, and for the winner on the final result card, laughing (the kit's "laugh"). The winner's bust in the final placement and on the podium laughs too.
+- **Decorative** wherever the name stands beside it (every place today): a screen reader hears the name, not the figure. A figure alone would carry "<name>'s figure".
+- **No motion yet**; the kit draws an outline and a light rim, so a figure reads on light and dark grounds.
+- **Not shown:** "My matches" lists matches, not player names, so it has no figure; the seed check's bots have no figure codes (nothing is sent), so the seed check shows none.
+
 ## Left for the owner
 
 Listed in docs/MORNING.md.
