@@ -54,7 +54,7 @@ Test rounds (K139) are looked at in the same preview: while "Coming soon" is on,
 
 The pre-commit hook formats staged files with Prettier. Lint, typecheck and tests run in `pnpm verify` and CI.
 
-Testing (CLAUDE.md, Testing): before a push run lint, typecheck, `pnpm verify` when the change can affect it, and the e2e and unit specs that read what you changed, in Chromium (`SBR_E2E_BROWSER=chromium pnpm e2e:quiet <spec>`). The full e2e suite in all three browsers runs in CI on the pull request (Chromium on three runners); run a single spec locally only to reproduce a CI failure.
+Testing (CLAUDE.md, "How we check"; the commands are in [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md)): before a push run lint, typecheck, `pnpm verify` when the change can affect it, and the e2e and unit specs that read what you changed, in Chromium (`SBR_E2E_BROWSER=chromium pnpm e2e:quiet <spec>`). The full e2e suite in all three browsers runs in CI on the pull request (Chromium on three runners); run a single spec locally only to reproduce a CI failure.
 
 ## Pull requests and review
 
