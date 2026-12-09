@@ -29,6 +29,16 @@ Everything in this repository is English: code, comments, commit messages, docs,
 
 The Seasonal projects' one rule (kit HANDBOOK "How we check"; owner decisions of 2026-11-06, 2026-11-23, 2026-11-25, 2026-11-27 and 2026-11-28, kit K82, K110 and K127). "Done" for a piece means built, pushed and quick-checked.
 
+The kit's documents named in this file (HANDBOOK, OPERATIONS, CHANGELOG) are `docs/HANDBOOK.md`, `docs/OPERATIONS.md` and `CHANGELOG.md` of the seasonal-kit repository, checked out beside this one (`../seasonal-kit/`); they are not in this repository.
+
+### The sheet of commands
+
+Owner decision of 2026-12-09, for every Seasonal project (kit K156): [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) holds the exact command for every check and helper (when to use it, what it touches, how long it takes, how to read a failure).
+
+- Read it before the first check of every task.
+- Whenever a check had to be searched for, guessed or retried, write the way that worked into the sheet in the same commit.
+- A run that searches for something the sheet already answers is a defect of the sheet: fix the sheet.
+
 ### Check tiers
 
 The kit's four tiers (kit HANDBOOK "Check tiers", K150, since v0.56.0; owner decisions of 2026-11-23, 2026-11-26 and 2026-12-06). Where the sections below are stricter, they win.
@@ -96,7 +106,7 @@ Owner decision of 2026-11-23: these saving rules apply to every Seasonal project
 ## Git
 
 - Work on the branch the task names. Push after every finished piece of work.
-- Merge only when the task explicitly allows it. After a merge, check CI for the merge commit (`gh run list --branch master`) as the Testing rules say (before the next merge and before the final report) and report it.
+- Merge only when the task explicitly allows it. After a merge, check CI for the merge commit (`gh run list --branch master`) as "Every task" under "How we check" says (before the next merge and before the final report) and report it.
 - Never force-push or reset. After a branch is merged, delete it on origin and locally; if the master run of its merge commit turns red, fix master on a new branch.
 - Accounts created for a test are removed by that test; matches it created are aborted, never deleted (the event log is append-only, docs/spec/04-database-design.md §3.3).
 - Never disable a trigger, constraint or other protection. If a task needs that, list it under the owner's questions in the report and continue without it.

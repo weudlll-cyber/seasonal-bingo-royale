@@ -1,0 +1,263 @@
+# How to check Seasonal Bingo Royale
+
+The exact command for every check and helper this repository uses, so a session does not have to work them
+out (owner decision of 2026-12-09; the kit's own sheet is `docs/HOW-TO-CHECK.md` in the kit). **Read this
+sheet before the first check of every task.** Whenever a check had to be searched, guessed or retried, write
+the way that worked into this sheet in the same commit. A run that searches for something this sheet already
+answers shows a defect of the sheet: fix the sheet.
+
+What runs where is CLAUDE.md "Check tiers": locally only the first group below; the full checks run on
+GitHub. Every command is one command: no `&&`, `||`, `;` or pipe (the command guard blocks them, CLAUDE.md
+"Command guard"). Long output goes to a file under `reports/logs/` (git-ignored) with
+`> reports/logs/<name>.log 2>&1`, and only its failing part is read (Grep the file, or its tail).
+
+Each entry: the command; **when** to use it; what it **touches** (database, port); rough **time**; where the
+**output** goes and how to read a **failure**; and its status: "verified <date>" (run as written that day on
+the owner's Windows PC, Git Bash) or "not yet verified". Fixed ports: `pnpm dev` 3900 and 5390, browser tests
+3901 and 5392, PostgreSQL 5490, Mailpit 1090 and 8490, the preview 4490 and 3902 (docs/spec/08-devops-architecture.md §1.1).
+
+## Every change, locally
+
+**Lint the touched files**
+
+    pnpm exec eslint <files> --max-warnings 0
+
+When: every change to `.ts`, `.tsx`, `.mjs`. Touches: nothing. Time: seconds. Output: silent when clean; a
+failure names file:line and the rule (file ≤ 300 lines, function ≤ 60, complexity ≤ 12 are rules here too).
+Never give it a Markdown file: it answers "File ignored because no matching configuration was supplied" and
+exits 1. Verified 2026-12-09.
+
+**Format check of the touched files** (Markdown included)
+
+    pnpm exec prettier --check <files>
+
+Touches: nothing. Time: seconds. Fix with `pnpm exec prettier --write <files>` (the pre-commit hook, lefthook,
+formats staged files the same way and prints "unchanged" for a clean one). Verified 2026-12-09.
+
+**Typecheck of one package** (the whole `pnpm typecheck` runs the root, `e2e`, `ops/test` and every package)
+
+    pnpm exec tsc --noEmit -p apps/web
+    pnpm exec tsc --noEmit -p e2e/tsconfig.json
+    pnpm typecheck
+
+When: every change to TypeScript; the first two for the touched package, the last when several are touched.
+Touches: nothing. Time: about a minute for `apps/web`. Output: silent when clean; a failure is
+`file(line,col): error TS…`. `apps/web` verified 2026-12-09; the other two not yet verified.
+
+**Unit tests of one package or file**
+
+    pnpm exec vitest run apps/web --reporter=dot > reports/logs/web-unit.log 2>&1
+    pnpm exec vitest run apps/server/src/commandGuard.test.ts --reporter=dot
+
+When: the test files of what changed (find them first: Glob `**/<name>*.test.*`). There is no per-package
+script (`pnpm --filter @sbr/web test:quiet` does not exist). Touches: nothing; the server's `*.integration.test.ts`
+files (in `apps/server/test/`) start PostgreSQL in a container (testcontainers) of their own, never the
+development database. Time: one file 8 s (67 tests); all of `apps/web` about 4 min (to a file). Output: one dot
+per test; a failure prints the test, the expected and the received value. One file verified 2026-12-09; the
+`apps/web` run verified 2026-12-09 (kit v0.58.0 branch). `pnpm test:quiet` (everything) is for a hand-over, not a chain.
+
+**Switching branches changes the kit.** After `git switch` to a branch with another `@seasonal/kit` pin, the
+next `pnpm exec …` reinstalls it by itself (it prints the old and new version and "Lockfile is up to date");
+nothing to do. Verified 2026-12-09.
+
+**The dependency audit** (owner decision of 2026-12-01)
+
+    pnpm audit --audit-level high
+
+When: before a task's first push and after every red `security` job; fix what it reports in the same push
+(lowest fixed version, lockfile only). Touches: nothing (asks the registry). Time: seconds. Output: "No known
+vulnerabilities found" or the advisories. Not yet verified.
+
+**Install a kit tag**: edit the four pins (`package.json`, `apps/server/package.json`, `apps/web/package.json`,
+`load/package.json`), then
+
+    pnpm install --no-frozen-lockfile > reports/logs/install.log 2>&1
+
+The lockfile shows the commit the tag resolves to. The kit's notes (read only): `../seasonal-kit/CHANGELOG.md`
+("Migration, per game") and `../seasonal-kit/docs/ADOPTION.md`. Verified 2026-12-09 (v0.58.0).
+
+## Browser specs
+
+**One spec in one browser**
+
+    SBR_E2E_BROWSER=chromium pnpm e2e:quiet e2e/<name>.spec.ts --output=reports/logs/pw-out > reports/logs/<name>.log 2>&1
+
+When: only when the change touches what that spec checks (`rg` the text, test id, route or event wording over
+`e2e/` and `**/*.test.*`); never the whole suite locally. Touches: the test server on 3901 with the empty
+database `sbr_e2e` on PostgreSQL 5490 and the client on 5392 (`e2e/testServer.ts`, `e2e/devStack.ts`); both
+are started and thrown away by the run (`reuseExistingServer: false`), the development database is never used.
+Needs the dev compose services up. Time: a spec 1–2 min; the seven layout specs about 13 min, `playColumns`
+about 7, `playerFit` about 10. Output: the log; a failure prints the assertion and the spec line, its trace is
+in the `--output` folder (`unzip -o -q <trace.zip> -d <folder>`; the trace holds no screenshots here: add a
+temporary measurement to the assertion's message and revert it). The projects are `chromium`, `firefox`,
+`webkit-mobile` and a `-timing` twin of each for the specs listed in `e2e/playwright.config.ts`. Verified 2026-12-09.
+
+**One journey to reproduce a CI failure**: the same command with the failing spec file and `-g "<test title>"`
+after it; take the file and title from the red run's log (below). Fixed seeds are the specs' own. Not yet verified.
+
+**The acceptance specs** (`e2e/acceptance/`) run only with `SBR_ACCEPTANCE=1`; `pnpm sweep` and `pnpm compare`
+set it themselves.
+
+**The test-rounds spec** runs in the preview, not here: `pnpm e2e:preview` (below).
+
+## The local preview (the production frame)
+
+Owner decision of 2026-12-06: a task that ends with "dev server on a branch" ends with the game behind
+`sk-preview`; the report gives `http://127.0.0.1:4490/preview/`, not the bare port. The bare dev server
+(`pnpm dev`, 5390) stays for tests.
+
+**Start** (dev compose services must run; if not):
+
+    docker compose --env-file ops/.env.dev.example -f ops/compose.dev.yml up -d
+    pnpm preview
+
+Touches: the database `sbr_preview` on 5490 (made when missing; never the development database), the client
+build in development mode (`apps/web/dist`, so "Test a match" works), the game on 3902 (website mode, base path
+`/games/bingo/`, placeholder secret in `e2e/previewConfig.mjs`) and the stand-in on 4490 (`--testers-only`,
+"Coming soon" on). The game comes up a short while after the stand-in. A second `pnpm preview:game-website`
+fails with EADDRINUSE (the game is already there). It runs until stopped, so start it in the background and
+check within minutes that both ports answer. Verified 2026-12-09.
+
+**Who is who** (sign in with `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>`):
+1001 "Preview Admin" (admin area at `#/admin`), 1002 "Preview Tester" (may host and may test), 1003 "Preview
+Member" (plain). The bar above the game switches the member and "Coming soon" without a restart; each browser
+context keeps its own member. The stand-in gives the roles (`--member "Preview Admin:admin"`, `"Preview
+Tester:member:host+tester"`, `e2e/previewStart.mjs`), so nothing is set in the throwaway database: to host
+and to see the admin area, sign in as 1001; as 1002 the tester hosts but has no admin area. Not yet verified
+beyond what `e2e/testRoundsPreview.spec.ts` does with the three.
+
+**Addresses** (hash routes, after `http://127.0.0.1:4490/games/bingo/`): `#/host/<CODE>` the host console,
+`#/match/<CODE>` the player's screen, `#/quicktest` "Test a match" (development build only), `#/admin` the admin
+area. The client has no build badge of its own; tell a stale build by the time of `apps/web/dist/index.html`
+(`ls -l apps/web/dist/index.html`). Not yet verified.
+
+**Matches to look at**
+
+    pnpm preview-matches
+
+Two matches with 19 bots held between rounds ("Preview: you play", "Preview: you watch"; docs/operator-guide.md
+§8b), a few minutes; it prints their addresses; abort the old ones in their consoles (a match is never
+deleted). `pnpm e2e:preview` plays the test-rounds journey against a running preview (starts nothing, leaves
+"Coming soon" on). A match through the API (`devTools: true`, `/bots`, `/start`, `/draw-next`): see
+`playShortRound` in `e2e/testRoundsPreview.spec.ts`. Not yet verified.
+
+**Stop**: Ctrl+C in its terminal; a background start leaves children (tsx, vite, `pnpm`). Stop only what this
+run started: find the PIDs listening on 4490 and 3902 (the output is German, "ABHÖREN")
+
+    netstat -ano -p tcp
+
+then `taskkill //F //T //PID <pid>` for each. Check both ports are free again. Verified 2026-12-09.
+
+**Drop its database** afterwards:
+
+    docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview
+
+Not yet verified (CONTRIBUTING.md "Look at website mode locally" gives it).
+
+**The standalone dev server**: `pnpm dev` (3900 and 5390; the owner's development database). Not for tests.
+
+**The admin app** needs an admin: in the preview 1001; standalone, `docs/operator-guide.md` §4 (first admin).
+
+## On GitHub
+
+**Tiers**: CLAUDE.md "Check tiers". A pull request runs `verify`, the browser specs of what changed
+(`e2e/changedSpecs.ts`), `security`, the kit's scan and CodeQL; the whole browser suite, the image scan, the
+sweep and knip run nightly. **Docs-only detection**: job `changes` in `.github/workflows/ci.yml` (the kit's
+`changes.yml`); Markdown at the root, `docs/**`, `reports/**` and `.github/**/*.md` are docs, except
+`docs/PRIVACY-DATA.md` (`not-docs`, a test reads it). A docs-only change runs `docs` (prettier of the changed
+files and the lychee link check of every `*.md`, offline, so a link to a missing file is red) and `security`;
+the other jobs report as skipped.
+
+**Waiting for a pull request's checks** (once at the end and before every merge, never between pieces)
+
+    gh pr checks <n> --watch > reports/logs/pr-<n>.log 2>&1
+
+Right after the first push it can say "no checks reported": run it once more. Exit 0 when green. Not yet verified.
+
+**Waiting for one run** (needs the full 40-character SHA when found by commit; a short one finds no runs)
+
+    gh run list --branch <branch> --limit 3
+    gh run watch <run id> --exit-status > reports/logs/watch-<run id>.log 2>&1
+
+`gh run list` verified 2026-12-09; the watch not yet verified in this sheet (used in earlier tasks).
+
+**Reading only the failing part of a red run**
+
+    gh run view <run id> --log-failed > reports/logs/run-<run id>.log
+
+Then Grep the file for `FAIL`, `Error`, `the sweep found` or read its tail; never the whole log. Not yet verified.
+
+**After a merge**: `gh run list --branch master --limit 3`; the merge commit's CI and CodeQL must be green
+before the next merge and before the final report; then delete the branch on origin
+(`git push origin --delete <branch>`) and locally (`git branch -d <branch>`). Not yet verified.
+
+## The sweep
+
+Only to reproduce or to re-check; the full sweep is GitHub's (`.github/workflows/sweep.yml`: three parts by
+`SK_SWEEP_SHARD=i/3`, nightly on master, about 30 min a part, job timeout 240 min).
+
+**Full sweep on GitHub, on a branch**
+
+    gh workflow run sweep.yml --ref <branch>
+
+**Targeted re-check on GitHub** (inputs `checks`: a comma list of `probe`, `floors`, `axe`, `contrast`; `screens`:
+full screen names)
+
+    gh workflow run sweep.yml --ref <branch> -f checks=probe,floors,axe -f screens=<names>
+
+Read a red run with `gh run view <id> --log-failed > reports/logs/<name>.log`, then the lines after "the sweep
+found". A size or spacing fix re-checks `probe,floors,axe` (Bingo's own text rules ride on the axe step); a
+colour fix `contrast` only (docs/concepts/fit-audit.md "A narrowed re-check"). Not yet verified in this sheet.
+
+**A narrowed local sweep** (about 22 min for six screens; own test server and database)
+
+    SBR_SWEEP_SCREENS=<names> SBR_SWEEP_SIZES=<WxH,…> SBR_SWEEP_FONTS=16 SBR_SWEEP_CHECKS=probe,floors,axe pnpm sweep --reporter=dot > reports/logs/<name>.log 2>&1
+
+One part of the full run: `SK_SWEEP_SHARD=1/3 pnpm sweep`. Touches: 3901, 5392, `sbr_e2e`. Verified 2026-12-09.
+
+## sk-compare and review pictures
+
+**sk-compare** (before/after pictures of a kit adoption, for the owner)
+
+    pnpm exec sk-compare --game bingo --build "pnpm build" --base origin/master --run "pnpm compare e2e/acceptance/compareScreens.spec.ts" --root C:/Users/weudl/sbr-review/<name>/compare
+
+`--run` must name the spec file (or give `--capture <files>`): without either the run is refused before anything
+is cloned. Touches: a plain clone of `--base` under the temp folder (never a git worktree), the test server and
+database of `pnpm compare` (3901, 5392, `sbr_e2e`), pictures in `--root` (default `C:\Users\<owner>\SeasonalCompare\bingo\<kit
+version>\`). Time: the build twice plus two capture runs, about 20 min. Output: the folder and the count of
+changed screens. After the merge, delete the folder (only folders with the `.sk-compare` marker are deleted):
+
+    pnpm exec sk-compare --clean bingo --root C:/Users/weudl/sbr-review/<name>/compare
+
+Verified 2026-12-09 (kit v0.58.0).
+
+**Review pictures** (the screens at six sizes, light and dark, for the owner; never committed): a Playwright
+script outside the repository (a scratch file, `chromium` from the repository's `@playwright/test`) against the
+running preview: it signs in as 1001 (host), 1002 (a player who taps every number), 1003 (a player who never taps
+and drops out) through the login address above, plays one timed royale with 12 bots and takes each screen at 1280x720,
+1278x629, 1366x768, 1920x950, 1915x1008 and 390x844, as `<screen>-<w>x<h>-<theme>.png` in
+`C:\Users\weudl\sbr-review\<name>\`. If it fails it aborts its match (never deleted). A full-length royale takes
+a while: check its log within minutes. The folder is outside the repository (`reports/screens/` is git-ignored and only
+`reports/screens/latest/` stays). The script is not in the repository; the 2026-12-09 one took 96 pictures
+(8 screens). The repository uses no orphan branch for pictures. Not yet verified as a repository command.
+
+## Ops and installer tests
+
+The installer and ops tests are bash for Linux; they run on GitHub or in a Linux shell, not on Windows under
+Git Bash. `bash ops/test/real-site.sh nginx master` and `bash ops/test/real-site.sh caddy master` rehearse the
+website install end to end (docs/operator-guide.md §3 "Rehearsal against the real website"; privileged
+containers, about an hour per mode; output to `reports/logs/real-<mode>.log`, then `grep -E "FAIL|STOP"` it). Not yet
+verified.
+
+**The website route and the identity headers** (the route file in a real nginx and Caddy, forged headers
+included) are a server integration test that starts the containers itself (docker):
+
+    pnpm exec vitest run apps/server/test/websiteRoute.integration.test.ts --reporter=dot > reports/logs/website-route.log 2>&1
+
+Companions: `apps/server/test/routeTrusted.test.ts`, `websiteRules.integration.test.ts`,
+`websiteLogin.integration.test.ts`. Not yet verified.
+
+**Nightly and before a release**: the whole browser suite is `browsers.yml`, the image build and scan `ci.yml`
+on its schedule, knip `knip.yml` (report only). Locally, only on demand: `pnpm exec knip --reporter compact`
+(not yet verified). `pnpm verify`, the whole suite, coverage and the real-site rehearsal are not local checks
+(CLAUDE.md "Check tiers"), unless a GitHub run is red and its log cannot explain why.
