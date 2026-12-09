@@ -172,7 +172,9 @@ the other jobs report as skipped.
 
     gh pr checks <n> --watch > reports/logs/pr-<n>.log 2>&1
 
-Right after the first push it can say "no checks reported": run it once more. Exit 0 when green. Not yet verified.
+Right after the first push it can say "no checks reported" (exit 1): run it once more. Exit 0 when green.
+Redirect it to the file: unredirected it prints the whole table again at every refresh (about 150 lines for
+a docs-only change). Verified 2026-12-09 (PR #102: the first call reported nothing, the second ended green in 2 min).
 
 **Waiting for one run** (needs the full 40-character SHA when found by commit; a short one finds no runs)
 
