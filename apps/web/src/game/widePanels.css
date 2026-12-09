@@ -168,7 +168,7 @@
 }
 
 .interlude--compact .rank-row {
-  min-height: max(var(--sk-floor-row), calc(1.5 * var(--u)));
+  min-height: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
   padding-block: 0;
 }
 

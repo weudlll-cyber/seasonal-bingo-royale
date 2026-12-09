@@ -205,6 +205,9 @@
 /* The viewer's row below the list while the list has it out of view (./Standings). */
 .standings-panel .rank-pinned {
   flex: none;
+
+  /* One row, never a scroller of its own (axe: a scrolling box must be reachable by keyboard). */
+  overflow: visible;
   margin-top: 2px;
   padding-top: 2px;
   border-top: 1px solid var(--sk-color-border);

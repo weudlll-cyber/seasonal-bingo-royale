@@ -132,10 +132,12 @@
   gap: var(--w-gap);
 }
 
-/* Close enough that a long name with its marks and points stays one line. */
+/* Close enough that a long name with its marks and points stays one line; a row is as high as the
+   name's button (the kit's least target) and the gap, so the buttons keep the kit's dense list's
+   clear space whatever the fit. */
 .wide-col .standings-panel .rank-row {
   gap: var(--w-gap);
-  min-height: max(var(--sk-floor-row), calc(1.5 * var(--u)));
+  min-height: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
   padding: 0 var(--w-gap);
 }
 
@@ -215,12 +217,10 @@
   padding-block: 0;
 }
 
-/* The result's buttons stand in one row (picture review of 2026-12-08): their padding and gap
-   are steps of the scale, their text the scaled body type, their height the touch target. */
-.wide .end-actions {
-  flex-wrap: nowrap;
-}
-
+/* The result's buttons stand in one row where they fit (picture review of 2026-12-08): their
+   padding and gap are steps of the scale, their text the scaled body type, their height the touch
+   target. Where they do not (a large font), the row wraps and no button is cut (sweep of
+   2026-12-09). */
 .wide .end-actions > .sk-btn {
   padding-inline: calc(0.75 * var(--u));
 }

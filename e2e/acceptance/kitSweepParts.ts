@@ -23,7 +23,8 @@ export const TEXT_SIZES: readonly IntendedPart[] = [
     decision: 'owner decision of 2026-11-01',
   },
   {
-    selector: '[data-testid^="owner-cell-"], .watch-card .cell-num',
+    // A watched card's number is the text of its cell (a season's badge puts it in `.cell-num`).
+    selector: '[data-testid^="owner-cell-"], .watch-card [data-tone] span',
     decision: 'owner decision of 2026-12-08 (card numbers at the kit floor, K155)',
   },
   // The arena look's captions (the kit's `sk-caption`, K147) and small balls: 14 px at least (owner
