@@ -593,10 +593,10 @@ What follows from it:
 
 ## 20. The kit's floors and switch points only (K155 of 2026-12-08)
 
-Kit rule K155 (owner decision of 2026-12-08): a game has no rule of its own for a particular window size or text size; only the kit's shared switch points and its two choices (`foldBelow`, `--sk-dock-low-height`). With it:
+Kit rule K155 (owner decision of 2026-12-08): a game has no rule of its own for a particular window size or text size; only the kit's shared switch points and its two choices (`foldBelow`, `--sk-dock-strip-height`; `--sk-dock-low-height` until kit v0.58.0). With it:
 
 - **Card numbers.** The floor of 2026-11-20 (16 px for card numbers, §6) is replaced by the kit's text floor (`--sk-floor-text`, 14 px at the browser's default font) for every card number, own and watched alike (owner decision of 2026-12-08). It is a floor only: where a cell has room its number is larger. No kit wish for a card-number floor.
 - **Cells.** The 42 px cells above the chat strip (K18, §8) are gone: every cell keeps the kit's 44 px target.
 - **The switch.** The phone layout is the kit's `useDockView` (900 px wide and landscape for the desktop); Bingo's 960 px, 640 px and 480 px widths, the 800 px and 568 px heights and its container widths (46rem, 48rem, 34rem) are gone (docs/concepts/arena-look.md "The kit's fit and switch points only"). A large font no longer stacks a desktop's match screens; the kit's fit makes the room.
 - **The checks.** `./fitProbe` holds every card number against 14 px times the font scale; the sweep declares the cards' numbers as sized by their cells, at the kit's floor (`e2e/acceptance/kitSweepParts.ts`), and no target below 44 px. The sweep's `edges` are the kit's switch points: 899x600, 1280x759 and 1599x950, with the owner's 1278x629 (`e2e/acceptance/kitSweep.ts`).
-- **What the kit cannot do yet** (kit wishes, docs/MORNING.md): a fit by width (on a phone at a 32 px font the own card may be wider than the window), a height step for the phone layout (every phone now shows the ball without the drum, and a low phone keeps the tap hint), a per-screen strip height (the result page keeps the kit's strip), and the export of `FIT_FLOORS` from the package's entry.
+- **What the kit could not do yet** (kit wishes, docs/MORNING.md): a fit by width, a fit that grows, a per-screen strip height and the export of `FIT_FLOORS` came with kit v0.58.0 (K158, K159; docs/concepts/kit-adoption.md §26). Still open: a height step for the phone layout (every phone now shows the ball without the drum, and a low phone keeps the tap hint).

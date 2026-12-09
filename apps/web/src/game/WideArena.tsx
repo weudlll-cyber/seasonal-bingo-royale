@@ -82,12 +82,16 @@ export function WideArena(props: WideArenaProps): ReactElement {
       ? 'round'
       : 'pause';
   const withCard = moment !== 'result' || hasResultCard(seen);
-  // Fitted again whenever what stands on the screen may have changed.
+  // Fitted again whenever what stands on the screen may have changed. It does not grow above 1
+  // (`grow: false`, kit v0.58.0, K158): at a fit of 1.35 (1280x720) the columns, which are shares of
+  // the window, no longer held their parts (the caption of "Last numbers" in three lines under the
+  // ball, the own standings row cut, the result's buttons on two rows, a sideways scroll). A
+  // finding for the kit in docs/concepts/kit-adoption.md §26.
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
     `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`,
     true,
-    { afterFonts: true },
+    { afterFonts: true, grow: false },
   );
   return (
     // data-seq: the server's event number this screen shows (the play-through compares it).

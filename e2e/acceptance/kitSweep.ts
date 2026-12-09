@@ -56,10 +56,10 @@ const sizeOf = (name: string): Size => {
 
 // The owner's window (1920×1080 at 150 % without the browser's bars) and one size just below
 // each switch of the layout (the tighter side, K129), all the kit's since K155 (2026-12-08): the
-// desktop view from 900 wide, the chat strip's height under 760 and the header's account chip
-// under 1600.
+// desktop view from 900 wide and the header's account chip under 1600. The chat strip's height
+// has no step at 760 px any more (one property at every height, kit v0.58.0, K159).
 const OWNER = sizeOf('1278x629');
-const EDGES = [OWNER, ...['899x600', '1280x759', '1599x950'].map(sizeOf)];
+const EDGES = [OWNER, ...['899x600', '1599x950'].map(sizeOf)];
 
 const listOf = (name: string): string[] | null => {
   const value = process.env[name];
