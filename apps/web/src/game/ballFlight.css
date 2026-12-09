@@ -31,7 +31,12 @@
 .arena-look.wide .arena-machine {
   --slot-w: max(0px, calc(100cqw - 2 * var(--g) - var(--sk-space-1)));
   --last-cap: calc(2.5 * var(--u));
-  --last-ball: min(var(--last-cap), calc((var(--slot-w) - 1.4 * var(--u)) / 5));
+  /* Never smaller than its two lines of text (letter over number, the kit's text floor each). */
+  --last-min: calc(2 * var(--sk-floor-text));
+  --last-ball: max(
+    var(--last-min),
+    min(var(--last-cap), calc((var(--slot-w) - 1.4 * var(--u)) / 5))
+  );
   --last-row: 0px;
 }
 
@@ -85,7 +90,7 @@
    drawing. Every column follows the kit's fit, so this never changes with the window. */
 .wide-grid:not(:has(.own-cards)) .arena-machine,
 .wide-console .arena-machine {
-  --last-ball: min(var(--last-cap), calc((100cqw - 1.4 * var(--u)) / 5));
+  --last-ball: max(var(--last-min), min(var(--last-cap), calc((100cqw - 1.4 * var(--u)) / 5)));
 }
 
 :is(.wide-grid:not(:has(.own-cards)), .wide-console) .arena-machine-slot {

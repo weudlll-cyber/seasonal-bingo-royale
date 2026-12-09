@@ -44,6 +44,10 @@ At 1278x629 the arena stays below 1 (0.958; 0.934 on the player out): the height
 
 Left open as the kit finding, no `allow` exemption, no game rule (kit-adoption.md §26 finding 3). In this round only the findings at the default, 20 and 24 px fonts count; they must be zero.
 
+**The Sweep 48378286077 on `18f6260`** (CI 48378293956 and CodeQL 48378293600 green): 74 findings in all, **73 at 32 px (Sweep 48279819415: 90)** and **one at the default font**: `standalone-player-classic` 1024x600 16 px, "text covered" on the small balls of "Last numbers" (the side column came out narrower than a ball needs once the standings column took its content width). Fixed: a small ball is never smaller than its two lines of text (`ballFlight.css`, `--last-min`, twice the kit's text floor). Re-checked locally, only what it can change: the narrowed sweep (`player-classic`, `player-royale` at 1024x600, 1278x629, 1920x950, 16 px; probe, floors, axe): 9 passed, the audit test clean; `playColumns` and `playerFit` once more.
+
+The 73 findings at 32 px, by screen (all light): standalone spectator (4 players) 7, spectator (1) 8, player royale 10, player classic 5, results player 6, interlude player 6, results spectator 2, interlude spectator 2, console round 4; website player royale 3, player classic 5, spectator 4, results console 2, results divider console 2, interlude console 1, results spectator 1, results divider player 1, interlude player 1, results player 1, interlude spectator 1. Kinds: the clipped fitted root at the fit's floor (1024x600 to 1599x950), the page scrolling sideways and the own card outside the window on phones (390x844, 320x568): the kit finding.
+
 ### Local checks (no full run)
 
 - Typecheck (web and e2e), lint and format of the touched files; web unit tests: 80 files passed.
