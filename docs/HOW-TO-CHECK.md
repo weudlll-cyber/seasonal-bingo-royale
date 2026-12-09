@@ -213,6 +213,10 @@ before the next merge and before the final report; then delete the branch on ori
 waiting, one blocking call. **Master moved on while the branch ran**: `git merge origin/master` into the work
 branch (never a rebase); in a Markdown table both rows of a conflict stay. Verified 2026-12-09.
 
+**A new assertion must fail once** before its fix: set the fix aside with `git stash push -- <file>`, run the one spec,
+read the failing lines with `rg -n "Error:|^    \+ " <log>`, then `git stash pop`. **Is a kit tag out?**
+`git -C ../seasonal-kit ls-remote --tags origin v0.59.0` (read only; no output means no tag). Verified 2026-12-09.
+
 ## The sweep
 
 Only to reproduce or to re-check; the full sweep is GitHub's (`.github/workflows/sweep.yml`: three parts by

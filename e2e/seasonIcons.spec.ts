@@ -75,6 +75,25 @@ const coveredNumbers = (page: Page, cards: string) =>
       const h = Math.min(t.bottom, b.bottom) - Math.max(t.top, b.top);
       return w > 0.5 && h > 0.5 ? `${w.toFixed(1)}x${h.toFixed(1)} px` : null;
     };
+    // A badge reaches past its own cell (a mark over the neighbouring ball, 2026-12-09).
+    const outside = (icon: Element) => {
+      const own = icon.closest('[data-marked]');
+      // A watched card's cell may stand in a wider grid column: that column is its room.
+      const track = parseFloat(
+        getComputedStyle(own?.parentElement ?? icon).gridTemplateColumns.split(' ')[0] ?? '',
+      );
+      const cell = own?.getBoundingClientRect();
+      const b = icon.getBoundingClientRect();
+      const room = cell !== undefined && track > cell.width ? (track - cell.width) / 2 : 0;
+      if (cell === undefined || !icon.classList.contains('cell-season-badge')) return null;
+      const past = Math.max(
+        cell.left - room - b.left,
+        b.right - cell.right - room,
+        cell.top - b.top,
+        b.bottom - cell.bottom,
+      );
+      return past > 0.5 ? `${past.toFixed(1)} px outside its cell` : null;
+    };
     const covered: Covered[] = [];
     let measured = 0;
     const cardList = [...document.querySelectorAll<HTMLElement>(selector)];
@@ -84,7 +103,7 @@ const coveredNumbers = (page: Page, cards: string) =>
         const text = numberOf(icon);
         if (text === undefined) continue;
         measured += 1;
-        const hit = overlap(icon, text);
+        const hit = overlap(icon, text) ?? outside(icon);
         if (hit !== null)
           covered.push({
             card: card.dataset.testid ?? card.className,

@@ -1,5 +1,22 @@
 # Morning sheet
 
+## 2026-12-09/10, night chain (`fix/kit-0.57.1`, draft PR #101; head at the start `cdacd59`)
+
+Status of the chain, kept current after every piece. No merge, no tag, no release, no server update; the ten identity headers are unchanged.
+
+### Done
+
+- **Piece 1, season marks inside their cell** (2026-12-09, evening). The season badge of a watched card's cell no longer reaches into the gap or the next cell: its width is half of the cell's room less the number, no least size (`arenaCards.css`, `wideCards.css`; was 0.5 rem at least and 1 px past the number). The own card's check badge keeps its corner (4 px out, inside the 6 px gap): inside the cell it covered a number at 390x844 (`seasonIcons`). New assertion in `e2e/seasonIcons.spec.ts`: a badge box lies inside its cell (or its grid column on the wide cards); it failed first (2 to 4 px out at six sizes), then passed. A small "Last numbers" ball is at least 1.5 text floors wide (`ballFlight.css`; with 2 floors the own card's check covered a number by 0.6 px at 1280x720 and 24 px).
+  Local: `seasonIcons` (the own and the watched cards at the six sizes and 24 px), `playColumns` and `playerFit` passed in Chromium, light and dark where they cover both; the narrowed sweep `player-classic` at 1024x600 and 1278x629 (probe, floors, axe) passed, 9 of 9.
+
+### Running
+
+- Piece 2: kit v0.59.0 not released at 2026-12-09 21:50 (`git ls-remote --tags` on the kit, read only); checked every 30 minutes until 06:00 Vienna time.
+
+### Open / needs the owner's word
+
+- Nothing yet. The 32 px findings of the Sweep 48378286077 (73) stay open as the Kit finding (v0.59.0).
+
 ## 2026-12-09, afternoon: the arena grows with the kit's fit (addendum 5; `fix/kit-0.57.1`, draft PR #101)
 
 Owner decisions of 2026-12-09 after the review pictures. No merge, no tag, no release. The ten identity headers are unchanged.

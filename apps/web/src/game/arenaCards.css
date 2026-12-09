@@ -213,9 +213,10 @@
    and dot (z-index 1, 2): the dot is inside the ring, the badge on its edge.
    The badge never covers a number (owner finding of 2026-12-07: "3?", "4?"; e2e/seasonIcons.spec):
    it is placed against the number's own box (`.cell-num`), just right of its last digit, and is
-   as wide as the room the number leaves in the cell (the cell is a size container: 100cqw is the
-   cell, 100 % the number), so it reaches into the 2 px gap and the next cell's empty edge, 1.125
-   root steps at most, half a step at least. On a phone and at a large font it shrinks with that room. */
+   as wide as the room the number leaves on its side of the cell (the cell is a size container: 100cqw
+   is the cell, 100 % the number), 1.125 root steps at most, no least size, and never past
+   the cell (2026-12-09: no mark over a neighbouring ball). On a phone and at a large font it shrinks
+   with that room. */
 .arena-look .live-card div[data-marked] {
   container-type: inline-size;
 }
@@ -227,14 +228,15 @@
 .arena-look .live-card .cell-season-badge {
   position: absolute;
   bottom: 45%;
-  left: calc(100% + 1px);
+  left: 100%;
   z-index: 3;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  /* The room: the cell's content less the number, plus its two 2 px borders; the 1 px offset and
-     the 2 px gap leave it 1 px short of a next number as wide. */
-  width: clamp(0.5rem, calc(100cqw - 100% + 4px), 1.125rem);
+  /* The room beside the number, inside its own cell: the number is centred, so the room on a side is
+     half of the cell's content less the number. The badge never reaches
+     the next cell (the review picture of 2026-12-09: a mark over the neighbouring ball). */
+  width: min(1.125rem, calc((100cqw - 100%) / 2));
   aspect-ratio: 1;
   border-radius: 50%;
 }
@@ -243,7 +245,7 @@
    it stuck out past the card's edge (owner decision of 2026-12-06, evening). The cell to its left
    is a different column, so the badge reaches into the gap and over no number. */
 .arena-look .live-card [data-tone='lilac'] .cell-season-badge {
-  right: calc(100% + 1px);
+  right: 100%;
   left: auto;
 }
 

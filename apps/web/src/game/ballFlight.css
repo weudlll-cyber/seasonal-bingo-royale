@@ -31,8 +31,8 @@
 .arena-look.wide .arena-machine {
   --slot-w: max(0px, calc(100cqw - 2 * var(--g) - var(--sk-space-1)));
   --last-cap: calc(2.5 * var(--u));
-  /* Never smaller than its two lines of text (letter over number, the kit's text floor each). */
-  --last-min: calc(2 * var(--sk-floor-text));
+  /* Never narrower than its number plus a margin (the kit's text floor, one and a half times). */
+  --last-min: calc(1.5 * var(--sk-floor-text));
   --last-ball: max(
     var(--last-min),
     min(var(--last-cap), calc((var(--slot-w) - 1.4 * var(--u)) / 5))

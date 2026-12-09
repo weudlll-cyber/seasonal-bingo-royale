@@ -122,9 +122,9 @@
   width: var(--cell-size) !important;
 }
 
-/* The season badge's room: from the round cell's edge to the column's, plus the 2 px gap. */
+/* The season badge's room: from the number's edge to the column's, inside the column. */
 .wide .watch-card.live-card .cell-season-badge {
-  width: clamp(0.5rem, calc((var(--cell-wide) - 100%) / 2 + 1px), 1.125rem);
+  width: min(1.125rem, calc((var(--cell-wide) - 100%) / 2));
 }
 
 .wide .watch-card > div > div > div > span {
