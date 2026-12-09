@@ -65,35 +65,35 @@
    size (above the kit's text floor; 1.75rem grows with the font); when two cards are then
    wider than the window, they scroll sideways inside their row instead of the numbers
    shrinking (fit audit F5). */
-:root[data-view='phone'] .watch-card.live-card {
+:root[data-sk-view='phone'] .watch-card.live-card {
   --card-padding: 0.25rem;
   --cell-size: 1.75rem;
   --cell-font: var(--sk-font-size-body);
   border-radius: var(--sk-radius);
 }
 
-:root[data-view='phone'] .watch-cards.is-following .watch-card.live-card {
+:root[data-sk-view='phone'] .watch-cards.is-following .watch-card.live-card {
   --card-padding: var(--sk-space-1);
   border-radius: var(--sk-radius-card);
 }
 
 /* The cards' column never grows past its box: the row of two scrolls inside it. */
-:root[data-view='phone'] .watch-cards {
+:root[data-sk-view='phone'] .watch-cards {
   grid-template-columns: minmax(0, 1fr);
 }
 
-:root[data-view='phone'] .watch-grid {
+:root[data-sk-view='phone'] .watch-grid {
   max-width: 100%;
   overflow-x: auto;
   justify-content: safe center;
 }
 
-:root[data-view='phone'] .watch-cards:not(.is-following) .watch-grid > :nth-child(n + 3) {
+:root[data-sk-view='phone'] .watch-cards:not(.is-following) .watch-grid > :nth-child(n + 3) {
   display: none;
 }
 
 /* A followed card alone: as large as the own card (./liveCard.css). */
-:root[data-view='phone'] .watch-cards.is-following .watch-card.live-card {
+:root[data-sk-view='phone'] .watch-cards.is-following .watch-card.live-card {
   --cell-size: var(--own-cell-size);
   --cell-font: var(--sk-font-size-body);
 }

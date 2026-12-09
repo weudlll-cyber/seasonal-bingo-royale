@@ -120,25 +120,25 @@
 
 /* The head and the ball stand close: the card below needs the height (owner decision of
    2026-11-30). */
-:root[data-view='phone'] .arena,
-:root[data-view='phone'] .arena-play {
+:root[data-sk-view='phone'] .arena,
+:root[data-sk-view='phone'] .arena-play {
   gap: var(--sk-space-1);
 }
 
 /* The host link and LIVE stand beside the title, which wraps in the room left (owner
    decision of 2026-11-30); only where that is under 5rem they wrap below it at the right
    (never over it, fit audit F14). The progress line is last, at full width. */
-:root[data-view='phone'] .arena > .arena-head {
+:root[data-sk-view='phone'] .arena > .arena-head {
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--sk-space-1);
 }
 
-:root[data-view='phone'] .arena > .arena-head > div:first-child {
+:root[data-sk-view='phone'] .arena > .arena-head > div:first-child {
   display: contents;
 }
 
-:root[data-view='phone'] .arena > .arena-head h1 {
+:root[data-sk-view='phone'] .arena > .arena-head h1 {
   flex: 1 1 5rem;
   min-width: 0;
   margin: 0;
@@ -147,11 +147,11 @@
 }
 
 /* A small control: its words with little room at their sides, its height the button's. */
-:root[data-view='phone'] .arena > .arena-head .sk-btn {
+:root[data-sk-view='phone'] .arena > .arena-head .sk-btn {
   padding-inline: var(--sk-space-1);
 }
 
-:root[data-view='phone'] .arena > .arena-head [data-testid='arena-progress'] {
+:root[data-sk-view='phone'] .arena > .arena-head [data-testid='arena-progress'] {
   order: 1;
   flex-basis: 100%;
   margin: 0;
@@ -159,17 +159,17 @@
 }
 
 /* LIVE goes under the host link where the two do not fit side by side (a large font). */
-:root[data-view='phone'] .arena > .arena-head .sbr-row {
+:root[data-sk-view='phone'] .arena > .arena-head .sbr-row {
   justify-content: flex-end;
   gap: 0.4rem;
   margin-left: auto;
 }
 
 /* A smaller ball than the stacked default, so the card below keeps its height. */
-:root[data-view='phone'] .arena-ball .ball {
+:root[data-sk-view='phone'] .arena-ball .ball {
   --ball-size: 5.5rem;
 }
 
-:root[data-view='phone'] .arena-ticker p {
+:root[data-sk-view='phone'] .arena-ticker p {
   font-size: var(--sk-font-size-small);
 }

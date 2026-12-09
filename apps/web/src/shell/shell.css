@@ -4,20 +4,21 @@
  * @brief  Layout of the player client: the main column under the top bar.
  *
  * Responsibility: a centred main column under the top bar (the kit's header, its look
- *                 ./header.css). On the kit's desktop view (`data-view`, ./AppShell) a live
+ *                 ./header.css). On the kit's desktop view (`data-sk-view`, ./AppShell) a live
  *                 screen (.fit-window: the arena, the running host console) fills the window
  *                 below the bar exactly, so the page does not scroll during a round. The docked
- *                 chat strip's low height (150 px, the kit's token). The maintenance page and
+ *                 chat strip's height (150 px, the kit's property). The maintenance page and
  *                 banner. Colours come from @sbr/ui.
  * Used by:        ./AppShell
  * Spec:           docs/spec/01-game-design.md §13
  */
 
-/* The docked chat strip in a desktop window under 760 px high is 150 px (owner decision of
-   2026-12-06; the kit's token, kit v0.54.0, K142, 100 to 190 allowed). The kit's call slot and
-   the dock's reserve read it themselves; Bingo does not call `callSlot` of its own. */
+/* The docked chat strip is 150 px at every desktop height (owner decision of 2026-12-06, the
+   kit's property since v0.58.0, K159: 100 to 190 allowed, settable per screen; the final result
+   sets its own, ./dock.css). The kit's call slot and the dock's reserve read it themselves;
+   Bingo does not call `callSlot` of its own. */
 :root {
-  --sk-dock-low-height: 150px;
+  --sk-dock-strip-height: 150px;
 }
 
 /* The page column keeps its width whether or not the page needs a scrollbar. Only with
@@ -41,13 +42,13 @@
    inside scroll on their own. Wider than the reading column, so large windows give the cards
    room. On the kit's desktop view (`useDockView`, marked on the root by ./AppShell) only;
    the kit's visible height where the kit gives one (K155 of 2026-12-08). */
-:root[data-view='desktop'] #root:has(.fit-window) {
+:root[data-sk-view='desktop'] #root:has(.fit-window) {
   display: flex;
   flex-direction: column;
   height: var(--sk-visible-height, 100dvh);
 }
 
-:root[data-view='desktop'] #root:has(.fit-window) > .shell-main {
+:root[data-sk-view='desktop'] #root:has(.fit-window) > .shell-main {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -57,7 +58,7 @@
   padding-bottom: var(--sk-space-2);
 }
 
-:root[data-view='desktop'] #root:has(.fit-window) .fit-window {
+:root[data-sk-view='desktop'] #root:has(.fit-window) .fit-window {
   flex: 1 1 auto;
   min-height: 0;
 }

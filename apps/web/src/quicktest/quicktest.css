@@ -35,7 +35,7 @@
   margin-bottom: var(--sk-space-4);
 }
 
-:root[data-view='desktop'] .test-choices {
+:root[data-sk-view='desktop'] .test-choices {
   grid-template-columns: 1fr 1fr;
 }
 
@@ -84,7 +84,7 @@
   min-width: 0;
 }
 
-:root[data-view='desktop'] .seed-grid {
+:root[data-sk-view='desktop'] .seed-grid {
   grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
   align-items: start;
 }

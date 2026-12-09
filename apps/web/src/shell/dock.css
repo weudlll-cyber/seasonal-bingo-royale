@@ -3,7 +3,7 @@
  * @module web/shell
  * @brief  The page around the kit's docked screen (./DockedChat, @seasonal/kit/dock.css).
  *
- * Responsibility: the kit's rules give the strip (190 px, 100 px in a window under 760 px high)
+ * Responsibility: the kit's rules give the strip (100 to 190 px, `--sk-dock-strip-height`)
  *                 or the phone bar and sheet, and a box as high as its container. Here the
  *                 container is the page: while the chat is docked the page is one window high
  *                 (on a phone the visible height, `--sk-visible-height`, so the bar stays above
@@ -11,8 +11,8 @@
  *                 screen a box that fills it. The game area above the strip keeps Bingo's fit
  *                 rules (a live screen, `.fit-window`, fills it, ./shell.css); every other
  *                 screen keeps its height and the area scrolls, so the strip never leaves sight
- *                 and no text goes under a floor. The final result has the low strip at every
- *                 height (2026-12-07). Standalone installs have no dock: today's page.
+ *                 and no text goes under a floor. The final result has the kit's smallest strip
+ *                 (100 px, 2026-12-07). Standalone installs have no dock: today's page.
  * Used by:        ./DockedChat
  * Spec:           docs/concepts/kit-adoption.md §5 B7, §8; docs/concepts/fit-audit.md §8
  */
@@ -54,6 +54,14 @@
 
 .sk-docked-main > * {
   flex: none;
+}
+
+/* The final result (a player's, a spectator's, the host's) gives the game the room: its strip is
+   the kit's smallest (100 px) at every window height; every other screen keeps the shell's
+   (owner decision of 2026-12-07). The kit reads the property on the docked box for the screen it
+   holds (kit v0.58.0, K159), so Bingo needs no override of the kit's own height. */
+.sk-docked:has(.wide-grid--result, .wide-console--result) {
+  --sk-dock-strip-height: 100px;
 }
 
 /* "More below" is shown under the docked chat only (owner decision of 2026-11-24): a standalone

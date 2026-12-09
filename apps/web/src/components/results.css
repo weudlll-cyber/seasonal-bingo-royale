@@ -22,7 +22,7 @@
 }
 
 /* Desktop: one compact line (text, then the button) so the play area keeps its height. */
-:root[data-view='desktop'] .cut-screen {
+:root[data-sk-view='desktop'] .cut-screen {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -155,12 +155,12 @@
 }
 
 /* Phones: the small type size leaves the names room next to icons and points */
-:root[data-view='phone'] .rank-row {
+:root[data-sk-view='phone'] .rank-row {
   font-size: var(--sk-font-size-small);
 }
 
 /* An out row keeps its name and "out in cut K · P pts"; its seasons no longer count. */
-:root[data-view='phone'] .rank-row.is-out .rank-seasons {
+:root[data-sk-view='phone'] .rank-row.is-out .rank-seasons {
   display: none;
 }
 

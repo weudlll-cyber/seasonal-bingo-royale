@@ -61,18 +61,18 @@
   min-width: 0;
 }
 
-:root[data-view='desktop'] .waiting-body:has(> .seasons-overview) {
+:root[data-sk-view='desktop'] .waiting-body:has(> .seasons-overview) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: var(--sk-space-3);
   align-items: start;
 }
 
-:root[data-view='desktop'] .waiting-body > .seasons-overview {
+:root[data-sk-view='desktop'] .waiting-body > .seasons-overview {
   grid-column: 2;
   grid-row: 1;
 }
 
-:root[data-view='desktop'] .waiting-body > .waiting-main {
+:root[data-sk-view='desktop'] .waiting-body > .waiting-main {
   grid-column: 1;
   grid-row: 1;
 }

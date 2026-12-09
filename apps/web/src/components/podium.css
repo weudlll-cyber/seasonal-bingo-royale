@@ -74,12 +74,12 @@
    46rem) shows the steps as rows in place order: place, name, note. The name gets the row's
    width first and the note wraps under it; only a name longer than the whole row wraps, at its
    own break points (fit audit F7, §6). */
-:root[data-view='phone'] .podium {
+:root[data-sk-view='phone'] .podium {
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
 }
 
-:root[data-view='phone'] .podium-step {
+:root[data-sk-view='phone'] .podium-step {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -90,35 +90,35 @@
   text-align: left;
 }
 
-:root[data-view='phone'] .podium-step--1,
-:root[data-view='phone'] .podium-step--2,
-:root[data-view='phone'] .podium-step--3 {
+:root[data-sk-view='phone'] .podium-step--1,
+:root[data-sk-view='phone'] .podium-step--2,
+:root[data-sk-view='phone'] .podium-step--3 {
   min-height: 0;
 }
 
-:root[data-view='phone'] .podium-step--1 {
+:root[data-sk-view='phone'] .podium-step--1 {
   order: 1;
 }
 
-:root[data-view='phone'] .podium-step--2 {
+:root[data-sk-view='phone'] .podium-step--2 {
   order: 2;
 }
 
-:root[data-view='phone'] .podium-step--3 {
+:root[data-sk-view='phone'] .podium-step--3 {
   order: 3;
 }
 
-:root[data-view='phone'] .podium-place {
+:root[data-sk-view='phone'] .podium-place {
   font-size: var(--sk-font-size-lead);
 }
 
-:root[data-view='phone'] .podium-name {
+:root[data-sk-view='phone'] .podium-name {
   flex: 1 0 auto;
   max-width: calc(100% - 3rem);
   white-space: normal;
 }
 
-:root[data-view='phone'] .podium-note {
+:root[data-sk-view='phone'] .podium-note {
   margin-left: auto;
 }
 

@@ -18,17 +18,17 @@
   gap: var(--sk-space-2);
 }
 
-:root[data-view='desktop'] .host-lobby {
+:root[data-sk-view='desktop'] .host-lobby {
   column-gap: var(--sk-space-3);
 }
 
-:root[data-view='desktop'] .host-lobby > * {
+:root[data-sk-view='desktop'] .host-lobby > * {
   align-content: start;
 }
 
 /* A fresh layout (owner decision of 2026-12-06): who is there on the left, a compact control
    column on the right; every button at the kit's normal height, no page scroll with the dock. */
-:root[data-view='desktop'] .host-lobby {
+:root[data-sk-view='desktop'] .host-lobby {
   grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
 }
 

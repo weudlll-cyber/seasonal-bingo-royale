@@ -100,12 +100,12 @@
    under it as one line, so neither the name is cut nor the table is wider than the window
    (fit audit F7, F11). The hidden cells leave the accessibility tree with their columns; the
    line under the name carries the same figures. */
-:root[data-view='phone'] .league-table td:not(:first-child),
-:root[data-view='phone'] .league-table thead th:nth-child(n + 3) {
+:root[data-sk-view='phone'] .league-table td:not(:first-child),
+:root[data-sk-view='phone'] .league-table thead th:nth-child(n + 3) {
   display: none;
 }
 
-:root[data-view='phone'] .league-figures {
+:root[data-sk-view='phone'] .league-figures {
   display: block;
 }
 
@@ -127,7 +127,7 @@
   margin: 0;
 }
 
-:root[data-view='desktop'] .league-stats {
+:root[data-sk-view='desktop'] .league-stats {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 

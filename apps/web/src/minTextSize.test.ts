@@ -108,7 +108,7 @@ describe('minimum text size', () => {
     expect(podium).not.toContain('overflow-wrap: anywhere');
     // Rows on the kit's phone view, the one switch of the layout (K155 of 2026-12-08; it was a
     // container width of the game's own, fit audit §6).
-    const rows = /\n:root\[data-view='phone'\] \.podium \{([^}]*)\}/.exec(podium)?.[1] ?? '';
+    const rows = /\n:root\[data-sk-view='phone'\] \.podium \{([^}]*)\}/.exec(podium)?.[1] ?? '';
     expect(rows).toContain('grid-template-columns: minmax(0, 1fr);');
     expect(podium).not.toContain('@container');
   });
