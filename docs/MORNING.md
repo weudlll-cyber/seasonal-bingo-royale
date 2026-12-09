@@ -1,5 +1,59 @@
 # Morning sheet
 
+## 2026-12-09, afternoon: the arena grows with the kit's fit (addendum 5; `fix/kit-0.57.1`, draft PR #101)
+
+Owner decisions of 2026-12-09 after the review pictures. No merge, no tag, no release. The ten identity headers are unchanged.
+
+### The fit, measured before and after (`data-sk-fit-scale`, root box in brackets, preview, light, default font, under the chat strip)
+
+Before (`grow: false` on the arena, `3db7c98` + the Sweep fixes):
+
+| Screen         | 1278x629         | 1280x720        | 1366x768       | 1920x950       | 1915x1008      |
+| -------------- | ---------------- | --------------- | -------------- | -------------- | -------------- |
+| player         | 0.867 (1199x366) | 1 (1201x457)    | 1 (1287x505)   | 1 (1472x687)   | 1 (1472x745)   |
+| host console   | 1.031 (1199x366) | 1.5 (1201x457)  | 1.5 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| spectator      | 0.958 (1199x366) | 1 (1201x457)    | 1 (1287x505)   | 1 (1472x687)   | 1 (1472x745)   |
+| between rounds | 0.867 (1199x366) | 1 (1201x457)    | 1 (1287x505)   | 1 (1472x687)   | 1 (1472x745)   |
+| player out     | 0.934 (1199x366) | 1 (1201x457)    | 1 (1287x505)   | 1 (1472x687)   | 1 (1472x745)   |
+| final result   | 0.6 (1199x416)   | 0.99 (1201x507) | 1 (1287x555)   | 1 (1472x737)   | 1 (1472x795)   |
+
+After (`grow: false` removed, columns from content):
+
+| Screen         | 1278x629         | 1280x720         | 1366x768         | 1920x950       | 1915x1008      |
+| -------------- | ---------------- | ---------------- | ---------------- | -------------- | -------------- |
+| player         | 0.958 (1199x366) | 1.265 (1201x457) | 1.438 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| host console   | 1.031 (1199x366) | 1.5 (1201x457)   | 1.5 (1287x505)   | 1.5 (1472x687) | 1.5 (1472x745) |
+| spectator      | 0.958 (1199x366) | 1.265 (1201x457) | 1.438 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| between rounds | 0.958 (1199x366) | 1.132 (1201x457) | 1.305 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| player out     | 0.934 (1199x366) | 1.196 (1201x457) | 1.329 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| final result   | 0.6 (1199x416)   | 1.079 (1201x507) | 1.219 (1287x555) | 1.5 (1472x737) | 1.5 (1472x795) |
+
+**Does the console grow? Yes, and it did before.** It reached 1.5 at 1280x720 and larger and 1.031 at 1278x629; its two columns have no content-sized minimum (`wideColumns.css`, the console grids stay shares, `minmax(0, …)`), so nothing but the height limits it. The arena was the one that did not grow, and only because of `grow: false` (`WideArena.tsx`, removed).
+At 1278x629 the arena stays below 1 (0.958; 0.934 on the player out): the height of the window, not a column, sets it. The final result there is at the kit's floor of 0.6 at its height (416 px of root box in a window of 629 under the chat strip; the same as before).
+
+### What changed in the columns (no game rule for a window or a text size, K155)
+
+- `WideArena.tsx`: `grow: false` removed (the arena grows like every screen, K158). The right column is no fixed part itself (its standings scroll, and the kit counts a scrolling list's hidden height), so it starts with a zero-height `fit-gauge` marked `data-sk-fit-fixed`, which lets the kit see the column's width (`WideArena.tsx`, `Right`; `wideColumns.css` `.wide-col > .fit-gauge`). Without it a too-wide standings column stayed invisible to the fit and the page scrolled sideways at a 20 px root font (`playerFit`).
+- `wideColumns.css` (new, split from `wideBase.css`, which was 326 lines): the column templates and the card widths come from content: `--own-card-w` (five cells, never under the kit's 44 px target, plus padding and gaps), `--follow-card-w`, `--watch-pair-w` (two watched cards and the gap); side and standings columns are `minmax(min-content, …)`; the round's grids `.wide-grid--round`, the pause's and the result's. The pause's and the result's left columns keep a zero minimum (the patterns line hides itself where it does not fit, `PatternsLine.tsx`); the result's left column counts the three buttons' row (`.wide-grid--result .end-actions`: `flex-wrap: nowrap`, `width: max-content`; the live "Join the call" button made the row 50 to 84 px wider than the column, found in the pictures run).
+- `wideBase.css`: pattern rows `calc(1.4*var(--u)) auto minmax(min-content,1fr) auto` with one-line names, points and "+50 % first"; the standings rows' column `minmax(max-content,1fr)` on the arena only (`.arena.wide .wide-col .standings-panel .rank-list`; the console is untouched).
+- `wideCards.css`: a watched cell is a fifth of the card's width less the gaps (`(100cqw - 8px)/5`; the four 2 px gaps were not counted and the cells spilled 3 px).
+- Watched cards under the chat strip: 318 px in a column of 318 px at 1278x629 (the owner's window, as before), 472 px in a column of 637 px at 1920x950 (were 330 in 639).
+- **`grow: false` left: none.** No other screen had one.
+
+### The 32 px root font (Sweep 48279819415)
+
+Left open as the kit finding, no `allow` exemption, no game rule (kit-adoption.md §26 finding 3). In this round only the findings at the default, 20 and 24 px fonts count; they must be zero.
+
+### Local checks (no full run)
+
+- Typecheck (web and e2e), lint and format of the touched files; web unit tests: 80 files passed.
+- Browser specs in Chromium on the migration of the columns: the seven (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `realGame`, `verifyMatch`, `chatEmbed`), light and dark where they cover both; after the buttons' row fix `playColumns` and `playerFit` once more.
+- The pictures run found one more fault no spec had (the result with a live "Join the call" button); fixed in `wideColumns.css`, checked in a short royale (fast test rules) at the five sizes: no column overflows.
+
+### Pictures
+
+`C:\Users\weudl\sbr-review\review-2026-12-09\`: 96 new pictures (the old ones deleted, `compare\` kept): the eight screens at 1278x629, 1280x720, 1366x768, 1915x1008, 1920x950 and 390x844, light and dark, from the preview on the working tree. The final result was taken in a short royale. The preview processes (4490, 3902) are stopped.
+
 ## 2026-12-09: kit v0.58.0 and the Sweep of `2777e6e` (`fix/kit-0.57.1`, draft PR #101)
 
 Kit v0.58.0 (tag, b74b633) is taken into the branch in one piece with the fixes of the Sweep 48246957948. Install: `pnpm install --no-frozen-lockfile` after the four pins; no error (the kit's install proof for the tag did not run, nothing failed here). The ten identity headers are unchanged. No merge, no tag, no release.
@@ -11,7 +65,7 @@ Kit v0.58.0 (tag, b74b633) is taken into the branch in one piece with the fixes 
 - **The docked content's tab stop** (K159): the own follower in `DockedChat.tsx` and its focus rule are removed.
 - **`BackToCall`** (K162): `shell/sharedCall.tsx:29`, `callLabel="Join the call"`.
 - **Nothing to do:** the stand-in's figure (no test reads it), the chat's view message (`WebsiteChatFrame`, `DockedChat.tsx:76`), the probe's zoom exemptions (none).
-- **The fit grows** (K158): the host's console grows; the player's and spectator's arena has `grow: false` (`WideArena.tsx:94`), the only use, a kit finding (§26 finding 1: at a fit of 1.35 the window-share columns no longer held the drum, the ball and the standings). The watched cards therefore do not grow on those screens.
+- **The fit grows** (K158): the host's console grows; the player's and spectator's arena had `grow: false` here, replaced the same afternoon by columns from content (the section above).
 
 ### The Sweep 48246957948 on `2777e6e` (fitAudit "the sweep found nothing", three parts)
 
@@ -22,8 +76,8 @@ First run 48183058440 on `4181c79` hung 4 h in the royale (the one-card column b
 ### Local checks (no full run)
 
 - Typecheck (web and e2e), lint and format of the touched files; the web unit tests: 393 passed.
-- Browser specs in Chromium (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `chatEmbed`, `verifyMatch`, `realGame`), light and dark where they cover both. Round 1 on the migration: 14 passed, 1 failed (the own standings row with its rank marker cut at 1280x720 qualification; the fit had grown to 1.35). Rounds 2 and 3 tried columns in steps of the scale; they moved the failure (5 failed) and were dropped. Final round (the seven specs, with `grow: false` on the player's arena): 15 passed, 6 local rounds of browser specs in all.
-- The four watched cards under the chat strip: 318 px in a column of 318 px at 1278x629 (the owner's window), 330 px in a column of 639 px at 1920x950 (1280x720: 330 in 409; 1366x768: 330 in 457; 1915x1008: 330 in 697). They do not grow on the spectator's screen (finding 1).
+- Browser specs in Chromium (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `chatEmbed`, `verifyMatch`, `realGame`), light and dark where they cover both. Round 1 on the migration: 14 passed, 1 failed (the own standings row with its rank marker cut at 1280x720 qualification; the fit had grown to 1.35). Rounds 2 and 3 tried columns in steps of the scale; they moved the failure (5 failed) and were dropped. Final round (the seven specs, with `grow: false` on the player's arena; superseded by addendum 5 above): 15 passed, 6 local rounds of browser specs in all.
+- The four watched cards under the chat strip: 318 px in a column of 318 px at 1278x629 (the owner's window), 330 px in a column of 639 px at 1920x950 (1280x720: 330 in 409; 1366x768: 330 in 457; 1915x1008: 330 in 697). They do not grow on the spectator's screen (before addendum 5, which removed `grow: false`: 472 px in a column of 637 px at 1920x950).
 
 ### Pictures for the owner (never in the repository)
 

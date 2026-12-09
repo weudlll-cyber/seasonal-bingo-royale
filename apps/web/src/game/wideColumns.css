@@ -1,0 +1,138 @@
+/**
+ * @file   apps/web/src/game/wideColumns.css
+ * @module web/game
+ * @brief  The wide match screens' columns: each as wide as its content (owner decision of
+ *         2026-12-09, kit rule K155 and K158).
+ *
+ * Responsibility: the grid templates of the round, the screens between rounds, the result and the
+ *                 console, and the cards' widths they take as the least width of the cards'
+ *                 column. No column is a share of the window alone: the content's own width is
+ *                 its least, so a larger fit of the kit (up to its ceiling) makes the content
+ *                 larger and the columns follow, never overflow, with no size of the window or
+ *                 the font in a rule of the game's own.
+ * Used by:        ./wide.css (@import)
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "Scaling rules"
+ */
+
+.arena.wide {
+  /* What the cards' column needs, from the cards' own cells (./wideCards.css): a watched card's
+     cell is its room or its number's share, five of them, the gaps and the padding; the pair side
+     by side; the own card as the single-card rule below has it; a followed card's columns are 1.6
+     cells wide. The columns below take these as their least width, so a larger fit makes the
+     cards larger and the column follows (the kit's fit stops where the width no longer fits). */
+  --watch-cell-size: max(
+    var(--watch-cell),
+    calc(
+      1.45 *
+        max(
+          var(--sk-floor-text),
+          min(var(--sk-fit-font-size-body), calc((var(--watch-cell) - 4px) / 1.45))
+        ) +
+        4px
+    )
+  );
+  --watch-pair-w: calc(2 * (5 * var(--watch-cell-size) + 8px + 2 * var(--w-gap)) + var(--w-gap));
+  --own-card-w: calc(5 * max(var(--own-cell), var(--sk-hit-target)) + 4.5 * var(--u));
+  --follow-card-w: calc(8 * max(var(--own-cell), var(--sk-hit-target)) + 2 * var(--u));
+}
+
+/* The columns share the width, none narrower than its content (a larger fit makes the content
+   larger and the columns follow, never overflow): the left column's patterns are one row each
+   (their least width is the row's: ./wideBase.css, the pattern rows), the standings never
+   narrower than their widest row (rows never wrap), the cards' column never narrower than its
+   cards (--watch-pair-w and the others above: given, never read from the cards, whose box
+   contains its width (./arena.css), so fit-content() saw no content and made the column 0 px
+   wide, CI realGame on 4181c79). */
+.wide-grid--round {
+  grid-template-columns:
+    minmax(min-content, 0.8fr)
+    minmax(var(--watch-pair-w), 1.6fr)
+    minmax(min-content, 1fr);
+}
+
+.wide-grid--round:has(.own-cards) {
+  grid-template-columns:
+    minmax(min-content, 0.8fr)
+    minmax(var(--own-card-w), 1.6fr)
+    minmax(min-content, 1fr);
+}
+
+.wide-grid--round:has(.watch-cards.is-following) {
+  grid-template-columns:
+    minmax(min-content, 0.8fr)
+    minmax(var(--follow-card-w), 1.6fr)
+    minmax(min-content, 1fr);
+}
+
+/* A player with one card: the middle exactly as wide as the card needs, the rest for the left
+   column, so the patterns are one line each. */
+.wide-grid--round:has(.own-cards > .live-card:only-of-type) {
+  grid-template-columns:
+    minmax(min-content, 1.3fr)
+    var(--own-card-w)
+    minmax(min-content, 1fr);
+}
+
+/* The right column's width gauge (WideArena.tsx, Right): as wide as the column, no height, and
+   the column's gap after it taken back. */
+.wide-col > .fit-gauge {
+  display: block;
+  width: 100%;
+  height: 0;
+  margin-block: 0 calc(-1 * var(--w-gap));
+}
+
+/* The screens between rounds and the result: the cards' column as wide as its cards and the
+   standings' as wide as their rows; the left column keeps no least width, its patterns line shows
+   itself only where it fits (../components/PatternsLine.tsx), so its one-line text must not
+   count. */
+.wide-grid--pause {
+  grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(var(--watch-pair-w), 1.35fr)
+    minmax(min-content, 1fr);
+}
+
+.wide-grid--pause:has(.own-cards) {
+  grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(var(--own-card-w), 1.35fr)
+    minmax(min-content, 1fr);
+}
+
+.wide-grid--pause:has(.watch-cards.is-following) {
+  grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(var(--follow-card-w), 1.35fr)
+    minmax(min-content, 1fr);
+}
+
+/* The result: the three buttons stand in one row, which is the left column's least width (the
+   other texts of the column wrap); the own card's column is as wide as the card. */
+.wide-grid--result {
+  grid-template-columns:
+    minmax(min-content, 1.3fr)
+    minmax(var(--own-card-w), 1fr)
+    minmax(0, 1.1fr);
+}
+
+.wide-grid--result.is-cardless {
+  grid-template-columns: minmax(min-content, 1.3fr) minmax(0, 1.1fr);
+}
+
+.wide-grid--result .end-actions {
+  flex-wrap: nowrap;
+  /* The row counts with its full width: a flex row of unshrinking buttons that may wrap inside
+     lets the column shrink to their longest words (the live "Join the call" made it 50 px short). */
+  width: max-content;
+}
+
+/* The console: the draw machine and the patterns reached (two columns, one line each) take more
+   than the host's controls, which are a button and two short rows. */
+.wide-console {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(0, 1.1fr);
+}
+
+.wide-console--result {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}

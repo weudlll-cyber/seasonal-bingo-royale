@@ -82,16 +82,13 @@ export function WideArena(props: WideArenaProps): ReactElement {
       ? 'round'
       : 'pause';
   const withCard = moment !== 'result' || hasResultCard(seen);
-  // Fitted again whenever what stands on the screen may have changed. It does not grow above 1
-  // (`grow: false`, kit v0.58.0, K158): at a fit of 1.35 (1280x720) the columns, which are shares of
-  // the window, no longer held their parts (the caption of "Last numbers" in three lines under the
-  // ball, the own standings row cut, the result's buttons on two rows, a sideways scroll). A
-  // finding for the kit in docs/concepts/kit-adoption.md §26.
+  // Fitted again whenever what stands on the screen may have changed; it grows up to the kit's
+  // ceiling like every screen (K158), the columns following the content (./wideBase.css).
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
     `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`,
     true,
-    { afterFonts: true, grow: false },
+    { afterFonts: true },
   );
   return (
     // data-seq: the server's event number this screen shows (the play-through compares it).
@@ -234,11 +231,16 @@ function Cards({ live, view, watching, followed, follow }: Seen): ReactElement {
   );
 }
 
-// The standings over the column's height, under a player's short status in a round.
+// The standings over the column's height, under a player's short status in a round. The column is
+// no fixed part of the kit's fit itself (its list scrolls by design, and the fit counts what a
+// scrolling box inside a part hides as the part's own height), so a gauge as wide as the column
+// and no higher than a line stands in for it: where the standings push the column out of the
+// window, the fit sees the width and settles smaller (kit finding in docs/concepts/kit-adoption.md §26).
 function Right(seen: Seen & { readonly status: boolean }): ReactElement {
   const { live, view, owner, watching, follow, status } = seen;
   return (
     <aside className="wide-col wide-right">
+      <span className="fit-gauge" data-sk-fit-fixed aria-hidden="true" />
       {status && owner !== undefined ? (
         <OwnerStatusFor result={live.view} view={view} owner={owner} short />
       ) : null}

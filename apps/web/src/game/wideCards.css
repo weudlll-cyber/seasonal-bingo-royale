@@ -104,14 +104,14 @@
 }
 
 /* A watched card's columns are 1.6 cells wide, the round cell in the middle and a season's icon
-   in the room beside it; never wider than a fifth of the card (each of the four is its own
-   width's container) and never narrower than the cell. */
+   in the room beside it; never wider than a fifth of the card less the four 2 px gaps (each of the
+   four is its own width's container) and never narrower than the cell. */
 .wide .watch-cards:not(.is-following) .watch-card.live-card {
   container-type: inline-size;
 }
 
 .wide .watch-card > div > div {
-  --cell-wide: max(var(--cell-size), min(calc(1.6 * var(--cell-size)), calc(100cqw / 5)));
+  --cell-wide: max(var(--cell-size), min(calc(1.6 * var(--cell-size)), calc((100cqw - 8px) / 5)));
 
   grid-template-columns: repeat(5, var(--cell-wide)) !important;
   justify-content: center;

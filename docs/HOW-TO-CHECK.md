@@ -154,6 +154,21 @@ then `taskkill //F //T //PID <pid>` for each. Check both ports are free again. V
 
 Not yet verified (CONTRIBUTING.md "Look at website mode locally" gives it).
 
+**A client change in a running preview** needs no restart: rebuild the client in development mode and reload the
+page: `pnpm --filter @sbr/web exec vite build --mode development` (about 1 s). Verified 2026-12-09.
+
+**Reading the fit** of a match screen: in the page, `document.querySelector('.arena').dataset.skFitScale` is the
+kit's scale (0.6 to 1.5), the box of `#root > .shell-main > .arena` its root box. Under the chat strip, take the
+sizes 1278x629, 1280x720, 1366x768, 1920x950 and 1915x1008. The screens: a round (player, spectator, player out),
+between rounds, the final result, the host console. Verified 2026-12-09.
+
+**A match to look at without a spec** (a script in the scratchpad, not in the repository): sign in as 1002 and 1001
+with `ctx.request`, `POST /matches` with `devTools: true`, `/bots` (`upTo: 12`), `/start` and, in the fast profile
+(`testProfile: 'fast'`), the rounds run short (about 8 minutes to a final result; the full profile about 26). The
+preview does not start a match by its start time: call `/start` yourself. A page that sat in the waiting room
+before `/start` must load the match address again. Abort what you made: `POST /matches/<code>/abort`
+(a match is never deleted). Verified 2026-12-09.
+
 **The standalone dev server**: `pnpm dev` (3900 and 5390; the owner's development database). Not for tests.
 
 **The admin app** needs an admin: in the preview 1001; standalone, `docs/operator-guide.md` §4 (first admin).
@@ -192,6 +207,11 @@ Then Grep the file for `FAIL`, `Error`, `the sweep found` or read its tail; neve
 **After a merge**: `gh run list --branch master --limit 3`; the merge commit's CI and CodeQL must be green
 before the next merge and before the final report; then delete the branch on origin
 (`git push origin --delete <branch>`) and locally (`git branch -d <branch>`). Not yet verified.
+
+**Waiting for a log line** under the command guard: it refuses `until …; do` loops, so a small node script
+(read the file every second, print the line that matches, stop after a limit) in the scratchpad does the
+waiting, one blocking call. **Master moved on while the branch ran**: `git merge origin/master` into the work
+branch (never a rebase); in a Markdown table both rows of a conflict stay. Verified 2026-12-09.
 
 ## The sweep
 

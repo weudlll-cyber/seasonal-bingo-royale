@@ -1,12 +1,13 @@
 /**
  * @file   apps/web/src/game/wideBase.css
  * @module web/game
- * @brief  The match screens on a wide page: the head row's grid and the three columns (owner
- *         decisions of 2026-11-28 and 2026-11-30).
+ * @brief  The match screens on a wide page: the screen's box, the unit and the columns' parts
+ *         (owner decisions of 2026-11-28 and 2026-11-30).
  *
  * Responsibility: the screen fills the window below the top bar, standalone and above the chat
  *                 strip alike: the head row, then columns by the match's moment (round,
- *                 pause, result; the console's own). Only a long list scrolls (the standings;
+ *                 pause, result; the console's own; their widths: ./wideColumns.css; the
+ *                 pattern rows, whose least width is their words', are here). Only a long list scrolls (the standings;
  *                 at the end the placement's list, with its explanation and buttons in view
  *                 under it). The kit's fit scales the screen (`useFitScale('bingo')` on ./WideArena and
  *                 ../host/WideConsole, kit rule K155 of 2026-12-08: no rule of the game's own for
@@ -60,48 +61,6 @@
   min-height: 0;
 }
 
-/* The columns share the width; the left column never narrower than its text needs at its floor
-   (root-font steps, as the text's floor), the standings never narrower than their widest row
-   (rows never wrap: the own row's points were cut at 1280x720 and 1920x950), the cards' column
-   takes the rest. */
-.wide-grid--round {
-  grid-template-columns: minmax(13rem, 0.8fr) minmax(0, 1.6fr) minmax(min-content, 1fr);
-}
-
-/* A player with one card: the middle as wide as the card needs (five cells, never under the kit's
-   44 px target, and the card's padding and gaps), the rest for the left column, so the patterns
-   are one line each. The width is given, never read from the card: the cards' box contains its
-   width (./arena.css), so fit-content() saw no content and made the column 0 px wide, the card
-   spilling over both neighbours (CI realGame on 4181c79). */
-.wide-grid--round:has(.own-cards > .live-card:only-of-type) {
-  grid-template-columns:
-    minmax(0, 1.3fr)
-    calc(5 * max(var(--own-cell), var(--sk-hit-target)) + 4.5 * var(--u))
-    minmax(15rem, 1fr);
-}
-
-.wide-grid--pause {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr) minmax(0, 1fr);
-}
-
-.wide-grid--result {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.1fr);
-}
-
-.wide-grid--result.is-cardless {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr);
-}
-
-/* The console: the draw machine and the patterns reached (two columns, one line each) take more
-   than the host's controls, which are a button and two short rows. */
-.wide-console {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(0, 1.1fr);
-}
-
-.wide-console--result {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-}
-
 .wide-col {
   --sk-scroll-gap: var(--w-gap);
 
@@ -130,6 +89,13 @@
 .wide-col .standings-panel .rank-list {
   grid-auto-rows: max-content;
   gap: var(--w-gap);
+}
+
+/* The arena's standings are as wide as their widest row (the base rule's minmax(0, 1fr) gives the
+   column no least width, so a row was cut at a larger fit); the console's column keeps its share,
+   its patterns beside it have their own least width. */
+.arena.wide .wide-col .standings-panel .rank-list {
+  grid-template-columns: minmax(max-content, 1fr);
 }
 
 /* Close enough that a long name with its marks and points stays one line; a row is as high as the
@@ -246,8 +212,18 @@
 
 /* The pattern rows are as tall as their tick. */
 .arena-look.wide .pattern-rows li {
+  /* The tick's column is the tick's size; a pattern's name, its points and "+50 % first" never break, so the
+     row's least width is its words' (the taken rows' "first: name" may wrap, as before). */
+  grid-template-columns: calc(1.4 * var(--u)) auto minmax(min-content, 1fr) auto;
   padding-block: 0;
   line-height: 1.25;
+}
+
+.arena-look.wide .pattern-name,
+.arena-look.wide .pattern-points,
+.arena-look.wide .pattern-first.pattern-open {
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 .arena-look.wide .pattern-tick {

@@ -58,4 +58,4 @@ Testing (CLAUDE.md, "How we check"; the commands are in [docs/HOW-TO-CHECK.md](d
 
 ## Pull requests and review
 
-Every pull request goes through the [code review checklist](docs/code-review-checklist.md); the PR template links it. Run `pnpm verify` before asking for review.
+Every pull request goes through the [code review checklist](docs/code-review-checklist.md); the PR template links it. The full `verify` runs on GitHub for the pull request, not locally ([CLAUDE.md](CLAUDE.md) "How we check", [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md)): ask for review once its run is green.
