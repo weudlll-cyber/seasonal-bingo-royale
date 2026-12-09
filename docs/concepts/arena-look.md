@@ -272,6 +272,8 @@ A first answer the same evening, `useSpaceScale.ts` (a scale of the game's own f
 
 **Phones.** The own card's cell is 2.2 of the kit's lead size, never under the kit's 44 px target, its number the cell over 2.4 (so the check badge in its corner never covers it), never under the kit's text floor (`apps/web/src/game/liveCard.css`); a followed card the same; two watched cards 1.75 rem with the body size. No window or box measure: up to a 24 px root font five cells fit a 360 px phone; above that the card may be wider than the phone (a kit wish: a fit by width).
 
+**The round's columns** (`apps/web/src/game/wideBase.css`): side, cards and standings share 0.8 / 1.6 / 1, the standings never narrower than their widest one-line row (`minmax(min-content, 1fr)`). A player with one card gets a middle column of the card's own width (five cells, never under the kit's 44 px target, plus padding and gaps); an explicit width, because `fit-content()` and `auto` see no content inside the contained `.arena-cards` and gave a 0 px column.
+
 #### Every game size rule removed (line numbers before, at `4c52284`)
 
 | Rule (before)                                                                                                                                                                    | What it did                                                       | What replaces it                                                                                                 |

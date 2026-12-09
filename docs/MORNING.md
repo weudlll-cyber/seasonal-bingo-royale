@@ -39,7 +39,7 @@ Kit rule K155 (owner decision of 2026-12-08): no game rule for a particular wind
 ### Checks before the push
 
 - Typecheck (web and e2e), lint and format of the touched files; the web unit tests: 393 passed.
-- Browser specs in Chromium, light and dark (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `verifyMatch`, `chatEmbed`): two local rounds. Round 1: 12 passed, 3 failed: the bold own row's points cut by a few px in the round's standings column at 1920x950 (the columns' shares now 0.8 / 1.45 / 1.15), a 360x640 phone's card 30 px below the window (the drum; every phone now shows the ball without it), a check badge 1.5 px over a phone cell's number (the number is the cell over 2.4). Round 2, the five specs the fixes can change: 13 passed.
+- Browser specs in Chromium, light and dark (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `verifyMatch`, `chatEmbed`): two local rounds. Round 1: 12 passed, 3 failed: the bold own row's points cut by a few px in the round's standings column at 1920x950, a 360x640 phone's card 30 px below the window (the drum; every phone now shows the ball without it), a check badge 1.5 px over a phone cell's number (the number is the cell over 2.4). Round 2, the five specs the fixes can change: 13 passed. The first CI (`48183049837` on `4181c79`) failed only in `realGame`: a player with one card had a 0 px middle column (`fit-content()` sees no content inside the contained `.arena-cards`; the rule dates from `232bd9e`), so a click on the card hit the neighbouring columns. Now the middle column is the card's own width (five cells, never under the kit's 44 px target, plus padding and gaps), and the standings column is never narrower than its widest one-line row (`minmax(min-content, 1fr)`, shares 0.8 / 1.6 / 1). Round 3 (`realGame`, `playColumns`, `playerFit`, `layout`): 6 passed, 1 failed (the own standings row cut at 1280x720, before the `min-content` column). Round 4 (`playColumns`, `playerFit`, `layout`, `chatEmbed`): 12 passed.
 
 ### Lines per touched file (against `4c52284`)
 
@@ -72,7 +72,7 @@ Kit rule K155 (owner decision of 2026-12-08): no game rule for a particular wind
 | `apps/web/src/game/seasonsOverview.css`   | 80     | 78    |
 | `apps/web/src/game/watch.css`             | 109    | 99    |
 | `apps/web/src/game/wide.css`              | 16     | 16    |
-| `apps/web/src/game/wideBase.css`          | 261    | 261   |
+| `apps/web/src/game/wideBase.css`          | 261    | 265   |
 | `apps/web/src/game/wideCards.css`         | 159    | 151   |
 | `apps/web/src/host/host.css`              | 269    | 265   |
 | `apps/web/src/host/hostLobby.css`         | 61     | 57    |
