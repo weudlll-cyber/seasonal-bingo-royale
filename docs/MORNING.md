@@ -12,9 +12,13 @@ Status of the chain, kept current after every piece. No merge, no tag, no releas
 - **Piece 2, kit v0.60.1 taken** (2026-12-10; tag v0.60.1, commit 508cbb8; K167 and K168 with it). One adoption: v0.59.0 was in for a short while (commit 6aaddf5) and is replaced; v0.60.0 was never taken alone. The four pins moved, `pnpm install --no-frozen-lockfile` ran without error. The migration for a game that follows K155 is nothing: no media query on a size, no zoom, scale or size rule of Bingo's own, no `overflow: hidden` that hides a few px (the ones left are structural; docs/concepts/kit-adoption.md §27). Local: typecheck of web and e2e, lint of the touched files, web unit tests 80 files, 393 tests passed.
 - **The sweep's second step** (new): the owner's Windows 150 % windows, 1280x630 and 1279x663 at a pixel ratio of 1.5, default font, same screens, own log (`SBR_SWEEP_DPR`, `e2e/acceptance/kitSweep.ts`, `.github/workflows/sweep.yml`). A local run of one screen (`standalone-player-royale`) passed, 9 of 9.
 
+- **Piece 3, first check** (Sweep 48444539952 on `606cfd2`; CI 48444538738 and CodeQL 48444538124 on the same head): 68 findings, **52 at the default font** (`fitScrolls`: result, interlude and spectator screens in the low windows and the two 150 % windows) and 16 at 32 px (standalone player royale 4, interlude player 4, results player 4, player classic 4). The default-font ones are reproduced and treated in docs/concepts/kit-adoption.md §27: the result's list (fixed in Bingo, `WidePlacement`), and the kit's height rounding that put every arena screen at the floor of 0.6 (Kit finding below, with a workaround in Bingo). The sweep's 150 % windows ran (26 lines); they show the same kind of finding.
+- **Kit finding (v0.60.1), the height never fits** and **Kit finding (v0.60.1), settled scales lower than the room and not monotone**: screen, window, measured values and file lines in docs/concepts/kit-adoption.md §27 points 2 and 3. Bingo's workaround (`self` false, 1 px reserve in `shell.css`) is documented there and removable.
+- `e2e/playerFit.spec.ts` reads the view from `data-sk-view` (a 24 px root font on a 1280x720 window is the phone layout since K167).
+
 ### Running
 
-- Piece 3, the one check on the final head: CI, CodeQL, the full Sweep (all fonts, the kit's check sizes, the two 150 % windows).
+- Piece 3, the re-check of the named screens after these fixes, on GitHub, then piece 4.
 
 ### Open / needs the owner's word
 

@@ -224,9 +224,11 @@ async function checkFit(page: Page, screen: keyof typeof SCREENS): Promise<void>
       await atSize(page, size);
       await atFont(page, font);
       const what = `${screen} ${name} at ${String(font)} px`;
-      // The kit's desktop view (useDockView): 900 wide and landscape.
-      const desktop = size.width >= 900 && size.width >= size.height;
       await settled(async () => {
+        // The kit's view (useDockView, in root-font steps since v0.59.0, K167): the same window is the
+        // phone layout at a large font.
+        const desktop =
+          (await page.evaluate(() => document.documentElement.dataset['skView'])) === 'desktop';
         const p = await probe(page);
         expect(p.smallText, `${what}: text below 14 px`).toEqual([]);
         expect(p.smallCells, `${what}: card numbers below 14 px`).toEqual([]);

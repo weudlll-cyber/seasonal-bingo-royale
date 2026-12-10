@@ -60,7 +60,7 @@ export function WideConsole({
       currentRecap(live.view.recaps, view) !== null);
   const moment = view.finished ? 'result' : between ? 'pause' : 'round';
   // Fitted again whenever what stands on the screen may have changed.
-  const fitted = useFitScale<HTMLDivElement>('bingo', `${String(live.seq)} ${moment}`, true, {
+  const fitted = useFitScale<HTMLDivElement>('bingo', `${String(live.seq)} ${moment}`, false, {
     afterFonts: true,
   });
   return (

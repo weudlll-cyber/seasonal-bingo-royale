@@ -16,9 +16,11 @@
  *                 passed. The kit's `ResultFrame` carries it as a dense panel (`panel={{ level: 3 }}`,
  *                 `dense`, K93; `frameless`, K144, so no card look); ./results.css styles Bingo's
  *                 content.
- *                 In the wide form (owner decisions of 2026-11-28 and 2026-11-30) the frame
+ *                 In the wide form (owner decisions of 2026-11-28 and 2026-11-30) the list
  *                 scrolls in a box of its own with a "More below" sign, and the line on how
- *                 places are decided stands under it, always in view.
+ *                 places are decided stands under it, always in view; its markup is Bingo's
+ *                 own, in the frame's classes, so the kit's fit does not count the whole
+ *                 list (`WidePlacement`, 2026-12-10).
  * Depends on:     react, @seasonal/kit/react (ResultFrame), ./Podium, ./RankRow, ./Playback
  *                 (props), ../game/labels, ../playback, ../shell/session (useScreens), ../types,
  *                 ./results.css
@@ -57,7 +59,10 @@ export function FinalPlacement({
     href: profileHref?.(p.accountId) ?? null,
   });
   const rule = <PlacementRule gameType={result.gameType} />;
-  const frame = (
+  const placings = <RankRows shown={shown} result={result} byId={byId} row={row} />;
+  return wide ? (
+    <WidePlacement rule={rule}>{placings}</WidePlacement>
+  ) : (
     <ResultFrame
       game="bingo"
       panel={{ level: 3 }}
@@ -66,21 +71,49 @@ export function FinalPlacement({
       dense
       frameless
       headline="Final placement"
-      lines={wide ? null : rule}
-      placings={<RankRows shown={shown} result={result} byId={byId} row={row} />}
+      lines={rule}
+      placings={placings}
       // Not fitted (a panel keeps its height), so the signature only names the placings.
       signature={sorted.map((p) => `${p.accountId}:${String(p.place)}`).join(' ')}
     />
   );
-  return wide ? (
+}
+
+// The wide screens: the list is Bingo's own markup in a scrolling box, in the frame's classes and
+// attributes (the same look; the sweep's floor of 7 places reads `.sk-result-first`). The kit's
+// `ResultFrame` marks its first part as a fixed part of the fit and the fit counts a fixed part
+// whole even inside a scrolling box, so 20 places could not fit and the screen scrolled at its
+// floor (kit v0.60, `fitScrolls`, 2026-12-10). Here the list only scrolls; the fit does not count
+// it, and the rule and the buttons under it keep their place (./game/wideBase.css).
+function WidePlacement({
+  rule,
+  children,
+}: {
+  readonly rule: ReactElement;
+  readonly children: ReactElement;
+}): ReactElement {
+  return (
     <>
       <ScrollBox className="final-list" role="region" aria-label="Final placement" tabIndex={0}>
-        {frame}
+        <section
+          className="sk-result"
+          data-testid="result"
+          data-sk-layout="list"
+          data-sk-variant="panel"
+          data-sk-reveal="none"
+          data-sk-density="dense"
+          data-sk-frame="none"
+        >
+          <div className="sk-result-first" data-testid="result-first">
+            <header className="sk-result-head">
+              <h3>Final placement</h3>
+            </header>
+            <div className="sk-result-places">{children}</div>
+          </div>
+        </section>
       </ScrollBox>
       {rule}
     </>
-  ) : (
-    frame
   );
 }
 
