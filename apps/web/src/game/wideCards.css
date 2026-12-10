@@ -64,17 +64,25 @@
   );
 }
 
-/* The own card: 3.25 units a cell, never under a touch target. Its padding is half a step: the
+/* The own card: 3.25 units a cell, never under a touch target. Its padding is a quarter step: the
    card with its feedback line was 3 px higher than the column at 1024x600 (the fit's floor), so
-   that screen scrolled (probe of 2026-12-10, K168's guarantee). */
+   that screen scrolled, and at half a step the player was 2 px high at 1366x768 once the head was
+   shorter (probe of 2026-12-10, K168's guarantee). */
 .wide .arena-cards .own-cards .live-card {
-  --card-padding: calc(var(--sk-space-1) / 2);
+  --card-padding: calc(var(--sk-space-1) / 4);
   --cell-room: var(--own-cell);
   --cell-least: var(--sk-hit-target);
   --cell-share: 2.2;
   --cell-type: var(--sk-fit-font-size-lead);
 
   gap: var(--w-gap);
+}
+
+/* The result card's "Winner's card" switch: the kit's least pointer target (24 px) on the wide
+   screens, so its head is not 88 px high with the heading wrapped above it (1024x600, probe of
+   2026-12-10). */
+.wide .result-card-head > .sk-btn {
+  min-height: var(--sk-min-target);
 }
 
 .wide .own-cards .live-card > div {
@@ -94,7 +102,7 @@
 }
 
 .wide .watch-card.live-card {
-  --card-padding: var(--w-gap);
+  --card-padding: 0px;
   --cell-room: var(--watch-cell);
   --cell-type: var(--sk-fit-font-size-body);
 

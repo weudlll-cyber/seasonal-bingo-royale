@@ -244,3 +244,10 @@
 .wide .host-controls .sbr-stack {
   gap: var(--w-gap);
 }
+
+/* The console's left column is two panels and the form row, 0.5 px more than its box at the
+   fit's settled scale (1278x629: 291.9 of 291.4 px, probe of 2026-12-10): 2 px less between them.
+   The same kit finding as the 2 px margin of `.wide-grid` (docs/concepts/kit-adoption.md §27, point 1). */
+.wide .host-controls {
+  row-gap: calc(var(--sk-space-2) - 2px);
+}

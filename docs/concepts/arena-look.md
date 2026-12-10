@@ -340,6 +340,14 @@ Measured (`e2e/playColumns.spec.ts`, which asserts that the cards fit at every s
 
 The balls stay round and at least as large as their numbers (`e2e/roundCells.ts`).
 
+### The four screens that scrolled at 1024x600 (probe of 2026-12-10)
+
+The sweep on `0ed559b` found four website screens that scrolled at 1024x600 and the default font (website-results-player, website-results-divider-player, website-spectator-4, website-interlude-spectator). Reproduced as the sweep does (website embed with the docked chat strip: box 337 px high, 387 on the result), the causes and Bingo's own fixes, none of them a game size rule (K155):
+
+- **The head row** was 44 px high because "Match settings" was a 44 px target; on the wide screens it is the kit's least pointer target, 24 px (`apps/web/src/game/widePanels.css`, `.wide .match-head .rules-info summary`). The same for the result card's "Winner's card" switch (`wideCards.css`, `.wide .result-card-head > .sk-btn`).
+- **The watched cards (spectator, interlude as a spectator): not closed.** A watched card has no padding now, and the own card's padding is a quarter step (`wideCards.css`). That is not enough: in the preview at 1024x600 the cards' column is 333 px of content in a box of 282 (the fit at its floor of 0.6, `data-sk-fit="scroll"`). A cell below 1.45 of its number's size was tried (1.3, 1.35) and refused: two digits at the text floor are 1.4 of the type size wide, so the ring and the ball no longer hold them (`e2e/roundCells.ts` fails). Left for the Sweep on the kit's v0.60.2, whose fit measures a part that ends flush with the box at the height its content needs.
+- **The host console's left column** was 0.5 px higher than its box at the settled scale once the head was shorter (1278x629): 2 px less between its panels (`wideBase.css`, `.wide .host-controls`). A workaround for kit finding 1 (docs/concepts/kit-adoption.md §27), removed with the kit's fix.
+
 ## Left for the owner
 
 Listed in docs/MORNING.md.
