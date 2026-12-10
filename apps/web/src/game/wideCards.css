@@ -64,9 +64,11 @@
   );
 }
 
-/* The own card: 3.25 units a cell, never under a touch target. */
+/* The own card: 3.25 units a cell, never under a touch target. Its padding is half a step: the
+   card with its feedback line was 3 px higher than the column at 1024x600 (the fit's floor), so
+   that screen scrolled (probe of 2026-12-10, K168's guarantee). */
 .wide .arena-cards .own-cards .live-card {
-  --card-padding: var(--sk-space-1);
+  --card-padding: calc(var(--sk-space-1) / 2);
   --cell-room: var(--own-cell);
   --cell-least: var(--sk-hit-target);
   --cell-share: 2.2;
