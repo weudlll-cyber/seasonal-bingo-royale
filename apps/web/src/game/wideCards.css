@@ -71,7 +71,7 @@
 .wide .arena-cards .own-cards .live-card {
   --card-padding: calc(var(--sk-space-1) / 4);
   --cell-room: var(--own-cell);
-  --cell-least: var(--sk-hit-target);
+  --cell-least: var(--sk-min-target);
   --cell-share: 2.2;
   --cell-type: var(--sk-fit-font-size-lead);
 
@@ -91,7 +91,14 @@
 
 .wide .watch-cards:not(.is-following) .watch-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 1px;
   width: min(100%, calc(40 * var(--u)));
+}
+
+/* Where the column holds all four (./useCardsAcross.ts), they stand in one row. */
+.wide .watch-cards:not(.is-following) .watch-grid[data-across='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, calc(80 * var(--u)));
 }
 
 .wide .watch-card.live-card {
@@ -102,8 +109,11 @@
   border-radius: var(--sk-radius);
 }
 
+/* The rows of a watched card touch (the ring of each ball is inside its cell, so the balls stay
+   apart): a card is 4 px lower, which the two stacked cards of a low window need (owner decision of
+   2026-12-10: the four stay in sight, nothing scrolls). */
 .wide .watch-card > div {
-  gap: 1px !important;
+  gap: 0 1px !important;
 }
 
 /* A watched card's columns are 1.6 cells wide, the round cell in the middle and a season's icon
@@ -148,7 +158,7 @@
 
 .wide .watch-cards.is-following .watch-card.live-card {
   --cell-room: var(--own-cell);
-  --cell-least: var(--sk-hit-target);
+  --cell-least: var(--sk-min-target);
   --cell-share: 2.2;
   --cell-type: var(--sk-fit-font-size-lead);
 }

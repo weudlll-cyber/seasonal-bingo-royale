@@ -122,41 +122,51 @@ interface CompactProps {
 function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactElement {
   const reduced = useReducedMotion();
   const card = plan.cards[index] ?? 'facts';
-  const lead = recapLead(card, recap);
   return (
     <section
       className="sk-panel sk-panel--bare interlude interlude--compact"
       data-testid="interlude"
       aria-label="Round recap"
     >
+      {/* The head is the title alone, one line whatever the card (the longest title next to the
+          buttons wrapped in the narrow column); a card's lead (the cut's count, the climber's way
+          up) stands in the card itself, so the box keeps the height of the tallest card, lead
+          included (owner decision of 2026-12-10: nothing is cut, nothing scrolls). */}
       <header className="interlude-head">
-        <h3>
-          {RECAP_TITLE[card]}
-          {lead === null ? null : <span className="interlude-lead"> · {lead}</span>}
-        </h3>
+        <h3>{RECAP_TITLE[card]}</h3>
+      </header>
+      <div className="interlude-cards" aria-live="polite">
+        {plan.cards.map((each, i) => {
+          const lead = recapLead(each, recap);
+          return (
+            <div
+              key={each}
+              className={`interlude-card${i === index && !reduced ? ' sbr-anim-fade' : ''}`}
+              data-testid={i === index ? `interlude-card-${each}` : undefined}
+              data-current={i === index}
+              aria-hidden={i === index ? undefined : true}
+            >
+              {lead === null ? null : <p className="interlude-lead">{lead}</p>}
+              <RecapCardBody card={each} recap={recap} me={me} compact />
+            </div>
+          );
+        })}
+      </div>
+      <div className="interlude-foot">
+        <p className="interlude-dots" data-testid="interlude-step">
+          <span className="sk-visually-hidden">{recapStep(index, plan.cards.length)}</span>
+          {plan.cards.map((each, i) => (
+            <span
+              key={each}
+              aria-hidden="true"
+              className={i === index ? 'is-current' : undefined}
+            />
+          ))}
+        </p>
         <nav className="interlude-nav" aria-label="Recap cards">
           {steps}
         </nav>
-      </header>
-      <div className="interlude-cards" aria-live="polite">
-        {plan.cards.map((each, i) => (
-          <div
-            key={each}
-            className={`interlude-card${i === index && !reduced ? ' sbr-anim-fade' : ''}`}
-            data-testid={i === index ? `interlude-card-${each}` : undefined}
-            data-current={i === index}
-            aria-hidden={i === index ? undefined : true}
-          >
-            <RecapCardBody card={each} recap={recap} me={me} compact />
-          </div>
-        ))}
       </div>
-      <p className="interlude-dots" data-testid="interlude-step">
-        <span className="sk-visually-hidden">{recapStep(index, plan.cards.length)}</span>
-        {plan.cards.map((each, i) => (
-          <span key={each} aria-hidden="true" className={i === index ? 'is-current' : undefined} />
-        ))}
-      </p>
     </section>
   );
 }

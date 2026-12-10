@@ -345,8 +345,83 @@ The balls stay round and at least as large as their numbers (`e2e/roundCells.ts`
 The sweep on `0ed559b` found four website screens that scrolled at 1024x600 and the default font (website-results-player, website-results-divider-player, website-spectator-4, website-interlude-spectator). Reproduced as the sweep does (website embed with the docked chat strip: box 337 px high, 387 on the result), the causes and Bingo's own fixes, none of them a game size rule (K155):
 
 - **The head row stays 44 px.** A 24 px "Match settings" and a 24 px "Winner's card" switch (min-height, or a negative margin around a 44 px box) closed the result screens, but the sweep's own small-control rule flags a control under 44 px (129x28), and the negative margin makes the control overlap the columns and be cut by the root (Sweep 48530256684 and two narrowed runs). Bingo declares no intended target sizes (`e2e/acceptance/kitSweepParts.ts`), and none was declared without the owner's word. The results screens at 1024x600 passed without the rules in the narrowed run of 2026-12-10 (kit v0.60.2).
-- **The watched cards** have no padding, a gap of 1 px between their rows and between head and rows, and the own card's padding is a quarter step (`wideCards.css`). That gives the spectator at 1278x629 the pixel it lacked (the floor "4 cards in sight" counts a card cut by 1 px as out). **Not closed at 1024x600** (website-spectator-4, website-interlude-spectator): the cards' column is 331 px of content in a box of 282 at the fit's floor of 0.6 (`data-sk-fit="scroll"`). A cell below 1.45 of its number's size was tried (1.3, 1.35) and refused: two digits at the text floor are 1.4 of the type size wide, so the ring and the ball no longer hold them (`e2e/roundCells.ts` fails).
-- **The arena measures its own box** (`self`, `WideArena.tsx`) and `.wide-grid` keeps 2 px free at the bottom (`wideBase.css`), as on v0.60.1: with the arena measuring the docked box the probe found the standings column past the root's edge in the standalone spectator (clipped fitted root, 3 sizes), and with `self` the narrowed sweep passed 9 of 9. The host console measures the docked box again (kit v0.60.2, §28).
+- **The watched cards** have no padding, a gap of 1 px between their rows and between head and rows, and the own card's padding is a quarter step (`wideCards.css`). That gives the spectator at 1278x629 the pixel it lacked (the floor "4 cards in sight" counts a card cut by 1 px as out). **Not closed at 1024x600** (website-spectator-4, website-interlude-spectator; see "The scroll rule of 2026-12-10" below for what is closed and what is not): the cards' column is 331 px of content in a box of 282 at the fit's floor of 0.6 (`data-sk-fit="scroll"`). A cell below 1.45 of its number's size was tried (1.3, 1.35) and refused: two digits at the text floor are 1.4 of the type size wide, so the ring and the ball no longer hold them (`e2e/roundCells.ts` fails).
+- **The arena measures its own box** (`self`, `WideArena.tsx`) and `.wide-grid` kept 2 px free at the bottom (`wideBase.css`; gone again with the scroll rule below, the columns no longer scroll), as on v0.60.1: with the arena measuring the docked box the probe found the standings column past the root's edge in the standalone spectator (clipped fitted root, 3 sizes), and with `self` the narrowed sweep passed 9 of 9. The host console measures the docked box again (kit v0.60.2, §28).
+
+## The scroll rule of 2026-12-10
+
+Owner decision of 2026-12-10, after his test on a Windows display at 150 % (Chrome maximised, the preview's
+bar on top; 1280x630 and 1279x663): the spectator's column of four watched cards had a scrollbar of its own
+and its top line was cut, the host console's middle box scrolled and lost its first line, the standings'
+"Out of the match" lay half under the "More below" sign, and the small drum overlapped "Last numbers".
+
+**The rule.** Only a ranked list may scroll inside its own box, with the kit's "More below": the standings,
+the final placement, the match log, the open match's list of players and the lobby's list of matches. Nothing
+else scrolls and nothing is cut: not the watched cards, not a middle box, not a row of controls, not a text.
+A "More below" sign never covers a heading or half a row: the visible part of a list ends at a whole row
+(`apps/web/src/components/useWholeRows.ts`, which sets the list's `max-height` to the last row that fits,
+and not a row that a heading follows). The four watched cards stay in sight (decision of 2026-11-28). Room
+is found by distributing it (columns from their content, the kit's fit, tokens), never by a scrolling box or a
+size rule of the game's own (K155), and never under the 14 px text floor or the 1.45 cell ratio.
+
+**How it is checked.** `e2e/acceptance/noScroll.ts` lists, on the page as it stands, every box that scrolls and
+is no declared ranked list, the page itself, every text or control that an ancestor clips (a font box may
+stand over a tight line box by 12 % of its height, a control by 1 px), a half row or a heading under the sign;
+`e2e/ownerView.spec.ts` plays complete matches with bots and runs it in every phase, as player (in), player
+out, spectator and host, at the owner's view (the preview page with its bar, device pixel ratio 1.5, 1280x630
+and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHECK.md "The owner's view").
+
+**What changed for it.**
+
+- The columns never scroll (`wideBase.css` `.wide-col`; `WideArena.tsx`, `WideConsole.tsx` no longer use a
+  `ScrollBox` for a column). Without the old scroll the kit's fit measures the part's natural height, so
+  `.wide-grid` lost its 2 px bottom margin (it kept the parts from being flush and the fit went to 1.5).
+- **Four watched cards in one row where the column holds them** (`useCardsAcross.ts`, `wideCards.css`
+  `data-across`): the cards' column is two cards wide at least (`--watch-pair-w`) and four wide at most
+  (`--watch-quad-w`); when the free width reaches four cards the four stand in one row, half as high, so they
+  stay in sight on a low window. At 1280x630 and 1279x663 at 150 % that is the case (a card is 134 px, four are
+  543 px, the column is 539 to 580 px); at 1024x600 the standings need 378 px and the column holds two cards
+  across, two rows. The count is a JS measurement of the column, not a window size, because a percentage inside
+  `repeat(auto-fit, …)` gave 3 + 1. `--pause-news-w` (26 steps) is the news column's least width so that the
+  cards' column, which grows with its max, takes only what is left.
+- **Standings and the final placement end at a whole row** (`useWholeRows`); the host console's right column
+  is as wide as its widest row too (`wideColumns.css`), so "out in cut 2 · 105 pts" is never cut.
+- **The recap's head is the title alone**; its buttons stand with the dots under the cards, and the lead of a
+  card (the cut's count, the climber's way up) stands in the card (`Interlude.tsx` `CompactRecap`), so the box
+  keeps the height of the tallest card and the longest title no longer wraps beside the buttons.
+- **The own card's cell is never under the kit's 24 px pointer target** (`--sk-min-target`, which the fit
+  keeps) instead of the 44 px of a button (`wideCards.css`, `wideColumns.css`): at the fit's floor the card then
+  fits the box's height (it was 284 px in 262 at 1280x630 at 150 %). Buttons keep their 44 px.
+- **The link row between rounds** (the call, the match log) stands under the standings, whose list takes what is
+  left, not under the news column (`WideArena.tsx` `Right`, `WideConsole.tsx`).
+- **The host's middle column**: the hint under "Draw next" has no 1 em margin (30 px), so the abort row is
+  whole (`wideBase.css`).
+- **The open match fills the window** (`.fit-window` on the waiting room and on the host's open console): the
+  joined players are the one list that scrolls (`PlayerPills.tsx`), the host's controls stand close and the
+  abort row is one line (`hostLobby.css`).
+- **A watched card's rows touch** (a gap of 0 in the card, 1 px between the two stacked cards): the ring of each
+  ball is inside its cell, so the balls stay apart.
+- **The log link stands under the standings** in a round too (`WideArena.tsx` `Right`; on the host console
+  under the controls, `WideConsole.tsx` `Round`), so the left column holds the machine, "Last numbers" and the
+  patterns whole.
+- **A classic round's prizes stand in columns** (`wideBase.css` `.prize-rows`: as many as the column is wide,
+  each at least 18 steps) with 2 px of padding, so the list is as low as it can be.
+- **"Last numbers" has the room of its caption** (`ballFlight.css` `--last-cap-h`, `--last-row`): the caption's
+  line was shorter than its 14 px text and the row's height did not count it, so the caption lay over the drum
+  at 1280x630 at 150 % (measured: caption top 181.5, drum bottom 183.0). `noScroll.ts` has a rule for it.
+- **The final placement's column is wider** (`wideColumns.css` `.wide-grid--result`, 1.7 fr): a scroll box's
+  own width does not count into a `min-content` track, so "out in cut 2 · 120 pts" was cut at 1024x600.
+- **Short texts in the host's controls** ("Numbers are drawn every 5.5 seconds." with the mode switch right
+  under it; "Round 2 starts after the pause." for the early start) and a space, not a step, between the
+  sections of the host's left column (`wideBase.css`), so a timed match's pause fits 1024x600.
+- **The standings' least height is the smaller of 11 rem and 11 steps** (`wideBase.css`): scaled by the fit
+  alone it grew with the fit above 1 and pushed the aside out of the window.
+
+**Open: four watched cards at 1024x600 when a card's head has two lines** ("#1 bot-10 · 0 pts · 1 to go" in a
+card 152 px wide): the cards need 331 px of the 282 px the fit's floor of 0.6 leaves. A cell under 1.45 of its
+number's size cannot hold two digits (1.3 and 1.35 were tried and refused, `e2e/roundCells.ts`), one line for
+the head would not close it either (297 px). The check counts these findings separately and does not fail
+(`knownOpen` in `e2e/ownerViewPages.ts`); the question is the owner's (docs/MORNING.md).
 
 ## Left for the owner
 

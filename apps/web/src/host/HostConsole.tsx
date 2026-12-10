@@ -91,9 +91,9 @@ function NarrowConsole({
   readonly ball: BallFeed;
 }): ReactElement {
   return (
-    // fit-window: while the match runs the console fills the window below the top bar.
+    // fit-window: while the match is open or runs the console fills the window below the top bar.
     <div
-      className={`sbr-stack host-console${live.match.status === 'running' ? ' fit-window' : ''}`}
+      className={`sbr-stack host-console${live.match.status === 'running' || live.match.status === 'lobby' ? ' fit-window' : ''}`}
       data-testid="host-console"
       data-seq={live.seq}
     >

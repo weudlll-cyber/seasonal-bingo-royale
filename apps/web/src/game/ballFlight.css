@@ -41,7 +41,8 @@
 }
 
 .arena-look.wide .arena-machine:has(> .arena-machine-slot > .last-numbers) {
-  --last-row: calc(var(--last-ball) + 1.25 * var(--u));
+  --last-cap-h: max(calc(1.1 * var(--u)), calc(1.25 * var(--sk-floor-text)));
+  --last-row: calc(max(var(--last-ball), 2 * var(--sk-floor-text)) + var(--last-cap-h) + 0.15rem);
 
   margin-bottom: var(--last-row);
 }
@@ -72,7 +73,7 @@
 
 .arena-machine-slot > .last-numbers > .sk-caption {
   margin: 0;
-  line-height: calc(1.1 * var(--u));
+  line-height: var(--last-cap-h, calc(1.1 * var(--u)));
 }
 
 /* The ball fills the room beside the drawing (a few pixels left for the speed-window bar under

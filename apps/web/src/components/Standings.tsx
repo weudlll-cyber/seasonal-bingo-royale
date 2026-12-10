@@ -36,6 +36,7 @@ import type { QuickTestResult } from '../types.js';
 import './matchSide.css';
 import { useScreens } from '../shell/session.js';
 import { useScrollHint } from '@seasonal/kit/react';
+import { useWholeRows } from './useWholeRows.js';
 
 interface StandingsProps {
   readonly result: QuickTestResult;
@@ -62,6 +63,7 @@ export function Standings(props: StandingsProps): ReactElement {
   const own = shown.find((p) => p.isOwner);
   const { list, pinned } = useOwnRowOutOfView();
   useScrollHint(list);
+  useWholeRows(list);
   const row = (player: PlayerView, pin = false) => (
     <PlayerRow
       key={player.accountId}

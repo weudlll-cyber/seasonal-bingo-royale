@@ -78,6 +78,13 @@
   box-shadow: var(--sk-shadow-raised);
 }
 
+/* On the wide screens the link to the whole log is a line of text at the kit's least pointer target,
+   24 px (`--sk-min-target`, which the fit keeps), not a 44 px button: the left column of a round with
+   five patterns was 21 px too high at the fit's floor (owner decision of 2026-12-10: nothing is cut). */
+.wide .log-link {
+  min-height: var(--sk-min-target);
+}
+
 .log-link {
   align-self: flex-start;
   padding: 0;
@@ -222,6 +229,14 @@
 
 .interlude--compact p {
   margin: 0;
+}
+
+/* The dots and the buttons in one row under the cards. */
+.interlude-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-1);
 }
 
 .interlude-dots {

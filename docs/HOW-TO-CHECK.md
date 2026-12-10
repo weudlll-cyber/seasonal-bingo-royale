@@ -169,6 +169,55 @@ preview does not start a match by its start time: call `/start` yourself. A page
 before `/start` must load the match address again. Abort what you made: `POST /matches/<code>/abort`
 (a match is never deleted). Verified 2026-12-09.
 
+## The owner's view (nothing scrolls, nothing is cut)
+
+Owner decision of 2026-12-10 (docs/concepts/arena-look.md "The scroll rule of 2026-12-10"): every screen of a
+match is checked the way the owner sees it, with bots, before it is called done. The check is
+`e2e/acceptance/noScroll.ts` (a box that scrolls and is no declared ranked list, the page, a text or control an
+ancestor clips, a half row or a heading under "More below"), driven by `e2e/ownerView.spec.ts` through
+complete matches.
+
+**Run** (the preview must run, "Coming soon" is switched off for the run and on again after it; it starts
+nothing and needs the dev compose services):
+
+    pnpm e2e:preview -g "owner view: royale$" > reports/logs/ov-royale.log 2>&1
+
+The scenarios are `royale`, `royale-watched` (the host is 1002, the spectator 1001), `royale-timed`,
+`classic-timed` and `classic` (host draws / timed draws, royale / classic). Each plays a fast-profile match
+(12 bots) from the lobby through the waiting room, every round running (four numbers drawn) and between
+rounds (every card of the recap, Previous and Next), to the final result, and looks at every phase as the host,
+the player who stays in, and the player out or the spectator, in 6 windows: 1280x630 and 1279x663 in the preview
+page with its bar at a pixel ratio of 1.5 (the owner's Windows 150 %), 1024x600, 1280x720, 1366x768 and
+1920x950 without the bar, light, default font. The game is loaded again at each window's size (a resize
+alone leaves the kit's fit as it was: Kit finding in docs/MORNING.md). **A royale scenario takes about 16
+minutes** (about 80 s per phase and role set); a classic one less. Never run two at once (they share the three
+members and "Coming soon").
+
+**Read it** while it runs: `reports/logs/owner-view-<scenario>.progress` has a line per step,
+`owner-view-<scenario>.log` the findings of each phase as `phase | role | window | [recap card] | finding`
+(empty at the end is a pass), `owner-view-<scenario>.open` the findings that are counted and do not fail (the
+four watched cards at 1024x600, `knownOpen` in `e2e/ownerViewPages.ts`). A finding reads `[testid] scrolls
+H/W` (a box that scrolls by that many px), `<tag> "<text>" clipped by <class>`, `half row: …`. The list reporter
+prints only at the end, so read the files. Before trusting a run, look at one picture: the bar is on top and
+the window is the size it says (`page.screenshot` of the preview page at 1280x630, pixel ratio 1.5 gives
+1920x945).
+
+**One screen, quickly**: hold a match in the phase (the scratchpad scripts of 2026-12-10 did it with the
+drivers of `e2e/ownerViewDrive.ts`: `makeMatch`, `start`, `playRound`, `nextRound`; wait about 10 s after
+`start`, its countdown) and run `checkPhase` from `e2e/ownerViewPages.ts` for the role. A client change needs
+no restart: rebuild (`pnpm --filter @sbr/web exec vite build --mode development`, with `NODE_ENV=development`
+in the environment) and run the check again.
+
+**Things that cost time** (written down so nobody searches again): a stopped Playwright run leaves its
+child `node` process (and the matches it made, running) behind: find the PIDs whose command line holds
+`preview.config.ts` and `taskkill //PID <pid> //F //T`, then abort the matches (`POST /matches/<code>/abort`;
+never delete). Git Bash turns an argument that starts with `#/` into a path: pass a route as `match/CODE` and
+add the `#/` in the script. Code that runs in the page (`page.evaluate`) is compiled by tsx with `keepNames`,
+which puts a `__name` helper into it: a debugging runner outside Playwright's own transform must define
+`globalThis.__name = (f) => f` in the page (an init script, so it survives a reload). A `MutationObserver` on
+a list that appends a probe to the same list observes itself and freezes the page: probes go in the column,
+or the observer's records are taken after each run (`useWholeRows`).
+
 **The standalone dev server**: `pnpm dev` (3900 and 5390; the owner's development database). Not for tests.
 
 **The admin app** needs an admin: in the preview 1001; standalone, `docs/operator-guide.md` §4 (first admin).

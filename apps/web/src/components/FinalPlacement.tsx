@@ -29,7 +29,7 @@
  * Spec:           docs/spec/01-game-design.md §3a.2, §7.5, §13
  */
 import { ResultFrame, ScrollBox } from '@seasonal/kit/react';
-import type { ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
 
 import type { PlaybackProps } from './Playback.js';
 import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
@@ -37,6 +37,7 @@ import { prizeName } from '../game/labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult, Season } from '../types.js';
 import { useScreens } from '../shell/session.js';
+import { useWholeRows } from './useWholeRows.js';
 import './results.css';
 
 type Placed = QuickTestResult['players'][number];
@@ -92,9 +93,17 @@ function WidePlacement({
   readonly rule: ReactElement;
   readonly children: ReactElement;
 }): ReactElement {
+  const list = useRef<HTMLDivElement>(null);
+  useWholeRows(list);
   return (
     <>
-      <ScrollBox className="final-list" role="region" aria-label="Final placement" tabIndex={0}>
+      <ScrollBox
+        className="final-list"
+        role="region"
+        aria-label="Final placement"
+        tabIndex={0}
+        boxRef={list}
+      >
         <section
           className="sk-result"
           data-testid="result"

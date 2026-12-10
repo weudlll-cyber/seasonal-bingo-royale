@@ -31,9 +31,17 @@
         4px
     )
   );
-  --watch-pair-w: calc(2 * (5 * var(--watch-cell-size) + 8px + 2 * var(--w-gap)) + var(--w-gap));
-  --own-card-w: calc(5 * max(var(--own-cell), var(--sk-hit-target)) + 4.5 * var(--u));
-  --follow-card-w: calc(8 * max(var(--own-cell), var(--sk-hit-target)) + 2 * var(--u));
+  --watch-card-w: calc(5 * var(--watch-cell-size) + 8px + 2 * var(--w-gap));
+  --watch-pair-w: calc(2 * var(--watch-card-w) + var(--w-gap));
+  --watch-quad-w: calc(4 * var(--watch-card-w) + 3 * var(--w-gap));
+  /* The pause's news column (the cut's notice, the recap card with its buttons) never narrower than
+     this, so the cards' column, which grows up to four cards wide, takes only what is left. */
+  --pause-news-w: calc(26 * var(--u));
+  /* The own card's cell is never under the kit's 24 px pointer target (--sk-min-target, which the
+     fit keeps), not the 44 px of a button: at the fit's floor the card then fits the box's height
+     (owner decision of 2026-12-10: nothing scrolls). */
+  --own-card-w: calc(5 * max(var(--own-cell), var(--sk-min-target)) + 4.5 * var(--u));
+  --follow-card-w: calc(8 * max(var(--own-cell), var(--sk-min-target)) + 2 * var(--u));
 }
 
 /* The columns share the width, none narrower than its content (a larger fit makes the content
@@ -43,10 +51,14 @@
    cards (--watch-pair-w and the others above: given, never read from the cards, whose box
    contains its width (./arena.css), so fit-content() saw no content and made the column 0 px
    wide, CI realGame on 4181c79). */
+/* The watched cards' column: two cards wide at least, four wide at most. Where the free width
+   reaches four, the cards stand in one row (./useCardsAcross.ts): half as high, so the four stay in
+   sight on a low window (owner decision of 2026-12-10). The column's own width does not depend
+   on how many stand in a row. */
 .wide-grid--round {
   grid-template-columns:
     minmax(min-content, 0.8fr)
-    minmax(var(--watch-pair-w), 1.6fr)
+    minmax(var(--watch-pair-w), var(--watch-quad-w))
     minmax(min-content, 1fr);
 }
 
@@ -88,8 +100,8 @@
    count. */
 .wide-grid--pause {
   grid-template-columns:
-    minmax(0, 1.05fr)
-    minmax(var(--watch-pair-w), 1.35fr)
+    minmax(var(--pause-news-w), 1fr)
+    minmax(var(--watch-pair-w), var(--watch-quad-w))
     minmax(min-content, 1fr);
 }
 
@@ -108,12 +120,14 @@
 }
 
 /* The result: the three buttons stand in one row, which is the left column's least width (the
-   other texts of the column wrap); the own card's column is as wide as the card. */
+   other texts of the column wrap); the own card's column is as wide as the card. The left column
+   also holds the placements list, whose widest row ("out in cut 2 · 120 pts") a scroll box's
+   own width does not count into the track, so the share is the larger one (1.7fr, 2026-12-10). */
 .wide-grid--result {
   grid-template-columns:
-    minmax(min-content, 1.3fr)
+    minmax(min-content, 1.7fr)
     minmax(var(--own-card-w), 1fr)
-    minmax(0, 1.1fr);
+    minmax(0, 1fr);
 }
 
 .wide-grid--result.is-cardless {
@@ -130,7 +144,7 @@
 /* The console: the draw machine and the patterns reached (two columns, one line each) take more
    than the host's controls, which are a button and two short rows. */
 .wide-console {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(min-content, 1.1fr);
 }
 
 .wide-console--result {

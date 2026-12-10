@@ -22,7 +22,7 @@
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
-import { ScrollBox, useFitScale } from '@seasonal/kit/react';
+import { useFitScale } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement } from 'react';
 
 import { CutScreen } from '../components/CutScreen.js';
@@ -115,7 +115,7 @@ export function WideArena(props: WideArenaProps): ReactElement {
         {moment === 'result' ? null : (
           <>
             <Cards {...seen} />
-            <Right {...seen} status={moment === 'round' && !watching} />
+            <Right {...seen} status={moment === 'round' && !watching} call={moment === 'pause'} />
           </>
         )}
       </div>
@@ -150,16 +150,14 @@ function Notices({ live, view }: Seen): ReactElement {
 function RoundLeft(seen: Seen): ReactElement {
   const { live, view, watching } = seen;
   const tapping = !watching && live.view.markingMode !== 'auto';
-  // The column never scrolls at the usual sizes: the machine gets smaller by the room each pattern
-  // beyond five takes (./arenaLook.css, owner decision of 2026-12-06). Only at the largest font
-  // can it not fit: then it scrolls as a focusable region (axe), like the pause's column.
+  // The column never scrolls (owner decision of 2026-12-10: only a ranked list does): the machine
+  // gets smaller by the room each pattern beyond five takes (./arenaLook.css, owner decision of
+  // 2026-12-06), and the kit's fit does the rest.
   const patterns = live.view.stagePlan[view.roundStage]?.activePatterns.length ?? 0;
   return (
-    <ScrollBox
+    <section
       className="wide-col wide-left"
-      role="region"
       aria-label="The draw"
-      tabIndex={0}
       style={{ '--patterns': patterns } as CSSProperties}
       data-sk-fit-fixed
     >
@@ -173,8 +171,7 @@ function RoundLeft(seen: Seen): ReactElement {
         match={live.match}
       />
       <Goals {...seen} />
-      <MatchLogLink banners={view.banners} />
-    </ScrollBox>
+    </section>
   );
 }
 
@@ -183,13 +180,7 @@ function PauseLeft(seen: Seen): ReactElement | null {
   const recap = currentRecap(live.view.recaps, view);
   if (recap === null) return null;
   return (
-    <ScrollBox
-      className="wide-col wide-left"
-      role="region"
-      aria-label="Round news"
-      tabIndex={0}
-      data-sk-fit-fixed
-    >
+    <section className="wide-col wide-left" aria-label="Round news" data-sk-fit-fixed>
       {/* The cut's outcome stays until the next round starts. */}
       <CutScreen cut={view.lastCut} strip />
       <Notices {...seen} />
@@ -202,11 +193,7 @@ function PauseLeft(seen: Seen): ReactElement | null {
         compact
       />
       <PatternsLine result={live.view} view={view} />
-      <div className="wide-links">
-        <ResultCallLink />
-        <MatchLogLink banners={view.banners} />
-      </div>
-    </ScrollBox>
+    </section>
   );
 }
 
@@ -238,8 +225,8 @@ function Cards({ live, view, watching, followed, follow }: Seen): ReactElement {
 // scrolling box inside a part hides as the part's own height), so a gauge as wide as the column
 // and no higher than a line stands in for it: where the standings push the column out of the
 // window, the fit sees the width and settles smaller (kit finding in docs/concepts/kit-adoption.md §26).
-function Right(seen: Seen & { readonly status: boolean }): ReactElement {
-  const { live, view, owner, watching, follow, status } = seen;
+function Right(seen: Seen & { readonly status: boolean; readonly call: boolean }): ReactElement {
+  const { live, view, owner, watching, follow, status, call } = seen;
   return (
     <aside className="wide-col wide-right">
       <span className="fit-gauge" data-sk-fit-fixed aria-hidden="true" />
@@ -253,6 +240,13 @@ function Right(seen: Seen & { readonly status: boolean }): ReactElement {
         profileHref={playerHref}
         showMoves
       />
+      {/* The log link (and between rounds the call link) stands under the standings, whose list
+          takes what is left: the left column holds the machine, the patterns and the recap whole
+          (owner decision of 2026-12-10: nothing is cut, nothing scrolls but the ranked list). */}
+      <div className="wide-links">
+        {call ? <ResultCallLink /> : null}
+        <MatchLogLink banners={view.banners} />
+      </div>
     </aside>
   );
 }

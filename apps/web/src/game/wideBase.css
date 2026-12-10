@@ -59,22 +59,16 @@
   grid-template-rows: minmax(0, 1fr);
   column-gap: var(--sk-space-2);
   min-height: 0;
-
-  /* The columns fill the screen to its bottom edge: the fit measures such a part at its natural
-     height (kit v0.60.2), but the probe's "clipped fitted root" found the right column past the
-     root's edge without a margin (Sweep 48530256684): two pixels stay free. */
-  margin-bottom: 2px;
 }
 
+/* A column never scrolls (owner decision of 2026-12-10): only the ranked lists inside it do. What
+   a column holds is given room by the kit's fit and by the columns' content-driven widths. */
 .wide-col {
-  --sk-scroll-gap: var(--w-gap);
-
   display: flex;
   flex-direction: column;
   gap: var(--w-gap);
   min-width: 0;
   min-height: 0;
-  overflow-y: auto;
 }
 
 .wide-col > * {
@@ -86,7 +80,7 @@
    inside, the top 3 and the viewer's own row in sight. */
 .wide-col > .standings-panel {
   flex: 1 1 0;
-  min-height: 11rem;
+  min-height: min(11rem, calc(11 * var(--u)));
   padding-inline: var(--sk-space-1);
   overflow: hidden;
 }
@@ -96,10 +90,10 @@
   gap: var(--w-gap);
 }
 
-/* The arena's standings are as wide as their widest row (the base rule's minmax(0, 1fr) gives the
-   column no least width, so a row was cut at a larger fit); the console's column keeps its share,
-   its patterns beside it have their own least width. */
-.arena.wide .wide-col .standings-panel .rank-list {
+/* The standings are as wide as their widest row (the base rule's minmax(0, 1fr) gives the column no
+   least width, so a row was cut at a larger fit: "out in cut 2 · 105 pts" in the console at
+   1280x720); the console's column then takes that as its least, ./wideColumns.css. */
+:is(.arena, .host-console).wide .wide-col :is(.standings-panel, .final-list) .rank-list {
   grid-template-columns: minmax(max-content, 1fr);
 }
 
@@ -243,4 +237,26 @@
 
 .wide .host-controls .sbr-stack {
   gap: var(--w-gap);
+}
+
+/* The hint under Draw next stands close: the browser's 1 em of margin above and below it was 30 px
+   of the console's middle column, which cut the abort row off (owner decision of 2026-12-10). */
+.wide .host-controls p {
+  margin-block: 0;
+}
+
+/* The controls' sections stand a space apart, not a unit: with the pause's timed countdown and the
+   final's notice the left column was 6 px short at 1024x600 (2026-12-10). */
+.wide .wide-col.host-controls {
+  gap: var(--sk-space-1);
+}
+
+/* A classic round's prizes stand in as many columns as the column is wide (each at least 18 units),
+   so the list is as low as it can be and the column never scrolls (owner decision of 2026-12-10). */
+.wide-col .prize-rows {
+  grid-template-columns: repeat(auto-fit, minmax(calc(18 * var(--u)), 1fr));
+}
+
+.wide-col .prize-rows li {
+  padding-block: 2px;
 }

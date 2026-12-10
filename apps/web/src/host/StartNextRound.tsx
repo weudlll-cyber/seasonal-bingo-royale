@@ -38,8 +38,8 @@ export function StartNextRound({
     <section className="sk-panel sk-panel--bare sbr-stack" data-testid="host-next-round-panel">
       <p>
         {early
-          ? `The round is over. Round ${String(round)} starts after the pause, or now if you start it.`
-          : `The round is over. Players wait for you to start round ${String(round)}.`}
+          ? `Round ${String(round)} starts after the pause.`
+          : `Players wait for you to start round ${String(round)}.`}
       </p>
       <button
         type="button"

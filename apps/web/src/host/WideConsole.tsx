@@ -20,7 +20,7 @@
  * Spec:           docs/spec/05-api-design.md §3; docs/spec/01-game-design.md §13;
  *                 docs/concepts/fit-audit.md §12
  */
-import { ScrollBox, useFitScale } from '@seasonal/kit/react';
+import { useFitScale } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { FinalNotice } from '../components/FinalNotice.js';
@@ -76,15 +76,7 @@ export function WideConsole({
       <MatchHead
         live={live}
         view={view}
-        progress={
-          <>
-            Code <strong data-testid="host-code">{live.match.code}</strong> ·{' '}
-            <span data-testid="host-status" data-status={live.match.status}>
-              {statusName(live.match)}
-            </span>
-            {` · ${progressText(live, view)}`}
-          </>
-        }
+        progress={<Progress live={live} view={view} />}
         rules={`${gameTypeName(live.match.gameType)} · ${rulesLine(live.match)}`}
         actions={tools}
       />
@@ -95,10 +87,32 @@ export function WideConsole({
         {moment === 'result' ? null : (
           <aside className="wide-col wide-right host-side">
             <Standings result={live.view} view={view} />
+            {/* Between rounds the call and the log links stand under the standings, whose list
+                takes what is left, so the middle column holds the recap whole (owner decision of
+                2026-12-10). */}
+            {moment === 'pause' ? (
+              <div className="wide-links">
+                <ResultCallLink />
+                <MatchLogLink banners={view.banners} />
+              </div>
+            ) : null}
           </aside>
         )}
       </div>
     </div>
+  );
+}
+
+// The match's code, status and progress in the head's line.
+function Progress({ live, view }: Seen): ReactElement {
+  return (
+    <>
+      Code <strong data-testid="host-code">{live.match.code}</strong> ·{' '}
+      <span data-testid="host-status" data-status={live.match.status}>
+        {statusName(live.match)}
+      </span>
+      {` · ${progressText(live, view)}`}
+    </>
   );
 }
 
@@ -122,12 +136,9 @@ function Round({ live, view, ball }: Seen & { readonly ball: BallFeed }): ReactE
   const patterns = live.view.stagePlan[view.roundStage]?.activePatterns.length ?? 0;
   return (
     <>
-      {/* A column that can scroll at a low window is a focusable region (axe). */}
-      <ScrollBox
+      <section
         className="wide-col wide-left host-play"
-        role="region"
         aria-label="The draw"
-        tabIndex={0}
         style={{ '--patterns': patterns } as CSSProperties}
         data-sk-fit-fixed
       >
@@ -143,11 +154,12 @@ function Round({ live, view, ball }: Seen & { readonly ball: BallFeed }): ReactE
             where a player's screen has "Patterns this round", so the controls keep their column. */}
         {live.view.gameType === 'royale' ? <HostPatterns result={live.view} view={view} /> : null}
         <Prizes live={live} view={view} />
-        <MatchLogLink banners={view.banners} />
-      </ScrollBox>
+      </section>
       <section className="wide-col wide-mid host-controls" data-sk-fit-fixed>
         <FinalNotice result={live.view} view={view} strip />
         <Controls live={live} view={view} />
+        {/* Under the controls, where the middle column has room (the draw's column is the tallest). */}
+        <MatchLogLink banners={view.banners} />
       </section>
     </>
   );
@@ -161,13 +173,7 @@ function Pause({ live, view }: Seen): ReactElement {
         <StartNextRound live={live} view={view} />
         <Controls live={live} view={view} />
       </section>
-      <ScrollBox
-        className="wide-col wide-mid"
-        role="region"
-        aria-label="Round news"
-        tabIndex={0}
-        data-sk-fit-fixed
-      >
+      <section className="wide-col wide-mid" aria-label="Round news" data-sk-fit-fixed>
         <FinalNotice result={live.view} view={view} strip />
         {recap === null ? null : (
           <Interlude
@@ -179,11 +185,7 @@ function Pause({ live, view }: Seen): ReactElement {
             compact
           />
         )}
-        <div className="wide-links">
-          <ResultCallLink />
-          <MatchLogLink banners={view.banners} />
-        </div>
-      </ScrollBox>
+      </section>
     </>
   );
 }
