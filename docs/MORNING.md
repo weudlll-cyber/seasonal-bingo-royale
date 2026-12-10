@@ -48,7 +48,7 @@ Status of the chain, kept current after every piece. No merge, no tag, no releas
 
 ### Running
 
-- Nothing on GitHub. The review pictures are done; `sk-compare` (before and after, origin/master against the final head) runs in `reports/logs/compare-n1.log`.
+- Nothing. Piece 4 is done: the review pictures (113) and `sk-compare` (origin/master against the final head, 2026-12-10): **15 screens changed**, 3 not comparable, 24 unchanged; open `C:\Users\weudl\sbr-review\review-2026-12-10\compare\bingo\0.60.1\index.md`. The compare tool's capture takes 1920x950 and 390x844 only, so the 150 % windows (1280x630, 1279x663) have after-pictures only (in the review folder), no before/after pair. `pnpm build` of the compare overwrote the preview's client; the development client was built again afterwards.
 
 ### Open / needs the owner's word
 
