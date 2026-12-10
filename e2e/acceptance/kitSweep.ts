@@ -19,7 +19,8 @@
  *                 as they are (the kit's axe waits out a fade, v0.47.0). Findings go to reports/logs/<tag>-kit-sweep.log, one a
  *                 line, so one run sees every screen. A re-check after a fix is narrowed:
  *                 SBR_SWEEP_SCREENS names the screens, SBR_SWEEP_SIZES the sizes (light only),
- *                 SBR_SWEEP_FONTS the root fonts, SBR_SWEEP_CHECKS the kit's `checks`
+ *                 SBR_SWEEP_FONTS the root fonts, SBR_SWEEP_DPR the pixel ratio of the
+ *                 browser contexts, SBR_SWEEP_CHECKS the kit's `checks`
  *                 (probe, floors, axe, contrast: "probe,floors,axe" for a size or spacing fix,
  *                 "contrast" for a colour fix; Bingo's own rules ride on axe). With
  *                 SBR_SCAN=1 a screen is only scanned for boxes that scroll (./scrollScan).
@@ -68,6 +69,9 @@ const listOf = (name: string): string[] | null => {
 const ONLY_SCREENS = listOf('SBR_SWEEP_SCREENS');
 const ONLY_SIZES = listOf('SBR_SWEEP_SIZES')?.map(sizeOf) ?? null;
 const FONTS = listOf('SBR_SWEEP_FONTS')?.map(Number);
+// The pixel ratio of the audit's browser contexts: 1.5 for the owner's Windows 150 % windows
+// (1280x630 and 1279x663; the kit's must-fit windows, v0.60.0), else 1.
+export const SWEEP_DPR = Number(process.env['SBR_SWEEP_DPR'] ?? 1);
 const CHECKS = listOf('SBR_SWEEP_CHECKS') as Check[] | null;
 const LOG = path.join(
   REPO_ROOT,

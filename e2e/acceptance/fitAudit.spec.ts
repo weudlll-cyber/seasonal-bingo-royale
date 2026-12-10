@@ -31,7 +31,7 @@ import {
   type Who,
 } from '../realGame.js';
 import { startWebsiteStack, type WebsiteStack } from '../websiteStack.js';
-import { dividerWithinFloor, kitLooks, openMenu, sweepFindings } from './kitSweep.js';
+import { dividerWithinFloor, kitLooks, openMenu, SWEEP_DPR, sweepFindings } from './kitSweep.js';
 import { tapCurrent } from './screenPlay.js';
 import { BASE, signInMember, sweep, webPost } from './websiteSweep.js';
 
@@ -43,7 +43,11 @@ test.afterEach(async ({ browser }) => {
 });
 
 async function newPage(browser: Browser, who: Who | null): Promise<Page> {
-  const context = await browser.newContext({ bypassCSP: true, colorScheme: 'light' });
+  const context = await browser.newContext({
+    bypassCSP: true,
+    colorScheme: 'light',
+    deviceScaleFactor: SWEEP_DPR,
+  });
   const page = await context.newPage();
   if (who !== null) await signIn(page, who);
   return page;
@@ -332,7 +336,11 @@ const STEPS = (
 }));
 
 async function memberPage(browser: Browser, stack: WebsiteStack, id: number): Promise<Page> {
-  const context = await browser.newContext({ bypassCSP: true, colorScheme: 'light' });
+  const context = await browser.newContext({
+    bypassCSP: true,
+    colorScheme: 'light',
+    deviceScaleFactor: SWEEP_DPR,
+  });
   const page = await context.newPage();
   await signInMember(page, stack, id);
   return page;

@@ -239,6 +239,8 @@ colour fix `contrast` only (docs/concepts/fit-audit.md "A narrowed re-check"). N
 
     SBR_SWEEP_SCREENS=<names> SBR_SWEEP_SIZES=<WxH,…> SBR_SWEEP_FONTS=16 SBR_SWEEP_CHECKS=probe,floors,axe pnpm sweep --reporter=dot > reports/logs/<name>.log 2>&1
 
+**At a pixel ratio of 1.5** (the owner's Windows 150 % windows, the kit's must-fit 1280x630 and 1279x663): add `SBR_SWEEP_DPR=1.5 SBR_SWEEP_SIZES=1280x630,1279x663 SBR_SWEEP_FONTS=16 SBR_FIT_TAG=dpr`; the GitHub sweep runs it as the second step of every part (about 24 min for one screen locally, the audit's matches included). Verified 2026-12-10.
+
 One part of the full run: `SK_SWEEP_SHARD=1/3 pnpm sweep`. Touches: 3901, 5392, `sbr_e2e`. Verified 2026-12-09.
 
 ## sk-compare and review pictures

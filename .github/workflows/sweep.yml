@@ -23,7 +23,9 @@
 #                 e2e/devStack.ts); the shared setup action instead of the template's own steps
 #                 (its pnpm cache is a branch's own: a branch's cache never reaches master); the
 #                 inputs `checks` and `screens` as SBR_SWEEP_CHECKS and SBR_SWEEP_SCREENS; each
-#                 part's findings log (reports/logs/*kit-sweep.log).
+#                 part's findings log (reports/logs/*kit-sweep.log); a second step per part
+#                 (full runs only) at a pixel ratio of 1.5 in 1280x630 and 1279x663, the owner's
+#                 Windows 150 % windows (kit v0.60.0), as SBR_SWEEP_DPR, its own log (SBR_FIT_TAG).
 # Depends on:     .github/actions/setup, e2e/sweep.config.ts, package.json (sweep)
 # Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
 name: Sweep
@@ -120,6 +122,20 @@ jobs:
             exit 1
           fi
           pnpm sweep --reporter=list,blob
+      # The owner's Windows 150 % windows (kit v0.60.0 must-fit windows): 1280x630 and 1279x663 at a
+      # pixel ratio of 1.5, the default font, the same screens of the part, no other size. Its own
+      # log and blob, so the first step's findings stay as they are.
+      - name: The sweep at a pixel ratio of 1.5, part ${{ matrix.shard }}
+        if: ${{ !cancelled() && inputs.screens == '' && inputs.checks == '' }}
+        shell: bash
+        env:
+          SBR_SWEEP_DPR: '1.5'
+          SBR_SWEEP_SIZES: 1280x630,1279x663
+          SBR_SWEEP_FONTS: '16'
+          SBR_FIT_TAG: dpr
+          SK_SWEEP_SHARD: ${{ matrix.shard }}
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-dpr-${{ strategy.job-index }}.zip
+        run: pnpm sweep --reporter=list,blob
       # Kept also where the part failed: its findings are in the blob and in the audit's log.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
