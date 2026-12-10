@@ -59,6 +59,11 @@
   grid-template-rows: minmax(0, 1fr);
   column-gap: var(--sk-space-2);
   min-height: 0;
+
+  /* The columns fill the screen to its bottom edge, so the fit's parts end where the screen (its
+     own box) ends, and "fits" needs one pixel more than there is (kit finding, ROUNDING_PX,
+     docs/concepts/kit-adoption.md section 27, point 2): two pixels stay free. */
+  margin-bottom: 2px;
 }
 
 .wide-col {

@@ -61,12 +61,6 @@
 :root[data-sk-view='desktop'] #root:has(.fit-window) .fit-window {
   flex: 1 1 auto;
   min-height: 0;
-
-  /* The kit's fit keeps 1 px of its box back for rounding (K168, v0.60.0) and counts a block that
-     fills the box's height as over it, so every screen settled at the floor of 0.6 (probe of
-     2026-12-10, all screens, all sizes). The screen leaves that 1 px. Kit finding in
-     docs/MORNING.md; remove with the kit's fix. */
-  margin-bottom: 1px;
 }
 
 /* Headings in the kit's sizes, never the browser's own (kit text sizes, 2026-11-28); a
