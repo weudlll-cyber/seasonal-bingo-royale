@@ -1,5 +1,27 @@
 # Morning sheet
 
+## Owner's test (2026-12-10, in plain words)
+
+**What you test:** branch `fix/kit-0.57.1`, code head `0ed559b` (docs commits after it change no code), on the seasonal kit **v0.60.1**. The client has no build badge of its own; the build is the development build of this head, made on 2026-12-10 (`apps/web/dist/index.html`).
+
+**Where:** `pnpm preview` is running on this PC (website stand-in with the back link, the chat strip and "Coming soon"). Open `http://127.0.0.1:4490/preview/` in a browser on this PC. If it does not answer, start it again (docs/HOW-TO-CHECK.md "The local website-mode preview": `pnpm preview` in the background, wait about a minute).
+
+**Sign in** (open one of these; each browser window keeps its own member): host and admin `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1001`; tester who plays `as=1002`; plain member `as=1003`; guest: just open the game without signing in. In the game the bar's member switch does the same.
+
+**Two matches are held between rounds for you (19 bots each, no clock running), made 2026-12-10:**
+
+- You play: player screen `http://127.0.0.1:4490/games/bingo/#/match/PQARY4`, host console `http://127.0.0.1:4490/games/bingo/#/host/PQARY4` (sign in as 1002 to play, as 1001 to host).
+- You watch: `http://127.0.0.1:4490/games/bingo/#/match/JVGWDU`, host console `.../#/host/JVGWDU` (sign in as 1003 or as a guest to watch).
+- On the host console press "Start next round" (test id `host-next-round`; `host-draw-next` draws) to go on.
+
+**A short royale with bots in one click:** `http://127.0.0.1:4490/games/bingo/#/quicktest` ("Test a match"; test ids `test-match-bots`, `test-match-fast`, `test-match-create`, `test-match-start`; sign-in as host `test-match-sign-in-host`). Or in a terminal `pnpm preview-matches` (two new held matches, a few minutes; it prints their addresses). Abort an old match in its console; matches are never deleted.
+
+**On the Samsung phone:** not possible without a change I did not make. The preview listens on 127.0.0.1 only (this PC), so the phone cannot reach it. Opening it on the LAN address would need the stand-in and the game to listen on all addresses and a Windows firewall rule; I changed no firewall or system setting. If you want it, say so, and the next task adds a start option for the LAN.
+
+**What to look at:** the eight screens (lobby, waiting room, player, spectator, player out, between rounds, host console, final result) at 1278x629, 1280x720, 1366x768, 1920x950, 1915x1008, phone 390x844, light and dark; at 1280x630 and 1279x663 at Windows 150 %; the player at a 32 px root font. The pictures are in `C:\Users\weudl\sbr-review\review-2026-12-10\` (113 files, e.g. `player-1280x720-light.png`, `player-1280x720-32px-light.png`, `host-console-1279x663-at150-light.png`); before and after against master in `...\review-2026-12-10\compare\` (see Running below).
+
+**Known, not done:** the four 1024x600 website screens that still scroll (results, results with divider, spectator top 4, interlude as a spectator) and the `speedWindowBar` CI test; both under "Open" below.
+
 ## 2026-12-09/10, night chain (`fix/kit-0.57.1`, draft PR #101; head at the start `cdacd59`)
 
 Status of the chain, kept current after every piece. No merge, no tag, no release, no server update; the ten identity headers are unchanged.
@@ -16,13 +38,22 @@ Status of the chain, kept current after every piece. No merge, no tag, no releas
 - **Kit finding (v0.60.1), the height never fits** and **Kit finding (v0.60.1), settled scales lower than the room and not monotone**: screen, window, measured values and file lines in docs/concepts/kit-adoption.md §27 points 2 and 3. Bingo's workaround (2 px free under the columns' grid, `wideBase.css`) is documented there and removable. Point 5 there: a console measured against the docked box left the standalone host console unresponsive (kit finding, `playColumns` 30 minutes).
 - `e2e/playerFit.spec.ts` reads the view from `data-sk-view` (a 24 px root font on a 1280x720 window is the phone layout since K167).
 
+- **Piece 3, the one round on the final head `0ed559b`** (Sweep 48490248498, CI 48490237485, CodeQL 48490236812, all on the same head; the Sweep is the second one, after the fixes below):
+  - **Fixed after the first check** (commits `149b2fc`, `a5d1552`, `c536e62`, `0ed559b`): the result's list scrolls outside the kit's fit (`WidePlacement`); arena and console fit their own box and the columns' grid leaves 2 px (`wideBase.css`); the own card's padding is half a step (`wideCards.css`: it was 3 px higher than the column at 1024x600); the check badge stands 2 px further out (`arenaCards.css`); `topBar`, `chatEmbed` and `playerFit` follow K167 (docs/concepts/kit-adoption.md §27 points 4 and 6).
+  - **Sweep counts, final head: default font 50** (46 are the kit's header text sizes, below; **4 are Bingo's**, below), **20 px 0, 24 px 0, 32 px 16** (player royale 4, interlude player 4, results player 4, player classic 4: the own card past the window at 390x844 and 320x568). The first Sweep had 52 at the default font.
+  - **Bingo's four, open:** `website-results-player`, `website-results-divider-player`, `website-spectator-4`, `website-interlude-spectator`, each at 1024x600, 16 px, light: the fitted screen scrolls (`[arena] div.arena.arena-look`; the docked box no longer does). The player's own screen at 1024x600 fits since `0ed559b` (probe on the preview: marked `fit`); these four I could not reproduce on the preview's matches (the preview's result and spectator screens fit at 1024x600), so I changed nothing for them and did not run a second Sweep. Next: one narrowed Sweep (`SBR_SWEEP_SCREENS=website-results-player,...`, `SBR_SWEEP_SIZES=1024x600`, probe) and the measure of `diag3.mjs` on its match.
+  - **CI on the final head: red, one spec: `speedWindowBar`** ("bar run of 11": 361 ms past the 100 ms allowed). Locally 479 and 205 ms (a loaded PC). The bar's length is the window left at the render of the draw, so a late render shortens it; it passed on the two earlier heads (`606cfd2`, `a5d1552`), so a late render after `c536e62` or `0ed559b` is possible but not shown (with the arena's `self` flag put back it still failed locally). Not found; it is the one open red spec.
+  - **Kit finding (v0.60.1), the probe flags the kit's own header**: at 1280x720 and 1278x629 (light, dark) and the two 150 % windows, on the spectator's results, interlude and top-4 screens, `textSizes` names `[app-header]` spans, links, the sign-out and dev-menu buttons as "text size outside the tokens" (46 lines). The header grows with the screen's fit above 1 (`--sk-bar-scale`, `css/header.css:89`, K168); the probe does not know its sizes. Nothing for Bingo.
+  - **32 px**: the same four screens as on every Sweep since v0.59.0 (kit's floor 0.6 at a 40 rem window; phone layout, the card wider than the window); not a regression.
+
 ### Running
 
-- Piece 3, the re-check of the named screens after these fixes, on GitHub, then piece 4.
+- Nothing on GitHub. The review pictures are done; `sk-compare` (before and after, origin/master against the final head) runs in `reports/logs/compare-n1.log`.
 
 ### Open / needs the owner's word
 
-- Nothing yet. The 32 px findings of the Sweep 48378286077 (73) stay open as the Kit finding (v0.59.0).
+- The four 1024x600 website screens above (design findings of Bingo's) and the `speedWindowBar` timing: both for the next task. The Kit findings above and in §27 are for the kit.
+- The 32 px findings stay open as the Kit finding (v0.59.0).
 
 ## 2026-12-09, afternoon: the arena grows with the kit's fit (addendum 5; `fix/kit-0.57.1`, draft PR #101)
 

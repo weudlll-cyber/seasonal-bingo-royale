@@ -257,6 +257,21 @@ changed screens. After the merge, delete the folder (only folders with the `.sk-
 
     pnpm exec sk-compare --clean bingo --root C:/Users/weudl/sbr-review/<name>/compare
 
+`sk-compare` builds with `pnpm build` into `apps/web/dist`, which the running preview serves too: afterwards rebuild the
+development client (`pnpm --filter @sbr/web exec vite build --mode development`) or the preview loses "Test a match".
+
+**Review pictures from matches that already stand** (a copy of `../sbr-showcase/review.mjs` in the scratchpad, only its
+output folder, a 150 % step (`Emulation.setDeviceMetricsOverride` with `deviceScaleFactor: 1.5` for 1280x630 and 1279x663)
+and a 32 px step for the player changed): its own full royale takes 45 minutes and stalls once the player is out. Quicker:
+`pnpm preview-matches` (two matches held between rounds, about 3 minutes, prints their codes), one held mid-round match
+for the player, host console and spectator, one finished match for the final result; then a second script that opens each
+code and calls the same `shoot`. About 3 minutes for 113 pictures. Verified 2026-12-10.
+
+**A test run that hangs**: look at the processes' CPU (a few seconds apart): browsers at full CPU while the test says nothing
+mean a page that never comes to rest (a fit loop), not a slow test. Stop only the runs you started (`TaskStop`), then free
+3901 and 5392 by their PIDs (`netstat -ano -p tcp -n > reports/logs/ports.txt`, `rg "127.0.0.1:(3901|5392) .*ABH"`,
+`taskkill //F //T //PID <pid>`), or the next run stops with "is already used". Verified 2026-12-10.
+
 Verified 2026-12-09 (kit v0.58.0).
 
 **Review pictures** (the screens at six sizes, light and dark, for the owner; never committed): a Playwright
