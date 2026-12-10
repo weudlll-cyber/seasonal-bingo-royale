@@ -166,13 +166,28 @@ const columnsOf = (page: Page, play: string, side: string) =>
 // A wide page's play and side columns (the player's round and the host console alike).
 const COLUMNS = ['.wide-mid', '.wide-right'] as const;
 
-// At 16 and 32 px the side column stands beside the play area: the kit's desktop view at every
-// font, its fit making the room (K155 of 2026-12-08); no text past its box.
+// At 16 and 32 px the side column stands beside the play area where the kit's view is the
+// desktop one (K155 of 2026-12-08), its fit making the room; since K167 a 1280 px window at 32 px
+// is 40 rem wide, the kit's phone layout, whose columns stand one under the other (as the kit's
+// view mark says). In either view no text stands past its box.
 async function expectBeside(page: Page): Promise<void> {
   for (const font of [16, 32]) {
     await atFont(page, font);
     await expect
-      .poll(() => columnsOf(page, ...COLUMNS), { message: `beside at ${String(font)} px` })
+      .poll(
+        async () => {
+          const columns = await columnsOf(page, ...COLUMNS);
+          const desktop = await page.evaluate(
+            () => document.documentElement.dataset['skView'] === 'desktop',
+          );
+          return {
+            ...columns,
+            below: columns.below && desktop,
+            beside: columns.beside || !desktop,
+          };
+        },
+        { message: `beside at ${String(font)} px` },
+      )
       .toEqual({ below: false, beside: true, spilling: [], short: [] });
   }
 }

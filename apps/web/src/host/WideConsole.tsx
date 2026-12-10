@@ -59,8 +59,10 @@ export function WideConsole({
       live.match.nextRoundAt !== null ||
       currentRecap(live.view.recaps, view) !== null);
   const moment = view.finished ? 'result' : between ? 'pause' : 'round';
-  // Fitted again whenever what stands on the screen may have changed.
-  const fitted = useFitScale<HTMLDivElement>('bingo', `${String(live.seq)} ${moment}`, false, {
+  // Fitted again whenever what stands on the screen may have changed. The console is its own box
+  // (self): measured against the docked box it left the standalone host console unresponsive
+  // (kit finding, docs/concepts/kit-adoption.md section 27, point 5).
+  const fitted = useFitScale<HTMLDivElement>('bingo', `${String(live.seq)} ${moment}`, true, {
     afterFonts: true,
   });
   return (
