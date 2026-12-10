@@ -87,15 +87,13 @@ export function WideConsole({
         {moment === 'result' ? null : (
           <aside className="wide-col wide-right host-side">
             <Standings result={live.view} view={view} />
-            {/* Between rounds the call and the log links stand under the standings, whose list
-                takes what is left, so the middle column holds the recap whole (owner decision of
-                2026-12-10). */}
-            {moment === 'pause' ? (
-              <div className="wide-links">
-                <ResultCallLink />
-                <MatchLogLink banners={view.banners} />
-              </div>
-            ) : null}
+            {/* The log link (and between rounds the call link) stands under the standings, whose
+                list takes what is left, so the other columns hold their parts whole (owner
+                decision of 2026-12-10). */}
+            <div className="wide-links">
+              {moment === 'pause' ? <ResultCallLink /> : null}
+              <MatchLogLink banners={view.banners} />
+            </div>
           </aside>
         )}
       </div>
@@ -158,8 +156,6 @@ function Round({ live, view, ball }: Seen & { readonly ball: BallFeed }): ReactE
       <section className="wide-col wide-mid host-controls" data-sk-fit-fixed>
         <FinalNotice result={live.view} view={view} strip />
         <Controls live={live} view={view} />
-        {/* Under the controls, where the middle column has room (the draw's column is the tallest). */}
-        <MatchLogLink banners={view.banners} />
       </section>
     </>
   );

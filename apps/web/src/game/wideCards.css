@@ -116,6 +116,11 @@
   gap: 0 1px !important;
 }
 
+/* The head touches the card's first row (its own line box is the space between). */
+.wide .watch-card.live-card {
+  gap: 0;
+}
+
 /* A watched card's columns are 1.6 cells wide, the round cell in the middle and a season's icon
    in the room beside it; never wider than a fifth of the card less the four 2 px gaps (each of the
    four is its own width's container) and never narrower than the cell. */
@@ -124,6 +129,9 @@
 }
 
 .wide .watch-card > div > div {
+  /* The cells touch (their 2 px ring is inside the cell): four rows of 2 px less in each card, which
+     the four cards of a low window need (the inline gap of ../components/CardGrid is 2 px). */
+  gap: 0 !important;
   --cell-wide: max(var(--cell-size), min(calc(1.6 * var(--cell-size)), calc((100cqw - 8px) / 5)));
 
   grid-template-columns: repeat(5, var(--cell-wide)) !important;
@@ -147,7 +155,7 @@
 .wide .watch-head {
   max-width: 100%;
   font-size: var(--sk-fit-font-size-small);
-  line-height: 1.2;
+  line-height: 1.1;
   text-align: center;
 }
 
