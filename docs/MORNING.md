@@ -20,7 +20,15 @@
 
 **What to look at:** the eight screens (lobby, waiting room, player, spectator, player out, between rounds, host console, final result) at 1278x629, 1280x720, 1366x768, 1920x950, 1915x1008, phone 390x844, light and dark; at 1280x630 and 1279x663 at Windows 150 %; the player at a 32 px root font. The pictures are in `C:\Users\weudl\sbr-review\review-2026-12-10\` (113 files, e.g. `player-1280x720-light.png`, `player-1280x720-32px-light.png`, `host-console-1279x663-at150-light.png`); before and after against master in `...\review-2026-12-10\compare\` (see Running below).
 
-**Known, not done:** the four 1024x600 website screens that still scroll (results, results with divider, spectator top 4, interlude as a spectator) and the `speedWindowBar` CI test; both under "Open" below.
+**Known, not done:** see "2026-12-10, second task" below (the spectator at 1024x600 is the one open screen so far).
+
+## 2026-12-10, second task (`fix/kit-0.57.1`, head at the start `b6caf6f`)
+
+- **The four 1024x600 screens, reproduced on the preview** (website embed, docked strip; docs/concepts/arena-look.md "The four screens that scrolled at 1024x600"). Fixed in Bingo's design (commit `9cb0903`): the head row's "Match settings" and the result's "Winner's card" switch are the kit's least pointer target (`widePanels.css`, `wideCards.css`); the watched cards have no padding, the own card's padding is a quarter step. **Open: the spectator** (website-spectator-4 and interlude-spectator): at the floor of 0.6 the four watched cards are 333 px in a box of 284 (a card is a head of two lines, 34 px, and five rows of 24.3 px; a cell below 1.45 of its number's size cannot hold two digits, tried at 1.3 and 1.35, `roundCells` failed). Proposal for the owner: below a window height of about 640 px a spectator sees the two leading cards, the others one tap away. Whether the result's two screens now fit is decided by the Sweep of piece 3 (the preview's result fits).
+- **`speedWindowBar`: load and latency, not the adoption.** The bar is the window less `lateMs`, the gap between the update's arrival and the server's landing (`useLanding.ts:66-75,168-181`, `CurrentBall.tsx:88`); the shortfall followed that delay in the measurement of 2026-12-10, not the kit's refits or re-renders. The spec stays as it is (tolerance 100 ms, not widened). docs/concepts/kit-adoption.md §27 point 8.
+- **05:20 to 07:18 last night, no push (from `reports/logs` and `git log`, local clock):** 04:24 the last push before it (`149b2fc`); 05:25 and 05:48 the Sweep and CI logs of that head read (`sweep-n2*.log`, `ci-n2-failed.log`); 05:51 `topBar`, `chatEmbed`, `seasonIcons`: 3 failed (they followed the kit's K167: phone layout at a large font), 05:53 passed after adapting them (`pw-n4`, `pw-n5`); 06:14 `playColumns` with the console measuring the docked box: **test timeout after 8.0 minutes** (`pw-n6.log:32`), the console stood still; 06:36 the same spec again: **timeout after 20.0 minutes** (`pw-n7.log:42`) with a failed clean-up (`sql failed`, the traces' files gone: the run had been stopped under it). Then the fix (`self: true` on the console, `a5d1552`, 07:18). So the two hours went on one hang of the kit's fit loop (§27 point 5), found twice, not on idle time; the chain did not push because the pieces were not green.
+- **Review pictures:** the script took the two 150 % pictures with a device-metrics override that clashed with the browser's viewport emulation, so they were byte copies of 390x844; now a separate context with a pixel ratio of 1.5, and the script checks the picture's size (`docs/HOW-TO-CHECK.md`).
+- **Kit v0.60.2 taken** (tag, commit 63fec61; docs/concepts/kit-adoption.md §28): install clean; both fitted screens measure the docked box again; the `.wide-grid` margin and the console's 2 px gap are gone. `playColumns` passed (10.8 minutes).
 
 ## 2026-12-09/10, night chain (`fix/kit-0.57.1`, draft PR #101; head at the start `cdacd59`)
 
@@ -52,7 +60,7 @@ Status of the chain, kept current after every piece. No merge, no tag, no releas
 
 ### Open / needs the owner's word
 
-- The four 1024x600 website screens above (design findings of Bingo's) and the `speedWindowBar` timing: both for the next task. The Kit findings above and in §27 are for the kit.
+- The spectator's watched cards at 1024x600 (333 px of content in 284, proposal in "2026-12-10, second task") are Bingo's design and need the owner's word. `speedWindowBar`: no change, measured as load (§27 point 8). The Kit findings of §27 points 2, 3 and 5 are answered by v0.60.2 (§28).
 - The 32 px findings stay open as the Kit finding (v0.59.0).
 
 ## 2026-12-09, afternoon: the arena grows with the kit's fit (addendum 5; `fix/kit-0.57.1`, draft PR #101)

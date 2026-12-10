@@ -59,11 +59,6 @@
   grid-template-rows: minmax(0, 1fr);
   column-gap: var(--sk-space-2);
   min-height: 0;
-
-  /* The columns fill the screen to its bottom edge, so the fit's parts end where the screen (its
-     own box) ends, and "fits" needs one pixel more than there is (kit finding, ROUNDING_PX,
-     docs/concepts/kit-adoption.md section 27, point 2): two pixels stay free. */
-  margin-bottom: 2px;
 }
 
 .wide-col {
@@ -243,11 +238,4 @@
 
 .wide .host-controls .sbr-stack {
   gap: var(--w-gap);
-}
-
-/* The console's left column is two panels and the form row, 0.5 px more than its box at the
-   fit's settled scale (1278x629: 291.9 of 291.4 px, probe of 2026-12-10): 2 px less between them.
-   The same kit finding as the 2 px margin of `.wide-grid` (docs/concepts/kit-adoption.md §27, point 1). */
-.wide .host-controls {
-  row-gap: calc(var(--sk-space-2) - 2px);
 }

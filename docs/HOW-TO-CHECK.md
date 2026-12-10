@@ -257,12 +257,19 @@ changed screens. After the merge, delete the folder (only folders with the `.sk-
 
     pnpm exec sk-compare --clean bingo --root C:/Users/weudl/sbr-review/<name>/compare
 
+Since kit v0.60.2 `sk-compare` takes four pictures per screen (1920x950, 390x844, and 1280x630 and 1279x663 at a pixel ratio of 1.5): the folder is twice as large and the run longer.
+
 `sk-compare` builds with `pnpm build` into `apps/web/dist`, which the running preview serves too: afterwards rebuild the
 development client (`pnpm --filter @sbr/web exec vite build --mode development`) or the preview loses "Test a match".
 
 **Review pictures from matches that already stand** (a copy of `../sbr-showcase/review.mjs` in the scratchpad, only its
-output folder, a 150 % step (`Emulation.setDeviceMetricsOverride` with `deviceScaleFactor: 1.5` for 1280x630 and 1279x663)
-and a 32 px step for the player changed): its own full royale takes 45 minutes and stalls once the player is out. Quicker:
+output folder, a 150 % step and a 32 px step for the player changed): its own full royale takes 45 minutes and stalls once
+the player is out. **The 150 % step is its own browser context** (`browser.newContext({ viewport: { width: 1280, height: 630 },
+deviceScaleFactor: 1.5, storageState })`, one per window, closed after the shots): the first version used
+`Emulation.setDeviceMetricsOverride` (and `clear`) on the open page, which clashes with Playwright's own viewport emulation
+and made the "1280x630-at150" and "1279x663-at150" pictures byte copies of the 390x844 ones (2026-12-10). The script now
+reads each PNG's header (`width`/`height` = window times 1.5) and stops on a mismatch; check one picture by its size and
+look before taking the rest, and at the end that no two pictures of different sizes are byte-identical. Quicker:
 `pnpm preview-matches` (two matches held between rounds, about 3 minutes, prints their codes), one held mid-round match
 for the player, host console and spectator, one finished match for the final result; then a second script that opens each
 code and calls the same `shoot`. About 3 minutes for 113 pictures. Verified 2026-12-10.

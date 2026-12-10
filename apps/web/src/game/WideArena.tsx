@@ -87,7 +87,7 @@ export function WideArena(props: WideArenaProps): ReactElement {
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
     `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`,
-    true,
+    false,
     { afterFonts: true },
   );
   return (
