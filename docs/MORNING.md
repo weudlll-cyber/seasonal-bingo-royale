@@ -2,7 +2,7 @@
 
 ## Owner's test (2026-12-10, in plain words)
 
-**What you test:** branch `fix/kit-0.57.1`, code head `0ed559b` (docs commits after it change no code), on the seasonal kit **v0.60.1**. The client has no build badge of its own; the build is the development build of this head, made on 2026-12-10 (`apps/web/dist/index.html`).
+**What you test:** branch `fix/kit-0.57.1`, code head `22a7b21` (docs commits after it change no code), on the seasonal kit **v0.60.2**. The client has no build badge of its own; the build is the development build of this head, made on 2026-12-10 after the comparison (`apps/web/dist/index.html`).
 
 **Where:** `pnpm preview` is running on this PC (website stand-in with the back link, the chat strip and "Coming soon"). Open `http://127.0.0.1:4490/preview/` in a browser on this PC. If it does not answer, start it again (docs/HOW-TO-CHECK.md "The local website-mode preview": `pnpm preview` in the background, wait about a minute).
 
@@ -18,7 +18,7 @@
 
 **On the Samsung phone:** not possible without a change I did not make. The preview listens on 127.0.0.1 only (this PC), so the phone cannot reach it. Opening it on the LAN address would need the stand-in and the game to listen on all addresses and a Windows firewall rule; I changed no firewall or system setting. If you want it, say so, and the next task adds a start option for the LAN.
 
-**What to look at:** the eight screens (lobby, waiting room, player, spectator, player out, between rounds, host console, final result) at 1278x629, 1280x720, 1366x768, 1920x950, 1915x1008, phone 390x844, light and dark; at 1280x630 and 1279x663 at Windows 150 %; the player at a 32 px root font. The pictures are in `C:\Users\weudl\sbr-review\review-2026-12-10\` (113 files, e.g. `player-1280x720-light.png`, `player-1280x720-32px-light.png`, `host-console-1279x663-at150-light.png`); before and after against master in `...\review-2026-12-10\compare\` (see Running below).
+**What to look at:** the eight screens (lobby, waiting room, player, spectator, player out, between rounds, host console, final result) at 1278x629, 1280x720, 1366x768, 1920x950, 1915x1008, phone 390x844, light and dark; at 1280x630 and 1279x663 at Windows 150 %; the player at a 32 px root font. The pictures are in `C:\Users\weudl\sbr-review\review-2026-12-10b\` (113 files, e.g. `player-1280x720-light.png`, `player-1280x720-32px-light.png`, `host-console-1279x663-at150-light.png`; the two 150 % windows are now really 1920x945 and 1919x995, checked, and no two pictures of different sizes are identical); before and after against master in `C:\Users\weudl\sbr-review\review-2026-12-10b\compare\bingo\0.60.2\index.md` (**32 screens changed**, 7 not comparable, 45 unchanged; four sizes each: 1920x950, 390x844, and 1280x630 and 1279x663 at 150 %). **One screen is known not to fit:** the spectator's four cards at 1024x600 (see "2026-12-10, second task" below).
 
 **Known, not done:** see "2026-12-10, second task" below (the spectator at 1024x600 is the one open screen so far).
 
@@ -57,7 +57,7 @@ Status of the chain, kept current after every piece. No merge, no tag, no releas
 
 ### Running
 
-- Nothing. Piece 4 is done: the review pictures (113) and `sk-compare` (origin/master against the final head, 2026-12-10): **15 screens changed**, 3 not comparable, 24 unchanged; open `C:\Users\weudl\sbr-review\review-2026-12-10\compare\bingo\0.60.1\index.md`. The compare tool's capture takes 1920x950 and 390x844 only, so the 150 % windows (1280x630, 1279x663) have after-pictures only (in the review folder), no before/after pair. `pnpm build` of the compare overwrote the preview's client; the development client was built again afterwards.
+- Nothing. Piece 4 of the second task is done on `22a7b21`: `sk-compare` (origin/master against the head, four sizes since kit v0.60.2): **32 screens changed**, 7 not comparable, 45 unchanged, `C:\Users\weudl\sbr-review\review-2026-12-10b\compare\bingo\0.60.2\index.md`; the 113 review pictures in `review-2026-12-10b`. `pnpm build` of the compare overwrote the preview's client; the development client was built again afterwards. The preview runs (`http://127.0.0.1:4490/preview/`, "Coming soon" on); the two held matches PQARY4 (play, as 1002) and JVGWDU (watch, as 1003 or a guest) are between rounds. My own test matches are aborted or finished.
 
 ### Open / needs the owner's word
 
