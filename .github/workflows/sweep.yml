@@ -24,7 +24,8 @@
 #                 (its pnpm cache is a branch's own: a branch's cache never reaches master); the
 #                 inputs `checks` and `screens` as SBR_SWEEP_CHECKS and SBR_SWEEP_SCREENS; each
 #                 part's findings log (reports/logs/*kit-sweep.log); a second step per part
-#                 (full runs only) at a pixel ratio of 1.5 in 1280x630 and 1279x663, the owner's
+#                 (the nightly run, and a full run with `windows150`) at a pixel ratio of 1.5 in
+#                 1280x630 and 1279x663, the owner's
 #                 Windows 150 % windows (kit v0.60.0), as SBR_SWEEP_DPR, its own log (SBR_FIT_TAG).
 # Depends on:     .github/actions/setup, e2e/sweep.config.ts, package.json (sweep)
 # Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
@@ -49,6 +50,13 @@ on:
           after a fix, for example website-header-menu.
         type: string
         default: ''
+      windows150:
+        description: >-
+          Also the owner's two Windows 150 % windows (1280x630 and 1279x663 at a pixel ratio of
+          1.5). Only for the one full sweep at the end of a large rebuild or adoption; the nightly
+          run always has them (owner decision of 2026-12-10).
+        type: boolean
+        default: false
   schedule:
     # Nightly, on master: a schedule runs from the default branch.
     - cron: '41 2 * * *'
@@ -124,9 +132,11 @@ jobs:
           pnpm sweep --reporter=list,blob
       # The owner's Windows 150 % windows (kit v0.60.0 must-fit windows): 1280x630 and 1279x663 at a
       # pixel ratio of 1.5, the default font, the same screens of the part, no other size. Its own
-      # log and blob, so the first step's findings stay as they are.
+      # log and blob, so the first step's findings stay as they are. Nightly only, and on the one
+      # full sweep at the end of a large rebuild (`windows150`): never on a push or a pull request
+      # (owner decision of 2026-12-10).
       - name: The sweep at a pixel ratio of 1.5, part ${{ matrix.shard }}
-        if: ${{ !cancelled() && inputs.screens == '' && inputs.checks == '' }}
+        if: ${{ !cancelled() && inputs.screens == '' && inputs.checks == '' && (github.event_name == 'schedule' || inputs.windows150) }}
         shell: bash
         env:
           SBR_SWEEP_DPR: '1.5'

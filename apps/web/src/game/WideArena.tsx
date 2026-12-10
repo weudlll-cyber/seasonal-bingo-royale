@@ -83,11 +83,13 @@ export function WideArena(props: WideArenaProps): ReactElement {
       : 'pause';
   const withCard = moment !== 'result' || hasResultCard(seen);
   // Fitted again whenever what stands on the screen may have changed; it grows up to the kit's
-  // ceiling like every screen (K158), the columns following the content (./wideBase.css).
+  // ceiling like every screen (K158), the columns following the content (./wideBase.css). The
+  // arena measures its own box (self): against the docked box the probe found the standings column
+  // past the root's edge in the standalone spectator (Sweep 48530256684, kit-adoption.md §28).
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
     `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`,
-    false,
+    true,
     { afterFonts: true },
   );
   return (

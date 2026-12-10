@@ -59,6 +59,11 @@
   grid-template-rows: minmax(0, 1fr);
   column-gap: var(--sk-space-2);
   min-height: 0;
+
+  /* The columns fill the screen to its bottom edge: the fit measures such a part at its natural
+     height (kit v0.60.2), but the probe's "clipped fitted root" found the right column past the
+     root's edge without a margin (Sweep 48530256684): two pixels stay free. */
+  margin-bottom: 2px;
 }
 
 .wide-col {

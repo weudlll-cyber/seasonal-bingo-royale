@@ -54,13 +54,6 @@
   position: relative;
 }
 
-/* The head row's "Match settings" is a pointer target of the kit's least size (24 px, WCAG 2.5.8)
-   on the wide screens, so the row is one text line high: at 1024x600 the cards' column has no
-   room for a 44 px row (probe of 2026-12-10, K168's guarantee). */
-.wide .match-head .rules-info summary {
-  min-height: var(--sk-min-target);
-}
-
 .rules-info summary,
 .log-link {
   display: inline-flex;

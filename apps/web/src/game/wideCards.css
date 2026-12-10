@@ -78,13 +78,6 @@
   gap: var(--w-gap);
 }
 
-/* The result card's "Winner's card" switch: the kit's least pointer target (24 px) on the wide
-   screens, so its head is not 88 px high with the heading wrapped above it (1024x600, probe of
-   2026-12-10). */
-.wide .result-card-head > .sk-btn {
-  min-height: var(--sk-min-target);
-}
-
 .wide .own-cards .live-card > div {
   gap: calc(0.375 * var(--u)) !important;
 }
@@ -110,7 +103,7 @@
 }
 
 .wide .watch-card > div {
-  gap: 2px !important;
+  gap: 1px !important;
 }
 
 /* A watched card's columns are 1.6 cells wide, the round cell in the middle and a season's icon
