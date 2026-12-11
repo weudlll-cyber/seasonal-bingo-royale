@@ -80,7 +80,7 @@
    inside, the top 3 and the viewer's own row in sight. */
 .wide-col > .standings-panel {
   flex: 1 1 0;
-  min-height: min(11rem, calc(11 * var(--u)));
+  min-height: min(10rem, calc(10 * var(--u)));
   padding-inline: var(--sk-space-1);
   overflow: hidden;
 }
@@ -93,7 +93,7 @@
 /* The standings are as wide as their widest row (the base rule's minmax(0, 1fr) gives the column no
    least width, so a row was cut at a larger fit: "out in cut 2 · 105 pts" in the console at
    1280x720); the console's column then takes that as its least, ./wideColumns.css. */
-:is(.arena, .host-console).wide .wide-col :is(.standings-panel, .final-list) .rank-list {
+:is(.arena, .host-console).wide .wide-col .standings-panel .rank-list {
   grid-template-columns: minmax(max-content, 1fr);
 }
 
@@ -259,4 +259,13 @@
 
 .wide-col .prize-rows li {
   padding-block: 2px;
+}
+
+/* A placement's note ("out in cut 2 · 120 pts", a classic player's prizes: "1 row, 2 rows, Four
+   corners") wraps inside the list's width instead of being cut: the list scrolls in its own box, so
+   a row may be higher, never wider (owner decision of 2026-12-10). */
+.wide-col .final-list .rank-note {
+  min-width: 0;
+  white-space: normal;
+  text-align: end;
 }

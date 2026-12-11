@@ -255,6 +255,8 @@ export async function pageScrolls(page: Page): Promise<string[]> {
 
 // Everything the owner must not meet in the page or frame now; empty is a pass.
 export async function unwantedScroll(target: Page | Frame): Promise<string[]> {
+  // A frame that is just reloading has no body for a moment (a live match moves the page on).
+  await target.waitForFunction(() => document.body !== null);
   return [
     ...(await target.evaluate(scrollersOf, RANKED_LISTS)),
     ...clippedFrom(await target.evaluate(nodesOf, RANKED_LISTS)),

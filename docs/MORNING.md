@@ -1,5 +1,36 @@
 # Morning sheet
 
+## State: waiting for kit v0.60.3; pieces 1 and 2 done except the points below (2026-12-11)
+
+Branch `fix/kit-0.57.1` (draft PR #101), kit v0.60.2. Pushed: `0a38eda` (the scroll rule and the owner-view check) and `312150d` (watched cards, host log link). **Not committed yet** (in the working tree, built into the preview client): `wideBase.css` (a placement's note wraps; the standings' least height 10 units) and `e2e/acceptance/noScroll.ts` (waits for the page's body). Kit v0.60.3 was checked once at the end (`ls-remote` on seasonal-kit): **not released**. Per your note, **no GitHub round, no Sweep, no pictures, no `sk-compare` were run on v0.60.2**; the next task takes v0.60.3 and does them once.
+
+**Piece 1, the check.** `e2e/acceptance/noScroll.ts` (page or box that scrolls and is no ranked list; text or control clipped by an ancestor; half row or heading under "More below"; the drum over "Last numbers") run by `e2e/ownerView.spec.ts` at the owner's view (preview page with bar, 150 %, 1280x630 and 1279x663) and 1024x600, 1280x720, 1366x768, 1920x950, in every phase and role of five complete matches. Run: `pnpm e2e:preview -g "owner view: <royale|royale-watched|royale-timed|classic-timed|classic>$"` (docs/HOW-TO-CHECK.md "The owner's view").
+
+**Piece 2, results per scenario on the current tree** (zero findings = pass; the four watched cards at 1024x600 with two-line heads are counted separately, see "Open"):
+
+- `royale`: pass (after `312150d`). `royale-watched`: pass (after `312150d`). `royale-timed`: pass after the standings height change; **not re-run after the note wrap**. `classic-timed`: pass after the note wrap. `classic`: **running when this was written** (result in `reports/logs/owner-view-classic.log`; if the file is empty it passed). Not re-run after the note wrap: `royale`, `royale-watched`, `royale-timed` (the change touches only the final placement's note).
+- Runs that failed on the way and what they were: connection reset by the server (once, re-run), a null `document.body` while a frame reloaded (the check waits for it now), the database container stopped by a Docker restart at about 04:00 (restarted with `docker compose --env-file ops/.env.dev.example -f ops/compose.dev.yml up -d`; the preview's stand-in on 4490 is an older process, its game server on 3902 is new).
+
+**How the five findings were fixed (file):** (1) spectator's watched cards no longer scroll: columns never scroll (`wideBase.css` `.wide-col`), the cards' rows touch (`wideCards.css`), four across where the column holds them (`useCardsAcross.ts`, `data-across`). (2) host console's middle box: no scrolling column, one-line texts (`HostDrawControls.tsx`, `StartNextRound.tsx`), the log link under the standings (`WideConsole.tsx`), controls gap (`wideBase.css`). (3) standings heading under the hint: lists end at a whole row (`useWholeRows.ts`, used by `Standings.tsx`, `FinalPlacement.tsx`). (4) drum over "Last numbers": the caption's line has room (`ballFlight.css` `--last-cap-h`, `--last-row`; measured before: caption top 181.5, drum bottom 183.0; now equal). (5) 1024x600 spectator: see "Open".
+
+**The card arrangement and why:** two by two at the floor; where the column holds four cards across (the owner's windows) four in a row, half as high. At 1024x600 two by two with the cells touching (`gap: 0`) and the head's line 1.1: one-line heads need 278 px of the 282, a mix of one- and two-line heads (the usual state) passes (checked on a held match), **four two-line heads do not** (4 x 15.4 + 243 + 1 = 306 px).
+
+**Open (for you):**
+
+1. Four watched cards at 1024x600 when all four heads have two lines (bust, "#1 name", points and "1 to go" on one line needs about 220 px; a card is 180). Measured arrangements: 2x2 with two-line heads 306-311 px (box 282-288); 2x2 with one-line heads 278 px (fits, but the head cannot be one line with points and "1 to go" and a long name); four across needs 543 px of cards plus the standings' 331 against 952 px, leaving 78 px for the machine (impossible); head beside the grid needs 56 px for a name that is up to 110 px wide (impossible without breaking a name); the match head moved into the standings' column: that column grew to 432 px (a head is 230 px tall there). Proposal: drop "pts" from the watched card's head (the standings beside it show them) and let "1 to go" be a badge on the card; or accept two cards plus one tap below 640 px. Your word is needed, the floor "4 cards in sight" is your decision of 2026-11-28.
+2. The lobby's list of matches and the open match's players scroll as ranked lists (declared in `noScroll.ts` `RANKED_LISTS`); your word on that.
+3. **Intermittent, not explained:** in `royale-timed` twice (of five runs) the owner windows showed 49 px and 82 px of scroll (cut player in a pause; player in round 2) with the cards' numbers clipped; 31 cycles of a live timed match on the same windows showed only a 3 px scroll (fixed by the standings' height), never the large ones; the last `royale-timed` run was clean. Possibly a stale fit (see the kit list) but not proven.
+4. `pnpm audit --audit-level high` and the domain test: **the audit was not run**; one domain test (`royale.properties.test.ts`, invariant 10) timed out at 30 s once while a browser scenario ran in parallel; not re-run alone.
+5. File lines before/after were not counted (all touched files are under 300 lines, checked with `wc -l`).
+
+**For the kit's v0.60.3 list (observations only, nothing sent):**
+
+- The fit stays stale after a window resize in one page: 1280x630 to 1279x663 left scale 1 with 393 px of content in 344 px; 1280x720 to 1024x600 left 19 px over. A fresh load is right. The check reloads for every window, so this does not touch the results above. Reproduce: load a spectator screen at 1280x630, `setViewportSize` to 1279x663, read `data-sk-fit-scale`.
+- A fit with a flexible list (the standings column) settled at 0.99 with the content 120 px too tall when a tall block was put above the list (scale does not shrink; seen once in a held match).
+- Unscaled minimum heights of a game's parts (11 rem) pushed a column out at small scales and, scaled by `--u` alone, out at scales above 1: a kit token for a part's least height that follows the fit's floor and ceiling would help.
+
+**Where the owner can look:** the preview is `http://127.0.0.1:4490/preview/` (game server on 3902, database on 5490). "Coming soon" was left off by my debug runs; turn it on in the bar. No match is held for you; matches from the runs are aborted or finished.
+
 ## Owner's test (2026-12-10, in plain words)
 
 **What you test:** branch `fix/kit-0.57.1`, code head `22a7b21` (docs commits after it change no code), on the seasonal kit **v0.60.2**. The client has no build badge of its own; the build is the development build of this head, made on 2026-12-10 after the comparison (`apps/web/dist/index.html`).
