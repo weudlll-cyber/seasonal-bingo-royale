@@ -483,7 +483,11 @@ round 2, 1024x600, fit 0.6).
   2026-12-11: the cells are 44 px (`--cell-least: var(--sk-floor-target)` in `wideCards.css`, the card's width
   tokens in `wideColumns.css`). The card is 22 px higher, so its rows touch (`row-gap: 0`) and the feedback line
   is 1.1 high; it fits 1280x630 at 150 % (the tightest window, fit 0.6, column 262 px) and the other five
-  windows.
+  windows. On the final result the card's heading and the 44 px "Winner's card" button stand on one row (the
+  heading wraps beside the button, `arenaCards.css` `.result-card-head`): a line above the button left the
+  column 7 px short at 1280x630 at 150 %. The whole-row cut (`useWholeRows`) now leaves a row out when a
+  heading would begin inside the fade's band under it (the final placement's "Out of the match" lay 2 px
+  under the sign at fit 0.88).
 
 ## Left for the owner
 

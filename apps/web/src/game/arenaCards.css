@@ -263,6 +263,18 @@
   margin: 0;
 }
 
+/* On a wide page the heading wraps beside the 44 px button instead of the button going under it
+   (the own card's 44 px cells, owner decision of 2026-12-11, left the column 7 px short at 1280x630
+   at 150 %): the row is as high as the button, not the button plus a line. */
+.arena-look.wide .result-card-head {
+  flex-wrap: nowrap;
+}
+
+.arena-look.wide .result-card-head > .sk-caption {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 /* The watched cards: the same cells, as today without their frame. */
 .arena-look .watch-card.live-card {
   border-radius: 0;
