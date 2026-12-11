@@ -146,6 +146,18 @@ function diagnose(target: Page | Frame): Promise<string> {
       Array.from(document.querySelectorAll(sel), (el) =>
         String(Math.round(el.getBoundingClientRect().height * 10) / 10),
       ).join(' ');
+    // The elements that end below the docked area (what makes it scroll), the lowest first.
+    const edge = document.querySelector('.sk-docked-main')?.getBoundingClientRect().bottom ?? 0;
+    const past = Array.from(document.querySelectorAll('.sk-docked-main *'))
+      .map((el) => ({ el, bottom: el.getBoundingClientRect().bottom }))
+      .filter((item) => item.bottom > edge + 1)
+      .sort((a, b) => b.bottom - a.bottom)
+      .slice(0, 4)
+      .map(
+        (item) =>
+          `${item.el.tagName}.${(item.el.getAttribute('class') ?? '').slice(0, 24)}+${String(Math.round(item.bottom - edge))}`,
+      )
+      .join(' ');
     const root = document.querySelector<HTMLElement>('[data-sk-fit-scale]');
     const main = document.querySelector('.sk-docked-main');
     const kids = Array.from(main?.children ?? [], (el) =>
@@ -163,6 +175,7 @@ function diagnose(target: Page | Frame): Promise<string> {
       `imgLoading=${String(Array.from(document.images).filter((img) => !img.complete).length)}`,
       `drum=${rows('.arena-machine .machine')} caption=${rows('.last-numbers .sk-caption')} last=${rows('.last-numbers')} cols=${String(getComputedStyle(document.querySelector('.watch-grid') ?? document.body).gridTemplateColumns.split(' ').length)}`,
       `colsH[${heights('.wide-grid, .wide-col')}] cardsH[${heights('.watch-card')}] headsH[${heights('.watch-head')}]`,
+      `past[${past}]`,
       `fonts=${document.fonts.status}`,
       `anims=${String(document.getAnimations().length)}`,
     ].join(' ');

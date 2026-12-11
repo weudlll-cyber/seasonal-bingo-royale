@@ -68,8 +68,11 @@ interface State {
   readonly view?: QuickTestResult;
 }
 
+// A reused connection may have been closed by the server in between (ECONNRESET): read once more.
 async function stateOf(req: APIRequestContext, code: string): Promise<State> {
-  return (await (await req.get(`${API}/matches/${code}/state`)).json()) as State;
+  const get = () => req.get(`${API}/matches/${code}/state`);
+  const reply = await get().catch(get);
+  return (await reply.json()) as State;
 }
 
 // The round now running (its draws so far and the member's cards), or null between rounds.
