@@ -465,6 +465,26 @@ declared in `e2e/acceptance/noScroll.ts` (`RANKED_LISTS`: `.lobby-scroll`, `.wai
 the page scrolls as before. The box is `position: relative` so that the rows' visually hidden status texts
 scroll with it and do not add height to the window's own area.
 
+## The kit's early note of 2026-12-11 (v0.60.3 run), checked on the tree
+
+The kit named three causes in Bingo; each was measured before anything was changed (held royale match,
+round 2, 1024x600, fit 0.6).
+
+- **a) spectator's four cards 3 px over at the floor, px floors in `wideColumns.css`**: does **not** hold in
+  the states measured (grid 277 px in a box of 337, no scroll; worst case with 20-character names 307 px, see
+  above). The 4 px and 8 px parts of `--watch-cell-size` and `--watch-card-w` were px, though: they are now
+  `--cell-ring` (0.25 rem) and `--card-pad` (0.5 rem), set in `wideBase.css` and used in `wideColumns.css` and
+  `wideCards.css`.
+- **b) the ball machine's `overflow: visible` (`ballMachine.css:39`)**: holds, by little: the drawing's soft glow
+  (`BallMachine.tsx:196`, an ellipse whose top edge is 4 drawing units above the viewBox) reached 0.9 to 1.4
+  px past its box. The box now clips (`overflow: hidden`); what is cut has no colour left.
+- **c) the own card's cells 35 px (`OwnerCard.tsx:207`, `owner-cell-*`)**: holds: 35 x 35 at 1024x600, under
+  the 44 px target; the kit allows 24 px in a dense list only and the own card is not one. Owner decision of
+  2026-12-11: the cells are 44 px (`--cell-least: var(--sk-floor-target)` in `wideCards.css`, the card's width
+  tokens in `wideColumns.css`). The card is 22 px higher, so its rows touch (`row-gap: 0`) and the feedback line
+  is 1.1 high; it fits 1280x630 at 150 % (the tightest window, fit 0.6, column 262 px) and the other five
+  windows.
+
 ## Left for the owner
 
 Listed in docs/MORNING.md.

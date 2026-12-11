@@ -55,23 +55,25 @@
   --cell-share: 1.45;
   --cell-font: max(
     var(--sk-floor-text),
-    min(var(--cell-type), calc((var(--cell-room) - 4px) / var(--cell-share)))
+    min(var(--cell-type), calc((var(--cell-room) - var(--cell-ring)) / var(--cell-share)))
   );
   --cell-size: max(
     var(--cell-least, 0px),
     var(--cell-room),
-    calc(var(--cell-share) * var(--cell-font) + 4px)
+    calc(var(--cell-share) * var(--cell-font) + var(--cell-ring))
   );
 }
 
-/* The own card: 3.25 units a cell, never under a touch target. Its padding is a quarter step: the
+/* The own card: 3.25 units a cell, never under the kit's 44 px touch target (owner decision of
+   2026-12-11: the card may grow for it; its rows touch and the feedback line is tight, so it still
+   fits 1280x630 at 150 %, the fit's floor). Its padding is a quarter step: the
    card with its feedback line was 3 px higher than the column at 1024x600 (the fit's floor), so
    that screen scrolled, and at half a step the player was 2 px high at 1366x768 once the head was
    shorter (probe of 2026-12-10, K168's guarantee). */
 .wide .arena-cards .own-cards .live-card {
   --card-padding: calc(var(--sk-space-1) / 4);
   --cell-room: var(--own-cell);
-  --cell-least: var(--sk-min-target);
+  --cell-least: var(--sk-floor-target);
   --cell-share: 2.2;
   --cell-type: var(--sk-fit-font-size-lead);
 
@@ -79,7 +81,12 @@
 }
 
 .wide .own-cards .live-card > div {
-  gap: calc(0.375 * var(--u)) !important;
+  gap: 0 calc(0.375 * var(--u)) !important;
+}
+
+.wide .own-cards .live-card-feedback {
+  min-height: 1.1em;
+  line-height: 1.1;
 }
 
 /* The four watched cards, two by two: one width each (half the column), a head of one line,
@@ -144,7 +151,10 @@
   /* The cells touch (their 2 px ring is inside the cell): four rows of 2 px less in each card, which
      the four cards of a low window need (the inline gap of ../components/CardGrid is 2 px). */
   gap: 0 !important;
-  --cell-wide: max(var(--cell-size), min(calc(1.6 * var(--cell-size)), calc((100cqw - 8px) / 5)));
+  --cell-wide: max(
+    var(--cell-size),
+    min(calc(1.6 * var(--cell-size)), calc((100cqw - var(--card-pad)) / 5))
+  );
 
   grid-template-columns: repeat(5, var(--cell-wide)) !important;
   justify-content: center;
@@ -178,7 +188,7 @@
 
 .wide .watch-cards.is-following .watch-card.live-card {
   --cell-room: var(--own-cell);
-  --cell-least: var(--sk-min-target);
+  --cell-least: var(--sk-floor-target);
   --cell-share: 2.2;
   --cell-type: var(--sk-fit-font-size-lead);
 }

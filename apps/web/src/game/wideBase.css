@@ -31,6 +31,9 @@
   /* The cards' cells (./wideCards.css): the own card's and a watched card's. */
   --own-cell: calc(3.25 * var(--u));
   --watch-cell: calc(1.6 * var(--u));
+  /* A cell's ring (2 px each side) and a card's padding, in the root font's steps, not in px. */
+  --cell-ring: 0.25rem;
+  --card-pad: 0.5rem;
 
   display: flex;
   flex-direction: column;

@@ -26,22 +26,22 @@
       1.45 *
         max(
           var(--sk-floor-text),
-          min(var(--sk-fit-font-size-body), calc((var(--watch-cell) - 4px) / 1.45))
+          min(var(--sk-fit-font-size-body), calc((var(--watch-cell) - var(--cell-ring)) / 1.45))
         ) +
-        4px
+        var(--cell-ring)
     )
   );
-  --watch-card-w: calc(5 * var(--watch-cell-size) + 8px + 2 * var(--w-gap));
+  --watch-card-w: calc(5 * var(--watch-cell-size) + var(--card-pad) + 2 * var(--w-gap));
   --watch-pair-w: calc(2 * var(--watch-card-w) + var(--w-gap));
   --watch-quad-w: calc(4 * var(--watch-card-w) + 3 * var(--w-gap));
   /* The pause's news column (the cut's notice, the recap card with its buttons) never narrower than
      this, so the cards' column, which grows up to four cards wide, takes only what is left. */
   --pause-news-w: calc(26 * var(--u));
-  /* The own card's cell is never under the kit's 24 px pointer target (--sk-min-target, which the
-     fit keeps), not the 44 px of a button: at the fit's floor the card then fits the box's height
-     (owner decision of 2026-12-10: nothing scrolls). */
-  --own-card-w: calc(5 * max(var(--own-cell), var(--sk-min-target)) + 4.5 * var(--u));
-  --follow-card-w: calc(8 * max(var(--own-cell), var(--sk-min-target)) + 2 * var(--u));
+  /* The own card's cell is never under the kit's 44 px pointer target (--sk-floor-target, which the
+     fit keeps; the 24 px of --sk-min-target is the kit's for a dense list only; owner decision of
+     2026-12-11, the card may grow for it, nothing scrolls). */
+  --own-card-w: calc(5 * max(var(--own-cell), var(--sk-floor-target)) + 4.5 * var(--u));
+  --follow-card-w: calc(8 * max(var(--own-cell), var(--sk-floor-target)) + 2 * var(--u));
 }
 
 /* The columns share the width, none narrower than its content (a larger fit makes the content
