@@ -30,7 +30,6 @@ import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
 import { MatchLogLink } from '../components/MatchLogLink.js';
 import { inPlay, OwnerStatusFor } from '../components/OwnerArea.js';
-import { PatternsLine } from '../components/PatternsLine.js';
 import { PatternsPanel } from '../components/PatternsPanel.js';
 import { PrizeList } from '../components/Playback.js';
 import { Standings } from '../components/Standings.js';
@@ -83,13 +82,12 @@ export function WideArena(props: WideArenaProps): ReactElement {
       : 'pause';
   const withCard = moment !== 'result' || hasResultCard(seen);
   // Fitted again whenever what stands on the screen may have changed; it grows up to the kit's
-  // ceiling like every screen (K158), the columns following the content (./wideBase.css). The
-  // arena measures its own box (self): against the docked box the probe found the standings column
-  // past the root's edge in the standalone spectator (Sweep 48530256684, kit-adoption.md §28).
+  // ceiling like every screen (K158), the columns following the content (./wideBase.css). Measured
+  // against the docked box (no `self` since kit v0.60.3, whose migration note allows it).
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
     `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`,
-    true,
+    false,
     { afterFonts: true },
   );
   return (
@@ -192,7 +190,6 @@ function PauseLeft(seen: Seen): ReactElement | null {
         me={live.me}
         compact
       />
-      <PatternsLine result={live.view} view={view} />
     </section>
   );
 }

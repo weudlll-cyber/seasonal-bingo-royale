@@ -376,14 +376,14 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
 - The columns never scroll (`wideBase.css` `.wide-col`; `WideArena.tsx`, `WideConsole.tsx` no longer use a
   `ScrollBox` for a column). Without the old scroll the kit's fit measures the part's natural height, so
   `.wide-grid` lost its 2 px bottom margin (it kept the parts from being flush and the fit went to 1.5).
-- **Four watched cards in one row where the column holds them** (`wideCards.css`, a container query on
+- **Four watched cards in one row where the column holds them** (`wideCards.css`, the cards' own auto-fit grid, see
   `.watch-cards`; first a script, `useCardsAcross.ts`, replaced on 2026-12-11, see "The intermittent scroll of
   the timed royale" below): the cards' column is two cards wide at least (`--watch-pair-w`) and four wide at most
   (`--watch-quad-w`); when the free width reaches four cards the four stand in one row, half as high, so they
   stay in sight on a low window. At 1280x630 and 1279x663 at 150 % that is the case (a card is 134 px, four are
   543 px, the column is 539 to 580 px); at 1024x600 the standings need 378 px and the column holds two cards
-  across, two rows. The switch is the column's width (540 px: four cards at their least width), not a window
-  size, because a percentage inside `repeat(auto-fit, …)` gave 3 + 1. `--pause-news-w` (26 steps) is the news column's least width so that the
+  across, two rows. The browser places them (auto-fit with the card's least width), not a width of Bingo's own; a column
+  between three and four cards may show three and one. `--pause-news-w` (26 steps) is the news column's least width so that the
   cards' column, which grows with its max, takes only what is left.
 - **Standings and the final placement end at a whole row** (`useWholeRows`); the host console's right column
   is as wide as its widest row too (`wideColumns.css`), so "out in cut 2 · 105 pts" is never cut.
@@ -435,8 +435,8 @@ change (`useCardsAcross.ts:40`, `column.clientWidth + 1 >= 4 * card + 3 * gap` w
 card's width at the current scale). The same dependence is why only the timed match showed it: its pause and
 round change on their own while the check is looking.
 
-**What was done.** The arrangement is a container query (`wideCards.css`, `@container watch-column
-(min-width: 540px)` on `.watch-cards`), so it is part of the layout the kit's fit measures at every scale it
+**What was done.** First a container query, then (owner's word of 2026-12-11: no width of Bingo's own, K155) the cards' own
+grid (`wideCards.css`, `repeat(auto-fit, minmax(var(--watch-card-least), 1fr))`, below), so the arrangement is
 tries: four across wherever the column holds four cards at their least width, which happens at the lower
 scales; where the fit would go higher the column is narrower and the cards stand two by two, and the fit
 settles at the highest scale where the page fits. The script and its hook are gone. Measured on a held timed
@@ -488,6 +488,40 @@ round 2, 1024x600, fit 0.6).
   column 7 px short at 1280x630 at 150 %. The whole-row cut (`useWholeRows`) now leaves a row out when a
   heading would begin inside the fade's band under it (the final placement's "Out of the match" lay 2 px
   under the sign at fit 0.88).
+
+## The kit's list of v0.60.3 and the container query (2026-12-11)
+
+The kit's early note on its sweep of Bingo (690 findings) named four causes in Bingo and a size rule of Bingo's
+own. Each was checked on the tree before it was changed (K169 4).
+
+- **a) spectator-4 at 1024x600, 3 px over at the floor (`wideBase.css:56-62`, `wideColumns.css`)**: not seen
+  on this tree: the watch grid is 277 px at the floor in a box of 337 (usual names), 307 with 20-character names
+  and a badge on all four (the worst case, above). What the note names are px parts: the 4 px and 8 px of the
+  cards' width tokens, now `--cell-ring` and `--card-pad` in rem (`wideBase.css`).
+- **b) the ball machine cut (`ballMachine.css:39`)**: the drawing's glow reached 0.9 to 1.4 px past its box; the
+  box clips now (`overflow: hidden`); see the note of 2026-12-11 above.
+- **c) owner cells at 35 px and the log link at 24 px**: both held (35 x 35 at 1024x600; the link's
+  `min-height: var(--sk-min-target)`, `widePanels.css`). The cells are 44 px (above); the link keeps the 44 px
+  of `--sk-hit-target` (the override is gone). 24 px is the kit's only inside a dense list.
+- **d) the patterns line cut (`PatternsLine.tsx`, `widePanels.css`)**: held: the line was one nowrap line that a
+  script showed where it fitted, measured on a window resize alone, so a larger fit cut it. As a wrapping line it
+  cost 30 px at the floor (1280x630 at 150 %), as an ellipsis the check calls it cut. It is **gone**: the round's
+  patterns are in the left column's list of patterns on every round screen. (Owner's question in
+  docs/OPEN.md: say so if the line should come back somewhere with room.)
+- **Bingo's own size rule: `@container watch-column (min-width: 540px)` (`wideCards.css`)**: removed. The watched
+  cards' grid is `repeat(auto-fit, minmax(var(--watch-card-least), 1fr))` (`wideCards.css`,
+  `--watch-card-least` in `wideColumns.css`: five cells at the text floor with the cell ratio, the ring, the
+  padding and the gaps): the browser places as many cards in a row as the column holds, the cards shrink to
+  the column, and the kit's fit sees the arrangement at every scale it tries. Measured at 1280x630 at 150 %: four
+  across, fit stable over the balls and the change of phase.
+- **`self: true` on the arena**: removed (above, kit-adoption §29).
+
+The final grep of `apps/web/src` for `@container`, `@media`, `matchMedia`, `innerWidth` and `innerHeight` finds only
+`prefers-reduced-motion` (`motion.css`, `useReducedMotion.ts`), `hover`/`pointer` (`shell.css`,
+`thinScrollbars.css`) and `forced-colors` (`thinScrollbars.css`). Fixed px left in the CSS are hairlines
+(1 px borders and gaps, 2 to 4 px rules, 6 px offsets of a badge) and two kit tokens for the chat strip's height
+(`shell/dock.css:64` 100 px, `shell/shell.css:21` 150 px, the kit's `--sk-dock-strip-height`); none is a size
+rule of a screen.
 
 ## Left for the owner
 

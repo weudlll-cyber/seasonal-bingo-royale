@@ -474,20 +474,20 @@ The fit audit looks at every screen with the kit's sweep alone (`e2e/acceptance/
 
 After the owner's look, Bingo planning drafted every screen in the owner's window (1278×629: a 1920×1080 laptop at 150 % without the browser's bars) with styles laid over the running page; the owner chose these layouts on 2026-11-28. They replace §10's arrangement of the match screens; the rules are in [01 §13](../spec/01-game-design.md) (D66).
 
-| Decision (2026-11-28)                                  | Where                                                                                   |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| G1 text only in the kit's four sizes                   | `game/wide.css`, `game/widePanels.css`, `game/lobbyWide.css`                            |
-| G2 at most one scrollbar a column, only on a long list | `game/wide.css`                                                                         |
-| G3 one head row, “Host console” secondary              | `game/MatchHead.tsx`, `game/HostLink.tsx`                                               |
-| G4 the match’s settings behind a link                  | `game/MatchHead.tsx`                                                                    |
-| G5 notices as strips without a button                  | `components/CutScreen.tsx`, `FinalNotice.tsx`                                           |
-| G6 the log as a link over the screen                   | `components/MatchLogLink.tsx`                                                           |
-| G7 the host's controls never covered                   | `host/WideConsole.tsx` (their own column)                                               |
-| S1 lobby                                               | `game/Lobby.tsx`, `MyMatches.tsx`, `lobbyWide.css`                                      |
-| S2, S3 round                                           | `game/WideArena.tsx`, `WideBall.tsx`, `components/OwnerStatusPanel.tsx`                 |
-| S4 between rounds                                      | `game/WideArena.tsx`, `Interlude.tsx`, `FittedNames.tsx`, `components/PatternsLine.tsx` |
-| S5 result                                              | `game/WideArena.tsx`, `components/FinalPlacement.tsx`                                   |
-| S6 host console                                        | `host/WideConsole.tsx`                                                                  |
+| Decision (2026-11-28)                                  | Where                                                                   |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| G1 text only in the kit's four sizes                   | `game/wide.css`, `game/widePanels.css`, `game/lobbyWide.css`            |
+| G2 at most one scrollbar a column, only on a long list | `game/wide.css`                                                         |
+| G3 one head row, “Host console” secondary              | `game/MatchHead.tsx`, `game/HostLink.tsx`                               |
+| G4 the match’s settings behind a link                  | `game/MatchHead.tsx`                                                    |
+| G5 notices as strips without a button                  | `components/CutScreen.tsx`, `FinalNotice.tsx`                           |
+| G6 the log as a link over the screen                   | `components/MatchLogLink.tsx`                                           |
+| G7 the host's controls never covered                   | `host/WideConsole.tsx` (their own column)                               |
+| S1 lobby                                               | `game/Lobby.tsx`, `MyMatches.tsx`, `lobbyWide.css`                      |
+| S2, S3 round                                           | `game/WideArena.tsx`, `WideBall.tsx`, `components/OwnerStatusPanel.tsx` |
+| S4 between rounds                                      | `game/WideArena.tsx`, `Interlude.tsx`, `FittedNames.tsx`                |
+| S5 result                                              | `game/WideArena.tsx`, `components/FinalPlacement.tsx`                   |
+| S6 host console                                        | `host/WideConsole.tsx`                                                  |
 
 **Which page is wide:** `useWideScreen` (from 960 px and 52 root-font steps); the same layout stands above the chat strip in website mode, so the docked stylesheets of §8 and §10 are gone. Narrower, and at a large font, the stacked screens of before render unchanged.
 

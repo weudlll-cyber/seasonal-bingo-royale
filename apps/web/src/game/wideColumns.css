@@ -32,6 +32,11 @@
     )
   );
   --watch-card-w: calc(5 * var(--watch-cell-size) + var(--card-pad) + 2 * var(--w-gap));
+  /* A card's least width: its cells at the text floor with the cell ratio (the second branch of
+     --watch-cell-size with the smallest font); the cards' grid places as many as this holds. */
+  --watch-card-least: calc(
+    5 * (1.45 * var(--sk-floor-text) + var(--cell-ring)) + var(--card-pad) + 2 * var(--w-gap)
+  );
   --watch-pair-w: calc(2 * var(--watch-card-w) + var(--w-gap));
   --watch-quad-w: calc(4 * var(--watch-card-w) + 3 * var(--w-gap));
   /* The pause's news column (the cut's notice, the recap card with its buttons) never narrower than
@@ -95,9 +100,7 @@
 }
 
 /* The screens between rounds and the result: the cards' column as wide as its cards and the
-   standings' as wide as their rows; the left column keeps no least width, its patterns line shows
-   itself only where it fits (../components/PatternsLine.tsx), so its one-line text must not
-   count. */
+   standings' as wide as their rows; the left column keeps no least width. */
 .wide-grid--pause {
   grid-template-columns:
     minmax(var(--pause-news-w), 1fr)

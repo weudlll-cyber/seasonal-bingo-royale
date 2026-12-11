@@ -156,8 +156,6 @@
 }
 
 .wide-col > .final-list {
-  --sk-scroll-gap: var(--w-gap);
-
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;

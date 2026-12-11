@@ -78,13 +78,6 @@
   box-shadow: var(--sk-shadow-raised);
 }
 
-/* On the wide screens the link to the whole log is a line of text at the kit's least pointer target,
-   24 px (`--sk-min-target`, which the fit keeps), not a 44 px button: the left column of a round with
-   five patterns was 21 px too high at the fit's floor (owner decision of 2026-12-10: nothing is cut). */
-.wide .log-link {
-  min-height: var(--sk-min-target);
-}
-
 .log-link {
   align-self: flex-start;
   padding: 0;
@@ -254,13 +247,6 @@
 
 .interlude-dots > .is-current {
   background: var(--sk-color-text);
-}
-
-.patterns-line {
-  margin: 0;
-  overflow: hidden;
-  font-size: var(--sk-fit-font-size-small);
-  white-space: nowrap;
 }
 
 .season-marks {
