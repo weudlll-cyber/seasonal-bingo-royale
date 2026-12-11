@@ -1,6 +1,10 @@
 # Morning sheet
 
-## State: waiting for kit v0.60.3; pieces 1 and 2 done except the points below (2026-12-11)
+## State, final adoption (2026-12-11, head `f10f77f`): v0.60.3 adopted, piece 3 not finished
+
+Pieces 1 and 2 are done and pushed (kit v0.60.3; the kit's list a to d; the container query at `wideCards.css` is gone, replaced by an auto-fit grid; details in `docs/concepts/arena-look.md` and `docs/concepts/kit-adoption.md` §29). **Piece 3 is not green on v0.60.3**: `royale-timed` showed 1 finding (round 2, out, 1024x600) and `royale` failed twice at 1279x663 (150 %), player in, rounds 1 to 3. **Not done**: `royale-watched`, `classic-timed`, `classic` on this head, the GitHub round and Sweep, the pictures, `sk-compare`, the preview hold.
+
+**Kit finding (reproduced, held match, one page):** after 1024x600 and 1280x630 (bar), a resize to 1279x663 (bar, 150 %) leaves the main box's "More below" line (`--sk-scroll-fade-height`, 33 px, `scroll-box.css:40`) kept free: the arena is 290 px high in a main box of 323 px (`fit=1.16 root=422/290 main=422/323`), the cards' cells and the log button are clipped, 99 px of scroll. A fresh load at 1279x663 shows no finding. Cause in the kit: `scrollMore.js` `mark()` keeps `data-sk-scrolls` while the box has grown by no more than the line (`grown <= line + 1`), and a window that grows by 33 px (630 to 663) is exactly that, so the line is never released and the fitted arena stays 33 px short. Reproduce: `ovone.ts <code> in 1002 1024x600,1280x630b,1279x663b`. The `royale-timed` finding (arena 304 of 337 px, 33 px short, drum over "Last numbers") has the same signature but was not reproduced alone.
 
 Branch `fix/kit-0.57.1` (draft PR #101), kit v0.60.2. Pushed: `0a38eda` (the scroll rule and the owner-view check) and `312150d` (watched cards, host log link). **Not committed yet** (in the working tree, built into the preview client): `wideBase.css` (a placement's note wraps; the standings' least height 10 units) and `e2e/acceptance/noScroll.ts` (waits for the page's body). Kit v0.60.3 was checked once at the end (`ls-remote` on seasonal-kit): **not released**. Per your note, **no GitHub round, no Sweep, no pictures, no `sk-compare` were run on v0.60.2**; the next task takes v0.60.3 and does them once.
 
