@@ -256,11 +256,16 @@ describe('the watched cards (D24)', () => {
   // In the final round both bots hold a card (round 2 deals them).
   const view = playbackAt(result, 15);
 
-  it('shows the best players still in with place, points and "1 to go"', () => {
+  // Owner decision of 2026-12-11: the head is place and name (the standings beside the cards show
+  // the points) and "1 to go" is a badge at its end, not a line of its own.
+  it('shows the best players still in with place, name and a "1 to go" badge, no points', () => {
     render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
     const best = screen.getByTestId('watch-card-bot-02');
     expect(best.textContent).toContain('#1 bot-02');
     expect(best.textContent).toContain('1 to go: Full card');
+    expect(best.textContent).not.toContain('pts');
+    expect(best.querySelector('.watch-head > .watch-togo')).not.toBeNull();
+    expect(screen.getByTestId('watch-card-bot-03').querySelector('.watch-togo')).toBeNull();
     expect(screen.getByTestId('watch-card-bot-03')).toBeTruthy();
   });
 

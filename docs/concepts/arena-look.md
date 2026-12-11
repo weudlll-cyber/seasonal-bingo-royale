@@ -414,14 +414,30 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
 - **Short texts in the host's controls** ("Numbers are drawn every 5.5 seconds." with the mode switch right
   under it; "Round 2 starts after the pause." for the early start) and a space, not a step, between the
   sections of the host's left column (`wideBase.css`), so a timed match's pause fits 1024x600.
-- **The standings' least height is the smaller of 11 rem and 11 steps** (`wideBase.css`): scaled by the fit
+- **The standings' least height is the smaller of 10 rem and 10 steps** (`wideBase.css`): scaled by the fit
   alone it grew with the fit above 1 and pushed the aside out of the window.
 
-**Open: four watched cards at 1024x600 when a card's head has two lines** ("#1 bot-10 · 0 pts · 1 to go" in a
-card 152 px wide): the cards need 331 px of the 282 px the fit's floor of 0.6 leaves. A cell under 1.45 of its
-number's size cannot hold two digits (1.3 and 1.35 were tried and refused, `e2e/roundCells.ts`), one line for
-the head would not close it either (297 px). The check counts these findings separately and does not fail
-(`knownOpen` in `e2e/ownerViewPages.ts`); the question is the owner's (docs/MORNING.md).
+## The watched cards' head and the declared lists (decision of 2026-12-11)
+
+**The head of a watched card** is the place and the name alone ("#1 bot-10"): the standings beside it show the
+points, so the head drops "pts" (`WatchCards.tsx`). "1 to go" is a badge on the card's head line, not a line of
+its own (`watch.css` `.watch-togo`: a pill of the kit's surface colour with a 1 px strong border ring, the
+text at the 14 px floor, `title` with the pattern names; inside the card, over no number). The badge keeps
+the head on one line where it could be two, so the four cards fit 1024x600 in the worst case too.
+
+Measured at 1024x600 (grid box 290 px, the four cards in two rows): the usual head (short names, no badge)
+277 px; 16-character names 277 px; 12-character names with a badge on all four 277 px; 20-character names
+with a badge on all four 307 px, so a head of two lines (17 px more than the box holds; names that long are
+the worst case, longer names wrap and are never cut). At the owner's view (bar, 150 %) the four stand in one
+row: 1280x630 usual 138 px, worst 153 px of 264 px; 1279x663 worst 153 px of 297 px.
+
+**Declared lists.** Two more lists may scroll inside their own box, with the "More below" sign ending at a
+whole row: the lobby's list of matches (`LobbyScroll.tsx`: "My matches" and the match cards under the heading;
+the cards and the open match's rows end whole, `useWholeRows` rows `.own-match`, `.lobby-item`,
+`.lobby-done-head`) and the waiting room's / open match's list of players (`.waiting-players`). Both are
+declared in `e2e/acceptance/noScroll.ts` (`RANKED_LISTS`: `.lobby-scroll`, `.waiting-players`); on a phone
+the page scrolls as before. The box is `position: relative` so that the rows' visually hidden status texts
+scroll with it and do not add height to the window's own area.
 
 ## Left for the owner
 

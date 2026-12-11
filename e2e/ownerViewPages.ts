@@ -114,12 +114,6 @@ async function settle(page: Page, target: Page | Frame): Promise<void> {
   }
 }
 
-// Findings counted but not failing: the four watched cards (2 by 2) at 1024x600 need 331 px of the
-// 282 px the kit's fit floor (0.6) leaves, so the arena scrolls or cuts its cards; an open question to
-// the owner (docs/MORNING.md). Only the arena's own scroll and the cuts by it are listed here.
-export const knownOpen: string[] = [];
-const FOUR_CARDS = /^(\[arena\] scrolls|.* clipped by (arena|sk-docked-main))/;
-
 // The window of a role at a size, as the owner has it: the game loaded again at that size (a resize
 // that grows the box left the kit's fit at scale 1 once, 1280x630 -> 1279x663; kit finding in
 // docs/MORNING.md), and settled.
@@ -138,10 +132,31 @@ async function openWindow(
   return { page, target };
 }
 
-// The four watched cards of a low, narrow window: counted, not failing (see knownOpen).
-function isKnownOpen(role: Role, win: ViewWindow, phase: string, line: string): boolean {
-  const low = win.width === 1024 && win.height === 600;
-  return low && role.name !== 'host' && /between|running/.test(phase) && FOUR_CARDS.test(line);
+// What a finding needs to be traced (an intermittent scroll of a timed match): the kit's fit and the
+// boxes it measures, the parts mounted together, pictures and fonts still loading, running animations.
+function diagnose(target: Page | Frame): Promise<string> {
+  return target.evaluate(() => {
+    const size = (el: Element | null): string =>
+      el === null ? '-' : `${String(el.scrollHeight)}/${String(el.clientHeight)}`;
+    const root = document.querySelector<HTMLElement>('[data-sk-fit-scale]');
+    const main = document.querySelector('.sk-docked-main');
+    const kids = Array.from(main?.children ?? [], (el) =>
+      String(Math.round(el.getBoundingClientRect().height)),
+    );
+    const parts = ['.interlude', '.wide-grid', '.wide-col', '.watch-grid', '.final-list'].map(
+      (sel) => `${sel}=${String(document.querySelectorAll(sel).length)}`,
+    );
+    return [
+      `fit=${root?.dataset['skFitScale'] ?? '-'}`,
+      `root=${size(root)}`,
+      `main=${size(main)}`,
+      `kids[${kids.join(' ')}]`,
+      parts.join(' '),
+      `imgLoading=${String(Array.from(document.images).filter((img) => !img.complete).length)}`,
+      `fonts=${document.fonts.status}`,
+      `anims=${String(document.getAnimations().length)}`,
+    ].join(' ');
+  });
 }
 
 // One window of one role: the findings on the page, and on every card of a recap.
@@ -159,8 +174,9 @@ async function checkWindow(
     if (win.bar) what.push(...(await pageScrolls(page)).map((line) => `outer ${line}`));
     const at = cards > 0 ? ` | ${await cardName(target)}` : '';
     for (const line of what) {
-      (isKnownOpen(role, win, phase, line) ? knownOpen : found).push(`${label}${at} | ${line}`);
+      found.push(`${label}${at} | ${line}`);
     }
+    if (what.length > 0) found.push(`${label}${at} | trace ${await diagnose(target)}`);
     if (cards > 1) {
       await target
         .getByTestId('interlude-next')

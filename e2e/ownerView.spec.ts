@@ -32,7 +32,7 @@ import {
   type Drivers,
   type MatchKind,
 } from './ownerViewDrive.js';
-import { checkPhase, goTo, knownOpen, openRole, ORIGIN, type Role } from './ownerViewPages.js';
+import { checkPhase, goTo, openRole, ORIGIN, type Role } from './ownerViewPages.js';
 
 interface Scenario {
   readonly name: string;
@@ -149,9 +149,7 @@ for (const scenario of SCENARIOS) {
     const inRole = await openRole(browser, 'in', scenario.inPlayer);
     const other = await openRole(browser, scenario.other.role, scenario.other.member);
     const see: Watching = { host, players: [inRole, other], found: [], name: scenario.name };
-    knownOpen.length = 0;
-    for (const ext of ['log', 'progress', 'open'])
-      rmSync(logFile(scenario.name, ext), { force: true });
+    for (const ext of ['log', 'progress']) rmSync(logFile(scenario.name, ext), { force: true });
     const joined = scenario.other.role === 'out' ? [inRole.api, other.api] : [inRole.api];
     await watch(see, null, 'lobby');
     const code = await makeMatch(host.api, scenario.kind, joined);
@@ -162,7 +160,6 @@ for (const scenario of SCENARIOS) {
       await abort(host.api, code);
       await comingSoon(true);
     }
-    logTo(scenario.name, 'open', knownOpen.map((line) => `${line}\n`).join(''));
     expect(
       see.found,
       `${String(see.found.length)} findings, see ${logFile(scenario.name, 'log')}`,

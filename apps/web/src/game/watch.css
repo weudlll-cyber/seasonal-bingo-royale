@@ -51,8 +51,32 @@
   line-height: 1.3;
 }
 
+/* The head is the player (bust, place, name; wrapping inside its own share) and, at its end, the
+   "1 to go" badge: a pill that is never broken and never a line of its own. */
+.watch-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.watch-who {
+  flex: 0 1 auto;
+  min-width: 0;
+
+  /* A name longer than the card is broken as the last resort, never cut off or put over a number. */
+  overflow-wrap: anywhere;
+}
+
 .watch-togo {
+  position: relative;
+  flex: none;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--sk-color-surface-2);
+  box-shadow: inset 0 0 0 1px var(--sk-color-border-strong);
   font-weight: var(--sk-font-weight-strong);
+  white-space: nowrap;
 }
 
 .watch-note {

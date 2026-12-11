@@ -18,12 +18,12 @@
  */
 import type { Frame, Page } from '@playwright/test';
 
-// The ranked lists: the only boxes that may scroll, each with the kit's "More below". The lobby's
-// list of matches is one too (the lobby is nothing but that list, which grows with the matches
-// made; its own scroller since the owner decision of 2026-12-06); a question for the owner in
-// docs/MORNING.md. The joined players of an open match are a list as well.
+// The ranked lists: the only boxes that may scroll, each with the kit's "More below" ending at a
+// whole row. The lobby's list of matches and the joined players of an open match are lists of this
+// kind too (owner decision of 2026-12-11); nothing else on a desktop screen scrolls, the lobby's
+// page included.
 export const RANKED_LISTS =
-  '.rank-list, .final-list, .log-sheet__lines, [data-testid="match-log"], .waiting-players, .sk-docked-main:has(.lobby)';
+  '.rank-list, .final-list, .log-sheet__lines, [data-testid="match-log"], .waiting-players, .lobby-scroll';
 
 // In the page: the page itself and every box that scrolls and is no ranked list.
 function scrollersOf(lists: string): string[] {
@@ -192,14 +192,13 @@ interface RowData {
   readonly fade: number;
 }
 
-// In the page: each row and heading of every ranked list that scrolls (the lobby's scroller holds
-// one block, not rows), with the list's foot and the "More below" fade's height (1.5 steps of the
+// In the page: each row and heading of every ranked list that scrolls (the lobby's cards are its
+// rows), with the list's foot and the "More below" fade's height (1.5 steps of the
 // kit's space-3, read from a probe).
 function rowDataOf(lists: string): RowData[] {
   const out: RowData[] = [];
   for (const list of document.body.querySelectorAll<HTMLElement>(lists)) {
     if (!list.checkVisibility() || list.scrollHeight - list.clientHeight <= 1) continue;
-    if (list.matches('.sk-docked-main')) continue;
     const top = list.scrollTop;
     list.scrollTop = 0;
     const listBottom = list.getBoundingClientRect().top + list.clientHeight;
@@ -210,7 +209,9 @@ function rowDataOf(lists: string): RowData[] {
     const fade = probe.offsetHeight;
     probe.remove();
     // The rows and headings: the placement's lie deeper than the list's children.
-    const deep = list.querySelectorAll('.rank-row, .rank-group, .rank-divider, h3');
+    const deep = list.querySelectorAll(
+      '.rank-row, .rank-group, .rank-divider, h3, .lobby-item, .lobby-done-head, .own-match',
+    );
     for (const item of deep.length > 0 ? deep : list.children) {
       const r = item.getBoundingClientRect();
       const label = `${list.className.slice(0, 24)} > ${item.textContent.trim().slice(0, 20)}`;
@@ -256,7 +257,7 @@ export async function pageScrolls(page: Page): Promise<string[]> {
 // Everything the owner must not meet in the page or frame now; empty is a pass.
 export async function unwantedScroll(target: Page | Frame): Promise<string[]> {
   // A frame that is just reloading has no body for a moment (a live match moves the page on).
-  await target.waitForFunction(() => document.body !== null);
+  await target.waitForFunction(() => Boolean(document.body));
   return [
     ...(await target.evaluate(scrollersOf, RANKED_LISTS)),
     ...clippedFrom(await target.evaluate(nodesOf, RANKED_LISTS)),

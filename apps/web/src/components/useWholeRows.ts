@@ -12,7 +12,7 @@
  *                 again when the list's parent, the list or its rows change size or number; the
  *                 height it set never feeds back, because only the unset height is measured.
  * Depends on:     react
- * Used by:        ./Standings, ./FinalPlacement, ./MatchLogLink
+ * Used by:        ./Standings, ./FinalPlacement, ./MatchLogLink, ./PlayerPills, ../game/LobbyScroll
  * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
 import { useLayoutEffect, type RefObject } from 'react';
@@ -28,7 +28,7 @@ function fadeHeight(list: HTMLElement): number {
   return px;
 }
 
-const ROWS = '.rank-row, .rank-group, .rank-divider, h3';
+const ROWS = '.rank-row, .rank-group, .rank-divider, h3, .lobby-item, .lobby-done-head, .own-match';
 
 const isHeading = (row: Element): boolean =>
   /group|divider/.test(row.className) || /^H\d$/.test(row.tagName);

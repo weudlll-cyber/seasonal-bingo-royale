@@ -195,8 +195,10 @@ members and "Coming soon").
 
 **Read it** while it runs: `reports/logs/owner-view-<scenario>.progress` has a line per step,
 `owner-view-<scenario>.log` the findings of each phase as `phase | role | window | [recap card] | finding`
-(empty at the end is a pass), `owner-view-<scenario>.open` the findings that are counted and do not fail (the
-four watched cards at 1024x600, `knownOpen` in `e2e/ownerViewPages.ts`). A finding reads `[testid] scrolls
+(empty at the end is a pass; nothing is counted apart any more). After the findings of a window comes a line
+`trace fit=… root=… main=… kids[…] parts… imgLoading fonts anims` (`diagnose` in `e2e/ownerViewPages.ts`: the
+kit's fit, the boxes it measures, the parts mounted together, pictures, fonts and animations still running),
+which says what the page was doing when a scroll showed. A finding reads `[testid] scrolls
 H/W` (a box that scrolls by that many px), `<tag> "<text>" clipped by <class>`, `half row: …`. The list reporter
 prints only at the end, so read the files. Before trusting a run, look at one picture: the bar is on top and
 the window is the size it says (`page.screenshot` of the preview page at 1280x630, pixel ratio 1.5 gives
