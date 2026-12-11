@@ -138,6 +138,14 @@ function diagnose(target: Page | Frame): Promise<string> {
   return target.evaluate(() => {
     const size = (el: Element | null): string =>
       el === null ? '-' : `${String(el.scrollHeight)}/${String(el.clientHeight)}`;
+    const rows = (sel: string): string => {
+      const box = document.querySelector(sel)?.getBoundingClientRect();
+      return box === undefined ? '-' : `${box.top.toFixed(1)}-${box.bottom.toFixed(1)}`;
+    };
+    const heights = (sel: string): string =>
+      Array.from(document.querySelectorAll(sel), (el) =>
+        String(Math.round(el.getBoundingClientRect().height * 10) / 10),
+      ).join(' ');
     const root = document.querySelector<HTMLElement>('[data-sk-fit-scale]');
     const main = document.querySelector('.sk-docked-main');
     const kids = Array.from(main?.children ?? [], (el) =>
@@ -153,6 +161,8 @@ function diagnose(target: Page | Frame): Promise<string> {
       `kids[${kids.join(' ')}]`,
       parts.join(' '),
       `imgLoading=${String(Array.from(document.images).filter((img) => !img.complete).length)}`,
+      `drum=${rows('.arena-machine .machine')} caption=${rows('.last-numbers .sk-caption')} last=${rows('.last-numbers')} cols=${String(getComputedStyle(document.querySelector('.watch-grid') ?? document.body).gridTemplateColumns.split(' ').length)}`,
+      `colsH[${heights('.wide-grid, .wide-col')}] cardsH[${heights('.watch-card')}] headsH[${heights('.watch-head')}]`,
       `fonts=${document.fonts.status}`,
       `anims=${String(document.getAnimations().length)}`,
     ].join(' ');

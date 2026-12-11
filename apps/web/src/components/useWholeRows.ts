@@ -48,8 +48,11 @@ function cutToWholeRows(list: HTMLElement): void {
     const bottom = row.getBoundingClientRect().bottom - origin;
     if (bottom + fade > room) break;
     // The sign lies over what follows the last whole row: never a heading (which would lie half
-    // under it), so a row followed by a heading is left to the one before.
-    const next = items[i + 1];
+    // under it), so a row followed by a heading is left to the one before. What follows is the
+    // first thing below this row, not a card beside it in the same row of a grid.
+    const next = items
+      .slice(i + 1)
+      .find((other) => other.getBoundingClientRect().top - origin >= bottom - 1);
     if (!isHeading(row) && (next === undefined || !isHeading(next))) whole = bottom;
   }
   if (whole > 0) list.style.maxHeight = `${String(Math.ceil(whole + fade))}px`;
