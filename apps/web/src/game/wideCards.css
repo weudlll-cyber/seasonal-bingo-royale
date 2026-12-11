@@ -95,10 +95,22 @@
   width: min(100%, calc(40 * var(--u)));
 }
 
-/* Where the column holds all four (./useCardsAcross.ts), they stand in one row. */
-.wide .watch-cards:not(.is-following) .watch-grid[data-across='4'] {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: min(100%, calc(80 * var(--u)));
+/* Where the column holds all four cards at their least width (4 x 5 cells of 1.45 x the 14 px floor
+   + 4 px, + 8 px and the gaps = 544 px at the fit's floor; 540 px here), they stand in one row.
+   A container query, so the kit's fit sees the arrangement at every scale it tries: the earlier
+   count in script (a ResizeObserver) came after the fit had measured, and the page swung between
+   four across at 0.6 and two by two at 1.08 with every ball, 49 px over (found 2026-12-11 in the
+   timed royale of the owner-view check). The column's width falls as the scale rises, so four across
+   is a state of the low scales; above them the fit stops where the width no longer holds the four. */
+.wide .watch-cards:not(.is-following) {
+  container: watch-column / inline-size;
+}
+
+@container watch-column (min-width: 540px) {
+  .wide .watch-cards:not(.is-following) .watch-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, calc(80 * var(--u)));
+  }
 }
 
 .wide .watch-card.live-card {

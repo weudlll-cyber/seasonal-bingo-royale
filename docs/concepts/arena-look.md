@@ -376,13 +376,14 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
 - The columns never scroll (`wideBase.css` `.wide-col`; `WideArena.tsx`, `WideConsole.tsx` no longer use a
   `ScrollBox` for a column). Without the old scroll the kit's fit measures the part's natural height, so
   `.wide-grid` lost its 2 px bottom margin (it kept the parts from being flush and the fit went to 1.5).
-- **Four watched cards in one row where the column holds them** (`useCardsAcross.ts`, `wideCards.css`
-  `data-across`): the cards' column is two cards wide at least (`--watch-pair-w`) and four wide at most
+- **Four watched cards in one row where the column holds them** (`wideCards.css`, a container query on
+  `.watch-cards`; first a script, `useCardsAcross.ts`, replaced on 2026-12-11, see "The intermittent scroll of
+  the timed royale" below): the cards' column is two cards wide at least (`--watch-pair-w`) and four wide at most
   (`--watch-quad-w`); when the free width reaches four cards the four stand in one row, half as high, so they
   stay in sight on a low window. At 1280x630 and 1279x663 at 150 % that is the case (a card is 134 px, four are
   543 px, the column is 539 to 580 px); at 1024x600 the standings need 378 px and the column holds two cards
-  across, two rows. The count is a JS measurement of the column, not a window size, because a percentage inside
-  `repeat(auto-fit, …)` gave 3 + 1. `--pause-news-w` (26 steps) is the news column's least width so that the
+  across, two rows. The switch is the column's width (540 px: four cards at their least width), not a window
+  size, because a percentage inside `repeat(auto-fit, …)` gave 3 + 1. `--pause-news-w` (26 steps) is the news column's least width so that the
   cards' column, which grows with its max, takes only what is left.
 - **Standings and the final placement end at a whole row** (`useWholeRows`); the host console's right column
   is as wide as its widest row too (`wideColumns.css`), so "out in cut 2 · 105 pts" is never cut.
@@ -416,6 +417,31 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
   sections of the host's left column (`wideBase.css`), so a timed match's pause fits 1024x600.
 - **The standings' least height is the smaller of 10 rem and 10 steps** (`wideBase.css`): scaled by the fit
   alone it grew with the fit above 1 and pushed the aside out of the window.
+
+## The intermittent scroll of the timed royale (found 2026-12-11)
+
+**What it was.** In the owner-view check of `royale-timed` the cut player's window at 1280x630 (bar, 150 %)
+showed 49 px of scroll (and 82 px at 1279x663) with the cards' numbers clipped, in some runs only. With the
+check's trace (`diagnose`, `e2e/ownerViewPages.ts`) the finding read `fit=1.08 root=359/310`, one watched grid
+mounted and no recap. Reproduced on a held timed match (`trans.mjs`, one sample per 300 ms, the match's own
+balls every 5.5 s): the kit's fit and **Bingo's own count of cards in a row** (`useCardsAcross.ts`, a
+`ResizeObserver` on the column) swung against each other with every ball. At fit 0.6 the column (544 px)
+holds four cards across (grid 138 to 153 px high), content fits, the next fit (which the new ball's event
+number triggers) goes to 1.08; at 1.08 the column is 473 px, the count flips to two by two (grid 311 px), the
+page is 49 px over its box until the next ball's fit, which measures two by two, goes back to 0.6, and so on:
+about 3 to 6 s per half turn. A run met it only when its check happened to land on the 1.08 half. Cause: the
+arrangement was decided in script after the fit had measured, and depended on the scale it was about to
+change (`useCardsAcross.ts:40`, `column.clientWidth + 1 >= 4 * card + 3 * gap` with `--watch-card-w`, the
+card's width at the current scale). The same dependence is why only the timed match showed it: its pause and
+round change on their own while the check is looking.
+
+**What was done.** The arrangement is a container query (`wideCards.css`, `@container watch-column
+(min-width: 540px)` on `.watch-cards`), so it is part of the layout the kit's fit measures at every scale it
+tries: four across wherever the column holds four cards at their least width, which happens at the lower
+scales; where the fit would go higher the column is narrower and the cards stand two by two, and the fit
+settles at the highest scale where the page fits. The script and its hook are gone. Measured on a held timed
+match after the change: 0.91 stays 0.91 over five balls and the change from a round to its recap, 311/311,
+no scroll; the five windows and 1024x600 clean (`ovone`).
 
 ## The watched cards' head and the declared lists (decision of 2026-12-11)
 

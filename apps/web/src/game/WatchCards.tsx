@@ -32,7 +32,6 @@ import { useReducedMotion } from '../useReducedMotion.js';
 import { prizeName } from './labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { WatchView } from '../types.js';
-import { useCardsAcross } from './useCardsAcross.js';
 import { useGlide } from './useGlide.js';
 import './watch.css';
 
@@ -55,7 +54,6 @@ export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): 
   const names = following ? [target.accountId] : watch.top;
   const grid = useGlide<HTMLDivElement>(names.join(' '), GLIDE_MS, useReducedMotion());
   useScrollTabStop(grid);
-  useCardsAcross(grid);
   return (
     <section
       className={`watch-cards${following ? ' is-following' : ''}`}

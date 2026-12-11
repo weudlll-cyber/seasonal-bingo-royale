@@ -52,7 +52,7 @@
    contains its width (./arena.css), so fit-content() saw no content and made the column 0 px
    wide, CI realGame on 4181c79). */
 /* The watched cards' column: two cards wide at least, four wide at most. Where the free width
-   reaches four, the cards stand in one row (./useCardsAcross.ts): half as high, so the four stay in
+   reaches four, the cards stand in one row (a container query, ./wideCards.css): half as high, so the four stay in
    sight on a low window (owner decision of 2026-12-10). The column's own width does not depend
    on how many stand in a row. */
 .wide-grid--round {
