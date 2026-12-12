@@ -323,6 +323,23 @@ step: `kitLooks(page, '<screen>', dump)` calls `dump` at every look, where it pr
 (`SBR_ACCEPTANCE=1 SBR_E2E_BROWSER=chromium pnpm e2e <spec> --reporter=line`, one screen about 1 minute).
 One part of the full run: `SK_SWEEP_SHARD=1/3 pnpm sweep`. Touches: 3901, 5392, `sbr_e2e`. Verified 2026-12-09.
 
+## The played match
+
+What it proves and what Bingo provides: [concepts/played-match.md](concepts/played-match.md). `playMatch`,
+`pnpm play` and the nightly `play.yml` are not wired yet (they wait for Mini Games' first run); until then a demo
+match is watched by hand.
+
+**Start a demo match** (when a change can alter a match screen; runs by itself for about five minutes):
+
+    pnpm test-server > reports/logs/test-server.log 2>&1
+    SBR_WEB_PORT=5392 SBR_API_PORT=3901 pnpm --filter @sbr/web dev > reports/logs/test-client.log 2>&1
+
+Both in the background. Open `http://127.0.0.1:5392`, "Dev sign-in" as the host, "Test a match", **Start the demo
+match**. Touches: the throwaway database `sbr_e2e` only. Stopping the two tasks leaves their child processes: stop
+them by the pids `netstat -ano -p tcp` shows for 3901 and 5392 (`taskkill //PID <pid> //F`), never others.
+The development preview (`pnpm preview` without `SBR_PREVIEW_PROD`) has the button too; not yet tried there.
+Verified 2026-12-12 on the test server.
+
 ## sk-compare and review pictures
 
 **sk-compare** (before/after pictures of a kit adoption, for the owner)

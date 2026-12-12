@@ -89,6 +89,8 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
 - **Final result with 24-character names**: at 1280x630 at 150 % the "Final placement" list cuts its points column
   ("28…", "13…", "70…"), and "✓ first: <name>" beside the pattern breaks inside the name. Seen in the demo match on
   the test server.
+- **Parts without a stop point** (kit K171; the list in docs/concepts/played-match.md): the watched card's cut name,
+  the final list, "✓ first: <name>", the watched ball's season badge.
 - **"Whole match log (n)" once cut** (kit DELIVERY v0.61.0: `website-player-royale`, 1280x630 at 150 %, intermittent).
 
 ### Needed from the website repository

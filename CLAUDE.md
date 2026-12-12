@@ -79,6 +79,19 @@ Owner decisions of 2026-11-28, for every game (kit K127, K128).
 - The sweep looks at the edges: the kit's five window sizes and, as `edges`, one size just below each width or height where Bingo's own layout switches (the tighter side, K129), with 1278x629 (the owner's window). The sweep is its own workflow (`.github/workflows/sweep.yml`, `pnpm sweep`: by hand on a branch and nightly on master), never part of a push or a pull request (K130).
 - A re-check after a fix runs only what the fix can change. Size or spacing: the probe and the floors at the sizes where the finding appeared, plus 1920x950, 1024x600, 320x568 and the 32 px font, without axe (`sizes`, `themes: ['light']`, `checks: ['probe', 'floors']`; in Bingo `SBR_SWEEP_CHECKS=probe,floors,axe`, because its own text rules ride on the axe step). A colour: contrast only (`checks: ['contrast']`). A match needed to reach screens is played once per re-check.
 
+### The played match
+
+Owner decision of 2026-12-12, for every game (kit HANDBOOK "A played match proves it", K171, K172, since v0.61.0).
+
+- A change that can alter a screen is proven by one played demo match, watched from the lobby to the final result and
+  looked at, not by single screens at chosen moments. A change that cannot alter a screen needs none; the report says
+  why.
+- How to start the demo match and what Bingo provides: docs/HOW-TO-CHECK.md "The played match" and
+  docs/concepts/played-match.md (`playMatch`, `pnpm play` and the nightly run are not wired yet).
+- A rule that lets a part shrink or grow states where it stops, for Bingo's own parts in that file's table.
+- A part that moves carries `data-sk-motion` while it moves.
+- Only the last run's pictures are kept.
+
 ### Where a check may look and write
 
 The kit's four rules (kit HANDBOOK "Where a check may look and write", K125; owner decision of 2026-11-27).
