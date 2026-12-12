@@ -45,6 +45,8 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
   failing state than in a clean load, the height of the kit's strip: see "Kit findings" in docs/MORNING.md. The owner-view
   trace (`diagnose`) now prints the strip (`strip main=<data-sk-scrolls>/<border>`), so the next red run says it.
   Since kit v0.60.5 the strip is 22 px (not 35 px); the margin the drum rule leaves (4.25 u, not 5 u) is for this.
+- **`WideBall`'s plain-ball branch is never reached** (noticed 2026-12-12): both callers (`WideArena`, `WideConsole`) pass
+  a match, so `PlainBall`, the optional `match`, the `last` prop and `DrawTicker`'s `last` can go.
 - **The flying ball and the kit's probe** (owner decision of 2026-12-12: the growing ball may pass the machine's box;
   if the probe flags it, it is not clipped but collected as a Kit finding): the end check of `126e42f` did not flag it.
   Open: two fit-audit tests (`fitAudit.spec.ts:450`, `:517`) failed in their cleanup there ("the game do…" is not JSON:

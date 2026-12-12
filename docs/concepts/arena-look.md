@@ -611,3 +611,10 @@ to the drum, or fewer lines under it): a design question, not a size.
 - **Measured** (production build, 1280x630 at pixel ratio 1.5, draws 1–8): no refit at the arrival or the landing in
   any draw (0 changes of the fit scale in 16 draws over two matches), median frame 16.7 ms, worst 83 ms
   (the table is in docs/MORNING.md).
+
+## No gap between the big spot and "Last numbers" (owner decision of 2026-12-12)
+
+A number is in the row at the moment it leaves the big spot. The big spot takes the next draw as soon as it arrives
+(the ball's feed, `useLanding`), while the row holds the landed draws; so while the next ball is on its way the row
+also shows its own newest (`LastNumbers` `onTheWay`), which the big spot no longer shows. The draw on its way is
+never in the row (01 §6). Before, the number was in neither place for one flight (2.2 s; times in docs/MORNING.md).
