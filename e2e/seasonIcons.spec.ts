@@ -66,33 +66,30 @@ const coveredNumbers = (page: Page, cards: string) =>
         (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
       );
     };
+    // The digits' own pixels (their ink), not the text run's box: the run's box also holds the
+    // font's room above the cap height and below the baseline, which a badge a third of a small
+    // ball in size at the ring's corner reaches without touching a digit (2026-12-12).
+    const inkOf = (text: Node, run: DOMRect) => {
+      const style = getComputedStyle(text.parentElement as Element);
+      const context = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const m = context.measureText((text.textContent ?? '').trim());
+      const baseline = run.bottom - m.fontBoundingBoxDescent;
+      return {
+        left: run.left,
+        right: run.right,
+        top: baseline - m.actualBoundingBoxAscent,
+        bottom: baseline + m.actualBoundingBoxDescent,
+      };
+    };
     const overlap = (icon: Element, text: Node) => {
       const range = document.createRange();
       range.selectNodeContents(text);
-      const t = range.getBoundingClientRect();
+      const t = inkOf(text, range.getBoundingClientRect());
       const b = icon.getBoundingClientRect();
       const w = Math.min(t.right, b.right) - Math.max(t.left, b.left);
       const h = Math.min(t.bottom, b.bottom) - Math.max(t.top, b.top);
       return w > 0.5 && h > 0.5 ? `${w.toFixed(1)}x${h.toFixed(1)} px` : null;
-    };
-    // A badge reaches past its own cell (a mark over the neighbouring ball, 2026-12-09).
-    const outside = (icon: Element) => {
-      const own = icon.closest('[data-marked]');
-      // A watched card's cell may stand in a wider grid column: that column is its room.
-      const track = parseFloat(
-        getComputedStyle(own?.parentElement ?? icon).gridTemplateColumns.split(' ')[0] ?? '',
-      );
-      const cell = own?.getBoundingClientRect();
-      const b = icon.getBoundingClientRect();
-      const room = cell !== undefined && track > cell.width ? (track - cell.width) / 2 : 0;
-      if (cell === undefined || !icon.classList.contains('cell-season-badge')) return null;
-      const past = Math.max(
-        cell.left - room - b.left,
-        b.right - cell.right - room,
-        cell.top - b.top,
-        b.bottom - cell.bottom,
-      );
-      return past > 0.5 ? `${past.toFixed(1)} px outside its cell` : null;
     };
     const covered: Covered[] = [];
     let measured = 0;
@@ -103,7 +100,7 @@ const coveredNumbers = (page: Page, cards: string) =>
         const text = numberOf(icon);
         if (text === undefined) continue;
         measured += 1;
-        const hit = overlap(icon, text) ?? outside(icon);
+        const hit = overlap(icon, text);
         if (hit !== null)
           covered.push({
             card: card.dataset.testid ?? card.className,
@@ -113,6 +110,38 @@ const coveredNumbers = (page: Page, cards: string) =>
       }
     }
     return { measured, covered };
+  }, cards);
+
+// Every season badge of the visible cards that reaches past its own cell (a mark over the
+// neighbouring ball, 2026-12-09).
+const badgesOutside = (page: Page, cards: string) =>
+  page.evaluate((selector) => {
+    const past: string[] = [];
+    for (const card of document.querySelectorAll<HTMLElement>(selector)) {
+      if (!card.checkVisibility()) continue;
+      for (const icon of card.querySelectorAll('.cell-season-badge')) {
+        const own = icon.closest('[data-marked]');
+        // A watched card's cell may stand in a wider grid column: that column is its room.
+        const track = parseFloat(
+          getComputedStyle(own?.parentElement ?? icon).gridTemplateColumns.split(' ')[0] ?? '',
+        );
+        const cell = own?.getBoundingClientRect();
+        if (cell === undefined) continue;
+        const b = icon.getBoundingClientRect();
+        const room = track > cell.width ? (track - cell.width) / 2 : 0;
+        // The square cell's corner is empty (its ball is round): a watched card's badge may stand
+        // 0.07 of the cell past it at the top and the right (../game/wideCards.css).
+        const corner = 0.08 * cell.width;
+        const out = Math.max(
+          cell.left - room - b.left,
+          b.right - cell.right - room - corner,
+          cell.top - b.top - corner,
+          b.bottom - cell.bottom,
+        );
+        if (out > 0.5) past.push(`${out.toFixed(1)} px outside its cell`);
+      }
+    }
+    return past;
   }, cards);
 
 // Every marked cell of the visible cards whose check badge (the cell's `::after`, a box placed by
@@ -171,6 +200,9 @@ async function checkCards(page: Page, cards: string, what: string, own: boolean)
       const { measured, covered } = await coveredNumbers(page, cards);
       expect(measured, `${what} ${name}: season cells measured`).toBeGreaterThan(0);
       expect(covered, `${what} ${name}: icons over numbers`).toEqual([]);
+      expect(await badgesOutside(page, cards), `${what} ${name}: badges past their cell`).toEqual(
+        [],
+      );
       if (own) {
         const checks = await checksOverNumbers(page, cards);
         expect(checks.measured, `${what} ${name}: checks measured`).toBeGreaterThan(0);

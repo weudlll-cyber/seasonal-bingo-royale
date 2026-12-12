@@ -546,6 +546,24 @@ The final grep of `apps/web/src` for `@container`, `@media`, `matchMedia`, `inne
 (`shell/dock.css:64` 100 px, `shell/shell.css:21` 150 px, the kit's `--sk-dock-strip-height`); none is a size
 rule of a screen.
 
+## The season mark on a watched ball and the draw's refits (owner decisions of 2026-12-12)
+
+**The season mark** on a watched card's ball (`components/SeasonShape.tsx`, `game/wideCards.css`) was a
+speck: the number nearly fills a ball of 25 px and the old rule gave the badge the room beside it (2.8 px
+measured at 1280x630). It is now 0.32 of the cell (8.1 px there), a solid one-colour shape on the season's
+colour: Spring four petals, Summer a sun, Autumn a leaf, Winter a snowflake of three bars (the kit's drawings
+turn into specks at that size). Its centre is the ring's 45 degree point pushed 0.07 of a cell outward, into the
+empty corner of the square cell (the digits leave 0.25 of the cell above them, so inside the ring a third of a ball
+would touch them: 1.3 px at 1280x720). Size and offset are shares of the cell (`--cell-size`), never of the window.
+`e2e/seasonIcons.spec.ts` measures the badge against the digits' ink (canvas metrics) and lets it stand 0.08
+of the cell past the cell's top and right only.
+
+**The fit and a draw.** The arena's and the console's fit signature (`game/fitSignature.ts`) reads the landed
+view, not the server's seq: a draw arrives one flight before its ball lands, and the refit it caused (the kit's
+fit costs about 300 ms of style work in a production build at 1280x630, 1.5 pixel ratio) froze the drum and the
+rolling ball at the start of every draw. The draws count only up to the five of "Last numbers", where the row
+stops changing the layout. Measurements: docs/MORNING.md "The ball draw".
+
 ## Left for the owner
 
 Listed in docs/MORNING.md.

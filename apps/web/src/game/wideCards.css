@@ -151,9 +151,29 @@
   width: var(--cell-size) !important;
 }
 
-/* The season badge's room: from the number's edge to the column's, inside the column. */
-.wide .watch-card.live-card .cell-season-badge {
-  width: min(1.125rem, calc((var(--cell-wide) - 100%) / 2));
+/* The season badge on a watched ball (owner decision of 2026-12-12): a third of the ball, at the
+   ring's top-right edge. Its size and its offset are shares of the cell's, never of the window; it
+   is a plain shape (../components/SeasonShape), for it is too small for the kit's drawing. The
+   number nearly fills a ball this small (its digits leave 0.25 of the cell above them), so the
+   badge's centre lies where the ring's 45 degree point is, pushed 0.07 of a cell outward into the
+   corner of the square cell: the ball is round there, the corner is empty (the neighbour's too),
+   and the badge stands clear of the digits' ink (e2e/seasonIcons.spec). The cell, not the number,
+   is the badge's box. */
+.wide .watch-card.live-card div[data-marked] {
+  position: relative;
+}
+
+.wide .watch-card.live-card .cell-num {
+  position: static;
+}
+
+.wide .watch-card.live-card div[data-marked] .cell-season-badge,
+.wide .watch-card.live-card div[data-marked][data-tone='lilac'] .cell-season-badge {
+  top: calc(-2px - 0.07 * var(--cell-size));
+  right: calc(-2px - 0.07 * var(--cell-size));
+  bottom: auto;
+  left: auto;
+  width: calc(0.32 * var(--cell-size));
 }
 
 .wide .watch-card > div > div > div > span {
