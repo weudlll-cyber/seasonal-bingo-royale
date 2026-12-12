@@ -105,7 +105,9 @@ function nodesOf(lists: string): PageNode[] {
     const own = el.getBoundingClientRect();
     const [left, top] = [own.left + el.clientLeft, own.top + el.clientTop];
     const control = el.matches(controls);
-    const shown = el.checkVisibility() && (own.width > 1 || own.height > 1);
+    // A watched card's name ends in an ellipsis by design (owner decision of 2026-12-12).
+    const intended = el.closest('.watch-who') !== null;
+    const shown = !intended && el.checkVisibility() && (own.width > 1 || own.height > 1);
     return {
       parent: at(el.parentElement),
       block: at(el.offsetParent),
