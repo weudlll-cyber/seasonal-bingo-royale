@@ -142,6 +142,11 @@ function diagnose(target: Page | Frame): Promise<string> {
   return target.evaluate(() => {
     const size = (el: Element | null): string =>
       el === null ? '-' : `${String(el.scrollHeight)}/${String(el.clientHeight)}`;
+    // The kit's "More below" strip: the box's mark (`data-sk-scrolls`) and its bottom border.
+    const strip = (el: Element | null): string =>
+      el === null
+        ? '-'
+        : `${el.getAttribute('data-sk-scrolls') ?? '-'}/${getComputedStyle(el).borderBottomWidth}`;
     const rows = (sel: string): string => {
       const box = document.querySelector(sel)?.getBoundingClientRect();
       return box === undefined ? '-' : `${box.top.toFixed(1)}-${box.bottom.toFixed(1)}`;
@@ -180,6 +185,9 @@ function diagnose(target: Page | Frame): Promise<string> {
       `drum=${rows('.arena-machine .machine')} caption=${rows('.last-numbers .sk-caption')} last=${rows('.last-numbers')} cols=${String(getComputedStyle(document.querySelector('.watch-grid') ?? document.body).gridTemplateColumns.split(' ').length)}`,
       `colsH[${heights('.wide-grid, .wide-col')}] cardsH[${heights('.watch-card')}] headsH[${heights('.watch-head')}]`,
       `past[${past}]`,
+      // The kit's "More below" strip is the scroll box's own bottom border: whether it is on (latched) and
+      // how high, on the docked box and on the fitted root.
+      `strip main=${strip(main)} root=${strip(root)}`,
       `fonts=${document.fonts.status}`,
       `anims=${String(document.getAnimations().length)}`,
     ].join(' ');
@@ -197,7 +205,7 @@ async function checkWindow(
   const cards = await recapCards(target);
   // A recap's cards are walked below, so its picture is the first card's; any other window is checked
   // first and photographed after (a picture taken before the checks once met a fit left at 0.98).
-  if (cards > 1) await shoot(role, win, phase, page, target);
+  if (cards > 1) await shoot({ role, win, phase, page, target });
   const label = `${phase} | ${role.name} | ${String(win.width)}x${String(win.height)}${win.bar ? ' bar150' : ''}`;
   for (let card = 0; card < Math.max(1, cards); card += 1) {
     const what = [...(await unwantedScroll(target))];
@@ -215,19 +223,20 @@ async function checkWindow(
       await page.waitForTimeout(300);
     }
   }
-  if (cards <= 1) await shoot(role, win, phase, page, target);
+  if (cards <= 1) await shoot({ role, win, phase, page, target });
 }
 
 // Review pictures of the phase (SBR_SHOTS_DIR=<folder>): one folder per phase, a name of phase, role and
 // window, light; the preview page with its bar for the owner's windows, the plain page for 1024x600 and
 // 1920x950; and the player at a 32 px root font (1280x720). Nothing is taken without the variable.
-async function shoot(
-  role: Role,
-  win: ViewWindow,
-  phase: string,
-  page: Page,
-  target: Page | Frame,
-): Promise<void> {
+async function shoot(shown: {
+  readonly role: Role;
+  readonly win: ViewWindow;
+  readonly phase: string;
+  readonly page: Page;
+  readonly target: Page | Frame;
+}): Promise<void> {
+  const { role, win, phase, page, target } = shown;
   const dir = process.env['SBR_SHOTS_DIR'];
   const wanted = win.bar || (win.width === 1024 && win.height === 600) || win.width === 1920;
   const big = role.name === 'in' && win.width === 1280 && win.height === 720;

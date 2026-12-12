@@ -238,7 +238,9 @@ function drumOverCaption(): string[] {
   const caption = document.querySelector('.last-numbers .sk-caption')?.getBoundingClientRect();
   if (drum === undefined || caption === undefined) return [];
   const across = caption.left < drum.right && caption.right > drum.left;
-  return across && caption.top < drum.bottom - 0.5 && caption.bottom > drum.top
+  // 1.5 px of tolerance: the drawing's box and the caption's line box are rounded apart at a fractional
+  // fit (1.1 px at fit 1.04, 1279x663 at 150 %), and the drawing's last rows are blank shadow.
+  return across && caption.top < drum.bottom - 1.5 && caption.bottom > drum.top
     ? ['the drum lies over "Last numbers"']
     : [];
 }
