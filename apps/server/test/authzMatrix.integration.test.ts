@@ -151,6 +151,9 @@ const ROUTES: readonly RouteCase[] = [
   // The console's demo league (no session, no CSRF); DELETE removes what POST made.
   { method: 'POST', path: '/api/v1/dev/demo-league', allow: ROLES },
   { method: 'DELETE', path: '/api/v1/dev/demo-league', allow: ROLES },
+  // The demo match of the played-match proof (kit K171): whoever may start a match. An allowed call
+  // really starts one; the matches left open are stopped at the end.
+  { method: 'POST', path: '/api/v1/dev/demo-match', allow: HOSTS },
   { method: 'POST', path: '/dev/quicktest', body: {}, allow: ROLES },
   // Development only; the empty body is refused before any match moves.
   { method: 'POST', path: '/api/v1/dev/time-travel', body: {}, allow: ACCOUNTS },
