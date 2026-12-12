@@ -28,10 +28,13 @@ run(`docker exec sbr-dev-postgres-1 createdb -U sbr ${PREVIEW_DB}`);
 // The client is built in development mode here, so the "Test a match" entry and its pages work
 // behind the stand-in as well (the server side has SBR_DEV from ./previewConfig.mjs). A production
 // build (`pnpm build`, the image) is never made this way and has none of it.
-if (
-  run('pnpm --filter @sbr/web exec vite build --mode development', { NODE_ENV: 'development' })
-    .status !== 0
-) {
+// `SBR_PREVIEW_PROD=1` builds the real production client instead (no "Test a match"): what the
+// owner's eyes and frame times must be judged on (the development build is slower and noisier).
+const production = process.env.SBR_PREVIEW_PROD === '1';
+const build = production
+  ? run('pnpm --filter @sbr/web exec vite build', { NODE_ENV: 'production' })
+  : run('pnpm --filter @sbr/web exec vite build --mode development', { NODE_ENV: 'development' });
+if (build.status !== 0) {
   process.exit(1);
 }
 

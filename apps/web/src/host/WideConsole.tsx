@@ -29,6 +29,7 @@ import { MatchLogLink } from '../components/MatchLogLink.js';
 import { PrizeList } from '../components/Playback.js';
 import { Standings } from '../components/Standings.js';
 import { EndActions } from '../game/EndActions.js';
+import { fitSignature } from '../game/fitSignature.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
 import { gameTypeName, progressText, rulesLine, statusName } from '../game/labels.js';
 import { MatchHead } from '../game/MatchHead.js';
@@ -62,13 +63,10 @@ export function WideConsole({
   // Fitted again whenever what stands on the screen may have changed. Measured against the docked
   // box again since kit v0.60.2, which settles a fit whose result changes its own box
   // (docs/concepts/kit-adoption.md section 27, point 5).
-  // The log link comes with the view at the landing, after the server's seq: its count is in the signature.
-  const fitted = useFitScale<HTMLDivElement>(
-    'bingo',
-    `${String(live.seq)} ${moment} ${String(view.banners.length)}`,
-    false,
-    { afterFonts: true },
-  );
+  // The signature follows the landed view, not the server's seq (../game/fitSignature).
+  const fitted = useFitScale<HTMLDivElement>('bingo', fitSignature(view, moment), false, {
+    afterFonts: true,
+  });
   return (
     <div
       ref={fitted}

@@ -17,7 +17,7 @@
  *                 here.
  * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../league/playerHref, ../playback (types),
  *                 ../shell/sharedCall, ./ArenaCards, ./AwaySummary, ./EndActions, ./HostLink,
- *                 ./Interlude, ./MatchHead, ./Registration (whenText), ./ResultCard, ./WideBall, ./labels,
+ *                 ./Interlude, ./MatchHead, ./fitSignature, ./Registration (whenText), ./ResultCard, ./WideBall, ./labels,
  *                 ./useLanding (type), ./useLiveMatch (types), ./wide.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
@@ -41,6 +41,7 @@ import { AwaySummary, type AwayState } from './AwaySummary.js';
 import { EndActions } from './EndActions.js';
 import { HostLink } from './HostLink.js';
 import { currentRecap, Interlude } from './Interlude.js';
+import { fitSignature } from './fitSignature.js';
 import { progressText } from './labels.js';
 import { MatchHead } from './MatchHead.js';
 import { whenText } from './Registration.js';
@@ -89,9 +90,7 @@ export function WideArena(props: WideArenaProps): ReactElement {
   // grid's least widths 29 px wider than the root; with `self` it passed, Sweep 48530256684).
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
-    // The log link (and its count) comes with the view at the landing, after the server's seq: a
-    // fit made before it ("Whole match log (5)", 44 px) stayed too large (owner view, 45 px over).
-    `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)} ${String(view.banners.length)}`,
+    fitSignature(view, `${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`),
     true,
     { afterFonts: true },
   );

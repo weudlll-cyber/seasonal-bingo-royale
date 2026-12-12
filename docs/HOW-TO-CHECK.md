@@ -127,6 +127,16 @@ The stand-in is then `http://127.0.0.1:4491/preview/`, the game on 3903, the dat
 `sbr-preview-data-3903`. A spec or script that talks to it gets `SBR_PREVIEW_ORIGIN=http://127.0.0.1:4491`.
 Both previews serve the same `apps/web/dist`. Verified 2026-12-12.
 
+**A preview that serves the production build** (the way to judge a draw's smoothness; the development
+build is slower and noisier): put `SBR_PREVIEW_PROD=1` in front of the same command
+(`e2e/previewStart.mjs` then runs `vite build` as the image does; "Test a match" is not in that client).
+The game reads `apps/web/dist` per request, so a later `pnpm --filter @sbr/web exec vite build` is served
+without a restart. Stopping the background task leaves the stand-in and the game running: stop them by
+the pids `netstat -ano -p tcp` shows for 4491 and 3903 (`taskkill //PID <pid> //F`), never others. Frame
+times of a draw: `reports/logs/draw.ts` style script (rAF intervals, `longtask`, fit attribute writes
+through a `MutationObserver` on `[data-sk-fit-scale]`), run without reduced motion: the owner-view helpers
+open their windows with `reducedMotion: 'reduce'`, which switches the draw animation off. Verified 2026-12-12.
+
 **Who is who** (sign in with `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>`):
 1001 "Preview Admin" (admin area at `#/admin`), 1002 "Preview Tester" (may host and may test), 1003 "Preview
 Member" (plain). The bar above the game switches the member and "Coming soon" without a restart; each browser
