@@ -3,19 +3,21 @@
  * @module web
  * @brief  The development test page "Test a match" (also its nav entry, WP-08): a chooser.
  *
- * Responsibility: on #/quicktest the heading, one sentence and two large choices; each opens
- *                 its own sub-route (browser Back returns here) and shows only that way: "Play
+ * Responsibility: on #/quicktest the heading, one sentence and three large choices; two open
+ *                 their own sub-route (browser Back returns here) and show only that way: "Play
  *                 a test match" (./quicktest/TestMatch, a real match on this server) or "Check
- *                 a game by seed" (./quicktest/Simulation, a computed replay). The build badge.
+ *                 a game by seed" (./quicktest/Simulation, a computed replay); the third starts
+ *                 the demo match at once (./quicktest/DemoMatchChoice). The build badge.
  *                 All strings in English (01 §13).
  * Depends on:     react, ./components/DevBadge, ./quicktest/TestMatch, ./quicktest/Simulation,
- *                 ./shell/router, ./quicktest/quicktest.css
+ *                 ./quicktest/DemoMatchChoice, ./shell/router, ./quicktest/quicktest.css
  * Used by:        ./shell/AppShell (lazy, development only)
  * Spec:           docs/spec/15-implementation-plan.md WP-08, docs/spec/01-game-design.md §7.6, §13
  */
 import type { ReactElement } from 'react';
 
 import { DevBadge } from './components/DevBadge.js';
+import { DemoMatchChoice } from './quicktest/DemoMatchChoice.js';
 import { Simulation } from './quicktest/Simulation.js';
 import { TestMatchSection } from './quicktest/TestMatch.js';
 import { hrefOf, type QuickTestView } from './shell/router.js';
@@ -62,6 +64,7 @@ function Chooser(): ReactElement {
             scoring. Not a live game.
           </span>
         </a>
+        <DemoMatchChoice />
       </nav>
     </>
   );

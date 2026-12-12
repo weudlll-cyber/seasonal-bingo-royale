@@ -4,8 +4,8 @@
  * @brief  Stands in for the development modules in the production server bundle.
  *
  * Responsibility: export every name the server imports from src/dev/* (the fast rulesets, the
- *                 demo league, the dev clock), the Test a match, dev sign-in and time-travel
- *                 routes, each throwing when called. The app calls them only with SBR_DEV=1,
+ *                 demo league and match, the dev clock), the Test a match, dev sign-in and
+ *                 time-travel routes, each throwing when called. The app calls them only with SBR_DEV=1,
  *                 which a production install never sets; a name missing here fails the build,
  *                 not the server.
  * Depends on:     nothing
@@ -22,3 +22,4 @@ export const fastRuleset = missing;
 export const registerTimeTravel = missing;
 export const DevClock = missing;
 export const registerDemoLeague = missing;
+export const registerDemoMatch = missing;

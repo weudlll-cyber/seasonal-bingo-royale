@@ -81,6 +81,16 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
 - **The old preview stand-in on 4490** (process 34112) still runs, with the game on 3902: it could not be stopped from
   here and was left alone by your word. The new preview is on 4491 (docs/HOW-TO-CHECK.md "A second preview").
 
+### The played match (2026-12-12; docs/concepts/played-match.md)
+
+- **`e2e/play.spec.ts`, the `play` script and the nightly `play.yml@v0.61.0`**: after Mini Games' first run.
+- **Old pictures not cleared** (the planner's point 7: the folders under `C:\Users\weudl\SeasonalCompare` and old picture
+  branches): not in Bingo's part of this task; nothing was deleted.
+- **Final result with 24-character names**: at 1280x630 at 150 % the "Final placement" list cuts its points column
+  ("28…", "13…", "70…"), and "✓ first: <name>" beside the pattern breaks inside the name. Seen in the demo match on
+  the test server.
+- **"Whole match log (n)" once cut** (kit DELIVERY v0.61.0: `website-player-royale`, 1280x630 at 150 %, intermittent).
+
 ### Needed from the website repository
 
 Delivered by the website (master ee3f97c, PR #42, 2026-11-04; not yet on the live server): the authorize endpoint (204 always, identity or guest headers), the include folder for nginx and the routes mount for own Caddy, the login returning to `next`, the account-changes feed with its token, the record in `/etc/seasonal/install.conf`. Still open there: the link to `https://<site domain>/games/bingo/` on the games page, and the open-rounds widget reading docs/OPEN-ROUNDS.md.

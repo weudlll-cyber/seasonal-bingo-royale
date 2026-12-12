@@ -39,6 +39,12 @@
   grid-template-columns: 1fr 1fr;
 }
 
+button.test-choice {
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
 .test-choice {
   display: grid;
   align-content: start;

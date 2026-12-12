@@ -32,6 +32,7 @@ import { technicalDefaults, type LiveTechnical } from '../config/technical.js';
 import type { MaintenanceCheck } from '../config/maintenance.js';
 import type { DbPool } from '../db/pool.js';
 import { registerDemoLeague } from '../dev/demoLeague.js';
+import { registerDemoMatch } from '../dev/demoMatch.js';
 import type { DevClock } from '../dev/devClock.js';
 import type { MatchRuntime } from '../match/runtime.js';
 import type { LiveViews } from '../view/liveViews.js';
@@ -123,6 +124,8 @@ export function registerGameRoutes(fastify: FastifyInstance, deps: GameRouteDeps
   registerStartPresetsRoute(fastify, deps.presets);
   // Development only: ten demo accounts and three counting matches for the boards.
   if (deps.isDev) registerDemoLeague(fastify, { pool, engine: match.engine });
+  // And the demo match with the hard cases, for the played-match proof (kit K171).
+  if (deps.isDev) registerDemoMatch(fastify, { pool, engine: match.engine });
   if (deps.clock !== undefined) {
     const clock = deps.clock;
     registerTimeTravel(fastify, { pool, engine: match.engine, scheduler: match.scheduler, clock });
