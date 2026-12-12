@@ -1,12 +1,102 @@
 # Morning sheet
 
-## Owner's test (2026-12-12, head `21faf5d`; the task ended there by your word)
+## Owner's test (2026-12-12, second part; the head is the last commit of this branch)
 
-- **Address:** `http://127.0.0.1:4491/preview/` (the stand-in; the game behind it on 3903; database `sbr_preview2`). "Coming soon" is on, as on the server. The old stand-in on 4490 (process 34112) and its game on 3902 still run and were not touched. Start of the new one: docs/HOW-TO-CHECK.md "A second preview".
-- **Build:** the development client of head `21faf5d`, built 2026-12-12 10:57 (`apps/web/dist/index.html`). The client carries no badge; "Test a match" in the menu shows it is the development build.
+- **Address:** `http://127.0.0.1:4491/preview/` (the stand-in; the game behind it on 3903; database `sbr_preview2`). "Coming soon" is on, as on the server. The old stand-in on 4490 (process 34112) and its game on 3902 still run and were not touched. Start: docs/HOW-TO-CHECK.md "A preview that serves the production build".
+- **Build:** the **production** client (`vite build`, no "Test a match" in the menu) of this head. Reload with Ctrl+F5 if the page was open before.
 - **Sign in** with `http://127.0.0.1:4491/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>`: **1001** Preview Admin, **1002** Preview Tester (may host and test), **1003** Preview Member (who is who: docs/HOW-TO-CHECK.md "The local preview").
-- **Two held matches, between rounds (the host pauses until "Next round"):** **you play** `http://127.0.0.1:4491/games/bingo/#/match/8Y7ZVQ` (host console `#/host/8Y7ZVQ`; your numbers are tapped at once, you stay in); **you watch** `http://127.0.0.1:4491/games/bingo/#/match/982UHT` (host console `#/host/982UHT`; you never tap and are cut, so you watch the top cards). Open them as 1002. Nothing is merged, tagged or released; the server is untouched.
+- **Two held matches, between rounds (the host pauses until "Next round"):** **you play** `http://127.0.0.1:4491/games/bingo/#/match/AKK6CZ` (host console `#/host/AKK6CZ`; your numbers are tapped at once, you stay in); **you watch** `http://127.0.0.1:4491/games/bingo/#/match/7GW295` (host console `#/host/7GW295`; you never tap and are cut, so you watch the top cards). Open them as 1002. Nothing is merged, tagged or released; the server is untouched.
 - **Pictures** (for the plan chat): `C:\Users\weudl\sbr-review\review-2026-12-12\`, one folder per phase (lobby, waiting-room, round1-running, round1-between, round2-running, round2-between, round3-running, final-result), names `<phase>-<role>-<w>x<h>[-at150]-light.png` and the player at a 32 px root font (`...-32px-light.png`); 104 files in 5 sizes (1024x600, 1920x950, 1280x720 for the 32 px ones, 1920x945 and 1919x995 for the 150 % windows); no two of different phases or sizes are the same bytes (the lobby is the same page for every role, so its three roles share a file at one size). Before and after against master: `compare\bingo\0.60.4\{old,new,changed}` at 1920x950, 390x844 and the two 150 % windows.
+
+## The ball draw and the watched balls' season marks (task of 2026-12-12, second part)
+
+**1a. The measurements** (production build, `vite build`; Chromium 1280x630 at pixel ratio 1.5, motion on;
+a royale match of 12 bots, the host drawing by API, the viewer a player; `reports/logs/draw.ts`: rAF
+intervals, `longtask`, a `MutationObserver` on `data-sk-fit-scale`; headless with software rendering, so
+the absolute times are those of this PC, the comparison is what counts). Per draw, over 6.5 s from the
+host's call:
+
+| client                                | refits per draw    | long tasks per draw | longest long task | worst rAF interval | median rAF |
+| ------------------------------------- | ------------------ | ------------------- | ----------------- | ------------------ | ---------- |
+| master (kit 0.57.0, built in a clone) | 4                  | 4 to 7              | 337 to 526 ms     | 733 to 933 ms      | 16.7 ms    |
+| branch before (`1b1d584`)             | 4                  | 4 to 6              | 340 to 507 ms     | 550 to 767 ms      | 16.7 ms    |
+| branch after, draws 1 to 5            | 2 (at the landing) | 2 to 5              | 301 to 413 ms     | 467 to 667 ms      | 16.7 ms    |
+| branch after, draw 6 on               | 0                  | 0 or 1              | 52 to 54 ms       | 50 to 67 ms        | 16.7 ms    |
+
+- **(i) Cause, found in the CPU profile of one draw:** the kit's fit (`useFitScale`) refits the arena at the
+  draw's arrival and again at its landing, and one refit freezes the page for 300 to 600 ms: the drum's
+  `requestAnimationFrame` loop and the small ball's CSS animation (an SVG transform, main thread) stand
+  still exactly while the ball drops out of the outlet (the first 11 % of the flight). Self time over one draw:
+  the fit's function 714 ms, `getBoundingClientRect` 471 ms, `setAttribute` 114 ms. One forced layout of the
+  arena costs 6.6 ms; setting one custom property on the root (the fit sets `--fit` once per step) costs 32 ms
+  of style work for 427 elements, and a fit takes about ten steps. Master refits exactly as often (4 per draw,
+  worse in this measure), so the refit itself is not new in this branch; why the page looked smooth on
+  2026-12-07 I could not establish (that build is not at hand; the machine, the window and the fit's cost
+  all differ). The trigger was `live.seq` in the fit signature: `WideArena.tsx` (head `1b1d584`, line 94, and on master)
+  and `WideConsole.tsx:68`; the seq moves when the draw reaches the page, one flight before the ball lands.
+- **(ii) Refits during the animation:** 2 at the draw's arrival (+200 and +260 ms) and 2 at the landing,
+  each a rewrite of `data-sk-fit-scale` (same value 0.98: the work is the measuring). The drum and the flying
+  ball change no measured box (transform and opacity only, `ballMachine.css`, `useDrumMotion.ts`); they are not
+  what triggers the fit.
+- **(iii) Clipping:** none. The small ball's flight, computed from the keyframes in drawing units, stays
+  inside the drawing's `0 0 330 212` box (the farthest point is `x 323` at the end of the roll, `y 191`, the ball
+  r 7; the jump ends at `(253, 99)` at r 17); `overflow: hidden` on `.machine` (new in this branch) clips nothing
+  of it, and the fitted ancestors do not clip it. The real ball is HTML beside the drawing, not inside it.
+- **Why the roll is hard to see at the owner's window:** the drum is `3.75 u` wide (the owner's rule of
+  2026-12-08, `arenaLook.css`), 59 px at 1280x630 (master: 63 px, `clamp(5rem, …) x fit`), so the small ball
+  is about 5 px across while it rolls. Not changed (a size rule of the owner's); a proposal for you below.
+
+**1b. The fix** (`apps/web/src/game/fitSignature.ts`, used by `WideArena.tsx` and `WideConsole.tsx`): the
+signature reads the landed view (draws up to the five of "Last numbers", standings count, log link count,
+patterns found) instead of the server's seq, so the arrival of a draw refits nothing, and from the sixth draw
+on the landing refits nothing either; a draw that changes the layout (the row still filling, a new standings
+row, a pattern, a banner) still refits, at the landing. Draws 1 to 5 keep one refit at the landing (about
+0.5 s, after the ball has landed). The flying ball was not moved into an overlay: it changes no box (K155 holds)
+and nothing clips it, so there is nothing to move; the kit's probe flags nothing for it.
+
+**1c. Pictures and numbers:** `C:\Users\weudl\sbr-review\review-2026-12-12b\draw\` (16 frames of the 7th draw,
+a screencast of the page, 1280x630 at 1.5; names carry the time in ms from the host's call). With the screencast
+running the worst interval is 100 to 150 ms (the cast's own cost); without it 50 to 67 ms, median 16.7 ms.
+
+**Proposal (not done, your word needed):** a floor for the drum at small windows (for example `--g` at least
+5 u) would make the roll larger at 1280x630; it takes room from the left column, whose patterns then have less
+height (the column must still hold them whole, so this needs a look at 1024x600 first).
+
+**2. The season mark on a watched ball** (`components/SeasonShape.tsx`, `game/wideCards.css`): 0.32 of the cell
+(8.1 px at 1280x630, was 2.8 px), a plain one-colour shape on the season's colour (Spring four petals, Summer a
+sun, Autumn a leaf, Winter a snowflake of three bars), in the square cell's empty top-right corner at the ring's
+45 degree point (pushed 0.07 of a cell outward); size and offset are shares of the cell, never of the window.
+Inside the ring a third of the ball would touch the digits (1.3 px at 1280x720: the digits leave 0.25 of the cell
+above them), so the badge sits on the ring's edge. `e2e/seasonIcons.spec.ts` now measures the digits' ink and
+lets the badge stand 0.08 of the cell past the corner (the old spec measured the text run's box, which also holds
+the font's room above the caps). The spec passed (chromium) at the usual sizes and the 32 px font.
+
+**The one check at the end** (narrowed local sweep, probe, floors, axe, light, 16 px; the screens player, spectator
+(= the player out, who watches the same top cards), host console, and the between-rounds screens of player,
+console and spectator, in website mode; two runs, `reports/logs/final-a.log` and `final-b.log`; no full
+Sweep). All 12 screens-by-size looks of each run passed except one finding kind:
+
+| size            | signOverlaps | signJumps | signWords | loop notices | other findings                                                           |
+| --------------- | ------------ | --------- | --------- | ------------ | ------------------------------------------------------------------------ |
+| 1920x950        | 0            | 0         | 0         | 0            | 0                                                                        |
+| 390x844         | 0            | 0         | 0         | 0            | 1: interlude spectator, a watched card's head "#2 bot-07" cut (ellipsis) |
+| 1280x630 at 1.5 | 0            | 0         | 0         | 0            | 2: spectator and interlude spectator, head "#3 Sweep_Player" cut         |
+| 1279x663 at 1.5 | 0            | 0         | 0         | 0            | 2: the same two                                                          |
+
+The cut heads are the one-line head's ellipsis (owner decision of the task before: the name may end in an
+ellipsis, the full name is the `title`); the probe counts an ellipsis as cut text, and the same finding stood in
+the earlier Sweeps (`sweep-final.log`). The drum's glow, the small ball and the badges raised no finding (the
+badge is inside its cell's box plus 0.08, no fit root is cut). Pictures before (master's client) and after (this
+head): `C:\Users\weudl\sbr-review\review-2026-12-12b\compare\{old,new}\<screen>__<w>x<h>.png`, screens
+`player-running`, `player-between`, `out-or-watching-running` and `-between` (the player 1003 of that match is
+still in the first round), `out-round2-running` (cut, watching the top cards), `host-console-running`,
+`host-console-between`, at 1920x950, 390x844, 1280x630 and 1279x663 (the last two at 1.5).
+
+**Kit finding (new):** the kit's fit costs about 30 ms of style work per step (one `--fit` write on the root,
+427 elements here) and about ten steps per refit, and it refits on any signature change even while an
+animation runs. A game cannot ask it to wait; a kit option "not while an animation runs" (or a cheaper step:
+a transform on one wrapper) would take the cost away for every game. Nothing the probe flagged about a
+decorative animation layer: Bingo has none outside its box.
 
 ## Result of the task of 2026-12-12 (head `21faf5d`)
 
