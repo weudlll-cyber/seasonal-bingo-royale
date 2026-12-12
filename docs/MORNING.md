@@ -8,6 +8,18 @@
 - **Two held matches, between rounds (the host pauses until "Next round"):** **you play** `http://127.0.0.1:4491/games/bingo/#/match/R65SVQ` (host console `#/host/R65SVQ`; your numbers are tapped at once, you stay in); **you watch** `http://127.0.0.1:4491/games/bingo/#/match/55VMHE` (host console `#/host/55VMHE`; you never tap and are cut, so you watch the top cards). Open them as 1002; the matches of the earlier part were aborted. After "Next round" watch a number leave the big spot: it is in "Last numbers" at that same moment. Nothing is merged, tagged or released; the server is untouched.
 - **Pictures** (for the plan chat): `C:\Users\weudl\sbr-review\review-2026-12-12\`, one folder per phase (lobby, waiting-room, round1-running, round1-between, round2-running, round2-between, round3-running, final-result), names `<phase>-<role>-<w>x<h>[-at150]-light.png` and the player at a 32 px root font (`...-32px-light.png`); 104 files in 5 sizes (1024x600, 1920x950, 1280x720 for the 32 px ones, 1920x945 and 1919x995 for the 150 % windows); no two of different phases or sizes are the same bytes (the lobby is the same page for every role, so its three roles share a file at one size). Before and after against master: `compare\bingo\0.60.4\{old,new,changed}` at 1920x950, 390x844 and the two 150 % windows.
 
+## Kit v0.61.0: the first played match (2026-12-13)
+
+`pnpm play` on the code of `575c851`: the demo match from the lobby to the final result in 11.6 min, four roles (player in, player out, spectator, host) at 1280x630 and 1279x663 (pixel ratio 1.5) and 390x844. 607 findings, most of them text sizes because the script did not yet declare Bingo's own (it does since `d95476c`).
+
+**Cut rows above "More below" (kit v0.62.0 brings the helper; nothing built here).** In the end pictures of every phase I looked at, the last row above "More below" is whole in the standings and in the final list. What is cut in those lists is **sideways**: the points column of "Final placement" (1280x630 and 1279x663, player and spectator: "60…", "100…"), and the last letters of "pts" in the standings of the right column in the pause and the final pause (player out and spectator, the same two windows).
+
+**Seen in the same pictures, Bingo's, to fix with the v0.62.0 run:**
+
+1. **Points below zero.** A rolling points number showed "-9864 pts", "-710 pts", "-575 pts" (final, spectator and player). `CountUp.tsx` takes a frame time that can be older than its start, and the ease-out then runs backwards.
+2. **Host console after the qualification:** "Top of the round" runs into the standings, rows on top of each other (1280x630 and 1279x663, long names).
+3. **"✓ first: <name>"** under "Patterns this round" wraps one letter per line (spectator, 1279x663, final).
+
 ## No gap between the big spot and "Last numbers" (task of 2026-12-12, fifth part; code in `7a8c0f1`)
 
 - **Owner finding:** a number showed in "Last numbers" long after it had left the big spot.
