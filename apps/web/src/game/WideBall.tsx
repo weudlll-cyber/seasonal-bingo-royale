@@ -10,8 +10,9 @@
  *                 a player or spectator) the ball stands at the end of the ball machine's tube
  *                 and the numbers are "Last numbers", small balls (owner decision of
  *                 2026-12-05), beside the drum under the ball, with the "Speed window" line under
- *                 the machine (2026-12-07); the host console passes none and keeps the plain
- *                 ball, whose bar also waits for the landing (`plainFeed`, 01 §6). Display only.
+ *                 the machine (2026-12-07), for the host console too; without a match it keeps the
+ *                 plain ball, whose bar also waits for the landing (`plainFeed`, 01 §6). Display
+ *                 only.
  * Depends on:     react, ../components/DrawTicker, ./ArenaBall, ./CurrentBall, ./LastNumbers,
  *                 ./liveTypes (type), ./useLanding (type), ./useLiveMatch (types),
  *                 ../playback (types)
@@ -45,7 +46,7 @@ export function WideBall({
   readonly tapping: boolean;
   // How many of the newest drawn numbers show (the plain ball's row).
   readonly last: number;
-  // The match, for the arena's ball machine; none on the host console.
+  // The match, for the arena's ball machine.
   readonly match?: Pick<MatchSummary, 'settings' | 'mode'>;
 }): ReactElement {
   const ball = {
@@ -71,6 +72,8 @@ export function WideBall({
       speedWindowMs={result.speedWindowMs}
       showWindow={false}
       paused={view.roundOver}
+      // The big spot takes the next ball at once (`feed`), so the row takes the one before it.
+      onTheWay={!feed.arrival.landed}
     />
   );
   return (

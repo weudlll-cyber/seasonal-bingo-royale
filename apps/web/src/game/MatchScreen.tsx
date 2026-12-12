@@ -216,27 +216,39 @@ export function BallAndNumbers({
         )}
       </div>
       <div className="arena-ticker">
-        {match === undefined ? (
-          <DrawTicker
-            draws={view.drawsSoFar}
-            speedWindowMs={result.speedWindowMs}
-            showWindow={tapping && !view.finished}
-            paused={view.roundOver && !view.finished}
-          />
-        ) : (
-          <LastNumbers
-            draws={view.drawsSoFar}
-            speedWindowMs={result.speedWindowMs}
-            showWindow={tapping && !view.finished}
-            paused={view.roundOver && !view.finished}
-          />
-        )}
+        <Numbers
+          result={result}
+          view={view}
+          ball={ball}
+          tapping={tapping}
+          arena={match !== undefined}
+        />
       </div>
       <div className="arena-events">
         <RecentEvents banners={view.banners} />
       </div>
     </>
   );
+}
+
+// The drawn numbers: the arena's "Last numbers" row, else the plain ticker.
+function Numbers(props: {
+  readonly result: LiveState['view'];
+  readonly view: PlaybackView;
+  readonly ball: BallFeed;
+  readonly tapping: boolean;
+  readonly arena: boolean;
+}): ReactElement {
+  const { view } = props;
+  const row = {
+    draws: view.drawsSoFar,
+    speedWindowMs: props.result.speedWindowMs,
+    showWindow: props.tapping && !view.finished,
+    paused: view.roundOver && !view.finished,
+  };
+  if (!props.arena) return <DrawTicker {...row} />;
+  // The big spot takes the next ball at once, so the row takes the one before it.
+  return <LastNumbers {...row} onTheWay={!props.ball.arrival.landed} />;
 }
 
 // Title, progress (stage, round, draw), host link and LIVE; the rules line follows it.

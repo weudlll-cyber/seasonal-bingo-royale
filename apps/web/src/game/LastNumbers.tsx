@@ -9,7 +9,10 @@
  *                 symbol: its icon and name), under the kit's caption (`sk-caption`, K147).
  *                 In the pause between rounds no ball is current, so the newest five show. The
  *                 newest draw stays in the row for a screen reader and the tests
- *                 (`draw-newest`, visually hidden while the big ball shows it). The speed-window
+ *                 (`draw-newest`, visually hidden while the big ball shows it). `draws` are the
+ *                 landed ones; while the next ball is on its way (`onTheWay`) the big spot already
+ *                 shows that one, so the newest landed draw is in the row at that same moment
+ *                 (owner decision of 2026-12-12: no gap). The speed-window
  *                 line (`SpeedWindowLine`) stays under the row on a phone where the viewer taps;
  *                 a wide page sets it under the machine, the row beside the drum. Display only.
  * Depends on:     react, ../components/SeasonIcon, ../types
@@ -30,15 +33,19 @@ export function LastNumbers({
   speedWindowMs,
   showWindow,
   paused,
+  onTheWay = false,
 }: {
+  // The landed draws of the round (./useLanding), oldest first.
   readonly draws: readonly number[];
   readonly speedWindowMs: number;
   readonly showWindow: boolean;
   readonly paused: boolean;
+  // The next ball is on its way: the big spot shows it, not the newest of `draws`.
+  readonly onTheWay?: boolean;
 }): ReactElement {
-  // Newest first. The current ball shows the newest, so the row starts after it (not in a pause).
+  // Newest first. While the big spot shows the newest the row starts after it (not in a pause).
   const newestFirst = [...draws].reverse();
-  const skip = paused ? 0 : 1;
+  const skip = paused || onTheWay ? 0 : 1;
   return (
     <div className="last-numbers">
       {/* The heading stands only over a ball: at the first draw the current ball is the only one
@@ -65,12 +72,14 @@ export function LastNumbers({
           aria-label="Drawn numbers"
         >
           {/* Every draw is a child, as in the plain ticker (the play-throughs count them): the
-              newest is read only (the ball above shows it), the five before it are shown, the
-              older ones are `hidden`. */}
+              newest is read only while the ball above shows it, the five before it are shown,
+              the older ones are `hidden`. */}
           {newestFirst.map((item, i) => {
             const key = `${String(item)}-${String(draws.length - i)}`;
             if (i < skip) return <Current key={key} item={item} />;
-            return <Ball key={key} item={item} shown={i < skip + SHOWN} />;
+            return (
+              <Ball key={key} item={item} shown={i < skip + SHOWN} newest={!paused && i === 0} />
+            );
           })}
         </div>
       </div>
@@ -105,11 +114,21 @@ function Current({ item }: { readonly item: number }): ReactElement {
 // One small ball, the kit's glossy ball with the label on its colour (`sk-ball`, face "tone"; its
 // colour is the column's tone, ./arenaLook.css): a season symbol has its icon and its name, a
 // number its letter and number.
-function Ball({ item, shown }: { readonly item: number; readonly shown: boolean }): ReactElement {
+function Ball({
+  item,
+  shown,
+  newest,
+}: {
+  readonly item: number;
+  readonly shown: boolean;
+  // The newest landed draw, in the row while the next ball is on its way.
+  readonly newest: boolean;
+}): ReactElement {
   const season = seasonOfSymbol(item);
   return (
     <span
       className={shown ? 'last-ball sk-ball' : 'last-older'}
+      data-testid={newest ? 'draw-newest' : undefined}
       hidden={!shown}
       data-item={item}
       data-tone={itemTone(item)}
