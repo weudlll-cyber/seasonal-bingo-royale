@@ -8,12 +8,15 @@ it.
 
 `apps/server/src/dev/demoMatch.ts`, development only (`POST /api/v1/dev/demo-match`; not in the production bundle).
 
-- A royale with the fast test rules, timed draws and a timed pause, so it runs from the start to the final result by
-  itself (seen 2026-12-12 on the test server: 33 draws, three stages).
-- 28 of 30 seats taken: the caller and 27 made-up players with names of the longest allowed length (24 characters,
-  `Demo_…`), who mark by themselves. Two seats stay free for further player roles during the start countdown.
-- The caller's row is last and pinned: no number is marked for them, so untouched they score nothing, are cut and
-  watch the rest.
+- A royale of its own short rules (`demoRuleset`), timed draws at the shortest interval (5.5 s) and timed pauses, so
+  it runs from the start to the final result by itself (about eight minutes).
+- All 30 seats taken: the caller, `dev-player-1` and 28 made-up players with names of the longest allowed length
+  (24 characters, `Demo_…`). All but the caller mark by themselves.
+- The caller's row is last and pinned: no number is marked for them, so untouched they score nothing, are cut in the
+  first cut and watch four cards. Every card has its four season badges.
+- Forced: 36 draws before the first cut (70 % stay) and a Winter shield that saves 30 places below the cut, so someone
+  is saved; five patterns in the elimination; a final.
+- Left to chance: whether `dev-player-1` survives the cuts.
 - Made-up data only. Nothing counts for the leaderboard, nothing is listed on the website.
 
 ### The button

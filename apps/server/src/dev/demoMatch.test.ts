@@ -6,11 +6,11 @@
  * Depends on:     vitest, @sbr/contracts, ../auth/displayName, ./demoMatch
  * Spec:           docs/concepts/played-match.md
  */
-import { LIMITS } from '@sbr/contracts';
+import { LIMITS, shortestDrawIntervalMs } from '@sbr/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DISPLAY_NAME } from '../auth/displayName.js';
-import { DEMO_NAMES, DEMO_SEATS, startDemoMatch, type DemoDeps } from './demoMatch.js';
+import { DEMO_NAMES, DEMO_SEATS, demoRuleset, startDemoMatch, type DemoDeps } from './demoMatch.js';
 
 vi.mock('../auth/accounts.js', () => ({
   ensureDevAccount: (_pool: unknown, name: string) => Promise.resolve(`account-of-${name}`),
@@ -42,13 +42,20 @@ describe('the demo match', () => {
     const { joins, deps } = fakes();
     await startDemoMatch(deps, 'me');
     expect(joins[0]).toEqual(['me', true, false]);
-    expect(joins.slice(1)).toEqual(DEMO_NAMES.map((name) => [`account-of-${name}`, false, false]));
+    // dev-player-1 is the played match's "player in": a browser can sign in as that account.
+    expect(joins.slice(1)).toEqual(
+      ['dev-player-1', ...DEMO_NAMES].map((name) => [`account-of-${name}`, false, false]),
+    );
   });
 
-  it('keeps two seats free for the other roles and starts the match', async () => {
+  it('takes every seat and starts the match at the shortest timed interval', async () => {
     const { engine, joins, deps } = fakes();
     await expect(startDemoMatch(deps, 'me')).resolves.toEqual({ code: 'DEMO01' });
-    expect(joins).toHaveLength(DEMO_SEATS - 2);
+    expect(joins).toHaveLength(DEMO_SEATS);
+    expect(engine.create).toHaveBeenCalledWith(
+      expect.objectContaining({ drawIntervalMs: shortestDrawIntervalMs(3_000, null) }),
+      'me',
+    );
     expect(engine.create).toHaveBeenCalledWith(
       expect.objectContaining({
         maxPlayers: DEMO_SEATS,
@@ -59,5 +66,17 @@ describe('the demo match', () => {
       'me',
     );
     expect(engine.start).toHaveBeenCalledWith('m1', expect.any(Number));
+  });
+
+  it('forces the hard cases in its ruleset: five patterns, a cut the Winter shield saves in, a final', () => {
+    const { ruleset } = demoRuleset();
+    const [qualification, elimination, final] = ruleset.stages ?? [];
+    expect(elimination?.activePatterns).toHaveLength(5);
+    expect(final?.kind).toBe('final');
+    // Every player below the cut who holds a shield is saved, and the winter cell of most players
+    // is drawn before the first cut (36 draws of 75).
+    expect(ruleset.seasons.winter.effect).toEqual({ type: 'shield', rankMargin: 30, charges: 1 });
+    expect(qualification?.roundEnd).toEqual({ kind: 'drawCount', draws: 36 });
+    expect(qualification?.cut).toMatchObject({ keep: 'percent', value: 70 });
   });
 });
