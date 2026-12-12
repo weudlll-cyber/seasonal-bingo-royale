@@ -8,11 +8,15 @@
  *                 frame), and in the game's own page (devicePixelRatio 1); sends both to a match or
  *                 the lobby; and runs the "no unwanted scroll" check of ./acceptance/noScroll at
  *                 every window of the owner's view, on every card of a round recap, collecting
- *                 findings as one line each ("phase | role | window | what").
+ *                 findings as one line each ("phase | role | window | what"). With SBR_SHOTS_DIR it also
+ *                 takes the review pictures of each phase, role and window (never committed).
  * Depends on:     @playwright/test, ./acceptance/noScroll
  * Used by:        ./ownerView.spec
  * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+
 import type { APIRequestContext, Browser, Frame, Page } from '@playwright/test';
 
 import { pageScrolls, unwantedScroll } from './acceptance/noScroll.js';
@@ -191,6 +195,9 @@ async function checkWindow(
 ): Promise<void> {
   const { page, target } = await openWindow(role, win);
   const cards = await recapCards(target);
+  // A recap's cards are walked below, so its picture is the first card's; any other window is checked
+  // first and photographed after (a picture taken before the checks once met a fit left at 0.98).
+  if (cards > 1) await shoot(role, win, phase, page, target);
   const label = `${phase} | ${role.name} | ${String(win.width)}x${String(win.height)}${win.bar ? ' bar150' : ''}`;
   for (let card = 0; card < Math.max(1, cards); card += 1) {
     const what = [...(await unwantedScroll(target))];
@@ -207,6 +214,38 @@ async function checkWindow(
         .catch(() => undefined);
       await page.waitForTimeout(300);
     }
+  }
+  if (cards <= 1) await shoot(role, win, phase, page, target);
+}
+
+// Review pictures of the phase (SBR_SHOTS_DIR=<folder>): one folder per phase, a name of phase, role and
+// window, light; the preview page with its bar for the owner's windows, the plain page for 1024x600 and
+// 1920x950; and the player at a 32 px root font (1280x720). Nothing is taken without the variable.
+async function shoot(
+  role: Role,
+  win: ViewWindow,
+  phase: string,
+  page: Page,
+  target: Page | Frame,
+): Promise<void> {
+  const dir = process.env['SBR_SHOTS_DIR'];
+  const wanted = win.bar || (win.width === 1024 && win.height === 600) || win.width === 1920;
+  const big = role.name === 'in' && win.width === 1280 && win.height === 720;
+  if (dir === undefined || !(wanted || big)) return;
+  mkdirSync(path.join(dir, phase), { recursive: true });
+  const name = `${phase}-${role.name}-${String(win.width)}x${String(win.height)}${win.bar ? '-at150' : ''}`;
+  if (wanted) await page.screenshot({ path: path.join(dir, phase, `${name}-light.png`) });
+  if (big) {
+    await target.evaluate(() => {
+      document.documentElement.style.fontSize = '32px';
+    });
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(dir, phase, `${name}-32px-light.png`) });
+    // Back to the page's own font: the checks of the windows that follow must see the page as it is.
+    await target.evaluate(() => {
+      document.documentElement.style.fontSize = '';
+    });
+    await page.waitForTimeout(400);
   }
 }
 

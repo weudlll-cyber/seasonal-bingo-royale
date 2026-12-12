@@ -16,7 +16,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 
-import { GAME_PORT, PROXY_SECRET, SITE_PORT } from './previewConfig.mjs';
+import { GAME_PORT, PREVIEW_DB, PROXY_SECRET, SITE_PORT } from './previewConfig.mjs';
 
 // One fixed command line through the shell (pnpm and docker are .cmd/.exe files on Windows);
 // nothing is escaped because nothing comes from outside.
@@ -24,7 +24,7 @@ const run = (command, env = {}) =>
   spawnSync(command, { stdio: 'inherit', shell: true, env: { ...process.env, ...env } });
 
 // An existing database is fine: createdb then fails, which is ignored.
-run('docker exec sbr-dev-postgres-1 createdb -U sbr sbr_preview');
+run(`docker exec sbr-dev-postgres-1 createdb -U sbr ${PREVIEW_DB}`);
 // The client is built in development mode here, so the "Test a match" entry and its pages work
 // behind the stand-in as well (the server side has SBR_DEV from ./previewConfig.mjs). A production
 // build (`pnpm build`, the image) is never made this way and has none of it.

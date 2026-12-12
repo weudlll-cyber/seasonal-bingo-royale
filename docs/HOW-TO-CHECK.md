@@ -118,6 +118,15 @@ build in development mode (`apps/web/dist`, so "Test a match" works), the game o
 fails with EADDRINUSE (the game is already there). It runs until stopped, so start it in the background and
 check within minutes that both ports answer. Verified 2026-12-09.
 
+**A second preview beside a running one** (the old stand-in cannot be stopped, or must stay): other ports and
+an own database through the environment, nothing else changes (`e2e/previewConfig.mjs`):
+
+    SBR_PREVIEW_SITE_PORT=4491 SBR_PREVIEW_GAME_PORT=3903 SBR_PREVIEW_DB=sbr_preview2 pnpm preview > reports/logs/preview-4491.log 2>&1
+
+The stand-in is then `http://127.0.0.1:4491/preview/`, the game on 3903, the data folder
+`sbr-preview-data-3903`. A spec or script that talks to it gets `SBR_PREVIEW_ORIGIN=http://127.0.0.1:4491`.
+Both previews serve the same `apps/web/dist`. Verified 2026-12-12.
+
 **Who is who** (sign in with `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>`):
 1001 "Preview Admin" (admin area at `#/admin`), 1002 "Preview Tester" (may host and may test), 1003 "Preview
 Member" (plain). The bar above the game switches the member and "Coming soon" without a restart; each browser
@@ -192,6 +201,13 @@ page with its bar at a pixel ratio of 1.5 (the owner's Windows 150 %), 1024x600,
 alone leaves the kit's fit as it was: Kit finding in docs/MORNING.md). **A royale scenario takes about 16
 minutes** (about 80 s per phase and role set); a classic one less. Never run two at once (they share the three
 members and "Coming soon").
+
+**Pictures of every phase** (for the plan chat) come from the same run: `SBR_SHOTS_DIR=<folder>` takes, in each
+window and after its checks (taken before them, a picture once met a fit left at 0.98), one picture per phase,
+role and window as `<folder>/<phase>/<phase>-<role>-<w>x<h>[-at150]-light.png` (the bar windows, 1024x600 and
+1920x950) and the player at a 32 px root font (`...-32px-light.png`, 1280x720; the font is put back afterwards).
+The lobby is the same page for every role, so its pictures of one size are the same file three times. Check a
+folder with a hash of every file: no two pictures of different phases or sizes may be the same bytes.
 
 **Read it** while it runs: `reports/logs/owner-view-<scenario>.progress` has a line per step,
 `owner-view-<scenario>.log` the findings of each phase as `phase | role | window | [recap card] | finding`
@@ -292,6 +308,9 @@ colour fix `contrast` only (docs/concepts/fit-audit.md "A narrowed re-check"). N
 
 **At a pixel ratio of 1.5** (the owner's Windows 150 % windows, the kit's must-fit 1280x630 and 1279x663): add `SBR_SWEEP_DPR=1.5 SBR_SWEEP_SIZES=1280x630,1279x663 SBR_SWEEP_FONTS=16 SBR_FIT_TAG=dpr`; the GitHub sweep runs it as the second step of every part **only in the nightly run and in a full run started with `-f windows150=true`** (the one full sweep at the end of a large rebuild or adoption; owner decision of 2026-12-10, every game): never on a push or a pull request, no other sizes scanned (about 24 min for one screen locally, the audit's matches included). Verified 2026-12-10.
 
+To see what a finding's page looked like, a temporary spec in `e2e/acceptance/` can hand the kit its own `open`
+step: `kitLooks(page, '<screen>', dump)` calls `dump` at every look, where it prints the boxes' rects
+(`SBR_ACCEPTANCE=1 SBR_E2E_BROWSER=chromium pnpm e2e <spec> --reporter=line`, one screen about 1 minute).
 One part of the full run: `SK_SWEEP_SHARD=1/3 pnpm sweep`. Touches: 3901, 5392, `sbr_e2e`. Verified 2026-12-09.
 
 ## sk-compare and review pictures
