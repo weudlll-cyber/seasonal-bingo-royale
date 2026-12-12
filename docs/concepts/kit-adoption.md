@@ -656,3 +656,7 @@ Annotated tag v0.60.5 (kit master 5411071); the four pins changed, `pnpm install
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Remove the result-page override (`dock.css:67-72`)                           | Done: `--sk-scroll-fade-height: 0px` outside the dock is gone, so the "More below" hint shows on the standalone result page too. `useWholeRows.ts` and `playerPills.css` read the property and follow the new height. |
 | Rank pin (`Standings.tsx`) and the live host console's loop notice (fa10b8c) | Unchanged by the kit; re-checked in the end check of this task (docs/MORNING.md).                                                                                                                                     |
+
+## 32. v0.61.0 adopted, from v0.60.5 (branch `fix/kit-0.57.1`, 2026-12-12)
+
+Annotated tag v0.61.0 (kit master b64c2a9); the four pins changed, pnpm install ran without error; audit: 4 moderate, none high. It carries v0.60.6 (the strip variable on :root, an ellipsis is no cut, SVG bounded by what is drawn: CHANGELOG says Bingo has nothing to change) and v0.61.0 (the played match, K171/K172: a testing entry, a workflow, docs). No screen of the game changes, so no before/after images (K140) were made. What the played match asks of Bingo is in docs/concepts/played-match.md.
