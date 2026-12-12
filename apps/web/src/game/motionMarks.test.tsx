@@ -13,6 +13,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ArenaBall } from './ArenaBall.js';
 import { BallMachine } from './BallMachine.js';
 import { BallRain } from './BallRain.js';
+import { CurrentBall } from './CurrentBall.js';
+import { useGlide } from './useGlide.js';
 
 const marked = (node: Element | null): boolean => node?.hasAttribute('data-sk-motion') === true;
 
@@ -80,6 +82,64 @@ describe('the drum', () => {
     render(<BallMachine item={5} count={1} animate={false} />);
     frame(performance.now());
     expect(marked(screen.getByTestId('ball-machine'))).toBe(false);
+  });
+});
+
+describe('the speed-window bar', () => {
+  const bar = () => document.querySelector('.window-bar');
+
+  it('is marked while it empties: from the landing for the window', () => {
+    vi.useFakeTimers();
+    render(
+      <CurrentBall draws={[5]} speedWindowMs={3_000} showWindow roundOver={false} waitMs={1_000} />,
+    );
+    expect(marked(bar())).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(1_000);
+    });
+    expect(marked(bar())).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(3_000);
+    });
+    expect(marked(bar())).toBe(false);
+    vi.useRealTimers();
+  });
+});
+
+describe('the watched cards that glide', () => {
+  function Box({ order }: { readonly order: readonly string[] }) {
+    const box = useGlide<HTMLDivElement>(order.join(' '), 400, false);
+    return (
+      <div ref={box}>
+        {order.map((name) => (
+          <span key={name} data-glide={name} />
+        ))}
+      </div>
+    );
+  }
+
+  it('are marked while they glide to their new places', () => {
+    vi.useFakeTimers();
+    // Each child stands 100 px times its index from the left.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const at = [...(this.parentElement?.children ?? [])].indexOf(this);
+      return { left: at * 100, top: 0 } as DOMRect;
+    });
+    HTMLElement.prototype.animate = vi.fn();
+    const { rerender } = render(<Box order={['a', 'b']} />);
+    const a = () => document.querySelector('[data-glide="a"]');
+    expect(marked(a())).toBe(false);
+    rerender(<Box order={['b', 'a']} />);
+    expect(marked(a())).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(marked(a())).toBe(false);
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+    vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 });
 

@@ -35,8 +35,11 @@ match" page.
 | The drum           | while it spins fast               | `useDrumMotion.ts` |
 | "Pattern won" pill | its 2.4 s                         | `PatternWon.tsx`   |
 | Rain of a win      | while it falls                    | `BallRain.tsx`     |
+| Speed-window bar   | from the landing for the window   | `CurrentBall.tsx`  |
+| Watched cards      | while they glide to a new order   | `useGlide.ts`      |
 
-Under reduced motion the drum is not marked and no rain is made. The endless pulses (`look-pulse`, `look-breathe`) are
+Under reduced motion the drum and the bar are not marked, nothing glides and no rain is made. The standings' rows do
+not glide; the standings' glide on screen is that of the watched cards, which follow the standings' order. The endless pulses (`look-pulse`, `look-breathe`) are
 not marked: a part that is always marked never starts a new sequence. Short one-shot effects (the 0.55 s drop on a
 card, the 180 ms pop) are below what `playMatch` can catch reliably and are not marked.
 

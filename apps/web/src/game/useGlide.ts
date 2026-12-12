@@ -76,4 +76,9 @@ function glide(child: HTMLElement, from: DOMRect | undefined, to: DOMRect | unde
     [{ transform: `translate(${String(dx)}px, ${String(dy)}px)` }, { transform: 'none' }],
     { duration: ms, easing: 'ease-in-out' },
   );
+  // Marked while it glides, for the played match's frame sequences (kit K171).
+  child.setAttribute('data-sk-motion', '');
+  window.setTimeout(() => {
+    child.removeAttribute('data-sk-motion');
+  }, ms);
 }

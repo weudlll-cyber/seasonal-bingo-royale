@@ -8,7 +8,8 @@
  *                 also switches every animation off under the same media query.
  * Depends on:     react
  * Used by:        ./components/CutScreen, ./components/DrawTicker, ./components/OwnerCard,
- *                 ./components/RecentEvents, ./game/CurrentBall, ./game/Interlude
+ *                 ./components/RecentEvents, ./game/BallMachine, ./game/BallRain,
+ *                 ./game/CurrentBall, ./game/Interlude, ./game/WatchCards
  * Spec:           docs/spec/01-game-design.md §13
  */
 import { useEffect, useState } from 'react';
