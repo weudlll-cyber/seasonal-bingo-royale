@@ -567,3 +567,28 @@ stops changing the layout. Measurements: docs/MORNING.md "The ball draw".
 ## Left for the owner
 
 Listed in docs/MORNING.md.
+
+## The drum, larger (owner decision of 2026-12-12)
+
+At 1280x630 at 1.5 the drum was 59 px and the rolling ball 5 px: the roll could hardly be seen. The drum's diameter
+`--g` (`arenaLook.css`) was 3.75 units (a unit is the fit's `--u`), 1.25 less for each pattern beyond five. The ask was
+5 units. Measured per size and screen (`reports/logs/fitcheck.ts`: drum, fit scale, scroll, the left column's box
+and content; a royale of 12 bots, round 1 with four patterns, round 2 with five):
+
+| `--g`                        | 1280x630 round 1                    | 1280x630 round 2                                    | 1024x600                 |
+| ---------------------------- | ----------------------------------- | --------------------------------------------------- | ------------------------ |
+| 3.75 (before)                | fit 0.98, drum 59 px, clean         | fit 0.98, drum 59 px, clean                         | fit 0.6, drum 36 px      |
+| 5 (asked)                    | fit 0.98, drum 78 px, **9 px over** | **fit 0.6**, drum 48 px                             | fit 0.6, drum 48 px      |
+| 4.5                          | fit 0.98, drum 71 px, clean         | **fit 0.71**, drum 51 px                            | fit 0.6, drum 43 px      |
+| 4 with five patterns         | fit 0.98, drum 63 px, clean         | fit 0.98 but the root **31 px over** in 2 of 4 runs | fit 0.6, drum 38 px      |
+| **4.25 (four), 3.75 (five)** | fit 0.98, drum 67 px, clean         | fit 1.08, drum 65 px, clean                         | fit 0.6, drum 41 / 36 px |
+
+The left column holds the drawing, "Last numbers", the speed-window line and the patterns whole, and the kit's fit
+lowers the scale of the whole screen when it does not (5 units: a third of the screen's size in round 2). A root a
+few pixels too high makes the docked main box scroll, and its own strip (22 px) then shrinks it further: that is how
+4 units with five patterns went 31 px over in two runs of four, so the rule leaves a margin. **The rule is 4.25
+units with four patterns or fewer, 3.75 with five, 1.25 less for each pattern beyond five (2.5 at least).** The
+rolling ball (`14/330` of the drawing) is 5.7 px at 1280x630 in round 1 (5.0 before), 6.2 px at 1279x663, 3.5 px at
+1024x600 (fit floor 0.6); round 2 has the old drawing size at a given fit. The price: the standings list at
+1280x630 in round 1 shows 3 whole rows (4 before). Beyond this the drawing needs a shorter column (a drawing cropped
+to the drum, or fewer lines under it): a design question, not a size.
