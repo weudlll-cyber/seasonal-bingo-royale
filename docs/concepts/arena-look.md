@@ -592,3 +592,22 @@ rolling ball (`14/330` of the drawing) is 5.7 px at 1280x630 in round 1 (5.0 bef
 1024x600 (fit floor 0.6); round 2 has the old drawing size at a given fit. The price: the standings list at
 1280x630 in round 1 shows 3 whole rows (4 before). Beyond this the drawing needs a shorter column (a drawing cropped
 to the drum, or fewer lines under it): a design question, not a size.
+
+## The drawn ball grows as it rolls, and "Last numbers" holds five places (owner decision of 2026-12-12)
+
+- **One ball all the way.** The drum's balls are about 6 px at 1280x630, too small to follow. The drawn ball is now the
+  real ball (`CurrentBall`) from the outlet on: it leaves the drum at the drum balls' size (`--ball-from`, 0.12 of
+  the big ball), grows along the tube (0.2, 0.32, 0.5, 0.72 at the tube's end) and arrives in its place at full
+  size (`ballFlight.css`, keyframes `ball-fly`, the old tube points of the small ball). `ArenaBall` no longer
+  draws the small ball (`machine-drop`) beside the drawing; on a phone it stays as it was.
+- **Outside the fit's measured flow.** Only `transform` and `opacity` move, on an element whose layout box is its
+  place, so no box changes and no refit starts. The ball may pass the machine's box while it flies (it crosses the
+  caption of "Last numbers" for a moment). Reduced motion: the kit switches the animation off, the ball is in place.
+- **Five places from the first draw.** `LastNumbers` draws five outlines (`last-places`, `aria-hidden`, a layer under
+  the ticker, not children of it: the play-throughs count the ticker's children) of the balls' size; the ticker lies
+  over them in the same five columns, and a filled place is hidden. The row's size never changes while it fills, so
+  `fitSignature` no longer reads the draws' count (the cap at five is gone). Not on a phone, where the balls are
+  tags that wrap.
+- **Measured** (production build, 1280x630 at pixel ratio 1.5, draws 1–8): no refit at the arrival or the landing in
+  any draw (0 changes of the fit scale in 16 draws over two matches), median frame 16.7 ms, worst 83 ms
+  (the table is in docs/MORNING.md).

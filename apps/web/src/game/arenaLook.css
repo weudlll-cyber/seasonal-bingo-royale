@@ -186,6 +186,45 @@
   line-height: 1;
 }
 
+/* The five places (./LastNumbers): plain outlines of the balls' size under the ticker from the first
+   draw, so the row never changes size while it fills (owner decision of 2026-12-12). The ticker
+   lies over them in the same five columns; a filled place is not drawn (no ring at a ball's edge).
+   Not on a phone, where the balls are tags that wrap. */
+.arena-look.wide .last-row {
+  position: relative;
+}
+
+.arena-look.wide .last-places {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, var(--last-ball, var(--sk-ball-size-medium))));
+  gap: calc(0.35 * var(--u, 1rem));
+}
+
+.arena-look.wide .last-place {
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  border: 1px solid var(--sk-color-text-muted);
+  border-radius: 50%;
+  opacity: 0.45;
+}
+
+.arena-look.wide .last-place[data-filled='true'] {
+  visibility: hidden;
+}
+
+.arena-look.wide .last-row > .draw-ticker {
+  position: absolute;
+  inset: 0;
+}
+
+.arena-look:not(.wide) .last-row {
+  display: contents;
+}
+
+.arena-look:not(.wide) .last-places {
+  display: none;
+}
+
 /* The column letter stands small above the number, as on the big ball, so "O70" cannot read as
    "070". */
 .arena-look .last-ball__letter {

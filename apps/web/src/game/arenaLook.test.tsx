@@ -175,6 +175,25 @@ describe('the won pill', () => {
   });
 });
 
+describe('last numbers, the five places', () => {
+  // 2026-12-12: the row holds five places from the first draw, so it never changes size while it fills.
+  it('holds five places from the first draw: the empty ones are outlines, not children of the ticker', () => {
+    const { rerender } = render(
+      <LastNumbers draws={[5]} speedWindowMs={3000} showWindow={false} paused={false} />,
+    );
+    const filled = () =>
+      [...document.querySelectorAll('.last-place')].map((p) => p.getAttribute('data-filled'));
+    expect(filled()).toEqual(['false', 'false', 'false', 'false', 'false']);
+    expect(screen.getByTestId('draw-ticker').querySelector('.last-place')).toBeNull();
+    rerender(
+      <LastNumbers draws={[5, 6, 7]} speedWindowMs={3000} showWindow={false} paused={false} />,
+    );
+    expect(filled()).toEqual(['true', 'true', 'false', 'false', 'false']);
+    rerender(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused={false} />);
+    expect(filled()).toEqual(['true', 'true', 'true', 'true', 'true']);
+  });
+});
+
 describe('the draw machine', () => {
   it('is a hidden drawing with the drum’s balls, three spokes and no text', () => {
     render(<BallMachine item={undefined} count={0} animate={false} />);

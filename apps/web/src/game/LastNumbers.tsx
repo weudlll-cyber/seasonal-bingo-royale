@@ -23,6 +23,7 @@ import { ballLabel, itemTone, seasonOfSymbol, secondsText } from '../types.js';
 
 // How many small balls the row shows.
 const SHOWN = 5;
+const PLACES = [0, 1, 2, 3, 4] as const;
 
 export function LastNumbers({
   draws,
@@ -43,20 +44,35 @@ export function LastNumbers({
       {/* The heading stands only over a ball: at the first draw the current ball is the only one
           (owner decision of 2026-12-06, evening). */}
       {draws.length > skip ? <p className="sk-caption">Last numbers</p> : null}
-      <div
-        className="draw-ticker last-balls"
-        data-testid="draw-ticker"
-        role="region"
-        aria-label="Drawn numbers"
-      >
-        {/* Every draw is a child, as in the plain ticker (the play-throughs count them): the
-            newest is read only (the ball above shows it), the five before it are shown, the
-            older ones are `hidden`. */}
-        {newestFirst.map((item, i) => {
-          const key = `${String(item)}-${String(draws.length - i)}`;
-          if (i < skip) return <Current key={key} item={item} />;
-          return <Ball key={key} item={item} shown={i < skip + SHOWN} />;
-        })}
+      {/* The five places are outlines of the balls' size from the first draw (owner decision of
+          2026-12-12): the row never changes size while it fills, so no draw moves a box. They are
+          a layer of their own (not children of the ticker, which the play-throughs count); the
+          ticker lies over them. On a phone (not wide) they are not shown. */}
+      <div className="last-row">
+        <div className="last-places" aria-hidden="true">
+          {PLACES.map((place) => (
+            <span
+              key={place}
+              className="last-place"
+              data-filled={place < newestFirst.length - skip}
+            />
+          ))}
+        </div>
+        <div
+          className="draw-ticker last-balls"
+          data-testid="draw-ticker"
+          role="region"
+          aria-label="Drawn numbers"
+        >
+          {/* Every draw is a child, as in the plain ticker (the play-throughs count them): the
+              newest is read only (the ball above shows it), the five before it are shown, the
+              older ones are `hidden`. */}
+          {newestFirst.map((item, i) => {
+            const key = `${String(item)}-${String(draws.length - i)}`;
+            if (i < skip) return <Current key={key} item={item} />;
+            return <Ball key={key} item={item} shown={i < skip + SHOWN} />;
+          })}
+        </div>
       </div>
       {showWindow ? <SpeedWindowLine speedWindowMs={speedWindowMs} /> : null}
     </div>

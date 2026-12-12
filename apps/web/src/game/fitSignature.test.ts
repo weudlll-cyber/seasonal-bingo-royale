@@ -22,9 +22,9 @@ function viewWith(draws: number, banners = 0): PlaybackView {
 }
 
 describe('fitSignature', () => {
-  it('changes while the row of last numbers fills, then stays', () => {
-    expect(fitSignature(viewWith(2), 'round')).not.toBe(fitSignature(viewWith(3), 'round'));
-    expect(fitSignature(viewWith(5), 'round')).toBe(fitSignature(viewWith(40), 'round'));
+  it('does not change with the draws: the row of last numbers holds five places from the first', () => {
+    expect(fitSignature(viewWith(0), 'round')).toBe(fitSignature(viewWith(1), 'round'));
+    expect(fitSignature(viewWith(2), 'round')).toBe(fitSignature(viewWith(40), 'round'));
   });
 
   it('changes with the log link count and the screen', () => {

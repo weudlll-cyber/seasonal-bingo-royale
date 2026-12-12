@@ -5,10 +5,10 @@
  *
  * Responsibility: on a wide page the current ball stands in the free room right of the draw
  *                 machine's drawing, inside the left column, as large as that room allows (never
- *                 over the card, which is in the next column). A new draw: the small ball rolls
- *                 down the tube and slides out at its end; there the real ball appears small and
- *                 flies over into its place, growing to full size on the way, and stays until the
- *                 next draw. Transforms and opacity only; under reduced motion the kit's
+ *                 over the card, which is in the next column). A new draw: the real ball leaves
+ *                 the drum's outlet at the size of the drum's balls, rolls down the tube growing
+ *                 and flies over into its place as the big ball (owner decision of 2026-12-12),
+ *                 and stays until the next draw. Transforms and opacity only; under reduced motion the kit's
  *                 motion.css switches the animation off and the ball is simply in place. The
  *                 drawing is 330 x 212 units in a box of 2 g x 1.285 g (g: the drum's diameter,
  *                 ./ballMachine.css), so its tube ends at (1.915 g, 1.115 g).
@@ -106,60 +106,69 @@
   width: 100cqw;
 }
 
-/* The small ball ends its roll at the tube's end and is gone there. */
-.arena-machine--beside .machine-drop {
-  animation-name: machine-drop-out;
+/* The drawn ball is one ball all the way (owner decision of 2026-12-12): it leaves the drum's outlet
+   at the size of the balls in the drum, rolls down the tube growing, and arrives in its place as the
+   big drawn ball. It is the real ball (./CurrentBall), not a picture in the drawing: transform and
+   opacity only, so it moves no measured box and starts no refit, and it may pass the machine's box
+   while it flies. `--k` is one drawing unit (the drawing is 330 units wide in 2 g); a point (x, y)
+   of the drawing is the ball's offset from its place at (x * k - g - 50cqw - gap / 2, (y - 106) * k):
+   the outlet (150, 146), the tube's points as the old small ball rolled them, its end (316, 184).
+   `--ball-from` is the drum ball's width (21 units) over the big ball's, about 1/8 of the drum's
+   width over the ball room. */
+.arena-machine--beside .ball-arrive {
+  --k: calc(var(--g) / 165);
+  --ball-from: 0.12;
+
+  animation: ball-fly var(--draw-ms) linear both;
 }
 
-@keyframes machine-drop-out {
+@keyframes ball-fly {
   0% {
-    transform: translate(-16px, -20px) rotate(0deg);
+    transform: translate(
+        calc(134 * var(--k) - var(--g) - 50cqw - var(--sk-space-1) / 2),
+        calc(20 * var(--k))
+      )
+      scale(var(--ball-from));
     opacity: 0;
   }
   5% {
     opacity: 1;
   }
   11% {
-    transform: translate(0, 0) rotate(120deg);
+    transform: translate(
+        calc(150 * var(--k) - var(--g) - 50cqw - var(--sk-space-1) / 2),
+        calc(40 * var(--k))
+      )
+      scale(var(--ball-from));
   }
   25% {
-    transform: translate(20.6px, 10.7px) rotate(420deg);
+    transform: translate(
+        calc(170.6 * var(--k) - var(--g) - 50cqw - var(--sk-space-1) / 2),
+        calc(50.7 * var(--k))
+      )
+      scale(0.2);
   }
   37% {
-    transform: translate(52.3px, 21.3px) rotate(800deg);
+    transform: translate(
+        calc(202.3 * var(--k) - var(--g) - 50cqw - var(--sk-space-1) / 2),
+        calc(61.3 * var(--k))
+      )
+      scale(0.32);
   }
   49% {
-    transform: translate(99.2px, 30.7px) rotate(1200deg);
+    transform: translate(
+        calc(249.2 * var(--k) - var(--g) - 50cqw - var(--sk-space-1) / 2),
+        calc(70.7 * var(--k))
+      )
+      scale(0.5);
   }
   57% {
-    transform: translate(166px, 38px) rotate(1560deg);
-    opacity: 1;
-  }
-  60%,
-  100% {
-    transform: translate(166px, 38px) rotate(1560deg);
-    opacity: 0;
-  }
-}
-
-/* The real ball starts at the tube's end, small, and flies to its place while it grows: its
-   offset from its place is (0.915 g - half the column - half the gap, 0.4725 g). */
-.arena-machine--beside .ball-arrive {
-  animation: ball-fly calc(var(--draw-ms) * 0.43) cubic-bezier(0.25, 1.12, 0.5, 1)
-    calc(var(--draw-ms) * 0.57) both;
-}
-
-@keyframes ball-fly {
-  0% {
     transform: translate(
-        calc(var(--g) * 0.915 - 50cqw - var(--sk-space-1) / 2),
-        calc(var(--g) * 0.4725)
+        calc(316 * var(--k) - var(--g) - 50cqw - var(--sk-space-1) / 2),
+        calc(78 * var(--k))
       )
-      scale(0.15);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
+      scale(0.72);
+    animation-timing-function: cubic-bezier(0.25, 1.12, 0.5, 1);
   }
   100% {
     transform: none;
