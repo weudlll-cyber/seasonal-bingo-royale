@@ -47,6 +47,13 @@
   gap: var(--sk-space-1);
 }
 
+/* The players' column: the notice, the start rule and the heading stand close, so the list below
+   keeps one row of pills and the sign's strip at the console's smallest height (the strip is the
+   box's own border since kit v0.60.4). */
+:root[data-sk-view='desktop'] .host-lobby .host-lobby__info {
+  gap: 0;
+}
+
 .host-lobby__controls .host-bots {
   flex-wrap: wrap;
   gap: var(--sk-space-1);

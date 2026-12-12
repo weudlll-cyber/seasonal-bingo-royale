@@ -11,11 +11,13 @@
  * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
 
-/* On a desktop the open match's screens are one window high: the list takes what is left. */
+/* On a desktop the open match's screens are one window high: the list takes what is left, never
+   less than one row of pills (two paddings and a line) and the sign's strip under it: since kit
+   v0.60.4 the strip is the box's own border, so a box any lower shows no row at all. */
 :root[data-sk-view='desktop'] .waiting-players {
   flex: 1 1 0;
   align-content: flex-start;
-  min-height: 0;
+  min-height: calc(1.9rem + var(--sk-scroll-fade-height, 0px));
   overflow-y: auto;
 }
 
