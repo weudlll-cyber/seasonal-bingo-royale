@@ -44,6 +44,10 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
   (`ovfit.ts`-style sampling after a reload from 1279x663: fit 1.01, root 366 of 366). Main is 35 px lower in the
   failing state than in a clean load, the height of the kit's strip: see "Kit findings" in docs/MORNING.md. The owner-view
   trace (`diagnose`) now prints the strip (`strip main=<data-sk-scrolls>/<border>`), so the next red run says it.
+  Since kit v0.60.5 the strip is 22 px (not 35 px); the margin the drum rule leaves (4.25 u, not 5 u) is for this.
+- **The sweep's turned-box finding on the drum** (`website-player-royale`, 1920x950 and 1279x663 at 150 %, "clipped fitted
+  root … cuts [ball-machine] g"): the spokes group's turned box passes the drum's left edge by about 1.4 px at some angles;
+  nothing is drawn there. A Kit finding (bound drawn geometry), not clipped.
 - **Watched card heads, "cut text"** (the name's ellipsis is by design; the kit's probe calls an ellipsis a cut):
   `standalone-interlude-spectator` 1024x600, 899x600, 1599x950, 390x844 (light and dark) and 320x568,
   `website-interlude-spectator` 1024x600 and 1599x950, `standalone-spectator-1` 1278x629. Names `#2 bot-06`,
