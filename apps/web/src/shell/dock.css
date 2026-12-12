@@ -65,7 +65,8 @@
 }
 
 /* "More below" is shown under the docked chat only (owner decision of 2026-11-24): a standalone
-   page, where no dock is, is as it was before the kit's sign took over from Bingo's own. */
-:root:not(:has(.sk-docked)) .sk-scroll-box[data-sk-more='true']::after {
-  content: none;
+   page, where no dock is, is as it was before the kit's sign took over from Bingo's own. Since
+   kit v0.60.4 the strip is the box's own bottom border, so it is taken away by its height. */
+:root:not(:has(.sk-docked)) .sk-scroll-box {
+  --sk-scroll-fade-height: 0px;
 }

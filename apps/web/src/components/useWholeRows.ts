@@ -36,27 +36,20 @@ const isHeading = (row: Element): boolean =>
 // Sets the list's max-height so that its visible part ends at a whole row, with the fade under it.
 function cutToWholeRows(list: HTMLElement): void {
   list.style.maxHeight = '';
-  const room = list.clientHeight;
-  if (list.scrollHeight - room <= 1) return;
+  // Since kit v0.60.4 the sign's strip is the box's own bottom border (border-box): the room is
+  // the box's whole height, of which the strip takes the fade's height while the list scrolls.
+  const room = list.offsetHeight;
+  if (list.scrollHeight <= room + 1) return;
   const fade = fadeHeight(list);
   const origin = list.getBoundingClientRect().top + list.clientTop - list.scrollTop;
   let whole = 0;
   // The placement's rows lie deeper than the list's children; a log's lines are its children.
   const found = list.querySelectorAll(ROWS);
   const items = [...(found.length > 0 ? found : list.children)];
-  for (const [i, row] of items.entries()) {
+  for (const row of items) {
     const bottom = row.getBoundingClientRect().bottom - origin;
     if (bottom + fade > room) break;
-    // The sign lies over the band under the last whole row (the fade's height): no heading may
-    // begin in it (it would lie half under the sign), so a row with a heading within that band
-    // is left to the one before. Cards beside the row in a grid are no headings and do not count.
-    const covered = items
-      .slice(i + 1)
-      .some(
-        (other) =>
-          isHeading(other) && other.getBoundingClientRect().top - origin < bottom + fade - 0.5,
-      );
-    if (!isHeading(row) && !covered) whole = bottom;
+    if (!isHeading(row)) whole = bottom;
   }
   if (whole > 0) list.style.maxHeight = `${String(Math.ceil(whole + fade))}px`;
 }
@@ -74,12 +67,19 @@ export function useWholeRows(list: RefObject<HTMLElement | null>): void {
       // The measuring probe came and went in the list: that is no change of the rows.
       rows.takeRecords();
     };
-    const resize = new ResizeObserver(run);
+    // The list's own size is observed and the cut changes that size: the cut is written in the
+    // next frame, outside the observer's delivery (no "ResizeObserver loop" notice).
+    let frame = 0;
+    const resize = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(run);
+    });
     if (box.parentElement !== null) resize.observe(box.parentElement);
     resize.observe(box);
     rows.observe(box, { childList: true });
     run();
     return () => {
+      cancelAnimationFrame(frame);
       resize.disconnect();
       rows.disconnect();
       box.style.maxHeight = '';

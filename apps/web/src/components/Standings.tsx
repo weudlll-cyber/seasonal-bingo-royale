@@ -116,7 +116,7 @@ function useOwnRowOutOfView(): {
   useEffect(() => {
     const root = list.current;
     const target = root?.querySelector('.rank-row.is-own');
-    // Test DOMs (jsdom) have no IntersectionObserver; every browser has.
+    // Test DOMs (jsdom) have no IntersectionObserver or ResizeObserver; every browser has.
     if (root == null || target == null || typeof IntersectionObserver === 'undefined') {
       setPinned(false);
       return undefined;
@@ -128,7 +128,28 @@ function useOwnRowOutOfView(): {
       { root, threshold: [0, 0.99, 1] },
     );
     watch.observe(target);
+    // The pin takes its strip from the list, so the list can scroll only because the pin is on
+    // (after a window grew: 413 px of rows in the 380 px the pin leaves, 421 px without it). The
+    // list's size is read when it changes and the pin goes when the rows fit without it; the
+    // state is written in the next frame, outside the observer's delivery (no loop notice).
+    let frame = 0;
+    const resize =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+              const strip = root.parentElement?.querySelector('.rank-pinned');
+              const stripHeight = strip?.getBoundingClientRect().height ?? 0;
+              if (stripHeight > 0 && root.scrollHeight <= root.clientHeight + stripHeight + 1) {
+                setPinned(false);
+              }
+            });
+          });
+    resize?.observe(root);
     return () => {
+      cancelAnimationFrame(frame);
+      resize?.disconnect();
       watch.disconnect();
     };
   });

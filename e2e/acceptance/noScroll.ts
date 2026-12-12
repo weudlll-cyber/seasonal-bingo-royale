@@ -189,12 +189,10 @@ interface RowData {
   readonly bottom: number;
   readonly heading: boolean;
   readonly listBottom: number;
-  readonly fade: number;
 }
 
 // In the page: each row and heading of every ranked list that scrolls (the lobby's cards are its
-// rows), with the list's foot and the "More below" fade's height (1.5 steps of the
-// kit's space-3, read from a probe).
+// rows), with the foot of the list's visible part (the "More below" strip lies below it).
 function rowDataOf(lists: string): RowData[] {
   const out: RowData[] = [];
   for (const list of document.body.querySelectorAll<HTMLElement>(lists)) {
@@ -202,12 +200,6 @@ function rowDataOf(lists: string): RowData[] {
     const top = list.scrollTop;
     list.scrollTop = 0;
     const listBottom = list.getBoundingClientRect().top + list.clientHeight;
-    const probe = document.createElement('div');
-    probe.style.cssText =
-      'position:absolute;visibility:hidden;height:var(--sk-scroll-fade-height,0px)';
-    list.appendChild(probe);
-    const fade = probe.offsetHeight;
-    probe.remove();
     // The rows and headings: the placement's lie deeper than the list's children.
     const deep = list.querySelectorAll(
       '.rank-row, .rank-group, .rank-divider, h3, .lobby-item, .lobby-done-head, .own-match',
@@ -216,21 +208,21 @@ function rowDataOf(lists: string): RowData[] {
       const r = item.getBoundingClientRect();
       const label = `${list.className.slice(0, 24)} > ${item.textContent.trim().slice(0, 20)}`;
       const heading = /group|divider/.test(item.className) || /^H\d$/.test(item.tagName);
-      out.push({ label, top: r.top, bottom: r.bottom, heading, listBottom, fade });
+      out.push({ label, top: r.top, bottom: r.bottom, heading, listBottom });
     }
     list.scrollTop = top;
   }
   return out;
 }
 
-// No row cut at the foot (a row that goes on under the fade by no more than the fade's height is
-// whole to the eye), no heading under the fade.
+// No row and no heading cut at the foot of the visible part.
 function halfRowsFrom(rows: readonly RowData[]): string[] {
   const found: string[] = [];
   for (const row of rows) {
-    const half =
-      !row.heading && row.top < row.listBottom - row.fade && row.bottom > row.listBottom + 1;
-    const under = row.heading && row.top < row.listBottom && row.bottom > row.listBottom - row.fade;
+    // The sign is the box's own bottom border (kit v0.60.4): the visible part ends at `listBottom`
+    // and nothing lies over it, so a row or heading is cut only where it crosses that edge.
+    const half = !row.heading && row.top < row.listBottom && row.bottom > row.listBottom + 1;
+    const under = row.heading && row.top < row.listBottom && row.bottom > row.listBottom + 1;
     if (half) found.push(`half row: ${row.label}`);
     if (under) found.push(`heading under the fade: ${row.label}`);
   }
