@@ -1,12 +1,34 @@
 # Morning sheet
 
-## Owner's test (2026-12-12, third part: the larger drum, kit v0.60.5; the head is the last commit of this branch)
+## Owner's test (2026-12-12, fourth part: the ball grows as it rolls, five places; the head is the last commit of this branch)
 
 - **Address:** `http://127.0.0.1:4491/preview/` (the stand-in; the game behind it on 3903; database `sbr_preview2`). "Coming soon" is on, as on the server. The old stand-in on 4490 (process 34112) and its game on 3902 still run and were not touched. Start: docs/HOW-TO-CHECK.md "A preview that serves the production build".
 - **Build:** the **production** client (`vite build`, no "Test a match" in the menu) of this head. Reload with Ctrl+F5 if the page was open before.
 - **Sign in** with `http://127.0.0.1:4491/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>`: **1001** Preview Admin, **1002** Preview Tester (may host and test), **1003** Preview Member (who is who: docs/HOW-TO-CHECK.md "The local preview").
-- **Two held matches, between rounds (the host pauses until "Next round"):** **you play** `http://127.0.0.1:4491/games/bingo/#/match/CJ6KWZ` (host console `#/host/CJ6KWZ`; your numbers are tapped at once, you stay in); **you watch** `http://127.0.0.1:4491/games/bingo/#/match/7GB9H8` (host console `#/host/7GB9H8`; you never tap and are cut, so you watch the top cards). Open them as 1002; the matches of the earlier part were aborted. Look at the drum in round 2 (five patterns) and, after "Next round", the result page's "More below" strip. Nothing is merged, tagged or released; the server is untouched.
+- **Two held matches, between rounds (the host pauses until "Next round"):** **you play** `http://127.0.0.1:4491/games/bingo/#/match/845STF` (host console `#/host/845STF`; your numbers are tapped at once, you stay in); **you watch** `http://127.0.0.1:4491/games/bingo/#/match/EJBQT3` (host console `#/host/EJBQT3`; you never tap and are cut, so you watch the top cards). Open them as 1002; the matches of the earlier part were aborted. After "Next round" look at the ball: it leaves the drum small, grows along the tube and lands big, and "Last numbers" shows five empty outlines from the first draw that fill from the left. Nothing is merged, tagged or released; the server is untouched.
 - **Pictures** (for the plan chat): `C:\Users\weudl\sbr-review\review-2026-12-12\`, one folder per phase (lobby, waiting-room, round1-running, round1-between, round2-running, round2-between, round3-running, final-result), names `<phase>-<role>-<w>x<h>[-at150]-light.png` and the player at a 32 px root font (`...-32px-light.png`); 104 files in 5 sizes (1024x600, 1920x950, 1280x720 for the 32 px ones, 1920x945 and 1919x995 for the 150 % windows); no two of different phases or sizes are the same bytes (the lobby is the same page for every role, so its three roles share a file at one size). Before and after against master: `compare\bingo\0.60.4\{old,new,changed}` at 1920x950, 390x844 and the two 150 % windows.
+
+## The growing ball and the five places (task of 2026-12-12, fourth part; code in `126e42f`)
+
+- **What changed:** the drawn ball is one real ball from the outlet to its place (transform and opacity only, outside the measured flow): it leaves the drum at the drum balls' size, grows along the tube and lands as the big ball; beside the drawing the small ball of the drawing is gone. "Last numbers" draws five outline places from the first draw (a layer under the ticker, so the ticker's children are still the draws), and `fitSignature` no longer reads the draws' count (the cap at five is removed). Reduced motion: the ball is in place, as before. Drum sizes unchanged (4.25 u / 3.75 u). Docs: docs/concepts/arena-look.md.
+- **Frame times** (production build, 1280x630 at pixel ratio 1.5, headless; two matches, draws 1–8 each; frames of draw 1 and draw 6 in `C:\Users\weudl\sbr-review\review-2026-12-12d\draw-1\` and `draw-6\`, 16 frames each, 100–2700 ms after the draw):
+
+  | Draw | Median | Worst, match 1 | Worst, match 2 | Refits of the fit (both) |
+  | ---- | ------ | -------------- | -------------- | ------------------------ |
+  | 1    | 16.7   | 66.5           | 66.7           | 0                        |
+  | 2    | 16.7   | 33.3           | 33.3           | 0                        |
+  | 3    | 16.7   | 33.4           | 33.4           | 0                        |
+  | 4    | 16.7   | 33.4           | 83.4           | 0                        |
+  | 5    | 16.7   | 33.4           | 33.4           | 0                        |
+  | 6    | 16.7   | 33.4           | 66.7           | 0                        |
+  | 7    | 16.7   | 16.8           | 33.3           | 0                        |
+  | 8    | 16.7   | 16.8           | 50.1           | 0                        |
+
+  No refit at an arrival or a landing in any draw (before: two at the landing of draws 1–5, worst frames 517–650 ms); worst frame 83 ms (draw 4 of the second match, a long task of 71 ms); target met (under 100 ms, no refit).
+
+- **End check** (changed screens: player, spectator/out, host console; `website-player-royale`, `website-spectator-4`, `website-console-round`; sweep parts at 1920x950 and 390x844, and at 1280x630 and 1279x663 at pixel ratio 1.5, probe, floors, axe): the step "the sweep found nothing" passed in both: no signOverlaps, signJumps, signWords or loop-notice finding, no cut or "past a box" finding, also none for the flying ball and none for the spokes' turned box of the earlier part (that one depends on the spokes' angle). Before/after pictures (reduced motion, so the ball is in place; the five outlines show in the "after") of the running screens: `...\review-2026-12-12d\compare\{old,new}` (old = `4399db7`, new = `126e42f`), `player-running`, `out-or-watching-running`, `host-console-running`, `out-round2-running` at 1920x950, 390x844, 1280x630 and 1279x663.
+- **Not green, not mine:** in both sweep parts the website stand-in's game stopped answering at the end of the two fit-audit tests (`fitAudit.spec.ts:450` and `:517`, "Unexpected token 'h', "the game do"…" in their cleanup, `webStop` / `removeAccounts`); the sweep step itself passed. Not re-run (check budget). A possible Kit finding: the stand-in's answer when its game is gone is text, not JSON, so the helpers fail with a syntax error and not with the cause.
+- **Kit findings of this part (collected, not fixed here):** none new for the flying ball; the probe did not flag it. The two of the earlier part (spokes' turned box, the strip that appears when the docked main box scrolls a few pixels) stand.
 
 ## The larger drum and kit v0.60.5 (task of 2026-12-12, third part)
 
