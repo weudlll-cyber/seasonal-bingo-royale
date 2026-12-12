@@ -83,14 +83,14 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
 
 ### The played match (2026-12-12; docs/concepts/played-match.md)
 
-- **`e2e/play.spec.ts`, the `play` script and the nightly `play.yml@v0.61.0`**: after Mini Games' first run.
-- **Old pictures not cleared** (the planner's point 7: the folders under `C:\Users\weudl\SeasonalCompare` and old picture
-  branches): not in Bingo's part of this task; nothing was deleted.
+- **The nightly `play.yml` has never run**: a schedule runs from master, so look at its first run after the merge.
+- **Old pictures elsewhere not cleared** (the folders under `C:\Users\weudl\SeasonalCompare` and old picture
+  branches): no task asked for it; nothing was deleted there.
 - **Final result with 24-character names**: at 1280x630 at 150 % the "Final placement" list cuts its points column
   ("28…", "13…", "70…"), and "✓ first: <name>" beside the pattern breaks inside the name. Seen in the demo match on
   the test server.
-- **Parts without a stop point** (kit K171; the list in docs/concepts/played-match.md): the watched card's cut name,
-  the final list, "✓ first: <name>", the watched ball's season badge.
+- **Parts without a stop point** (kit K171; the list in docs/concepts/arena-look.md "Where a part stops shrinking or
+  growing"): the watched card's cut name, the final list, "✓ first: <name>", the two season badges.
 - **"Whole match log (n)" once cut** (kit DELIVERY v0.61.0: `website-player-royale`, 1280x630 at 150 %, intermittent).
 
 ### Needed from the website repository

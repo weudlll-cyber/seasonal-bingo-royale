@@ -568,6 +568,46 @@ stops changing the layout. Measurements: docs/MORNING.md "The ball draw".
 
 Listed in docs/MORNING.md.
 
+## Where a part stops shrinking or growing (kit K171, 2026-12-12)
+
+Kit HANDBOOK "Where a part stops shrinking or growing": every rule that lets a part shrink or grow states where it
+stops, big enough to read as itself or not shown. The kit's own parts (the fit 0.6 to 1.5, scaled text, header, strips,
+"More below") are in the kit's table. `u` is one root-font step times the fit (`wideBase.css`). Read from the CSS; the
+values are not measured. Fixed sizes (the narrow machine, the phone's watched cells) do not shrink or grow and are not
+listed.
+
+| Part (`apps/web/src/`)                                          | Shrinks or grows                   | Stops at                                                                      |
+| --------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
+| Drum, `--g` (`game/arenaLook.css`)                              | by the pattern count and the fit   | 4.25 u (four patterns or fewer) down to 2.5 u                                 |
+| Ball beside the drum (`game/ballFlight.css`)                    | with the column's free room        | 2.5 u up to the drum's height less 0.75 u                                     |
+| Ball under the drum (`game/ballMachine.css`)                    | with the drum                      | never under the plain ball (`--ball-today`, 5.5 u on a wide page)             |
+| Flying ball (`game/ballFlight.css`, `--ball-from`)              | grows as it rolls                  | from 0.12 of the big ball (the drum ball's size) to the big ball              |
+| "Last numbers" balls (`--last-ball`)                            | with the column's width            | 1.5 times the text floor up to 2.5 u                                          |
+| Own card's cells (`game/wideCards.css`, `liveCard.css`)         | with the fit                       | never under 44 px; the number never under the text floor                      |
+| Watched and followed cards' cells (`wideCards.css`)             | with the fit; widen with the card  | the number never under the text floor, the cell never narrower than it        |
+| Watched cards per row (`--watch-card-least`, `wideColumns.css`) | with the column's width            | a card never narrower than its cells at the text floor; the grid at most 80 u |
+| Columns of the wide screens (`wideColumns.css`)                 | shares of the width                | none under its content (`min-content`) or its cards' least width (two cards)  |
+| The pause's news column (`--pause-news-w`)                      | with the width                     | at least 26 u                                                                 |
+| Pattern rows (`wideBase.css`)                                   | the name's column                  | name, points and "+50 % first" never break; the tick is 1.125 u               |
+| Prize rows (`wideBase.css`)                                     | columns by the width               | a column at least 18 u                                                        |
+| Standings panel (`wideBase.css`)                                | takes the column's rest            | at least 10 u (10 rem at most); its rows keep the kit's target and scroll     |
+| Season icon in a cell (`arenaCards.css`, `liveCard.css`)        | with the cell                      | 0.875 rem to 1 rem (phone 0.5 rem to 0.8 rem)                                 |
+| Season badge beside a number (`arenaCards.css`)                 | with the room beside the number    | at most 1.125 rem                                                             |
+| Season name on the drawn ball (`arenaLook.css`)                 | the icon stands in on a small ball | the name from 88 px of ball, at the text floor                                |
+| "Away" summary (`wideBase.css`)                                 | scrolls in its box                 | at most 40 % of the screen                                                    |
+| Own cards, lobby cards (`liveCard.css`, `game.css`)             | columns by the width               | at least 19 rem and 20 rem (32 rem wide), never wider than the box            |
+| Start tiles and prize grid (`host/host.css`)                    | columns by the width               | at least 11 rem and 9 rem                                                     |
+| Own cell on a phone (`liveCard.css`)                            | with the lead font                 | never under 44 px                                                             |
+
+**Without a stop point today** (defects of their rules; docs/BACKLOG.md):
+
+- A watched card's head (`watch.css`): the name is cut with an ellipsis down to a few letters ("#2 De…").
+- The "Final placement" list (`wideBase.css`, `min-height: 0`): squeezed to any height, and long names push the points
+  past its edge.
+- "✓ first: <name>" beside a won pattern: the column narrows until the name breaks inside itself.
+- The season badge on a watched ball (`wideCards.css`, 0.32 of the cell): no least size.
+- The season badge beside a number: no least size.
+
 ## The drum, larger (owner decision of 2026-12-12)
 
 At 1280x630 at 1.5 the drum was 59 px and the rolling ball 5 px: the roll could hardly be seen. The drum's diameter

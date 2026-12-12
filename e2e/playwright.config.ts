@@ -12,12 +12,13 @@
  *                 (./globalTeardown). The acceptance play-through needs SBR_ACCEPTANCE=1.
  *                 SBR_E2E_BROWSER=<name> keeps one browser and its timing specs (CI runs one job
  *                 per browser).
- * Depends on:     @playwright/test, ./devStack, ./testServer, ./globalTeardown
+ * Depends on:     @playwright/test, ./devStack, ./testServers, ./globalTeardown
  * Spec:           docs/spec/12-testing-strategy.md §2, §4; docs/spec/15-implementation-plan.md WP-08
  */
 import { defineConfig, devices } from '@playwright/test';
 
-import { CLIENT_URL, REPO_ROOT, SERVER_URL } from './devStack.js';
+import { CLIENT_URL } from './devStack.js';
+import { TEST_SERVERS } from './testServers.js';
 
 const CI = process.env['CI'] !== undefined;
 
@@ -38,8 +39,8 @@ const TIMING = [
   'adminTechnical.spec.ts',
 ];
 // The test-rounds spec and the owner's-view check run in the kit's website preview
-// (./preview.config), never here.
-const PREVIEW = ['testRoundsPreview.spec.ts', 'ownerView.spec.ts'];
+// (./preview.config), never here; the played match has its own config (./play.config).
+const PREVIEW = ['testRoundsPreview.spec.ts', 'ownerView.spec.ts', 'play.spec.ts'];
 const ACCEPTANCE = [
   ...PREVIEW,
   ...(process.env['SBR_ACCEPTANCE'] === '1' ? [] : ['acceptance/**']),
@@ -79,23 +80,5 @@ export default defineConfig({
         i === 0 ? BROWSERS.map((x) => x.name) : [`${BROWSERS[i - 1]?.name ?? ''}-timing`],
     })),
   ],
-  // Never a server that is already running: each run gets its own, on an empty database
-  // (./testServer, kit K125).
-  webServer: [
-    {
-      command: 'pnpm test-server',
-      cwd: REPO_ROOT,
-      url: `${SERVER_URL}/readyz`,
-      reuseExistingServer: false,
-      timeout: 180_000,
-    },
-    {
-      command: 'pnpm --filter @sbr/web dev',
-      cwd: REPO_ROOT,
-      url: CLIENT_URL,
-      env: { SBR_WEB_PORT: new URL(CLIENT_URL).port, SBR_API_PORT: new URL(SERVER_URL).port },
-      reuseExistingServer: false,
-      timeout: 120_000,
-    },
-  ],
+  webServer: TEST_SERVERS,
 });

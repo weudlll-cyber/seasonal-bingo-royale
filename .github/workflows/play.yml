@@ -1,0 +1,26 @@
+# @file   .github/workflows/play.yml
+# @module ci
+# @brief  The nightly played match: the kit's play.yml with Bingo's `pnpm play` (kit K171, K172).
+#
+# Responsibility: once a night on master (and by hand), the demo match in the nightly windows, in
+#                 four parts, each with its own match; the picture pages are artifacts kept one day.
+#                 Report only: no pull request calls it and no check requires it. The test server
+#                 starts the dev compose services itself (e2e/testServer.ts), so there is no
+#                 `start` command.
+# Bingo's own:    the cron minute (after the sweep's 02:41, apart from the other games).
+# Depends on:     weudlll-cyber/seasonal-kit play.yml, e2e/play.config.ts, package.json (play)
+# Spec:           docs/concepts/played-match.md
+name: Played match
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+# Read-only: the match writes nothing to the repository.
+permissions:
+  contents: read
+
+jobs:
+  play:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.61.0

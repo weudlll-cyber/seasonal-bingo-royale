@@ -325,11 +325,19 @@ One part of the full run: `SK_SWEEP_SHARD=1/3 pnpm sweep`. Touches: 3901, 5392, 
 
 ## The played match
 
-What it proves and what Bingo provides: [concepts/played-match.md](concepts/played-match.md). `playMatch`,
-`pnpm play` and the nightly `play.yml` are not wired yet (they wait for Mini Games' first run); until then a demo
-match is watched by hand.
+What it proves and what Bingo provides: [concepts/played-match.md](concepts/played-match.md). The check for a change
+that can alter a screen; nightly on master by `play.yml`.
 
-**Start a demo match** (when a change can alter a match screen; runs by itself for about five minutes):
+**The run** (every role in the three day windows, animations on; about ten minutes):
+
+    SK_PLAY_OUT=C:/Users/<you>/sbr-review/play-latest pnpm play > reports/logs/play.log 2>&1
+
+Without `SK_PLAY_OUT` the pictures go to `SeasonalPlay/bingo` in the home folder. Open `index.html` there: findings
+first, then the pictures by phase, role and window; `summary.md` and `findings.json` beside it. It never fails for a
+finding. Touches: the throwaway database `sbr_e2e`, the ports 3901 and 5392 (both must be free), the folder (only one
+sk-play made, or an empty one). Run it in the background and check within minutes that it goes on.
+
+**Watch a demo match by hand** (runs by itself for about eight minutes):
 
     pnpm test-server > reports/logs/test-server.log 2>&1
     SBR_WEB_PORT=5392 SBR_API_PORT=3901 pnpm --filter @sbr/web dev > reports/logs/test-client.log 2>&1

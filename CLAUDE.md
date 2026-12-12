@@ -86,9 +86,11 @@ Owner decision of 2026-12-12, for every game (kit HANDBOOK "A played match prove
 - A change that can alter a screen is proven by one played demo match, watched from the lobby to the final result and
   looked at, not by single screens at chosen moments. A change that cannot alter a screen needs none; the report says
   why.
-- How to start the demo match and what Bingo provides: docs/HOW-TO-CHECK.md "The played match" and
-  docs/concepts/played-match.md (`playMatch`, `pnpm play` and the nightly run are not wired yet).
-- A rule that lets a part shrink or grow states where it stops, for Bingo's own parts in that file's table.
+- `pnpm play` runs it (every role and window, the kit's probe following the whole match); the pictures are looked at
+  in full size. How, and the demo match's start button: docs/HOW-TO-CHECK.md "The played match" and
+  docs/concepts/played-match.md. Nightly by `.github/workflows/play.yml`.
+- A rule that lets a part shrink or grow states where it stops: for Bingo's own parts in the table of
+  docs/concepts/arena-look.md "Where a part stops shrinking or growing"; a new or changed rule updates it.
 - A part that moves carries `data-sk-motion` while it moves.
 - Only the last run's pictures are kept.
 
