@@ -44,6 +44,10 @@ interface ArenaBallProps {
 const machineClass = (beside: boolean): string =>
   beside ? 'arena-machine arena-machine--beside' : 'arena-machine';
 
+// Marked while the ball flies, for the played match's frame sequences (kit K171).
+const flightMark = (animate: boolean, landed: boolean): '' | undefined =>
+  animate && !landed ? '' : undefined;
+
 export function ArenaBall(props: ArenaBallProps): ReactElement {
   const { match, ball, speedWindowMs, showWindow, roundOver, finished, beside = false } = props;
   const { arrival, draws } = ball;
@@ -55,7 +59,7 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
   const root = useRef<HTMLDivElement>(null);
   useStartedAt(root, `${String(draws.length)}-${String(draws.at(-1))}`, startAt);
   const current = (
-    <div className="arena-machine-ball">
+    <div className="arena-machine-ball" data-sk-motion={flightMark(animate, arrival.landed)}>
       <CurrentBall
         draws={draws}
         speedWindowMs={speedWindowMs}

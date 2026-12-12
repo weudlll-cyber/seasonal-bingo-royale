@@ -144,6 +144,8 @@ describe('the won pill', () => {
     rerender(<PatternWon result={result} view={viewWith(true)} />);
     expect(screen.getByTestId('pattern-won').textContent).toMatch(/! \+\d+$/);
     expect(screen.getByRole('status')).toBe(screen.getByTestId('pattern-won'));
+    // The pill moves (it scales in and floats up): marked for the played match (kit K171).
+    expect(document.querySelector('.pattern-won')?.hasAttribute('data-sk-motion')).toBe(true);
   });
 
   it('says "First <pattern>! +n" with the points the server awarded when the player was first', () => {

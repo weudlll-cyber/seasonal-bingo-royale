@@ -6,8 +6,9 @@
  * Responsibility: one requestAnimationFrame loop per machine that steps the simulation and
  *                 writes the balls' centres and the spokes' turn straight into the SVG (no React
  *                 render per frame). The drum turns calmly and winds up while `fast` says a draw
- *                 is near (read each frame, so it follows the latest props). Under reduced motion
- *                 the drum only turns slowly and the balls rest. The loop stops while the machine
+ *                 is near (read each frame, so it follows the latest props); while it spins fast
+ *                 the SVG carries data-sk-motion (the played match, kit K171). Under reduced
+ *                 motion the drum only turns slowly and the balls rest. The loop stops while the machine
  *                 is off screen or the tab is hidden, and where the browser has no animation
  *                 frames (tests).
  * Depends on:     react, ./drumSim
@@ -79,7 +80,9 @@ export function useDrumMotion(parts: DrumParts, reduced: boolean): void {
     let last = 0;
     const tick = (now: number): void => {
       frame = 0;
-      advance(drum, last === 0 ? 0 : (now - last) / 1000, reduced, fast.current(now));
+      const spinning = fast.current(now);
+      advance(drum, last === 0 ? 0 : (now - last) / 1000, reduced, spinning);
+      node.toggleAttribute('data-sk-motion', spinning && !reduced);
       last = now;
       paint(drum, own);
       start();
@@ -93,6 +96,7 @@ export function useDrumMotion(parts: DrumParts, reduced: boolean): void {
       if (frame !== 0) window.cancelAnimationFrame(frame);
       frame = 0;
       last = 0;
+      node?.removeAttribute('data-sk-motion');
     }
     const onVisibility = (): void => {
       if (document.hidden) stop();

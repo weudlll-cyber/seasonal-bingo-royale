@@ -22,6 +22,21 @@ On a development server: sign in as the host ("Dev sign-in"), open "Test a match
 match opens by itself. The production build (and so the owner's preview with `SBR_PREVIEW_PROD=1`) has no "Test a
 match" page.
 
+## Parts that move (`data-sk-motion`)
+
+`playMatch` takes a frame sequence when a part starts to carry the attribute. It is there only while the part moves:
+
+| Part               | Marked                            | Where              |
+| ------------------ | --------------------------------- | ------------------ |
+| The flying ball    | from the draw until it has landed | `ArenaBall.tsx`    |
+| The drum           | while it spins fast               | `useDrumMotion.ts` |
+| "Pattern won" pill | its 2.4 s                         | `PatternWon.tsx`   |
+| Rain of a win      | while it falls                    | `BallRain.tsx`     |
+
+Under reduced motion the drum is not marked and no rain is made. The endless pulses (`look-pulse`, `look-breathe`) are
+not marked: a part that is always marked never starts a new sequence. Short one-shot effects (the 0.55 s drop on a
+card, the 180 ms pop) are below what `playMatch` can catch reliably and are not marked.
+
 ## Waits for Mini Games' first run
 
 `e2e/play.spec.ts` with `playMatch`, the `play` script and the nightly workflow calling the kit's `play.yml@v0.61.0`

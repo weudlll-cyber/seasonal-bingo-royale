@@ -58,7 +58,7 @@ export function PatternWon({
   return (
     <div className="pattern-won-region" role="status" data-testid="pattern-won">
       {pill === null ? null : (
-        <span key={pill.id} className="pattern-won">
+        <span key={pill.id} className="pattern-won" data-sk-motion="">
           {pill.text}
         </span>
       )}
