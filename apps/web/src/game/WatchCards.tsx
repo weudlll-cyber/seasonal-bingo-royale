@@ -9,7 +9,8 @@
  *                 standings beside the cards show them, owner decision of 2026-12-11), the marks as they happen (the fold of the public cellMarked events) in
  *                 the look of a player's own card without its B I N G O row (the column colours
  *                 are on the balls; decision of 2026-12-08), and "1 to go: <pattern>" from the server (a
- *                 wide page shows "1 to go" as a badge at the head's end, the patterns for a screen
+ *                 head is one line (the name ends in an ellipsis; the whole name is its title) and
+ *                 "1 to go" is a mark at its end, out of the text flow, the patterns for a screen
  *                 reader and as its hint, owner decisions of 2026-11-28 and 2026-12-11). The cards stand in the
  *                 standings' order, #1 #2 on top and #3 #4 below; when places swap, the cards
  *                 glide calmly to their new slots in 400 ms (./useGlide; none under reduced
@@ -101,15 +102,15 @@ function WatchedCard({
   const card = player.cards[0];
   if (card === undefined) return null;
   const heading = (
-    <p className="watch-head">
+    <p className="watch-head" title={`#${String(place)} ${player.accountId}`}>
       <span className="watch-who">
         <PlayerBust name={player.accountId} />{' '}
         <strong>
           #{String(place)} {player.accountId}
         </strong>
       </span>
-      {/* A badge at the head's end, never a line of its own: the four cards of a low window need
-          every pixel of height (owner decision of 2026-12-11). */}
+      {/* A mark at the head's end, out of the text flow, never a line of its own: the four cards
+          of a low window need every pixel of height (owner decision of 2026-12-11). */}
       {oneToGo.length > 0 ? (
         <span className="watch-togo" title={oneToGo.map(prizeName).join(', ')}>
           1 to go<span className="watch-togo__names">: {oneToGo.map(prizeName).join(', ')}</span>

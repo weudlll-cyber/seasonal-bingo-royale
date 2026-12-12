@@ -138,16 +138,6 @@
   font-size: var(--sk-fit-font-size-body);
 }
 
-/* "1 to go" stands in a watched card's head; the patterns are there for a screen reader and as
-   the words' hint. */
-.wide .watch-togo__names {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 /* The final placement: only the list scrolls; its explanation and the buttons stay in view
    under it. */
 .wide-grid--result > .wide-left,
