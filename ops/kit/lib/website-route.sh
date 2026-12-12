@@ -20,6 +20,9 @@
 #                 `<base>/metrics` is 404; the website's session cookie never reaches the app.
 #                 Since v0.35.0 the written file says why `/metrics` is refused, and, with
 #                 SK_ROUTE_TRUSTED set, from which addresses the app takes the secret.
+#                 Since v0.57.1 the identity headers are every header identityFrom reads (ten,
+#                 among them Can-Test, Figure and X-Game-Testers-Only), and a game's own
+#                 SK_ROUTE_IDENTITY_HEADERS that leaves one out is refused.
 #                 No website file is written. Settings are SK_ROUTE_* variables
 #                 (docs/OPERATIONS.md); the secret is never printed to the terminal by this file.
 # Depends on:     bash 4
@@ -36,11 +39,27 @@ sk_route_die() {
   return 1
 }
 
-# The seven headers the website's authorize answer may carry (GAME-INTEGRATION.md §2).
+# Every header the website's authorize answer may carry (GAME-INTEGRATION.md §2 and §4), the same
+# names as the kit's identityFrom reads (src/server/identity.ts IDENTITY_HEADERS): one source,
+# kept equal by tests/route-headers.test.ts (since v0.57.1). Each one is copied from the authorize
+# answer on the sign-in route and cleared from the browser's request on every path: a header left
+# out of this list would pass from the browser to the game unchecked.
 SK_WEBSITE_HEADERS='X-Acting-User-Id X-Acting-User X-Acting-User-Roles
-X-Acting-User-Email-Verified X-Acting-User-Can-Host X-Acting-User-Steps X-Acting-Guest'
+X-Acting-User-Email-Verified X-Acting-User-Can-Host X-Acting-User-Can-Test X-Acting-User-Steps
+X-Acting-User-Figure X-Acting-Guest X-Game-Testers-Only'
 
 sk_route_headers() { printf '%s' "${SK_ROUTE_IDENTITY_HEADERS:-$SK_WEBSITE_HEADERS}" | tr -s ' \n' ' '; }
+
+# The website's headers a game's own SK_ROUTE_IDENTITY_HEADERS leaves out (compared without case),
+# one per line; nothing when it names them all. Extra headers of the game's own are allowed.
+sk_route_missing() {
+  local want have
+  have=" $(sk_route_headers) "
+  have=${have,,}
+  for want in $SK_WEBSITE_HEADERS; do
+    [[ $have == *" ${want,,} "* ]] || printf '%s\n' "$want"
+  done
+}
 sk_route_authorize() { printf '%s' "${SK_ROUTE_AUTHORIZE:-/api/games/$SK_ROUTE_GAME/authorize}"; }
 sk_route_slug() { printf '%s' "${SK_ROUTE_GAME//-/_}"; }
 # A header as nginx names it in a variable: lower case, "-" as "_".
@@ -74,8 +93,17 @@ sk_route_settings() {
   [[ -z ${SK_ROUTE_TRUSTED:-} ]] || sk_route_match SK_ROUTE_TRUSTED '^[0-9A-Fa-f.:/]+(, ?[0-9A-Fa-f.:/]+)*$' || return 1
   [[ $(sk_route_authorize) =~ ^(/[A-Za-z0-9_-]+)+$ ]] || { sk_route_die "SK_ROUTE_AUTHORIZE is not a plain path"; return 1; }
   for h in $(sk_route_headers); do
-    [[ $h =~ ^X-[A-Za-z0-9-]+$ ]] || { sk_route_die "SK_ROUTE_IDENTITY_HEADERS names no header"; return 1; }
+    # Header names have no case: "x-acting-user" is the same header (since v0.57.1).
+    [[ $h =~ ^[Xx]-[A-Za-z0-9-]+$ ]] || { sk_route_die "SK_ROUTE_IDENTITY_HEADERS names no header"; return 1; }
   done
+  # Fail closed (since v0.57.1): a game's own list that misses one of the website's headers would
+  # let a browser send that header to the game; the file is not written.
+  local missing
+  missing=$(sk_route_missing | tr '\n' ' ')
+  [[ -z $missing ]] || {
+    sk_route_die "SK_ROUTE_IDENTITY_HEADERS leaves out ${missing% }: a browser could send them to the game; add them, or unset it for the default"
+    return 1
+  }
 }
 
 # nginx lines that give the app the browser's Cookie without the website's session cookie

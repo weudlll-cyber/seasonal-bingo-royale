@@ -12,13 +12,14 @@
  *                 decision of 2026-12-06, evening); the badge stands beside the number's own box
  *                 (`.cell-num`), never over a digit (owner finding of 2026-12-07).
  *                 Colours come from the live card's --cell-* values, else the theme tokens.
- * Depends on:     react, ./SeasonIcon, ../types
+ * Depends on:     react, ./SeasonIcon, ./SeasonShape (the badge's plain shape), ../types
  * Used by:        ./OwnerCard, ./CardGrid
  * Spec:           docs/spec/01-game-design.md §3a, §4, §13
  */
 import type { CSSProperties, ReactElement } from 'react';
 
 import { SeasonIcon } from './SeasonIcon.js';
+import { SeasonShape } from './SeasonShape.js';
 import { SEASON_NAMES, seasonColor, seasonOfSymbol, type Card, type Season } from '../types.js';
 
 export function seasonOfCell(card: Card, index: number): Season | null {
@@ -63,7 +64,7 @@ export function CellFace({
         <span className="cell-num">
           {numberText(cell)}
           <span className="cell-season-badge" style={{ background: seasonColor(season) }}>
-            <SeasonIcon season={season} size="78%" ink inkColor="var(--sk-color-on-season)" />
+            <SeasonShape season={season} />
           </span>
         </span>
       ) : (

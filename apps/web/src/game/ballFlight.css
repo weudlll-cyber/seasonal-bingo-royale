@@ -30,22 +30,19 @@
    the machine keeps that room free under it. */
 .arena-look.wide .arena-machine {
   --slot-w: max(0px, calc(100cqw - 2 * var(--g) - var(--sk-space-1)));
-  --last-cap: var(--sk-ball-size-medium);
-  --last-ball: min(var(--last-cap), calc((var(--slot-w) - 1.4rem) / 5));
+  --last-cap: calc(2.5 * var(--u));
+  /* Never narrower than its number plus a margin (the kit's text floor, one and a half times). */
+  --last-min: calc(1.5 * var(--sk-floor-text));
+  --last-ball: max(
+    var(--last-min),
+    min(var(--last-cap), calc((var(--slot-w) - 1.4 * var(--u)) / 5))
+  );
   --last-row: 0px;
 }
 
-/* A window under 700 px high: the small balls are 32 px at most (their 14 px letter and number
-   still inside), so the left column holds five patterns in the elimination at 1278x629 (17 px
-   over with 52 px balls, 2026-12-07). */
-@media (max-height: 699px) {
-  .arena-look.wide .arena-machine {
-    --last-cap: 2rem;
-  }
-}
-
 .arena-look.wide .arena-machine:has(> .arena-machine-slot > .last-numbers) {
-  --last-row: calc(var(--last-ball) + 1.35rem);
+  --last-cap-h: max(calc(1.1 * var(--u)), calc(1.25 * var(--sk-floor-text)));
+  --last-row: calc(max(var(--last-ball), 2 * var(--sk-floor-text)) + var(--last-cap-h) + 0.15rem);
 
   margin-bottom: var(--last-row);
 }
@@ -76,34 +73,37 @@
 
 .arena-machine-slot > .last-numbers > .sk-caption {
   margin: 0;
-  line-height: 1.2rem;
+  line-height: var(--last-cap-h, calc(1.1 * var(--u)));
 }
 
 /* The ball fills the room beside the drawing (a few pixels left for the speed-window bar under
    it). */
 .arena-look.wide .wide-left .arena-machine-slot .ball:not(.ball--empty) {
-  --ball-size: max(2.5rem, min(var(--slot-w), calc(var(--g) * 1.285 - 0.75rem)));
+  --ball-size: max(
+    calc(2.5 * var(--u)),
+    min(var(--slot-w), calc(var(--g) * 1.285 - 0.75 * var(--u)))
+  );
 }
 
-/* A column too narrow for the room of 204 px beside the smallest drum (a watcher's left column at
-   1280 px): the row of "Last numbers" stands under the machine across the column's whole width,
-   so its balls keep their size and the caption its line; the ball keeps the room beside it. */
-@container (width < 23.25rem) {
-  .arena-look.wide .arena-machine {
-    --last-ball: min(var(--last-cap), calc((100cqw - 1.4rem) / 5));
-  }
+/* A screen without the player's own card (a watcher's, the host's) gives the cards and the
+   standings the width, so its left column is narrow at every size: the row of "Last numbers"
+   stands under the machine across the column's whole width, the ball keeps the room beside the
+   drawing. Every column follows the kit's fit, so this never changes with the window. */
+.wide-grid:not(:has(.own-cards)) .arena-machine,
+.wide-console .arena-machine {
+  --last-ball: max(var(--last-min), min(var(--last-cap), calc((100cqw - 1.4 * var(--u)) / 5)));
+}
 
-  .arena-machine-slot {
-    grid-template-rows: minmax(0, 1fr);
-    height: 100%;
-  }
+:is(.wide-grid:not(:has(.own-cards)), .wide-console) .arena-machine-slot {
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+}
 
-  .arena-machine-slot > .last-numbers {
-    position: absolute;
-    top: 100%;
-    left: calc(-2 * var(--g) - var(--sk-space-1));
-    width: 100cqw;
-  }
+:is(.wide-grid:not(:has(.own-cards)), .wide-console) .arena-machine-slot > .last-numbers {
+  position: absolute;
+  top: 100%;
+  left: calc(-2 * var(--g) - var(--sk-space-1));
+  width: 100cqw;
 }
 
 /* The small ball ends its roll at the tube's end and is gone there. */

@@ -72,14 +72,16 @@ test('the top bar takes one row at 960 to 1366 px, folding what does not fit', a
   }
 });
 
-// Below 960 px the bar is always folded, as before the kit's header (header.css), even when its
-// items would fit: at 940 px with a 10 px root font the development bar fits on one row, and
-// still shows brand, toggle and Menu. Wide, the bar shows its items and no Menu button.
+// Below 960 px at a 16 px root font the bar is always folded, as before the kit's header
+// (header.css), even when its items would fit. Since the kit's K167 that width is counted in
+// rem (useHeaderFold `viewWidthPx`): at a 10 px root font the line is 600 px, so at 590 px the
+// development bar still shows brand, toggle and Menu. Wide, the bar shows its items and no Menu
+// button.
 test('the bar folds below 960 px even when its items fit, and shows no Menu unfolded', async ({
   browser,
 }) => {
   const page = await (
-    await browser.newContext({ viewport: { width: 940, height: 700 } })
+    await browser.newContext({ viewport: { width: 590, height: 700 } })
   ).newPage();
   await page.goto('/#/');
   await expect(page.locator('[data-session="known"]')).toBeAttached({ timeout: 20_000 });

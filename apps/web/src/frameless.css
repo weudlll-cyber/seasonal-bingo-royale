@@ -30,10 +30,9 @@
   outline-offset: -1px;
 }
 
-/* A box that is no tab stop (the game area over a live screen, ./shell/DockedChat) takes focus
-   only from a click on an empty spot: never a ring, not even after a key (owner finding of
-   2026-12-07; the kit draws the game area's ring, so this wins over it). */
-.sk-docked-main[tabindex='-1']:focus-visible,
+/* A box that is no tab stop takes focus only from a click on an empty spot: never a ring, not
+   even after a key (owner finding of 2026-12-07). The game area over a live screen has no
+   tabindex at all since the kit makes it a stop only while it scrolls (v0.58.0, K159). */
 [tabindex='-1']:is(.sk-scroll-box, [role='region']):focus-visible {
   outline: none;
 }

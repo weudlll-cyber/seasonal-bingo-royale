@@ -39,7 +39,7 @@
 }
 
 /* Cards side by side share their row's height and the heading takes the spare room, so the
-   number grids line up even when one heading wraps (a long name, "1 to go"). */
+   number grids line up (a head is one line, so they do at once). */
 .watch-card > div {
   grid-template-rows: 1fr auto;
 }
@@ -51,8 +51,49 @@
   line-height: 1.3;
 }
 
+/* The head is one line: the player (bust, place, name), the name ending in an ellipsis where it
+   does not fit (the whole name is the head's title and stands in the standings). The "1 to go"
+   badge is a mark at the head's end, out of the text flow, so it can never add a line (owner
+   decision of 2026-12-11); the name leaves it the room of its words (em, with the head's font). */
+.watch-head {
+  position: relative;
+
+  /* The card is as wide as its cells; the head takes that width and never widens the card. */
+  contain: inline-size;
+  white-space: nowrap;
+}
+
+.watch-who {
+  display: block;
+  min-width: 0;
+
+  /* Clipped across only: the bust and the name differ by pixels in height and may not scroll. */
+  overflow-x: clip;
+  text-overflow: ellipsis;
+}
+
+.watch-head:has(.watch-togo) .watch-who {
+  margin-inline-end: 4.25em;
+}
+
 .watch-togo {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--sk-color-surface-2);
+  box-shadow: inset 0 0 0 1px var(--sk-color-border-strong);
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* The patterns are there for a screen reader and as the badge's hint (its title). */
+.watch-togo__names {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .watch-note {
@@ -60,50 +101,40 @@
   color: var(--sk-color-text-muted);
 }
 
-/* Phone: the first 2 side by side under the ball and the numbers. A cell keeps room for
-   its 16 px number (1.6rem grows with the font); when two cards are then wider than the
-   window, they scroll sideways inside their row instead of the numbers shrinking (fit
-   audit F5). */
-@media (max-width: 959px) {
-  /* The cells follow the cards' box (./arena.css), not the window: a desktop browser's
-     scrollbar takes part of the window's width. */
-  /* A narrow padding and corner leave the cells the room: two cards are 10 cells, 8 gaps of
-     2 px, 4 paddings and the gap between them (2.5rem). */
-  .watch-card.live-card {
-    --card-padding: 0.25rem;
-    --cell-size: max(1.6rem, calc((100cqw - 2.5rem) / 10));
-    --cell-font: 1rem;
-    border-radius: var(--sk-radius);
-  }
+/* Phone (the kit's view, K155 of 2026-12-08): the first 2 side by side under the ball and the
+   numbers, a narrow padding and corner. A cell keeps room for its number in the kit's body
+   size (above the kit's text floor; 1.75rem grows with the font); when two cards are then
+   wider than the window, they scroll sideways inside their row instead of the numbers
+   shrinking (fit audit F5). */
+:root[data-sk-view='phone'] .watch-card.live-card {
+  --card-padding: 0.25rem;
+  --cell-size: 1.75rem;
+  --cell-font: var(--sk-font-size-body);
+  border-radius: var(--sk-radius);
+}
 
-  .watch-cards.is-following .watch-card.live-card {
-    --card-padding: var(--sk-space-1);
-    border-radius: var(--sk-radius-card);
-  }
+:root[data-sk-view='phone'] .watch-cards.is-following .watch-card.live-card {
+  --card-padding: var(--sk-space-1);
+  border-radius: var(--sk-radius-card);
+}
 
-  /* The cards' column never grows past its box: the row of two scrolls inside it. */
-  .watch-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* The cards' column never grows past its box: the row of two scrolls inside it. */
+:root[data-sk-view='phone'] .watch-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
 
-  .watch-grid {
-    max-width: 100%;
-    overflow-x: auto;
-    justify-content: safe center;
-  }
+:root[data-sk-view='phone'] .watch-grid {
+  max-width: 100%;
+  overflow-x: auto;
+  justify-content: safe center;
+}
 
-  .watch-cards:not(.is-following) .watch-grid > :nth-child(n + 3) {
-    display: none;
-  }
+:root[data-sk-view='phone'] .watch-cards:not(.is-following) .watch-grid > :nth-child(n + 3) {
+  display: none;
+}
 
-  /* A followed card alone: as large as the own card at most, and like it sized from the
-     window's height too, so it stays in view (30rem: what sits above and around its cells),
-     but never wider than its box, whatever the font. */
-  .watch-cards.is-following .watch-card.live-card {
-    --cell-size: min(
-      calc((100cqw - 1.5rem) / 5.4),
-      max(2.2rem, min(4.1rem, calc((100svh - 30rem) / 5)))
-    );
-    --cell-font: 1rem;
-  }
+/* A followed card alone: as large as the own card (./liveCard.css). */
+:root[data-sk-view='phone'] .watch-cards.is-following .watch-card.live-card {
+  --cell-size: var(--own-cell-size);
+  --cell-font: var(--sk-font-size-body);
 }

@@ -19,7 +19,7 @@
  *                 ./CurrentBall, ./HostLink, ./LastNumbers, ./WaitingRoom, ./MatchCancelled,
  *                 ./WideArena, ./WideBall (plainFeed), ./labels,
  *                 ./liveTypes (type), ../league/playerHref,
- *                 ../useWideScreen, ./arena.css, ./game.css
+ *                 @seasonal/kit/react (useDockView), ./arena.css, ./game.css
  * Used by:        ../shell/AppShell; BallAndNumbers also by ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §3–§13; docs/spec/15-implementation-plan.md WP-12, WP-13
  */
@@ -32,7 +32,7 @@ import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { RecentEvents } from '../components/RecentEvents.js';
 import { TestMark } from '../components/TestMark.js';
-import { ScrollBox } from '@seasonal/kit/react';
+import { ScrollBox, useDockView } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { playerHref } from '../league/playerHref.js';
 import type { PlaybackView } from '../playback.js';
@@ -51,14 +51,13 @@ import { useLiveMatch, type LiveState } from './useLiveMatch.js';
 import { WaitingRoom } from './WaitingRoom.js';
 import { WideArena, type WideArenaProps } from './WideArena.js';
 import { plainFeed } from './WideBall.js';
-import { useWideScreen } from '../useWideScreen.js';
 import './arena.css';
 import './game.css';
 import './arenaLook.css';
 
 export function MatchScreen({ code }: { readonly code: string }): ReactElement {
   const { live, error, follow } = useLiveMatch(code);
-  const wide = useWideScreen();
+  const wide = useDockView() === 'desktop';
   // An asynchronous match tells a returning player what happened (01 §11).
   const away = useAwaySummary(code, live?.match.mode === 'async' && live.match.status !== 'lobby');
   const [followed, setFollowed] = useState<string | null>(null);

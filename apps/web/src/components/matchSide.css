@@ -194,7 +194,6 @@
 /* Dense rows (the kit's dense list: 24 px rows, 4 px apart) and the list takes the panel down
    to its end, so no empty band stays under "More below" (owner decision of 2026-12-06). */
 .standings-panel .rank-list {
-  --sk-scroll-gap: 0.25rem;
   flex: 1 1 auto;
   align-content: start;
   min-height: 0;
@@ -205,6 +204,9 @@
 /* The viewer's row below the list while the list has it out of view (./Standings). */
 .standings-panel .rank-pinned {
   flex: none;
+
+  /* One row, never a scroller of its own (axe: a scrolling box must be reachable by keyboard). */
+  overflow: visible;
   margin-top: 2px;
   padding-top: 2px;
   border-top: 1px solid var(--sk-color-border);

@@ -8,8 +8,8 @@
  *                 window, standings rows apart, ball text inside it, side column not scrolling, top
  *                 3 and own row whole; on a phone ball, numbers, card in view. One measurement per
  *                 screen/size; Chromium saves player-fit-*. On phones, the host console and
- *                 1280×720 at root font 16/20/24 px (Chromium): no text below 14 px, no card number
- *                 below 16 px times the font scale, nothing cut, covered or too wide
+ *                 1280×720 at root font 16/20/24 px (Chromium): no text and no card number below
+ *                 14 px times the font scale (the kit's floor), nothing cut, covered or too wide
  *                 (./acceptance/fitProbe). Match aborted afterwards, also on failure.
  * Depends on:     @playwright/test, ./realGame, ./layoutChecks, ./screens, ./acceptance/fitProbe
  * Spec:           docs/spec/01-game-design.md §13
@@ -216,7 +216,7 @@ async function atFont(page: Page, px: number): Promise<void> {
   }, px);
 }
 
-// No text below 14 px × the font scale, no card number below 16 px × scale, nothing cut,
+// No text and no card number below 14 px × the font scale (the kit's floor), nothing cut,
 // covered or wider than the window (./acceptance/fitProbe); the key parts in view.
 async function checkFit(page: Page, screen: keyof typeof SCREENS): Promise<void> {
   for (const { name, size } of SMALL) {
@@ -224,11 +224,14 @@ async function checkFit(page: Page, screen: keyof typeof SCREENS): Promise<void>
       await atSize(page, size);
       await atFont(page, font);
       const what = `${screen} ${name} at ${String(font)} px`;
-      const desktop = size.width >= 960;
       await settled(async () => {
+        // The kit's view (useDockView, in root-font steps since v0.59.0, K167): the same window is the
+        // phone layout at a large font.
+        const desktop =
+          (await page.evaluate(() => document.documentElement.dataset['skView'])) === 'desktop';
         const p = await probe(page);
         expect(p.smallText, `${what}: text below 14 px`).toEqual([]);
-        expect(p.smallCells, `${what}: card numbers below 16 px`).toEqual([]);
+        expect(p.smallCells, `${what}: card numbers below 14 px`).toEqual([]);
         expect(p.cut, `${what}: text cut`).toEqual([]);
         expect(p.overlaps, `${what}: text covered`).toEqual([]);
         expect(p.hScroll, `${what}: no sideways scroll`).toBe(false);

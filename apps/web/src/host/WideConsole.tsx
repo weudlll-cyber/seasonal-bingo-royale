@@ -20,7 +20,7 @@
  * Spec:           docs/spec/05-api-design.md §3; docs/spec/01-game-design.md §13;
  *                 docs/concepts/fit-audit.md §12
  */
-import { ScrollBox, useFitScale } from '@seasonal/kit/react';
+import { useFitScale } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { FinalNotice } from '../components/FinalNotice.js';
@@ -29,6 +29,7 @@ import { MatchLogLink } from '../components/MatchLogLink.js';
 import { PrizeList } from '../components/Playback.js';
 import { Standings } from '../components/Standings.js';
 import { EndActions } from '../game/EndActions.js';
+import { fitSignature } from '../game/fitSignature.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
 import { gameTypeName, progressText, rulesLine, statusName } from '../game/labels.js';
 import { MatchHead } from '../game/MatchHead.js';
@@ -59,8 +60,11 @@ export function WideConsole({
       live.match.nextRoundAt !== null ||
       currentRecap(live.view.recaps, view) !== null);
   const moment = view.finished ? 'result' : between ? 'pause' : 'round';
-  // Fitted again whenever what stands on the screen may have changed.
-  const fitted = useFitScale<HTMLDivElement>('bingo', `${String(live.seq)} ${moment}`, true, {
+  // Fitted again whenever what stands on the screen may have changed. Measured against the docked
+  // box again since kit v0.60.2, which settles a fit whose result changes its own box
+  // (docs/concepts/kit-adoption.md section 27, point 5).
+  // The signature follows the landed view, not the server's seq (../game/fitSignature).
+  const fitted = useFitScale<HTMLDivElement>('bingo', fitSignature(view, moment), false, {
     afterFonts: true,
   });
   return (
@@ -74,15 +78,7 @@ export function WideConsole({
       <MatchHead
         live={live}
         view={view}
-        progress={
-          <>
-            Code <strong data-testid="host-code">{live.match.code}</strong> ·{' '}
-            <span data-testid="host-status" data-status={live.match.status}>
-              {statusName(live.match)}
-            </span>
-            {` · ${progressText(live, view)}`}
-          </>
-        }
+        progress={<Progress live={live} view={view} />}
         rules={`${gameTypeName(live.match.gameType)} · ${rulesLine(live.match)}`}
         actions={tools}
       />
@@ -93,10 +89,30 @@ export function WideConsole({
         {moment === 'result' ? null : (
           <aside className="wide-col wide-right host-side">
             <Standings result={live.view} view={view} />
+            {/* The log link (and between rounds the call link) stands under the standings, whose
+                list takes what is left, so the other columns hold their parts whole (owner
+                decision of 2026-12-10). */}
+            <div className="wide-links">
+              {moment === 'pause' ? <ResultCallLink /> : null}
+              <MatchLogLink banners={view.banners} />
+            </div>
           </aside>
         )}
       </div>
     </div>
+  );
+}
+
+// The match's code, status and progress in the head's line.
+function Progress({ live, view }: Seen): ReactElement {
+  return (
+    <>
+      Code <strong data-testid="host-code">{live.match.code}</strong> ·{' '}
+      <span data-testid="host-status" data-status={live.match.status}>
+        {statusName(live.match)}
+      </span>
+      {` · ${progressText(live, view)}`}
+    </>
   );
 }
 
@@ -120,12 +136,9 @@ function Round({ live, view, ball }: Seen & { readonly ball: BallFeed }): ReactE
   const patterns = live.view.stagePlan[view.roundStage]?.activePatterns.length ?? 0;
   return (
     <>
-      {/* A column that can scroll at a low window is a focusable region (axe). */}
-      <ScrollBox
+      <section
         className="wide-col wide-left host-play"
-        role="region"
         aria-label="The draw"
-        tabIndex={0}
         style={{ '--patterns': patterns } as CSSProperties}
         data-sk-fit-fixed
       >
@@ -141,8 +154,7 @@ function Round({ live, view, ball }: Seen & { readonly ball: BallFeed }): ReactE
             where a player's screen has "Patterns this round", so the controls keep their column. */}
         {live.view.gameType === 'royale' ? <HostPatterns result={live.view} view={view} /> : null}
         <Prizes live={live} view={view} />
-        <MatchLogLink banners={view.banners} />
-      </ScrollBox>
+      </section>
       <section className="wide-col wide-mid host-controls" data-sk-fit-fixed>
         <FinalNotice result={live.view} view={view} strip />
         <Controls live={live} view={view} />
@@ -159,13 +171,7 @@ function Pause({ live, view }: Seen): ReactElement {
         <StartNextRound live={live} view={view} />
         <Controls live={live} view={view} />
       </section>
-      <ScrollBox
-        className="wide-col wide-mid"
-        role="region"
-        aria-label="Round news"
-        tabIndex={0}
-        data-sk-fit-fixed
-      >
+      <section className="wide-col wide-mid" aria-label="Round news" data-sk-fit-fixed>
         <FinalNotice result={live.view} view={view} strip />
         {recap === null ? null : (
           <Interlude
@@ -177,11 +183,7 @@ function Pause({ live, view }: Seen): ReactElement {
             compact
           />
         )}
-        <div className="wide-links">
-          <ResultCallLink />
-          <MatchLogLink banners={view.banners} />
-        </div>
-      </ScrollBox>
+      </section>
     </>
   );
 }

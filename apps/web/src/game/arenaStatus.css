@@ -75,7 +75,7 @@
   grid-area: first;
   min-width: 0;
   color: var(--sk-color-text-muted);
-  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   font-weight: var(--sk-font-weight-normal, 400);
   text-align: right;
   overflow-wrap: anywhere;

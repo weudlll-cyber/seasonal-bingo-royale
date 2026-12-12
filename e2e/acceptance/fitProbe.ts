@@ -4,13 +4,12 @@
  * @brief  The fit audit's in-page measurement: small text, cut text, overflow, page scroll, overlaps.
  *
  * Responsibility: one in-page call per screen, size and font measures every visible text element
- *                 (own text nodes, form fields): font size against 14 px times the user's font
- *                 scale (card numbers and text in card cells against 16 px), text cut by an
- *                 ancestor's overflow hidden or an ellipsis, text or boxes beyond the window sides
- *                 outside a scrolling box, page scroll, and text fragments covering each other or
- *                 covered by another element. The functions run in the browser: `installProbe` puts
- *                 their source into the page as one script (they call each other by name, so use
- *                 nothing from outside this file), `probe` calls it.
+ *                 (own text nodes, form fields): size against 14 px times the user's font scale
+ *                 (every card number too, the kit's floor, 2026-12-08), text cut by an
+ *                 ancestor's overflow or an ellipsis, text or boxes beyond the window sides outside
+ *                 a scrolling box, page scroll, text covering text or covered by an element. In
+ *                 the browser: `installProbe` puts their source in the page as one script (they
+ *                 call each other by name, nothing from outside this file), `probe` calls it.
  * Depends on:     @playwright/test
  * Used by:        ./fitAudit.spec, ../playerFit.spec (the round screens in CI)
  * Spec:           docs/concepts/fit-audit.md; docs/spec/01-game-design.md §13
@@ -254,7 +253,7 @@ function runProbe(): Probe {
     const px = parseFloat(getComputedStyle(el).fontSize);
     const isCell = el.closest('[style*="cell-font"]') !== null;
     const hit = { sel: describeEl(el), px: Math.round(px * 10) / 10, text: snippet(el) };
-    if (isCell && px < 16 * scale - 0.05) result.smallCells.push(hit);
+    if (isCell && px < 14 * scale - 0.05) result.smallCells.push(hit);
     if (!isCell && px < 14 * scale - 0.05) result.smallText.push(hit);
     const c = cutText(el, frags);
     if (ellipsed(el)) result.cut.push({ sel: hit.sel, by: 'ellipsis', text: hit.text });

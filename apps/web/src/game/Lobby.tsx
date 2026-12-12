@@ -11,20 +11,23 @@
  *                 open lobby with a place left (signed-in players; full reads "Full"), "Watch" or
  *                 "View". Join calls POST /matches/:code/join and opens the match. A signed-in
  *                 player's unfinished matches come first, from the same answer (./MyMatches, D39).
- *                 Without a session it points to the sign-in buttons. The page scrolls as a whole
- *                 (the main's own scroller with the kit's "More below", owner decision of 2026-12-06);
- *                 no box of entries scrolls or clips. The entries are in ./lobbyOrder's order,
+ *                 Without a session it points to the sign-in buttons. On a phone the page scrolls
+ *                 as a whole (the main's own scroller with the kit's "More below", owner decision
+ *                 of 2026-12-06); on a desktop the window holds the heading and "My matches" and
+ *                 the cards scroll in their own box (./LobbyScroll, owner decision of 2026-12-11).
+ *                 The entries are in ./lobbyOrder's order,
  *                 the finished and cancelled ones last under their caption. On a wide page
  *                 (owner decision of 2026-11-28) the heading and its sentence share a line and a
  *                 card's first row holds the title, LIVE and the buttons; LIVE then stands for
  *                 the "Running" chip.
  * Depends on:     react, @sbr/contracts (types), ../account/WebsiteSignIn,
- *                 ../shell/http, ../shell/router, ../shell/session, ../useWideScreen,
- *                 ./useLiveMatch (types), ./labels, ./MyMatches, ./Registration, ./game.css
+ *                 ../shell/http, ../shell/router, ../shell/session, @seasonal/kit/react (useDockView),
+ *                 ./useLiveMatch (types), ./labels, ./LobbyScroll, ./MyMatches, ./Registration, ./game.css
  * Used by:        ../shell/AppShell, ../host/YourMatches
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/01-game-design.md §3a, §5, §6, §13 (D39)
  */
 import type { MyMatch } from '@sbr/contracts';
+import { useDockView } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
@@ -32,9 +35,9 @@ import { TestMark } from '../components/TestMark.js';
 import { api, ApiError } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useScreens, useSession } from '../shell/session.js';
-import { useWideScreen } from '../useWideScreen.js';
 import { gameTypeName, problemText, rulesLine, runningBadge, statusName } from './labels.js';
 import { orderLobby } from './lobbyOrder.js';
+import { LobbyScroll } from './LobbyScroll.js';
 import { MyMatches } from './MyMatches.js';
 import { RegistrationStatus } from './Registration.js';
 import type { MatchSummary } from './useLiveMatch.js';
@@ -79,7 +82,7 @@ export function useMatchList(): {
 
 export function Lobby(): ReactElement {
   const { can } = useSession();
-  const wide = useWideScreen();
+  const wide = useDockView() === 'desktop';
   // Website mode without an account: "Sign in to join" goes to the website login (D43).
   const signIn = useSignInToPlay();
   // Finished matches show their result, cancelled ones their end page (D17).
@@ -111,25 +114,27 @@ export function Lobby(): ReactElement {
   return (
     <div className={`sbr-stack lobby${wide ? ' lobby--wide' : ''}`}>
       <LobbyHead />
-      <MyMatches matches={mine} wide={wide} />
       {(joinError ?? error) !== null ? <p className="lobby-error">{joinError ?? error}</p> : null}
-      {matches === null ? <p className="sbr-muted">Loading…</p> : null}
-      {matches?.length === 0 ? (
-        <p className="sk-panel sk-panel--bare sbr-muted" data-testid="lobby-empty">
-          No match is open right now.{can('match.create') ? ' Host one with “Host a match”.' : ''}
-        </p>
-      ) : null}
-      <ul className="lobby-list" data-testid="lobby-list">
-        {order.open.map(item)}
-      </ul>
-      {order.done.length === 0 ? null : (
-        <>
-          <h2 className="lobby-done-head">Finished and cancelled</h2>
-          <ul className="lobby-list" data-testid="lobby-done">
-            {order.done.map(item)}
-          </ul>
-        </>
-      )}
+      <LobbyScroll boxed={wide}>
+        <MyMatches matches={mine} wide={wide} />
+        {matches === null ? <p className="sbr-muted">Loading…</p> : null}
+        {matches?.length === 0 ? (
+          <p className="sk-panel sk-panel--bare sbr-muted" data-testid="lobby-empty">
+            No match is open right now.{can('match.create') ? ' Host one with “Host a match”.' : ''}
+          </p>
+        ) : null}
+        <ul className="lobby-list" data-testid="lobby-list">
+          {order.open.map(item)}
+        </ul>
+        {order.done.length === 0 ? null : (
+          <>
+            <h2 className="lobby-done-head">Finished and cancelled</h2>
+            <ul className="lobby-list" data-testid="lobby-done">
+              {order.done.map(item)}
+            </ul>
+          </>
+        )}
+      </LobbyScroll>
     </div>
   );
 }

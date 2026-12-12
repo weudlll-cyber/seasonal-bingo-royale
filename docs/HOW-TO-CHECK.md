@@ -118,6 +118,25 @@ build in development mode (`apps/web/dist`, so "Test a match" works), the game o
 fails with EADDRINUSE (the game is already there). It runs until stopped, so start it in the background and
 check within minutes that both ports answer. Verified 2026-12-09.
 
+**A second preview beside a running one** (the old stand-in cannot be stopped, or must stay): other ports and
+an own database through the environment, nothing else changes (`e2e/previewConfig.mjs`):
+
+    SBR_PREVIEW_SITE_PORT=4491 SBR_PREVIEW_GAME_PORT=3903 SBR_PREVIEW_DB=sbr_preview2 pnpm preview > reports/logs/preview-4491.log 2>&1
+
+The stand-in is then `http://127.0.0.1:4491/preview/`, the game on 3903, the data folder
+`sbr-preview-data-3903`. A spec or script that talks to it gets `SBR_PREVIEW_ORIGIN=http://127.0.0.1:4491`.
+Both previews serve the same `apps/web/dist`. Verified 2026-12-12.
+
+**A preview that serves the production build** (the way to judge a draw's smoothness; the development
+build is slower and noisier): put `SBR_PREVIEW_PROD=1` in front of the same command
+(`e2e/previewStart.mjs` then runs `vite build` as the image does; "Test a match" is not in that client).
+The game reads `apps/web/dist` per request, so a later `pnpm --filter @sbr/web exec vite build` is served
+without a restart. Stopping the background task leaves the stand-in and the game running: stop them by
+the pids `netstat -ano -p tcp` shows for 4491 and 3903 (`taskkill //PID <pid> //F`), never others. Frame
+times of a draw: `reports/logs/draw.ts` style script (rAF intervals, `longtask`, fit attribute writes
+through a `MutationObserver` on `[data-sk-fit-scale]`), run without reduced motion: the owner-view helpers
+open their windows with `reducedMotion: 'reduce'`, which switches the draw animation off. Verified 2026-12-12.
+
 **Who is who** (sign in with `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>`):
 1001 "Preview Admin" (admin area at `#/admin`), 1002 "Preview Tester" (may host and may test), 1003 "Preview
 Member" (plain). The bar above the game switches the member and "Coming soon" without a restart; each browser
@@ -153,6 +172,79 @@ then `taskkill //F //T //PID <pid>` for each. Check both ports are free again. V
     docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview
 
 Not yet verified (CONTRIBUTING.md "Look at website mode locally" gives it).
+
+**A client change in a running preview** needs no restart: rebuild the client in development mode and reload the
+page: `pnpm --filter @sbr/web exec vite build --mode development` (about 1 s). Verified 2026-12-09.
+
+**Reading the fit** of a match screen: in the page, `document.querySelector('.arena').dataset.skFitScale` is the
+kit's scale (0.6 to 1.5), the box of `#root > .shell-main > .arena` its root box. Under the chat strip, take the
+sizes 1278x629, 1280x720, 1366x768, 1920x950 and 1915x1008. The screens: a round (player, spectator, player out),
+between rounds, the final result, the host console. Verified 2026-12-09.
+
+**A match to look at without a spec** (a script in the scratchpad, not in the repository): sign in as 1002 and 1001
+with `ctx.request`, `POST /matches` with `devTools: true`, `/bots` (`upTo: 12`), `/start` and, in the fast profile
+(`testProfile: 'fast'`), the rounds run short (about 8 minutes to a final result; the full profile about 26). The
+preview does not start a match by its start time: call `/start` yourself. A page that sat in the waiting room
+before `/start` must load the match address again. Abort what you made: `POST /matches/<code>/abort`
+(a match is never deleted). Verified 2026-12-09.
+
+## The owner's view (nothing scrolls, nothing is cut)
+
+Owner decision of 2026-12-10 (docs/concepts/arena-look.md "The scroll rule of 2026-12-10"): every screen of a
+match is checked the way the owner sees it, with bots, before it is called done. The check is
+`e2e/acceptance/noScroll.ts` (a box that scrolls and is no declared ranked list, the page, a text or control an
+ancestor clips, a half row or a heading under "More below"), driven by `e2e/ownerView.spec.ts` through
+complete matches.
+
+**Run** (the preview must run, "Coming soon" is switched off for the run and on again after it; it starts
+nothing and needs the dev compose services):
+
+    pnpm e2e:preview -g "owner view: royale$" > reports/logs/ov-royale.log 2>&1
+
+The scenarios are `royale`, `royale-watched` (the host is 1002, the spectator 1001), `royale-timed`,
+`classic-timed` and `classic` (host draws / timed draws, royale / classic). Each plays a fast-profile match
+(12 bots) from the lobby through the waiting room, every round running (four numbers drawn) and between
+rounds (every card of the recap, Previous and Next), to the final result, and looks at every phase as the host,
+the player who stays in, and the player out or the spectator, in 6 windows: 1280x630 and 1279x663 in the preview
+page with its bar at a pixel ratio of 1.5 (the owner's Windows 150 %), 1024x600, 1280x720, 1366x768 and
+1920x950 without the bar, light, default font. The game is loaded again at each window's size (a resize
+alone leaves the kit's fit as it was: Kit finding in docs/MORNING.md). **A royale scenario takes about 16
+minutes** (about 80 s per phase and role set); a classic one less. Never run two at once (they share the three
+members and "Coming soon").
+
+**Pictures of every phase** (for the plan chat) come from the same run: `SBR_SHOTS_DIR=<folder>` takes, in each
+window and after its checks (taken before them, a picture once met a fit left at 0.98), one picture per phase,
+role and window as `<folder>/<phase>/<phase>-<role>-<w>x<h>[-at150]-light.png` (the bar windows, 1024x600 and
+1920x950) and the player at a 32 px root font (`...-32px-light.png`, 1280x720; the font is put back afterwards).
+The lobby is the same page for every role, so its pictures of one size are the same file three times. Check a
+folder with a hash of every file: no two pictures of different phases or sizes may be the same bytes.
+
+**Read it** while it runs: `reports/logs/owner-view-<scenario>.progress` has a line per step,
+`owner-view-<scenario>.log` the findings of each phase as `phase | role | window | [recap card] | finding`
+(empty at the end is a pass; nothing is counted apart any more). After the findings of a window comes a line
+`trace fit=… root=… main=… kids[…] parts… imgLoading fonts anims` (`diagnose` in `e2e/ownerViewPages.ts`: the
+kit's fit, the boxes it measures, the parts mounted together, pictures, fonts and animations still running),
+which says what the page was doing when a scroll showed. A finding reads `[testid] scrolls
+H/W` (a box that scrolls by that many px), `<tag> "<text>" clipped by <class>`, `half row: …`. The list reporter
+prints only at the end, so read the files. Before trusting a run, look at one picture: the bar is on top and
+the window is the size it says (`page.screenshot` of the preview page at 1280x630, pixel ratio 1.5 gives
+1920x945).
+
+**One screen, quickly**: hold a match in the phase (the scratchpad scripts of 2026-12-10 did it with the
+drivers of `e2e/ownerViewDrive.ts`: `makeMatch`, `start`, `playRound`, `nextRound`; wait about 10 s after
+`start`, its countdown) and run `checkPhase` from `e2e/ownerViewPages.ts` for the role. A client change needs
+no restart: rebuild (`pnpm --filter @sbr/web exec vite build --mode development`, with `NODE_ENV=development`
+in the environment) and run the check again.
+
+**Things that cost time** (written down so nobody searches again): a stopped Playwright run leaves its
+child `node` process (and the matches it made, running) behind: find the PIDs whose command line holds
+`preview.config.ts` and `taskkill //PID <pid> //F //T`, then abort the matches (`POST /matches/<code>/abort`;
+never delete). Git Bash turns an argument that starts with `#/` into a path: pass a route as `match/CODE` and
+add the `#/` in the script. Code that runs in the page (`page.evaluate`) is compiled by tsx with `keepNames`,
+which puts a `__name` helper into it: a debugging runner outside Playwright's own transform must define
+`globalThis.__name = (f) => f` in the page (an init script, so it survives a reload). A `MutationObserver` on
+a list that appends a probe to the same list observes itself and freezes the page: probes go in the column,
+or the observer's records are taken after each run (`useWholeRows`).
 
 **The standalone dev server**: `pnpm dev` (3900 and 5390; the owner's development database). Not for tests.
 
@@ -193,6 +285,15 @@ Then Grep the file for `FAIL`, `Error`, `the sweep found` or read its tail; neve
 before the next merge and before the final report; then delete the branch on origin
 (`git push origin --delete <branch>`) and locally (`git branch -d <branch>`). Not yet verified.
 
+**Waiting for a log line** under the command guard: it refuses `until …; do` loops, so a small node script
+(read the file every second, print the line that matches, stop after a limit) in the scratchpad does the
+waiting, one blocking call. **Master moved on while the branch ran**: `git merge origin/master` into the work
+branch (never a rebase); in a Markdown table both rows of a conflict stay. Verified 2026-12-09.
+
+**A new assertion must fail once** before its fix: set the fix aside with `git stash push -- <file>`, run the one spec,
+read the failing lines with `rg -n "Error:|^    \+ " <log>`, then `git stash pop`. **Is a kit tag out?**
+`git -C ../seasonal-kit ls-remote --tags origin v0.59.0` (read only; no output means no tag). Verified 2026-12-09.
+
 ## The sweep
 
 Only to reproduce or to re-check; the full sweep is GitHub's (`.github/workflows/sweep.yml`: three parts by
@@ -215,6 +316,11 @@ colour fix `contrast` only (docs/concepts/fit-audit.md "A narrowed re-check"). N
 
     SBR_SWEEP_SCREENS=<names> SBR_SWEEP_SIZES=<WxH,…> SBR_SWEEP_FONTS=16 SBR_SWEEP_CHECKS=probe,floors,axe pnpm sweep --reporter=dot > reports/logs/<name>.log 2>&1
 
+**At a pixel ratio of 1.5** (the owner's Windows 150 % windows, the kit's must-fit 1280x630 and 1279x663): add `SBR_SWEEP_DPR=1.5 SBR_SWEEP_SIZES=1280x630,1279x663 SBR_SWEEP_FONTS=16 SBR_FIT_TAG=dpr`; the GitHub sweep runs it as the second step of every part **only in the nightly run and in a full run started with `-f windows150=true`** (the one full sweep at the end of a large rebuild or adoption; owner decision of 2026-12-10, every game): never on a push or a pull request, no other sizes scanned (about 24 min for one screen locally, the audit's matches included). Verified 2026-12-10.
+
+To see what a finding's page looked like, a temporary spec in `e2e/acceptance/` can hand the kit its own `open`
+step: `kitLooks(page, '<screen>', dump)` calls `dump` at every look, where it prints the boxes' rects
+(`SBR_ACCEPTANCE=1 SBR_E2E_BROWSER=chromium pnpm e2e <spec> --reporter=line`, one screen about 1 minute).
 One part of the full run: `SK_SWEEP_SHARD=1/3 pnpm sweep`. Touches: 3901, 5392, `sbr_e2e`. Verified 2026-12-09.
 
 ## sk-compare and review pictures
@@ -230,6 +336,28 @@ version>\`). Time: the build twice plus two capture runs, about 20 min. Output: 
 changed screens. After the merge, delete the folder (only folders with the `.sk-compare` marker are deleted):
 
     pnpm exec sk-compare --clean bingo --root C:/Users/weudl/sbr-review/<name>/compare
+
+Since kit v0.60.2 `sk-compare` takes four pictures per screen (1920x950, 390x844, and 1280x630 and 1279x663 at a pixel ratio of 1.5): the folder is twice as large and the run longer.
+
+`sk-compare` builds with `pnpm build` into `apps/web/dist`, which the running preview serves too: afterwards rebuild the
+development client (`pnpm --filter @sbr/web exec vite build --mode development`) or the preview loses "Test a match".
+
+**Review pictures from matches that already stand** (a copy of `../sbr-showcase/review.mjs` in the scratchpad, only its
+output folder, a 150 % step and a 32 px step for the player changed): its own full royale takes 45 minutes and stalls once
+the player is out. **The 150 % step is its own browser context** (`browser.newContext({ viewport: { width: 1280, height: 630 },
+deviceScaleFactor: 1.5, storageState })`, one per window, closed after the shots): the first version used
+`Emulation.setDeviceMetricsOverride` (and `clear`) on the open page, which clashes with Playwright's own viewport emulation
+and made the "1280x630-at150" and "1279x663-at150" pictures byte copies of the 390x844 ones (2026-12-10). The script now
+reads each PNG's header (`width`/`height` = window times 1.5) and stops on a mismatch; check one picture by its size and
+look before taking the rest, and at the end that no two pictures of different sizes are byte-identical. Quicker:
+`pnpm preview-matches` (two matches held between rounds, about 3 minutes, prints their codes), one held mid-round match
+for the player, host console and spectator, one finished match for the final result; then a second script that opens each
+code and calls the same `shoot`. About 3 minutes for 113 pictures. Verified 2026-12-10.
+
+**A test run that hangs**: look at the processes' CPU (a few seconds apart): browsers at full CPU while the test says nothing
+mean a page that never comes to rest (a fit loop), not a slow test. Stop only the runs you started (`TaskStop`), then free
+3901 and 5392 by their PIDs (`netstat -ano -p tcp -n > reports/logs/ports.txt`, `rg "127.0.0.1:(3901|5392) .*ABH"`,
+`taskkill //F //T //PID <pid>`), or the next run stops with "is already used". Verified 2026-12-10.
 
 Verified 2026-12-09 (kit v0.58.0).
 

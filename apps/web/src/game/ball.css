@@ -27,7 +27,7 @@
   align-content: center;
   /* No container units here: a size container in the play area left Firefox with a stale
      height for the watched cards beside it. */
-  --ball-size: clamp(8rem, 30vw, 11rem);
+  --ball-size: calc(4 * var(--sk-font-size-title));
   --sk-ball-size: var(--ball-size);
   width: var(--ball-size);
   aspect-ratio: 1;
@@ -77,7 +77,7 @@
    is not there; it appears full when the ball lands (owner decision of 2026-12-07). */
 .window-bar {
   width: min(14rem, 70%);
-  height: 6px;
+  height: 0.375rem;
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-surface-2);
   overflow: hidden;

@@ -474,20 +474,20 @@ The fit audit looks at every screen with the kit's sweep alone (`e2e/acceptance/
 
 After the owner's look, Bingo planning drafted every screen in the owner's window (1278×629: a 1920×1080 laptop at 150 % without the browser's bars) with styles laid over the running page; the owner chose these layouts on 2026-11-28. They replace §10's arrangement of the match screens; the rules are in [01 §13](../spec/01-game-design.md) (D66).
 
-| Decision (2026-11-28)                                  | Where                                                                                   |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| G1 text only in the kit's four sizes                   | `game/wide.css`, `game/widePanels.css`, `game/lobbyWide.css`                            |
-| G2 at most one scrollbar a column, only on a long list | `game/wide.css`                                                                         |
-| G3 one head row, “Host console” secondary              | `game/MatchHead.tsx`, `game/HostLink.tsx`                                               |
-| G4 the match’s settings behind a link                  | `game/MatchHead.tsx`                                                                    |
-| G5 notices as strips without a button                  | `components/CutScreen.tsx`, `FinalNotice.tsx`                                           |
-| G6 the log as a link over the screen                   | `components/MatchLogLink.tsx`                                                           |
-| G7 the host's controls never covered                   | `host/WideConsole.tsx` (their own column)                                               |
-| S1 lobby                                               | `game/Lobby.tsx`, `MyMatches.tsx`, `lobbyWide.css`                                      |
-| S2, S3 round                                           | `game/WideArena.tsx`, `WideBall.tsx`, `components/OwnerStatusPanel.tsx`                 |
-| S4 between rounds                                      | `game/WideArena.tsx`, `Interlude.tsx`, `FittedNames.tsx`, `components/PatternsLine.tsx` |
-| S5 result                                              | `game/WideArena.tsx`, `components/FinalPlacement.tsx`                                   |
-| S6 host console                                        | `host/WideConsole.tsx`                                                                  |
+| Decision (2026-11-28)                                  | Where                                                                   |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| G1 text only in the kit's four sizes                   | `game/wide.css`, `game/widePanels.css`, `game/lobbyWide.css`            |
+| G2 at most one scrollbar a column, only on a long list | `game/wide.css`                                                         |
+| G3 one head row, “Host console” secondary              | `game/MatchHead.tsx`, `game/HostLink.tsx`                               |
+| G4 the match’s settings behind a link                  | `game/MatchHead.tsx`                                                    |
+| G5 notices as strips without a button                  | `components/CutScreen.tsx`, `FinalNotice.tsx`                           |
+| G6 the log as a link over the screen                   | `components/MatchLogLink.tsx`                                           |
+| G7 the host's controls never covered                   | `host/WideConsole.tsx` (their own column)                               |
+| S1 lobby                                               | `game/Lobby.tsx`, `MyMatches.tsx`, `lobbyWide.css`                      |
+| S2, S3 round                                           | `game/WideArena.tsx`, `WideBall.tsx`, `components/OwnerStatusPanel.tsx` |
+| S4 between rounds                                      | `game/WideArena.tsx`, `Interlude.tsx`, `FittedNames.tsx`                |
+| S5 result                                              | `game/WideArena.tsx`, `components/FinalPlacement.tsx`                   |
+| S6 host console                                        | `host/WideConsole.tsx`                                                  |
 
 **Which page is wide:** `useWideScreen` (from 960 px and 52 root-font steps); the same layout stands above the chat strip in website mode, so the docked stylesheets of §8 and §10 are gone. Narrower, and at a large font, the stacked screens of before render unchanged.
 
@@ -578,3 +578,25 @@ A floor of three at every size and font that I added at first (`first: true`, `f
 The spectator's card column (`.wide-mid`) needs no tab stop of Bingo's own any more: the kit's `useScrollTabStop` gives a scrolling ancestor with nothing focusable `tabindex="0"` (v0.52.1). The full matrix had no axe finding on `website-interlude-spectator` at 1920×950 and 32 px.
 
 The open chat sheet at 320×568: see §17 (looked at on 2026-12-04, nothing to fix).
+
+## 19. Watched cards: 14 px numbers, no letter row (decision of 2026-12-08)
+
+Since the decision of 2026-12-08 (late evening), the four watched cards (a spectator's and a player's who is out) differ from the own card in two ways, the same at every size:
+
+- **Numbers.** A watched card's numbers take the general text floor, 14 px at the browser's default font (`--sk-floor-text`). The own card's numbers kept the 16 px floor of §6 until K155 the same night (§20).
+- **No letter row.** A watched card has no B I N G O row; its balls carry the column colours.
+
+What follows from it:
+
+- On the wide match screens a watched cell is still at least as large as its number, so the four cards fit the owner's window under the chat strip: 312 px in a column of 319 at 1278x629, and 317-318 px of 318 on the kit's fit since §20 (docs/concepts/arena-look.md "Watched cards").
+- The checks followed the decision (14 px for watched numbers, 16 px for the rest), until §20.
+
+## 20. The kit's floors and switch points only (K155 of 2026-12-08)
+
+Kit rule K155 (owner decision of 2026-12-08): a game has no rule of its own for a particular window size or text size; only the kit's shared switch points and its two choices (`foldBelow`, `--sk-dock-strip-height`; `--sk-dock-low-height` until kit v0.58.0). With it:
+
+- **Card numbers.** The floor of 2026-11-20 (16 px for card numbers, §6) is replaced by the kit's text floor (`--sk-floor-text`, 14 px at the browser's default font) for every card number, own and watched alike (owner decision of 2026-12-08). It is a floor only: where a cell has room its number is larger. No kit wish for a card-number floor.
+- **Cells.** The 42 px cells above the chat strip (K18, §8) are gone: every cell keeps the kit's 44 px target.
+- **The switch.** The phone layout is the kit's `useDockView` (900 px wide and landscape for the desktop); Bingo's 960 px, 640 px and 480 px widths, the 800 px and 568 px heights and its container widths (46rem, 48rem, 34rem) are gone (docs/concepts/arena-look.md "The kit's fit and switch points only"). A large font no longer stacks a desktop's match screens; the kit's fit makes the room.
+- **The checks.** `./fitProbe` holds every card number against 14 px times the font scale; the sweep declares the cards' numbers as sized by their cells, at the kit's floor (`e2e/acceptance/kitSweepParts.ts`), and no target below 44 px. The sweep's `edges` are the kit's switch points: 899x600, 1280x759 and 1599x950, with the owner's 1278x629 (`e2e/acceptance/kitSweep.ts`).
+- **What the kit could not do yet** (kit wishes, docs/MORNING.md): a fit by width, a fit that grows, a per-screen strip height and the export of `FIT_FLOORS` came with kit v0.58.0 (K158, K159; docs/concepts/kit-adoption.md §26). Still open: a height step for the phone layout (every phone now shows the ball without the drum, and a low phone keeps the tap hint).

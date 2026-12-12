@@ -142,7 +142,8 @@ function drawHint(hostMode: boolean, canDraw: boolean, intervalMs: number): stri
   // "5 seconds" live, "15 minutes" in an asynchronous match.
   const interval = intervalText(intervalMs);
   if (!hostMode) {
-    return `Numbers are drawn every ${interval}. Switch to Host draws to draw them yourself.`;
+    // One short sentence: the mode switch right under it is the way to draw by hand.
+    return `Numbers are drawn every ${interval}.`;
   }
   return canDraw
     ? 'Press Draw next or the Space key.'

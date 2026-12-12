@@ -5,9 +5,9 @@
  *
  * Responsibility: a plain list without a frame: per row the name and the points on one line, a
  *                 reached row's "first: … · draw … · +N more" small and muted under them (a long
- *                 name wraps, never cut, fit F7); open rows muted; in a window under 800 px
- *                 high two compact columns, under 700 px no speed-window line on the console
- *                 (the bar stays). A row reached on the newest
+ *                 name wraps, never cut, fit F7); open rows muted; on a wide page two compact
+ *                 columns, and no speed-window line on the console (the bar stays). A row
+ *                 reached on the newest
  *                 draw glows once in the autumn gold (1.2 s; the kit's motion.css stops it under
  *                 reduced motion). Kit tokens only.
  * Used by:        ./HostPatterns
@@ -46,27 +46,24 @@
 .host-pattern__first {
   grid-column: 1 / -1;
   color: var(--sk-color-text-muted);
-  font-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   overflow-wrap: anywhere;
 }
 
-/* A window under 800 px high: two compact columns, so the left column holds the machine, "Last
-   numbers" and five or more patterns without scrolling (owner decision of 2026-12-07; at 1278x629
-   one column ran 85 px over). */
-@media (max-height: 799px) {
-  .wide .host-patterns ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--sk-space-2);
-    align-items: start;
-  }
+/* On a wide page two compact columns, so the left column holds the machine, "Last numbers" and
+   five or more patterns without scrolling (owner decision of 2026-12-07), at every size (one
+   scale, owner rule of 2026-12-08). */
+.wide .host-patterns ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sk-space-2);
+  align-items: start;
 }
 
-/* Under 700 px the host, who does not tap, keeps the speed-window bar under the ball but not its
-   line of text (at 1278x629 in the elimination the log's link ran 22 px over, 2026-12-07). */
-@media (max-height: 699px) {
-  .host-console.wide .host-play .arena-ticker {
-    display: none;
-  }
+/* The host, who does not tap, keeps the speed-window bar under the ball but not its line of
+   text (owner decision of 2026-12-07, then for low windows; at every size since K155,
+   2026-12-08). */
+.host-console.wide .host-play .arena-ticker {
+  display: none;
 }
 
 .host-pattern.is-fresh {

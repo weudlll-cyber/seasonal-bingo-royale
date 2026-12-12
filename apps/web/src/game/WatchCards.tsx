@@ -5,12 +5,13 @@
  *
  * Responsibility: "Top 4 still in": the cards of the best players still in as the server
  *                 names them (a phone shows the first 2, ./arena.css), each with the player's
- *                 figure as a bust (../components/PlayerFigure), place, name and points, the marks as they happen (the fold of the public cellMarked events) in
- *                 the look of a player's own card, and "1 to go: <pattern>" from the server (a
- *                 wide page shows "1 to go" in the one-line head, the patterns for a screen
- *                 reader and as its hint, owner decision of 2026-11-28; a head that wraps, its
- *                 figures under the name (fit F7), makes the cards keep room for that second
- *                 line, ./useWrappedHeads, 2026-12-08). The cards stand in the
+ *                 figure as a bust (../components/PlayerFigure), place and name (no points: the
+ *                 standings beside the cards show them, owner decision of 2026-12-11), the marks as they happen (the fold of the public cellMarked events) in
+ *                 the look of a player's own card without its B I N G O row (the column colours
+ *                 are on the balls; decision of 2026-12-08), and "1 to go: <pattern>" from the server (a
+ *                 head is one line (the name ends in an ellipsis; the whole name is its title) and
+ *                 "1 to go" is a mark at its end, out of the text flow, the patterns for a screen
+ *                 reader and as its hint, owner decisions of 2026-11-28 and 2026-12-11). The cards stand in the
  *                 standings' order, #1 #2 on top and #3 #4 below; when places swap, the cards
  *                 glide calmly to their new slots in 400 ms (./useGlide; none under reduced
  *                 motion; owner decision of 2026-12-07, replacing the stable slots). A followed
@@ -19,7 +20,7 @@
  * Depends on:     react, @seasonal/kit/react (useScrollTabStop), ../components/CardGrid,
  *                 ../components/PlayerFigure,
  *                 ../useReducedMotion, ./labels, ../playback, ../types, ./useGlide,
- *                 ./useWrappedHeads, ./watch.css
+ *                 ./watch.css
  * Used by:        ./ArenaCards
  * Spec:           docs/spec/01-game-design.md §13 (D24)
  */
@@ -33,7 +34,6 @@ import { prizeName } from './labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { WatchView } from '../types.js';
 import { useGlide } from './useGlide.js';
-import { useWrappedHeads } from './useWrappedHeads.js';
 import './watch.css';
 
 // How long two cards take to swap their places.
@@ -55,12 +55,9 @@ export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): 
   const names = following ? [target.accountId] : watch.top;
   const grid = useGlide<HTMLDivElement>(names.join(' '), GLIDE_MS, useReducedMotion());
   useScrollTabStop(grid);
-  // A head that wrapped: the cards keep room for its second line (./wideCards.css, 2026-12-08).
-  const twoLines = useWrappedHeads(grid, '.watch-head');
   return (
     <section
       className={`watch-cards${following ? ' is-following' : ''}`}
-      data-head-lines={twoLines ? 2 : 1}
       data-testid="watch-cards"
       aria-label={following ? `${target.accountId}'s card` : 'The top 4 still in'}
     >
@@ -105,16 +102,18 @@ function WatchedCard({
   const card = player.cards[0];
   if (card === undefined) return null;
   const heading = (
-    <p className="watch-head">
-      <PlayerBust name={player.accountId} />{' '}
-      <strong>
-        #{String(place)} {player.accountId}
-      </strong>{' '}
-      · {String(player.points)} pts
+    <p className="watch-head" title={`#${String(place)} ${player.accountId}`}>
+      <span className="watch-who">
+        <PlayerBust name={player.accountId} />{' '}
+        <strong>
+          #{String(place)} {player.accountId}
+        </strong>
+      </span>
+      {/* A mark at the head's end, out of the text flow, never a line of its own: the four cards
+          of a low window need every pixel of height (owner decision of 2026-12-11). */}
       {oneToGo.length > 0 ? (
         <span className="watch-togo" title={oneToGo.map(prizeName).join(', ')}>
-          {' '}
-          · 1 to go<span className="watch-togo__names">: {oneToGo.map(prizeName).join(', ')}</span>
+          1 to go<span className="watch-togo__names">: {oneToGo.map(prizeName).join(', ')}</span>
         </span>
       ) : null}
     </p>
@@ -130,6 +129,7 @@ function WatchedCard({
         card={card}
         marks={player.marks[0] ?? []}
         heading={heading}
+        letters={false}
       />
     </div>
   );

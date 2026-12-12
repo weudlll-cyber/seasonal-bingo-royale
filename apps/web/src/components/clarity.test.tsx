@@ -11,7 +11,8 @@
  *                 final's closable notice (all start at 0, how it is won); standings groups with
  *                 the cut and points at that moment; only players still in can be followed;
  *                 watched cards (name, place, points, "1 to go"), the followed player alone with
- *                 "Back to the top 4", and a note when that player went out.
+ *                 "Back to the top 4", a note when that player went out, and no letter row on a
+ *                 watched card (2026-12-08).
  * Depends on:     @testing-library/react, ./PatternsPanel, ./RecentEvents, ./FinalNotice,
  *                 ./Standings, ../game/WatchCards, ../playback, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §7.5, §8.1, §13 (D23, D24)
@@ -255,11 +256,16 @@ describe('the watched cards (D24)', () => {
   // In the final round both bots hold a card (round 2 deals them).
   const view = playbackAt(result, 15);
 
-  it('shows the best players still in with place, points and "1 to go"', () => {
+  // Owner decision of 2026-12-11: the head is place and name (the standings beside the cards show
+  // the points) and "1 to go" is a badge at its end, not a line of its own.
+  it('shows the best players still in with place, name and a "1 to go" badge, no points', () => {
     render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
     const best = screen.getByTestId('watch-card-bot-02');
     expect(best.textContent).toContain('#1 bot-02');
     expect(best.textContent).toContain('1 to go: Full card');
+    expect(best.textContent).not.toContain('pts');
+    expect(best.querySelector('.watch-head > .watch-togo')).not.toBeNull();
+    expect(screen.getByTestId('watch-card-bot-03').querySelector('.watch-togo')).toBeNull();
     expect(screen.getByTestId('watch-card-bot-03')).toBeTruthy();
   });
 
@@ -301,41 +307,15 @@ describe('the watched cards (D24)', () => {
   });
 });
 
-// The sweep of 2026-12-08: a head that wrapped ("#1 Sweep_Player · 123 pts · 1 to go") pushed
-// two of the four cards out of sight. The cards keep room for a second head line only then.
-describe('the watched cards with a head that wraps (2026-12-08)', () => {
-  const watch = { top: ['bot-02', 'bot-03'], cards: {}, oneToGo: { 'bot-02': ['fullCard'] } };
-  const view = playbackAt(result, 15);
-
-  // jsdom has no layout: each head measures `headPx` high with 20 px lines.
-  const withHeads = (headPx: number): void => {
-    const real = window.getComputedStyle.bind(window);
-    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) =>
-      el instanceof HTMLElement && el.classList.contains('watch-head')
-        ? ({ lineHeight: '20px' } as CSSStyleDeclaration)
-        : real(el),
+// Decision of 2026-12-08: a watched card has no B I N G O row; its balls carry the column colours.
+describe('a watched card without its letter row (2026-12-08)', () => {
+  it('leaves out the letters and keeps the 25 coloured cells', () => {
+    const watch = { top: ['bot-02'], cards: {}, oneToGo: {} };
+    render(
+      <WatchCards watch={watch} view={playbackAt(result, 15)} followed={null} onBack={vi.fn()} />,
     );
-    // Everything else measures nothing, as in jsdom.
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-      this: Element,
-    ) {
-      return new DOMRect(0, 0, 200, this.classList.contains('watch-head') ? headPx : 0);
-    });
-  };
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('marks the cards when a head runs to two lines', () => {
-    withHeads(40);
-    render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
-    expect(screen.getByTestId('watch-cards').dataset['headLines']).toBe('2');
-  });
-
-  it('keeps the one-line size while every head is one line', () => {
-    withHeads(20);
-    render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
-    expect(screen.getByTestId('watch-cards').dataset['headLines']).toBe('1');
+    const card = screen.getByTestId('watch-card-bot-02');
+    expect(within(card).queryAllByTestId('bingo-letter')).toEqual([]);
+    expect(card.querySelectorAll('[data-tone]')).toHaveLength(25);
   });
 });

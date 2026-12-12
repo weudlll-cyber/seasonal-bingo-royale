@@ -4,19 +4,22 @@
  * @brief  The ball, the newest numbers and the cards of the wide match screens (owner decisions
  *         of 2026-11-28 and 2026-11-30).
  *
- * Responsibility: the left column's ball and two rows of numbers; the player's own card, sized
- *                 from its column, its cells never under a touch target (42 px above the chat
- *                 strip, owner decision of 2026-11-27, K18); the four watched cards, two by two,
- *                 all one width and one height, and a followed card alone. Sizes follow the
- *                 fit's scale (./wideBase.css); what stands around a card's cells keeps a
- *                 floor, so a smaller scale never makes the cells larger.
+ * Responsibility: the left column's ball and two rows of numbers; the player's own card, its
+ *                 cells never under the kit's touch target; the four watched cards, two by two, all one size, and a
+ *                 followed card alone. Every size is a fixed number of the screen's unit `--u`
+ *                 on the kit's fit (./wideBase.css, kit rule K155 of 2026-12-08): no size of the
+ *                 window or the font has a rule of its own. Every cell is round: as wide as
+ *                 high, the number inside it. A cell's room is its units; its number's type a
+ *                 fixed share of the room, down to the kit's text floor (every card, owner
+ *                 decision of 2026-12-08); the cell is never narrower than its number (the same
+ *                 share), so where the floor holds the type, the cell follows the type.
  * Used by:        ./wide.css (@import)
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "Scaling rules"
  */
 
 /* The left column: the ball, the newest numbers in two rows. */
 .wide-left .arena-ball .ball {
-  --ball-today: calc(var(--fit, 1) * min(7rem, 15vh));
+  --ball-today: calc(5.5 * var(--u));
   --ball-size: var(--ball-today);
 }
 
@@ -25,114 +28,152 @@
 }
 
 .wide-left .arena-ticker .draw-ticker {
-  max-height: calc(2 * max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem)) + 0.5rem);
+  max-height: calc(2 * max(var(--sk-floor-row), calc(1.75 * var(--u))) + 0.5 * var(--u));
   overflow: hidden;
 }
 
 .wide .arena-ticker .draw-ticker > * {
-  height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.75rem));
-  line-height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.55rem));
+  height: max(var(--sk-floor-row), calc(1.75 * var(--u)));
+  line-height: max(var(--sk-floor-row), calc(1.55 * var(--u)));
 }
 
+/* The ball's number takes the lead step: it stays inside the ball at every scale. */
 .wide .ball-number {
-  font-size: var(--sk-fit-font-size-title);
+  font-size: var(--sk-fit-font-size-lead);
 }
 
 .wide .ball-letter {
   font-size: var(--sk-fit-font-size-small);
 }
 
-/* The cards fill their column: the cell from its width and height. */
-.wide-col.arena-cards {
-  container-type: size;
+/* A card's numbers: a share of the cell's room inside the ball's 2 px ring (`--cell-share`: two
+   digits are at most 1.45 of the type size wide; 2.2 where the cell's corners hold badges),
+   never under the kit's text floor (every card number, owner decision of 2026-12-08), never
+   above `--cell-type`. The cell is its room, never less than its least size
+   and never narrower than its number's share. */
+.wide .live-card {
+  --cell-share: 1.45;
+  --cell-font: max(
+    var(--sk-floor-text),
+    min(var(--cell-type), calc((var(--cell-room) - var(--cell-ring)) / var(--cell-share)))
+  );
+  --cell-size: max(
+    var(--cell-least, 0px),
+    var(--cell-room),
+    calc(var(--cell-share) * var(--cell-font) + var(--cell-ring))
+  );
 }
 
+/* The own card: 3.25 units a cell, never under the kit's 44 px touch target (owner decision of
+   2026-12-11: the card may grow for it; its rows touch and the feedback line is tight, so it still
+   fits 1280x630 at 150 %, the fit's floor). Its padding is a quarter step: the
+   card with its feedback line was 3 px higher than the column at 1024x600 (the fit's floor), so
+   that screen scrolled, and at half a step the player was 2 px high at 1366x768 once the head was
+   shorter (probe of 2026-12-10, K168's guarantee). */
 .wide .arena-cards .own-cards .live-card {
-  --card-padding: calc(var(--fit, 1) * var(--sk-space-2));
-  --cell-size: max(
-    var(--sk-hit-target),
-    min(
-      4.1rem,
-      calc((100cqh - max(var(--fit, 1) * 8.75rem, 7.75rem)) / 5),
-      calc((100cqw - 3.6rem) / 5)
-    )
-  );
-  /* A large font's number leaves its season icon room in the cell. */
-  --cell-font: max(1rem, min(var(--sk-fit-font-size-lead), calc(var(--cell-size) - 12px)));
+  --card-padding: calc(var(--sk-space-1) / 4);
+  --cell-room: var(--own-cell);
+  --cell-least: var(--sk-floor-target);
+  --cell-share: 2.2;
+  --cell-type: var(--sk-fit-font-size-lead);
 
   gap: var(--w-gap);
 }
 
-.sk-docked-main .wide .arena-cards .own-cards .live-card {
-  --cell-size: max(
-    calc(var(--sk-hit-target) - 2px),
-    min(
-      4.1rem,
-      calc((100cqh - max(var(--fit, 1) * 8.75rem, 7.75rem)) / 5),
-      calc((100cqw - 3.6rem) / 5)
-    )
-  );
-}
-
 .wide .own-cards .live-card > div {
-  gap: calc(var(--fit, 1) * 6px) !important;
+  gap: 0 calc(0.375 * var(--u)) !important;
 }
 
-/* The four watched cards, two by two: one width each (half the column), a head of one line,
-   so all are one size. */
+.wide .own-cards .live-card-feedback {
+  min-height: 1.1em;
+  line-height: 1.1;
+}
+
+/* The four watched cards: as many in a row as the column holds, each at least as wide as a card
+   whose cells are at the text floor (--watch-card-least, ./wideColumns.css), the rest shared. The
+   browser places them (auto-fit), so the arrangement follows from the column's content and is part
+   of the layout the kit's fit measures at every scale it tries; a script's count came after the fit
+   and the page swung between four across and two by two with every ball (found 2026-12-11 in the
+   timed royale of the owner-view check). Never a width of the game's own: no container query. */
 .wide .watch-cards,
 .wide .watch-grid {
-  gap: 0.25rem;
-}
-
-/* A head that wrapped (a name and its figures, fit F7; ./useWrappedHeads): the five rows of
-   cells give up its second line and follow the height that is left, down to the cells of
-   1024×600 (12 px), so all four cards stay whole (sweep of 2026-12-08: "#1 Sweep_Player · 123
-   pts · 1 to go" left two out of sight at 1280×720 and 1278×629). */
-.wide .watch-cards[data-head-lines='2'] {
-  --watch-head-extra: calc(1.2 * var(--sk-fit-font-size-small));
-  --watch-cell-floor: 0.75rem;
+  gap: var(--w-gap);
 }
 
 .wide .watch-cards:not(.is-following) .watch-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, 40rem);
+  grid-template-columns: repeat(auto-fit, minmax(var(--watch-card-least), 1fr));
+  row-gap: 1px;
+  width: min(100%, calc(80 * var(--u)));
 }
 
 .wide .watch-card.live-card {
-  --card-padding: calc(var(--fit, 1) * 0.25rem);
-  /* Never wider than half the grid; from the height, less the head and the letters, whose text
-     keeps its floor. */
-  --cell-size: min(
-    calc((min(50cqw, 20rem) - 2rem) / 5),
-    max(
-      var(--watch-cell-floor, calc(var(--fit, 1) * 1.5rem)),
-      min(
-        3.4rem,
-        calc((50cqh - max(var(--fit, 1) * 4.75rem, 4.5rem) - var(--watch-head-extra, 0px)) / 5)
-      )
-    )
-  );
-  /* A card's numbers: 16 px or more (owner decision of 2026-11-20). */
-  --cell-font: max(1rem, var(--sk-fit-font-size-body));
+  --card-padding: 0px;
+  --cell-room: var(--watch-cell);
+  --cell-type: var(--sk-fit-font-size-body);
 
   border-radius: var(--sk-radius);
 }
 
+/* The rows of a watched card touch (the ring of each ball is inside its cell, so the balls stay
+   apart): a card is 4 px lower, which the two stacked cards of a low window need (owner decision of
+   2026-12-10: the four stay in sight, nothing scrolls). */
 .wide .watch-card > div {
-  gap: 2px !important;
+  gap: 0 1px !important;
 }
 
-/* A watched card is wider than high, so its 16 px numbers keep apart in a low window: the
-   columns take the width the half leaves, and a season's icon stands beside its number. */
+/* The head touches the card's first row (its own line box is the space between). */
+.wide .watch-card.live-card {
+  gap: 0;
+}
+
+/* A watched card's columns are 1.6 cells wide, the round cell in the middle and a season's icon
+   in the room beside it; never wider than a fifth of the card less the four 2 px gaps (each of the
+   four is its own width's container) and never narrower than the cell. */
+.wide .watch-cards:not(.is-following) .watch-card.live-card {
+  container-type: inline-size;
+}
+
 .wide .watch-card > div > div {
-  --cell-wide: min(calc(var(--cell-size) * 1.6), calc((min(50cqw, 20rem) - 1.5rem) / 5));
+  /* The cells touch (their 2 px ring is inside the cell): four rows of 2 px less in each card, which
+     the four cards of a low window need (the inline gap of ../components/CardGrid is 2 px). */
+  gap: 0 !important;
+  --cell-wide: max(
+    var(--cell-size),
+    min(calc(1.6 * var(--cell-size)), calc((100cqw - var(--card-pad)) / 5))
+  );
 
   grid-template-columns: repeat(5, var(--cell-wide)) !important;
+  justify-content: center;
 }
 
 .wide .watch-card > div > div > div {
-  width: var(--cell-wide) !important;
+  justify-self: center;
+  width: var(--cell-size) !important;
+}
+
+/* The season badge on a watched ball (owner decision of 2026-12-12): a third of the ball, at the
+   ring's top-right edge. Its size and its offset are shares of the cell's, never of the window; it
+   is a plain shape (../components/SeasonShape), for it is too small for the kit's drawing. The
+   number nearly fills a ball this small (its digits leave 0.25 of the cell above them), so the
+   badge's centre lies where the ring's 45 degree point is, pushed 0.07 of a cell outward into the
+   corner of the square cell: the ball is round there, the corner is empty (the neighbour's too),
+   and the badge stands clear of the digits' ink (e2e/seasonIcons.spec). The cell, not the number,
+   is the badge's box. */
+.wide .watch-card.live-card div[data-marked] {
+  position: relative;
+}
+
+.wide .watch-card.live-card .cell-num {
+  position: static;
+}
+
+.wide .watch-card.live-card div[data-marked] .cell-season-badge,
+.wide .watch-card.live-card div[data-marked][data-tone='lilac'] .cell-season-badge {
+  top: calc(-2px - 0.07 * var(--cell-size));
+  right: calc(-2px - 0.07 * var(--cell-size));
+  bottom: auto;
+  left: auto;
+  width: calc(0.32 * var(--cell-size));
 }
 
 .wide .watch-card > div > div > div > span {
@@ -142,18 +183,18 @@
 .wide .watch-head {
   max-width: 100%;
   font-size: var(--sk-fit-font-size-small);
-  line-height: 1.2;
+  line-height: 1.1;
   text-align: center;
 }
 
+/* A followed card stands alone: the own card's cells. */
+.wide .watch-cards.is-following .watch-card > div > div {
+  --cell-wide: calc(1.6 * var(--cell-size));
+}
+
 .wide .watch-cards.is-following .watch-card.live-card {
-  --cell-size: max(
-    calc(var(--fit, 1) * 2.2rem),
-    min(
-      4.1rem,
-      calc((100cqh - max(var(--fit, 1) * 8.75rem, 7.75rem)) / 5),
-      calc((100cqw - 3rem) / 5)
-    )
-  );
-  --cell-font: max(1rem, var(--sk-fit-font-size-lead));
+  --cell-room: var(--own-cell);
+  --cell-least: var(--sk-floor-target);
+  --cell-share: 2.2;
+  --cell-type: var(--sk-fit-font-size-lead);
 }

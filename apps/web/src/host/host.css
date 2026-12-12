@@ -47,18 +47,16 @@
    controls they moved Draw next down by a random amount: past the window on a 360×640 phone
    (CI, run 45517534835). Under the controls, Draw next stays where it is whatever the round said.
    The section gives its children to the grid, so `order` can place them. */
-@media (max-width: 959px) {
-  .host-play {
-    display: contents;
-  }
+:root[data-sk-view='phone'] .host-play {
+  display: contents;
+}
 
-  .host-play > .arena-events {
-    order: 1;
-  }
+:root[data-sk-view='phone'] .host-play > .arena-events {
+  order: 1;
+}
 
-  .host-grid > .host-side {
-    order: 2;
-  }
+:root[data-sk-view='phone'] .host-grid > .host-side {
+  order: 2;
 }
 
 .open-notice {
@@ -113,10 +111,8 @@
   margin: 0;
 }
 
-@media (max-width: 959px) {
-  .host-console > .host-rules {
-    order: 1;
-  }
+:root[data-sk-view='phone'] .host-console > .host-rules {
+  order: 1;
 }
 
 /* The create form */

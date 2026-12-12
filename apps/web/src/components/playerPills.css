@@ -1,0 +1,58 @@
+/**
+ * @file   apps/web/src/components/playerPills.css
+ * @module web/components
+ * @brief  The players' list of an open match: it takes the height the screen leaves it.
+ *
+ * Responsibility: the box of ./PlayerPills (the pills' own look is ../game/game.css): a flex child
+ *                 that may shrink to nothing and scrolls inside itself; the screens above it
+ *                 (the waiting room, the host's open console) fill the window below the top bar
+ *                 and never scroll (owner decision of 2026-12-10).
+ * Used by:        ./PlayerPills
+ * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
+ */
+
+/* On a desktop the open match's screens are one window high: the list takes what is left, never
+   less than one row of pills (two paddings and a line) and the sign's strip under it: since kit
+   v0.60.4 the strip is the box's own border, so a box any lower shows no row at all. */
+:root[data-sk-view='desktop'] .waiting-players {
+  flex: 1 1 0;
+  align-content: flex-start;
+  min-height: calc(1.9rem + var(--sk-scroll-fade-height, 0px));
+  overflow-y: auto;
+}
+
+/* The waiting room: header, then the body, which takes the rest and gives its panel the height. */
+.sk-docked-main > .waiting.fit-window,
+.sk-docked-main > .host-console.fit-window {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+:root[data-sk-view='desktop'] .waiting.fit-window .waiting-body {
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+:root[data-sk-view='desktop'] .waiting-main {
+  min-height: 0;
+}
+
+:root[data-sk-view='desktop'] .waiting-main > .sk-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The host's open console: the two columns take the rest under the header; the players' column
+   lets its list shrink. */
+:root[data-sk-view='desktop'] .host-console.fit-window > .host-lobby {
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.host-lobby__info {
+  min-height: 0;
+}

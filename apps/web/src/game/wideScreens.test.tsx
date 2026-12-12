@@ -34,10 +34,13 @@ const RECAP: RoundRecap = {
   facts: { numbersDrawn: 12, playersLeft: 11 },
 };
 
-// A desktop window: the desktop query matches, reduced motion does not.
+// A desktop window, the kit's desktop view (useDockView, K155 of 2026-12-08); reduced motion
+// does not match.
 beforeEach(() => {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query === '(min-width: 960px)',
+  vi.stubGlobal('innerWidth', 1280);
+  vi.stubGlobal('innerHeight', 800);
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }));
@@ -69,12 +72,17 @@ describe('a wide page between rounds', () => {
     expect(screen.queryByTestId('current-ball')).toBeNull();
   });
 
-  it('heads the recap with the card and its lead, the steps beside it', async () => {
+  it('heads the recap with the card alone, its lead in the card, the steps under it', async () => {
     servePause();
     await show(<MatchScreen code="MATCH1" />);
     const recap = screen.getByTestId('interlude');
     fireEvent.click(within(recap).getByTestId('interlude-next'));
-    expect(recap.querySelector('h3')?.textContent).toBe('The cut · 3 players are out');
+    // The head is one short line whatever the card (the longest title beside the buttons wrapped in
+    // the narrow column, owner decision of 2026-12-10); the lead stands in the card itself.
+    expect(recap.querySelector('h3')?.textContent).toBe('The cut');
+    expect(
+      within(within(recap).getByTestId('interlude-card-cut')).getByText('3 players are out'),
+    ).toBeTruthy();
     expect(within(recap).getByTestId('interlude-prev')).toBeTruthy();
   });
 

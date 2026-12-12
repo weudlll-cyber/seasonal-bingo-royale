@@ -6,7 +6,7 @@
  * Responsibility: ops/lib/websiteApply.sh `route_settings` gives the kit's route step the
  *                 environment's trusted proxies as SK_ROUTE_TRUSTED where they are addresses,
  *                 and nothing where they are not (a word such as "uniquelocal").
- * Depends on:     vitest, node:child_process, ops/lib/*.sh
+ * Depends on:     vitest, node:child_process, ops/kit/lib/website-route.sh, ops/lib/*.sh
  * Spec:           docs/spec/09-deployment-architecture.md §3
  */
 import { spawnSync } from 'node:child_process';
@@ -19,6 +19,8 @@ const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 function trusted(proxies: string): string {
   const script = [
     'set -euo pipefail',
+    // As ops/sbr and ops/install.sh do: the kit's route step first (its SK_WEBSITE_HEADERS).
+    'source ops/kit/lib/website-route.sh',
     'for lib in common website websiteApply; do source "ops/lib/$lib.sh"; done',
     'SBR_ETC=$(mktemp -d)',
     `printf "SBR_TRUSTED_PROXIES='%s'\\n" '${proxies}' >"$SBR_ETC/prod.env"`,

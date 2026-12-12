@@ -3,15 +3,16 @@
  * @module web/game
  * @brief  The styles of the wide match screens, in the order they apply.
  *
- * Responsibility: the grid, the columns and the fit's steps (./wideBase.css), the head row,
- *                 strips, recap and log (./widePanels.css), the ball and the cards
- *                 (./wideCards.css) and, last so that they win, the low and narrow windows
- *                 (./wideLow.css). Which page is wide: ../useWideScreen.
+ * Responsibility: the grid and the unit on the kit's fit (./wideBase.css), the columns from their
+ *                 content (./wideColumns.css), the head row, strips, recap and log
+ *                 (./widePanels.css), the ball and the cards (./wideCards.css). No window or font
+ *                 size has rules of its own (kit rule K155 of 2026-12-08). Which page is wide: the
+ *                 kit's desktop view (useDockView).
  * Used by:        ./WideArena, ../host/WideConsole (through ./WideArena)
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12, §13
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "Scaling rules"
  */
 
 @import './wideBase.css';
+@import './wideColumns.css';
 @import './widePanels.css';
 @import './wideCards.css';
-@import './wideLow.css';

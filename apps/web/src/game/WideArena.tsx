@@ -17,12 +17,12 @@
  *                 here.
  * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../league/playerHref, ../playback (types),
  *                 ../shell/sharedCall, ./ArenaCards, ./AwaySummary, ./EndActions, ./HostLink,
- *                 ./Interlude, ./MatchHead, ./Registration (whenText), ./ResultCard, ./WideBall, ./labels,
+ *                 ./Interlude, ./MatchHead, ./fitSignature, ./Registration (whenText), ./ResultCard, ./WideBall, ./labels,
  *                 ./useLanding (type), ./useLiveMatch (types), ./wide.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
-import { ScrollBox, useFitScale } from '@seasonal/kit/react';
+import { useFitScale } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement } from 'react';
 
 import { CutScreen } from '../components/CutScreen.js';
@@ -30,7 +30,6 @@ import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
 import { MatchLogLink } from '../components/MatchLogLink.js';
 import { inPlay, OwnerStatusFor } from '../components/OwnerArea.js';
-import { PatternsLine } from '../components/PatternsLine.js';
 import { PatternsPanel } from '../components/PatternsPanel.js';
 import { PrizeList } from '../components/Playback.js';
 import { Standings } from '../components/Standings.js';
@@ -42,6 +41,7 @@ import { AwaySummary, type AwayState } from './AwaySummary.js';
 import { EndActions } from './EndActions.js';
 import { HostLink } from './HostLink.js';
 import { currentRecap, Interlude } from './Interlude.js';
+import { fitSignature } from './fitSignature.js';
 import { progressText } from './labels.js';
 import { MatchHead } from './MatchHead.js';
 import { whenText } from './Registration.js';
@@ -82,10 +82,15 @@ export function WideArena(props: WideArenaProps): ReactElement {
       ? 'round'
       : 'pause';
   const withCard = moment !== 'result' || hasResultCard(seen);
-  // Fitted again whenever what stands on the screen may have changed.
+  // Fitted again whenever what stands on the screen may have changed; it grows up to the kit's
+  // ceiling like every screen (K158), the columns following the content (./wideBase.css). The
+  // arena measures its own box (self): the kit's migration note of v0.60.3 allows leaving it out,
+  // but against the docked box the fit does not see the standings column past the root's right edge
+  // (the root is narrower than the box in the standalone game: Sweep 48934205020, fit 1.5 and the
+  // grid's least widths 29 px wider than the root; with `self` it passed, Sweep 48530256684).
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
-    `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`,
+    fitSignature(view, `${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`),
     true,
     { afterFonts: true },
   );
@@ -112,7 +117,7 @@ export function WideArena(props: WideArenaProps): ReactElement {
         {moment === 'result' ? null : (
           <>
             <Cards {...seen} />
-            <Right {...seen} status={moment === 'round' && !watching} />
+            <Right {...seen} status={moment === 'round' && !watching} call={moment === 'pause'} />
           </>
         )}
       </div>
@@ -147,16 +152,14 @@ function Notices({ live, view }: Seen): ReactElement {
 function RoundLeft(seen: Seen): ReactElement {
   const { live, view, watching } = seen;
   const tapping = !watching && live.view.markingMode !== 'auto';
-  // The column never scrolls at the usual sizes: the machine gets smaller by the room each pattern
-  // beyond five takes (./arenaLook.css, owner decision of 2026-12-06). Only at the largest font
-  // can it not fit: then it scrolls as a focusable region (axe), like the pause's column.
+  // The column never scrolls (owner decision of 2026-12-10: only a ranked list does): the machine
+  // gets smaller by the room each pattern beyond five takes (./arenaLook.css, owner decision of
+  // 2026-12-06), and the kit's fit does the rest.
   const patterns = live.view.stagePlan[view.roundStage]?.activePatterns.length ?? 0;
   return (
-    <ScrollBox
+    <section
       className="wide-col wide-left"
-      role="region"
       aria-label="The draw"
-      tabIndex={0}
       style={{ '--patterns': patterns } as CSSProperties}
       data-sk-fit-fixed
     >
@@ -170,8 +173,7 @@ function RoundLeft(seen: Seen): ReactElement {
         match={live.match}
       />
       <Goals {...seen} />
-      <MatchLogLink banners={view.banners} />
-    </ScrollBox>
+    </section>
   );
 }
 
@@ -180,13 +182,7 @@ function PauseLeft(seen: Seen): ReactElement | null {
   const recap = currentRecap(live.view.recaps, view);
   if (recap === null) return null;
   return (
-    <ScrollBox
-      className="wide-col wide-left"
-      role="region"
-      aria-label="Round news"
-      tabIndex={0}
-      data-sk-fit-fixed
-    >
+    <section className="wide-col wide-left" aria-label="Round news" data-sk-fit-fixed>
       {/* The cut's outcome stays until the next round starts. */}
       <CutScreen cut={view.lastCut} strip />
       <Notices {...seen} />
@@ -198,12 +194,7 @@ function PauseLeft(seen: Seen): ReactElement | null {
         me={live.me}
         compact
       />
-      <PatternsLine result={live.view} view={view} />
-      <div className="wide-links">
-        <ResultCallLink />
-        <MatchLogLink banners={view.banners} />
-      </div>
-    </ScrollBox>
+    </section>
   );
 }
 
@@ -230,11 +221,16 @@ function Cards({ live, view, watching, followed, follow }: Seen): ReactElement {
   );
 }
 
-// The standings over the column's height, under a player's short status in a round.
-function Right(seen: Seen & { readonly status: boolean }): ReactElement {
-  const { live, view, owner, watching, follow, status } = seen;
+// The standings over the column's height, under a player's short status in a round. The column is
+// no fixed part of the kit's fit itself (its list scrolls by design, and the fit counts what a
+// scrolling box inside a part hides as the part's own height), so a gauge as wide as the column
+// and no higher than a line stands in for it: where the standings push the column out of the
+// window, the fit sees the width and settles smaller (kit finding in docs/concepts/kit-adoption.md §26).
+function Right(seen: Seen & { readonly status: boolean; readonly call: boolean }): ReactElement {
+  const { live, view, owner, watching, follow, status, call } = seen;
   return (
     <aside className="wide-col wide-right">
+      <span className="fit-gauge" data-sk-fit-fixed aria-hidden="true" />
       {status && owner !== undefined ? (
         <OwnerStatusFor result={live.view} view={view} owner={owner} short />
       ) : null}
@@ -245,6 +241,13 @@ function Right(seen: Seen & { readonly status: boolean }): ReactElement {
         profileHref={playerHref}
         showMoves
       />
+      {/* The log link (and between rounds the call link) stands under the standings, whose list
+          takes what is left: the left column holds the machine, the patterns and the recap whole
+          (owner decision of 2026-12-10: nothing is cut, nothing scrolls but the ranked list). */}
+      <div className="wide-links">
+        {call ? <ResultCallLink /> : null}
+        <MatchLogLink banners={view.banners} />
+      </div>
     </aside>
   );
 }
