@@ -62,9 +62,13 @@ export function WideConsole({
   // Fitted again whenever what stands on the screen may have changed. Measured against the docked
   // box again since kit v0.60.2, which settles a fit whose result changes its own box
   // (docs/concepts/kit-adoption.md section 27, point 5).
-  const fitted = useFitScale<HTMLDivElement>('bingo', `${String(live.seq)} ${moment}`, false, {
-    afterFonts: true,
-  });
+  // The log link comes with the view at the landing, after the server's seq: its count is in the signature.
+  const fitted = useFitScale<HTMLDivElement>(
+    'bingo',
+    `${String(live.seq)} ${moment} ${String(view.banners.length)}`,
+    false,
+    { afterFonts: true },
+  );
   return (
     <div
       ref={fitted}

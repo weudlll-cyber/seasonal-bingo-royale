@@ -514,7 +514,30 @@ own. Each was checked on the tree before it was changed (K169 4).
   padding and the gaps): the browser places as many cards in a row as the column holds, the cards shrink to
   the column, and the kit's fit sees the arrangement at every scale it tries. Measured at 1280x630 at 150 %: four
   across, fit stable over the balls and the change of phase.
-- **`self: true` on the arena**: removed (above, kit-adoption §29).
+- **`self: true` on the arena**: removed with v0.60.3 (kit-adoption §29) and **put back on 2026-12-12**: the
+  Sweep 48934205020 found the standalone screens' standings column 29 px past the root's right edge at fit 1.5
+  (the root is narrower than the box in the standalone game; the fit measured against the box saw room), and
+  `playerFit` failed once on CI with a sideways scroll at 20 px. With `self` the narrowed sweep of six
+  standalone screens at three sizes showed nothing but the ball machine's glow (below). Kit finding in
+  docs/MORNING.md.
+
+## What changed on 2026-12-12 (kit v0.60.4)
+
+- **The sign is the box's own bottom border.** `useWholeRows` takes the box's whole height as the room
+  (`offsetHeight`) and cuts at the last row that stands whole above the strip; the rule about a heading
+  beginning under the sign is gone with the strip (nothing lies under it). The cut is written in the next
+  frame, so the ResizeObserver that sees the list's own size never loops. The rank pin (`Standings.tsx`) turns
+  itself off when the list scrolls only because the pin is on, so a resize sequence ends as a fresh load does.
+- **A watched card's head is one line.** The name ends with an ellipsis (its full text is the head's `title`
+  and stands in the standings); "1 to go" is a corner mark of the card (`.watch-togo`, absolute, never in the
+  text flow, and the head's text keeps a margin of 4.25 em for it). The card is never narrower than its cells at
+  the fit's cell size (`--watch-card-least: var(--watch-card-w)`): at a large fit a card at the text floor's
+  width held cells that lay over the next card.
+- **The fit's signature carries the log's count** (`view.banners.length`, arena and console): "Whole match log
+  (n)" (44 px) comes with the view at the landing, after the server's number, and a fit made before it stayed
+  45 px too large in rounds 2 and 3 (owner view, `in`, 1280x630 at 150 %).
+- **The ball machine's stage glow** lies inside the drawing's viewBox (`ry` 100, not 104): its top edge was 4
+  units above it, 0.9 to 1.4 px past the box in the probe's measure.
 
 The final grep of `apps/web/src` for `@container`, `@media`, `matchMedia`, `innerWidth` and `innerHeight` finds only
 `prefers-reduced-motion` (`motion.css`, `useReducedMotion.ts`), `hover`/`pointer` (`shell.css`,

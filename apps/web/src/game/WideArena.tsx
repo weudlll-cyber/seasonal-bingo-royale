@@ -82,12 +82,17 @@ export function WideArena(props: WideArenaProps): ReactElement {
       : 'pause';
   const withCard = moment !== 'result' || hasResultCard(seen);
   // Fitted again whenever what stands on the screen may have changed; it grows up to the kit's
-  // ceiling like every screen (K158), the columns following the content (./wideBase.css). Measured
-  // against the docked box (no `self` since kit v0.60.3, whose migration note allows it).
+  // ceiling like every screen (K158), the columns following the content (./wideBase.css). The
+  // arena measures its own box (self): the kit's migration note of v0.60.3 allows leaving it out,
+  // but against the docked box the fit does not see the standings column past the root's right edge
+  // (the root is narrower than the box in the standalone game: Sweep 48934205020, fit 1.5 and the
+  // grid's least widths 29 px wider than the root; with `self` it passed, Sweep 48530256684).
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
-    `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`,
-    false,
+    // The log link (and its count) comes with the view at the landing, after the server's seq: a
+    // fit made before it ("Whole match log (5)", 44 px) stayed too large (owner view, 45 px over).
+    `${String(live.seq)} ${moment} ${props.followed ?? ''} ${String(props.away[0] === null)} ${String(view.banners.length)}`,
+    true,
     { afterFonts: true },
   );
   return (

@@ -193,7 +193,9 @@ export function BallMachine({
       data-testid="ball-machine"
     >
       <Defs />
-      <ellipse cx="150" cy="100" rx="150" ry="104" fill="url(#bm-glow)" />
+      {/* The stage glow lies inside the viewBox (top edge at 0, not 4 units above it): no part of
+          the drawing reaches past its box, which the kit's probe counts as a cut root. */}
+      <ellipse cx="150" cy="100" rx="150" ry="100" fill="url(#bm-glow)" />
       <Stand />
       <Drum balls={balls} spokes={spokes} />
       <Tube />
