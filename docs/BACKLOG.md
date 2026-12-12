@@ -23,6 +23,54 @@ The authoritative list. `OPEN.md` is the short page over it and is aligned after
 - KIT-ADOPTION remainder ([docs/concepts/kit-adoption.md](concepts/kit-adoption.md) §10 to §13): the move to `@seasonal/kit` v0.41.0 is on master (PR #76, merged without squashing on 2026-11-30; the update path needs commit `ff6d090`), v0.42.1 is on master (PR #78, 2026-12-01). Stays open: the kit's `StartCard`, `GameBar` and focus mode (design questions in docs/MORNING.md), dropping the older backup format and the stand-in `ops/lib/db-roles.sql` once nothing needs them, the security scan blocking before the first production (kit K113), the kit findings of docs/MORNING.md "Kit 0.40.0", a fixed seed for the browser journeys through real matches (kit K125; the server draws it, so it needs the owner's word), the kit's `useScrollTabStop` (taken for the two sideways-only boxes, kit-adoption §17; the up-and-down boxes stay Tab stops always, §12). Landed on master before: K18 (PR #72).
 - "Verify this match": recompute in the player's own browser — a later item (today the server recomputes and the page offers the data as JSON; the domain's hashing would have to run without `node:crypto`)
 
+### Fit and scroll leftovers (2026-12-12, head `b3e113e`; owner decision: stop there)
+
+Measured values; none is on the owner's view (preview bar, 1280x630 or 1279x663 at 150 %) unless it says so. The
+three owner-view reruns on `b3e113e` (royale-watched, royale-timed, classic-timed) and the royale with pictures
+were clean; `classic` was **not run on this head**. Sweep 48955797074: 24 findings at 16 px (8 of them in the 150 %
+windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
+
+- **`classic`, the fifth owner-view scenario, not run on the final head.** Run `pnpm e2e:preview -g "owner view: classic$"`
+  (docs/HOW-TO-CHECK.md "The owner's view"); it ran on `b629a33` with only the watched names' ellipsis and the
+  final-result item below.
+- **Final result of `classic` and `classic-timed`, at the fit floor**: the host at 1280x630 at 150 % had a first row of
+  the final list 3 px short (list 67 px; the left column gets 115 of 312 px at fit 0.6, the right column needs 197);
+  the player at 1024x600 15 px over (root 402 of 387) and 36 px over once (root 402 of 366, the sign's strip).
+  Not seen on `b3e113e` (classic-timed passed). A floor for the list clips the links by 5 px, so it needs a layout idea
+  or the owner's word.
+- **The player at 1280x630 at 150 % with a stale fit** (fit 0.98, main 376 in 331 px, 45 px of scroll; "Whole match log (n)"
+  and the own card's cells clipped), rounds 1 to 4 of `royale-watched`, on the owner's view, in three runs on
+  `5f84fe7` and the log-link build; **not on `b3e113e`** (passed) and not reproducible on a held match
+  (`ovfit.ts`-style sampling after a reload from 1279x663: fit 1.01, root 366 of 366). Main is 35 px lower in the
+  failing state than in a clean load, the height of the kit's strip: see "Kit findings" in docs/MORNING.md. The owner-view
+  trace (`diagnose`) now prints the strip (`strip main=<data-sk-scrolls>/<border>`), so the next red run says it.
+- **Watched card heads, "cut text"** (the name's ellipsis is by design; the kit's probe calls an ellipsis a cut):
+  `standalone-interlude-spectator` 1024x600, 899x600, 1599x950, 390x844 (light and dark) and 320x568,
+  `website-interlude-spectator` 1024x600 and 1599x950, `standalone-spectator-1` 1278x629. Names `#2 bot-06`,
+  `#3 bot-14`, `#1 dev-host`. Needs the kit to take a declared ellipsis, or the owner's word on the head.
+- **Standalone interlude** (the standalone game, not the preview): the player at 1279x663 has "Next" over the own cards
+  (`standalone-interlude-player`, overlapping control and covered text); the host console at 1024x600 has "Next" over the
+  standings. Both appeared in the Sweeps on `5f84fe7` and `b3e113e`.
+- **Website mode, "too few in sight"**: `website-lobby-open` 1024x600 (0 of the first 2 matches),
+  `website-player-royale` 1278x629 (0 of the first 3 standings rows). Intermittent: in a local re-check each showed on
+  a different screen and size (1278x629 on one run, 1024x600 on another). Not explained.
+- **The ball machine's drawing past the root** (`clipped fitted root … cuts [ball-machine] g`): the Sweep's 10 findings at
+  1280x630/1279x663 (`website-player-classic`, `standalone-console-round`, `standalone-spectator-1`,
+  `website-player-royale`) and 1920x950. The stage glow (4 units above the viewBox) is inside it since `96b02a6`; the
+  remaining cause is read as the left leg's curve control point (`M8 84 Q-4 142 32 180`, x = -4: the browser bounds a path by
+  its control points), now `Q0`. One narrowed re-check at 1280x630 and 1279x663 at 150 %, probe only, four screens:
+  before 6 findings (website-player-classic 2, standalone-console-round 2, standalone-spectator-1 1,
+  website-player-royale 1), after 2 (`standalone-spectator-1` and `website-player-royale`, both at 1280x630, none at
+  1279x663). Two other tests of that run died on a server error (the game did not answer), so the website screens were
+  not all looked at. The rest of the cause is not read.
+- **`speedWindowBar` on CI**: "bar run of 5" 101 ms and "of 6" 129 ms against a slack of 100 ms (run 48934210174 and the
+  first run on `5f84fe7`); the spec reads the bar's CSS duration, which is the window minus the time the event took to
+  arrive, so it moves with the runner's load. Passes locally. Not changed.
+- **`playerFit` once on CI** with a sideways scroll at 1280x720 at 20 px (run 48934210174): the standings column past
+  the root's right edge, the finding that `self: true` on the arena fixed (docs/concepts/arena-look.md). Not seen since.
+- **The old preview stand-in on 4490** (process 34112) still runs, with the game on 3902: it could not be stopped from
+  here and was left alone by your word. The new preview is on 4491 (docs/HOW-TO-CHECK.md "A second preview").
+
 ### Needed from the website repository
 
 Delivered by the website (master ee3f97c, PR #42, 2026-11-04; not yet on the live server): the authorize endpoint (204 always, identity or guest headers), the include folder for nginx and the routes mount for own Caddy, the login returning to `next`, the account-changes feed with its token, the record in `/etc/seasonal/install.conf`. Still open there: the link to `https://<site domain>/games/bingo/` on the games page, and the open-rounds widget reading docs/OPEN-ROUNDS.md.
