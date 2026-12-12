@@ -15,15 +15,17 @@
  *                 Season marks have shapes and names, so colour never carries meaning alone.
  *                 The player's figure stands as a small bust before the name (./PlayerFigure,
  *                 2026-12-08), laughing in the winner's row.
- * Depends on:     react, ./PlayerFigure, ./SeasonSet, ../types, ./results.css
+ * Depends on:     react, ./PlayerFigure, ./SeasonSet, ../types, ../useReducedMotion,
+ *                 ./results.css
  * Used by:        ./Standings, ./FinalPlacement, ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7.5, §8.4, §13
  */
-import type { ReactElement, ReactNode } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 
 import { PlayerBust } from './PlayerFigure.js';
 import { SeasonSet } from './SeasonSet.js';
 import type { Season } from '../types.js';
+import { useReducedMotion } from '../useReducedMotion.js';
 import './results.css';
 
 const MEDALS = ['gold', 'silver', 'bronze'] as const;
@@ -54,12 +56,35 @@ interface RankRowProps {
   readonly medal?: number | undefined;
 }
 
+// How long a moved row slides and glows (../game/arenaStatus.css, look-glow).
+const RISE_MS = 1_200;
+
+// Whether the row is sliding now, for the played match's frame sequences (kit K171): from the
+// moment it moved up, for the animation's length; never under reduced motion.
+function useRising(moved: boolean): boolean {
+  const reduced = useReducedMotion();
+  const [rising, setRising] = useState(false);
+  useEffect(() => {
+    if (!moved || reduced) return undefined;
+    setRising(true);
+    const done = window.setTimeout(() => {
+      setRising(false);
+    }, RISE_MS);
+    return () => {
+      window.clearTimeout(done);
+      setRising(false);
+    };
+  }, [moved, reduced]);
+  return rising;
+}
+
 export function RankRow(props: RankRowProps): ReactElement {
   const { rank, note, seasons, own, out } = props;
   const moved = props.moved === true;
   const className = `rank-row${own ? ' is-own' : ''}${out ? ' is-out' : ''}${moved ? ' is-moved' : ''}`;
+  const rising = useRising(moved);
   return (
-    <li className={className} {...props.attrs}>
+    <li className={className} {...props.attrs} data-sk-motion={rising ? '' : undefined}>
       <span className="rank-num">#{rank}</span>
       {props.medal === undefined ? null : (
         <span className="rank-medal" data-medal={MEDALS[props.medal - 1]} aria-hidden="true" />

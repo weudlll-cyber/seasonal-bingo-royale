@@ -11,13 +11,16 @@
  *                 qualification, the pause, the elimination, the final and the result. The windows
  *                 are the kit's (the day's, or `SK_PLAY_SET`); the pictures go to `SK_PLAY_OUT`.
  *                 It reports and never fails for a finding.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./devStack, ./realGame
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./acceptance/arenaMotion,
+ *                 ./acceptance/kitSweepParts, ./devStack, ./realGame
  * Used by:        ./play.config.ts
  * Spec:           docs/concepts/played-match.md
  */
 import { expect, test, type Page } from '@playwright/test';
 import { playMatch, type PlayRole, type PlayScript } from '@seasonal/kit/testing';
 
+import { ARENA_MOTION } from './acceptance/arenaMotion.js';
+import { TEXT_SIZES } from './acceptance/kitSweepParts.js';
 import { CLIENT_URL } from './devStack.js';
 import { signIn, type Who } from './realGame.js';
 
@@ -74,6 +77,8 @@ const script: PlayScript = {
     const spectator = first['spectator'];
     return spectator === undefined ? 'lobby' : phaseOn(spectator);
   },
+  // What Bingo's sweep declares too: its own text sizes and its intended motion.
+  declared: { intendedTextSizes: TEXT_SIZES, intendedMotion: ARENA_MOTION },
 };
 
 test('the demo match, played and watched', async ({ browser }) => {

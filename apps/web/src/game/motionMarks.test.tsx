@@ -10,6 +10,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { RankRow } from '../components/RankRow.js';
 import { ArenaBall } from './ArenaBall.js';
 import { BallMachine } from './BallMachine.js';
 import { BallRain } from './BallRain.js';
@@ -139,6 +140,33 @@ describe('the watched cards that glide', () => {
     expect(marked(a())).toBe(false);
     Reflect.deleteProperty(HTMLElement.prototype, 'animate');
     vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+});
+
+describe('a standings row that moved up', () => {
+  it('is marked while it slides and glows, not for as long as it stays moved', () => {
+    vi.useFakeTimers();
+    render(
+      <ol>
+        <RankRow
+          rank={2}
+          name="Ann"
+          note="10 pts"
+          seasons={null}
+          own={false}
+          out={false}
+          attrs={{}}
+          moved
+        />
+      </ol>,
+    );
+    const row = () => document.querySelector('.rank-row');
+    expect(marked(row())).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(1_200);
+    });
+    expect(marked(row())).toBe(false);
     vi.useRealTimers();
   });
 });
