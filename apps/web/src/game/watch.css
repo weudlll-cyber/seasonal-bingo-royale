@@ -57,12 +57,18 @@
    decision of 2026-12-11); the name leaves it the room of its words (em, with the head's font). */
 .watch-head {
   position: relative;
+
+  /* The card is as wide as its cells; the head takes that width and never widens the card. */
+  contain: inline-size;
   white-space: nowrap;
 }
 
 .watch-who {
   display: block;
-  overflow: hidden;
+  min-width: 0;
+
+  /* Clipped across only: the bust and the name differ by pixels in height and may not scroll. */
+  overflow-x: clip;
   text-overflow: ellipsis;
 }
 

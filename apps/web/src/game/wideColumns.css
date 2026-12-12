@@ -32,11 +32,11 @@
     )
   );
   --watch-card-w: calc(5 * var(--watch-cell-size) + var(--card-pad) + 2 * var(--w-gap));
-  /* A card's least width: its cells at the text floor with the cell ratio (the second branch of
-     --watch-cell-size with the smallest font); the cards' grid places as many as this holds. */
-  --watch-card-least: calc(
-    5 * (1.45 * var(--sk-floor-text) + var(--cell-ring)) + var(--card-pad) + 2 * var(--w-gap)
-  );
+  /* A card's least width is its width at the fit's cell size (--watch-card-w): the cells never lie
+     wider than the card (at a large fit a column of cards at the text floor's width held cells
+     of 38 px and 192 px of cells lay over the next card). The cards' grid places as many as the
+     column holds; the column and the card scale together, so the count does not swing with the fit. */
+  --watch-card-least: var(--watch-card-w);
   --watch-pair-w: calc(2 * var(--watch-card-w) + var(--w-gap));
   --watch-quad-w: calc(4 * var(--watch-card-w) + 3 * var(--w-gap));
   /* The pause's news column (the cut's notice, the recap card with its buttons) never narrower than

@@ -37,8 +37,9 @@ const TIMING = [
   'adminScreens.spec.ts',
   'adminTechnical.spec.ts',
 ];
-// The test-rounds spec runs in the kit's website preview (./preview.config), never here.
-const PREVIEW = ['testRoundsPreview.spec.ts'];
+// The test-rounds spec and the owner's-view check run in the kit's website preview
+// (./preview.config), never here.
+const PREVIEW = ['testRoundsPreview.spec.ts', 'ownerView.spec.ts'];
 const ACCEPTANCE = [
   ...PREVIEW,
   ...(process.env['SBR_ACCEPTANCE'] === '1' ? [] : ['acceptance/**']),
