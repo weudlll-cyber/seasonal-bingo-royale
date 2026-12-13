@@ -210,9 +210,11 @@ async function checkGrownPatterns(page: Page): Promise<void> {
 // speed window, so the test gets the time.
 async function drawToPause(host: Page): Promise<void> {
   test.setTimeout(test.info().timeout + 600_000);
-  const button = host.getByTestId('host-draw-next');
+  // One question that never waits: the button goes when the round ends, and asking "enabled?"
+  // after "visible?" waited for it for good (CI run of 8ffdaab).
+  const ready = host.locator('[data-testid="host-draw-next"]:enabled');
   await expect(async () => {
-    if ((await button.isVisible()) && (await button.isEnabled())) await drawNext(host);
+    if (await ready.isVisible()) await drawNext(host);
     await expect(host.getByTestId('interlude')).toBeVisible({ timeout: 500 });
   }).toPass({ timeout: 600_000, intervals: [100] });
 }
@@ -258,6 +260,25 @@ async function checkWatcherPause(watcher: Page): Promise<void> {
   }
 }
 
+// The controls' column says it is at least as wide as its widest button, so the console's columns
+// cannot squeeze it under its words (played match of 2026-12-13: "Start next round now" stood out
+// of its button at 1279x663).
+async function checkControlsSayTheirWidth(host: Page): Promise<void> {
+  const short = await host.evaluate(() => {
+    const least = (el: HTMLElement): number => {
+      el.style.width = 'min-content';
+      const width = el.getBoundingClientRect().width;
+      el.style.width = '';
+      return width;
+    };
+    const column = document.querySelector<HTMLElement>('.wide-console > .host-controls');
+    if (column === null) return Number.NaN;
+    const buttons = [...column.querySelectorAll('button')];
+    return Math.round(Math.max(...buttons.map(least)) - least(column));
+  });
+  expect(short, 'px the controls’ column reports too little').toBeLessThanOrEqual(0);
+}
+
 // Between rounds with long names (the demo match's): the console fits again, its buttons keep
 // their words on one line, the recap stays beside the standings and nothing scrolls (played match
 // of 2026-12-13: the controls' column was squeezed to one word a line).
@@ -301,6 +322,7 @@ async function checkPauseColumns(host: Page, watcher: Page): Promise<void> {
     expect(found.past, 'standings past the window').toBeLessThanOrEqual(0);
     expect(found.over, 'recap under the standings').toBeLessThanOrEqual(0);
   });
+  await checkControlsSayTheirWidth(host);
   await checkWatcherPause(watcher);
 }
 

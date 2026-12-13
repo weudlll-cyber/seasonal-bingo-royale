@@ -238,6 +238,15 @@
   gap: var(--w-gap);
 }
 
+/* The controls' column and its stacks report their parts' width: the stacks' base rule says
+   minmax(0, 1fr), and the column's own grid takes no least from a panel (`min-width: 0`), so the
+   column's least left the buttons out and "Start next round now" stood out of its button (played
+   match of 2026-12-13). */
+.wide .host-controls,
+.wide .host-controls .sbr-stack {
+  grid-template-columns: minmax(min-content, 1fr);
+}
+
 /* The console's buttons keep their words on one line, so the widest is the least width of its
    column and the fit settles smaller where the three columns are too wide: wrapping, "Start next
    round now" was squeezed to a word a line beside the recap (played match of 2026-12-13). */
