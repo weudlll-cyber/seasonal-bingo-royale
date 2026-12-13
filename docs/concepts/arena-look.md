@@ -674,6 +674,6 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
 - **The fit runs again when a column gets wider or higher** (`fitSignature.ts`): the stage (the final's out rows
   name their cut and points), a further digit of the widest points, a pattern's first "+1 more".
 - **A taken pattern's "first: <name>"** stands after the points while the whole note fits, else on a line of its own
-  (`arenaStatus.css`); a pattern's name and points in "Patterns reached" never break (`hostPatterns.css`).
+  (`arenaStatus.css`).
 - **"Waiting for the first number"** has a close padding on the wide screens (`arenaLook.css`): it lay over the
   host's controls.
