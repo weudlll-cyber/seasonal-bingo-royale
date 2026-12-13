@@ -171,6 +171,55 @@ async function checkGrownPatterns(page: Page): Promise<void> {
   });
 }
 
+// The host draws the round out, up to the recap between rounds: up to 75 numbers, each after its
+// speed window, so the test gets the time.
+async function drawToPause(host: Page): Promise<void> {
+  test.setTimeout(test.info().timeout + 600_000);
+  const button = host.getByTestId('host-draw-next');
+  await expect(async () => {
+    if ((await button.isVisible()) && (await button.isEnabled())) await drawNext(host);
+    await expect(host.getByTestId('interlude')).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 600_000, intervals: [100] });
+}
+
+// Between rounds with long names (the demo match's): the console fits again, its buttons keep
+// their words on one line, the recap stays beside the standings and nothing scrolls (played match
+// of 2026-12-13: the controls' column was squeezed to one word a line).
+async function checkPauseColumns(host: Page): Promise<void> {
+  await drawToPause(host);
+  await atSize(host, DESKTOPS[0].size);
+  await host.locator('.host-console .rank-name').evaluateAll((names) => {
+    for (const name of names) name.textContent = 'Demo_Cornelius_Quillfeld';
+  });
+  await atSize(host, { width: 1280, height: 663 });
+  await settled(async () => {
+    const found = await host.evaluate(() => {
+      const lines = (el: Element): number => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return new Set([...range.getClientRects()].map((r) => Math.round(r.top / 8))).size;
+      };
+      const right = (selector: string): number =>
+        Math.max(
+          ...[...document.querySelectorAll(selector)].map((el) => el.getBoundingClientRect().right),
+        );
+      const standings = document.querySelector('.host-side')?.getBoundingClientRect();
+      return {
+        wrapped: [...document.querySelectorAll('.host-controls button')]
+          .filter((b) => lines(b) > 1)
+          .map((b) => b.textContent),
+        pageScroll: document.documentElement.scrollHeight - window.innerHeight,
+        past: Math.round((standings?.right ?? 0) - window.innerWidth),
+        over: Math.round(right('.interlude .rank-note') - (standings?.left ?? 0)),
+      };
+    });
+    expect(found.wrapped, 'console buttons on more than one line').toEqual([]);
+    expect(found.pageScroll, 'page scroll between rounds').toBeLessThanOrEqual(0);
+    expect(found.past, 'standings past the window').toBeLessThanOrEqual(0);
+    expect(found.over, 'recap under the standings').toBeLessThanOrEqual(0);
+  });
+}
+
 const CASES = [
   { gameType: 'royale', players: 11 },
   { gameType: 'royale', players: 40 },
@@ -223,6 +272,7 @@ for (const { gameType, players } of CASES) {
           await captureThemes(player, SHOTS_DIR, `player-fit-${name}`);
         }
       }
+      if (gameType === 'royale' && players === 11) await checkPauseColumns(host);
     } finally {
       await stopMatch(host, code);
     }

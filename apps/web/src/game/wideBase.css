@@ -238,6 +238,13 @@
   gap: var(--w-gap);
 }
 
+/* The console's buttons keep their words on one line, so the widest is the least width of its
+   column and the fit settles smaller where the three columns are too wide: wrapping, "Start next
+   round now" was squeezed to a word a line beside the recap (played match of 2026-12-13). */
+.wide-console .host-controls button {
+  white-space: nowrap;
+}
+
 /* The hint under Draw next stands close: the browser's 1 em of margin above and below it was 30 px
    of the console's middle column, which cut the abort row off (owner decision of 2026-12-10). */
 .wide .host-controls p {

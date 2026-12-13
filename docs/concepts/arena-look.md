@@ -676,8 +676,12 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
 - **The host console measures its own box** (`self`, `WideConsole.tsx`), as the arena does. Standalone, nothing
   around it clips or scrolls, so the kit measured against the page and did not see the overflow behind the page's
   padding: the fit stayed at 1.5 and a grown "Patterns reached" made the page scroll.
-- **Held by** `e2e/playerFit.spec.ts`: no standings row is wider than it says, and the console fits again, without
-  page scroll, when the pattern list grows.
+- **The console's standings column counts for the fit** (`WideConsole.tsx`): the arena's width gauge, so three
+  columns wider than the window settle the fit smaller. Its buttons keep their words on one line (`wideBase.css`):
+  wrapping, "Start next round now" was squeezed to a word a line beside the recap.
+- **Held by** `e2e/playerFit.spec.ts`: no standings row is wider than it says; the console fits again, without
+  page scroll, when the pattern list grows; and between rounds with long names its buttons stay one line, with
+  nothing over the standings or past the window.
 - **The final placement's points** were cut by three rules in a row: the kit's `.sk-result` is a size container
   (`frames.css`), its first part has one `minmax(0, 1fr)` column and `results.css` gives the list the same.
   `wideBase.css` undoes all three for the list; its "N pts" stays together.
