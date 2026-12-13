@@ -10,7 +10,7 @@
  *                 page in every window then opens the match. The phases are the lobby, the
  *                 qualification, the pause, the elimination, the final and the result. The windows
  *                 are the kit's (the day's, or `SK_PLAY_SET`); the pictures go to `SK_PLAY_OUT`.
- *                 It reports and never fails for a finding.
+ *                 The kit compares with the branch's last run and fails on a NEW finding only.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./acceptance/arenaMotion,
  *                 ./acceptance/kitSweepParts, ./devStack, ./realGame
  * Used by:        ./play.config.ts
@@ -89,6 +89,6 @@ test('the demo match, played and watched', async ({ browser }) => {
     timing: { maxMs: 1_500_000 },
   });
   console.log(`played match: ${String(findings.length)} findings, pictures in ${folder}`);
-  // The run reports; only a match that never started is a failure of the script.
+  // A match that never started is a failure of the script, whatever it found.
   expect(code).not.toBe('');
 });

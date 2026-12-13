@@ -338,13 +338,9 @@ first, then the pictures by phase, role and window; `summary.md` and `findings.j
 finding. Touches: the throwaway database `sbr_e2e`, the ports 3901 and 5392 (both must be free), the folder (only one
 sk-play made, or an empty one). Run it in the background and check within minutes that it goes on.
 
-**Compare with the run before** (owner decision of 2026-12-13): the next run empties the folder, so keep the list
-first, then compare after the run:
-
-    cp C:/Users/<you>/sbr-review/play-latest/findings.json reports/logs/play-previous.json
-    node e2e/acceptance/comparePlay.mjs reports/logs/play-previous.json C:/Users/<you>/sbr-review/play-latest/findings.json
-
-It prints the counts by kind and the places NEW, GONE and STAYED (role, window, phase, element, match time). A run
+**Compared with the run before** (owner decision of 2026-12-13; the kit's own since v0.63.0): sk-play keeps the last
+run of each branch in the folder's `history/`, writes `compare.md` (NEW, GONE, STAYED with role, window and match
+time, and the counts by kind) and **fails the run where a finding is NEW**, after it has written its reports. A run
 that ends with a `match` finding ("did not end", "never came") is not complete: its missing places prove nothing.
 
 **Watch a demo match by hand** (runs by itself for about eight minutes):

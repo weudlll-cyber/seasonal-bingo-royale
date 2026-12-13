@@ -34,7 +34,8 @@ match" page.
 - Windows: the kit's day set (1280x630 and 1279x663 at 150 %, 390x844), or `SK_PLAY_SET=night`. Animations on.
 - The pictures go to `SK_PLAY_OUT`, else `SeasonalPlay/bingo` in the home folder. Only the last run's are kept.
 - The script watches for up to 25 minutes (the kit's 15 ended a run before the result on a slow machine).
-- Each run is compared with the run before (`e2e/acceptance/comparePlay.mjs`; docs/HOW-TO-CHECK.md).
+- Each run is compared with the run before by the kit (`compare.md`; a NEW finding fails the run;
+  docs/HOW-TO-CHECK.md).
 - Nightly on master: `.github/workflows/play.yml` calls the kit's `play.yml` (four parts, each its own match; the
   pictures are kept one day). A schedule runs from master only, so it starts after the merge.
 

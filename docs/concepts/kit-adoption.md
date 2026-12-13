@@ -672,3 +672,15 @@ one played match (docs/MORNING.md).
 What the played match showed and was Bingo's own is repaired (arena-look.md "Whole rows from the kit"). One of
 them changes how a kit part is used: the host console's `useFitScale` measures its own box (`self`), as the
 arena's does.
+
+## 34. v0.63.0 adopted, from v0.62.0 (branch `fix/kit-0.57.1`, 2026-12-14)
+
+Tag v0.63.0 (kit master 31548f6); `pnpm install --no-frozen-lockfile` after the four pins, no errors; typecheck
+green. Followed: the kit's DELIVERY "v0.63.0 open defects" and CHANGELOG [0.63.0].
+
+| Change (kit)                                                    | Bingo                                                                                                                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| sk-play compares each run with the branch's last (K175)         | Bingo's own `e2e/acceptance/comparePlay.mjs` is deleted; `history/` in the play folder holds the last run.                                       |
+| The fit sees content past a narrower root's edge (BACKLOG 159)  | `self: true` is gone from the arena's `useFitScale` (`WideArena.tsx`). The console keeps it: its case is height behind the page's padding (§33). |
+| A scroll box keeps a least height of one row (BACKLOG 165)      | Taken as it is; Bingo's own floors (`min-height` on the standings panel) stand.                                                                  |
+| Release gate: 11 NEW findings on the standings while reordering | Judged in the adoption's played match (docs/MORNING.md).                                                                                         |

@@ -83,15 +83,13 @@ export function WideArena(props: WideArenaProps): ReactElement {
       : 'pause';
   const withCard = moment !== 'result' || hasResultCard(seen);
   // Fitted again whenever what stands on the screen may have changed; it grows up to the kit's
-  // ceiling like every screen (K158), the columns following the content (./wideBase.css). The
-  // arena measures its own box (self): the kit's migration note of v0.60.3 allows leaving it out,
-  // but against the docked box the fit does not see the standings column past the root's right edge
-  // (the root is narrower than the box in the standalone game: Sweep 48934205020, fit 1.5 and the
-  // grid's least widths 29 px wider than the root; with `self` it passed, Sweep 48530256684).
+  // ceiling like every screen (K158), the columns following the content (./wideBase.css). Measured
+  // against the docked box: since kit v0.63.0 the fit sees the standings column past a narrower
+  // root's right edge, which `self: true` was for (docs/concepts/kit-adoption.md §34).
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
     fitSignature(view, `${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`),
-    true,
+    false,
     { afterFonts: true },
   );
   return (
