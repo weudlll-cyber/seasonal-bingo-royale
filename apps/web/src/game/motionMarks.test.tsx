@@ -107,28 +107,51 @@ describe('the speed-window bar', () => {
   });
 });
 
+function Box({ order }: { readonly order: readonly string[] }) {
+  const box = useGlide<HTMLDivElement>(order.join(' '), 400, false);
+  return (
+    <div ref={box}>
+      {order.map((name) => (
+        <span key={name} data-glide={name} />
+      ))}
+    </div>
+  );
+}
+
+// The box stands at `frame.left` and is `frame.width` wide; its children follow it, 100 px apart.
+function fakeLayout() {
+  const frame = { left: 0, width: 600 };
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    if (this.dataset['glide'] === undefined) return { ...frame, top: 0, height: 100 } as DOMRect;
+    const at = [...(this.parentElement?.children ?? [])].indexOf(this);
+    return { left: frame.left + at * 100, top: 0 } as DOMRect;
+  });
+  const animate = vi.fn();
+  HTMLElement.prototype.animate = animate;
+  return { frame, animate };
+}
+
+// The box changes as given, then the two children swap; what was animated.
+function reorderAfter(change: { left: number; width: number }) {
+  const { frame, animate } = fakeLayout();
+  const { rerender } = render(<Box order={['a', 'b']} />);
+  Object.assign(frame, change);
+  rerender(<Box order={['b', 'a']} />);
+  return animate;
+}
+
 describe('the watched cards that glide', () => {
-  function Box({ order }: { readonly order: readonly string[] }) {
-    const box = useGlide<HTMLDivElement>(order.join(' '), 400, false);
-    return (
-      <div ref={box}>
-        {order.map((name) => (
-          <span key={name} data-glide={name} />
-        ))}
-      </div>
-    );
-  }
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
 
   it('are marked while they glide to their new places', () => {
     vi.useFakeTimers();
-    // Each child stands 100 px times its index from the left.
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
-      this: HTMLElement,
-    ) {
-      const at = [...(this.parentElement?.children ?? [])].indexOf(this);
-      return { left: at * 100, top: 0 } as DOMRect;
-    });
-    HTMLElement.prototype.animate = vi.fn();
+    fakeLayout();
     const { rerender } = render(<Box order={['a', 'b']} />);
     const a = () => document.querySelector('[data-glide="a"]');
     expect(marked(a())).toBe(false);
@@ -138,9 +161,15 @@ describe('the watched cards that glide', () => {
       vi.advanceTimersByTime(400);
     });
     expect(marked(a())).toBe(false);
-    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
-    vi.restoreAllMocks();
-    vi.useRealTimers();
+  });
+
+  it('glide from their old place inside the box when the box only moved', () => {
+    const [frames] = reorderAfter({ left: 200, width: 600 }).mock.calls[0] as [Keyframe[]];
+    expect(frames[0]).toEqual({ transform: 'translate(100px, 0px)' });
+  });
+
+  it('do not glide when the box changed its size: a new layout is not a reorder', () => {
+    expect(reorderAfter({ left: 0, width: 400 })).not.toHaveBeenCalled();
   });
 });
 
