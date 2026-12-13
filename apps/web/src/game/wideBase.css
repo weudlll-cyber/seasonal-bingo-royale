@@ -118,6 +118,14 @@
 
 .wide .rank-num {
   flex-basis: 2.4em;
+  min-width: 2.4em;
+}
+
+/* "1025 pts" counts whole toward the row's smallest width: where it could break at its space, every
+   column sized from its rows was up to 31 px too narrow (played match of 2026-12-13). A final
+   placement's long note still wraps (below). */
+.wide .rank-note {
+  white-space: nowrap;
 }
 
 .wide .rank-name {

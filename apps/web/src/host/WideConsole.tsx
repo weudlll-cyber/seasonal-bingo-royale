@@ -60,11 +60,13 @@ export function WideConsole({
       live.match.nextRoundAt !== null ||
       currentRecap(live.view.recaps, view) !== null);
   const moment = view.finished ? 'result' : between ? 'pause' : 'round';
-  // Fitted again whenever what stands on the screen may have changed. Measured against the docked
-  // box again since kit v0.60.2, which settles a fit whose result changes its own box
-  // (docs/concepts/kit-adoption.md section 27, point 5).
+  // Fitted again whenever what stands on the screen may have changed. The console measures its own
+  // box (self), as the arena does (../game/WideArena): standalone, the box around it neither clips
+  // nor scrolls, so the kit measured against the page, did not see the console's overflow behind
+  // the page's padding and kept 1.5 (played match of 2026-12-13: "Patterns reached" made the page
+  // scroll). Kit v0.60.2 settles a fit whose result changes its own box.
   // The signature follows the landed view, not the server's seq (../game/fitSignature).
-  const fitted = useFitScale<HTMLDivElement>('bingo', fitSignature(view, moment), false, {
+  const fitted = useFitScale<HTMLDivElement>('bingo', fitSignature(view, moment), true, {
     afterFonts: true,
   });
   return (

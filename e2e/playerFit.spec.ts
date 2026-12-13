@@ -136,6 +136,41 @@ async function withEffects(page: Page): Promise<void> {
   });
 }
 
+// A ranked row's smallest width is what it takes: the column is sized from it, so a row that
+// reports less runs into the column beside it (the rank number's flex-basis counted nothing and
+// the points broke at their space, played match of 2026-12-13).
+async function checkRowsSayTheirWidth(page: Page): Promise<void> {
+  const short = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.standings-panel .rank-row')].map((row) => {
+      row.style.width = 'min-content';
+      const over = row.scrollWidth - row.clientWidth;
+      row.style.width = '';
+      return over;
+    }),
+  );
+  expect(Math.max(...short), 'a standings row wider than it says').toBeLessThanOrEqual(1);
+}
+
+// The console fits again when "Patterns reached" grows (names and "+N more" come with the
+// completions): a row is made higher by hand, the window a pixel lower, so the kit fits again.
+async function checkGrownPatterns(page: Page): Promise<void> {
+  const row = page.locator('.host-patterns li').first();
+  await atSize(page, DESKTOPS[0].size);
+  await row.evaluate((li) => {
+    li.style.height = '16rem';
+  });
+  await atSize(page, { width: 1280, height: 719 });
+  await settled(async () => {
+    const over = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+    expect(over, 'page scroll with a grown pattern list').toBeLessThanOrEqual(0);
+  });
+  await row.evaluate((li) => {
+    li.style.height = '';
+  });
+}
+
 const CASES = [
   { gameType: 'royale', players: 11 },
   { gameType: 'royale', players: 40 },
@@ -166,6 +201,8 @@ for (const { gameType, players } of CASES) {
       await drawNext(host);
       const label = `${gameType} ${String(players)}`;
       await checkDesktops(host, 'console', label);
+      await checkRowsSayTheirWidth(host);
+      if (gameType === 'royale') await checkGrownPatterns(host);
       const player = await (await browser.newContext()).newPage();
       await signIn(player, 'host');
       if (gameType === 'royale') await withEffects(player);

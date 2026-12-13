@@ -627,12 +627,12 @@ Measured after the adoption (preview, held match, 2026-12-10): the host console 
 
 Tag v0.60.3 (kit master 5b31c3e); `pnpm install --no-frozen-lockfile` after the four pins (`package.json`, `apps/web`, `apps/server`, `load`) ran without error: one package replaced, lockfile 12 lines. Followed: the CHANGELOG [0.60.3] "Migration, per game".
 
-| Step (kit)                                          | Bingo                                                                                                                                                                                                                                                               |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every game: nothing needed                          | Taken as it is; the typecheck, the 396 web tests and `pnpm audit --audit-level high` (4 moderate only) are green.                                                                                                                                                   |
-| Games with a `--sk-scroll-gap`: remove it           | Two declarations removed (`components/matchSide.css` standings list, `game/wideBase.css` final list). The own "More below" line: Bingo has none (`useWholeRows` cuts a list to a whole row plus the strip's height; the strip is the kit's).                        |
-| Bingo: `self: true` may go for the standalone arena | Removed in `WideArena.tsx` with v0.60.3, **put back on 2026-12-12**: Sweep 48934205020 showed the standalone screens' standings column past the root's edge again (kit-adoption §27 point 5, arena-look.md). The host console measures the docked box.              |
-| The preview gives the game the website's space      | The running stand-in (`pnpm preview`, port 4490) is the process of an earlier session and was not restarted (stopping it was refused); its game server and the game's client are the new build. The checks of this round therefore ran in the old stand-in's frame. |
+| Step (kit)                                          | Bingo                                                                                                                                                                                                                                                                         |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every game: nothing needed                          | Taken as it is; the typecheck, the 396 web tests and `pnpm audit --audit-level high` (4 moderate only) are green.                                                                                                                                                             |
+| Games with a `--sk-scroll-gap`: remove it           | Two declarations removed (`components/matchSide.css` standings list, `game/wideBase.css` final list). The own "More below" line: Bingo has none (`useWholeRows` cuts a list to a whole row plus the strip's height; the strip is the kit's).                                  |
+| Bingo: `self: true` may go for the standalone arena | Removed in `WideArena.tsx` with v0.60.3, **put back on 2026-12-12**: Sweep 48934205020 showed the standalone screens' standings column past the root's edge again (kit-adoption §27 point 5, arena-look.md). The host console measured the docked box until 2026-12-13 (§33). |
+| The preview gives the game the website's space      | The running stand-in (`pnpm preview`, port 4490) is the process of an earlier session and was not restarted (stopping it was refused); its game server and the game's client are the new build. The checks of this round therefore ran in the old stand-in's frame.           |
 
 The kit's list for Bingo (K169 4: each cause confirmed on the tree first) and what was done is in docs/concepts/arena-look.md "The kit's list of v0.60.3 and the container query".
 
@@ -668,3 +668,7 @@ as written: `useWholeRows.ts` deleted; the kit's `useWholeRows` in Standings, Pl
 `wholeRows` on the final placement's and the match log's `ScrollBox`; `data-sk-row="head"` on the group and divider
 rows. The rows are now ended by the box's own bottom border, not by a `max-height`. Screens can change: proven by
 one played match (docs/MORNING.md).
+
+What the played match showed and was Bingo's own is repaired (arena-look.md "Whole rows from the kit"). One of
+them changes how a kit part is used: the host console's `useFitScale` measures its own box (`self`), as the
+arena's does.

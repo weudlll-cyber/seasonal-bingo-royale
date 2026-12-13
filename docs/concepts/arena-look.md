@@ -346,7 +346,7 @@ The sweep on `0ed559b` found four website screens that scrolled at 1024x600 and 
 
 - **The head row stays 44 px.** A 24 px "Match settings" and a 24 px "Winner's card" switch (min-height, or a negative margin around a 44 px box) closed the result screens, but the sweep's own small-control rule flags a control under 44 px (129x28), and the negative margin makes the control overlap the columns and be cut by the root (Sweep 48530256684 and two narrowed runs). Bingo declares no intended target sizes (`e2e/acceptance/kitSweepParts.ts`), and none was declared without the owner's word. The results screens at 1024x600 passed without the rules in the narrowed run of 2026-12-10 (kit v0.60.2).
 - **The watched cards** have no padding, a gap of 1 px between their rows and between head and rows, and the own card's padding is a quarter step (`wideCards.css`). That gives the spectator at 1278x629 the pixel it lacked (the floor "4 cards in sight" counts a card cut by 1 px as out). **Not closed at 1024x600** (website-spectator-4, website-interlude-spectator; see "The scroll rule of 2026-12-10" below for what is closed and what is not): the cards' column is 331 px of content in a box of 282 at the fit's floor of 0.6 (`data-sk-fit="scroll"`). A cell below 1.45 of its number's size was tried (1.3, 1.35) and refused: two digits at the text floor are 1.4 of the type size wide, so the ring and the ball no longer hold them (`e2e/roundCells.ts` fails).
-- **The arena measures its own box** (`self`, `WideArena.tsx`) and `.wide-grid` kept 2 px free at the bottom (`wideBase.css`; gone again with the scroll rule below, the columns no longer scroll), as on v0.60.1: with the arena measuring the docked box the probe found the standings column past the root's edge in the standalone spectator (clipped fitted root, 3 sizes), and with `self` the narrowed sweep passed 9 of 9. The host console measures the docked box again (kit v0.60.2, §28).
+- **The arena measures its own box** (`self`, `WideArena.tsx`) and `.wide-grid` kept 2 px free at the bottom (`wideBase.css`; gone again with the scroll rule below, the columns no longer scroll), as on v0.60.1: with the arena measuring the docked box the probe found the standings column past the root's edge in the standalone spectator (clipped fitted root, 3 sizes), and with `self` the narrowed sweep passed 9 of 9. The host console measured the docked box again (kit v0.60.2, §28) until 2026-12-13 ("Whole rows from the kit" below).
 
 ## The scroll rule of 2026-12-10
 
@@ -668,6 +668,16 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
 - **A column counts what stands in it** (the causes first). The recap's ranked rows counted no width
   (`widePanels.css` `.interlude-cards`, a least of 0), so "Top of the round" ran into the standings; it and the
   console's columns and the left column between rounds now have their content as their least (`wideColumns.css`).
+  Every grid between the column and the rows needs that least: the recap, its cards' box and the list
+  (`widePanels.css`).
+- **A ranked row reports the width it takes** (`wideBase.css`): a browser leaves a `flex-basis` out of a row's
+  smallest width, so the rank number has a least width too, and "N pts" never breaks at its space. A row had
+  reported up to 56 px less than it took.
+- **The host console measures its own box** (`self`, `WideConsole.tsx`), as the arena does. Standalone, nothing
+  around it clips or scrolls, so the kit measured against the page and did not see the overflow behind the page's
+  padding: the fit stayed at 1.5 and a grown "Patterns reached" made the page scroll.
+- **Held by** `e2e/playerFit.spec.ts`: no standings row is wider than it says, and the console fits again, without
+  page scroll, when the pattern list grows.
 - **The final placement's points** were cut by three rules in a row: the kit's `.sk-result` is a size container
   (`frames.css`), its first part has one `minmax(0, 1fr)` column and `results.css` gives the list the same.
   `wideBase.css` undoes all three for the list; its "N pts" stays together.
