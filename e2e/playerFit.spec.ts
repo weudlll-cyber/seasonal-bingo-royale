@@ -151,6 +151,41 @@ async function checkRowsSayTheirWidth(page: Page): Promise<void> {
   expect(Math.max(...short), 'a standings row wider than it says').toBeLessThanOrEqual(1);
 }
 
+// The host's final has one pattern and a narrow column: that pattern takes the whole list, and the
+// abort reason's hint stands whole (played match of 2026-12-13: "1 / row" and "shown to pla").
+async function checkConsoleWords(page: Page, gameType: string): Promise<void> {
+  await longNames(page);
+  await atSize(page, { width: 1150, height: 663 });
+  await page.waitForTimeout(3_000);
+  const cut = await page.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>('[data-testid="abort-reason"]');
+    const context = document.createElement('canvas').getContext('2d');
+    if (input === null || context === null) return Number.NaN;
+    const style = getComputedStyle(input);
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    return Math.round(context.measureText(input.placeholder).width + padding - input.clientWidth);
+  });
+  const short = await page.evaluate(() => {
+    // A copy of the list with one pattern, beside the real one: the page's own is not touched.
+    const list = document.querySelector('.host-patterns ul');
+    if (list === null) return Number.NaN;
+    const alone = list.cloneNode(true) as HTMLElement;
+    while (alone.children.length > 1) alone.lastElementChild?.remove();
+    list.after(alone);
+    // Against the list's content box: its padding is not the pattern's to take.
+    const { paddingLeft, paddingRight } = getComputedStyle(alone);
+    const inner = alone.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+    const short = Math.round(inner - (alone.firstElementChild?.getBoundingClientRect().width ?? 0));
+    alone.remove();
+    return short;
+  });
+  expect.soft(cut, "the abort reason's hint cut").toBeLessThanOrEqual(0);
+  if (gameType === 'royale') {
+    expect.soft(short, 'a lone pattern narrower than its list').toBeLessThanOrEqual(1);
+  }
+}
+
 // The console fits again when "Patterns reached" grows (names and "+N more" come with the
 // completions): a row is made higher by hand, the window a pixel lower, so the kit fits again.
 async function checkGrownPatterns(page: Page): Promise<void> {
@@ -182,15 +217,54 @@ async function drawToPause(host: Page): Promise<void> {
   }).toPass({ timeout: 600_000, intervals: [100] });
 }
 
+// The demo match's long names in every ranked row on the page.
+async function longNames(page: Page): Promise<void> {
+  await page.locator('.rank-name').evaluateAll((names) => {
+    for (const name of names) name.textContent = 'Demo_Gwendolyn_Ashbrooke';
+  });
+}
+
+// The watcher between rounds: the recap stays beside the watched cards, whose column takes only
+// what is left (played match of 2026-12-13: the cards lay over "Top of the round").
+async function checkWatcherPause(watcher: Page): Promise<void> {
+  await expect(watcher.locator('.interlude .rank-note').first()).toBeVisible();
+  // Also narrower, where the fit settles under 1 and text stays larger than the scale's units.
+  for (const width of [1279, 1150, 1024]) {
+    await atSize(watcher, DESKTOPS[0].size);
+    // The recap's rows come one after another: renamed once they are all there.
+    await watcher.waitForTimeout(3_000);
+    await longNames(watcher);
+    await atSize(watcher, { width, height: 663 });
+    // The kit fits again a few frames after the resize; a check that passes before that saw the
+    // old fit.
+    await watcher.waitForTimeout(3_000);
+    await settled(async () => {
+      const found = await watcher.evaluate(() => {
+        const notes = [...document.querySelectorAll('.interlude .rank-note')];
+        const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
+        const right = Math.max(...notes.map((n) => n.getBoundingClientRect().right));
+        const names = [...document.querySelectorAll('.interlude .rank-name')];
+        return {
+          short: names.filter((n) => n.textContent !== 'Demo_Gwendolyn_Ashbrooke').length,
+          under: Math.round(right - (box('.watch-grid')?.left ?? 0)),
+          past: Math.round((box('.wide-right')?.right ?? 0) - window.innerWidth),
+        };
+      });
+      const at = `at ${String(width)} px`;
+      expect(found.short, `recap rows without the long name ${at}`).toBe(0);
+      expect(found.under, `recap under the watched cards ${at}`).toBeLessThanOrEqual(0);
+      expect(found.past, `standings past the window ${at}`).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
 // Between rounds with long names (the demo match's): the console fits again, its buttons keep
 // their words on one line, the recap stays beside the standings and nothing scrolls (played match
 // of 2026-12-13: the controls' column was squeezed to one word a line).
-async function checkPauseColumns(host: Page): Promise<void> {
+async function checkPauseColumns(host: Page, watcher: Page): Promise<void> {
   await drawToPause(host);
   await atSize(host, DESKTOPS[0].size);
-  await host.locator('.host-console .rank-name').evaluateAll((names) => {
-    for (const name of names) name.textContent = 'Demo_Cornelius_Quillfeld';
-  });
+  await longNames(host);
   await atSize(host, { width: 1280, height: 663 });
   await settled(async () => {
     const found = await host.evaluate(() => {
@@ -218,6 +292,7 @@ async function checkPauseColumns(host: Page): Promise<void> {
     expect(found.past, 'standings past the window').toBeLessThanOrEqual(0);
     expect(found.over, 'recap under the standings').toBeLessThanOrEqual(0);
   });
+  await checkWatcherPause(watcher);
 }
 
 const CASES = [
@@ -240,6 +315,8 @@ for (const { gameType, players } of CASES) {
       drawMode: 'host',
       missed: 'autoMarkAfter',
       maxPlayers: players,
+      // The checks between rounds take longer than a timed pause.
+      pause: 'host',
     });
     try {
       // The host plays along, as the owner does in a test match.
@@ -251,6 +328,7 @@ for (const { gameType, players } of CASES) {
       const label = `${gameType} ${String(players)}`;
       await checkDesktops(host, 'console', label);
       await checkRowsSayTheirWidth(host);
+      await checkConsoleWords(host, gameType);
       if (gameType === 'royale') await checkGrownPatterns(host);
       const player = await (await browser.newContext()).newPage();
       await signIn(player, 'host');
@@ -272,7 +350,7 @@ for (const { gameType, players } of CASES) {
           await captureThemes(player, SHOTS_DIR, `player-fit-${name}`);
         }
       }
-      if (gameType === 'royale' && players === 11) await checkPauseColumns(host);
+      if (gameType === 'royale' && players === 11) await checkPauseColumns(host, watcher);
     } finally {
       await stopMatch(host, code);
     }

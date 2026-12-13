@@ -383,8 +383,8 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
   stay in sight on a low window. At 1280x630 and 1279x663 at 150 % that is the case (a card is 134 px, four are
   543 px, the column is 539 to 580 px); at 1024x600 the standings need 378 px and the column holds two cards
   across, two rows. The browser places them (auto-fit with the card's least width), not a width of Bingo's own; a column
-  between three and four cards may show three and one. `--pause-news-w` (26 steps) is the news column's least width so that the
-  cards' column, which grows with its max, takes only what is left.
+  between three and four cards may show three and one. `--pause-news-w` (26 steps) is the news column's floor, without own or followed
+  card, so that the cards' column, which grows with its max, takes only what is left; its least is its content.
 - **Standings and the final placement end at a whole row** (the kit's `useWholeRows`); the host console's right column
   is as wide as its widest row too (`wideColumns.css`), so "out in cut 2 · 105 pts" is never cut.
 - **The recap's head is the title alone**; its buttons stand with the dots under the cards, and the lead of a
@@ -691,3 +691,14 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
   (`arenaStatus.css`).
 - **"Waiting for the first number"** has a close padding on the wide screens (`arenaLook.css`): it lay over the
   host's controls.
+- **The news column between rounds is never under its content** (`wideColumns.css`): its least was 26 steps of the
+  scale, and the recap's text stays larger than the steps once the fit is under 1, so "Top of the round" lay under the
+  watched cards (at 1150x663 by 77 px). 26 steps stay as its floor where it holds no card.
+- **The recap's points may take a second line** (`widePanels.css`): with long names, recap, two watched cards and
+  standings need more than 1024 px at the fit's floor; the recap's row gives, only where it has no room.
+- **A lone pattern takes its list** (`hostPatterns.css`): the final has one, and in half the narrow column "1 row"
+  broke in two.
+- **The abort reason's hint stands whole** (`wideBase.css`, `AbortMatch.tsx`): a `flex-basis` does not count for the
+  console's column, so the field has a least width of 26 characters.
+- **Held by** `e2e/playerFit.spec.ts`: with long names, the watcher's recap ends before the watched cards at three
+  widths; the hint is not cut and a lone pattern is as wide as its list.

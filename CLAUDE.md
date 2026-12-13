@@ -93,6 +93,11 @@ Owner decision of 2026-12-12, for every game (kit HANDBOOK "A played match prove
   docs/concepts/arena-look.md "Where a part stops shrinking or growing"; a new or changed rule updates it.
 - A part that moves carries `data-sk-motion` while it moves.
 - Only the last run's pictures are kept.
+- A repair must not create a new fault (owner decision of 2026-12-13): every run is compared with the run before
+  (docs/HOW-TO-CHECK.md "The played match"). Every NEW finding counts as caused by a change since that run: name its
+  commit and line and rework that change so the old and the new fault are both fixed, with no second patch on top.
+  The report gives the NEW/GONE/STAYED table of each run and the cause of every NEW finding. The owner tests only a
+  state whose last run has no NEW finding and no known fault at the owner's window.
 
 ### Where a check may look and write
 

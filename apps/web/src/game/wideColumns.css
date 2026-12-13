@@ -100,13 +100,19 @@
 }
 
 /* The screens between rounds and the result: the cards' column as wide as its cards and the
-   standings' as wide as their rows. Between rounds the left column is never narrower than its
-   content either (the recap's ranked rows stand in it). */
+   standings' as wide as their rows. */
+/* The news column's least is its content, as everywhere: a fixed width in the scale's units as the
+   least let the recap stick out over the cards, its text staying larger than the units once the fit
+   is under 1 (played match of 2026-12-13). --pause-news-w stays the column's floor. */
 .wide-grid--pause {
   grid-template-columns:
-    minmax(var(--pause-news-w), 1fr)
+    minmax(min-content, 1fr)
     minmax(var(--watch-pair-w), var(--watch-quad-w))
     minmax(min-content, 1fr);
+}
+
+.wide-grid--pause:not(:has(.own-cards, .watch-cards.is-following)) > .wide-left {
+  min-width: var(--pause-news-w);
 }
 
 .wide-grid--pause:has(.own-cards) {

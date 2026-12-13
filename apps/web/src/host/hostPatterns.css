@@ -59,6 +59,11 @@
   align-items: start;
 }
 
+/* A lone pattern (the final's) takes both: in half the list "1 row" broke in two. */
+.wide .host-patterns li:only-child {
+  grid-column: 1 / -1;
+}
+
 /* The host, who does not tap, keeps the speed-window bar under the ball but not its line of
    text (owner decision of 2026-12-07, then for low windows; at every size since K155,
    2026-12-08). */

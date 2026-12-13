@@ -112,6 +112,8 @@ export default defineConfig(
       'e2e/previewStart.mjs',
       'e2e/previewGame.mjs',
       'e2e/previewConfig.mjs',
+      // The comparison of two played-match runs (docs/HOW-TO-CHECK.md "The played match").
+      'e2e/acceptance/comparePlay.mjs',
     ],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {

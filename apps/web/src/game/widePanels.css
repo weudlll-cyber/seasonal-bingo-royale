@@ -219,6 +219,13 @@
   grid-template-columns: minmax(min-content, 1fr);
 }
 
+/* Where the three columns between rounds leave a row too little (1024 px, long names in the recap
+   and the standings), the recap's points take a second line instead of pushing the standings out of
+   the window. A row with room stays one line. */
+.wide .interlude--compact .rank-row {
+  flex-wrap: wrap;
+}
+
 .interlude-cards > .interlude-card {
   grid-area: 1 / 1;
   min-height: 0;

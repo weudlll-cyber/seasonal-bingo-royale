@@ -84,6 +84,9 @@ const script: PlayScript = {
 test('the demo match, played and watched', async ({ browser }) => {
   const { folder, findings } = await playMatch(browser, script, {
     context: { baseURL: CLIENT_URL },
+    // The demo match's length is chance's and the machine's: past the kit's 900 s it ran on and the
+    // result was never looked at (played match of 2026-12-13).
+    timing: { maxMs: 1_500_000 },
   });
   console.log(`played match: ${String(findings.length)} findings, pictures in ${folder}`);
   // The run reports; only a match that never started is a failure of the script.

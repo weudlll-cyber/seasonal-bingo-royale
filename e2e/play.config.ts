@@ -22,8 +22,9 @@ export default defineConfig({
   testMatch: 'play.spec.ts',
   outputDir: '../test-results',
   globalTeardown: './globalTeardown.ts',
-  // One match of about eight minutes, watched in every role and window.
-  timeout: 1_200_000,
+  // One match of about eight to twenty minutes, watched in every role and window (the script
+  // watches for up to 25, ./play.spec.ts).
+  timeout: 1_800_000,
   forbidOnly: process.env['CI'] !== undefined,
   retries: 0,
   workers: 1,
