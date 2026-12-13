@@ -282,12 +282,21 @@ async function checkPauseColumns(host: Page, watcher: Page): Promise<void> {
         wrapped: [...document.querySelectorAll('.host-controls button')]
           .filter((b) => lines(b) > 1)
           .map((b) => b.textContent),
+        // A recap row is one line where the column has room: its points beside its name.
+        broken: [...document.querySelectorAll('.interlude .rank-row')].filter((row) => {
+          const name = row.querySelector('.rank-name')?.getBoundingClientRect();
+          return (
+            (row.querySelector('.rank-note')?.getBoundingClientRect().top ?? 0) >=
+            (name?.bottom ?? 0)
+          );
+        }).length,
         pageScroll: document.documentElement.scrollHeight - window.innerHeight,
         past: Math.round((standings?.right ?? 0) - window.innerWidth),
         over: Math.round(right('.interlude .rank-note') - (standings?.left ?? 0)),
       };
     });
     expect(found.wrapped, 'console buttons on more than one line').toEqual([]);
+    expect(found.broken, 'recap rows on two lines').toBe(0);
     expect(found.pageScroll, 'page scroll between rounds').toBeLessThanOrEqual(0);
     expect(found.past, 'standings past the window').toBeLessThanOrEqual(0);
     expect(found.over, 'recap under the standings').toBeLessThanOrEqual(0);

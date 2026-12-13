@@ -694,11 +694,16 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
 - **The news column between rounds is never under its content** (`wideColumns.css`): its least was 26 steps of the
   scale, and the recap's text stays larger than the steps once the fit is under 1, so "Top of the round" lay under the
   watched cards (at 1150x663 by 77 px). 26 steps stay as its floor where it holds no card.
-- **The recap's points may take a second line** (`widePanels.css`): with long names, recap, two watched cards and
-  standings need more than 1024 px at the fit's floor; the recap's row gives, only where it has no room.
+- **Beside the watched cards the recap's points may take a second line** (`wideColumns.css`): with long names, recap,
+  two watched cards and standings need more than 1024 px at the fit's floor; the recap's row gives, only where it has
+  no room. Not on the host console or beside an own card: a rule for every recap broke those rows with room to spare.
 - **A lone pattern takes its list** (`hostPatterns.css`): the final has one, and in half the narrow column "1 row"
   broke in two.
-- **The abort reason's hint stands whole** (`wideBase.css`, `AbortMatch.tsx`): a `flex-basis` does not count for the
-  console's column, so the field has a least width of 26 characters.
+- **The abort reason's hint stands whole** (`AbortMatch.tsx`): it is "Reason for players", short enough for the
+  console's column. A least width of 26 characters on the field, tried first, squeezed the column beside it
+  ("Waiting for the first number" lay over the recap).
+- **The "▲" has its place in every row of a list that shows movement** (`RankRow.tsx`, `results.css`): it widened only
+  the row that had moved, so the longest name's row pushed the standings out of the arena until the next refit, and a
+  phone's list changed its height with it.
 - **Held by** `e2e/playerFit.spec.ts`: with long names, the watcher's recap ends before the watched cards at three
   widths; the hint is not cut and a lone pattern is as wide as its list.

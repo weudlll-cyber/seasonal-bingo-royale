@@ -73,7 +73,7 @@ export function Standings(props: StandingsProps): ReactElement {
       onFollow={onFollow}
       href={profileHref?.(player.accountId) ?? null}
       pinned={pin}
-      moved={showMoves && moved.has(player.accountId)}
+      moved={showMoves ? moved.has(player.accountId) : undefined}
     />
   );
   return (
@@ -165,7 +165,7 @@ interface RowProps {
   readonly href: string | null;
   // The copy of the viewer's row in the strip below the list.
   readonly pinned: boolean;
-  readonly moved: boolean;
+  readonly moved: boolean | undefined;
 }
 
 // The row's note and whether it already says "out": in the final an out row names its cut and

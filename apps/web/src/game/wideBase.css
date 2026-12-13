@@ -245,12 +245,6 @@
   white-space: nowrap;
 }
 
-/* The abort reason's hint stands whole: the field's least width counts toward the console's column
-   (a browser leaves its flex-basis out; "Reason (shown to players)" read "shown to pla"). */
-.wide-console .host-controls form .sk-input {
-  min-width: 26ch;
-}
-
 /* The hint under Draw next stands close: the browser's 1 em of margin above and below it was 30 px
    of the console's middle column, which cut the abort row off (owner decision of 2026-12-10). */
 .wide .host-controls p {

@@ -40,6 +40,7 @@ import { LastNumbers } from './LastNumbers.js';
 import { PatternWon } from './PatternWon.js';
 import { useDrawArrival } from './useDrawArrival.js';
 import { lateBehindServer } from './useLanding.js';
+import { RankRow } from '../components/RankRow.js';
 
 afterEach(() => {
   cleanup();
@@ -123,6 +124,33 @@ describe('who moved up', () => {
     // The next draw leaves the order as the last draw did: nobody moved since then.
     rerender({ names: ['c', 'a', 'b'], draws: 3 });
     expect([...result.current]).toEqual([]);
+  });
+});
+
+// The "▲" takes width: a row without it keeps the place free, so no row widens the standings
+// when somebody moves up (played match of 2026-12-13: the column stuck out of the arena).
+describe('the place of the moved mark', () => {
+  const row = (moved: boolean | undefined) =>
+    render(
+      <ol>
+        <RankRow
+          rank={1}
+          name="a"
+          note="0 pts"
+          seasons={null}
+          own={false}
+          out={false}
+          attrs={{}}
+          {...(moved === undefined ? {} : { moved })}
+        />
+      </ol>,
+    ).container.querySelector('.rank-moved');
+
+  it('is kept empty in a row that stayed, and only where movement is shown', () => {
+    expect(row(false)?.getAttribute('aria-hidden')).toBe('true');
+    expect(row(false)?.textContent).toBe('');
+    expect(row(true)?.textContent).toBe('▲');
+    expect(row(undefined)).toBeNull();
   });
 });
 

@@ -150,6 +150,12 @@
   white-space: nowrap;
 }
 
+/* The moved mark's place in a row that stayed (./RankRow). */
+.rank-moved:empty::before {
+  content: '▲';
+  visibility: hidden;
+}
+
 .rank-out {
   flex: none;
   padding: 0 0.3rem;

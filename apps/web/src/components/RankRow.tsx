@@ -50,8 +50,9 @@ interface RankRowProps {
   readonly onSelect?: (() => void) | undefined;
   // The note already says the player is out ("out in cut 2 · 515 pts"): no "out" badge.
   readonly outNoted?: boolean;
-  // Moved up since the draw before (the live standings): a "▲" until the next draw.
-  readonly moved?: boolean;
+  // Moved up since the draw before (the live standings): a "▲" until the next draw. False keeps
+  // its place empty; left out where the list shows no movement.
+  readonly moved?: boolean | undefined;
   // Place 1, 2 or 3 of the final placement: a small gold, silver or bronze medal before the name.
   readonly medal?: number | undefined;
 }
@@ -92,15 +93,23 @@ export function RankRow(props: RankRowProps): ReactElement {
       {/* The player's figure before the name; the winner of the final placement laughs. */}
       <PlayerBust name={props.name} happy={props.medal === 1} />
       <RankName {...props} />
-      {moved ? (
-        <span className="rank-moved" role="img" aria-label="moved up">
-          ▲
-        </span>
-      ) : null}
+      {props.moved === undefined ? null : <MovedMark now={moved} />}
       {seasons === null ? null : <SeasonSet seasons={seasons} className="rank-seasons" />}
       <span className="rank-note">{note}</span>
       {out && props.outNoted !== true ? <span className="rank-out">out</span> : null}
     </li>
+  );
+}
+
+// The "▲", or its place kept free (results.css): a row never grows when its player moves up, so
+// the standings' column keeps the width the fit measured.
+function MovedMark({ now }: { readonly now: boolean }): ReactElement {
+  return now ? (
+    <span className="rank-moved" role="img" aria-label="moved up">
+      ▲
+    </span>
+  ) : (
+    <span className="rank-moved" aria-hidden="true" />
   );
 }
 

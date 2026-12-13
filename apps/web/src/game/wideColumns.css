@@ -115,6 +115,13 @@
   min-width: var(--pause-news-w);
 }
 
+/* Beside the watched cards, where the three columns leave a row too little (1024 px, long names in
+   the recap and the standings), the recap's points take a second line instead of pushing the
+   standings out of the window. A row with room stays one line. */
+.wide-grid--pause:has(.watch-cards:not(.is-following)) .interlude--compact .rank-row {
+  flex-wrap: wrap;
+}
+
 .wide-grid--pause:has(.own-cards) {
   grid-template-columns:
     minmax(min-content, 1.05fr)
