@@ -359,8 +359,8 @@ and its top line was cut, the host console's middle box scrolled and lost its fi
 the final placement, the match log, the open match's list of players and the lobby's list of matches. Nothing
 else scrolls and nothing is cut: not the watched cards, not a middle box, not a row of controls, not a text.
 A "More below" sign never covers a heading or half a row: the visible part of a list ends at a whole row
-(`apps/web/src/components/useWholeRows.ts`, which sets the list's `max-height` to the last row that fits,
-and not a row that a heading follows). The four watched cards stay in sight (decision of 2026-11-28). Room
+(the kit's whole rows, `useWholeRows` or `<ScrollBox wholeRows>` of `@seasonal/kit/react`, kit v0.62.0: the
+box's bottom border widens by what is left of a row; a heading is never the last thing shown). The four watched cards stay in sight (decision of 2026-11-28). Room
 is found by distributing it (columns from their content, the kit's fit, tokens), never by a scrolling box or a
 size rule of the game's own (K155), and never under the 14 px text floor or the 1.45 cell ratio.
 
@@ -385,7 +385,7 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
   across, two rows. The browser places them (auto-fit with the card's least width), not a width of Bingo's own; a column
   between three and four cards may show three and one. `--pause-news-w` (26 steps) is the news column's least width so that the
   cards' column, which grows with its max, takes only what is left.
-- **Standings and the final placement end at a whole row** (`useWholeRows`); the host console's right column
+- **Standings and the final placement end at a whole row** (the kit's `useWholeRows`); the host console's right column
   is as wide as its widest row too (`wideColumns.css`), so "out in cut 2 · 105 pts" is never cut.
 - **The recap's head is the title alone**; its buttons stand with the dots under the cards, and the lead of a
   card (the cut's count, the climber's way up) stands in the card (`Interlude.tsx` `CompactRecap`), so the box
@@ -459,8 +459,7 @@ row: 1280x630 usual 138 px, worst 153 px of 264 px; 1279x663 worst 153 px of 297
 
 **Declared lists.** Two more lists may scroll inside their own box, with the "More below" sign ending at a
 whole row: the lobby's list of matches (`LobbyScroll.tsx`: "My matches" and the match cards under the heading;
-the cards and the open match's rows end whole, `useWholeRows` rows `.own-match`, `.lobby-item`,
-`.lobby-done-head`) and the waiting room's / open match's list of players (`.waiting-players`). Both are
+the cards and the open match's rows end whole) and the waiting room's / open match's list of players (`.waiting-players`). Both are
 declared in `e2e/acceptance/noScroll.ts` (`RANKED_LISTS`: `.lobby-scroll`, `.waiting-players`); on a phone
 the page scrolls as before. The box is `position: relative` so that the rows' visually hidden status texts
 scroll with it and do not add height to the window's own area.
@@ -658,3 +657,23 @@ A number is in the row at the moment it leaves the big spot. The big spot takes 
 (the ball's feed, `useLanding`), while the row holds the landed draws; so while the next ball is on its way the row
 also shows its own newest (`LastNumbers` `onTheWay`), which the big spot no longer shows. The draw on its way is
 never in the row (01 §6). Before, the number was in neither place for one flight (2.2 s; times in docs/MORNING.md).
+
+## Whole rows from the kit, and what the played match showed (2026-12-13, kit v0.62.0)
+
+- **Whole rows are the kit's** (K173): Bingo's own `useWholeRows.ts` is gone; the standings, the waiting players
+  and the lobby use the kit's hook, the final placement and the match log `wholeRows` on the `ScrollBox`; the
+  group and divider rows carry `data-sk-row="head"`.
+- **A rolling number never leaves the way between its two values** (`CountUp.tsx`): a frame time older than the
+  roll's start had run the ease-out backwards ("-9864 pts").
+- **A column counts what stands in it** (the causes first). The recap's ranked rows counted no width
+  (`widePanels.css` `.interlude-cards`, a least of 0), so "Top of the round" ran into the standings; it and the
+  console's columns and the left column between rounds now have their content as their least (`wideColumns.css`).
+- **The final placement's points** were cut by three rules in a row: the kit's `.sk-result` is a size container
+  (`frames.css`), its first part has one `minmax(0, 1fr)` column and `results.css` gives the list the same.
+  `wideBase.css` undoes all three for the list; its "N pts" stays together.
+- **The fit runs again when a column gets wider or higher** (`fitSignature.ts`): the stage (the final's out rows
+  name their cut and points), a further digit of the widest points, a pattern's first "+1 more".
+- **A taken pattern's "first: <name>"** stands after the points while the whole note fits, else on a line of its own
+  (`arenaStatus.css`); a pattern's name and points in "Patterns reached" never break (`hostPatterns.css`).
+- **"Waiting for the first number"** has a close padding on the wide screens (`arenaLook.css`): it lay over the
+  host's controls.

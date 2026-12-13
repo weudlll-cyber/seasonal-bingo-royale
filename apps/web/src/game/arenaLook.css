@@ -134,6 +134,13 @@
   position: static;
 }
 
+/* The wide screens' "Waiting for the first number" stands in the room beside the drum: close
+   padding, so its longest word fits there (played match of 2026-12-13: it lay over the host's
+   controls). */
+.arena-look.wide .ball--empty {
+  padding-inline: var(--sk-space-1);
+}
+
 /* The current ball: the letter and the number on the tone (the kit's `sk-ball` gives the shading).
    Its text follows the ball (TEXT_SIZES in e2e/acceptance/kitSweep.ts). */
 .arena-look .arena-machine .ball-letter {

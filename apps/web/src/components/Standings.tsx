@@ -35,8 +35,7 @@ import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
 import './matchSide.css';
 import { useScreens } from '../shell/session.js';
-import { useScrollHint } from '@seasonal/kit/react';
-import { useWholeRows } from './useWholeRows.js';
+import { useScrollHint, useWholeRows } from '@seasonal/kit/react';
 
 interface StandingsProps {
   readonly result: QuickTestResult;

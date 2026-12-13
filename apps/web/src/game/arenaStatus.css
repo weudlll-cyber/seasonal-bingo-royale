@@ -78,7 +78,29 @@
   font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   font-weight: var(--sk-font-weight-normal, 400);
   text-align: right;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* A taken row: the tick, the name and the points, then the note at the right; where the whole note
+   does not fit beside them it takes a line of its own (played match of 2026-12-13: in the room left
+   it had broken after every letter, and names in the middle). */
+.arena-look .pattern-rows li:has(.pattern-first:not(.pattern-open)) {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.arena-look .pattern-rows li:has(.pattern-first:not(.pattern-open)) .pattern-tick {
+  margin-inline-end: 0.15rem;
+}
+
+.arena-look .pattern-rows li:has(.pattern-first:not(.pattern-open)) .pattern-name {
+  flex: 1 0 auto;
+}
+
+.arena-look .pattern-rows li:has(.pattern-first:not(.pattern-open)) .pattern-first {
+  flex: 0 1 auto;
+  order: 1;
+  margin-inline-start: auto;
 }
 
 .arena-look .pattern-first-check {

@@ -244,7 +244,7 @@ add the `#/` in the script. Code that runs in the page (`page.evaluate`) is comp
 which puts a `__name` helper into it: a debugging runner outside Playwright's own transform must define
 `globalThis.__name = (f) => f` in the page (an init script, so it survives a reload). A `MutationObserver` on
 a list that appends a probe to the same list observes itself and freezes the page: probes go in the column,
-or the observer's records are taken after each run (`useWholeRows`).
+or the observer's records are taken after each run.
 
 **The standalone dev server**: `pnpm dev` (3900 and 5390; the owner's development database). Not for tests.
 

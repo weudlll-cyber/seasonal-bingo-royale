@@ -255,6 +255,20 @@
 /* A placement's note ("out in cut 2 · 120 pts", a classic player's prizes: "1 row, 2 rows, Four
    corners") wraps inside the list's width instead of being cut: the list scrolls in its own box, so
    a row may be higher, never wider (owner decision of 2026-12-10). */
+/* The list's widest row counts toward its column, or its points are cut at the side (played match
+   of 2026-12-13). Three rules took the width away: the kit makes `.sk-result` a size container
+   (frames.css, no width of its own; its container queries ask for a narrow result and change
+   nothing in this list), gives the first part one `minmax(0, 1fr)` column, and ./results.css gives
+   the list the same. */
+.wide-col .final-list .sk-result {
+  container-type: normal;
+}
+
+.wide-col .final-list .sk-result[data-sk-reveal='none'] .sk-result-first,
+.wide-col .final-list .rank-list {
+  grid-template-columns: minmax(min-content, 1fr);
+}
+
 .wide-col .final-list .rank-note {
   min-width: 0;
   white-space: normal;

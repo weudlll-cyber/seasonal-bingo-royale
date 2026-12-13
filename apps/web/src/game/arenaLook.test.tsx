@@ -386,6 +386,22 @@ describe('points count up', () => {
     });
     expect(container.textContent).toBe('50');
   });
+
+  it('never leaves the way between the two values, whatever time a frame carries', () => {
+    // A frame's time can be older than the moment the roll was started (a late frame).
+    let frame: FrameRequestCallback = () => undefined;
+    vi.stubGlobal('requestAnimationFrame', (step: FrameRequestCallback) => {
+      frame = step;
+      return 1;
+    });
+    const { rerender, container } = render(<CountUp value={60} />);
+    rerender(<CountUp value={604} />);
+    act(() => {
+      frame(performance.now() - 1_000);
+    });
+    expect(container.querySelector('[aria-hidden="true"]')?.textContent).toBe('60');
+    vi.unstubAllGlobals();
+  });
 });
 
 describe('the ball rain', () => {

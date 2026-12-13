@@ -100,7 +100,8 @@
 }
 
 /* The screens between rounds and the result: the cards' column as wide as its cards and the
-   standings' as wide as their rows; the left column keeps no least width. */
+   standings' as wide as their rows. Between rounds the left column is never narrower than its
+   content either (the recap's ranked rows stand in it). */
 .wide-grid--pause {
   grid-template-columns:
     minmax(var(--pause-news-w), 1fr)
@@ -110,14 +111,14 @@
 
 .wide-grid--pause:has(.own-cards) {
   grid-template-columns:
-    minmax(0, 1.05fr)
+    minmax(min-content, 1.05fr)
     minmax(var(--own-card-w), 1.35fr)
     minmax(min-content, 1fr);
 }
 
 .wide-grid--pause:has(.watch-cards.is-following) {
   grid-template-columns:
-    minmax(0, 1.05fr)
+    minmax(min-content, 1.05fr)
     minmax(var(--follow-card-w), 1.35fr)
     minmax(min-content, 1fr);
 }
@@ -144,12 +145,17 @@
   width: max-content;
 }
 
-/* The console: the draw machine and the patterns reached (two columns, one line each) take more
-   than the host's controls, which are a button and two short rows. */
+/* The console: the draw machine and the patterns reached (two columns) take more than the host's
+   controls, which are a button and two short rows. No column is narrower than its content (played
+   match of 2026-12-13: with a least of 0 the draw machine and "Top of the round" ran into the
+   column beside them). */
 .wide-console {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(min-content, 1.1fr);
+  grid-template-columns:
+    minmax(min-content, 1.05fr)
+    minmax(min-content, 0.85fr)
+    minmax(min-content, 1.1fr);
 }
 
 .wide-console--result {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, 1.3fr) minmax(0, 1fr);
 }

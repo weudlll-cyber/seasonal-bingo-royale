@@ -35,7 +35,8 @@ function useCountUp(value: number, ms: number = COUNT_UP_MS): number {
     const start = performance.now();
     let frame = 0;
     const step = (now: number): void => {
-      const t = Math.min(1, (now - start) / ms);
+      // A frame's time can be older than `start` (a late frame): the roll never runs backwards.
+      const t = Math.min(1, Math.max(0, (now - start) / ms));
       // Ease-out: fast at first, settling on the value.
       const next = t >= 1 ? value : Math.round(from + (value - from) * (1 - (1 - t) ** 3));
       shownRef.current = next;

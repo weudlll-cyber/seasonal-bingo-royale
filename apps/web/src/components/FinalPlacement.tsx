@@ -21,7 +21,7 @@
  *                 places are decided stands under it, always in view; its markup is Bingo's
  *                 own, in the frame's classes, so the kit's fit does not count the whole
  *                 list (`WidePlacement`, 2026-12-10).
- * Depends on:     react, @seasonal/kit/react (ResultFrame), ./Podium, ./RankRow, ./Playback
+ * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox), ./Podium, ./RankRow, ./Playback
  *                 (props), ../game/labels, ../playback, ../shell/session (useScreens), ../types,
  *                 ./results.css
  * Used by:        ./Playback, ../game/ArenaNotice, ../game/WideArena, ../host/HostConsole,
@@ -29,7 +29,7 @@
  * Spec:           docs/spec/01-game-design.md §3a.2, §7.5, §13
  */
 import { ResultFrame, ScrollBox } from '@seasonal/kit/react';
-import { useRef, type ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import type { PlaybackProps } from './Playback.js';
 import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
@@ -37,7 +37,6 @@ import { prizeName } from '../game/labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult, Season } from '../types.js';
 import { useScreens } from '../shell/session.js';
-import { useWholeRows } from './useWholeRows.js';
 import './results.css';
 
 type Placed = QuickTestResult['players'][number];
@@ -93,8 +92,6 @@ function WidePlacement({
   readonly rule: ReactElement;
   readonly children: ReactElement;
 }): ReactElement {
-  const list = useRef<HTMLDivElement>(null);
-  useWholeRows(list);
   return (
     <>
       <ScrollBox
@@ -102,7 +99,7 @@ function WidePlacement({
         role="region"
         aria-label="Final placement"
         tabIndex={0}
-        boxRef={list}
+        wholeRows
       >
         <section
           className="sk-result"
@@ -198,6 +195,11 @@ function rowFacts(
   };
 }
 
+// A number and its "pts" never break apart, however narrow the note.
+function Points({ of }: { readonly of: number }): ReactElement {
+  return <span className="note-points">{`${String(of)} pts`}</span>;
+}
+
 // Royale: points; a player out says the cut and the points at that moment (01 §7.5, D23).
 // Classic types: the prizes won.
 function finalNote(
@@ -205,11 +207,16 @@ function finalNote(
   view: PlaybackView,
   player: PlayerView | undefined,
   p: Placed,
-): string {
+): ReactNode {
   if (result.gameType === 'royale') {
     const cut = player?.eliminatedCut ?? null;
-    if (cut === null) return `${String(p.points)} pts`;
-    return `out in cut ${String(cut)} · ${String(player?.outPoints ?? p.points)} pts`;
+    if (cut === null) return <Points of={p.points} />;
+    return (
+      <>
+        {`out in cut ${String(cut)} · `}
+        <Points of={player?.outPoints ?? p.points} />
+      </>
+    );
   }
   const won = result.tickedPrizes.filter((k) =>
     view.prizeWinners[k]?.accountIds.includes(p.accountId),

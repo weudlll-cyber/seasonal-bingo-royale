@@ -660,3 +660,11 @@ Annotated tag v0.60.5 (kit master 5411071); the four pins changed, `pnpm install
 ## 32. v0.61.0 adopted, from v0.60.5 (branch `fix/kit-0.57.1`, 2026-12-12)
 
 Annotated tag v0.61.0 (kit master b64c2a9); the four pins changed, pnpm install ran without error; audit: 4 moderate, none high. It carries v0.60.6 (the strip variable on :root, an ellipsis is no cut, SVG bounded by what is drawn: CHANGELOG says Bingo has nothing to change) and v0.61.0 (the played match, K171/K172: a testing entry, a workflow, docs). No screen of the game changes, so no before/after images (K140) were made. What the played match asks of Bingo is in docs/concepts/played-match.md.
+
+## 33. v0.62.0 adopted, from v0.61.0 (branch `fix/kit-0.57.1`, 2026-12-13)
+
+Annotated tag v0.62.0 (kit master ac82b3d); the four pins and the `play.yml` call changed. Kit DELIVERY "v0.62.0"
+as written: `useWholeRows.ts` deleted; the kit's `useWholeRows` in Standings, PlayerPills and LobbyScroll;
+`wholeRows` on the final placement's and the match log's `ScrollBox`; `data-sk-row="head"` on the group and divider
+rows. The rows are now ended by the box's own bottom border, not by a `max-height`. Screens can change: proven by
+one played match (docs/MORNING.md).

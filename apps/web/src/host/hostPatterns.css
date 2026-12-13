@@ -31,6 +31,12 @@
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
+/* A pattern's name and points never break ("1 / column"); who was first wraps under them. */
+.host-pattern__name,
+.host-pattern__points {
+  white-space: nowrap;
+}
+
 .host-pattern.is-reached .host-pattern__name {
   font-weight: var(--sk-font-weight-strong);
 }
@@ -54,7 +60,7 @@
    five or more patterns without scrolling (owner decision of 2026-12-07), at every size (one
    scale, owner rule of 2026-12-08). */
 .wide .host-patterns ul {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(min-content, 1fr));
   column-gap: var(--sk-space-2);
   align-items: start;
 }

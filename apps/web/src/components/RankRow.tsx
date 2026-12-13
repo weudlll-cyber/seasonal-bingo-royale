@@ -132,7 +132,7 @@ export function GroupLabel({
   readonly divider?: boolean;
 }): ReactElement {
   return (
-    <li className={divider ? 'rank-divider' : 'rank-group'} aria-hidden="true">
+    <li className={divider ? 'rank-divider' : 'rank-group'} aria-hidden="true" data-sk-row="head">
       {text}
     </li>
   );

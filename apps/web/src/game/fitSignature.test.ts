@@ -11,13 +11,27 @@ import { describe, expect, it } from 'vitest';
 import type { PlaybackView } from '../playback.js';
 import { fitSignature } from './fitSignature.js';
 
+// The standings' points and each reached pattern's later completions.
+interface Rows {
+  readonly points?: readonly number[];
+  readonly later?: readonly number[];
+}
+
 // Only the fields the signature reads.
-function viewWith(draws: number, banners = 0): PlaybackView {
+function viewWith(
+  draws: number,
+  banners = 0,
+  stage = 0,
+  { points = [], later = [] }: Rows = {},
+): PlaybackView {
   return {
+    currentStage: stage,
     drawsSoFar: Array.from({ length: draws }, (_, i) => i + 1),
-    standings: [],
+    standings: points.map((p) => ({ points: p })),
     banners: Array.from({ length: banners }, () => ({})),
-    roundPatterns: {},
+    roundPatterns: Object.fromEntries(
+      later.map((n, i) => [String(i), { firsts: ['a'], later: n }]),
+    ),
   } as unknown as PlaybackView;
 }
 
@@ -30,5 +44,26 @@ describe('fitSignature', () => {
   it('changes with the log link count and the screen', () => {
     expect(fitSignature(viewWith(9, 4), 'round')).not.toBe(fitSignature(viewWith(9, 5), 'round'));
     expect(fitSignature(viewWith(9), 'round')).not.toBe(fitSignature(viewWith(9), 'pause'));
+  });
+
+  // In the final an out row names its cut and points: the standings' column is wider.
+  it('changes with the stage', () => {
+    expect(fitSignature(viewWith(9, 4, 1), 'pause')).not.toBe(
+      fitSignature(viewWith(9, 4, 2), 'pause'),
+    );
+  });
+
+  it('changes when the widest points gain a digit, not with every point', () => {
+    const at = (points: number) =>
+      fitSignature(viewWith(9, 4, 0, { points: [5, points] }), 'round');
+    expect(at(35)).toBe(at(90));
+    expect(at(90)).not.toBe(at(100));
+  });
+
+  // "Patterns reached": the row's "+1 more" is a new line, a higher count is not.
+  it('changes with the first completion after the first of a pattern', () => {
+    const at = (later: number) => fitSignature(viewWith(9, 4, 0, { later: [later] }), 'round');
+    expect(at(0)).not.toBe(at(1));
+    expect(at(1)).toBe(at(5));
   });
 });
