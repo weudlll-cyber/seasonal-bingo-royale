@@ -210,15 +210,6 @@
   display: grid;
 }
 
-/* The recap's ranked rows never wrap, so their width counts toward the column (played match of
-   2026-12-13: with a least of 0 "Top of the round" ran into the column beside it). Every grid
-   between the column and the rows needs it: the recap, its cards' box and the list. */
-.interlude.interlude--compact,
-.interlude-cards,
-.interlude--compact .rank-list {
-  grid-template-columns: minmax(min-content, 1fr);
-}
-
 .interlude-cards > .interlude-card {
   grid-area: 1 / 1;
   min-height: 0;

@@ -665,11 +665,12 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
   group and divider rows carry `data-sk-row="head"`.
 - **A rolling number never leaves the way between its two values** (`CountUp.tsx`): a frame time older than the
   roll's start had run the ease-out backwards ("-9864 pts").
-- **A column counts what stands in it** (the causes first). The recap's ranked rows counted no width
-  (`widePanels.css` `.interlude-cards`, a least of 0), so "Top of the round" ran into the standings; it and the
-  console's columns and the left column between rounds now have their content as their least (`wideColumns.css`).
-  Every grid between the column and the rows needs that least: the recap, its cards' box and the list
-  (`widePanels.css`).
+- **A column counts what stands in it.** The console's columns and the left column between rounds have their
+  content as their least, and **every grid between a column and its words reports them** (one rule in
+  `wideColumns.css`): the stacks of `packages/ui` and the recap's and the result's grids say `minmax(0, 1fr)`, and a
+  panel's `min-width: 0` in a column that is a grid hid it too. "Top of the round" ran into the standings, the final
+  placement's points were cut and "Start next round now" stood out of its button (docs/notes/repair-audit-2026-12-13.md
+  §1).
 - **A ranked row reports the width it takes** (`wideBase.css`): a browser leaves a `flex-basis` out of a row's
   smallest width, so the rank number has a least width too, and "N pts" never breaks at its space. A row had
   reported up to 56 px less than it took.
@@ -678,17 +679,14 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
   padding: the fit stayed at 1.5 and a grown "Patterns reached" made the page scroll.
 - **The console's standings column counts for the fit** (`WideConsole.tsx`): the arena's width gauge, so three
   columns wider than the window settle the fit smaller. Its buttons keep their words on one line (`wideBase.css`):
-  wrapping, "Start next round now" was squeezed to a word a line beside the recap. The controls' column
-  and its stacks report their parts' width (`minmax(min-content, 1fr)`): the stacks' `minmax(0, 1fr)`
-  (`packages/ui` `base.css`) and the panels' `min-width: 0` in the column's own grid left the buttons out of
-  the column's least width, so "Start next round now" stood out of its button at 1279×663.
+  wrapping, "Start next round now" was squeezed to a word a line beside the recap.
 - **Held by** `e2e/playerFit.spec.ts`: no standings row is wider than it says; the console fits again, without
   page scroll, when the pattern list grows; and between rounds with long names its buttons stay one line, its
   controls' column says it is as wide as its widest button, and nothing stands over the standings or past the
   window.
 - **The final placement's points** were cut by three rules in a row: the kit's `.sk-result` is a size container
-  (`frames.css`), its first part has one `minmax(0, 1fr)` column and `results.css` gives the list the same.
-  `wideBase.css` undoes all three for the list; its "N pts" stays together.
+  (`frames.css`; `wideBase.css` takes that back), its first part has one `minmax(0, 1fr)` column and `results.css`
+  gives the list the same (both under the one rule above); its "N pts" stays together.
 - **The fit runs again when a column gets wider or higher** (`fitSignature.ts`): the stage (the final's out rows
   name their cut and points), a further digit of the widest points, a pattern's first "+1 more".
 - **A taken pattern's "first: <name>"** stands after the points while the whole note fits, else on a line of its own

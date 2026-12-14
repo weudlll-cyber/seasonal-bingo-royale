@@ -90,6 +90,20 @@
     minmax(min-content, 1fr);
 }
 
+/* Every grid between a column and its words reports them to the column's least (one rule for all,
+   docs/notes/repair-audit-2026-12-13.md §1): a `minmax(0, 1fr)` anywhere on the way (the stacks of
+   `packages/ui`, the recap, the kit's result), or a panel's `min-width: 0` in a column that is a
+   grid, hid them, and words ran out of their button, their box or their column. */
+.wide-col.host-controls,
+.wide-col .sbr-stack,
+.wide-col .interlude--compact,
+.wide-col .interlude-cards,
+.wide-col .interlude--compact .rank-list,
+.wide-col .final-list .sk-result[data-sk-reveal='none'] .sk-result-first,
+.wide-col .final-list .rank-list {
+  grid-template-columns: minmax(min-content, 1fr);
+}
+
 /* The right column's width gauge (WideArena.tsx, Right): as wide as the column, no height, and
    the column's gap after it taken back. */
 .wide-col > .fit-gauge {
