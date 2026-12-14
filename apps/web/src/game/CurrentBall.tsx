@@ -157,15 +157,17 @@ function useEmptying(ms: number, delayMs: number): boolean {
 // 2026-12-07). No animation means a static bar.
 function WindowBar(props: { readonly ms: number; readonly delayMs: number }): ReactElement {
   const moving = useEmptying(props.ms, props.delayMs);
+  const win = `${String(props.ms)}ms`;
   return (
     <div
       className="window-bar"
       data-sk-motion={moving ? '' : undefined}
       role="presentation"
       data-delay={props.delayMs}
-      style={{ '--win-delay': `${String(props.delayMs)}ms` } as CSSProperties}
+      // The window's length on the bar too: it leaves when the window has ended (./ball.css).
+      style={{ '--win-delay': `${String(props.delayMs)}ms`, '--win-ms': win } as CSSProperties}
     >
-      <span style={{ '--win-ms': `${String(props.ms)}ms` } as CSSProperties} />
+      <span style={{ '--win-ms': win } as CSSProperties} />
     </div>
   );
 }
