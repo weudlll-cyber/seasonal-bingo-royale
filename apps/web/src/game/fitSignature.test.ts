@@ -17,6 +17,8 @@ interface Rows {
   readonly later?: readonly number[];
   // No completion yet in those patterns.
   readonly open?: boolean;
+  // How many of the listed players are out.
+  readonly out?: number;
 }
 
 // Only the fields the signature reads.
@@ -24,12 +26,12 @@ function viewWith(
   draws: number,
   banners = 0,
   stage = 0,
-  { points = [], later = [], open = false }: Rows = {},
+  { points = [], later = [], open = false, out = 0 }: Rows = {},
 ): PlaybackView {
   return {
     currentStage: stage,
     drawsSoFar: Array.from({ length: draws }, (_, i) => i + 1),
-    standings: points.map((p) => ({ points: p })),
+    standings: points.map((p, i) => ({ points: p, eliminated: i < out })),
     banners: Array.from({ length: banners }, () => ({})),
     roundPatterns: Object.fromEntries(
       later.map((n, i) => [String(i), { firsts: open ? [] : ['a'], later: n }]),
@@ -60,6 +62,12 @@ describe('fitSignature', () => {
       fitSignature(viewWith(9, 4, 0, { points: [5, points] }), 'round');
     expect(at(35)).toBe(at(90));
     expect(at(90)).not.toBe(at(100));
+  });
+
+  // The cut reaches the screen after the pause began: an out row carries its "out" badge.
+  it('changes when a listed player goes out', () => {
+    const at = (out: number) => fitSignature(viewWith(9, 4, 0, { points: [5, 7], out }), 'pause');
+    expect(at(0)).not.toBe(at(1));
   });
 
   // Its "first" line names the player and can wrap under the pattern (played match of 2026-12-14).
