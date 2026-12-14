@@ -162,7 +162,10 @@ interface ModeSwitchProps {
 
 function ModeSwitch(props: ModeSwitchProps): ReactElement {
   const { code, settings, unitMs, shortestMs, onAnswer } = props;
-  const [amount, setAmount] = useState(settings.drawIntervalMs / unitMs);
+  // The field's text, with a decimal point as everywhere else in the game (a number field
+  // shows the browser's own decimal mark, "5,5" beside "every 5.5 seconds"); a comma is read too.
+  const [amount, setAmount] = useState(String(settings.drawIntervalMs / unitMs));
+  const intervalMs = (): number => Math.round(Number(amount.replace(',', '.')) * unitMs);
   const hostMode = settings.drawMode === 'host';
   const minutes = unitMs === 60_000;
   // D12: seconds below the shortest interval are not sent, nor minutes outside one minute to
@@ -188,7 +191,7 @@ function ModeSwitch(props: ModeSwitchProps): ReactElement {
         testIdPrefix="host-mode"
         onMode={(next) => {
           if (next === 'host') setMode('host');
-          else setMode('auto', Math.round(amount * unitMs));
+          else setMode('auto', intervalMs());
         }}
       />
       {hostMode ? null : (
@@ -197,7 +200,7 @@ function ModeSwitch(props: ModeSwitchProps): ReactElement {
           value={amount}
           onChange={setAmount}
           onCommit={() => {
-            setMode('auto', Math.round(amount * unitMs));
+            setMode('auto', intervalMs());
           }}
         />
       )}
@@ -213,8 +216,8 @@ function IntervalField({
   onCommit,
 }: {
   readonly minutes: boolean;
-  readonly value: number;
-  readonly onChange: (value: number) => void;
+  readonly value: string;
+  readonly onChange: (value: string) => void;
   readonly onCommit: () => void;
 }): ReactElement {
   return (
@@ -223,13 +226,12 @@ function IntervalField({
       <input
         className="sk-input"
         style={{ width: '6rem' }}
-        type="number"
-        min={1}
-        step={minutes ? 1 : 0.5}
+        type="text"
+        inputMode={minutes ? 'numeric' : 'decimal'}
         value={value}
         data-testid={minutes ? 'host-minutes' : 'host-seconds'}
         onChange={(e) => {
-          onChange(Number(e.target.value));
+          onChange(e.target.value);
         }}
         onBlur={onCommit}
       />

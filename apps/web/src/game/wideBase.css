@@ -245,6 +245,17 @@
   white-space: nowrap;
 }
 
+/* The draw switch and the interval's label keep one line each, so they count into the column's
+   least width: the narrow middle column stacked "Host draws" over "Timed draws" in a half-empty
+   box in a round, while the pause showed them side by side (played match of 2026-12-14). */
+.wide-console .host-controls .segmented {
+  flex-wrap: nowrap;
+}
+
+.wide-console .host-controls label.sbr-row {
+  white-space: nowrap;
+}
+
 /* The abort field's least width is its hint, "Reason for players", in its own letters: a field
    reports none, and the hint was cut once the columns beside it took their words' width. */
 .wide-console .host-controls input[data-testid='abort-reason'] {
