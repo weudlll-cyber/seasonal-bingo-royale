@@ -7,7 +7,8 @@
  *                 players, classic 11) at 1280×720 to 1920×950: no page scroll, key elements in the
  *                 window, standings rows apart, ball text inside it, side column not scrolling, top
  *                 3 and own row whole; on a phone ball, numbers, card in view. One measurement per
- *                 screen/size; Chromium saves player-fit-*. On phones, the host console and
+ *                 screen/size; the player's small "Last numbers" balls round at 1279×663;
+ *                 Chromium saves player-fit-*. On phones, the host console and
  *                 1280×720 at root font 16/20/24 px (Chromium): no text and no card number below
  *                 14 px times the font scale (the kit's floor), nothing cut, covered or too wide
  *                 (./acceptance/fitProbe). Match aborted afterwards, also on failure.
@@ -206,6 +207,22 @@ async function checkGrownPatterns(page: Page): Promise<void> {
   });
 }
 
+// The small balls of "Last numbers" are round at the owner's 150 % window: beside the drum the
+// player's column gives them no less than their two lines of text (played match of 2026-12-14:
+// they were ovals, 21 by 30 px).
+async function checkBallsRound(player: Page): Promise<void> {
+  await atSize(player, { width: 1279, height: 663 });
+  await settled(async () => {
+    const oval = await player.evaluate(() =>
+      [...document.querySelectorAll('.last-balls > .last-ball:not([hidden])')]
+        .map((ball) => ball.getBoundingClientRect())
+        .filter((box) => Math.abs(box.width - box.height) > 1)
+        .map((box) => `${String(Math.round(box.width))}x${String(Math.round(box.height))}`),
+    );
+    expect(oval, 'last numbers that are not round').toEqual([]);
+  });
+}
+
 // The host draws the round out, up to the recap between rounds: up to 75 numbers, each after its
 // speed window, so the test gets the time.
 async function drawToPause(host: Page): Promise<void> {
@@ -371,6 +388,7 @@ for (const { gameType, players } of CASES) {
       await expect(player.getByTestId('arena')).toBeVisible({ timeout: 20_000 });
       if (gameType === 'royale') await expect(player.getByTestId('effect-growth')).toBeVisible();
       await checkDesktops(player, 'player', label);
+      await checkBallsRound(player);
       const watcher = await (await browser.newContext()).newPage();
       await signIn(watcher, 'player-1');
       await watcher.goto(`/#/match/${code}`);

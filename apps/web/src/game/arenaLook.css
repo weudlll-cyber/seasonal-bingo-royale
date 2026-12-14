@@ -83,7 +83,9 @@
    drawing is in units of it (./ballMachine.css); the ball and the row stand right of
    the drawing, in the room it leaves (./ballFlight.css). */
 
-.arena-look.wide .arena-machine {
+/* On the machine's box too: its least width beside a player's card counts the drum
+   (./ballFlight.css). */
+.arena-look.wide :is(.arena-ball, .arena-machine) {
   --g: calc(
     max(
         2.5,

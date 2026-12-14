@@ -28,11 +28,17 @@
    (`--last-ball`) under their caption, a row of fixed height (`--last-row`) that reaches below the
    drawing, so the ball keeps the drawing's height and its place whether the caption shows or not;
    the machine keeps that room free under it. */
+/* A small ball is never smaller than its two lines of text, the letter over the number, in the
+   ball's own size of text (./arenaLook.css). */
+.arena-look.wide :is(.arena-ball, .arena-machine) {
+  --last-min: calc(
+    2 * max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)))
+  );
+}
+
 .arena-look.wide .arena-machine {
   --slot-w: max(0px, calc(100cqw - 2 * var(--g) - var(--sk-space-1)));
   --last-cap: calc(2.5 * var(--u));
-  /* Never narrower than its number plus a margin (the kit's text floor, one and a half times). */
-  --last-min: calc(1.5 * var(--sk-floor-text));
   --last-ball: max(
     var(--last-min),
     min(var(--last-cap), calc((var(--slot-w) - 1.4 * var(--u)) / 5))
@@ -42,9 +48,16 @@
 
 .arena-look.wide .arena-machine:has(> .arena-machine-slot > .last-numbers) {
   --last-cap-h: max(calc(1.1 * var(--u)), calc(1.25 * var(--sk-floor-text)));
-  --last-row: calc(max(var(--last-ball), 2 * var(--sk-floor-text)) + var(--last-cap-h) + 0.15rem);
+  --last-row: calc(var(--last-ball) + var(--last-cap-h) + 0.15rem);
 
   margin-bottom: var(--last-row);
+}
+
+/* Beside a player's card the row stands right of the drum, so the column says it needs that room:
+   the drawing, the gap, five of the smallest balls and their four gaps (./arenaLook.css). Without
+   it the five places shrank into ovals at 1279x663 (played match of 2026-12-14). */
+.wide-grid:has(.own-cards) .arena-ball {
+  min-width: calc(2 * var(--g) + var(--sk-space-1) + 5 * var(--last-min) + 1.4 * var(--u));
 }
 
 .arena-machine-slot {

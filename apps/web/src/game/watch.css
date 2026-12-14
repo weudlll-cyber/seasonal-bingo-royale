@@ -72,6 +72,11 @@
 .watch-name {
   grid-column: 1 / -1;
 
+  /* The box as high as the letters, the card no higher: the wide cards' tight line (1.1,
+     ./wideCards.css) is lower than the font's glyphs, which counted as a name 1 px cut. */
+  margin-block: -0.1em;
+  padding-block: 0.1em;
+
   /* Clipped across only, never scrolling. */
   overflow-x: clip;
   text-overflow: ellipsis;
