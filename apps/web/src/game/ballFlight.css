@@ -60,7 +60,10 @@
    balls and their four gaps (./arenaLook.css), or the five places shrank into ovals (the same day). */
 .arena-look.wide .arena-ball {
   --ball-least: calc(2.5 * var(--u));
-  --slot-least: var(--ball-least);
+  /* Room for "Waiting for the first number" on two lines: in the narrowest column (a watcher's
+     final, one pattern) the words stood on four (fault of 2026-12-14). The room stays the same
+     after the first draw, so the columns never move. */
+  --slot-least: max(var(--ball-least), 8.5em);
 
   min-width: calc(2 * var(--g) + var(--sk-space-1) + var(--slot-least));
 }
