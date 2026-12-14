@@ -5,14 +5,15 @@
  *
  * Responsibility: the layout is two columns (owner decision of 2026-12-06): the notice, the
  *                 registration status and the players on the left, a compact control column on the
- *                 right with every button at the kit's normal height. The notice "Your match is open — players can join now from the lobby (code …)"
- *                 with the registration status (../game/Registration); the joined players, each
+ *                 right with every button at the kit's normal height. The notice ("Your match is open —
+ *                 players can join now …", "… is full …" or "… is starting …") with the registration
+ *                 status (../game/Registration; not while the countdown runs); the joined players, each
  *                 with their figure's bust (../components/PlayerFigure, 2026-12-08), in the one list
  *                 that scrolls on this screen (../components/PlayerPills; the console fills the
  *                 window and the abort row is one line, ./hostLobby.css: owner decision of
  *                 2026-12-10, nothing else scrolls or is cut); "Fill
  *                 with N players" (dev only, N within the server's player range; it only fills,
- *                 it never starts the match); for a set start time the switch "Start automatically
+ *                 it never starts the match; gone once the match is full or starting); for a set start time the switch "Start automatically
  *                 at the start time" (until the countdown runs) and the notice when the automatic
  *                 start found too few players; Start match (disabled with the reason while
  *                 maintenance is on, D22) or the running countdown; "Abort match" with a reason
@@ -72,7 +73,7 @@ export function HostLobby({
         </PlayerPills>
       </div>
       <div className="sbr-stack host-lobby__controls">
-        {import.meta.env.DEV ? (
+        {import.meta.env.DEV && !live.match.full && live.match.startsAt === null ? (
           <BotFill
             onFill={(upTo) => {
               call('bots', { upTo });
@@ -172,16 +173,27 @@ function StartControls({
   );
 }
 
+// What the notice says: whether anyone can still join (played match of 2026-12-14: a full,
+// starting match still told the host that players could join).
+function noticeText(match: LiveState['match']): string {
+  if (match.startsAt !== null) return `Your match is starting (code ${match.code}).`;
+  if (match.full) return `Your match is full — nobody else can join (code ${match.code}).`;
+  return `Your match is open — players can join now from the lobby (code ${match.code}).`;
+}
+
 // Right after Create match and while the lobby is open: where players find it, how it starts.
+// While the countdown runs, the countdown below says "Starting…"; the start rule is over then.
 function OpenNotice({ match }: { readonly match: LiveState['match'] }): ReactElement {
   return (
     <>
       <p className="open-notice" role="status" data-testid="open-match-notice">
-        Your match is open — players can join now from the lobby (code {match.code}).
+        {noticeText(match)}
       </p>
-      <p className="sbr-muted">
-        <RegistrationStatus match={match} testId="host-start-rule" />
-      </p>
+      {match.startsAt === null ? (
+        <p className="sbr-muted">
+          <RegistrationStatus match={match} testId="host-start-rule" />
+        </p>
+      ) : null}
     </>
   );
 }

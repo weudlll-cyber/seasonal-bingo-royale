@@ -155,3 +155,27 @@ describe('host console and host link', () => {
     expect(screen.queryByTestId('fill-bots')).toBeNull();
   });
 });
+
+describe('the host notice of a match nobody can join', () => {
+  it('does not invite players into a full or a starting match', async () => {
+    const full = { full: true, youHost: true };
+    for (const [match, notice] of [
+      [summary('FULL01', full), 'Your match is full — nobody else can join (code FULL01).'],
+      [
+        summary('GO0001', { ...full, startsAt: Date.now() + 9_000 }),
+        'Your match is starting (code GO0001).',
+      ],
+    ] as const) {
+      serve((url) =>
+        url.endsWith('/session')
+          ? session
+          : { match, seq: 0, since: 0, me: null, view: royaleFixture() },
+      );
+      await show(<HostConsole code={match.code} />);
+      expect(screen.getByTestId('open-match-notice').textContent).toBe(notice);
+      expect(screen.queryByTestId('fill-bots')).toBeNull();
+      expect(screen.queryByTestId('host-start-rule') === null).toBe(match.startsAt !== null);
+      cleanup();
+    }
+  });
+});

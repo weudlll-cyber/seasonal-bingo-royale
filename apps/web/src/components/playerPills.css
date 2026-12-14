@@ -34,15 +34,26 @@
   min-height: 0;
 }
 
-:root[data-sk-view='desktop'] .waiting-main {
+/* The players' column is as high as the body's row (../game/seasonsOverview.css aligns its two
+   columns at the top, which left this one at its content and the list at one row). The list takes
+   its own height and shrinks, scrolling, only where the window is too low; the join button and the
+   start line follow it directly. */
+:root[data-sk-view='desktop'] .waiting-body > .waiting-main {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
   min-height: 0;
 }
 
 :root[data-sk-view='desktop'] .waiting-main > .sk-panel {
   display: flex;
-  flex: 1 1 0;
+  flex: 0 1 auto;
   flex-direction: column;
   min-height: 0;
+}
+
+:root[data-sk-view='desktop'] .waiting-main .waiting-players {
+  flex: 0 1 auto;
 }
 
 /* The host's open console: the two columns take the rest under the header; the players' column
