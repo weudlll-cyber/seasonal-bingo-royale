@@ -568,7 +568,9 @@ not when content inside it grows. So a part that a draw can widen holds its widt
 2026-12-14, the standings ran up to 18 px past the arena): a rolling number stands as wide as its final value
 (`CountUp`); and in the standings, where only the top rows and the own one are listed, the names' and points' least
 widths come from all players (`Standings.tsx` `rowFloors`), because which of them are listed changes and the font's
-digits are not one width.
+digits are not one width. What comes and cannot be given room beforehand is named in the signature instead: a
+pattern's first completion (its "first" line can wrap), and in the console whether the recap is there (the wait for
+the next round can stand before it).
 
 ## Left for the owner
 

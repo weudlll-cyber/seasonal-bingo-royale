@@ -8,7 +8,7 @@
  *                 link, the rules line and the event lines are gone, the cut's strip has no
  *                 button, the recap's head reads "Title · lead" with the steps beside it, the
  *                 log opens over the screen and closes again, and the host's console keeps
- *                 "Start next round" in a column of its own.
+ *                 "Start next round" in a column of its own, and fits again when the recap arrives.
  * Depends on:     @testing-library/react, @sbr/contracts (types), ../host/HostConsole,
  *                 ./MatchScreen, ../test/*
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
@@ -27,6 +27,19 @@ vi.mock('./socket.js', () => ({
   intent: () => Promise.resolve({ ok: true }),
   resetSocket: () => undefined,
 }));
+
+// What each render told the kit's fit (its signature), the fit itself left as it is.
+const fitted = vi.hoisted(() => [] as string[]);
+vi.mock('@seasonal/kit/react', async (original) => {
+  const kit = await original<typeof import('@seasonal/kit/react')>();
+  return {
+    ...kit,
+    useFitScale: (...args: Parameters<typeof kit.useFitScale>) => {
+      fitted.push(args[1]);
+      return kit.useFitScale(...args);
+    },
+  };
+});
 
 const RECAP: RoundRecap = {
   roundIndex: 0,
@@ -51,12 +64,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function servePause(): void {
+function servePause(recaps: readonly RoundRecap[] = [RECAP]): void {
   const view = royaleFixture();
   serveMatch(matchSummary({ status: 'running', youHost: true, waitingForHost: true }), {
     ...view,
     events: view.events.slice(0, 11),
-    recaps: [RECAP],
+    recaps: [...recaps],
   });
 }
 
@@ -110,5 +123,21 @@ describe('a wide page between rounds', () => {
     const start = screen.getByTestId('host-next-round').closest('.wide-col');
     expect(start).not.toBeNull();
     expect(start?.contains(screen.getByTestId('interlude'))).toBe(false);
+  });
+});
+
+// The wait for the next round can stand before the recap has arrived: the console fits again when
+// it does, or it keeps the scale of an empty column (played match of 2026-12-14: the standings ran
+// past the window).
+describe('the host console between rounds', () => {
+  it('fits again when the recap arrives', async () => {
+    servePause([]);
+    await show(<HostConsole code="MATCH1" />);
+    const without = fitted.at(-1);
+    cleanup();
+    servePause();
+    await show(<HostConsole code="MATCH1" />);
+    expect(screen.getByTestId('interlude')).toBeTruthy();
+    expect(fitted.at(-1)).not.toBe(without);
   });
 });

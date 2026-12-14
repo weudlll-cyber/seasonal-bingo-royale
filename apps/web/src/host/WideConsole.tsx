@@ -48,25 +48,33 @@ interface Seen {
   readonly view: PlaybackView;
 }
 
+// The console's moment, and what its fit is told of it: the wait for the next round can stand
+// before the recap has arrived, which then fills the middle column.
+function momentOf({ live, view }: Seen): {
+  readonly moment: 'round' | 'pause' | 'result';
+  readonly shown: string;
+} {
+  const recap = currentRecap(live.view.recaps, view) !== null;
+  const between =
+    view.roundOver && (live.match.waitingForHost || live.match.nextRoundAt !== null || recap);
+  const moment = view.finished ? 'result' : between ? 'pause' : 'round';
+  return { moment, shown: `${moment} ${String(recap)}` };
+}
+
 export function WideConsole({
   live,
   view,
   ball,
   tools,
 }: Seen & { readonly ball: BallFeed; readonly tools?: ReactNode }): ReactElement {
-  const between =
-    view.roundOver &&
-    (live.match.waitingForHost ||
-      live.match.nextRoundAt !== null ||
-      currentRecap(live.view.recaps, view) !== null);
-  const moment = view.finished ? 'result' : between ? 'pause' : 'round';
+  const { moment, shown } = momentOf({ live, view });
   // Fitted again whenever what stands on the screen may have changed. The console measures its own
   // box (self), as the arena does (../game/WideArena): standalone, the box around it neither clips
   // nor scrolls, so the kit measured against the page, did not see the console's overflow behind
   // the page's padding and kept 1.5 (played match of 2026-12-13: "Patterns reached" made the page
   // scroll). Kit v0.60.2 settles a fit whose result changes its own box.
   // The signature follows the landed view, not the server's seq (../game/fitSignature).
-  const fitted = useFitScale<HTMLDivElement>('bingo', fitSignature(view, moment), true, {
+  const fitted = useFitScale<HTMLDivElement>('bingo', fitSignature(view, shown), true, {
     afterFonts: true,
   });
   return (

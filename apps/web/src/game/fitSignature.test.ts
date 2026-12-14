@@ -15,6 +15,8 @@ import { fitSignature } from './fitSignature.js';
 interface Rows {
   readonly points?: readonly number[];
   readonly later?: readonly number[];
+  // No completion yet in those patterns.
+  readonly open?: boolean;
 }
 
 // Only the fields the signature reads.
@@ -22,7 +24,7 @@ function viewWith(
   draws: number,
   banners = 0,
   stage = 0,
-  { points = [], later = [] }: Rows = {},
+  { points = [], later = [], open = false }: Rows = {},
 ): PlaybackView {
   return {
     currentStage: stage,
@@ -30,7 +32,7 @@ function viewWith(
     standings: points.map((p) => ({ points: p })),
     banners: Array.from({ length: banners }, () => ({})),
     roundPatterns: Object.fromEntries(
-      later.map((n, i) => [String(i), { firsts: ['a'], later: n }]),
+      later.map((n, i) => [String(i), { firsts: open ? [] : ['a'], later: n }]),
     ),
   } as unknown as PlaybackView;
 }
@@ -58,6 +60,12 @@ describe('fitSignature', () => {
       fitSignature(viewWith(9, 4, 0, { points: [5, points] }), 'round');
     expect(at(35)).toBe(at(90));
     expect(at(90)).not.toBe(at(100));
+  });
+
+  // Its "first" line names the player and can wrap under the pattern (played match of 2026-12-14).
+  it('changes with the first completion of a pattern', () => {
+    const at = (open: boolean) => fitSignature(viewWith(9, 4, 0, { later: [0], open }), 'round');
+    expect(at(true)).not.toBe(at(false));
   });
 
   // "Patterns reached": the row's "+1 more" is a new line, a higher count is not.
