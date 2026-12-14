@@ -86,6 +86,7 @@ Owner decision of 2026-12-12, for every game (kit HANDBOOK "A played match prove
 - A change that can alter a screen is proven by one played demo match, watched from the lobby to the final result and
   looked at, not by single screens at chosen moments. A change that cannot alter a screen needs none; the report says
   why.
+- Fault work follows "Working routine for faults" instead: screens are opened directly, with no played match.
 - `pnpm play` runs it (every role and window, the kit's probe following the whole match); the pictures are looked at
   in full size. How, and the demo match's start button: docs/HOW-TO-CHECK.md "The played match" and
   docs/concepts/played-match.md. Nightly by `.github/workflows/play.yml`.
@@ -118,6 +119,19 @@ The kit's four rules (kit HANDBOOK "Where a check may look and write", K125; own
 - Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky outcome is a test defect, not a flaky run to repeat.
 - A website-mode part is looked at in the kit's local preview (`sk-preview`, kit OPERATIONS "The local website-mode preview"; CONTRIBUTING.md "Look at website mode locally") before a merge, on a database of its own; the real shared call only on the website.
 - The owner's local view is the production frame (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`, address `http://127.0.0.1:4491/preview/`: the website stand-in with the back link, the docked chat strip, the call slot and the "Coming soon" button), and the report gives that address instead of the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests.
+
+## Working routine for faults
+
+Owner rules of 2026-12-14 (D70), for every fault order from that day on. Where an older rule in this file says otherwise, this one wins.
+
+- A fault found during the work is fixed right away, not reported. A report comes only when no known fault is left. Cosmetic faults are faults and are fixed too.
+- When a fault appears, first check whether the last change caused it. If so, rework that change so the old fault stays fixed and the new one is gone; never a patch on top.
+- Before repairing a spot, look in the git history whether it was repaired before. If more than once, rework it at its cause instead of repairing it again.
+- After each change, a small test of exactly what changed: the unit tests of the touched files, and that screen at the three windows.
+- Only when all small tests pass (and, where the order adopts a kit release, the release is adopted): one larger test at the end, every screen of the fault list opened directly (demo state, scene or dev route) at the three windows with the longest names and full content, every picture looked at in full size. No played matches and no long runs. One game's test at a time on this machine, leaving cores free.
+- A matter that needs the owner (whether something is meant, or a change to how a screen looks by design) does not stop the work: leave that item, finish everything else, and list it at the end as a question with a picture and a proposal.
+- The owner's windows: 1280x630@1.5, 1279x663@1.5, 390x844. Items outside them stay out.
+- Faults of the kit are fixed in the kit, with no workaround in the game. If one still shows after the kit release is adopted, first check whether Bingo uses the kit part wrongly; if so fix that here, otherwise the measurement goes to the kit planner.
 
 ## Working cheaply
 
