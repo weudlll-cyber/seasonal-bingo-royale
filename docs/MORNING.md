@@ -2,7 +2,16 @@
 
 ## Day task of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
 
-**Not final yet:** steps 1 to 3 are done and pushed; kit v0.63.2 is awaited, then the played match and the preview follow. The lines that say "ready" or "not ready" come with them.
+**Not ready for the owner's test, by the rule:** the played match on the head below reports 21 NEW findings, 15 of them at the 150 % windows, and the refits still freeze the drum about five times a round ("Refit side effects"). In all pictures I found no fault at rest. The preview is up if you want to look anyway.
+
+**Kit:** v0.63.2 adopted (kit-adoption §36). v0.63.1 was taken first and replaced; the last played match ran on v0.63.2. CI on 138d04c: passed (CI and CodeQL).
+
+### Owner's test
+
+- **Address:** `http://127.0.0.1:4491/preview/` (game on 3903, database `sbr_preview2`), the **production** client. Build badge: **bingo 138d04ce479f** (later commits are documents only). This replaces the night's preview and matches further down.
+- **Sign in:** `http://127.0.0.1:4491/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1002` (Preview Tester; 1001 is the admin, 1003 a member).
+- **Two held matches** (the host draws, so each screen stays until you act): **host console in a round, with a drawn ball** `http://127.0.0.1:4491/games/bingo/#/host/V588G2` (the player's screen: `#/match/V588G2`); **end of the final** `http://127.0.0.1:4491/games/bingo/#/match/K5G754` (host: `#/host/K5G754`).
+- **What to look at:** nothing over the text beside the big ball; "Top of the round" never empty; your row once, pinned only while the list hides it.
 
 ### Three faults seen in the pictures
 
@@ -13,6 +22,45 @@
 | The own row twice, in the list and pinned                             | The pin asked for 99 % of the row in sight, while the kit counts a row 0.75 px past the foot as whole; two patches (e47a4c4, fa10b8c) sat on that    | One rule from the list's geometry; the observer and its patches are gone | 645fa4c |
 
 A fourth, seen in this task's own pictures: at the start of a match the player's card was a grid of zeros for a moment (the server's stand-in card, printed as numbers). It is an empty grid now (cc4e651).
+
+**A fifth, found by CI:** in the spectator's view between rounds at 1024x663 with 24-letter names the standings stood 2-4 px past the window (`e2e/playerFit`, run 49267270329; reproduced locally). The three columns did not fit with the fit at its smallest scale, and whether it showed depended on chance content, so I cannot name one commit for it. A standings name now ends in "…" there on a narrow window, never under 11 characters (970c4b4). `widePanels.css` is at 298 of 300 lines.
+
+### Played matches of this task
+
+| Run | Head      | Kit     | Against   | NEW | GONE | STAYED |
+| --- | --------- | ------- | --------- | --- | ---- | ------ |
+| 1   | `b982491` | v0.63.1 | `487bbd1` | 5   | 8    | 69     |
+| 2   | `138d04c` | v0.63.2 | run 1     | 21  | 1    | 53     |
+
+| Kind (NEW / GONE / STAYED) | run 1  | run 2  |
+| -------------------------- | ------ | ------ |
+| text size                  | 0/0/0  | 0/0/0  |
+| overlap                    | 2/6/19 | 8/1/16 |
+| cut                        | 0/0/8  | 5/0/0  |
+| sign                       | 0/0/2  | 1/0/1  |
+| other                      | 3/2/40 | 7/0/36 |
+
+(A run stopped between the two, on the planner's note about v0.63.1, wrote no comparison.)
+
+**The 21 NEW findings of run 2 and their cause.** None traces to a commit of this task: none is in a pause, where the only layout change since run 1 acts.
+
+- 5 "cut" and 2 small targets on the pinned own row at 2:21: the row was caught while it rose 18 px with its glow (`arenaStatus.css:189`, older than this task). The picture shows it whole.
+- 8 rows or names over each other while the standings reorder, or in the final with other demo names than the run before.
+- 4 small targets: links and name buttons 24 px high in the standings (the same kind as among STAYED, under other names).
+- 1 scrollbar on the phone's standings while moving (a ranked list), 1 measurement of the kit's sign on the phone.
+
+No rework round after run 2: there was no line to rework. One round was made after run 1 (the grid of zeros, cc4e651).
+
+**Pictures:** `C:\Users\weudl\sbr-review\play-latest\pictures\` (run 2 only). Looked at as sheets of four roles each: the host console in every round, the end of the final and the pinned row show none of the three faults.
+
+### Open questions
+
+- **Refit freezes** ("Refit side effects"): keep room from the round's start, or wait for a cheaper refit in the kit? Proposal: keep the room, if a somewhat smaller screen at 150 % is acceptable to you.
+- **The readiness rule** cannot be met reliably while the probe measures moving rows and demo names change from match to match. Proposal: until the kit changes that, count NEW findings at rest only.
+
+### Touched files (hygiene)
+
+Lines now: `Interlude.tsx` 262, `useOwnRowPinned.ts` 96 (new, with its test 50), `Standings.tsx` 203 (57 lines of observer code removed), `ballFlight.css` 196, `fitSignature.ts` 43, `CellFace.tsx` 125, `OwnerCard.tsx` 223, `widePanels.css` 298, `vite.config.ts` 63 (Bingo's own build badge removed), `play.spec.ts` 96, `playPorts.ts` 14, `previewStart.mjs` 73, `previewConfig.mjs` 45, `buildCommit.mjs` 29, `ownPorts.mjs` 26 (new). Reused: the kit's `buildStamp` and config entry in place of Bingo's own. Dependencies: only the kit's version.
 
 ### Refit side effects (35b693f, da72d05)
 
@@ -25,10 +73,17 @@ A fourth, seen in this task's own pictures: at the start of a match the player's
 ### Kit note of 2026-12-14: answers (for the kit planner)
 
 ```text
-Seasonal Bingo Royale, answers to the release gate's note on 97d7856. Measured on b982491 (kit v0.63.1), one played demo match, 2026-12-14.
+Seasonal Bingo Royale, answers to the release gate's note on 97d7856. Measured on b982491 (kit v0.63.1), one played demo match, 2026-12-14; point 1 also held on 138d04c (kit v0.63.2).
 1. Host paused between rounds, 1280x630@1.5 and 1279x663@1.5, standings cut on the right and sideways scroll: not reproduced. Both pauses of the match: no finding on the host console, and the pictures show the standings whole, "pts" and the pinned row's "out" badge included. Fixed after 97d7856 by 6175f8b (the standings hold their least widths from the start) and da72d05 (refit when a listed player goes out: the "out" badge reached the screen after the pause's fit). Which of the two alone was not separated. Part of the cause is in the kit: useFitScale does not fit again when content grows inside a box that keeps its size; Bingo names each such case in its signature.
 2. 390x844, card headings cut to "Dem…": fixed by 58445a0 (a watched card's name has a line of its own). Measured: at least 15 characters in sight ("Demo_Gwendolyn_…").
 3. Standings reorder: in the NEW/GONE/STAYED table of docs/MORNING.md. They remain the probe measuring rows in mid-glide (kit finding).
+
+Kit findings from this task:
+A. The probe measures moving rows: rows over each other in mid-glide, a scrollbar while moving, and a pinned row "cut" while it rises. NEW then appears by chance.
+B. The comparison keys a place by the player's name. Demo names fall on other places in every match, so the same kind is NEW and GONE by chance. Proposal: key by place in the list, not by name.
+C. The probe saw none of three faults visible in the pictures. Wanted checks: an opaque part lying over text (the drawn ball over a sentence); a panel with its heading and buttons but no rows; the same list row shown twice (in the list and pinned).
+D. useFitScale does not fit again when content grows inside a box that keeps its size, and one refit costs 300 ms or more in a full match screen, which freezes running animations.
+E. The sk-build tag names the head's commit with no mark for a dirty working tree.
 ```
 
 ## Night task of 2026-12-13/14 (branch `fix/kit-0.57.1`, draft PR #101)
