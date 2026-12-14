@@ -595,6 +595,7 @@ listed.
 | A column with the ball (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and the smallest ball (2.5 u)                   |
 | A player's left column (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and five of the smallest "Last numbers" balls   |
 | A name in the wide standings (`--name-floor`, `widePanels.css`) | with the column                    | 0.6 em a letter of the longest name of all players; the name is never cut     |
+| The same names between rounds (`--name-room`)                   | with the window width              | shorter than the name below about 1150 px, then "…"; never under 11ch         |
 | The points in the wide standings (`--note-floor`)               | with the column                    | 0.65 em a digit of the highest points, and 2 em                               |
 | Own card's cells (`game/wideCards.css`, `liveCard.css`)         | with the fit                       | never under 44 px; the number never under the text floor                      |
 | Watched and followed cards' cells (`wideCards.css`)             | with the fit; widen with the card  | the number never under the text floor, the cell never narrower than it        |
