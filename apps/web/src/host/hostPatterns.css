@@ -6,8 +6,9 @@
  * Responsibility: a plain list without a frame: per row the name and the points on one line, a
  *                 reached row's "first: … · draw … · +N more" small and muted under them (a long
  *                 name wraps, never cut, fit F7); open rows muted; on a wide page two compact
- *                 columns, and no speed-window line on the console (the bar stays). A row
- *                 reached on the newest
+ *                 columns, none narrower than its pattern's name and points, which the console's
+ *                 column takes as its least width; and no speed-window line on the console (the
+ *                 bar stays). A row reached on the newest
  *                 draw glows once in the autumn gold (1.2 s; the kit's motion.css stops it under
  *                 reduced motion). Kit tokens only.
  * Used by:        ./HostPatterns
@@ -24,7 +25,7 @@
 
 .host-pattern {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(min-content, 1fr) auto;
   column-gap: var(--sk-space-1);
   padding: 0.1rem 0.25rem;
   border-radius: var(--sk-radius);
@@ -37,6 +38,12 @@
 
 .host-pattern.is-open {
   color: var(--sk-color-text-muted);
+}
+
+/* A pattern's name and its points never break, like the arena's pattern rows: "1 / row" otherwise. */
+.host-pattern__name,
+.host-pattern__points {
+  white-space: nowrap;
 }
 
 .host-pattern__points {
@@ -54,7 +61,7 @@
    five or more patterns without scrolling (owner decision of 2026-12-07), at every size (one
    scale, owner rule of 2026-12-08). */
 .wide .host-patterns ul {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(min-content, 1fr));
   column-gap: var(--sk-space-2);
   align-items: start;
 }

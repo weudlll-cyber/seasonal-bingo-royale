@@ -184,7 +184,28 @@ async function checkConsoleWords(page: Page, gameType: string): Promise<void> {
   expect.soft(cut, "the abort reason's hint cut").toBeLessThanOrEqual(0);
   if (gameType === 'royale') {
     expect.soft(short, 'a lone pattern narrower than its list').toBeLessThanOrEqual(1);
+    await checkPatternWords(page);
   }
+}
+
+// "Patterns reached": a pattern's name and its points stand on one line each and inside their half
+// of the list (played match of 2026-12-14: "1 / row", and "Both diagonals" lay against "300 pts").
+async function checkPatternWords(host: Page): Promise<void> {
+  const broken = await host.evaluate(() => {
+    const lines = (el: Element): number => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top / 8))).size;
+    };
+    return [...document.querySelectorAll('.host-pattern')]
+      .filter((li) => {
+        const words = [...li.querySelectorAll('.host-pattern__name, .host-pattern__points')];
+        const right = li.getBoundingClientRect().right;
+        return words.some((el) => lines(el) > 1 || el.getBoundingClientRect().right > right + 0.5);
+      })
+      .map((li) => li.textContent);
+  });
+  expect.soft(broken, 'pattern names or points broken or outside their half').toEqual([]);
 }
 
 // The console and the watcher's screen fit again when their patterns grow (names and "+N more"

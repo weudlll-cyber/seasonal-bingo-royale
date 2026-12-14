@@ -601,6 +601,8 @@ listed.
 | Columns of the wide screens (`wideColumns.css`)                 | shares of the width                | none under its content (`min-content`) or its cards' least width (two cards)  |
 | The pause's news column (`--pause-news-w`)                      | with the width                     | at least 26 u                                                                 |
 | Pattern rows (`wideBase.css`)                                   | the name's column                  | name, points and "+50 % first" never break; the tick is 1.125 u               |
+| "Patterns reached" columns (`host/hostPatterns.css`)            | with the console's left column     | none under its pattern's name and points, which never break                   |
+| The abort field (`wideBase.css`)                                | with the controls' column          | never under its hint, 12 em                                                   |
 | Prize rows (`wideBase.css`)                                     | columns by the width               | a column at least 18 u                                                        |
 | Standings panel (`wideBase.css`)                                | takes the column's rest            | at least 10 u (10 rem at most); its rows keep the kit's target and scroll     |
 | Season icon in a cell (`arenaCards.css`, `liveCard.css`)        | with the cell                      | 0.875 rem to 1 rem (phone 0.5 rem to 0.8 rem)                                 |

@@ -245,6 +245,12 @@
   white-space: nowrap;
 }
 
+/* The abort field's least width is its hint, "Reason for players", in its own letters: a field
+   reports none, and the hint was cut once the columns beside it took their words' width. */
+.wide-console .host-controls input[data-testid='abort-reason'] {
+  min-width: 12em;
+}
+
 /* The hint under Draw next stands close: the browser's 1 em of margin above and below it was 30 px
    of the console's middle column, which cut the abort row off (owner decision of 2026-12-10). */
 .wide .host-controls p {
