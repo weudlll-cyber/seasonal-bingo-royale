@@ -20,7 +20,8 @@ import { fileURLToPath } from 'node:url';
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const ENV_FILE = 'ops/.env.dev.example';
 export const COMPOSE_FILE = 'ops/compose.dev.yml';
-export const SERVER_URL = 'http://127.0.0.1:3901';
+// The played match names Bingo's own game port (./playPorts).
+export const SERVER_URL = `http://127.0.0.1:${process.env['SBR_E2E_GAME_PORT'] ?? '3901'}`;
 export const CLIENT_URL = 'http://127.0.0.1:5392';
 // The test server's database and data folder (the maintenance flag is a file in it).
 export const TEST_DATABASE = 'sbr_e2e';

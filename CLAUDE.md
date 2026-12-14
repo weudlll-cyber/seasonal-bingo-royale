@@ -99,6 +99,12 @@ Owner decision of 2026-12-12, for every game (kit HANDBOOK "A played match prove
   The report gives the NEW/GONE/STAYED table of each run and the cause of every NEW finding. The owner tests only a
   state whose last run has no NEW finding and no known fault at the owner's window.
 
+- Bingo's own ports and folder (owner decision of 2026-12-14, so game sessions on this PC never collide): the
+  preview 4491, the game port 3903, the played match's pictures `C:\Users\<owner>\sbr-review\play-latest\`. Never
+  another game's port or folder. Before a measurement or a played match, read the server's build badge (game and
+  commit, docs/HOW-TO-CHECK.md) and stop the run when it is not Bingo's current head; never measure a foreign
+  preview. Stop only processes you started.
+
 ### Where a check may look and write
 
 The kit's four rules (kit HANDBOOK "Where a check may look and write", K125; owner decision of 2026-11-27).
@@ -107,7 +113,7 @@ The kit's four rules (kit HANDBOOK "Where a check may look and write", K125; own
 - Browser tests, sweeps and measurements never write the owner's development database: they use their own database, made empty and dropped afterwards (`pnpm test-server`, ports 3901 and 5392; docs/spec/08-devops-architecture.md §1.1). No old test data is kept or carried over, and nothing in the development database is deleted (D64).
 - Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky outcome is a test defect, not a flaky run to repeat.
 - A website-mode part is looked at in the kit's local preview (`sk-preview`, kit OPERATIONS "The local website-mode preview"; CONTRIBUTING.md "Look at website mode locally") before a merge, on a database of its own; the real shared call only on the website.
-- The owner's local view is the production frame (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`, address `http://127.0.0.1:4490/preview/`: the website stand-in with the back link, the docked chat strip, the call slot and the "Coming soon" button), and the report gives that address instead of the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests.
+- The owner's local view is the production frame (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`, address `http://127.0.0.1:4491/preview/`: the website stand-in with the back link, the docked chat strip, the call slot and the "Coming soon" button), and the report gives that address instead of the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests.
 
 ## Working cheaply
 

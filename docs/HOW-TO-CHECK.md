@@ -14,7 +14,7 @@ GitHub. Every command is one command: no `&&`, `||`, `;` or pipe (the command gu
 Each entry: the command; **when** to use it; what it **touches** (database, port); rough **time**; where the
 **output** goes and how to read a **failure**; and its status: "verified <date>" (run as written that day on
 the owner's Windows PC, Git Bash) or "not yet verified". Fixed ports: `pnpm dev` 3900 and 5390, browser tests
-3901 and 5392, PostgreSQL 5490, Mailpit 1090 and 8490, the preview 4490 and 3902 (docs/spec/08-devops-architecture.md §1.1).
+3901 and 5392, PostgreSQL 5490, Mailpit 1090 and 8490, the preview 4491 and 3903 (docs/spec/08-devops-architecture.md §1.1).
 
 ## Every change, locally
 
@@ -103,7 +103,7 @@ set it themselves.
 ## The local preview (the production frame)
 
 Owner decision of 2026-12-06: a task that ends with "dev server on a branch" ends with the game behind
-`sk-preview`; the report gives `http://127.0.0.1:4490/preview/`, not the bare port. The bare dev server
+`sk-preview`; the report gives `http://127.0.0.1:4491/preview/`, not the bare port. The bare dev server
 (`pnpm dev`, 5390) stays for tests.
 
 **Start** (dev compose services must run; if not):
@@ -112,20 +112,16 @@ Owner decision of 2026-12-06: a task that ends with "dev server on a branch" end
     pnpm preview
 
 Touches: the database `sbr_preview` on 5490 (made when missing; never the development database), the client
-build in development mode (`apps/web/dist`, so "Test a match" works), the game on 3902 (website mode, base path
-`/games/bingo/`, placeholder secret in `e2e/previewConfig.mjs`) and the stand-in on 4490 (`--testers-only`,
+build in development mode (`apps/web/dist`, so "Test a match" works), the game on 3903 (website mode, base path
+`/games/bingo/`, placeholder secret in `e2e/previewConfig.mjs`) and the stand-in on 4491 (`--testers-only`,
 "Coming soon" on). The game comes up a short while after the stand-in. A second `pnpm preview:game-website`
 fails with EADDRINUSE (the game is already there). It runs until stopped, so start it in the background and
 check within minutes that both ports answer. Verified 2026-12-09.
 
-**A second preview beside a running one** (the old stand-in cannot be stopped, or must stay): other ports and
-an own database through the environment, nothing else changes (`e2e/previewConfig.mjs`):
-
-    SBR_PREVIEW_SITE_PORT=4491 SBR_PREVIEW_GAME_PORT=3903 SBR_PREVIEW_DB=sbr_preview2 pnpm preview > reports/logs/preview-4491.log 2>&1
-
-The stand-in is then `http://127.0.0.1:4491/preview/`, the game on 3903, the data folder
-`sbr-preview-data-3903`. A spec or script that talks to it gets `SBR_PREVIEW_ORIGIN=http://127.0.0.1:4491`.
-Both previews serve the same `apps/web/dist`. Verified 2026-12-12.
+**Bingo's own ports and folder** (owner decision of 2026-12-14: no collisions with other games' sessions on
+this PC): the preview 4491, the game port 3903 (preview and played match), the played match's pictures
+`C:\Users\<you>\sbr-review\play-latest\`. Never another game's port or folder; a port held by someone else is left
+alone. An own database for a held preview: `SBR_PREVIEW_DB=sbr_preview2`.
 
 **A preview that serves the production build** (the way to judge a draw's smoothness; the development
 build is slower and noisier): put `SBR_PREVIEW_PROD=1` in front of the same command
@@ -137,7 +133,7 @@ times of a draw: `reports/logs/draw.ts` style script (rAF intervals, `longtask`,
 through a `MutationObserver` on `[data-sk-fit-scale]`), run without reduced motion: the owner-view helpers
 open their windows with `reducedMotion: 'reduce'`, which switches the draw animation off. Verified 2026-12-12.
 
-**Who is who** (sign in with `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>`):
+**Who is who** (sign in with `http://127.0.0.1:4491/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>`):
 1001 "Preview Admin" (admin area at `#/admin`), 1002 "Preview Tester" (may host and may test), 1003 "Preview
 Member" (plain). The bar above the game switches the member and "Coming soon" without a restart; each browser
 context keeps its own member. The stand-in gives the roles (`--member "Preview Admin:admin"`, `"Preview
@@ -145,7 +141,7 @@ Tester:member:host+tester"`, `e2e/previewStart.mjs`), so nothing is set in the t
 and to see the admin area, sign in as 1001; as 1002 the tester hosts but has no admin area. Not yet verified
 beyond what `e2e/testRoundsPreview.spec.ts` does with the three.
 
-**Addresses** (hash routes, after `http://127.0.0.1:4490/games/bingo/`): `#/host/<CODE>` the host console,
+**Addresses** (hash routes, after `http://127.0.0.1:4491/games/bingo/`): `#/host/<CODE>` the host console,
 `#/match/<CODE>` the player's screen, `#/quicktest` "Test a match" (development build only), `#/admin` the admin
 area. The client has no build badge of its own; tell a stale build by the time of `apps/web/dist/index.html`
 (`ls -l apps/web/dist/index.html`). Not yet verified.
@@ -161,7 +157,7 @@ deleted). `pnpm e2e:preview` plays the test-rounds journey against a running pre
 `playShortRound` in `e2e/testRoundsPreview.spec.ts`. Not yet verified.
 
 **Stop**: Ctrl+C in its terminal; a background start leaves children (tsx, vite, `pnpm`). Stop only what this
-run started: find the PIDs listening on 4490 and 3902 (the output is German, "ABHÖREN")
+run started: find the PIDs listening on 4491 and 3903 (the output is German, "ABHÖREN")
 
     netstat -ano -p tcp
 
@@ -323,6 +319,16 @@ step: `kitLooks(page, '<screen>', dump)` calls `dump` at every look, where it pr
 (`SBR_ACCEPTANCE=1 SBR_E2E_BROWSER=chromium pnpm e2e <spec> --reporter=line`, one screen about 1 minute).
 One part of the full run: `SK_SWEEP_SHARD=1/3 pnpm sweep`. Touches: 3901, 5392, `sbr_e2e`. Verified 2026-12-09.
 
+## The build badge
+
+Before a measurement on a running preview, read which commit it serves (`build.json` beside the client, written only
+by `pnpm preview` and `pnpm play`):
+
+    node e2e/buildCommit.mjs http://127.0.0.1:4491/games/bingo/
+
+It prints the server's game and commit and the working tree's, and exits 1 when they differ: stop there. The played
+match reads it itself before it starts.
+
 ## The played match
 
 What it proves and what Bingo provides: [concepts/played-match.md](concepts/played-match.md). The check for a change
@@ -331,12 +337,12 @@ that can alter a screen; nightly on master by `play.yml`.
 **The run** (every role in the three day windows, animations on; ten to twenty minutes; the script watches for up to
 25, past the kit's 15):
 
-    SK_PLAY_OUT=C:/Users/<you>/sbr-review/play-latest pnpm play > reports/logs/play.log 2>&1
+    pnpm play > reports/logs/play.log 2>&1
 
-Without `SK_PLAY_OUT` the pictures go to `SeasonalPlay/bingo` in the home folder. Open `index.html` there: findings
-first, then the pictures by phase, role and window; `summary.md` and `findings.json` beside it. It never fails for a
-finding. Touches: the throwaway database `sbr_e2e`, the ports 3901 and 5392 (both must be free), the folder (only one
-sk-play made, or an empty one). Run it in the background and check within minutes that it goes on.
+The pictures go to `sbr-review/play-latest` in the home folder (another one: `SK_PLAY_OUT`). Open `index.html` there:
+findings first, then the pictures by phase, role and window; `summary.md` and `findings.json` beside it. Touches: the
+throwaway database `sbr_e2e`, the ports 3903 and 5392 (both must be free: stop only your own processes), the folder
+(only one sk-play made, or an empty one). Run it in the background and check within minutes that it goes on.
 
 **Compared with the run before** (owner decision of 2026-12-13; the kit's own since v0.63.0): sk-play keeps the last
 run of each branch in the folder's `history/`, writes `compare.md` (NEW, GONE, STAYED with role, window and match

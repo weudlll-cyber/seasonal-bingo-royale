@@ -12,6 +12,8 @@
  * Used by:        package.json (play)
  * Spec:           docs/concepts/played-match.md
  */
+import './playPorts.js';
+
 import { defineConfig } from '@playwright/test';
 
 import { CLIENT_URL } from './devStack.js';

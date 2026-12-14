@@ -21,7 +21,7 @@ import type { APIRequestContext, Browser, Frame, Page } from '@playwright/test';
 
 import { pageScrolls, unwantedScroll } from './acceptance/noScroll.js';
 
-export const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? 'http://127.0.0.1:4490';
+export const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? 'http://127.0.0.1:4491';
 export const GAME = `${ORIGIN}/games/bingo/`;
 export const API = `${GAME}api/v1`;
 

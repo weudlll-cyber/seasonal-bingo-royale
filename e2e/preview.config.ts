@@ -4,7 +4,7 @@
  * @brief  Playwright config of the test-rounds spec: the kit's website preview, one browser.
  *
  * Responsibility: runs ./testRoundsPreview.spec in Chromium against a running `sk-preview`
- *                 (SBR_PREVIEW_ORIGIN, default http://127.0.0.1:4490) whose game server runs in
+ *                 (SBR_PREVIEW_ORIGIN, default http://127.0.0.1:4491) whose game server runs in
  *                 website mode on a database of its own, with `--testers-only` and three members:
  *                 an admin, a tester who may host and a member without "May test" (CONTRIBUTING.md
  *                 "Test rounds in the website preview"). It starts nothing itself and is no part

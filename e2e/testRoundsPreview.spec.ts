@@ -15,7 +15,7 @@
  */
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 
-const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? 'http://127.0.0.1:4490';
+const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? 'http://127.0.0.1:4491';
 const GAME = `${ORIGIN}/games/bingo/`;
 const API = `${GAME}api/v1`;
 const ADMIN = 1001;

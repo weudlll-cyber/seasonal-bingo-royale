@@ -17,11 +17,32 @@
 /// <reference types="vitest/config" />
 import { themeInit } from '@seasonal/kit/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 // pnpm dev's ports; the browser tests name their own (e2e/playwright.config.ts).
 const PORT = Number(process.env['SBR_WEB_PORT'] ?? 5390);
 const SERVER = 'http://127.0.0.1:' + (process.env['SBR_API_PORT'] ?? '3900');
+// The build badge's commit, set only by the preview and the played match (e2e/buildCommit.mjs).
+const COMMIT = process.env['SBR_BUILD_COMMIT'];
+
+// build.json beside the client, "which game and which commit is this server's build": what a
+// measurement reads first (owner decision of 2026-12-14, docs/HOW-TO-CHECK.md). Never set for the
+// image, which has no such file.
+function buildBadge(commit: string): Plugin {
+  const body = JSON.stringify({ game: 'bingo', commit });
+  return {
+    name: 'sbr-build-badge',
+    configureServer(server) {
+      server.middlewares.use('/build.json', (_request, response) => {
+        response.setHeader('content-type', 'application/json');
+        response.end(body);
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'build.json', source: body });
+    },
+  };
+}
 
 export default defineConfig({
   // Relative asset paths: one build serves at "/" or under "/games/bingo/" (09 §1).
@@ -29,7 +50,7 @@ export default defineConfig({
   // Each port its own pre-bundle cache: a test run never rewrites a running dev server's.
   cacheDir: 'node_modules/.vite' + (PORT === 5390 ? '' : '-' + String(PORT)),
   // themeInit: the kit's early theme script as theme-init.js (index.html), served and built.
-  plugins: [react(), themeInit()],
+  plugins: [react(), themeInit(), ...(COMMIT === undefined ? [] : [buildBadge(COMMIT)])],
   server: {
     host: '127.0.0.1',
     port: PORT,

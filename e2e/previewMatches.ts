@@ -17,7 +17,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { QuickTestResult } from '@sbr/contracts';
 
-const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? 'http://127.0.0.1:4490';
+const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? 'http://127.0.0.1:4491';
 const BASE = `${ORIGIN}/games/bingo`;
 const PLAYERS = 20;
 // A royale ends long before this; past it something is wrong.
