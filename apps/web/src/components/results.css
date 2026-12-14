@@ -246,6 +246,11 @@
   box-shadow: inset 3px 0 0 var(--sk-color-autumn);
 }
 
+/* "draw 36 (B 11)" stays one piece. */
+.prize-decided {
+  white-space: nowrap;
+}
+
 .prize-name {
   font-weight: var(--sk-font-weight-strong);
 }

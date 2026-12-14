@@ -177,8 +177,9 @@
   grid-template-columns: minmax(min-content, 1.3fr) minmax(0, 1fr);
 }
 
-/* The host's result has the list alone across the page: a row no wider than it reads, so a name
-   and its points are not at the two ends of the window. */
-.wide-console--result .final-list {
-  max-width: 48rem;
+/* The placings stand in the first column, the prizes and the log beside them: the plain console's
+   `.host-end` spans every column (../host/host.css), which here gave rows across the whole page,
+   name and points at its two ends, and the prizes below them (fault of 2026-12-14). */
+.wide-console--result > .host-end {
+  grid-column: 1;
 }
