@@ -9,7 +9,8 @@
  *                 stays visible on its own colour, and screen readers read the season either way
  *                 (owner decision of 2026-12-06). On a small read-only card (CardGrid) the icon is a
  *                 badge of its own beside the number, never inside the ring's line (2026-12-06,
- *                 evening).
+ *                 evening). A cell of the server's stand-in card (value 0, sent until the round's card is
+ *                 there) is empty (played match of 2026-12-14).
  * Depends on:     @testing-library/react, ./OwnerCard (TapGrid), ../types
  * Spec:           docs/spec/01-game-design.md §4, §13
  */
@@ -69,5 +70,20 @@ describe('a season cell on a small read-only card', () => {
       expect(screen.getAllByRole('img', { name: 'Spring' }).length).toBeGreaterThan(0);
       cleanup();
     }
+  });
+});
+
+describe('a card that has not arrived', () => {
+  it('is an empty grid, never a grid of zeros', () => {
+    const empty: Card = {
+      cells: card.cells.map((c) => (c.kind === 'number' ? { ...c, value: 0 } : c)),
+      seasonCells: null,
+    };
+    render(<CardGrid accountId="bot" card={empty} marks={[]} />);
+    expect(screen.queryByText('0')).toBeNull();
+    cleanup();
+    // Its buttons are named too.
+    render(<TapGrid card={empty} marks={[]} lastTapped={null} onTap={() => undefined} />);
+    expect(screen.getByTestId('owner-cell-0').getAttribute('aria-label')).toBe('no number yet');
   });
 });

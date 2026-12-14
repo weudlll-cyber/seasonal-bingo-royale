@@ -12,6 +12,9 @@
  *                 decision of 2026-12-06, evening); the badge stands beside the number's own box
  *                 (`.cell-num`), never over a digit (owner finding of 2026-12-07).
  *                 Colours come from the live card's --cell-* values, else the theme tokens.
+ *                 Until a round's card is there the server sends a stand-in with 0 in every
+ *                 cell (apps/server/src/view/clientView.ts, EMPTY_CARD): no number is 0, so
+ *                 such a cell is empty (`isUndealt`), never a grid of zeros (2026-12-14).
  * Depends on:     react, ./SeasonIcon, ./SeasonShape (the badge's plain shape), ../types
  * Used by:        ./OwnerCard, ./CardGrid
  * Spec:           docs/spec/01-game-design.md §3a, §4, §13
@@ -82,7 +85,12 @@ export function CellFace({
   );
 }
 
+export function isUndealt(cell: Card['cells'][number]): boolean {
+  return cell.kind === 'number' && cell.value === 0;
+}
+
 function numberText(cell: Card['cells'][number]): string {
+  if (isUndealt(cell)) return '';
   return cell.kind === 'number' ? String(cell.value) : '?';
 }
 
