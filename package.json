@@ -8,6 +8,11 @@
   "engines": {
     "node": ">=22"
   },
+  "seasonalKit": {
+    "game": "bingo",
+    "port": 4491,
+    "folder": "sbr-review/play-latest"
+  },
   "scripts": {
     "dev": "pnpm --parallel --filter @sbr/server --filter @sbr/web run dev",
     "lint": "eslint . --max-warnings 0",
@@ -37,7 +42,7 @@
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.64.1",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.0",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.1",
     "@sbr/contracts": "workspace:*",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",

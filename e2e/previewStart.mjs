@@ -6,7 +6,8 @@
  * Responsibility: the owner's local view is the production frame (owner decision of 2026-12-06):
  *                 builds the client in development mode ("Test a match" works here too), makes the preview database `sbr_preview` when it is missing,
  *                 starts the game in website mode (./previewGame.mjs, port 3903) and the kit's
- *                 `sk-preview` in front of it (port 4491) with the three members the preview
+ *                 `sk-preview` in front of it (the port of package.json's kit entry, 4491) with the
+ *                 three members the preview
  *                 tests use (1001 admin, 1002 tester who may host, 1003 member) and "Coming soon"
  *                 on; the button on `/preview/` switches it (kit v0.53.0). Prints the address to
  *                 open. Stops both with Ctrl+C. The development database is never used.
@@ -16,11 +17,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 
-import { headCommit } from './buildCommit.mjs';
-import { GAME_PORT, PREVIEW_DB, PROXY_SECRET, SITE_PORT } from './previewConfig.mjs';
-
-// The client built below names it in build.json (the build badge).
-process.env.SBR_BUILD_COMMIT = headCommit();
+import { GAME_PORT, PREVIEW_DB, PROXY_SECRET } from './previewConfig.mjs';
 
 // One fixed command line through the shell (pnpm and docker are .cmd/.exe files on Windows);
 // nothing is escaped because nothing comes from outside.
@@ -49,7 +46,7 @@ const children = [
       'pnpm exec sk-preview --slug bingo',
       `--app http://127.0.0.1:${String(GAME_PORT)}`,
       '--secret-header X-Sbr-Proxy-Secret --secret-env SBR_WEBSITE_PROXY_SECRET',
-      `--port ${String(SITE_PORT)} --testers-only`,
+      '--testers-only',
       '--member "Preview Admin:admin"',
       '--member "Preview Tester:member:host+tester"',
       '--member "Preview Member:member"',

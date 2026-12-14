@@ -696,3 +696,20 @@ rolling number, a newly listed longer name, wider figures), and no fit runs for 
 arena's box keeps its size. Repaired in Bingo at the cause (arena-look.md "What a draw may not change"). Kit
 findings: the fit does not run again when content inside its box grows without changing the box's size; without
 `self` it does not see a column's content past a column that ends short of the box.
+
+## 35. v0.63.1 adopted, from v0.63.0 (branch `fix/kit-0.57.1`, 2026-12-14)
+
+Tag v0.63.1 (kit master 75d1e20); `pnpm install --no-frozen-lockfile` after the four pins, no errors; typecheck
+green; `pnpm audit --audit-level high` clean (4 moderate). Followed: the kit's DELIVERY "v0.63.1 sessions and
+names", CHANGELOG [0.63.1] and HANDBOOK "Ports and folders of a game".
+
+| Change (kit)                                               | Bingo                                                                                                                        |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Each game's port and folder in `package.json` (K178)       | `seasonalKit`: bingo, 4491, `sbr-review/play-latest`. `pnpm preview` drops `--port`; `SBR_PREVIEW_SITE_PORT` is gone.        |
+| The server's build badge, `buildStamp` (K178)              | In `apps/web/vite.config.ts`; Bingo's own `build.json` badge is deleted, `e2e/buildCommit.mjs` only reads the kit's by hand. |
+| A shortened name keeps 10 characters (K177)                | Bingo uses neither `ChatDock` nor `.sk-plain-list`; its own lists hold the rule since 2026-12-14.                            |
+| Four probe checks offer the page a break (kit BACKLOG 171) | Taken as it is.                                                                                                              |
+
+**One port where Bingo has two.** The kit's table names 5392 (the test client) for Bingo, and the same entry sets the
+preview's port, which the owner fixed at 4491 (2026-12-14). The entry says 4491; `e2e/play.spec.ts` hands sk-play the
+test client's port as its own config.

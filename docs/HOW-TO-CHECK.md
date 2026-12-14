@@ -328,13 +328,16 @@ One part of the full run: `SK_SWEEP_SHARD=1/3 pnpm sweep`. Touches: 3901, 5392, 
 
 ## The build badge
 
-Before a measurement on a running preview, read which commit it serves (`build.json` beside the client, written only
-by `pnpm preview` and `pnpm play`):
+Before a measurement on a running preview, read which commit it serves (the `sk-build` tag of its page, written
+into every client by the kit's `buildStamp`):
 
     node e2e/buildCommit.mjs http://127.0.0.1:4491/games/bingo/
 
-It prints the server's game and commit and the working tree's, and exits 1 when they differ: stop there. The played
-match reads it itself before it starts.
+It prints the server's game and commit and the working tree's, and exits 1 when they differ: stop there. sk-play and
+sk-compare read it themselves before they measure. The badge says nothing of uncommitted changes; the command does.
+
+The kit reads Bingo's game, port and folder from `seasonalKit` in `package.json` (kit v0.63.1): the preview listens
+on that port (4491), and the played match passes its own test port.
 
 ## The played match
 
@@ -375,7 +378,7 @@ Verified 2026-12-12 on the test server.
 
 `--run` must name the spec file (or give `--capture <files>`): without either the run is refused before anything
 is cloned. Touches: a plain clone of `--base` under the temp folder (never a git worktree), the test server and
-database of `pnpm compare` (3901, 5392, `sbr_e2e`), pictures in `--root` (default `C:\Users\<owner>\SeasonalCompare\bingo\<kit
+database of `pnpm compare` (3901, 5392, `sbr_e2e`), pictures in `--root` (default `C:\Users\<owner>\sbr-review\play-latest-compare\bingo\<kit
 version>\`). Time: the build twice plus two capture runs, about 20 min. Output: the folder and the count of
 changed screens. After the merge, delete the folder (only folders with the `.sk-compare` marker are deleted):
 
