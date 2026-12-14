@@ -53,11 +53,20 @@
   margin-bottom: var(--last-row);
 }
 
-/* Beside a player's card the row stands right of the drum, so the column says it needs that room:
-   the drawing, the gap, five of the smallest balls and their four gaps (./arenaLook.css). Without
-   it the five places shrank into ovals at 1279x663 (played match of 2026-12-14). */
+/* The ball stands beside the drum in a box that reports nothing of its own (the container above),
+   so every column says it needs that room: the drawing, the gap and the smallest ball. Without it a
+   larger fit left the console's column narrower than that and the ball lay over the controls (played
+   match of 2026-12-14). Beside a player's card "Last numbers" stand there too: five of the smallest
+   balls and their four gaps (./arenaLook.css), or the five places shrank into ovals (the same day). */
+.arena-look.wide .arena-ball {
+  --ball-least: calc(2.5 * var(--u));
+  --slot-least: var(--ball-least);
+
+  min-width: calc(2 * var(--g) + var(--sk-space-1) + var(--slot-least));
+}
+
 .wide-grid:has(.own-cards) .arena-ball {
-  min-width: calc(2 * var(--g) + var(--sk-space-1) + 5 * var(--last-min) + 1.4 * var(--u));
+  --slot-least: max(var(--ball-least), calc(5 * var(--last-min) + 1.4 * var(--u)));
 }
 
 .arena-machine-slot {
@@ -92,10 +101,7 @@
 /* The ball fills the room beside the drawing (a few pixels left for the speed-window bar under
    it). */
 .arena-look.wide .wide-left .arena-machine-slot .ball:not(.ball--empty) {
-  --ball-size: max(
-    calc(2.5 * var(--u)),
-    min(var(--slot-w), calc(var(--g) * 1.285 - 0.75 * var(--u)))
-  );
+  --ball-size: max(var(--ball-least), min(var(--slot-w), calc(var(--g) * 1.285 - 0.75 * var(--u))));
 }
 
 /* A screen without the player's own card (a watcher's, the host's) gives the cards and the

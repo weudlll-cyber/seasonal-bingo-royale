@@ -592,7 +592,8 @@ listed.
 | Ball under the drum (`game/ballMachine.css`)                    | with the drum                      | never under the plain ball (`--ball-today`, 5.5 u on a wide page)             |
 | Flying ball (`game/ballFlight.css`, `--ball-from`)              | grows as it rolls                  | from 0.12 of the big ball (the drum ball's size) to the big ball              |
 | "Last numbers" balls (`--last-ball`)                            | with the column's width            | their own two lines of text up to 2.5 u                                       |
-| A player's left column (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and five of the smallest balls                  |
+| A column with the ball (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and the smallest ball (2.5 u)                   |
+| A player's left column (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and five of the smallest "Last numbers" balls   |
 | A name in the wide standings (`--name-floor`, `widePanels.css`) | with the column                    | 0.6 em a letter of the longest name of all players; the name is never cut     |
 | The points in the wide standings (`--note-floor`)               | with the column                    | 0.65 em a digit of the highest points, and 2 em                               |
 | Own card's cells (`game/wideCards.css`, `liveCard.css`)         | with the fit                       | never under 44 px; the number never under the text floor                      |
