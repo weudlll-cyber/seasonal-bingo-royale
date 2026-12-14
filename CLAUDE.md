@@ -98,6 +98,10 @@ Owner decision of 2026-12-12, for every game (kit HANDBOOK "A played match prove
   commit and line and rework that change so the old and the new fault are both fixed, with no second patch on top.
   The report gives the NEW/GONE/STAYED table of each run and the cause of every NEW finding. The owner tests only a
   state whose last run has no NEW finding and no known fault at the owner's window.
+- The owner decides on every NEW finding, each time anew. Findings taken while rows move are shown to the owner,
+  never counted or dropped by a rule (owner decision of 2026-12-14).
+- Refit freezes are fixed at their cause in the kit (v0.64.0, kit K180), with no Bingo workaround (owner decision
+  of 2026-12-14).
 
 - Bingo's own ports and folder (owner decision of 2026-12-14, so game sessions on this PC never collide): the
   preview 4491, the game port 3903, the played match's pictures `C:\Users\<owner>\sbr-review\play-latest\`. Never

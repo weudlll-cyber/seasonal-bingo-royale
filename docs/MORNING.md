@@ -1,8 +1,15 @@
 # Morning sheet
 
+## Owner decisions of 2026-12-14 (recorded before any further fix)
+
+- **Refit freezes** are fixed at their cause in the kit (v0.64.0, kit K180), with no Bingo workaround. This answers the first open question of the day task below.
+- **NEW findings:** the owner decides on every one, each time anew. Findings taken while rows move are shown to the owner, never counted or dropped by a rule. This answers the second open question below.
+
+Waiting: kit v0.64.0 is not released (newest tag v0.63.2), and the planner's note with the working routine and the merge condition has not arrived. Nothing is adopted or merged yet.
+
 ## Day task of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
 
-**Not ready for the owner's test, by the rule:** the played match on the head below reports 21 NEW findings, 15 of them at the 150 % windows, and the refits still freeze the drum about five times a round ("Refit side effects"). In all pictures I found no fault at rest. The preview is up if you want to look anyway.
+**Not ready for the owner's test, by the rule:** the played match on the head below reports 21 NEW findings, 15 of them at the 150 % windows, and the refits still freeze the drum about five times a round ("Refit side effects"). The first look, at reduced sheets, found no fault at rest; a later full-size pass over all 168 pictures found several, so that statement was wrong. The preview is up if you want to look anyway.
 
 **Kit:** v0.63.2 adopted (kit-adoption §36). v0.63.1 was taken first and replaced; the last played match ran on v0.63.2. CI on 138d04c: passed (CI and CodeQL).
 
