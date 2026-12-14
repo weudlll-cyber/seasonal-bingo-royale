@@ -11,13 +11,12 @@
  *                 (D15) stays above it. In the wide form (owner decision of 2026-11-28) a
  *                 card's head line reads "Title · lead" with Previous and Next at its right, the
  *                 step shows as dots under the card, every card of the pause takes the height of
- *                 the tallest, and the countdown is the screen's head row's. Motion is a fade
- *                 that switches off under
- *                 prefers-reduced-motion. Fun only: it shows what the server sent and changes
- *                 nothing.
+ *                 the tallest, and the countdown is the screen's head row's. A card shows at
+ *                 once, with no entrance motion: a fade from nothing left the box empty under
+ *                 its title for its first moments (played match of 2026-12-14). Fun only: it
+ *                 shows what the server sent and changes nothing.
  * Depends on:     react, @sbr/contracts (types), ../playback (types), ../shell/session
- *                 (useScreens, the card time), ../useReducedMotion,
- *                 ../shell/session, ./interludePlan, ./InterludeCards, ./labels,
+ *                 (useScreens, the card time), ./interludePlan, ./InterludeCards, ./labels,
  *                 ./interlude.css
  * Used by:        ./ArenaNotice, ./WideArena, ../host/HostConsole, ../host/WideConsole, ../components/Playback (Test a match)
  * Spec:           docs/spec/01-game-design.md §7 (D14, D20), §13
@@ -26,7 +25,6 @@ import type { RoundRecap } from '@sbr/contracts';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 
 import type { PlaybackView } from '../playback.js';
-import { useReducedMotion } from '../useReducedMotion.js';
 import { planInterlude, type InterludePlan, type Pause } from './interludePlan.js';
 import { RecapCardBody } from './InterludeCards.js';
 import {
@@ -63,7 +61,6 @@ interface InterludeProps {
 // Mount it with `key={recap.roundIndex}`: a new round's recap starts at its first card.
 export function Interlude(props: InterludeProps): ReactElement {
   const { recap, pause, nextRoundAt, me, compact = false } = props;
-  const reduced = useReducedMotion();
   // The time left counts from when the interlude appeared; the cards follow the recap, which
   // can grow while it is on screen (the cut may come in a later fetch than the round's end).
   const [shownAt] = useState(() => Date.now());
@@ -94,11 +91,7 @@ export function Interlude(props: InterludeProps): ReactElement {
           {recapStep(index, plan.cards.length)}
         </span>
       </header>
-      <div
-        key={card}
-        className={`interlude-card${reduced ? '' : ' sbr-anim-fade'}`}
-        data-testid={`interlude-card-${card}`}
-      >
+      <div key={card} className="interlude-card" data-testid={`interlude-card-${card}`}>
         <RecapCardBody card={card} recap={recap} me={me} />
       </div>
       <nav className="sbr-row interlude-nav" aria-label="Recap cards">
@@ -120,7 +113,6 @@ interface CompactProps {
 // Every card lies in the same place, only the current one shown, so the box keeps the height
 // of the tallest card of this pause.
 function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactElement {
-  const reduced = useReducedMotion();
   const card = plan.cards[index] ?? 'facts';
   return (
     <section
@@ -141,7 +133,7 @@ function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactEle
           return (
             <div
               key={each}
-              className={`interlude-card${i === index && !reduced ? ' sbr-anim-fade' : ''}`}
+              className="interlude-card"
               data-testid={i === index ? `interlude-card-${each}` : undefined}
               data-current={i === index}
               aria-hidden={i === index ? undefined : true}
