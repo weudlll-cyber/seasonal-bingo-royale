@@ -16,23 +16,16 @@
  *                 of the points (`--name-floor`, `--note-floor`, from all players): which names
  *                 and figures are listed changes from draw to draw, the column must not.
  * Depends on:     react, @seasonal/kit/react (useScrollHint), ./RankRow, ./useRankMoves, ../playback, ../shell/session (useScreens),
- *                 ../types,
+ *                 ./useOwnRowPinned, ../types,
  *                 ./matchSide.css
  * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23, D24), docs/spec/15-implementation-plan.md WP-08
  */
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactElement,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { CountUp } from './CountUp.js';
 import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
+import { useOwnRowPinned } from './useOwnRowPinned.js';
 import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
@@ -63,7 +56,7 @@ export function Standings(props: StandingsProps): ReactElement {
   const shown = view.standings.filter((p, i) => i < rows || p.isOwner);
   const firstOut = shown.findIndex((p) => p.eliminated);
   const own = shown.find((p) => p.isOwner);
-  const { list, pinned } = useOwnRowOutOfView();
+  const { list, pinned } = useOwnRowPinned();
   useScrollHint(list);
   useWholeRows(list);
   const row = (player: PlayerView, pin = false) => (
@@ -128,56 +121,6 @@ function rowFloors(players: readonly PlayerView[]): CSSProperties {
     '--name-floor': `${(longest * EM_PER_LETTER).toFixed(1)}em`,
     '--note-floor': `${(digits * EM_PER_DIGIT + EM_OF_UNIT).toFixed(2)}em`,
   } as CSSProperties;
-}
-
-// Whether the viewer's row lies outside the visible part of the scrolling list.
-function useOwnRowOutOfView(): {
-  readonly list: RefObject<HTMLOListElement | null>;
-  readonly pinned: boolean;
-} {
-  const list = useRef<HTMLOListElement>(null);
-  const [pinned, setPinned] = useState(false);
-  useEffect(() => {
-    const root = list.current;
-    const target = root?.querySelector('.rank-row.is-own');
-    // Test DOMs (jsdom) have no IntersectionObserver or ResizeObserver; every browser has.
-    if (root == null || target == null || typeof IntersectionObserver === 'undefined') {
-      setPinned(false);
-      return undefined;
-    }
-    const watch = new IntersectionObserver(
-      ([entry]) => {
-        setPinned((entry?.intersectionRatio ?? 1) < 0.99);
-      },
-      { root, threshold: [0, 0.99, 1] },
-    );
-    watch.observe(target);
-    // The pin takes its strip from the list, so the list can scroll only because the pin is on
-    // (after a window grew: 413 px of rows in the 380 px the pin leaves, 421 px without it). The
-    // list's size is read when it changes and the pin goes when the rows fit without it; the
-    // state is written in the next frame, outside the observer's delivery (no loop notice).
-    let frame = 0;
-    const resize =
-      typeof ResizeObserver === 'undefined'
-        ? null
-        : new ResizeObserver(() => {
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
-              const strip = root.parentElement?.querySelector('.rank-pinned');
-              const stripHeight = strip?.getBoundingClientRect().height ?? 0;
-              if (stripHeight > 0 && root.scrollHeight <= root.clientHeight + stripHeight + 1) {
-                setPinned(false);
-              }
-            });
-          });
-    resize?.observe(root);
-    return () => {
-      cancelAnimationFrame(frame);
-      resize?.disconnect();
-      watch.disconnect();
-    };
-  });
-  return { list, pinned };
 }
 
 interface RowProps {

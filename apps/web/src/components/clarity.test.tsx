@@ -214,17 +214,12 @@ describe('grouped standings (D23)', () => {
 
 describe('the standings rows (D24)', () => {
   it('keeps the own row in the strip below the list on one line: the out badge, the long text as its name', () => {
-    // The list has the own row out of view: the observer reports no part of it.
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        constructor(private readonly callback: (e: { intersectionRatio: number }[]) => void) {}
-        observe(): void {
-          this.callback([{ intersectionRatio: 0 }]);
-        }
-        disconnect(): void {}
-      },
-    );
+    // The list has the own row out of view: rows of 40 px in a list that shows none, with more
+    // content than it holds (a test's DOM lays nothing out).
+    const sizes = { offsetTop: 0, offsetHeight: 40, scrollHeight: 500 };
+    for (const [name, value] of Object.entries(sizes)) {
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => value });
+    }
     try {
       render(<Standings result={result} view={playbackAt(result, 13)} />);
       const pinned = screen.getByTestId('own-row-pinned');
@@ -234,7 +229,7 @@ describe('the standings rows (D24)', () => {
       );
       expect(pinned.textContent).toContain('10 pts');
     } finally {
-      vi.unstubAllGlobals();
+      for (const name of Object.keys(sizes)) Reflect.deleteProperty(HTMLElement.prototype, name);
     }
   });
 
