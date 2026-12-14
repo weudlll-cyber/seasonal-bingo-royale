@@ -16,8 +16,8 @@
  *                 (../components/PlayerFigure, 2026-12-08). Remounted per code.
  * Depends on:     react, ../playback (types), ../components/* (ScrollBox, PlayerFigure), ./useLiveMatch,
  *                 ./useLanding, ./ArenaBall, ./ArenaCards, ./ArenaNotice, ./AwaySummary,
- *                 ./CurrentBall, ./HostLink, ./LastNumbers, ./WaitingRoom, ./MatchCancelled,
- *                 ./WideArena, ./WideBall (plainFeed), ./labels,
+ *                 ./HostLink, ./LastNumbers, ./WaitingRoom, ./MatchCancelled,
+ *                 ./WideArena, ./labels,
  *                 ./liveTypes (type), ../league/playerHref,
  *                 @seasonal/kit/react (useDockView), ./arena.css, ./game.css
  * Used by:        ../shell/AppShell; BallAndNumbers also by ../host/HostConsole
@@ -25,7 +25,6 @@
  */
 import { useState, type ReactElement } from 'react';
 
-import { DrawTicker } from '../components/DrawTicker.js';
 import { inPlay, OwnerStatusFor } from '../components/OwnerArea.js';
 import { PatternsPanel } from '../components/PatternsPanel.js';
 import { FiguresProvider } from '../components/PlayerFigure.js';
@@ -40,7 +39,6 @@ import { OwnCards, Watching } from './ArenaCards.js';
 import { ArenaNotice } from './ArenaNotice.js';
 import { AwaySummary, useAwaySummary } from './AwaySummary.js';
 import { ArenaBall } from './ArenaBall.js';
-import { CurrentBall } from './CurrentBall.js';
 import { HostLink } from './HostLink.js';
 import { progressText, rulesLine, runningBadge } from './labels.js';
 import { LastNumbers } from './LastNumbers.js';
@@ -50,7 +48,6 @@ import { useLiveLanding, type BallFeed } from './useLanding.js';
 import { useLiveMatch, type LiveState } from './useLiveMatch.js';
 import { WaitingRoom } from './WaitingRoom.js';
 import { WideArena, type WideArenaProps } from './WideArena.js';
-import { plainFeed } from './WideBall.js';
 import './arena.css';
 import './game.css';
 import './arenaLook.css';
@@ -177,7 +174,7 @@ function Arena(props: WideArenaProps): ReactElement {
 }
 
 // The current number, the drawn numbers and the newest event lines (the whole log one
-// click away); the host console shows the same.
+// click away); the host's narrow console shows the same.
 export function BallAndNumbers({
   result,
   view,
@@ -188,40 +185,31 @@ export function BallAndNumbers({
   readonly view: PlaybackView;
   // The ball's draws, the newest one while it is on its way, and how it arrives (./useLanding).
   readonly ball: BallFeed;
-  // The match, for the arena's ball machine; none on the host console.
-  readonly match?: Pick<MatchSummary, 'settings' | 'mode'>;
+  // The match, for the arena's ball machine.
+  readonly match: Pick<MatchSummary, 'settings' | 'mode'>;
 }): ReactElement {
   // Automatic marking (asynchronous matches, 01 §6, §11) has no taps: no speed window.
   const tapping = result.markingMode !== 'auto';
   return (
     <>
       <div className="arena-ball">
-        {match === undefined ? (
-          <CurrentBall
-            {...plainFeed(ball)}
-            speedWindowMs={result.speedWindowMs}
-            showWindow={tapping}
-            roundOver={view.roundOver}
-            finished={view.finished}
-          />
-        ) : (
-          <ArenaBall
-            match={match}
-            ball={ball}
-            speedWindowMs={result.speedWindowMs}
-            showWindow={tapping}
-            roundOver={view.roundOver}
-            finished={view.finished}
-          />
-        )}
+        <ArenaBall
+          match={match}
+          ball={ball}
+          speedWindowMs={result.speedWindowMs}
+          showWindow={tapping}
+          roundOver={view.roundOver}
+          finished={view.finished}
+        />
       </div>
       <div className="arena-ticker">
-        <Numbers
-          result={result}
-          view={view}
-          ball={ball}
-          tapping={tapping}
-          arena={match !== undefined}
+        {/* The big spot takes the next ball at once, so the row takes the one before it. */}
+        <LastNumbers
+          draws={view.drawsSoFar}
+          speedWindowMs={result.speedWindowMs}
+          showWindow={tapping && !view.finished}
+          paused={view.roundOver && !view.finished}
+          onTheWay={!ball.arrival.landed}
         />
       </div>
       <div className="arena-events">
@@ -229,26 +217,6 @@ export function BallAndNumbers({
       </div>
     </>
   );
-}
-
-// The drawn numbers: the arena's "Last numbers" row, else the plain ticker.
-function Numbers(props: {
-  readonly result: LiveState['view'];
-  readonly view: PlaybackView;
-  readonly ball: BallFeed;
-  readonly tapping: boolean;
-  readonly arena: boolean;
-}): ReactElement {
-  const { view } = props;
-  const row = {
-    draws: view.drawsSoFar,
-    speedWindowMs: props.result.speedWindowMs,
-    showWindow: props.tapping && !view.finished,
-    paused: view.roundOver && !view.finished,
-  };
-  if (!props.arena) return <DrawTicker {...row} />;
-  // The big spot takes the next ball at once, so the row takes the one before it.
-  return <LastNumbers {...row} onTheWay={!props.ball.arrival.landed} />;
 }
 
 // Title, progress (stage, round, draw), host link and LIVE; the rules line follows it.

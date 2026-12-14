@@ -160,7 +160,6 @@ function Round({ live, view, ball }: Seen & { readonly ball: BallFeed }): ReactE
           view={view}
           ball={ball}
           tapping={live.view.markingMode !== 'auto'}
-          last={10}
           match={live.match}
         />
         {/* The round's patterns as a compact list: who reached each first, and on which draw;

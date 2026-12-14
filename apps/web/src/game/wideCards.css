@@ -4,7 +4,7 @@
  * @brief  The ball, the newest numbers and the cards of the wide match screens (owner decisions
  *         of 2026-11-28 and 2026-11-30).
  *
- * Responsibility: the left column's ball and two rows of numbers; the player's own card, its
+ * Responsibility: the left column's ball; the player's own card, its
  *                 cells never under the kit's touch target; the four watched cards, two by two (or
  *                 four across), all one size, and a followed card alone. Every size is a fixed number of the screen's unit `--u`
  *                 on the kit's fit (./wideBase.css, kit rule K155 of 2026-12-08): no size of the
@@ -17,7 +17,7 @@
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "Scaling rules"
  */
 
-/* The left column: the ball, the newest numbers in two rows. */
+/* The left column: the ball. */
 .wide-left .arena-ball .ball {
   --ball-today: calc(5.5 * var(--u));
   --ball-size: var(--ball-today);
@@ -25,16 +25,6 @@
 
 .wide-left .arena-ball {
   align-self: center;
-}
-
-.wide-left .arena-ticker .draw-ticker {
-  max-height: calc(2 * max(var(--sk-floor-row), calc(1.75 * var(--u))) + 0.5 * var(--u));
-  overflow: hidden;
-}
-
-.wide .arena-ticker .draw-ticker > * {
-  height: max(var(--sk-floor-row), calc(1.75 * var(--u)));
-  line-height: max(var(--sk-floor-row), calc(1.55 * var(--u)));
 }
 
 /* The ball's number takes the lead step: it stays inside the ball at every scale. */

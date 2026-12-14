@@ -166,7 +166,6 @@ function RoundLeft(seen: Seen): ReactElement {
         result={live.view}
         view={view}
         tapping={tapping}
-        last={5}
         ball={seen.ball}
         match={live.match}
       />

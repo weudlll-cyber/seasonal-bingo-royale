@@ -46,7 +46,7 @@ describe.each([
     'a wide screen',
     (flying: boolean) => {
       const { view, ball } = screenAt(flying);
-      return <WideBall result={result} view={view} ball={ball} tapping last={5} match={match} />;
+      return <WideBall result={result} view={view} ball={ball} tapping match={match} />;
     },
   ],
   [

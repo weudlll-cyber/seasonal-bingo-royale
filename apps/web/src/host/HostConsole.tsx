@@ -179,8 +179,10 @@ function HostLive({
       ) : null}
       {/* Ball, drawn numbers and the newest lines beside the controls; the standings in
           a bounded panel beside both (host.css). */}
-      <section className="host-play">
-        <BallAndNumbers result={result} view={view} ball={ball} />
+      {/* The arena's look, as on every other screen: without it the ball was amber for every letter
+          and the numbers plain chips (played match of 2026-12-14). */}
+      <section className="host-play arena-look">
+        <BallAndNumbers result={result} view={view} ball={ball} match={live.match} />
       </section>
       <ScrollBox as="section" className="host-controls">
         <FinalNotice result={result} view={view} />
