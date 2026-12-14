@@ -1,5 +1,130 @@
 # Morning sheet
 
+## Night task of 2026-12-13/14 (branch `fix/kit-0.57.1`, draft PR #101)
+
+**Not ready for the owner's test, by the rule's letter:** the last played match still reports 10 NEW findings, 3 of them at the 150 % windows, and the sweep shows a new one at 1024x600 (spectator, website mode, "Sweep" below). All 10 of the match were caught while rows were moving; in the pictures I found no fault at rest at 1280x630 or 1279x663. They come from the probe measuring a gliding row (Kit finding 1), so a run without NEW findings depends on chance until the kit changes that. The preview below is up if you want to look anyway.
+
+**Kit:** v0.63.0 adopted (kit-adoption §34). v0.63.1 was not released by 04:12 (asked every 30 minutes for two hours); the night ended on v0.63.0.
+
+### Owner's test
+
+- **Address:** `http://127.0.0.1:4491/preview/` (game on 3903, database `sbr_preview2`), the **production** client of this branch's code. Reload with Ctrl+F5 if the page was open before. The build badge is in the final message of the night.
+- **Sign in:** `http://127.0.0.1:4491/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>` with **1001** Preview Admin, **1002** Preview Tester, **1003** Preview Member.
+- **Two held matches** (sign in as 1002; the host draws, so each screen stays until you act): **in a round** `http://127.0.0.1:4491/games/bingo/#/match/2M9TTX` (host console `#/host/2M9TTX`); **end of a round** `http://127.0.0.1:4491/games/bingo/#/match/FZDJKB` (host console `#/host/FZDJKB`; "Next round" goes on).
+- **Which window:** your 150 % window (1280x630 or 1279x663).
+- **What to look at:** the watched cards and "Top of the round" between rounds (nothing over anything), long names, "✓ first:" on one line, the host console's "Patterns reached", no sideways page scroll on the console, the ball row.
+- **Known open points:** rows while the standings reorder are measured as findings by the probe (below); the lobby and the ranked lists scroll where allowed.
+
+### What was repaired, each at its cause
+
+Places repaired more than once before tonight: docs/notes/repair-audit-2026-12-13.md (one cause, one solution per place).
+
+| Fault (as seen at the 150 % windows)                                                  | Cause                                                                                    | Repair                                                                                                                                                                | Commit           |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Watched cards over "Top of the round"                                                 | a fixed maximum for the cards' column, and a wrap rule that squeezed the recap           | the news column is never under its content, the cards take what is left                                                                                               | a2476d8, 58445a0 |
+| Words one letter per line or past their box ("✓ first:", "pts", points)               | grids between a column and its words that report no least width                          | one rule for all of them (`wideColumns.css`)                                                                                                                          | a2476d8          |
+| Points below zero while rolling                                                       | the frame time could be older than the roll's start                                      | the roll is clamped between its two values (already in 83b163d)                                                                                                       | 83b163d          |
+| Right column cut at 0:32                                                              | the column grew after the fit (rolling number, longer name, wider figures)               | the standings hold their least widths from the start, a rolling number holds its final width                                                                          | 6175f8b          |
+| "Last numbers" balls ovals, watched names 1 px cut                                    | the player's column gave the balls less than their text; line box under the glyphs       | their least width from their font; padding on the name                                                                                                                | 881189b          |
+| Spectator's page scrolls, patterns panel cut (2:45)                                   | measured against the docked box, the fit does not see a column's content past the column | the arena measures itself again (`self: true`; bdcc437 had removed it, wrongly)                                                                                       | cacbf3c          |
+| Host console scrolls sideways between rounds (3:45)                                   | the "out" badges can reach the screen after the pause's fit                              | the fit's signature counts eliminations (also a pattern's first completion and the console's recap, 35b693f)                                                          | da72d05, 35b693f |
+| "Patterns reached": "1 / row", "Both300 pts" (seen in the pictures; no probe finding) | the list's grids report no least width, the same cause as the second row                 | its columns report their words, name and points do not break, and the abort field says its hint's width (the same cause, shown once the pattern column took its room) | 92d1bfc          |
+
+`self: true` on the arena: **kept, because a played-match picture proves it is needed** (kit-adoption §34).
+
+### Played matches
+
+Each run against the one before (`sk-play`'s comparison; match times differ between matches, and rows that move are caught by chance).
+
+| Run              | Head      | Findings | NEW | GONE | STAYED |
+| ---------------- | --------- | -------- | --- | ---- | ------ |
+| before the night | `8ffdaab` | 602      |     |      |        |
+| 1                | `31ad651` | 206      | 7   | 23   | 67     |
+| 2                | `881189b` | 191      | 27  | 18   | 56     |
+| 3                | `35b693f` | 146      | 7   | 22   | 61     |
+| 4                | `da72d05` | 218      | 20  | 13   | 55     |
+| 5, the last      | `487bbd1` | 316      | 10  | 8    | 67     |
+
+GONE, NEW and STAYED count places, not findings. The last match ran longer (9:10 of play against 8:39), so rows moved more often; that is why it has more findings and no more places.
+
+| Kind (NEW / GONE / STAYED) | run 1   | run 2   | run 3  | run 4  | run 5  |
+| -------------------------- | ------- | ------- | ------ | ------ | ------ |
+| text size                  | 0/0/0   | 0/0/0   | 0/0/0  | 0/0/0  | 0/0/0  |
+| overlap                    | 1/5/24  | 1/11/14 | 6/4/11 | 8/0/17 | 5/5/20 |
+| cut                        | 6/6/8   | 8/6/8   | 0/10/6 | 9/6/0  | 0/1/8  |
+| sign                       | 0/0/2   | 0/0/2   | 0/0/2  | 0/1/1  | 1/0/1  |
+| other                      | 0/12/33 | 18/1/32 | 1/8/42 | 3/6/37 | 4/2/38 |
+
+**Every NEW finding and its cause**
+
+- Run 1, 6× right column cut at 0:32: since a2476d8 the column takes its words' width, so it grows with them and no fit runs for that. Reworked in 6175f8b. 1× rows over each other while moving.
+- Run 2, 8× lobby list with a scrollbar: the run before had passed the lobby in its first frame; no commit of the night touches the lobby. 2× small targets and the pinned own row: rows in movement. Spectator's page scroll: bdcc437 (`WideArena.tsx`), reworked in cacbf3c. Host pause sideways: 6175f8b (every row at the floor width, `Standings.tsx`) with a late "out" badge, reworked in da72d05. The rest: rows in movement in the final.
+- Run 3, 6× rows over each other and 1× small target, all while the standings reorder. No line to rework: the rows' rules were as in run 2.
+- Run 4, 20×: at 2:03 the pinned own row and two rows cut or over each other, all marked "only while moving" (the pinned row also did this in run 2); at 4:58 and 5:32 rows over each other in the final's reorder; 2× small targets in the final; 1× the phone's standings with a scrollbar while moving (a ranked list, allowed). Looked at in the pictures: at rest nothing lies over anything.
+
+- Run 5, 10×, every one marked "only while moving": at 2:11, 2:28 and 6:28 rows and the pinned own row in movement (3 of the 10 at the 150 % windows, the rest on the phone), 1× the phone standings' scrollbar and 1× the kit's sign measured while moving. No commit to rework: nothing in the run is new at rest. The console fix (92d1bfc) is in this run's pictures: each pattern and its points on one line, the abort field's hint whole.
+
+**The standings-reorder findings (release gate's 11 and ours):** each is a row, its link or the pinned row measured in the middle of its glide. At rest no picture shows one. They are the probe's (Kit findings), not a fault on the screen.
+
+**The 367 of the fifth run by kind:** overlap 238 (rows in movement, and the watched cards over the recap: fixed), sign 3, text size 0, cut 0, other 126 (small targets 100: links in moving rows; scrollbar 24: ranked lists, the waiting list and the lobby page, allowed; 2: the match did not reach its result inside the script's cap of 900 s, now 25 minutes).
+
+**What STAYED and why it stays:** lobby page scroll on the phone (a phone page); waiting list, standings and final placement scrolling inside their own box (ranked lists); draw ticker on the host's phone; rows in movement; 2 sign measurements on the phone's standings (the kit's sign, already listed).
+
+**Pictures:** `C:\Users\weudl\sbr-review\play-latest\` (the last run only; `pictures\<window>_<role>\`). Every one was looked at. Not a review folder and left alone: `sbr-review\kit22-backup-old` (holds a key and a backup).
+
+### Names (rule of 2026-12-14: at least 10 characters)
+
+Measured with a 30-character name, 1280x630 and 1279x663 at 150 % and 390x844; least characters in sight.
+
+| Place                                  | Before the night (seen in pictures)  | 1280x630                    | 1279x663                    | 390x844   |
+| -------------------------------------- | ------------------------------------ | --------------------------- | --------------------------- | --------- |
+| Watched card heads, in a round         | cut to "D…"                          | 23                          | 22                          | 16        |
+| Watched card heads, between rounds     | cut to "D…"                          | 14                          | 14                          | 16        |
+| "Top of the round" rows (player, host) | rows wrapped and lay over each other | 12                          | 12                          | 30 (host) |
+| "Top of the round" rows (spectator)    | the same                             | 12                          | 15                          | not shown |
+| Its lead line and "collected"          | whole                                | 30                          | 30                          | 30        |
+| Standings (player, spectator, host)    | whole                                | 30                          | 30                          | 30        |
+| "✓ first:"                             | one letter per line                  | not on screen when measured | not on screen when measured | 30        |
+| Podium, recent events                  | whole                                | not on screen when measured | not on screen when measured | 30        |
+
+Every measured place shows at least 12, so the floor of 10 holds; a shortened name keeps the full name as its title and its text. Not measured with the long name: the lobby and the waiting room (the demo names there are whole in the pictures) and the final result list (whole in the last run's pictures). The player figure carries no visible name of its own.
+
+### Sweep
+
+The long sweep ran once on `487bbd1` (run 49226539723, all five window sizes and the edges; the second 150 % pass runs only nightly or on request and was not started). Against the last branch sweep (48955797074, `b3e113e`, 12.12.): **82 findings before, 23 now**; at the 16 px font 24 before, 3 now, and **none at the 150 % sizes of the probe** (8 before).
+
+| Finding                                                                                            | Now | Against the sweep before |
+| -------------------------------------------------------------------------------------------------- | --- | ------------------------ |
+| Spectator, 1024x600, website mode: the arena scrolls (with four cards watched, and between rounds) | 2   | **new**                  |
+| Spectator between rounds, 1920x950 at 32 px: the standings sign's words outside their strip        | 2   | **new**                  |
+| Lobby, 1024x600, website mode: no match card in sight                                              | 1   | stayed                   |
+| Phone at 32 px: the player's card wider than the window                                            | 16  | stayed (kit)             |
+| Console lobby, 320x568 at 32 px: abort field over its button                                       | 2   | stayed                   |
+
+**The two new 1024x600 findings are open.** The same two screens at 1024x600 run here (Windows) with nothing found, so it shows only on GitHub's Linux fonts or by the luck of the match; the finding names no amount and no axis. Suspects, not proven: the night's changes to the watcher's column (a2476d8, 58445a0). Proposal: have the sweep's message name the amount and the part that overflows (Kit finding 7), then fix it from that.
+
+### Hygiene and reuse
+
+**The night's commits** (`b3fcfc0` to the head), lines added / removed in source files: `Standings.tsx` 27/2 (260 lines), `CountUp.tsx` 8/5 (66), `results.css` 15/0 (261), `fitSignature.ts` 8/4 (41), `WideArena.tsx` 3/5 (281), `WideConsole.tsx` 15/7 (217), `hostPatterns.css` 11/4 (94), `wideBase.css` 8/10 (289), `widePanels.css` 22/9 (278), `wideColumns.css` 23/19 (178), `ballFlight.css` 16/3 (190), `watch.css` 18/15 (143), `WatchCards.tsx` 6/7, `RankRow.tsx` 2/2, `vite.config.ts` 23/2; new `e2e/buildCommit.mjs` (34), `e2e/playPorts.ts` (19); `e2e/playerFit.spec.ts` 77/10 (a test file, no limit). The whole branch against `master`: 157 files, +6873 / −1797.
+
+- **Removed:** `e2e/acceptance/comparePlay.mjs` (82 lines; `sk-play` compares by itself since v0.63.0), the four separate least-width declarations and the recap's wrap rule.
+- **Moved out:** Bingo's ports into `e2e/playPorts.ts`.
+- **New helpers, and what was looked for first:** `headCommit` (`buildCommit.mjs`; no existing reader of the head), `rowFloors` (`Standings.tsx`) and `momentOf` (`WideConsole.tsx`), both local; in the fit spec `checkBallsRound`, `checkGrownPatterns` (used for both screens) and `checkPatternWords`. No new dependency.
+- **Noticed, left:** `playerFit.spec.ts` now holds the in-page line counter twice (`checkPatternWords`, `checkPauseColumns`), and `leagueScreens.spec.ts` has its own. `wideBase.css` (289) and `WideArena.tsx` (281) are close to the 300-line limit.
+
+### Kit findings
+
+```text
+Seasonal Bingo Royale on kit v0.63.0, played matches and checks of 2026-12-13/14:
+1. The probe measures the link inside a row that carries data-sk-motion, and the pinned own row while it rises: most "overlaps", "cut" and "smallTargets" findings of a standings that reorders are this. Wanted: skip the content of a moving element, or measure it at rest.
+2. The probe does not report text lying over a pill, a column spilling into its neighbour, elements in mid-glide, or words broken inside their own box ("1 / row", "Both300 pts"): all four were found only in the pictures.
+3. The fit does not run again when content inside its box grows without changing the box's size (a longer name, a further digit, a badge). A game has to name every such case in its signature.
+4. useFitScale without "self" does not see a column's content past a column that ends short of the box (the page scrolled by 26 px); the v0.63.0 change covers a narrower root only.
+5. .sk-result (frames.css) gives its tracks minmax(0, 1fr): a game's column cannot take the content's width.
+6. sk-play cannot replay one role or one window: a repair is re-checked with the whole match (13 minutes).
+7. The sweep's "fitted screen scrolls in a window it should fit" names no amount, axis or part, so a finding that shows only on the CI runner cannot be located.
+```
+
 ## Owner's test (2026-12-12, fifth part: no gap before "Last numbers"; the head is the last commit of this branch)
 
 - **Address:** `http://127.0.0.1:4491/preview/` (the stand-in; the game behind it on 3903; database `sbr_preview2`). "Coming soon" is on, as on the server. The dev containers stopped once after the task (exit 255, a Docker or machine shutdown) and took the preview down; the containers and the 4491 preview were started again and both held matches survived. The old stand-in on 4490 and its game on 3902 are no longer running and were not restarted. Start: docs/HOW-TO-CHECK.md "A preview that serves the production build".
