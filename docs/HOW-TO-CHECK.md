@@ -91,6 +91,8 @@ about 7, `playerFit` about 10. Output: the log; a failure prints the assertion a
 in the `--output` folder (`unzip -o -q <trace.zip> -d <folder>`; the trace holds no screenshots here: add a
 temporary measurement to the assertion's message and revert it). The projects are `chromium`, `firefox`,
 `webkit-mobile` and a `-timing` twin of each for the specs listed in `e2e/playwright.config.ts`. Verified 2026-12-09.
+Naming a timing spec runs every other spec of the browser first (its project depends on them: four named specs ran 54
+tests in 36 min, 2026-12-15); `--no-deps` should run the named specs alone (not yet verified).
 
 **One journey to reproduce a CI failure**: the same command with the failing spec file and `-g "<test title>"`
 after it; take the file and title from the red run's log (below). Fixed seeds are the specs' own. Not yet verified.
