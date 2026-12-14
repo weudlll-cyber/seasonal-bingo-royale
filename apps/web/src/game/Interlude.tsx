@@ -6,7 +6,7 @@
  * Responsibility: during the pause after a royale round, for players, eliminated players,
  *                 spectators and the host: the server's recap as 3–5 cards (./interludePlan
  *                 chooses them and their time) that advance by themselves and can be stepped
- *                 with Previous and Next; a timed pause ends with "Next round in N s", a pause
+ *                 with Previous and Next (none where there is one card); a timed pause ends with "Next round in N s", a pause
  *                 the host ends loops the cards until the next round starts. The cut screen
  *                 (D15) stays above it. In the wide form (owner decision of 2026-11-28) a
  *                 card's head line reads "Title · lead" with Previous and Next at its right, the
@@ -36,7 +36,7 @@ import {
   type RecapCard,
 } from './labels.js';
 import './interlude.css';
-import { useScreens, useServerCountdown } from '../shell/session.js';
+import { useClockOffset, useScreens, useServerCountdown } from '../shell/session.js';
 
 // The recap of the round just played while the screen is in the pause after it (D20): a
 // live match sends it only then, the Test a match sends every round's.
@@ -64,17 +64,24 @@ export function Interlude(props: InterludeProps): ReactElement {
   // The time left counts from when the interlude appeared; the cards follow the recap, which
   // can grow while it is on screen (the cut may come in a later fetch than the round's end).
   const [shownAt] = useState(() => Date.now());
+  // The next round's start is the server's time: read it on the server's clock.
+  const offset = useClockOffset() ?? 0;
   const sig = JSON.stringify([recap, pause]);
   const cardMs = useScreens().recapCardMs;
   const plan = useMemo<InterludePlan>(
-    () => planInterlude(recap, pause, nextRoundAt === null ? null : nextRoundAt - shownAt, cardMs),
+    () => {
+      const left = nextRoundAt === null ? null : nextRoundAt - shownAt - offset;
+      return planInterlude(recap, pause, left, cardMs);
+    },
     // `sig` stands for recap and pause: new objects come with every fetch, the same content not.
-    [sig, nextRoundAt, shownAt, cardMs],
+    [sig, nextRoundAt, shownAt, offset, cardMs],
   );
   const [step, move] = useCardSequence(plan);
   const index = Math.min(step, plan.cards.length - 1);
   const card = plan.cards[index] ?? 'facts';
-  const steps = <StepButtons plan={plan} index={index} move={move} />;
+  // One card has nothing to step to: no buttons, no dots, no "Card 1 of 1".
+  const several = plan.cards.length > 1;
+  const steps = several ? <StepButtons plan={plan} index={index} move={move} /> : null;
   if (compact) {
     return <CompactRecap recap={recap} me={me} plan={plan} index={index} steps={steps} />;
   }
@@ -87,9 +94,11 @@ export function Interlude(props: InterludeProps): ReactElement {
     >
       <header className="interlude-head">
         <h3>{RECAP_TITLE[card]}</h3>
-        <span className="sbr-muted" data-testid="interlude-step">
-          {recapStep(index, plan.cards.length)}
-        </span>
+        {several ? (
+          <span className="sbr-muted" data-testid="interlude-step">
+            {recapStep(index, plan.cards.length)}
+          </span>
+        ) : null}
       </header>
       <div key={card} className="interlude-card" data-testid={`interlude-card-${card}`}>
         <RecapCardBody card={card} recap={recap} me={me} />
@@ -107,7 +116,8 @@ interface CompactProps {
   readonly me: string | null;
   readonly plan: InterludePlan;
   readonly index: number;
-  readonly steps: ReactElement;
+  // Previous and Next; none for a single card.
+  readonly steps: ReactElement | null;
 }
 
 // Every card lies in the same place, only the current one shown, so the box keeps the height
@@ -144,21 +154,23 @@ function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactEle
           );
         })}
       </div>
-      <div className="interlude-foot">
-        <p className="interlude-dots" data-testid="interlude-step">
-          <span className="sk-visually-hidden">{recapStep(index, plan.cards.length)}</span>
-          {plan.cards.map((each, i) => (
-            <span
-              key={each}
-              aria-hidden="true"
-              className={i === index ? 'is-current' : undefined}
-            />
-          ))}
-        </p>
-        <nav className="interlude-nav" aria-label="Recap cards">
-          {steps}
-        </nav>
-      </div>
+      {steps === null ? null : (
+        <div className="interlude-foot">
+          <p className="interlude-dots" data-testid="interlude-step">
+            <span className="sk-visually-hidden">{recapStep(index, plan.cards.length)}</span>
+            {plan.cards.map((each, i) => (
+              <span
+                key={each}
+                aria-hidden="true"
+                className={i === index ? 'is-current' : undefined}
+              />
+            ))}
+          </p>
+          <nav className="interlude-nav" aria-label="Recap cards">
+            {steps}
+          </nav>
+        </div>
+      )}
     </section>
   );
 }

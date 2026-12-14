@@ -255,3 +255,18 @@ describe('the Test a match round end (D20)', () => {
     expect(screen.queryByTestId('interlude')).toBeNull();
   });
 });
+
+describe('a pause as it arrives on screen', () => {
+  it('keeps both cards when the next start arrives a fetch later', () => {
+    const pause = { kind: 'wait', ms: 2 * CALM_CARD_MS } as const;
+    expect(planInterlude(RECAP, pause, null).cards).toHaveLength(2);
+    expect(planInterlude(RECAP, pause, 2 * CALM_CARD_MS - 600).cards).toHaveLength(2);
+  });
+
+  it('offers no step and no count for a single card', () => {
+    const recap = { roundIndex: RECAP.roundIndex, facts: RECAP.facts };
+    render(<Interlude recap={recap} pause={{ kind: 'host' }} nextRoundAt={null} me={null} />);
+    expect(screen.queryByTestId('interlude-next')).toBeNull();
+    expect(screen.queryByTestId('interlude-step')).toBeNull();
+  });
+});

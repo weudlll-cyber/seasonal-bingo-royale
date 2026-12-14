@@ -137,6 +137,12 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* The cut's and the final's lines stand bare: no inner edge at the sides, so they start where the
+   headings under them start. (The desktop box of ../components/results.css has the edge.) */
+:root[data-sk-view='desktop'] .notice-strip.cut-screen {
+  padding-inline: 0;
+}
+
 .notice-strip :is(p, strong) {
   margin: 0;
   font-size: var(--sk-fit-font-size-body);
@@ -254,6 +260,9 @@
 
 .interlude-cards > .interlude-card {
   grid-area: 1 / 1;
+  /* A short card starts under its title: centred in the tallest card's room it floated, with a
+     wide blank between the title and its rows (played match of 2026-12-14). */
+  align-content: start;
   min-height: 0;
 }
 

@@ -29,6 +29,11 @@ export const CALM_CARD_MS = SCREEN_DEFAULTS.recapCardMs;
 const SHOWN_IN: readonly RecapCard[] = ['top', 'climber', 'cut', 'seasons', 'facts'];
 const KEPT_FIRST: readonly RecapCard[] = ['top', 'cut', 'seasons', 'climber', 'facts'];
 
+// The next round's start reaches the screen with a later fetch than the round's end, so the time
+// left reads a little short of the pause: without this a 10 s pause went from two cards to one while
+// it was on screen (played match of 2026-12-14).
+const FETCH_GRACE_MS = 1_000;
+
 export type Pause = { readonly kind: 'wait'; readonly ms: number } | { readonly kind: 'host' };
 
 export interface InterludePlan {
@@ -66,7 +71,8 @@ export function planInterlude(
     return { cards: inShownOrder(withContent), cardMs, loop: true };
   }
   const time = Math.max(0, leftMs ?? pause.ms);
-  const fit = Math.max(1, Math.min(withContent.length, Math.floor(time / cardMs)));
+  const room = Math.floor((time + FETCH_GRACE_MS) / cardMs);
+  const fit = Math.max(1, Math.min(withContent.length, room));
   const cards = inShownOrder(withContent.slice(0, fit));
   return { cards, cardMs: Math.max(cardMs, time / cards.length), loop: false };
 }
