@@ -229,6 +229,9 @@ async function longNames(page: Page): Promise<void> {
 // The watcher between rounds: the recap stays beside the watched cards, whose column takes only
 // what is left (played match of 2026-12-13: the cards lay over "Top of the round").
 async function checkWatcherPause(watcher: Page): Promise<void> {
+  // At desktop size first: the phone recap shows a podium, with a rank note only when a climber's
+  // card happens to exist (the watcher arrives here at phone size).
+  await atSize(watcher, DESKTOPS[0].size);
   await expect(watcher.locator('.interlude .rank-note').first()).toBeVisible();
   // Also narrower, where the fit settles under 1 and text stays larger than the scale's units.
   for (const width of [1279, 1150, 1024]) {
@@ -449,9 +452,9 @@ const misalignedGridRows = (page: Page) =>
     const cards = [
       ...document.querySelectorAll<HTMLElement>('[data-testid^="watch-card-"]'),
     ].filter((c) => c.checkVisibility());
-    const name = cards[0]?.querySelector('.watch-head strong');
+    const name = cards[0]?.querySelector('.watch-name');
     const before = name?.textContent ?? '';
-    if (name) name.textContent = '#1 a-very-long-name-24chr';
+    if (name) name.textContent = 'a-very-long-name-24chr';
     const rows = new Map<number, number[]>();
     for (const card of cards) {
       const grid = card.querySelector(':scope > div > div');

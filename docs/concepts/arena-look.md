@@ -383,8 +383,8 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
   stay in sight on a low window. At 1280x630 and 1279x663 at 150 % that is the case (a card is 134 px, four are
   543 px, the column is 539 to 580 px); at 1024x600 the standings need 378 px and the column holds two cards
   across, two rows. The browser places them (auto-fit with the card's least width), not a width of Bingo's own; a column
-  between three and four cards may show three and one. `--pause-news-w` (26 steps) is the news column's floor, without own or followed
-  card, so that the cards' column, which grows with its max, takes only what is left; its least is its content.
+  between three and four cards may show three and one. `--pause-news-w` (26 steps) is the news column's width, without own or followed
+  card, so that the cards' column takes only what is left; the column is never under its content.
 - **Standings and the final placement end at a whole row** (the kit's `useWholeRows`); the host console's right column
   is as wide as its widest row too (`wideColumns.css`), so "out in cut 2 · 105 pts" is never cut.
 - **The recap's head is the title alone**; its buttons stand with the dots under the cards, and the lead of a
@@ -446,12 +446,12 @@ no scroll; the five windows and 1024x600 clean (`ovone`).
 ## The watched cards' head and the declared lists (decision of 2026-12-11)
 
 **The head of a watched card** is the place and the name alone ("#1 bot-10"): the standings beside it show the
-points, so the head drops "pts" (`WatchCards.tsx`). "1 to go" is a badge on the card's head line, not a line of
-its own (`watch.css` `.watch-togo`: a pill of the kit's surface colour with a 1 px strong border ring, the
-text at the 14 px floor, `title` with the pattern names; inside the card, over no number). The badge keeps
-the head on one line where it could be two, so the four cards fit 1024x600 in the worst case too.
+points, so the head drops "pts" (`WatchCards.tsx`). "1 to go" is a badge on the card's first head line
+(`watch.css` `.watch-togo`: a pill of the kit's surface colour with a 1 px strong border ring, the text at the
+14 px floor, `title` with the pattern names; inside the card, over no number); the name stands on the line below
+(2026-12-14).
 
-Measured at 1024x600 (grid box 290 px, the four cards in two rows): the usual head (short names, no badge)
+Measured on 2026-12-11, with the head on one line, at 1024x600 (grid box 290 px, the four cards in two rows): the usual head (short names, no badge)
 277 px; 16-character names 277 px; 12-character names with a badge on all four 277 px; 20-character names
 with a badge on all four 307 px, so a head of two lines (17 px more than the box holds; names that long are
 the worst case, longer names wrap and are never cut). At the owner's view (bar, 150 %) the four stand in one
@@ -527,9 +527,9 @@ own. Each was checked on the tree before it was changed (K169 4).
   beginning under the sign is gone with the strip (nothing lies under it). The cut is written in the next
   frame, so the ResizeObserver that sees the list's own size never loops. The rank pin (`Standings.tsx`) turns
   itself off when the list scrolls only because the pin is on, so a resize sequence ends as a fresh load does.
-- **A watched card's head is one line.** The name ends with an ellipsis (its full text is the head's `title`
-  and stands in the standings); "1 to go" is a corner mark of the card (`.watch-togo`, absolute, never in the
-  text flow, and the head's text keeps a margin of 4.25 em for it). The card is never narrower than its cells at
+- **A watched card's head is two lines** (2026-12-14): figure, place and the "1 to go" badge, then the name over
+  the card's whole width, so at least 10 characters stand (owner rule of 2026-12-14); past that an ellipsis, the
+  whole name in the head's `title` (`watch.css`). The card is never narrower than its cells at
   the fit's cell size (`--watch-card-least: var(--watch-card-w)`): at a large fit a card at the text floor's
   width held cells that lay over the next card.
 - **The fit's signature carries the log's count** (`view.banners.length`, arena and console): "Whole match log
@@ -600,7 +600,6 @@ listed.
 
 **Without a stop point today** (defects of their rules; docs/BACKLOG.md):
 
-- A watched card's head (`watch.css`): the name is cut with an ellipsis down to a few letters ("#2 De…").
 - The "Final placement" list (`wideBase.css`, `min-height: 0`): squeezed to any height, and long names push the points
   past its edge.
 - "✓ first: <name>" beside a won pattern: the column narrows until the name breaks inside itself.
@@ -693,12 +692,17 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
   (`arenaStatus.css`).
 - **"Waiting for the first number"** has a close padding on the wide screens (`arenaLook.css`): it lay over the
   host's controls.
-- **The news column between rounds is never under its content** (`wideColumns.css`): its least was 26 steps of the
+- **The news column between rounds is never under its content** (`wideColumns.css`): it was 26 steps of the
   scale, and the recap's text stays larger than the steps once the fit is under 1, so "Top of the round" lay under the
-  watched cards (at 1150x663 by 77 px). 26 steps stay as its floor where it holds no card.
-- **Beside the watched cards the recap's points may take a second line** (`wideColumns.css`): with long names, recap,
-  two watched cards and standings need more than 1024 px at the fit's floor; the recap's row gives, only where it has
-  no room. Not on the host console or beside an own card: a rule for every recap broke those rows with room to spare.
+  watched cards (at 1150x663 by 77 px). A `min-width` of 26 steps did not mend it: it lets the content run past the
+  column. The column's track is now `minmax(min-content, 26 steps)`: 26 steps where there is room, its content where
+  that is wider.
+- **A recap row stays one line, beside the watched cards too.** A wrap there (tried twice) let the recap shrink to
+  its names, and the cards' column, whose maximum is four cards wide, took that room first: rows on two lines beside
+  three cards and an empty place (docs/notes/repair-audit-2026-12-13.md §2). Now the cards take what is left, two by
+  two, and where the three columns do not fit, the kit's fit scales down. A long name in the recap gives way instead:
+  its row keeps at least 11 characters' width for it, then an ellipsis, with the whole name in `title`
+  (`widePanels.css`; owner rule of 2026-12-14: never fewer than 10 characters in sight).
 - **A lone pattern takes its list** (`hostPatterns.css`): the final has one, and in half the narrow column "1 row"
   broke in two.
 - **The abort reason's hint stands whole** (`AbortMatch.tsx`): it is "Reason for players", short enough for the

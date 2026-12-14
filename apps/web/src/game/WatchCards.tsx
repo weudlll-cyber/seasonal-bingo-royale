@@ -104,18 +104,17 @@ function WatchedCard({
   const heading = (
     <p className="watch-head" title={`#${String(place)} ${player.accountId}`}>
       <span className="watch-who">
-        <PlayerBust name={player.accountId} />{' '}
-        <strong>
-          #{String(place)} {player.accountId}
-        </strong>
+        <PlayerBust name={player.accountId} /> <strong>#{String(place)}</strong>
       </span>
-      {/* A mark at the head's end, out of the text flow, never a line of its own: the four cards
-          of a low window need every pixel of height (owner decision of 2026-12-11). */}
+      {/* A mark at the end of the place's line, never a line of its own: the four cards of a low
+          window need every pixel of height (owner decision of 2026-12-11). */}
       {oneToGo.length > 0 ? (
         <span className="watch-togo" title={oneToGo.map(prizeName).join(', ')}>
           1 to go<span className="watch-togo__names">: {oneToGo.map(prizeName).join(', ')}</span>
         </span>
-      ) : null}
+      ) : null}{' '}
+      {/* The name has the card's whole width: at least 10 characters show (2026-12-14). */}
+      <strong className="watch-name">{player.accountId}</strong>
     </p>
   );
   return (

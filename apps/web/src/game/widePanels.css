@@ -172,6 +172,17 @@
   padding-block: 0;
 }
 
+/* Where the columns lack room, a recap name ends in "…" and keeps at least its first 10
+   characters (owner rule of 2026-12-14; the whole name is its title): the row stays one line. */
+.interlude--compact .rank-name {
+  flex: 1 1 0;
+  /* Ten characters and the ellipsis. */
+  min-width: 11ch;
+  contain: inline-size;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+}
+
 /* The final placement: plain rows, a thin divider between them, no grey box per row. */
 .sk-result .rank-row {
   border-radius: 0;

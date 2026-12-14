@@ -118,13 +118,13 @@ function MovedMark({ now }: { readonly now: boolean }): ReactElement {
 function RankName({ name, href, own, onSelect }: RankRowProps): ReactElement {
   if (onSelect !== undefined)
     return (
-      <button type="button" className="rank-name rank-name-btn" onClick={onSelect}>
+      <button type="button" className="rank-name rank-name-btn" title={name} onClick={onSelect}>
         {name}
         <span className="sbr-visually-hidden"> — show this card</span>
       </button>
     );
   return (
-    <span className="rank-name">
+    <span className="rank-name" title={name}>
       {href == null ? name : <a href={href}>{name}</a>}
       {own ? <span className="sbr-visually-hidden"> (you)</span> : null}
     </span>
