@@ -26,6 +26,11 @@
   margin: 0;
 }
 
+/* "107 pts" and "rank #26" never break inside. */
+.owner-status-head > span {
+  white-space: nowrap;
+}
+
 .effect-line {
   display: flex;
   align-items: flex-start;
@@ -101,6 +106,12 @@
 .pattern-first {
   flex: 1 1 4rem;
   text-align: right;
+}
+
+/* "✓ first: <name>" stays one line; a tie wraps between the names, never at "first:" or inside
+   a name. */
+.pattern-first-name {
+  white-space: nowrap;
 }
 
 .pattern-tick {

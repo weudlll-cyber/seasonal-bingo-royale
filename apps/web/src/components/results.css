@@ -146,6 +146,12 @@
   text-align: right;
 }
 
+/* The points take the width of the highest (--note-floor, ./RankRow.tsx), so the season marks
+   stand in one column. */
+.rank-list .rank-row:not(.is-out) .rank-note {
+  min-width: var(--note-floor, 0);
+}
+
 /* No box of its own, so the figures sit in the row itself; on a phone one box (below). */
 .rank-figures {
   display: contents;
@@ -199,12 +205,6 @@
   justify-content: flex-end;
   gap: 0.4rem;
   margin-left: auto;
-}
-
-/* The points take the width of the highest (--note-floor, ./Standings.tsx), so the season marks
-   stand in one column. */
-:root[data-sk-view='phone'] .standings-panel .rank-row:not(.is-out) .rank-note {
-  min-width: var(--note-floor, 0);
 }
 
 /* An out row keeps its name and "out in cut K · P pts"; its seasons no longer count. */

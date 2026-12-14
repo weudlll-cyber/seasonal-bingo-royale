@@ -30,6 +30,18 @@ import './results.css';
 
 const MEDALS = ['gold', 'silver', 'bronze'] as const;
 
+// A character's room in em: a digit is up to 0.65 (the own row's points are bold), " pts" takes 2.
+const EM_PER_DIGIT = 0.65;
+const EM_OF_UNIT = 2;
+
+// The least width of a list's points (`--note-floor`), from the highest of all players: this
+// font's digits differ in width, so the season marks stood crooked and a new figure widened the
+// standings' column after the fit.
+export function noteFloor(points: readonly number[]): string {
+  const digits = String(Math.max(0, ...points)).length;
+  return `${(digits * EM_PER_DIGIT + EM_OF_UNIT).toFixed(2)}em`;
+}
+
 // The profile link of a shown name, or null for a name without a profile (bots).
 export type ProfileHref = (name: string) => string | null;
 

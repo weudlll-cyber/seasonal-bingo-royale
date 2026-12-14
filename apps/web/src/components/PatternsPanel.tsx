@@ -18,7 +18,7 @@
  * Used by:        ../game/MatchScreen, ../game/WideArena
  * Spec:           docs/spec/01-game-design.md §8.1, §13
  */
-import type { ReactElement } from 'react';
+import { Fragment, type ReactElement } from 'react';
 
 import { prizeName } from '../game/labels.js';
 import type { PlaybackView } from '../playback.js';
@@ -104,14 +104,22 @@ function FirstBy({
       </span>
     );
   }
-  const names = firsts.join(', ');
   return (
-    <span className="pattern-first sbr-muted" title={`first: ${names}`}>
-      <span className="pattern-first-check" aria-hidden="true">
-        ✓
-      </span>
-      {/* Its own element, so "first: <name>" is found as a text of its own (clarityScreens). */}
-      <span>{`first: ${names}`}</span>
+    <span className="pattern-first sbr-muted" title={`first: ${firsts.join(', ')}`}>
+      {firsts.map((name, i) => (
+        <Fragment key={name}>
+          {i === 0 ? '' : ' '}
+          <span className="pattern-first-name">
+            {i === 0 ? (
+              <span className="pattern-first-check" aria-hidden="true">
+                ✓
+              </span>
+            ) : null}
+            {/* Its own element, so "first: <name>" is a text of its own (clarityScreens). */}
+            <span>{`${i === 0 ? 'first: ' : ''}${name}${i < firsts.length - 1 ? ',' : ''}`}</span>
+          </span>
+        </Fragment>
+      ))}
       <span className="sbr-visually-hidden">{` (${percent})`}</span>
     </span>
   );

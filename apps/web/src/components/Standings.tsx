@@ -24,7 +24,7 @@
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { CountUp } from './CountUp.js';
-import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
+import { GroupLabel, noteFloor, RankRow, type ProfileHref } from './RankRow.js';
 import { useOwnRowPinned } from './useOwnRowPinned.js';
 import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
@@ -105,21 +105,16 @@ export function Standings(props: StandingsProps): ReactElement {
   );
 }
 
-// A character's room in em: the demo match's names take 0.57 a letter; a digit is up to 0.65
-// (the own row's points are bold), and " pts" takes 2.
+// A letter's room in em: the demo match's names take 0.57 a letter.
 const EM_PER_LETTER = 0.6;
-const EM_PER_DIGIT = 0.65;
-const EM_OF_UNIT = 2;
 
-// The least widths of a name and of the points in the wide screens' standings
-// (../game/widePanels.css), from all players: the longest name, and the digits of the highest
-// points (this font's digits differ in width, so a new figure widened the column after the fit).
+// The least widths of a name (the wide screens' standings, ../game/widePanels.css) and of the
+// points (./results.css), from all players: the longest name and the highest points.
 function rowFloors(players: readonly PlayerView[]): CSSProperties {
   const longest = Math.max(0, ...players.map((p) => p.accountId.length));
-  const digits = String(Math.max(0, ...players.map((p) => p.points))).length;
   return {
     '--name-floor': `${(longest * EM_PER_LETTER).toFixed(1)}em`,
-    '--note-floor': `${(digits * EM_PER_DIGIT + EM_OF_UNIT).toFixed(2)}em`,
+    '--note-floor': noteFloor(players.map((p) => p.points)),
   } as CSSProperties;
 }
 

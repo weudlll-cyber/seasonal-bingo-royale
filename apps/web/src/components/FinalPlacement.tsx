@@ -29,10 +29,10 @@
  * Spec:           docs/spec/01-game-design.md §3a.2, §7.5, §13
  */
 import { ResultFrame, ScrollBox } from '@seasonal/kit/react';
-import type { ReactElement, ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import type { PlaybackProps } from './Playback.js';
-import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
+import { GroupLabel, noteFloor, RankRow, type ProfileHref } from './RankRow.js';
 import { prizeName } from '../game/labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult, Season } from '../types.js';
@@ -156,7 +156,15 @@ function seasonsOf(
 function RankRows({ shown, result, byId, row }: RankRowsProps): ReactElement {
   const firstOut = shown.findIndex((p) => byId.get(p.accountId)?.eliminated === true);
   return (
-    <ol className="rank-list sk-dense-list">
+    <ol
+      className="rank-list sk-dense-list"
+      // The points as wide as the highest, so the season marks stand in one column.
+      style={
+        result.gameType === 'royale'
+          ? ({ '--note-floor': noteFloor(shown.map((p) => p.points)) } as CSSProperties)
+          : undefined
+      }
+    >
       {shown.map((p, i) => [
         i === firstOut && i > 0 ? (
           <GroupLabel key="out-divider" text="Out of the match" divider />

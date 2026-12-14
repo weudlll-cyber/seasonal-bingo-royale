@@ -176,3 +176,9 @@
 .wide-console--result {
   grid-template-columns: minmax(min-content, 1.3fr) minmax(0, 1fr);
 }
+
+/* The host's result has the list alone across the page: a row no wider than it reads, so a name
+   and its points are not at the two ends of the window. */
+.wide-console--result .final-list {
+  max-width: 48rem;
+}

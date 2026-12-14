@@ -244,8 +244,18 @@
   gap: var(--sk-space-1);
 }
 
+/* The winner's figure beside both lines of the heading; letters closer than a caption's, so
+   "Your card · round 1" keeps one line beside the button (fault of 2026-12-14). */
 .arena-look .result-card-head > .sk-caption {
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-1);
   margin: 0;
+  letter-spacing: 0.02em;
+}
+
+.arena-look .result-card-line {
+  display: block;
 }
 
 /* On a wide page the heading wraps beside the 44 px button instead of the button going under it
@@ -258,6 +268,16 @@
 .arena-look.wide .result-card-head > .sk-caption {
   flex: 1 1 0;
   min-width: 0;
+}
+
+/* A winner's name takes the column's whole width, the button under it: beside the button a long
+   name ran under it (fault of 2026-12-14). */
+.arena-look.wide .result-card-head.is-winner {
+  flex-wrap: wrap;
+}
+
+.arena-look.wide .result-card-head.is-winner > .sk-caption {
+  flex-basis: 100%;
 }
 
 /* The watched cards: the same cells, as today without their frame. */
