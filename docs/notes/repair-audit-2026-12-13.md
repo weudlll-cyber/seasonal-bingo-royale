@@ -47,13 +47,17 @@ the three columns do not fit, the kit's fit scales down (since v0.63.0 it sees p
 that lets the content run past it; now the track is `minmax(min-content, 26 units)`), and a long name, which counted
 whole toward the column (now it ends in "…" after at least ten characters and counts as that).
 
-## 3. The arena's `self: true` (three changes)
+## 3. The arena's `self: true` (four changes)
 
 f8a5ed1 removed it (kit v0.60.3 allowed it), 96b02a6 put it back the next day: **yes, dropping `self: true` caused
 the standings past the right edge** (Sweep 48934205020, the standalone screens, 29 px at 1280×720). Kit v0.63.0 sees
 content past the edge of a narrower root (its BACKLOG 159), so it is removed again, at the cause, not as a patch
 (kit-adoption §34). 50235e3 set `self` on the **console** for a different fault (height behind the page's padding);
 it stays.
+
+**The removal of bdcc437 was wrong** and is undone (cacbf3c): the watcher's grown pattern list scrolled the page, a
+second case that `self` covers and the kit's fit does not (kit-adoption §34). The check that would have caught it
+(`checkGrownPatterns` on the watcher) is in `e2e/playerFit.spec.ts` now.
 
 ## 4. Already at one solution (no change)
 
