@@ -94,9 +94,13 @@ export function RankRow(props: RankRowProps): ReactElement {
       <PlayerBust name={props.name} happy={props.medal === 1} />
       <RankName {...props} />
       {props.moved === undefined ? null : <MovedMark now={moved} />}
-      {seasons === null ? null : <SeasonSet seasons={seasons} className="rank-seasons" />}
-      <span className="rank-note">{note}</span>
-      {out && props.outNoted !== true ? <span className="rank-out">out</span> : null}
+      {/* One unit on a phone (results.css): where the row has no room, seasons, points and "out"
+          move under the name together, never the points alone. */}
+      <span className="rank-figures">
+        {seasons === null ? null : <SeasonSet seasons={seasons} className="rank-seasons" />}
+        <span className="rank-note">{note}</span>
+        {out && props.outNoted !== true ? <span className="rank-out">out</span> : null}
+      </span>
     </li>
   );
 }

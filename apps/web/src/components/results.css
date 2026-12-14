@@ -87,8 +87,8 @@
 
 /* The name gets the row's free width first: it never shrinks below its own width. When
    name, seasons and points do not fit one line (a phone, a large font), the seasons and
-   points move to a second line, at the right; only a name longer than the whole line
-   wraps (fit audit F7). */
+   points move to a second line, at the right, on a phone together (.rank-figures below);
+   only a name longer than the whole line wraps (fit audit F7). */
 .rank-name {
   flex: 1 0 auto;
   max-width: calc(100% - 2.5rem);
@@ -146,6 +146,11 @@
   text-align: right;
 }
 
+/* No box of its own, so the figures sit in the row itself; on a phone one box (below). */
+.rank-figures {
+  display: contents;
+}
+
 .note-points {
   white-space: nowrap;
 }
@@ -182,6 +187,24 @@
 /* Phones: the small type size leaves the names room next to icons and points */
 :root[data-sk-view='phone'] .rank-row {
   font-size: var(--sk-font-size-small);
+}
+
+/* The figures wrap as one: they stood on two lines of their own, points below the season marks
+   or "out" alone below the name (fault of 2026-12-14). */
+:root[data-sk-view='phone'] .rank-figures {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+/* The points take the width of the highest (--note-floor, ./Standings.tsx), so the season marks
+   stand in one column. */
+:root[data-sk-view='phone'] .standings-panel .rank-row:not(.is-out) .rank-note {
+  min-width: var(--note-floor, 0);
 }
 
 /* An out row keeps its name and "out in cut K · P pts"; its seasons no longer count. */
