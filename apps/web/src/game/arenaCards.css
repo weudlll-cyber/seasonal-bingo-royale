@@ -206,47 +206,32 @@
   }
 }
 
-/* A small read-only card's season cell: the ring (the cell's own border) encloses the number only;
-   the season icon is a badge on the ring's top-right edge, on its own season colour, with the dark
-   silhouette of the kit's one-colour form, so no line crosses it and it reads in both states and
-   both themes (owner decision of 2026-12-06, evening). It stands above a drawn cell's hint ring
-   and dot (z-index 1, 2): the dot is inside the ring, the badge on its edge.
-   The badge never covers a number (owner finding of 2026-12-07: "3?", "4?"; e2e/seasonIcons.spec):
-   it is placed against the number's own box (`.cell-num`), just right of its last digit, and is
-   as wide as the room the number leaves on its side of the cell (the cell is a size container: 100cqw
-   is the cell, 100 % the number), 1.125 root steps at most, no least size, and never past
-   the cell (2026-12-09: no mark over a neighbouring ball). On a phone and at a large font it shrinks
-   with that room. */
+/* A small read-only card's season cell (watched, result and recap cards, phone and wide): the ring
+   (the cell's own border) encloses the number; the season mark is a badge on its own season colour
+   with the dark silhouette of the kit's one-colour form (owner decision of 2026-12-06, evening),
+   about a third of the ball, at the ring's top-right edge (owner decision of 2026-12-12). Its size
+   and offset are shares of the cell's, never of the window. The number nearly fills a ball this
+   small (its digits leave 0.25 of the cell above them), so the badge's centre lies where the ring's
+   45 degree point is, pushed 0.07 of a cell outward into the corner of the square cell: the ball is
+   round there, the corner is empty (the neighbour's too), and the badge stands clear of the digits'
+   ink (e2e/seasonIcons.spec; before 2026-12-14 the phone and result cards placed it beside the
+   number, where a small cell has no room and it stood against the digits). It stands above a drawn
+   cell's hint ring and dot (z-index 1, 2). The cell, not the number, is the badge's box. */
 .arena-look .live-card div[data-marked] {
-  container-type: inline-size;
-}
-
-.arena-look .live-card .cell-num {
   position: relative;
 }
 
 .arena-look .live-card .cell-season-badge {
   position: absolute;
-  bottom: 45%;
-  left: 100%;
+  top: calc(-2px - 0.07 * var(--cell-size, 2.6rem));
+  right: calc(-2px - 0.07 * var(--cell-size, 2.6rem));
   z-index: 3;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  /* The room beside the number, inside its own cell: the number is centred, so the room on a side is
-     half of the cell's content less the number. The badge never reaches
-     the next cell (the review picture of 2026-12-09: a mark over the neighbouring ball). */
-  width: min(1.125rem, calc((100cqw - 100%) / 2));
+  width: calc(0.32 * var(--cell-size, 2.6rem));
   aspect-ratio: 1;
   border-radius: 50%;
-}
-
-/* In the right-hand column (O, the lilac tone) the badge stands left of the number: at the right
-   it stuck out past the card's edge (owner decision of 2026-12-06, evening). The cell to its left
-   is a different column, so the badge reaches into the gap and over no number. */
-.arena-look .live-card [data-tone='lilac'] .cell-season-badge {
-  right: 100%;
-  left: auto;
 }
 
 /* The result's card (./ResultCard): its heading and the "Winner's card" button on one row above

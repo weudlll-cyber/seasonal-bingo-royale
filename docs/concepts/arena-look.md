@@ -304,7 +304,7 @@ A first answer the same evening, `useSpaceScale.ts` (a scale of the game's own f
 | `apps/web/src/shell/dock.css:59`-`:65` (`--sk-dock-height: 100px` on the result)                                                                                                 | the result's strip at the kit's low height at every window height | none: the kit's strip height; kit wish (as before)                                                               |
 | `apps/web/src/game/wideCards.css:59` (`var(--cell-floor, 1rem)`), `:104`                                                                                                         | the own card's 16 px number floor, the watched card's 14 px       | the kit's text floor on every card                                                                               |
 | `apps/web/src/game/wideCards.css:80`-`:83` (`calc(hit - 2px)`)                                                                                                                   | 42 px own cells under the chat strip (K18)                        | the kit's 44 px target                                                                                           |
-| `apps/web/src/game/wideCards.css:135`, `apps/web/src/game/arenaCards.css:238` (`8px`)                                                                                            | a season badge's least size                                       | none (the room beside the number, never past the cell, 2026-12-09)                                               |
+| `apps/web/src/game/wideCards.css:135`, `apps/web/src/game/arenaCards.css:238` (`8px`)                                                                                            | a season badge's least size                                       | none (0.32 of the cell, at the ring's corner, 2026-12-14)                                                        |
 | `apps/web/src/game/arenaCards.css:74` (`6px`), `:162`-`:163` (16 px), `:168` (14 px), `:192`-`:193` (7 px)                                                                       | a season icon's room, the check badge, its text, the hint dot     | 0.375 rem, the kit's badge floor, the kit's text floor, 0.4375 rem                                               |
 | `apps/web/src/game/arenaLook.css:150`, `:181`, `:189`, `apps/web/src/game/arenaStatus.css:78`, `apps/web/src/host/hostPatterns.css:49`, `apps/web/src/typeScale.css:52` (`14px`) | text at least 14 px                                               | the kit's text floor (`--sk-floor-text`)                                                                         |
 | `apps/web/src/typeScale.css:20` (`clamp(1.5rem, 1.1rem + 0.9vw, 1.75rem)`)                                                                                                       | the page title from the window's width                            | 1.4 of the kit's lead size                                                                                       |
@@ -556,7 +556,9 @@ turn into specks at that size). Its centre is the ring's 45 degree point pushed 
 empty corner of the square cell (the digits leave 0.25 of the cell above them, so inside the ring a third of a ball
 would touch them: 1.3 px at 1280x720). Size and offset are shares of the cell (`--cell-size`), never of the window.
 `e2e/seasonIcons.spec.ts` measures the badge against the digits' ink (canvas metrics) and lets it stand 0.08
-of the cell past the cell's top and right only.
+of the cell past the cell's top and right only. Since 2026-12-14 this is the one placement of every small
+read-only card (`game/arenaCards.css`), phone and result cards included: beside the number a small cell had no
+room, and the mark stood against the digits.
 
 **The fit and a draw.** The arena's and the console's fit signature (`game/fitSignature.ts`) reads the landed
 view, not the server's seq: a draw arrives one flight before its ball lands, and the refit it caused (the kit's
@@ -608,7 +610,7 @@ listed.
 | Prize rows (`wideBase.css`)                                     | columns by the width               | a column at least 18 u                                                        |
 | Standings panel (`wideBase.css`)                                | takes the column's rest            | at least 10 u (10 rem at most); its rows keep the kit's target and scroll     |
 | Season icon in a cell (`arenaCards.css`, `liveCard.css`)        | with the cell                      | 0.875 rem to 1 rem (phone 0.5 rem to 0.8 rem)                                 |
-| Season badge beside a number (`arenaCards.css`)                 | with the room beside the number    | at most 1.125 rem                                                             |
+| Season badge on a small card's ball (`arenaCards.css`)          | with the cell                      | 0.32 of the cell; no least size                                               |
 | Season name on the drawn ball (`arenaLook.css`)                 | the icon stands in on a small ball | the name from 88 px of ball, at the text floor                                |
 | "Away" summary (`wideBase.css`)                                 | scrolls in its box                 | at most 40 % of the screen                                                    |
 | Own cards, lobby cards (`liveCard.css`, `game.css`)             | columns by the width               | at least 19 rem and 20 rem (32 rem wide), never wider than the box            |
@@ -620,8 +622,7 @@ listed.
 - The "Final placement" list (`wideBase.css`, `min-height: 0`): squeezed to any height, and long names push the points
   past its edge.
 - "✓ first: <name>" beside a won pattern: the column narrows until the name breaks inside itself.
-- The season badge on a watched ball (`wideCards.css`, 0.32 of the cell): no least size.
-- The season badge beside a number: no least size.
+- The season badge on a small card's ball (`arenaCards.css`, 0.32 of the cell): no least size.
 
 ## The drum, larger (owner decision of 2026-12-12)
 

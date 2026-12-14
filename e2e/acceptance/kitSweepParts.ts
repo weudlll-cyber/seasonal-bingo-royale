@@ -23,7 +23,7 @@ export const TEXT_SIZES: readonly IntendedPart[] = [
     decision: 'owner decision of 2026-11-01',
   },
   {
-    // A watched card's number is the text of its cell (a season's badge puts it in `.cell-num`).
+    // A watched card's number is the text of its cell (a season cell wraps it beside its badge).
     selector: '[data-testid^="owner-cell-"], .watch-card [data-tone] span',
     decision: 'owner decision of 2026-12-08 (card numbers at the kit floor, K155)',
   },

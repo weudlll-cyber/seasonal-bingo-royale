@@ -9,8 +9,8 @@
  *                 card colour, framed in its season colour; the free centre shows a star. On the small read-only cards (`badge`) a season
  *                 cell's ring encloses only its number and the icon sits as a small badge on the
  *                 ring's top edge, on its own season colour, so no line crosses it (owner
- *                 decision of 2026-12-06, evening); the badge stands beside the number's own box
- *                 (`.cell-num`), never over a digit (owner finding of 2026-12-07).
+ *                 decision of 2026-12-06, evening), at the ring's top-right corner, never over a
+ *                 digit (../game/arenaCards.css; owner finding of 2026-12-07).
  *                 Colours come from the live card's --cell-* values, else the theme tokens.
  *                 Until a round's card is there the server sends a stand-in with 0 in every
  *                 cell (apps/server/src/view/clientView.ts, EMPTY_CARD): no number is 0, so
@@ -61,18 +61,13 @@ export function CellFace({
     // The gap keeps the icon under the number clear of the number's text box (owner finding of
     // 2026-12-07, e2e/seasonIcons.spec).
     <span style={{ display: 'grid', placeItems: 'center', rowGap: '2px', lineHeight: 1 }}>
+      {numberText(cell)}
       {season !== null && badge ? (
-        // The badge stands beside the number's own box, so it never covers a digit
-        // (../game/arenaCards.css; owner finding of 2026-12-07).
-        <span className="cell-num">
-          {numberText(cell)}
-          <span className="cell-season-badge" style={{ background: seasonColor(season) }}>
-            <SeasonShape season={season} />
-          </span>
+        // Placed against the cell, at the ring's corner (../game/arenaCards.css).
+        <span className="cell-season-badge" style={{ background: seasonColor(season) }}>
+          <SeasonShape season={season} />
         </span>
-      ) : (
-        numberText(cell)
-      )}
+      ) : null}
       {season !== null && !badge ? (
         <SeasonIcon
           season={season}
