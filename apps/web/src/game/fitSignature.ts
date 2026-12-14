@@ -7,8 +7,10 @@
  *                 seq: a draw reaches the page one flight earlier than its ball lands, and a refit
  *                 then (the kit's fit costs about 300 ms of style work, one custom property per
  *                 step) froze the drum and the rolling ball at the start of every draw (owner view
- *                 2026-12-12, measured in the production build). The log link and its count come
- *                 with this view too ("Whole match log (5)", 44 px over once). The draws' own count
+ *                 2026-12-12, measured in the production build). The log link comes with this view
+ *                 too ("Whole match log (5)", 44 px over once): its appearing and a further digit
+ *                 of its count are read, not the count, which grows with nearly every draw and so
+ *                 froze the drum about 22 times a round (2026-12-14). The draws' own count
  *                 is not read: the row of "Last numbers" holds its five places from the first
  *                 draw (./LastNumbers), so a draw changes no box. The stage is: in the final an
  *                 out row names its cut and points (../components/Standings), which widens the
@@ -32,7 +34,7 @@ export function fitSignature(view: PlaybackView, screen: string): string {
     view.standings.length,
     String(Math.max(0, ...view.standings.map((s) => s.points))).length,
     view.standings.filter((s) => s.eliminated).length,
-    view.banners.length,
+    view.banners.length === 0 ? 0 : String(view.banners.length).length,
     patterns.length,
     patterns.filter((p) => p.firsts.length > 0).length,
     patterns.filter((p) => p.firsts.length + p.later > 1).length,

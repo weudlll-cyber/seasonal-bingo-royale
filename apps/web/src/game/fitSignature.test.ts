@@ -45,8 +45,15 @@ describe('fitSignature', () => {
     expect(fitSignature(viewWith(2), 'round')).toBe(fitSignature(viewWith(40), 'round'));
   });
 
-  it('changes with the log link count and the screen', () => {
-    expect(fitSignature(viewWith(9, 4), 'round')).not.toBe(fitSignature(viewWith(9, 5), 'round'));
+  // A refit costs some 300 ms and freezes the drum, and a line is logged with nearly every draw.
+  it('changes when the log link appears or its count gains a digit, not with every line', () => {
+    const at = (lines: number) => fitSignature(viewWith(9, lines), 'round');
+    expect(at(0)).not.toBe(at(1));
+    expect(at(4)).toBe(at(5));
+    expect(at(9)).not.toBe(at(10));
+  });
+
+  it('changes with the screen', () => {
     expect(fitSignature(viewWith(9), 'round')).not.toBe(fitSignature(viewWith(9), 'pause'));
   });
 
