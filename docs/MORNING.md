@@ -7,6 +7,43 @@
 
 Waiting: kit v0.64.0 is not released (newest tag v0.63.2), and the planner's note with the working routine and the merge condition has not arrived. Nothing is adopted or merged yet.
 
+## Fix order of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
+
+State: the list's own faults are fixed and pushed; kit v0.64.0 is not released yet, so it is not adopted and the one
+larger test has not run. Nothing is merged.
+
+### Fixed, each pushed
+
+- Waiting room: the list fills the window; the host's notice texts.
+- Host: the draw switch and interval on one line, with a decimal point.
+- Watched cards stand in 1, 2 or 4 columns, never 3.
+- Phone console: the arena's ball and last numbers; the plain ball is gone.
+- Season badge on small cards.
+- Pause keeps the cards; no step buttons for a single card; the clock offset; the cut line's indent.
+- Phone standings: season marks, points and out badge move under the name together.
+- Result screens keep points, rank, names and card headings whole; season marks in one column.
+- The waiting words keep two lines beside the drum in the narrowest column.
+- The pinned own row only glows, so its strip does not cut it.
+- The speed-window bar leaves when its window ends.
+- The host's result stands in two columns; a prize's draw stays one piece.
+
+### Kit finding (for the kit planner)
+
+Classic result, player, 1279x663 at 150 %: the fit is at its floor, 0.61. By height: 645 gives 0.73, 660 to 663 give
+0.61, 680 gives 0.95. The box is `.shell-main`; the used width is 1264.06 to 1264.47 px of 1265 at nearly every scale,
+and `fitMeasure` asks `used <= room - 1`, so a sub-pixel width rejects every scale. The fit needs a sub-pixel
+tolerance. No workaround in Bingo.
+
+### Questions for the owner
+
+1. The banner "First 1 column! +150" covers the I, N and G of B-I-N-G-O for 2.4 s. Proposal: keep it (short, and the
+   numbers below stay free).
+2. After a reload or a late join the speed-window bar runs a whole window, although the server's may be closed.
+   Proposal: show no bar for a number that was already there.
+3. Standings rows overlap briefly while they slide to their new places. Proposal: let them jump and only glow.
+4. Phone: the "You're out… Watch" block stays until tapped, and your own card and place are below the first screen on
+   the result. Proposal: keep the block; move your own place above the fold.
+
 ## Day task of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
 
 **Not ready for the owner's test, by the rule:** the played match on the head below reports 21 NEW findings, 15 of them at the 150 % windows, and the refits still freeze the drum about five times a round ("Refit side effects"). The first look, at reduced sheets, found no fault at rest; a later full-size pass over all 168 pictures found several, so that statement was wrong. The preview is up if you want to look anyway.
