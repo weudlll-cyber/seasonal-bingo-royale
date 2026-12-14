@@ -27,6 +27,6 @@ export const TEST_SERVERS = [
     url: CLIENT_URL,
     env: { SBR_WEB_PORT: new URL(CLIENT_URL).port, SBR_API_PORT: new URL(SERVER_URL).port },
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 300_000,
   },
 ];
