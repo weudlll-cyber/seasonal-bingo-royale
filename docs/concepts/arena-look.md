@@ -594,11 +594,11 @@ listed.
 | Ball under the drum (`game/ballMachine.css`)                    | with the drum                      | never under the plain ball (`--ball-today`, 5.5 u on a wide page)             |
 | Flying ball (`game/ballFlight.css`, `--ball-from`)              | grows as it rolls                  | from 0.12 of the big ball (the drum ball's size) to the big ball              |
 | "Last numbers" balls (`--last-ball`)                            | with the column's width            | their own two lines of text up to 2.5 u                                       |
-| A column with the ball (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and the smallest ball (2.5 u)                   |
+| A column with the ball (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and 8.5 em (two lines of the waiting words)     |
 | A player's left column (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and five of the smallest "Last numbers" balls   |
 | A name in the wide standings (`--name-floor`, `widePanels.css`) | with the column                    | 0.6 em a letter of the longest name of all players; the name is never cut     |
 | The same names between rounds (`--name-room`)                   | with the window width              | shorter than the name below about 1150 px, then "…"; never under 11ch         |
-| The points in the wide standings (`--note-floor`)               | with the column                    | 0.65 em a digit of the highest points, and 2 em                               |
+| The points of a ranked list (`--note-floor`, `results.css`)     | with the column                    | 0.65 em a digit of the highest points, and 2 em                               |
 | Own card's cells (`game/wideCards.css`, `liveCard.css`)         | with the fit                       | never under 44 px; the number never under the text floor                      |
 | Watched and followed cards' cells (`wideCards.css`)             | with the fit; widen with the card  | the number never under the text floor, the cell never narrower than it        |
 | Watched cards per row (`--watch-card-least`, `wideColumns.css`) | with the column's width            | a card never narrower than its cells at the text floor; the grid at most 80 u |
@@ -608,6 +608,8 @@ listed.
 | "Patterns reached" columns (`host/hostPatterns.css`)            | with the console's left column     | none under its pattern's name and points, which never break                   |
 | The abort field (`wideBase.css`)                                | with the controls' column          | never under its hint, 12 em                                                   |
 | Prize rows (`wideBase.css`)                                     | columns by the width               | a column at least 18 u                                                        |
+| A phone's ranked row (`results.css`)                            | wraps under the name               | marks, points and "out" stay together on one line                             |
+| The result card's heading (`game/ResultCard.tsx`)               | two lines                          | "round N" and "out in cut N" never break; a winner's name has a line          |
 | Standings panel (`wideBase.css`)                                | takes the column's rest            | at least 10 u (10 rem at most); its rows keep the kit's target and scroll     |
 | Season icon in a cell (`arenaCards.css`, `liveCard.css`)        | with the cell                      | 0.875 rem to 1 rem (phone 0.5 rem to 0.8 rem)                                 |
 | Season badge on a small card's ball (`arenaCards.css`)          | with the cell                      | 0.32 of the cell; no least size                                               |
@@ -621,7 +623,6 @@ listed.
 
 - The "Final placement" list (`wideBase.css`, `min-height: 0`): squeezed to any height, and long names push the points
   past its edge.
-- "✓ first: <name>" beside a won pattern: the column narrows until the name breaks inside itself.
 - The season badge on a small card's ball (`arenaCards.css`, 0.32 of the cell): no least size.
 
 ## The drum, larger (owner decision of 2026-12-12)
@@ -707,7 +708,10 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
 - **The fit runs again when a column gets wider or higher** (`fitSignature.ts`): the stage (the final's out rows
   name their cut and points), a further digit of the widest points, a pattern's first "+1 more".
 - **A taken pattern's "first: <name>"** stands after the points while the whole note fits, else on a line of its own
-  (`arenaStatus.css`).
+  (`arenaStatus.css`); it never breaks at "first:" or inside a name, only between two names of a tie
+  (`matchSide.css`, `.pattern-first-name`).
+- **The host's result stands in two columns** (`wideColumns.css`): the placings, and beside them the prizes and the
+  log. The plain console's `.host-end` spans every column (`host/host.css`); there it gave rows across the whole page.
 - **"Waiting for the first number"** has a close padding on the wide screens (`arenaLook.css`): it lay over the
   host's controls.
 - **The news column between rounds is never under its content** (`wideColumns.css`): it was 26 steps of the
