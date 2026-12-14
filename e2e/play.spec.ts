@@ -94,8 +94,7 @@ const script: PlayScript = {
 test('the demo match, played and watched', async ({ browser }) => {
   const { folder, findings } = await playMatch(browser, script, {
     context: { baseURL: CLIENT_URL },
-    // The entry's port is the preview's (owner decision of 2026-12-14: 4491); the played match
-    // runs on the test client's own port.
+    // The entry's port is the preview's; the played match runs on the test client's own port.
     config: {
       game: seasonalKit.game,
       port: Number(new URL(CLIENT_URL).port),

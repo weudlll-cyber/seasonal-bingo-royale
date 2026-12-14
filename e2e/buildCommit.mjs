@@ -7,15 +7,17 @@
  *                 buildStamp writes into the page and exits 1 when it is not Bingo's current head:
  *                 nothing else is measured (owner decision of 2026-12-14). The kit's sk-play and
  *                 sk-compare check it themselves; this is for a measurement by hand. Development only.
- * Depends on:     node:child_process, node:url
+ * Depends on:     node:child_process, node:url, ./ownPorts.mjs
  * Used by:        docs/HOW-TO-CHECK.md "The build badge"
  */
 import { execFileSync } from 'node:child_process';
 import { URL } from 'node:url';
 
+import { SITE_ORIGIN } from './ownPorts.mjs';
+
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 
-const base = process.argv[2] ?? 'http://127.0.0.1:4491/games/bingo/';
+const base = process.argv[2] ?? `${SITE_ORIGIN}/games/bingo/`;
 const page = await (await fetch(new URL(base))).text();
 const tag = /<meta name="sk-build" content="([^"]*)"/.exec(page);
 const badge = tag === null ? {} : JSON.parse(tag[1].replaceAll('&quot;', '"'));

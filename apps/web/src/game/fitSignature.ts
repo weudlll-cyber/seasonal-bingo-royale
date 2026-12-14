@@ -10,7 +10,7 @@
  *                 2026-12-12, measured in the production build). The log link comes with this view
  *                 too ("Whole match log (5)", 44 px over once): its appearing and a further digit
  *                 of its count are read, not the count, which grows with nearly every draw and so
- *                 froze the drum about 22 times a round (2026-12-14). The draws' own count
+ *                 froze the drum about 13 times a round (2026-12-14). The draws' own count
  *                 is not read: the row of "Last numbers" holds its five places from the first
  *                 draw (./LastNumbers), so a draw changes no box. The stage is: in the final an
  *                 out row names its cut and points (../components/Standings), which widens the

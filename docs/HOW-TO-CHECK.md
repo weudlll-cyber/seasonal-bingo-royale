@@ -337,7 +337,7 @@ It prints the server's game and commit and the working tree's, and exits 1 when 
 sk-compare read it themselves before they measure. The badge says nothing of uncommitted changes; the command does.
 
 The kit reads Bingo's game, port and folder from `seasonalKit` in `package.json` (kit v0.63.1): the preview listens
-on that port (4491), and the played match passes its own test port.
+on that port (4491), and the played match passes its own test port. `gamePort` (3903) beside them is Bingo's own key. Both numbers are written there only; `e2e/ownPorts.mjs` hands them to the scripts.
 
 ## The played match
 

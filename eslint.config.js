@@ -110,6 +110,7 @@ export default defineConfig(
       'apps/server/devStub.mjs',
       'apps/server/demo-league.mjs',
       'e2e/buildCommit.mjs',
+      'e2e/ownPorts.mjs',
       'e2e/previewStart.mjs',
       'e2e/previewGame.mjs',
       'e2e/previewConfig.mjs',

@@ -10,7 +10,7 @@
  *                 every window of the owner's view, on every card of a round recap, collecting
  *                 findings as one line each ("phase | role | window | what"). With SBR_SHOTS_DIR it also
  *                 takes the review pictures of each phase, role and window (never committed).
- * Depends on:     @playwright/test, ./acceptance/noScroll
+ * Depends on:     @playwright/test, ./acceptance/noScroll, ./ownPorts.mjs
  * Used by:        ./ownerView.spec
  * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
@@ -20,8 +20,9 @@ import path from 'node:path';
 import type { APIRequestContext, Browser, Frame, Page } from '@playwright/test';
 
 import { pageScrolls, unwantedScroll } from './acceptance/noScroll.js';
+import { SITE_ORIGIN } from './ownPorts.mjs';
 
-export const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? 'http://127.0.0.1:4491';
+export const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
 export const GAME = `${ORIGIN}/games/bingo/`;
 export const API = `${GAME}api/v1`;
 

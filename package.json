@@ -11,6 +11,7 @@
   "seasonalKit": {
     "game": "bingo",
     "port": 4491,
+    "gamePort": 3903,
     "folder": "sbr-review/play-latest"
   },
   "scripts": {

@@ -9,21 +9,19 @@
  *                 at website mode locally"), never a real secret; a value already in the
  *                 environment wins. The database is the preview's own (`sbr_preview` on the dev
  *                 compose Postgres), never the development database. Development only.
- * Depends on:     node:fs, node:os, node:path, ../package.json (the kit entry's port)
+ * Depends on:     node:os, node:path, ./ownPorts.mjs
  * Used by:        ./previewGame.mjs, ./previewStart.mjs
  * Spec:           CONTRIBUTING.md "Look at website mode locally"; docs/concepts/kit-adoption.md §19
  */
-import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { URL } from 'node:url';
 
-// The stand-in listens on the port of the kit entry in package.json (kit v0.63.1), so the game
-// names the same one; a second preview needs a clone with an entry of its own. The game's port
-// and database can still be named (docs/HOW-TO-CHECK.md).
-export const GAME_PORT = Number(process.env.SBR_PREVIEW_GAME_PORT ?? 3903);
-const entry = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-const SITE_PORT = entry.seasonalKit.port;
+import { GAME_PORT as OWN_GAME_PORT, SITE_PORT } from './ownPorts.mjs';
+
+// Both ports are Bingo's own (./ownPorts.mjs): the stand-in and the game name the same pair. The
+// game's port and database can still be named for one run (docs/HOW-TO-CHECK.md).
+export const GAME_PORT = Number(process.env.SBR_PREVIEW_GAME_PORT ?? OWN_GAME_PORT);
+export { SITE_PORT };
 export const PREVIEW_DB = process.env.SBR_PREVIEW_DB ?? 'sbr_preview';
 
 // The placeholder for this computer only; the same value goes to both processes.
