@@ -242,6 +242,13 @@ which puts a `__name` helper into it: a debugging runner outside Playwright's ow
 a list that appends a probe to the same list observes itself and freezes the page: probes go in the column,
 or the observer's records are taken after each run.
 
+**The test server does not come up** ("Timed out waiting … from config.webServer" after its `[ELIFECYCLE]`
+line, with no error of its own): on a PC busy with other projects a start takes over three minutes (the limit is
+seven, `e2e/testServers.ts`). To see why it ends, start it by hand, `pnpm test-server > reports/logs/test-server.log 2>&1`
+in the background, and ask `http://127.0.0.1:3901/readyz` until it answers 200. Stop it before the next run (the
+suite never takes a server that is already running): stopping the task leaves two `node` processes whose command
+lines hold `testServer.ts`; stop those by their ids, never others. Verified 2026-12-14.
+
 **The standalone dev server**: `pnpm dev` (3900 and 5390; the owner's development database). Not for tests.
 
 **The admin app** needs an admin: in the preview 1001; standalone, `docs/operator-guide.md` §4 (first admin).
