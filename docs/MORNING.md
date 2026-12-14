@@ -1,5 +1,36 @@
 # Morning sheet
 
+## Day task of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
+
+**Not final yet:** steps 1 to 3 are done and pushed; kit v0.63.2 is awaited, then the played match and the preview follow. The lines that say "ready" or "not ready" come with them.
+
+### Three faults seen in the pictures
+
+| Fault                                                                 | Cause                                                                                                                                                | Repair                                                                   | Commit  |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------- |
+| Host console: the big ball over "Numbers are drawn every 5.5 seconds" | The ball's box reports no width. Only the player's column said what it needs (881189b); 92d1bfc widened the console's middle column and made it show | Every column with the ball holds drum, gap and the smallest ball         | 6593001 |
+| "Top of the round" with heading and buttons but no rows               | The card faded in from nothing (5caa867), so a picture, or a player, met an empty box first                                                          | A recap card shows at once                                               | 382e76b |
+| The own row twice, in the list and pinned                             | The pin asked for 99 % of the row in sight, while the kit counts a row 0.75 px past the foot as whole; two patches (e47a4c4, fa10b8c) sat on that    | One rule from the list's geometry; the observer and its patches are gone | 645fa4c |
+
+A fourth, seen in this task's own pictures: at the start of a match the player's card was a grid of zeros for a moment (the server's stand-in card, printed as numbers). It is an empty grid now (cc4e651).
+
+### Refit side effects (35b693f, da72d05)
+
+- **They add no refit.** Replayed over 20 simulated 30-player royales (about 39,000 events) and the held matches, the fit's signature changes at the same events with and without them. The console's recap changes it only in the pause, with no drum or ball on screen.
+- **The freezes came from an older trigger:** the signature read the match log's line count, which grows with nearly every draw: 1306 of 1347 mid-round refits, about 13 a round. Only the log link's appearing and a further digit are read now (f2e4d83): 539 are left, about 5 a round.
+- **"Worst frame under 100 ms" is not met.** One refit costs 300 ms or more, so each one left still freezes the drum and the ball once: a pattern reached or first completed (269), a second completion (189), a further digit of the points (61) or of the log count (40). Each makes a part on screen grow.
+- **No usable frame comparison with the head before 35b693f:** the machine was up to 84 % busy with other sessions and froze for up to 4 s with no refit at all. The comparison rests on the replay above.
+- **Proposal (your decision):** keep room from the round's start for the "first:" line and the reached patterns. That ends most of these refits, and everything stands a little smaller at 150 %. Or leave it until the kit's refit is cheaper.
+
+### Kit note of 2026-12-14: answers (for the kit planner)
+
+```text
+Seasonal Bingo Royale, answers to the release gate's note on 97d7856. Measured on b982491 (kit v0.63.1), one played demo match, 2026-12-14.
+1. Host paused between rounds, 1280x630@1.5 and 1279x663@1.5, standings cut on the right and sideways scroll: not reproduced. Both pauses of the match: no finding on the host console, and the pictures show the standings whole, "pts" and the pinned row's "out" badge included. Fixed after 97d7856 by 6175f8b (the standings hold their least widths from the start) and da72d05 (refit when a listed player goes out: the "out" badge reached the screen after the pause's fit). Which of the two alone was not separated. Part of the cause is in the kit: useFitScale does not fit again when content grows inside a box that keeps its size; Bingo names each such case in its signature.
+2. 390x844, card headings cut to "Dem…": fixed by 58445a0 (a watched card's name has a line of its own). Measured: at least 15 characters in sight ("Demo_Gwendolyn_…").
+3. Standings reorder: in the NEW/GONE/STAYED table of docs/MORNING.md. They remain the probe measuring rows in mid-glide (kit finding).
+```
+
 ## Night task of 2026-12-13/14 (branch `fix/kit-0.57.1`, draft PR #101)
 
 **Not ready for the owner's test, by the rule's letter:** the last played match still reports 10 NEW findings, 3 of them at the 150 % windows, and the sweep shows a new one at 1024x600 (spectator, website mode, "Sweep" below). All 10 of the match were caught while rows were moving; in the pictures I found no fault at rest at 1280x630 or 1279x663. They come from the probe measuring a gliding row (Kit finding 1), so a run without NEW findings depends on chance until the kit changes that. The preview below is up if you want to look anyway.

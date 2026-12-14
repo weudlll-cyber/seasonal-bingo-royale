@@ -84,6 +84,9 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
   watched cards in mid-glide; the fit does not run again when content grows without changing the box's size.
 - **Parts without a stop point** (kit K171; the list in docs/concepts/arena-look.md "Where a part stops shrinking or
   growing"): the watched card's cut name, the final list, the two season badges.
+- **A refit still freezes the drum about five times a round** (2026-12-14, docs/MORNING.md "Refit side effects"):
+  one refit costs 300 ms or more, and a pattern reached, a second completion or a further digit grows a part on
+  screen. Open for the owner: keep that room from the round's start, or wait for a cheaper refit in the kit.
 - **The spectator's arena scrolls at 1024x600 in website mode** (sweep 49226539723 on `487bbd1`, `website-spectator-4`
   and `website-interlude-spectator`; not found by the same screens run on Windows). Not in the branch sweep before;
   suspects, unproven: a2476d8 and 58445a0 (the watcher's column). Same run, also new: the standings sign's words
