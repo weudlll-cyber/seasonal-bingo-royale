@@ -92,15 +92,15 @@ describe('minimum text size', () => {
     expect(below).toEqual([]);
   });
 
-  // The one exception: a watched card's head is one line and its name ends in an ellipsis (owner
-  // decision of 2026-12-12, the "1 to go" mark never adds a line); the whole name is the head's title.
-  it('never cuts a name with an ellipsis: rows wrap their figures instead (fit F7)', () => {
+  // Two places shorten a long name, each keeping at least ten characters, the whole name in its
+  // title (owner rule of 2026-12-14): a watched card's name line and a recap row between rounds.
+  it('cuts a name with an ellipsis only on a watched card and in the recap (fit F7)', () => {
     const cut = allSources()
       .filter((file) =>
         stripComments(readFileSync(file, 'utf8')).includes('text-overflow: ellipsis'),
       )
       .map((file) => path.basename(file));
-    expect(cut).toEqual(['watch.css']);
+    expect(cut.sort()).toEqual(['watch.css', 'widePanels.css']);
   });
 
   it('never breaks a podium name inside its step: the podium turns into rows instead', () => {

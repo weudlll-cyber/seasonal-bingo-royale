@@ -18,7 +18,8 @@ export const TEST_SERVERS = [
     cwd: REPO_ROOT,
     url: `${SERVER_URL}/readyz`,
     reuseExistingServer: false,
-    timeout: 180_000,
+    // A start takes under a minute on a free PC and over three beside other projects' runs.
+    timeout: 420_000,
   },
   {
     command: 'pnpm --filter @sbr/web dev',
