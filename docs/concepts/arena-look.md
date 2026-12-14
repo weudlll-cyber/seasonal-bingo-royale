@@ -87,7 +87,7 @@ Line spacing: body 1.4, headings 1.2; lists have no extra margins; rows 2-6 px a
 ## The four ideas (owner decision of 2026-12-06)
 
 - **One to go:** the server says which cells would complete a pattern of this round (`ownOneToGo` in the live view and in the player's own frame, built from the domain's `oneToGoCells`; the screen computes nothing). Those open cells wear a thin golden ring (a shape, not colour alone) and breathe with a slow glow; the pattern's line pulses once and says "one to go" to a screen reader. Own card only. Under reduced motion the ring stays, nothing moves.
-- **Points count up:** `CountUp` rolls the place line's points and the standings rows' points to the new value in 0.6 s; a screen reader gets only the final value (the moving digits are hidden from it); off under reduced motion.
+- **Points count up:** `CountUp` rolls the place line's points and the standings rows' points to the new value in 0.6 s; a screen reader gets only the final value (the moving digits are hidden from it); off under reduced motion. The final value stands unseen in the same place, so the number has its final width from the first frame: the kit's fit runs when the points gain a digit, and measured mid-roll it chose a scale that the finished rows did not fit (the standings ran up to 18 px past the arena, played match of 2026-12-14).
 - **Machine urgency:** in the last second of the speed window the drum winds up (since 2026-12-07; before, the spokes whirled twice) and the speed-window bar turns slightly red (the red is mixed from the bar's orange and the kit's danger colour); purely visual, timing and scoring untouched; off under reduced motion.
 - **Ball rain:** when the player wins the full card (classic) or the final (royale), 14 small glossy balls in the column colours fall over the cards for about two seconds, once per win; `pointer-events: none`, clipped to the cards' box so the chat is never covered, hidden from screen readers, not made under reduced motion.
 
@@ -563,6 +563,13 @@ fit costs about 300 ms of style work in a production build at 1280x630, 1.5 pixe
 rolling ball at the start of every draw. The draws count only up to the five of "Last numbers", where the row
 stops changing the layout. Measurements: docs/MORNING.md "The ball draw".
 
+**What a draw may not change.** Between two signatures nothing refits: the kit fits again when its box changes size,
+not when content inside it grows. So a part that a draw can widen holds its width beforehand (played match of
+2026-12-14, the standings ran up to 18 px past the arena): a rolling number stands as wide as its final value
+(`CountUp`); and in the standings, where only the top rows and the own one are listed, the names' and points' least
+widths come from all players (`Standings.tsx` `rowFloors`), because which of them are listed changes and the font's
+digits are not one width.
+
 ## Left for the owner
 
 Listed in docs/MORNING.md.
@@ -581,7 +588,10 @@ listed.
 | Ball beside the drum (`game/ballFlight.css`)                    | with the column's free room        | 2.5 u up to the drum's height less 0.75 u                                     |
 | Ball under the drum (`game/ballMachine.css`)                    | with the drum                      | never under the plain ball (`--ball-today`, 5.5 u on a wide page)             |
 | Flying ball (`game/ballFlight.css`, `--ball-from`)              | grows as it rolls                  | from 0.12 of the big ball (the drum ball's size) to the big ball              |
-| "Last numbers" balls (`--last-ball`)                            | with the column's width            | 1.5 times the text floor up to 2.5 u                                          |
+| "Last numbers" balls (`--last-ball`)                            | with the column's width            | their own two lines of text up to 2.5 u                                       |
+| A player's left column (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and five of the smallest balls                  |
+| A name in the wide standings (`--name-floor`, `widePanels.css`) | with the column                    | 0.6 em a letter of the longest name of all players; the name is never cut     |
+| The points in the wide standings (`--note-floor`)               | with the column                    | 0.65 em a digit of the highest points, and 2 em                               |
 | Own card's cells (`game/wideCards.css`, `liveCard.css`)         | with the fit                       | never under 44 px; the number never under the text floor                      |
 | Watched and followed cards' cells (`wideCards.css`)             | with the fit; widen with the card  | the number never under the text floor, the cell never narrower than it        |
 | Watched cards per row (`--watch-card-least`, `wideColumns.css`) | with the column's width            | a card never narrower than its cells at the text floor; the grid at most 80 u |

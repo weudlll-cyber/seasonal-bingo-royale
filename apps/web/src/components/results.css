@@ -150,6 +150,21 @@
   white-space: nowrap;
 }
 
+/* A rolling number (./CountUp): the moving digits and the final value in one place, the final one
+   unseen but there for a screen reader, so the number is as wide as it will be from the start. */
+.count-up {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.count-up > * {
+  grid-area: 1 / 1;
+}
+
+.count-up-final {
+  opacity: 0;
+}
+
 /* The moved mark's place in a row that stayed (./RankRow). */
 .rank-moved:empty::before {
   content: '▲';

@@ -684,3 +684,9 @@ green. Followed: the kit's DELIVERY "v0.63.0 open defects" and CHANGELOG [0.63.0
 | The fit sees content past a narrower root's edge (BACKLOG 159)  | `self: true` is gone from the arena's `useFitScale` (`WideArena.tsx`). The console keeps it: its case is height behind the page's padding (§33). |
 | A scroll box keeps a least height of one row (BACKLOG 165)      | Taken as it is; Bingo's own floors (`min-height` on the standings panel) stand.                                                                  |
 | Release gate: 11 NEW findings on the standings while reordering | Judged in the adoption's played match (docs/MORNING.md).                                                                                         |
+
+**`self: true` stays gone.** The first played match on v0.63.0 found the arena cutting its right column at 0:32. The
+column had grown after the fit (a rolling number, a newly listed longer name, wider figures), and no fit runs for
+that with or without `self`: the arena's box keeps its size. Repaired in Bingo at the cause (arena-look.md "What a
+draw may not change"). Kit finding: the fit does not run again when content inside its box grows without changing
+the box's size.

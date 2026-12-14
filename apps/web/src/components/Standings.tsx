@@ -12,7 +12,9 @@
  *                 named tab stop (WCAG 2.1.1). With `onFollow` (out player or spectator, D24)
  *                 names of players still in are buttons, else links to profiles (`profileHref`).
  *                 With `showMoves` a row that moved up since the draw before wears a "▲"
- *                 (./useRankMoves).
+ *                 (./useRankMoves). The panel tells the stylesheet the least widths of a name and
+ *                 of the points (`--name-floor`, `--note-floor`, from all players): which names
+ *                 and figures are listed changes from draw to draw, the column must not.
  * Depends on:     react, @seasonal/kit/react (useScrollHint), ./RankRow, ./useRankMoves, ../playback, ../shell/session (useScreens),
  *                 ../types,
  *                 ./matchSide.css
@@ -23,6 +25,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -77,7 +80,11 @@ export function Standings(props: StandingsProps): ReactElement {
     />
   );
   return (
-    <section className="sk-panel sk-panel--bare standings-panel" data-testid="standings-panel">
+    <section
+      className="sk-panel sk-panel--bare standings-panel"
+      data-testid="standings-panel"
+      style={rowFloors(view.standings)}
+    >
       <h3 className="sk-caption">Standings</h3>
       {/* The rows scroll inside the panel: a list with a name and a tab stop, so a keyboard can
           scroll it (WCAG 2.1.1); a region role would take the rows out of the list. */}
@@ -103,6 +110,24 @@ export function Standings(props: StandingsProps): ReactElement {
       ) : null}
     </section>
   );
+}
+
+// A character's room in em: the demo match's names take 0.57 a letter; a digit is up to 0.65
+// (the own row's points are bold), and " pts" takes 2.
+const EM_PER_LETTER = 0.6;
+const EM_PER_DIGIT = 0.65;
+const EM_OF_UNIT = 2;
+
+// The least widths of a name and of the points in the wide screens' standings
+// (../game/widePanels.css), from all players: the longest name, and the digits of the highest
+// points (this font's digits differ in width, so a new figure widened the column after the fit).
+function rowFloors(players: readonly PlayerView[]): CSSProperties {
+  const longest = Math.max(0, ...players.map((p) => p.accountId.length));
+  const digits = String(Math.max(0, ...players.map((p) => p.points))).length;
+  return {
+    '--name-floor': `${(longest * EM_PER_LETTER).toFixed(1)}em`,
+    '--note-floor': `${(digits * EM_PER_DIGIT + EM_OF_UNIT).toFixed(2)}em`,
+  } as CSSProperties;
 }
 
 // Whether the viewer's row lies outside the visible part of the scrolling list.

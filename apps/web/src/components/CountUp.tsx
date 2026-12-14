@@ -6,16 +6,19 @@
  * Responsibility: shows `value`; when it changes the shown number counts from the old value to the
  *                 new one in about 0.6 s (ease-out). A screen reader gets only the final value:
  *                 while the number rolls the moving digits are hidden from it and the final value
- *                 stands beside them as visually hidden text; once settled it is one plain text.
+ *                 stands in the same place, unseen (./results.css); once settled it is one plain
+ *                 text. So the number has its final width from the first frame: a fit that
+ *                 measures during the roll sees the row as it will be.
  *                 Under reduced motion, and on the first render, the value is simply there. The
  *                 server decides the points; this only dresses their change.
- * Depends on:     react, ../useReducedMotion
+ * Depends on:     react, ../useReducedMotion, ./results.css
  * Used by:        ./Standings (the rows' points), ./OwnerStatusPanel (the place-and-points line)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
  */
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import { useReducedMotion } from '../useReducedMotion.js';
+import './results.css';
 
 // The roll's length.
 const COUNT_UP_MS = 600;
@@ -55,9 +58,9 @@ export function CountUp({ value }: { readonly value: number }): ReactElement {
   const shown = useCountUp(value);
   if (shown === value) return <>{String(value)}</>;
   return (
-    <>
+    <span className="count-up">
       <span aria-hidden="true">{String(shown)}</span>
-      <span className="sbr-visually-hidden">{String(value)}</span>
-    </>
+      <span className="count-up-final">{String(value)}</span>
+    </span>
   );
 }

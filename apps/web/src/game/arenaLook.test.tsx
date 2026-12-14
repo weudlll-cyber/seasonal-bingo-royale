@@ -408,7 +408,9 @@ describe('points count up', () => {
     });
     // On its way: the moving digits are hidden from a screen reader, the final value is there.
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
-    expect(container.querySelector('.sbr-visually-hidden')?.textContent).toBe('50');
+    // It holds its width from the first frame: a fit that measures during the roll sees the row as
+    // it will be (played match of 2026-12-14: the standings ran past the arena).
+    expect(container.querySelector('.count-up > .count-up-final')?.textContent).toBe('50');
     act(() => {
       vi.advanceTimersByTime(900);
     });

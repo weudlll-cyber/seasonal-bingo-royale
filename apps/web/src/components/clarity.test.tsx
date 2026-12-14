@@ -247,6 +247,44 @@ describe('the standings rows (D24)', () => {
   });
 });
 
+// Only the top rows and the own one are listed, so which names and figures stand there changes
+// from draw to draw: the columns' least widths come from all players, or the panel would grow
+// after the fit (played match of 2026-12-14).
+describe("the standings' least widths", () => {
+  it('gives the names one least width, the longest of all players', () => {
+    const view = playbackAt(result, 11);
+    const floor = () =>
+      screen.getByTestId('standings-panel').style.getPropertyValue('--name-floor');
+    const named = (name: string) => ({
+      ...view,
+      standings: view.standings.map((p, i) => (i === 1 ? { ...p, accountId: name } : p)),
+    });
+    const { rerender } = render(
+      <Standings result={result} view={named('Demo_Gwendolyn_Ashbrooke')} />,
+    );
+    // 0.6 em a letter: a name's letters are narrower than a `ch`, which is a digit's width.
+    expect(floor()).toBe('14.4em');
+    // Without it the longest left is "owner-01".
+    rerender(<Standings result={result} view={named('bo')} />);
+    expect(floor()).toBe('4.8em');
+  });
+
+  // This font's digits are not all one width: the points take the room of their digit count.
+  it('gives the points one least width, by the digits of the highest', () => {
+    const view = playbackAt(result, 11);
+    const floor = () =>
+      screen.getByTestId('standings-panel').style.getPropertyValue('--note-floor');
+    const at = (points: number) => ({
+      ...view,
+      standings: view.standings.map((p, i) => (i === 0 ? { ...p, points } : { ...p, points: 0 })),
+    });
+    const { rerender } = render(<Standings result={result} view={at(40)} />);
+    expect(floor()).toBe('3.30em');
+    rerender(<Standings result={result} view={at(100)} />);
+    expect(floor()).toBe('3.95em');
+  });
+});
+
 describe('the watched cards (D24)', () => {
   const watch = {
     top: ['bot-02', 'bot-03'],
