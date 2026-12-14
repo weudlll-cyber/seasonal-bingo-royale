@@ -83,13 +83,13 @@ export function WideArena(props: WideArenaProps): ReactElement {
       : 'pause';
   const withCard = moment !== 'result' || hasResultCard(seen);
   // Fitted again whenever what stands on the screen may have changed; it grows up to the kit's
-  // ceiling like every screen (K158), the columns following the content (./wideBase.css). Measured
-  // against the docked box: since kit v0.63.0 the fit sees the standings column past a narrower
-  // root's right edge, which `self: true` was for (docs/concepts/kit-adoption.md §34).
+  // ceiling like every screen (K158), the columns following the content (./wideBase.css). The fit
+  // measures the arena itself (`self`): against the docked box it does not see a column's content
+  // past the column, and a grown pattern list scrolled the page (docs/concepts/kit-adoption.md §34).
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
     fitSignature(view, `${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`),
-    false,
+    true,
     { afterFonts: true },
   );
   return (

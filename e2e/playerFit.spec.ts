@@ -187,10 +187,11 @@ async function checkConsoleWords(page: Page, gameType: string): Promise<void> {
   }
 }
 
-// The console fits again when "Patterns reached" grows (names and "+N more" come with the
-// completions): a row is made higher by hand, the window a pixel lower, so the kit fits again.
-async function checkGrownPatterns(page: Page): Promise<void> {
-  const row = page.locator('.host-patterns li').first();
+// The console and the watcher's screen fit again when their patterns grow (names and "+N more"
+// come with the completions): a row is made higher by hand, the window a pixel lower, so the kit
+// fits again. The fit must see the column's content past the column (the arena's `self: true`).
+async function checkGrownPatterns(page: Page, rows: string): Promise<void> {
+  const row = page.locator(rows).first();
   await atSize(page, DESKTOPS[0].size);
   await row.evaluate((li) => {
     li.style.height = '16rem';
@@ -380,7 +381,7 @@ for (const { gameType, players } of CASES) {
       await checkDesktops(host, 'console', label);
       await checkRowsSayTheirWidth(host);
       await checkConsoleWords(host, gameType);
-      if (gameType === 'royale') await checkGrownPatterns(host);
+      if (gameType === 'royale') await checkGrownPatterns(host, '.host-patterns li');
       const player = await (await browser.newContext()).newPage();
       await signIn(player, 'host');
       if (gameType === 'royale') await withEffects(player);
@@ -394,6 +395,8 @@ for (const { gameType, players } of CASES) {
       await watcher.goto(`/#/match/${code}`);
       await expect(watcher.getByTestId('watch-cards')).toBeVisible({ timeout: 20_000 });
       await checkDesktops(watcher, 'spectator', label);
+      if (gameType === 'royale')
+        await checkGrownPatterns(watcher, '[data-testid="patterns-panel"] li');
       await checkPhone(player, 'player', label);
       await checkPhone(watcher, 'spectator', label);
       if (info.project.name === 'chromium' && gameType === 'royale' && players === 11) {

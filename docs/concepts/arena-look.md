@@ -518,7 +518,8 @@ own. Each was checked on the tree before it was changed (K169 4).
   (the root is narrower than the box in the standalone game; the fit measured against the box saw room), and
   `playerFit` failed once on CI with a sideways scroll at 20 px. With `self` the narrowed sweep of six
   standalone screens at three sizes showed nothing but the ball machine's glow (below). Kit finding in
-  docs/MORNING.md.
+  docs/MORNING.md. Tried without it again on v0.63.0 (2026-12-14) and put back the same night: the watcher's
+  grown pattern list scrolled the page (kit-adoption §34).
 
 ## What changed on 2026-12-12 (kit v0.60.4)
 

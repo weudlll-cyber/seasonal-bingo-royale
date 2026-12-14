@@ -678,15 +678,21 @@ arena's does.
 Tag v0.63.0 (kit master 31548f6); `pnpm install --no-frozen-lockfile` after the four pins, no errors; typecheck
 green. Followed: the kit's DELIVERY "v0.63.0 open defects" and CHANGELOG [0.63.0].
 
-| Change (kit)                                                    | Bingo                                                                                                                                            |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| sk-play compares each run with the branch's last (K175)         | Bingo's own `e2e/acceptance/comparePlay.mjs` is deleted; `history/` in the play folder holds the last run.                                       |
-| The fit sees content past a narrower root's edge (BACKLOG 159)  | `self: true` is gone from the arena's `useFitScale` (`WideArena.tsx`). The console keeps it: its case is height behind the page's padding (§33). |
-| A scroll box keeps a least height of one row (BACKLOG 165)      | Taken as it is; Bingo's own floors (`min-height` on the standings panel) stand.                                                                  |
-| Release gate: 11 NEW findings on the standings while reordering | Judged in the adoption's played match (docs/MORNING.md).                                                                                         |
+| Change (kit)                                                    | Bingo                                                                                                                        |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| sk-play compares each run with the branch's last (K175)         | Bingo's own `e2e/acceptance/comparePlay.mjs` is deleted; `history/` in the play folder holds the last run.                   |
+| The fit sees content past a narrower root's edge (BACKLOG 159)  | The arena's `self: true` was removed and is back (below). The console keeps its own: height behind the page's padding (§33). |
+| A scroll box keeps a least height of one row (BACKLOG 165)      | Taken as it is; Bingo's own floors (`min-height` on the standings panel) stand.                                              |
+| Release gate: 11 NEW findings on the standings while reordering | Judged in the adoption's played match (docs/MORNING.md).                                                                     |
 
-**`self: true` stays gone.** The first played match on v0.63.0 found the arena cutting its right column at 0:32. The
-column had grown after the fit (a rolling number, a newly listed longer name, wider figures), and no fit runs for
-that with or without `self`: the arena's box keeps its size. Repaired in Bingo at the cause (arena-look.md "What a
-draw may not change"). Kit finding: the fit does not run again when content inside its box grows without changing
-the box's size.
+**The arena keeps `self: true`.** A played-match picture proves it is still needed: the spectator at 2:45,
+1279x663 at 150 %, scrolled the page with the patterns panel cut, after the first "✓ first:" line wrapped. The fit
+did run then (the signature counts first completions), but measured against the docked box it sees a column's
+overflow only where the column ends flush with the box, and the arena's columns do not. Measuring the arena itself
+it does. `e2e/playerFit.spec.ts` (`checkGrownPatterns` on the watcher) fails without it, by 26 px.
+
+A second fault of the same match, the right column cut at 0:32, was not this: the column had grown after the fit (a
+rolling number, a newly listed longer name, wider figures), and no fit runs for that with or without `self`: the
+arena's box keeps its size. Repaired in Bingo at the cause (arena-look.md "What a draw may not change"). Kit
+findings: the fit does not run again when content inside its box grows without changing the box's size; without
+`self` it does not see a column's content past a column that ends short of the box.
