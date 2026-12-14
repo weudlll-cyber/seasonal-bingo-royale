@@ -10,7 +10,8 @@
   },
   "seasonalKit": {
     "game": "bingo",
-    "port": 4491,
+    "port": 5392,
+    "previewPort": 4491,
     "gamePort": 3903,
     "folder": "sbr-review/play-latest"
   },
@@ -43,7 +44,7 @@
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.64.1",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.1",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.2",
     "@sbr/contracts": "workspace:*",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",

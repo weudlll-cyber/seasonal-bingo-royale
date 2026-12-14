@@ -713,3 +713,15 @@ names", CHANGELOG [0.63.1] and HANDBOOK "Ports and folders of a game".
 **One port where Bingo has two.** The kit's table names 5392 (the test client) for Bingo, and the same entry sets the
 preview's port, which the owner fixed at 4491 (2026-12-14). The entry says 4491; `e2e/play.spec.ts` hands sk-play the
 test client's port as its own config.
+
+## 36. v0.63.2 adopted, from v0.63.1 (branch `fix/kit-0.57.1`, 2026-12-14)
+
+Tag v0.63.2 (kit master e50be69); `pnpm install --no-frozen-lockfile` after the four pins. Followed: the kit's
+DELIVERY "v0.63.2 for the games", CHANGELOG [0.63.2] and HANDBOOK "Ports and folders of a game". It replaces the
+arrangement of §35.
+
+| Change (kit)                                         | Bingo                                                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `sk-preview` takes its port by `--port` again (K178) | `e2e/previewStart.mjs` passes `previewPort` (4491) of the `seasonalKit` entry.                               |
+| The entry's port is the game under test              | `port` is 5392; `e2e/play.spec.ts` passes no config of its own. `previewPort` and `gamePort` are Bingo keys. |
+| Development dependencies of the kit                  | Nothing to do.                                                                                               |

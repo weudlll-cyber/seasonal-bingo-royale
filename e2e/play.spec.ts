@@ -10,17 +10,14 @@
  *                 page in every window then opens the match. The phases are the lobby, the
  *                 qualification, the pause, the elimination, the final and the result. The windows
  *                 are the kit's (the day's, or `SK_PLAY_SET`); the pictures go to `SK_PLAY_OUT`, else
- *                 the folder of the kit's entry in package.json, whose build badge check the kit makes.
+ *                 the folder of the kit's entry in package.json. The kit reads that entry (game, port of
+ *                 the client under test, folder) and checks the build badge itself.
  *                 The kit compares with the branch's last run and fails on a NEW finding only.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./acceptance/arenaMotion,
  *                 ./acceptance/kitSweepParts, ./devStack, ./realGame
  * Used by:        ./play.config.ts
  * Spec:           docs/concepts/played-match.md
  */
-import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import path from 'node:path';
-
 import { expect, test, type Page } from '@playwright/test';
 import { playMatch, type PlayRole, type PlayScript } from '@seasonal/kit/testing';
 
@@ -28,11 +25,6 @@ import { ARENA_MOTION } from './acceptance/arenaMotion.js';
 import { TEXT_SIZES } from './acceptance/kitSweepParts.js';
 import { CLIENT_URL } from './devStack.js';
 import { signIn, type Who } from './realGame.js';
-
-// Bingo's entry for the kit (package.json): its game and its own folder for the pictures.
-const { seasonalKit } = JSON.parse(readFileSync('package.json', 'utf8')) as {
-  seasonalKit: { game: string; folder: string };
-};
 
 // Every page of every window by its role: the kit hands `start` only the first window's.
 const pages = new Map<string, Page[]>();
@@ -94,12 +86,6 @@ const script: PlayScript = {
 test('the demo match, played and watched', async ({ browser }) => {
   const { folder, findings } = await playMatch(browser, script, {
     context: { baseURL: CLIENT_URL },
-    // The entry's port is the preview's; the played match runs on the test client's own port.
-    config: {
-      game: seasonalKit.game,
-      port: Number(new URL(CLIENT_URL).port),
-      folder: path.join(homedir(), seasonalKit.folder),
-    },
     // The demo match's length is chance's and the machine's: past the kit's 900 s it ran on and the
     // result was never looked at (played match of 2026-12-13).
     timing: { maxMs: 1_500_000 },

@@ -336,8 +336,10 @@ into every client by the kit's `buildStamp`):
 It prints the server's game and commit and the working tree's, and exits 1 when they differ: stop there. sk-play and
 sk-compare read it themselves before they measure. The badge says nothing of uncommitted changes; the command does.
 
-The kit reads Bingo's game, port and folder from `seasonalKit` in `package.json` (kit v0.63.1): the preview listens
-on that port (4491), and the played match passes its own test port. `gamePort` (3903) beside them is Bingo's own key. Both numbers are written there only; `e2e/ownPorts.mjs` hands them to the scripts.
+The kit reads Bingo's game, port and folder from `seasonalKit` in `package.json` (kit v0.63.2): `port` is the
+client under test (5392, what the played match opens). `previewPort` (4491) and `gamePort` (3903) beside them are
+Bingo's own keys, written there only; `e2e/ownPorts.mjs` hands them to the scripts, and `pnpm preview` passes the
+first to `sk-preview --port`.
 
 ## The played match
 
