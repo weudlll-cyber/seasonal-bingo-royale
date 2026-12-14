@@ -43,6 +43,10 @@ is squeezed to two lines while the cards' column keeps room for a fourth card it
 **One solution.** Delete the wrap rule. Rows stay one line; the cards' column takes what is left (two by two); where
 the three columns do not fit, the kit's fit scales down (since v0.63.0 it sees past the root's right edge).
 
+**What building it showed.** Two more things held the overlap: the news column's `min-width` of 26 units (a floor
+that lets the content run past it; now the track is `minmax(min-content, 26 units)`), and a long name, which counted
+whole toward the column (now it ends in "…" after at least ten characters and counts as that).
+
 ## 3. The arena's `self: true` (three changes)
 
 f8a5ed1 removed it (kit v0.60.3 allowed it), 96b02a6 put it back the next day: **yes, dropping `self: true` caused
