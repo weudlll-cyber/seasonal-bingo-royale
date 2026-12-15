@@ -132,6 +132,9 @@
 .waiting-players li.is-me {
   background: var(--sk-color-active-bg);
   outline: 1px solid var(--sk-color-accent);
+  /* Inside the pill: the players' list scrolls, so it clips an outline that lies outside the pill
+     (the first row's top edge was cut). */
+  outline-offset: -1px;
 }
 
 /* A desktop: the lobby's and the waiting room's parts stand close, at every window height (one
