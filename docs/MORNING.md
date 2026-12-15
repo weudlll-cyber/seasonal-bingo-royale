@@ -5,7 +5,7 @@
 - **Refit freezes** are fixed at their cause in the kit (v0.64.0, kit K180), with no Bingo workaround. This answers the first open question of the day task below.
 - **NEW findings:** the owner decides on every one, each time anew. Findings taken while rows move are shown to the owner, never counted or dropped by a rule. This answers the second open question below.
 
-Waiting: kit v0.64.0 is not released (newest tag v0.63.2), and the planner's note with the working routine and the merge condition has not arrived. Nothing is adopted or merged yet.
+Both arrived the same day: kit v0.64.0 and the note with the working routine and the merge condition (the fix order below).
 
 ## Fix order of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
 
@@ -39,6 +39,9 @@ item.
 Kit v0.64.0 also settled the finding measured here before it (classic result at the fit floor, from a sub-pixel
 width).
 
+Not measured again, since the order allows no played match: the 21 NEW findings of the played match below and the
+refit freezes that v0.64.0 addresses. The preview of this order is stopped (`pnpm preview` starts it again).
+
 ### Questions for the owner
 
 1. The banner "First 1 column! +150" covers the I, N and G of B-I-N-G-O for 2.4 s. Proposal: keep it (short, and the
@@ -52,7 +55,7 @@ width).
    stands there by the decision of 2026-11-30). Proposal: put the button under the title on a phone.
 6. The recap card "Biggest climber" says the same twice, as a sentence and as its row. Proposal: keep one of the two.
 
-## Day task of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
+## Day task of 2026-12-14 (branch `fix/kit-0.57.1`, PR #101; history, its preview and matches are gone)
 
 **Not ready for the owner's test, by the rule:** the played match on the head below reports 21 NEW findings, 15 of them at the 150 % windows, and the refits still freeze the drum about five times a round ("Refit side effects"). The first look, at reduced sheets, found no fault at rest; a later full-size pass over all 168 pictures found several, so that statement was wrong. The preview is up if you want to look anyway.
 
