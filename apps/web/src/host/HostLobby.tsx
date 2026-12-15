@@ -173,27 +173,25 @@ function StartControls({
   );
 }
 
-// What the notice says: whether anyone can still join (played match of 2026-12-14: a full,
-// starting match still told the host that players could join).
+// What the notice says: whether anyone can still join (played match of 2026-12-14: a full
+// match still told the host that players could join).
 function noticeText(match: LiveState['match']): string {
-  if (match.startsAt !== null) return `Your match is starting (code ${match.code}).`;
   if (match.full) return `Your match is full — nobody else can join (code ${match.code}).`;
   return `Your match is open — players can join now from the lobby (code ${match.code}).`;
 }
 
 // Right after Create match and while the lobby is open: where players find it, how it starts.
-// While the countdown runs, the countdown below says "Starting…"; the start rule is over then.
-function OpenNotice({ match }: { readonly match: LiveState['match'] }): ReactElement {
+// Nothing while the countdown runs: the head line and the countdown below say "Starting…".
+function OpenNotice({ match }: { readonly match: LiveState['match'] }): ReactElement | null {
+  if (match.startsAt !== null) return null;
   return (
     <>
       <p className="open-notice" role="status" data-testid="open-match-notice">
         {noticeText(match)}
       </p>
-      {match.startsAt === null ? (
-        <p className="sbr-muted">
-          <RegistrationStatus match={match} testId="host-start-rule" />
-        </p>
-      ) : null}
+      <p className="sbr-muted">
+        <RegistrationStatus match={match} testId="host-start-rule" />
+      </p>
     </>
   );
 }

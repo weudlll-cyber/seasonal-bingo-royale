@@ -43,6 +43,8 @@
   background: var(--sk-color-surface);
   color: var(--sk-color-text-muted);
   box-shadow: none;
+  /* Its two lines stand in the middle of the pill. */
+  text-align: center;
 }
 
 .ball-letter {
