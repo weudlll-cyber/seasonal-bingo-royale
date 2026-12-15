@@ -3,7 +3,8 @@
  * @module web/game
  * @brief  What the wide screens' lists keep in sight, however tight the screen.
  *
- * Responsibility: the standings keep their first 3 rows whole (owner decision of 2026-11-28), the
+ * Responsibility: the standings keep their first 3 rows whole (owner decision of 2026-11-28; fewer
+ *                 only at the fit's floor), the
  *                 final placement its first 7 (owner decision of 2026-11-24). Each floor is in the
  *                 rows' own units, on the list or its box, so it holds with whatever stands around
  *                 the list (a log link, the chat dock), and the fit counts it: a column shrinks the
@@ -19,23 +20,22 @@
 /* The standings take the column's height under whatever stands above them; their rows scroll
    inside, the top 3 and the viewer's own row in sight. */
 .wide-col > .standings-panel {
-  flex: 1 1 0;
-  min-height: min-content;
+  flex: 1 1 auto;
+  min-height: 0;
   padding-inline: var(--sk-space-1);
   overflow: hidden;
 }
 
-/* A height of 0 and the room left to grow into: the least the list asks of its panel is the floor,
-   not all its rows. The floor: 3 rows, the gaps, the "Still in" line and the strip of "More
-   below". The scrolling list alone: the strip with the pinned own row is a ranked list too. */
+/* The list's basis is the floor: 3 rows, the gaps, the "Still in" line and the strip of "More
+   below". The fit counts it and shrinks the screen before it hides one of the 3; only at the fit's
+   floor does the list give way, down to one row, so the pinned own row stays whole (a final with a
+   Winter shield at 1278x629 scrolled the game area, fault of 2026-12-15). The scrolling list alone:
+   the strip with the pinned own row is a ranked list too. */
 .wide-col .standings-panel .rank-list:not(.rank-pinned) {
   --row-least: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
 
-  flex: 1 0 auto;
-  height: 0;
-  min-height: calc(
-    3 * (var(--row-least) + var(--w-gap)) + 1.5rem + var(--sk-scroll-fade-height, 0px)
-  );
+  flex: 1 1 calc(3 * (var(--row-least) + var(--w-gap)) + 1.5rem + var(--sk-scroll-fade-height, 0px));
+  min-height: calc(var(--row-least) + 1.5rem + var(--sk-scroll-fade-height, 0px));
 }
 
 .wide-col > .final-list {
