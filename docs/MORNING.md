@@ -16,6 +16,31 @@ The owner's answers to questions 1 to 3 above and two further findings, built on
 5. The lobby page on a computer: the list of matches gets its own scroll box (the kit's `ScrollBox`) like the other
    lists, instead of running past the bottom of the page with half-cut cards.
 
+### What was built for the second round, and why
+
+Commits on the branch after `ef09ea0`, each with its tests (a test of each failed before its fix, except the
+console's column test, which was written after the code):
+
+1. `a5e58e9` **Result without an own card.** `ResultSide` (rules line plus the buttons) stands in the free right column
+   of the spectator's result (`WideArena` `ResultColumns`) and of the host's console result (`WideConsole` `Ended`);
+   the final list gets the column's whole height (`FinalPlacement ruleApart`). A player with an own card keeps both under
+   the list. History of this spot: `70c1c31`, `83fec5e`, `ad2fd08`, `64bff43` and `e6f9e41` all touched the host's and
+   the spectator's result layout; the two screens each had their own arrangement, not one rule. Now one condition
+   (`owner === undefined`, no own card) decides, in both places. Found on the way and fixed
+   at the cause: the final list's 7-place floor counted a 1 px row gap, the kit's places have 4 px (the 7th place stood
+   under "More below" at the largest fit), and the console's prizes keep one row of two as their floor at the fit's
+   floor so the rules line, the four buttons and the log link stay whole (`wideFloors.css`, `--prize-rows`).
+2. `1d5e1be` **Phone lobbies.** One gap (`--lobby-gap`, `lobbyStack.css`) for the host's open console and the waiting
+   room; the paragraphs' own margins and the panels' and the disclosure's padding no longer add to it (the bands were 20,
+   31 and 55 px high, now 16 px).
+3. `55e1160` **Recap cards** are as high as their own lines: only the current card stands in the layout, no fixed or
+   least height (`interlude.css`). The dots and the buttons move with the card's height.
+4. `41343ff` **Standings beside the large place.** The place ("11th") stands beside the rest of the status
+   (`OwnerStatusPanel` `.owner-status-body`, `matchSide.css`), and the standings list's least height is its 3-row floor
+   at every window (`wideFloors.css` `--list-floor`; before, it gave way to one row at the fit's floor).
+5. `7225678` **Lobby page**: `LobbyScroll` is the kit's `ScrollBox` (with whole rows), so the sign and the whole rows
+   start when the box mounts (its own hooks ran once at the first render, with no box yet).
+
 ## Owner's test (branch `fix/owner-answers-2026-12-15`, draft PR #105, not merged)
 
 Preview: `http://127.0.0.1:4491/preview/` (production build, `SBR_PREVIEW_PROD=1`, game on 3903, started from this
@@ -35,6 +60,12 @@ What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 5. **Interlude, "Biggest climber"**: the card shows its row only.
 6. **Waiting room and host lobby**: the outline of your own pill is whole in the first row.
 7. **Test page** (development only, not on this preview): its choices are boxes again.
+8. **Result as the host or a spectator** (`?as=1001`, the finished match): the rules line and the buttons stand in the
+   right column; the list on the left shows more places. As a player the buttons stay under the list.
+9. **Phone lobby** (host and player, 390x844): all blocks stand 16 px apart.
+10. **Interlude**: a card is as high as its lines; "Biggest climber" is one row with nothing around it.
+11. **A round as a player** (1280x630@1.5): "11th" stands beside your name line; three standings rows and your own.
+12. **Lobby page on a computer**: the matches scroll in their own box, "More below" under it, whole cards only.
 
 Open points: the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
 the bands in the lobbies, the small interlude cards), the Sweep result for the console round (below, 3a) and the
