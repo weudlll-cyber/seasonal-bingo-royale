@@ -43,10 +43,13 @@
       "enabled": false
     },
     {
-      "description": "The kit is never grouped and never automerged: a kit move is its own task with migration lines (kit ADOPTION.md, K1).",
+      "description": "The kit moves in one pull request, never automerged, never with other updates: the package.json pins (@seasonal/kit) and every workflow that names a kit version (weudlll-cyber/seasonal-kit/...@vX.Y.Z: ci.yml, play.yml, release.yml, release-dry.yml) go to the same tag together (owner rule of 2026-12-15: the nightly runs use the kit version master uses). The tag stays readable (no digest pin) so a grep shows the version. A kit tag carries no release date for Renovate, so the 3-day wait would hold it for ever: none for the kit; any day, not only the weekly window. The move itself is still a task with migration lines (kit ADOPTION.md, K1).",
       "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
-      "groupName": null,
-      "automerge": false
+      "groupName": "seasonal kit",
+      "automerge": false,
+      "pinDigests": false,
+      "minimumReleaseAge": null,
+      "schedule": ["at any time"]
     }
   ],
   "osvVulnerabilityAlerts": true,
