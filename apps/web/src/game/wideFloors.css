@@ -26,16 +26,21 @@
   overflow: hidden;
 }
 
-/* The list's basis is the floor: 3 rows, the gaps, the "Still in" line and the strip of "More
-   below". The fit counts it and shrinks the screen before it hides one of the 3; only at the fit's
-   floor does the list give way, down to one row, so the pinned own row stays whole (a final with a
-   Winter shield at 1278x629 scrolled the game area, fault of 2026-12-15). The scrolling list alone:
-   the strip with the pinned own row is a ranked list too. */
+/* The list's basis and least height are the floor: 3 rows, the gaps, the "Still in" line and the
+   strip of "More below", at every window (owner answer of 2026-12-15; before, the list gave way to
+   one row at the fit's floor, and 1280x630 at 150 % showed one row beside the large place). The
+   room comes from what stands above it: the large place stands beside the status, not over it
+   (../components/matchSide.css). The scrolling list alone: the strip with the pinned own row is
+   a ranked list too. */
 .wide-col .standings-panel .rank-list:not(.rank-pinned) {
   --row-least: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
 
-  flex: 1 1 calc(3 * (var(--row-least) + var(--w-gap)) + 1.5rem + var(--sk-scroll-fade-height, 0px));
-  min-height: calc(var(--row-least) + 1.5rem + var(--sk-scroll-fade-height, 0px));
+  --list-floor: calc(
+    3 * (var(--row-least) + var(--w-gap)) + 1.5rem + var(--sk-scroll-fade-height, 0px)
+  );
+
+  flex: 1 1 var(--list-floor);
+  min-height: var(--list-floor);
 }
 
 .wide-col > .final-list {

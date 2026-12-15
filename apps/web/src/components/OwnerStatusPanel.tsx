@@ -89,23 +89,26 @@ export function OwnerStatusPanel(props: OwnerStatusPanelProps): ReactElement {
           {ordinal(rank)}
         </p>
       ) : null}
-      <p className="owner-status-head">
-        {/* Points and rank move under the name together: no dot is left hanging at a line's
-            end (matchSide.css). */}
-        <strong>{accountId}</strong>{' '}
-        <span>
-          <CountUp value={points} /> pts · rank #{String(rank)}
-        </span>
-      </p>
-      {props.outInCut !== null ? (
-        <p className="status-out" data-testid="owner-out">
-          Out in cut {String(props.outInCut)}
+      {/* The rest of the status in one block, so the large place can stand beside it (matchSide.css). */}
+      <div className="owner-status-body">
+        <p className="owner-status-head">
+          {/* Points and rank move under the name together: no dot is left hanging at a line's
+              end (matchSide.css). */}
+          <strong>{accountId}</strong>{' '}
+          <span>
+            <CountUp value={points} /> pts · rank #{String(rank)}
+          </span>
         </p>
-      ) : null}
-      {props.showSeasons && props.outInCut === null && !props.short ? (
-        <SeasonStatus {...props} />
-      ) : null}
-      {props.showSeasons && props.short ? <ShortSeasons {...props} /> : null}
+        {props.outInCut !== null ? (
+          <p className="status-out" data-testid="owner-out">
+            Out in cut {String(props.outInCut)}
+          </p>
+        ) : null}
+        {props.showSeasons && props.outInCut === null && !props.short ? (
+          <SeasonStatus {...props} />
+        ) : null}
+        {props.showSeasons && props.short ? <ShortSeasons {...props} /> : null}
+      </div>
     </section>
   );
 }
