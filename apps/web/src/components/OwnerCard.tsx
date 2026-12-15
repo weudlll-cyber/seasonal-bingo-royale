@@ -79,7 +79,10 @@ export function OwnerCard(props: OwnerCardProps): ReactElement {
         </p>
       ) : null}
       <p className="live-card-feedback" data-testid="owner-feedback" role="status">
-        {manualMode ? feedbackText(manual.feedback) : 'Marking: numbers are marked for you'}
+        {/* In a pause the hint would ask for a tap the card refuses. */}
+        {manualMode
+          ? feedbackText(manual.feedback ?? (roundOver ? { kind: 'roundOver' } : null))
+          : 'Marking: numbers are marked for you'}
       </p>
     </div>
   );

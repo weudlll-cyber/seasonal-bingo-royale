@@ -92,6 +92,13 @@ describe('the live card', () => {
     expect(sent).toEqual([]);
   });
 
+  // A pause keeps the card in sight: its first line no longer asks for a tap it would refuse.
+  it('says the round is over instead of asking for a tap', () => {
+    render(<LiveCard {...props} roundOver />);
+    expect(screen.getByTestId('card-feedback').textContent).toBe('Round over — no more taps');
+    expect(screen.getByTestId('card-feedback').hasAttribute('data-hint')).toBe(true);
+  });
+
   it('marks the first line as the hint, so a very low phone can leave it out of sight', () => {
     render(<LiveCard {...props} />);
     // The hint stays for a screen reader; an answer to a tap is never marked as the hint.

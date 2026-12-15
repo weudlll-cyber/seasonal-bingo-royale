@@ -32,6 +32,9 @@ item.
   ([wideFloors.css](../apps/web/src/game/wideFloors.css)); the pinned own row is not floored.
 - The fit counts the match head and the result's left column; the watched cards' season badge is smaller on a phone.
 - A recap's names are counted up from one, so the fit never measures all of them at once.
+- Where even the fit's smallest scale is too little, the standings show fewer than three rows and a classic
+  result's prizes scroll in their box, so the game area itself never scrolls.
+- A card in a pause says the round is over instead of asking for a tap.
 
 Kit v0.64.0 also settled the finding measured here before it (classic result at the fit floor, from a sub-pixel
 width).
