@@ -91,6 +91,7 @@ export function WideConsole({
         progress={<Progress live={live} view={view} />}
         rules={`${gameTypeName(live.match.gameType)} · ${rulesLine(live.match)}`}
         actions={tools}
+        ofHost
       />
       <div className={`wide-grid wide-console wide-console--${moment}`}>
         {moment === 'result' ? <Ended live={live} view={view} /> : null}

@@ -123,6 +123,13 @@ describe('a wide page between rounds', () => {
     expect(start).not.toBeNull();
     expect(start?.contains(screen.getByTestId('interlude'))).toBe(false);
   });
+
+  it('does not tell the host that the host is awaited', async () => {
+    servePause();
+    await show(<HostConsole code="MATCH1" />);
+    expect(screen.getByTestId('host-next-round')).toBeTruthy();
+    expect(screen.queryByTestId('waiting-for-host')).toBeNull();
+  });
 });
 
 // The wait for the next round can stand before the recap has arrived: the console fits again when
