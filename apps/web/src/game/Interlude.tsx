@@ -11,8 +11,8 @@
  *                 (D15) stays above it. In the wide form (owner decision of 2026-11-28) a
  *                 card's head line is its title, the cut's count leads its card, the biggest
  *                 climber has no sentence beside its row (owner answer of 2026-12-15), the
- *                 step shows as dots under the card, every card of the pause takes the height of
- *                 the tallest, and the countdown is the screen's head row's. A card shows at
+ *                 step shows as dots under the card, a card is as high as its own lines (owner
+ *                 answer of 2026-12-15), and the countdown is the screen's head row's. A card shows at
  *                 once, with no entrance motion: a fade from nothing left the box empty under
  *                 its title for its first moments (played match of 2026-12-14). Fun only: it
  *                 shows what the server sent and changes nothing.
@@ -114,8 +114,8 @@ interface CompactProps {
   readonly steps: ReactElement | null;
 }
 
-// Every card lies in the same place, only the current one shown, so the box keeps the height
-// of the tallest card of this pause.
+// Only the current card stands in the layout (the others stay for the screen reader's count), so
+// the box is as high as that card's own lines.
 function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactElement {
   const card = plan.cards[index] ?? 'facts';
   return (
@@ -126,8 +126,8 @@ function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactEle
     >
       {/* The head is the title alone, one line whatever the card (the longest title next to the
           buttons wrapped in the narrow column); the cut's count stands in the card itself, so the
-          box keeps the height of the tallest card, lead included (owner decision of 2026-12-10:
-          nothing is cut, nothing scrolls). */}
+          box is as high as the current card, lead included (owner decision of 2026-12-10:
+          nothing is cut, nothing scrolls; owner answer of 2026-12-15: no fixed height). */}
       <header className="interlude-head">
         <h3>{RECAP_TITLE[card]}</h3>
       </header>

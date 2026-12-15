@@ -5,8 +5,10 @@
  *
  * Responsibility: the layout of ./Interlude's cards, podium and step controls with design
  *                 tokens only, so both themes follow; motion comes from ../motion.css and
- *                 stops under prefers-reduced-motion. Every card stands in one place, the
- *                 box as high as the tallest; the dots and the buttons in one row under it.
+ *                 stops under prefers-reduced-motion. A card is as high as its own lines (owner
+ *                 answer of 2026-12-15): only the current one takes part in the layout, so a
+ *                 one-row card has no empty bands; the dots and the buttons stand in one row
+ *                 under it.
  * Used by:        ./Interlude
  * Spec:           docs/spec/01-game-design.md §7 (D20), §13
  */
@@ -28,11 +30,10 @@
   margin: 0;
 }
 
-/* Room for the tallest card, so the buttons below do not jump between cards. */
+/* No fixed or least height: a card is as high as its lines. */
 .interlude-card {
-  min-height: 9rem;
   display: grid;
-  align-content: center;
+  align-content: start;
 }
 
 .interlude-lead {
@@ -79,21 +80,15 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* Every card in one place: the box keeps the tallest card's height. */
+/* Only the current card stands in the box, so the box is as high as that card's lines. The other
+   cards stay in the page for the screen reader's count and leave the layout (owner answer of
+   2026-12-15; before, all lay in one place and the box kept the tallest card's height). */
 .interlude-cards {
   display: grid;
 }
 
-.interlude-cards > .interlude-card {
-  grid-area: 1 / 1;
-  /* A short card starts under its title: centred in the tallest card's room it floated, with a
-     wide blank between the title and its rows (played match of 2026-12-14). */
-  align-content: start;
-  min-height: 0;
-}
-
 .interlude-cards > [data-current='false'] {
-  visibility: hidden;
+  display: none;
 }
 
 .interlude--compact p {
