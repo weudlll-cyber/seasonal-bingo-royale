@@ -1,5 +1,52 @@
 # Morning sheet
 
+## Kit v0.64.1: the round's change measured (2026-12-15, head `3f55a0b`)
+
+Adopted as its DELIVERY says (docs/concepts/kit-adoption.md §38). The drum's turning (`useDrumMotion`, a JS frame loop,
+so the class cannot gate it: it waits for `data-sk-fit-scale` on an ancestor, no timer) and the flying ball
+(`sk-after-fit`) start only after the fit has settled, on the wide screens that have a fit; the phone's stacked arena has
+none and starts at once.
+
+Measured once, `measure.mjs` (scratch): one fast royale, 12 bots, long names, a player (`?as=1002`) and the host console
+(`?as=1001`) open at 1280x630@1.5, production preview at `3f55a0b`, the host presses start; `longtask`,
+long-animation-frames and animation-frame gaps per page; the player also with the browser's CPU profiler. **The
+machine was at 80 to 87 % CPU in every run (other sessions on this PC), so the numbers are not comparable to the kit's
+29 to 74 %; they are the worst case.**
+
+| Page, window                      | Longest task (ms) | Longest frame gap (ms) | What the task is                                                                     |
+| --------------------------------- | ----------------- | ---------------------- | ------------------------------------------------------------------------------------ |
+| Host console, change to the round | 730, 497          | 1217                   | `MessagePort.onmessage` 730 + frame callback 475; style/layout 7                     |
+| Player, change to the round       | 1074, 1119        | 1317                   | `MessagePort.onmessage` 1074 / 1119 + frame callback 171 to 201; style/layout 7 to 9 |
+| Host, ten draws afterwards        | 87                | 100                    | one message handler, 87 ms                                                           |
+| Player, ten draws afterwards      | 853 (once)        | 883                    | the first draw after the change; later ones 160 and 143 ms                           |
+
+Where the time goes (player's CPU profile over the change, 500 us samples): of about 1.2 s, **757 ms self time is one
+kit function of the fit** (it restyles the fitted elements' flex ancestors and, to decide which ones, calls
+`getComputedStyle` on the element and on every descendant, `querySelectorAll('*')`, so each call forces a style recalc),
+a further 73 ms `getBoundingClientRect`, 61 ms `querySelector`, 85 ms the kit's scroll measure; React's own
+reconcile and Bingo's components together are about 200 ms. So Bingo's mounting before the first `--fit` write does not
+show as the main cost here: it is the fit's own measuring that runs inside the same message task. I changed nothing
+in Bingo's mounting for that reason (it would be a patch for a cost that is not Bingo's).
+
+A drum or ball frame is still skipped once per change of screen (gap 1.2 to 1.3 s under 85 % load) because the fit's
+measuring and the mounting run in one task. After the change the draws are clean on the host (longest 87 ms); the
+player's first draw after the change is still 853 ms in one run and the later draws 143 to 160 ms.
+
+Copy for the kit planner:
+
+```
+Kit fit, change of screen under load (Bingo, 1280x630@1.5, machine at 80-87 % CPU, v0.64.1):
+- One task of 730 ms (host console) / 1074-1119 ms (player) at the change from the waiting room to the round;
+  long-animation-frame style/layout only 7-9 ms, so the time is inside script.
+- CPU profile of the player over that change: 757 ms self time in the fit's restyle helper (the function that
+  sets flex/height "important" on the ancestors and is chosen by a filter calling getComputedStyle on the element
+  and on every descendant: `[e, ...e.querySelectorAll('*')].some(x => /auto|scroll/.test(getComputedStyle(x).overflowY))`),
+  plus 73 ms getBoundingClientRect, 61 ms querySelector.
+- Suggestion: do not read computed style per descendant on every fitting (cache per node set, or one pass reading
+  `overflowY` once per element before any write), and keep the filter out of the write/read interleave so the
+  layout is not forced once per element.
+```
+
 ## Owner answers of 2026-12-15, second round (recorded before any build)
 
 The owner's answers to questions 1 to 3 above and two further findings, built on the same branch:
@@ -48,11 +95,14 @@ branch's head; the build badge reads `bingo <head>`: `node e2e/buildCommit.mjs h
 One match is held in a round and one at its end; their codes and the sign-in links are in the final message
 (`?as=1002` is the player "Preview Tester", `?as=1001` the host and admin, `?as=1003` a member).
 
-Matches on this preview (head `e6d9667`): `25UX3F` held in round 1 after 8 draws (`?as=1002` plays, `?as=1001` hosts
-and plays), `WMAV8Z` finished royale (`?as=1002` played, `?as=1001` is host and spectator). The larger test of the
-second round (pictures of the touched screens at the three windows, every one looked at in full size) found no fault
-left: the host's and the spectator's result, the player's result, the round with a Winter shield and a 3-row
-standings list, the interlude card, the phone lobby and the lobby page's box.
+Matches on this preview (kit v0.64.1 adopted; the badge reads the head of this branch): `EGX79A` held in round 1 after
+8 draws (`?as=1002` plays, `?as=1001` hosts and plays), `EE3R7C` held in the waiting room just before its start (host
+start rule, 12 players: `?as=1001` presses "Start match" and you watch the change to the round as host; `?as=1002` is
+in it as a player, open it first in a second window to watch the same change as a player), `WMAV8Z` a finished royale
+(`?as=1002` played, `?as=1001` is host and spectator). What to watch at the start: the drum and the drawn ball hold
+still until the screen has settled, then turn and fly; there is still one short stall when the screen changes (the
+kit's fit, see "Kit v0.64.1: the round's change measured" above). Pictures of the round at the three windows, the lobby
+page with its matches list on a computer and the host's lobby on a phone were looked at in full size: no fault.
 
 What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 
