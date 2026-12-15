@@ -118,6 +118,14 @@
   min-width: 0;
 }
 
+/* The result's own place and cards, above the final list (./MatchScreen OwnResult). */
+.arena-own {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sk-space-2);
+  min-width: 0;
+}
+
 .arena-rules {
   order: 1;
   margin: 0;

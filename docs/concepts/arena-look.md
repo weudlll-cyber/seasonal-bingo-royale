@@ -385,6 +385,7 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
   across, two rows. The browser places them (auto-fit with the card's least width), not a width of Bingo's own; a column
   between three and four cards may show three and one. `--pause-news-w` (26 steps) is the news column's width, without own or followed
   card, so that the cards' column takes only what is left; the column is never under its content.
+- **The phone's result puts the own place and the own cards first** (owner answer of 2026-12-15; `MatchScreen.tsx` `OwnResult`, `.arena-own`): above the final placement stand the player's own place and, if they were still in at the end, their own cards; a player who was out sees their place there and the watched cards stay under the list. The "You're out… Watch" block stays as it is. The desktop columns are unchanged.
 - **Standings and the final placement end at a whole row** (the kit's `useWholeRows`); the host console's right column
   is as wide as its widest row too (`wideColumns.css`), so "out in cut 2 · 105 pts" is never cut.
 - **The recap's head is the title alone**; its buttons stand with the dots under the cards, and the lead of a
