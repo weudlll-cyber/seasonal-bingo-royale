@@ -132,6 +132,21 @@ describe('a wide page between rounds', () => {
   });
 });
 
+// The final list scrolls, so the fit sees its floor (./wideFloors.css) only where its column is a
+// fixed part: without the mark the host's result grew to the ceiling and kept 2 places in sight
+// (docked at 1280x630, 2026-12-15).
+describe('a wide page at the result', () => {
+  it("counts the final list's column in the fit, for the player and the host", async () => {
+    for (const page of [<MatchScreen code="MATCH1" />, <HostConsole code="MATCH1" />]) {
+      serveMatch(matchSummary({ status: 'finished', youHost: true }), royaleFixture());
+      await show(page);
+      const list = screen.getByRole('region', { name: 'Final placement' });
+      expect(list.closest('.wide-col')?.hasAttribute('data-sk-fit-fixed')).toBe(true);
+      cleanup();
+    }
+  });
+});
+
 // The wait for the next round can stand before the recap has arrived: the console fits again when
 // it does, or it keeps the scale of an empty column (played match of 2026-12-14: the standings ran
 // past the window).

@@ -79,15 +79,6 @@
   margin-block: 0;
 }
 
-/* The standings take the column's height under whatever stands above them; their rows scroll
-   inside, the top 3 and the viewer's own row in sight. */
-.wide-col > .standings-panel {
-  flex: 1 1 0;
-  min-height: min(10rem, calc(10 * var(--u)));
-  padding-inline: var(--sk-space-1);
-  overflow: hidden;
-}
-
 .wide-col .standings-panel .rank-list {
   grid-auto-rows: max-content;
   gap: var(--w-gap);
@@ -151,12 +142,6 @@
 .wide-grid--result > .wide-left,
 .wide-console--result > .wide-left {
   overflow: hidden;
-}
-
-.wide-col > .final-list {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .final-list > * {

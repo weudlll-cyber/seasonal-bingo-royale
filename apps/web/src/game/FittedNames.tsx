@@ -5,9 +5,11 @@
  *
  * Responsibility: show the server's names of the players out (it sends up to eight) as many as
  *                 fit in two lines of the list's width, measured on the page, and count the rest
- *                 in "and N more" together with those the server did not name. Where nothing can
- *                 be measured every name shows. The viewer's own name is highlighted and kept in
- *                 sight. Display only.
+ *                 in "and N more" together with those the server did not name. The count goes up
+ *                 from one name, so the list is never higher than its two lines: the screen's fit
+ *                 measures it as it first stands, and content that only shrinks asks for no new
+ *                 fit. Where nothing can be measured every name shows. The viewer's own name is
+ *                 highlighted and kept in sight. Display only.
  * Depends on:     react, ./labels
  * Used by:        ./InterludeCards
  * Spec:           docs/spec/01-game-design.md §7 (D20), §13; docs/concepts/fit-audit.md §12
@@ -25,25 +27,33 @@ interface FittedNamesProps {
 
 export function FittedNames({ names, total, me }: FittedNamesProps): ReactElement {
   const list = useRef<HTMLUListElement>(null);
-  const [count, setCount] = useState(names.length);
-  // A new width, or other names: count from all of them again.
+  // How many names stand, and whether one more was found not to fit.
+  const [{ count, full }, setFit] = useState({ count: 1, full: false });
+  // A new width, or other names: count from one again.
   const key = names.join(',');
   useEffect(() => {
-    const all = (): void => {
-      setCount(names.length);
+    const again = (): void => {
+      setFit({ count: 1, full: false });
     };
-    all();
-    window.addEventListener('resize', all);
+    again();
+    window.addEventListener('resize', again);
     return () => {
-      window.removeEventListener('resize', all);
+      window.removeEventListener('resize', again);
     };
-  }, [key, names.length]);
-  // One name fewer while the list is higher than two of its lines and their gap.
+  }, [key]);
+  // One name more while the list stays within two of its lines and their gap; the first that does
+  // not fit is taken off again.
   useLayoutEffect(() => {
     const el = list.current;
-    const line = (el?.firstElementChild as HTMLElement | null | undefined)?.offsetHeight ?? 0;
-    if (el === null || line === 0 || count <= 1) return;
-    if (el.scrollHeight > 2.75 * line) setCount(count - 1);
+    if (el === null) return;
+    const line = (el.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
+    if (line === 0) {
+      if (count < names.length) setFit({ count: names.length, full: true });
+    } else if (el.scrollHeight > 2.75 * line) {
+      if (count > 1) setFit({ count: count - 1, full: true });
+    } else if (!full && count < names.length) {
+      setFit({ count: count + 1, full: false });
+    }
   });
   // The viewer's own name stays among those shown.
   const own = me !== null && names.includes(me) ? names.indexOf(me) : -1;

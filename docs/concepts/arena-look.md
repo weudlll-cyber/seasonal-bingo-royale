@@ -610,9 +610,10 @@ listed.
 | Prize rows (`wideBase.css`)                                     | columns by the width               | a column at least 18 u                                                        |
 | A phone's ranked row (`results.css`)                            | wraps under the name               | marks, points and "out" stay together on one line                             |
 | The result card's heading (`game/ResultCard.tsx`)               | two lines                          | "round N" and "out in cut N" never break; a winner's name has a line          |
-| Standings panel (`wideBase.css`)                                | takes the column's rest            | at least 10 u (10 rem at most); its rows keep the kit's target and scroll     |
+| Standings (`wideFloors.css`)                                    | takes the column's rest            | 3 rows whole, the group line and the "More below" strip; its rows scroll      |
+| Final placement (`wideFloors.css`)                              | takes the column's rest            | 7 places whole, where there are 7; the fit counts it in a marked column       |
 | Season icon in a cell (`arenaCards.css`, `liveCard.css`)        | with the cell                      | 0.875 rem to 1 rem (phone 0.5 rem to 0.8 rem)                                 |
-| Season badge on a small card's ball (`arenaCards.css`)          | with the cell                      | 0.32 of the cell; no least size                                               |
+| Season badge on a small card's ball (`arenaCards.css`)          | with the cell                      | 0.32 of the cell (phone 0.28); no least size                                  |
 | Season name on the drawn ball (`arenaLook.css`)                 | the icon stands in on a small ball | the name from 88 px of ball, at the text floor                                |
 | "Away" summary (`wideBase.css`)                                 | scrolls in its box                 | at most 40 % of the screen                                                    |
 | Own cards, lobby cards (`liveCard.css`, `game.css`)             | columns by the width               | at least 19 rem and 20 rem (32 rem wide), never wider than the box            |

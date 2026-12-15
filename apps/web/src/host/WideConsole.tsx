@@ -204,7 +204,7 @@ function Pause({ live, view }: Seen): ReactElement {
 function Ended({ live, view }: Seen): ReactElement {
   return (
     <>
-      <section className="wide-col wide-left host-end">
+      <section className="wide-col wide-left host-end" data-sk-fit-fixed>
         <FinalPlacement result={live.view} view={view} wide />
         <EndActions host code={live.match.code} call />
       </section>

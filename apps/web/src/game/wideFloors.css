@@ -1,0 +1,53 @@
+/**
+ * @file   apps/web/src/game/wideFloors.css
+ * @module web/game
+ * @brief  What the wide screens' ranked lists keep in sight, however tight the screen.
+ *
+ * Responsibility: the standings keep their first 3 rows whole (owner decision of 2026-11-28), the
+ *                 final placement its first 7 (owner decision of 2026-11-24). Each floor is in the
+ *                 rows' own units, on the list or its box, so it holds with whatever stands around
+ *                 the list (a log link, the chat dock), and the fit counts it: a column shrinks the
+ *                 screen before it hides a row of the floor, and never grows it over one. (A floor
+ *                 of 10 units on the standings' panel left 2 rows under the dock, and the host's
+ *                 final list 2 places at the fit's ceiling: faults of 2026-12-15.)
+ * Depends on:     ./wideBase.css (the columns), the kit's fit
+ * Used by:        ./wide.css
+ * Spec:           docs/concepts/arena-look.md "Where a part stops shrinking or growing"
+ */
+
+/* The standings take the column's height under whatever stands above them; their rows scroll
+   inside, the top 3 and the viewer's own row in sight. */
+.wide-col > .standings-panel {
+  flex: 1 1 0;
+  min-height: min-content;
+  padding-inline: var(--sk-space-1);
+  overflow: hidden;
+}
+
+/* A height of 0 and the room left to grow into: the least the list asks of its panel is the floor,
+   not all its rows. The floor: 3 rows, the gaps, the "Still in" line and the strip of "More
+   below". */
+.wide-col .standings-panel .rank-list {
+  --row-least: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
+
+  flex: 1 0 auto;
+  height: 0;
+  min-height: calc(
+    3 * (var(--row-least) + var(--w-gap)) + 1.5rem + var(--sk-scroll-fade-height, 0px)
+  );
+}
+
+.wide-col > .final-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 7 places, each a row and its line, under the heading and over the strip of "More below"; only
+   where there are 7, so a short list leaves no hole. */
+.wide-col > .final-list:has(.rank-row:nth-of-type(7)) {
+  min-height: calc(
+    7 * (max(var(--sk-floor-row), var(--sk-space-3)) + 1px) + 3.5rem +
+      var(--sk-scroll-fade-height, 0px)
+  );
+}

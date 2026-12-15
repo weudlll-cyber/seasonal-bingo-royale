@@ -259,7 +259,8 @@ function ResultColumns(seen: Seen): ReactElement {
   const { live, view, owner } = seen;
   return (
     <>
-      <section className="wide-col wide-left">
+      {/* A fixed part of the fit: it counts the list's floor (./wideFloors.css). */}
+      <section className="wide-col wide-left" data-sk-fit-fixed>
         <FinalPlacement result={live.view} view={view} profileHref={playerHref} wide />
         <EndActions host={false} code={live.match.code} call />
       </section>

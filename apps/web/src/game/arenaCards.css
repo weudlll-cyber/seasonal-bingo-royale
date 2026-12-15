@@ -234,6 +234,12 @@
   border-radius: 50%;
 }
 
+/* A phone's watched cell is 28 px: at 0.32 the badge ended level with the digits' top and, with
+   another system's font, over it (e2e/seasonIcons at 390x844 on CI, 2026-12-15). */
+:root[data-sk-view='phone'] .arena-look .live-card .cell-season-badge {
+  width: calc(0.28 * var(--cell-size, 2.6rem));
+}
+
 /* The result's card (./ResultCard): its heading and the "Winner's card" button on one row above
    it (owner decision of 2026-12-07). */
 .arena-look .result-card-head {

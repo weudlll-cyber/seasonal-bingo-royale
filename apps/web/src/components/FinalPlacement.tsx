@@ -84,7 +84,7 @@ export function FinalPlacement({
 // `ResultFrame` marks its first part as a fixed part of the fit and the fit counts a fixed part
 // whole even inside a scrolling box, so 20 places could not fit and the screen scrolled at its
 // floor (kit v0.60, `fitScrolls`, 2026-12-10). Here the list only scrolls; the fit does not count
-// it, and the rule and the buttons under it keep their place (./game/wideBase.css).
+// it, and the rule and the buttons under it keep their place (./game/wideFloors.css).
 function WidePlacement({
   rule,
   children,
