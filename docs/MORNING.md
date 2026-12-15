@@ -48,6 +48,12 @@ branch's head; the build badge reads `bingo <head>`: `node e2e/buildCommit.mjs h
 One match is held in a round and one at its end; their codes and the sign-in links are in the final message
 (`?as=1002` is the player "Preview Tester", `?as=1001` the host and admin, `?as=1003` a member).
 
+Matches on this preview (head `e6d9667`): `25UX3F` held in round 1 after 8 draws (`?as=1002` plays, `?as=1001` hosts
+and plays), `WMAV8Z` finished royale (`?as=1002` played, `?as=1001` is host and spectator). The larger test of the
+second round (pictures of the touched screens at the three windows, every one looked at in full size) found no fault
+left: the host's and the spectator's result, the player's result, the round with a Winter shield and a 3-row
+standings list, the interlude card, the phone lobby and the lobby page's box.
+
 What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 
 1. **A reload shows no speed-window bar for a number that was already there**: press reload in the round; the ball
