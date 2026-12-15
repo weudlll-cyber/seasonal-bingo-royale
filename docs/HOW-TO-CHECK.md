@@ -326,6 +326,9 @@ colour fix `contrast` only (docs/concepts/fit-audit.md "A narrowed re-check"). N
 To see what a finding's page looked like, a temporary spec in `e2e/acceptance/` can hand the kit its own `open`
 step: `kitLooks(page, '<screen>', dump)` calls `dump` at every look, where it prints the boxes' rects
 (`SBR_ACCEPTANCE=1 SBR_E2E_BROWSER=chromium pnpm e2e <spec> --reporter=line`, one screen about 1 minute).
+One screen at one size and the 32 px font (2026-12-15): `SBR_SWEEP_SCREENS=<screen> SBR_SWEEP_SIZES=1920x950 SBR_SWEEP_FONTS=32 SBR_SWEEP_CHECKS=axe pnpm sweep --reporter=dot > reports/logs/<name>.log 2>&1`; the filter narrows the sweep's
+screens only, the other 8 tests of `fitAudit.spec.ts` run too, so it still takes about 22 minutes. Waiting for a long
+background run: `node -e "setTimeout(()=>{},540000)"` in one call (the command guard refuses `until ...; do` loops).
 One part of the full run: `SK_SWEEP_SHARD=1/3 pnpm sweep`. Touches: 3901, 5392, `sbr_e2e`. Verified 2026-12-09.
 
 ## The build badge

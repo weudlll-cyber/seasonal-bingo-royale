@@ -13,6 +13,120 @@ The owner's answers to the six questions of the fix order below (questions 1 to 
 5. Phone, a host who also plays: the "Host console" button goes under the title, so the title has the whole width.
 6. The recap card "Biggest climber" keeps only its row (name and places); the sentence that says the same is dropped.
 
+## Fix order of 2026-12-15 (branch `fix/owner-answers-2026-12-15`, draft PR #105, not merged)
+
+### Built from the owner's answers (each its own commit)
+
+| Answer                       | What changed                                                                                          | Commit    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- | --------- |
+| 1a banner stays              | nothing                                                                                               | -         |
+| 1b no bar for a known number | `useLanding` knows a draw that was already there; `ArenaBall` shows no window bar for it              | `abb2b5b` |
+| 1c rows slide, opaque        | the moved row has a stacking place and an opaque layer while it slides                                | `b7737a1` |
+| 1d phone result              | own place and (if still in) own cards stand above the final list; the "You're out" block is unchanged | `1f4cb77` |
+| 1e host link under the title | "Host console" is on a line of its own under the title on a phone                                     | `c06b93e` |
+| 1f climber card              | the card keeps its row; the sentence is dropped                                                       | `ce4b78c` |
+
+A repair that made a new fault (CI of PR #105, `playerFit.spec.ts` "round screens on phones", 360x640 at 16 px, the
+host who also plays: card bottom 644.3 of 640.5): the host link's own line under the title (`c06b93e`, answer 1e) cost
+the 44 px of the link on top of the progress line. Reworked at that change, not patched: the link and the progress
+stand on one line under the title (a zero-height break item, `arena.css`), so the head is 19.6 px lower than the first
+version of the change and not higher than before it where the host has no link. `hostLinkLine.test.ts` and the spec
+failed first, the spec passes; the empty wrapper of a player without a link draws no line (`:empty`).
+
+### Faults of the kit's larger test (checked on master first)
+
+- **2a own row's outline clipped** (waiting room and host lobby, players list): still there on master. Cause: the list
+  scrolls (`overflow-y: auto`), which cut the 1 px outline of the first row's pill. Fixed at the cause: the outline is
+  drawn inside the pill (`outline-offset: -1px`, `game.css`). Commit `ce3d5e8`; test `ownPill.test.ts` failed first.
+  Not repaired before (git history of `game.css`).
+- **2b classic result of the host console**: not a fault as it stands. At 1280x630@1.5 (picture
+  `dock_result_host_a.png`) the right half is not empty (prizes and the log link); the final list shows 7 whole places
+  and scrolls with "More below" under the call and chat dock, which is the floor of seven (docs/concepts/arena-look.md
+  "Where a part stops shrinking or growing"). The 3 px cut of its first row (earlier list, item 9) is gone since
+  kit v0.64.0 (`wideBase.css` untouched). The royale result of the host has the empty right half: question 1 below.
+- **2c quick-test entries with no visible buttons**: a fault. The kit's `sk-panel--bare` (adopted in `216eb48`) took
+  background and border from the entries, so they read as plain text. Fixed in `quicktest.css`: a filled, rounded box
+  with hover and focus colour. Commit `5cb6945`; `testChoice.test.ts` failed first. Development only, so it is not on
+  the production preview.
+- **2c blank bands in the console lobby, small interlude cards**: not changed, they are layout decisions (questions
+  2 and 3 below).
+
+### Larger test (once, at the end)
+
+Every screen touched by this order was opened directly at 1280x630@1.5, 1279x663@1.5 and 390x844, with the longest
+names (`dockwalk.mjs`, `lobby.mjs`, scratch; a held royale and a classic match on the production preview, plus the test
+page on the dev server), and every picture was looked at in full size: no page scroll at any window; the own pill's
+whole outline (waiting room); the phone result with the own place first; the climber card with its row only; "Host
+console" under the title; the test page's choices as boxes. Pictures: `C:\Users\weudl\sbr-review\play-latest\pictures\`
+(earlier ones deleted first). Not looked at in a picture: the phone result of a player who was still in at the end
+(no such player in the held matches; the unit test `finishedPhone.test.tsx` checks the order, and the picture of a
+player who was out shows the place first).
+
+### Questions for the owner (each with its picture)
+
+1. **The host's result, royale and classic, 1280x630@1.5** (`dock_result_host_b.png`): the final list shows 8 of the
+   players and scrolls ("More below") while the right half holds only "Whole match log (7)". The list floor is seven
+   whole places beside the dock. Proposal: put the rules line and the four buttons into the right column under the log,
+   so the list gains about three rows. It changes how the screen looks, so it waits for a decision.
+2. **Blank bands in the host's and the player's lobby** (`lobby_host_p.png`, `lobby_player_a.png`): on a phone about
+   40 px of air stands between the notice, the registration line and "Players"; at 1280x630 about 60 px between the
+   list's "More below" and the registration line. They come from the gaps the owner set per screen (2026-12-08, 2026-12-10).
+   Proposal: one gap size for the stack on a phone (the desktop's), which frees about 80 px for the list.
+3. **Small interlude cards** (`dock_pause1_player_p.png`): the card is a fixed height, so a card with one row (the
+   climber) shows the row between two empty bands. Proposal: let a card with fewer lines be as high as its lines.
+
+### Open points of the last report
+
+- **3a The scheduled Sweep of 02:48 (run 49449817012)** failed with one finding: `standalone-console-round 1920x950
+32px light: axe: color-contrast: .sk-btn--primary`. It was on master before the merge of PR #101 (kit 0.57.1 to
+  0.64.0). A local run of that screen (`SBR_SWEEP_SCREENS=standalone-console-round SBR_SWEEP_SIZES=1920x950
+SBR_SWEEP_FONTS=32 SBR_SWEEP_CHECKS=axe pnpm sweep`, 22 min, all 9 tests of the file) passed on this branch. A run
+  on GitHub for this branch (`gh workflow run sweep.yml`, checks `axe`, the same screen) was started: its result is in
+  the final message. Cause not established (the earlier night, 2026-12-14, was green on the same screen).
+- **3b Stale fit at 1280x630**: not reproduced on v0.64.0. The owner-view scenario `royale-watched` (all rounds, all
+  phases, host, player and spectator) ran once on this branch: no finding at 1280x630@1.5 or 1279x663@1.5. Its 541
+  findings are all at 1024x600 (531: the watched cards and numbers clipped at the fit floor, spectator) and at 1366x768
+  (10: "half row" of the cut list in a recap, host); both windows are outside the owner's three and stay out by the
+  order. The item stays in the backlog, as an observation, until a nightly run has passed.
+- **3c Phone beside the call and chat dock**: Bingo uses the kit part as the HANDBOOK says: only
+  `--sk-dock-strip-height` is written (`shell.css`, 150 px; `dock.css`, 100 px on the result), nothing else, and the
+  phone layout is the kit's (`data-sk-view="phone"`, bar and sheet). The docked area scrolls with "More below"
+  because a phone screen is taller than the area. Measurement for the kit planner (390x844, round 1, held match):
+
+  ```text
+  Kit planner, Bingo, v0.64.0, phone beside the call and chat dock (390x844, not a played match):
+  - window 844 px; top bar 107 px; docked game area top 131, height 579 px (clientHeight 557); the chat
+    stands 710-818 (108 px) and the call slot is 48 px high, under the area.
+  - content of the area: 1323 px for a player, 1202 px for a host (scrolls by 766 and 645 px); the page itself
+    does not scroll (0 px).
+  - Bingo's custom property --sk-dock-strip-height is 150 px on the page; the HANDBOOK says a phone has no strip.
+  Question: is 579 of 844 px (69 %) the intended room for the game on a phone, and should the strip property be
+  read at all there? Bingo changes nothing of it.
+  ```
+
+### Refit measurement on v0.64.0 (for the owner's decision)
+
+One round of 24 draws (fast profile, 13 players), 1280x630@1.5, a player and the host console open at the same
+time, a held round, not a played match; two runs (`refit.mjs`, scratch). A refit is a cluster of writes of `--fit`
+within 300 ms; the longest task is the longest `longtask` that overlaps it (100 ms before to 300 ms after), the
+frame gap the longest gap between two animation frames in the same span. The drum and the flying ball run on the
+same frames, so their gap is that frame gap; a gap of 0 means no frame fell in the span.
+
+| Run, role | Refits in the round | Longest task per refit (ms) | Frame gap per refit (ms) |
+| --------- | ------------------- | --------------------------- | ------------------------ |
+| 1, player | 1                   | 408                         | 550                      |
+| 1, host   | 3                   | 348, 328, 123               | 0, 667, 133              |
+| 2, player | 1                   | 360                         | 483                      |
+| 2, host   | 3                   | 326, 322, 132               | 0, 633, 133              |
+
+- No refit happened during the 24 draws after the round had started; all of them come with the change from the
+  waiting room to the round (the player's one, the host's first two) and the host's later layout change.
+- The largest frame gap of the whole run equals the one at a refit (player 550 and 483 ms, host 667 and 633 ms):
+  the refits are what freezes the drum and the ball, for about half a second, once per screen change.
+- Background load of the machine (CPU, before and after the round): run 1 71 % and 99 %, run 2 59 % and 54 %. The
+  numbers agree although the load differed, so the load is not what makes them. (A first attempt of the script saw no
+  refits because its probe was wrong; it is not counted.)
+
 ## Owner decisions of 2026-12-14 (recorded before any further fix)
 
 - **Refit freezes** are fixed at their cause in the kit (v0.64.0, kit K180), with no Bingo workaround. This answers the first open question of the day task below.
