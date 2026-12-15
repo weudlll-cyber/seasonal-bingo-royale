@@ -258,8 +258,10 @@ async function reachStage(host: Page, code: string, stage: string): Promise<void
 
 // Places #1 to #3 of the result whole in the window, and the end buttons in one row, at every
 // size: with a live call, so all three show ("Join the call" made "Verify this match" stand alone
-// at 1280x720, picture review of 2026-12-08).
-async function firstPlacesWhole(page: Page, what: string): Promise<void> {
+// at 1280x720, picture review of 2026-12-08). A viewer without an own card has the buttons in the
+// free right column (owner answer of 2026-12-15): they wrap there, so they must only stand whole in
+// the window.
+async function firstPlacesWhole(page: Page, what: string, ownCard = true): Promise<void> {
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
   await callSays(page, 'ready', { call: 7, status: 'live', signedIn: true });
   await expect(page.getByTestId('end-actions').locator('a')).toHaveCount(3);
@@ -279,15 +281,27 @@ async function firstPlacesWhole(page: Page, what: string): Promise<void> {
         .map((row) => row.textContent);
     });
     expect(cut, `${what} ${String(width)}x${String(height)}: places #1 to #3 cut`).toEqual([]);
-    // The end buttons stand in one row (each one's top within a pixel of the first's).
-    const tops = await page
-      .getByTestId('end-actions')
-      .evaluate((nav) => [...nav.children].map((b) => Math.round(b.getBoundingClientRect().top)));
-    const first = tops[0] ?? 0;
-    expect(
-      tops.every((top) => Math.abs(top - first) <= 1),
-      `${what} ${String(width)}x${String(height)}: the end buttons in one row (${tops.join(', ')})`,
-    ).toBe(true);
+    // The end buttons stand in one row (each one's top within a pixel of the first's); in the right
+    // column of a viewer without an own card each stands whole inside the window.
+    const boxes = await page.getByTestId('end-actions').evaluate((nav) =>
+      [...nav.children].map((b) => {
+        const r = b.getBoundingClientRect();
+        return { top: Math.round(r.top), bottom: r.bottom, right: r.right };
+      }),
+    );
+    const label = `${what} ${String(width)}x${String(height)}`;
+    if (ownCard) {
+      const first = boxes[0]?.top ?? 0;
+      expect(
+        boxes.every((b) => Math.abs(b.top - first) <= 1),
+        `${label}: the end buttons in one row (${boxes.map((b) => b.top).join(', ')})`,
+      ).toBe(true);
+    } else {
+      expect(
+        boxes.every((b) => b.top >= 0 && b.bottom <= height && b.right <= width),
+        `${label}: the end buttons whole in the window`,
+      ).toBe(true);
+    }
   }
 }
 
@@ -344,7 +358,7 @@ test('the play columns never scroll, and the result shows its first places', asy
     }
     await playToEnd(host, code);
     await firstPlacesWhole(player, 'player result');
-    await firstPlacesWhole(watcher, 'spectator result');
+    await firstPlacesWhole(watcher, 'spectator result', false);
   } finally {
     const match = await host.request.get(`${stack.origin}${BASE}/api/v1/matches/${code}`);
     const { status } = (await match.json()) as { status: string };

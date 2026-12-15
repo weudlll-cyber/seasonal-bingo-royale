@@ -346,7 +346,9 @@ async function checkPauseColumns(host: Page, watcher: Page): Promise<void> {
           .filter((b) => lines(b) > 1)
           .map((b) => b.textContent),
         // A recap row is one line where the column has room: its points beside its name.
+        // Only the current card is in the layout; the others have no box (owner answer of 2026-12-15).
         broken: [...document.querySelectorAll('.interlude .rank-row')].filter((row) => {
+          if (row.getClientRects().length === 0) return false;
           const name = row.querySelector('.rank-name')?.getBoundingClientRect();
           return (
             (row.querySelector('.rank-note')?.getBoundingClientRect().top ?? 0) >=
