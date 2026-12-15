@@ -1,5 +1,29 @@
 # Morning sheet
 
+## Owner's test (branch `fix/owner-answers-2026-12-15`, draft PR #105, not merged)
+
+Preview: `http://127.0.0.1:4491/preview/` (production build, `SBR_PREVIEW_PROD=1`, game on 3903, started from this
+branch's head; the build badge reads `bingo <head>`: `node e2e/buildCommit.mjs http://127.0.0.1:4491/games/bingo/`).
+One match is held in a round and one at its end; their codes and the sign-in links are in the final message
+(`?as=1002` is the player "Preview Tester", `?as=1001` the host and admin, `?as=1003` a member).
+
+What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
+
+1. **A reload shows no speed-window bar for a number that was already there**: press reload in the round; the ball
+   shows its number, no bar.
+2. **Standings rows slide on top of the others** with an opaque background: a round with a few tapped cards; watch a
+   row that climbs.
+3. **Phone result**: your own place and, if you were still in, your own cards stand above the final list.
+4. **Phone, a host who also plays**: "Host console" stands under the title, with the progress line beside it; the
+   title has the whole width (390x844 and 360x640).
+5. **Interlude, "Biggest climber"**: the card shows its row only.
+6. **Waiting room and host lobby**: the outline of your own pill is whole in the first row.
+7. **Test page** (development only, not on this preview): its choices are boxes again.
+
+Open points: the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
+the bands in the lobbies, the small interlude cards), the Sweep result for the console round (below, 3a) and the
+stale-fit observation (3b). Nothing is merged.
+
 ## Owner answers of 2026-12-15 (branch `fix/owner-answers-2026-12-15`, recorded before any build)
 
 The owner's answers to the six questions of the fix order below (questions 1 to 6 there):
@@ -80,9 +104,11 @@ player who was out shows the place first).
 - **3a The scheduled Sweep of 02:48 (run 49449817012)** failed with one finding: `standalone-console-round 1920x950
 32px light: axe: color-contrast: .sk-btn--primary`. It was on master before the merge of PR #101 (kit 0.57.1 to
   0.64.0). A local run of that screen (`SBR_SWEEP_SCREENS=standalone-console-round SBR_SWEEP_SIZES=1920x950
-SBR_SWEEP_FONTS=32 SBR_SWEEP_CHECKS=axe pnpm sweep`, 22 min, all 9 tests of the file) passed on this branch. A run
-  on GitHub for this branch (`gh workflow run sweep.yml`, checks `axe`, the same screen) was started: its result is in
-  the final message. Cause not established (the earlier night, 2026-12-14, was green on the same screen).
+SBR_SWEEP_FONTS=32 SBR_SWEEP_CHECKS=axe pnpm sweep`, 22 min, all 9 tests of the file) passed on this branch. The same
+  screen on GitHub for this branch (`gh workflow run sweep.yml`, checks `axe`, run 49501261878) passed as well. Cause
+  not established: the one finding is not reproduced on kit v0.64.0 (the earlier night, 2026-12-14, was green on the
+  same screen too, so it looks like a single sample of a button whose colour was still changing). The nightly sweep on
+  master after the merge decides; no change made for it.
 - **3b Stale fit at 1280x630**: not reproduced on v0.64.0. The owner-view scenario `royale-watched` (all rounds, all
   phases, host, player and spectator) ran once on this branch: no finding at 1280x630@1.5 or 1279x663@1.5. Its 541
   findings are all at 1024x600 (531: the watched cards and numbers clipped at the fit floor, spectator) and at 1366x768
@@ -126,6 +152,35 @@ same frames, so their gap is that frame gap; a gap of 0 means no frame fell in t
 - Background load of the machine (CPU, before and after the round): run 1 71 % and 99 %, run 2 59 % and 54 %. The
   numbers agree although the load differed, so the load is not what makes them. (A first attempt of the script saw no
   refits because its probe was wrong; it is not counted.)
+
+### Source hygiene of the branch (once)
+
+Lines before (master `374a9eaf`) and after, files touched in `apps/` and `e2e/`; none is over 300 lines, no function
+over 60. Removed: the climber sentence (`Interlude.tsx`, `climberLine` import) and the progress line's separate line.
+Extracted: `useKnownDraw` (`useLanding.ts`), `windowOf` (`ArenaBall.tsx`), `OwnResult` (`MatchScreen.tsx`),
+`openConsoleFromMatchScreen` and `expectHostLinkUnderTitle` (`e2e/hostNav.spec.ts`). Reused: `matchSummary` and
+`royaleFixture` (tests), `OwnerStatusFor`, `CardsBox`, `HostLink`, `climberLine`, the kit's scroll box. New
+dependencies: none. Left alone, noticed: `arenaCards.css` 292, `results.css` 291, `wideBase.css` 288, `WideArena.tsx`
+281, `fitProbe.ts` 299 stand near the limit.
+
+| File                                                                                             | Before | After |
+| ------------------------------------------------------------------------------------------------ | ------ | ----- |
+| `apps/web/src/game/ArenaBall.tsx`                                                                | 104    | 112   |
+| `apps/web/src/game/HostLink.tsx`                                                                 | 34     | 35    |
+| `apps/web/src/game/Interlude.tsx`                                                                | 274    | 268   |
+| `apps/web/src/game/InterludeCards.tsx`                                                           | 175    | 175   |
+| `apps/web/src/game/MatchScreen.tsx`                                                              | 247    | 272   |
+| `apps/web/src/game/arena.css`                                                                    | 175    | 212   |
+| `apps/web/src/game/arenaLook.css`                                                                | 266    | 269   |
+| `apps/web/src/game/arenaStatus.css`                                                              | 224    | 249   |
+| `apps/web/src/game/game.css`                                                                     | 252    | 255   |
+| `apps/web/src/game/useLanding.ts`                                                                | 204    | 219   |
+| `apps/web/src/quicktest/quicktest.css`                                                           | 96     | 109   |
+| New tests: `finishedPhone` 114, `hostLinkLine` 32, `ownPill` 26, `slideRows` 52, `testChoice` 28 |        |       |
+
+Full runs: none locally (no `pnpm verify`); one narrowed sweep (22 min), one owner-view scenario (16 min), three
+single browser specs (`playerFit`, `hostNav`, `speedWindowBar`), the draft PR's CI twice (the first run was red for the
+host link line, above).
 
 ## Owner decisions of 2026-12-14 (recorded before any further fix)
 
