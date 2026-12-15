@@ -185,11 +185,26 @@
 }
 
 /* A player who moved up slides up 18 px with a short golden glow (autumn, 1.2 s); the golden "▲"
-   stays until the next draw. Only that row animates, so a long list stays calm. */
+   stays until the next draw. Only that row animates, so a long list stays calm. It slides above
+   the rows it passes (z-index) on an opaque layer under its text (`::before`, hidden at rest and
+   under reduced motion), which stays whole for the slide, 0.45 s of the 1.2 s, then fades with
+   the glow: no row shows through another while one moves (owner answer of 2026-12-15). */
 .arena-look .rank-row.is-moved {
+  z-index: 1;
   animation:
     look-rise 0.45s ease-out,
     look-glow 1.2s ease-out;
+}
+
+.arena-look .rank-list:not(.rank-pinned) .rank-row.is-moved::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--look-slide);
+  opacity: 0;
+  animation: look-slide-fade 1.2s ease-out;
 }
 
 /* The strip below the list holds one row in a box of its own height: it only glows, a slide
@@ -209,6 +224,16 @@
   }
   to {
     transform: translateY(0);
+  }
+}
+
+@keyframes look-slide-fade {
+  0%,
+  37% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
