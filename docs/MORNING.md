@@ -9,8 +9,10 @@ Waiting: kit v0.64.0 is not released (newest tag v0.63.2), and the planner's not
 
 ## Fix order of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
 
-State: the list's own faults are fixed and pushed; kit v0.64.0 is not released yet, so it is not adopted and the one
-larger test has not run. Nothing is merged.
+State: the list's own faults are fixed and pushed, kit v0.64.0 is adopted (docs/concepts/kit-adoption.md §37) and the
+larger test has run: every picture of a royale (match `A723MU`, website mode with the call and chat dock) and of the
+classic result was looked at in full size. What still scrolls is the phone's area beside the dock, which is the kit's
+item.
 
 ### Fixed, each pushed
 
@@ -26,13 +28,13 @@ larger test has not run. Nothing is merged.
 - The pinned own row only glows, so its strip does not cut it.
 - The speed-window bar leaves when its window ends.
 - The host's result stands in two columns; a prize's draw stays one piece.
+- Beside the call and chat dock, the standings keep three rows and the final list seven, in wide layouts
+  ([wideFloors.css](../apps/web/src/game/wideFloors.css)); the pinned own row is not floored.
+- The fit counts the match head and the result's left column; the watched cards' season badge is smaller on a phone.
+- A recap's names are counted up from one, so the fit never measures all of them at once.
 
-### Kit finding (for the kit planner)
-
-Classic result, player, 1279x663 at 150 %: the fit is at its floor, 0.61. By height: 645 gives 0.73, 660 to 663 give
-0.61, 680 gives 0.95. The box is `.shell-main`; the used width is 1264.06 to 1264.47 px of 1265 at nearly every scale,
-and `fitMeasure` asks `used <= room - 1`, so a sub-pixel width rejects every scale. The fit needs a sub-pixel
-tolerance. No workaround in Bingo.
+Kit v0.64.0 also settled the finding measured here before it (classic result at the fit floor, from a sub-pixel
+width).
 
 ### Questions for the owner
 
@@ -43,6 +45,9 @@ tolerance. No workaround in Bingo.
 3. Standings rows overlap briefly while they slide to their new places. Proposal: let them jump and only glow.
 4. Phone: the "You're out… Watch" block stays until tapped, and your own card and place are below the first screen on
    the result. Proposal: keep the block; move your own place above the fold.
+5. Phone, a host who also plays: the "Host console" button beside a long title squeezes it into five or six lines (it
+   stands there by the decision of 2026-11-30). Proposal: put the button under the title on a phone.
+6. The recap card "Biggest climber" says the same twice, as a sentence and as its row. Proposal: keep one of the two.
 
 ## Day task of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
 

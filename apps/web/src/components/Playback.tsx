@@ -10,14 +10,15 @@
  *                 (./RecentEvents), draw ticker, the owner's cards and status, standings,
  *                 final placement. State lives in ../quicktest/Simulation,
  *                 the view-model in ../playback.ts.
- * Depends on:     react, ./CutScreen, ../game/Interlude, ../game/interludePlan (types),
+ * Depends on:     react, @seasonal/kit/react (useScrollHint, useWholeRows), ./CutScreen, ../game/Interlude, ../game/interludePlan (types),
  *                 ./DrawTicker, ./FinalPlacement, ./OwnerArea, ./RecentEvents, ./Standings,
  *                 ../game/labels, ../playback, ../types, ./results.css
  * Used by:        ../quicktest/Simulation, ./FinalPlacement; PrizeList also by the live screens
  *                 ../game/MatchScreen and ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §3a, §7, §13; docs/spec/15-implementation-plan.md WP-08
  */
-import type { ReactElement } from 'react';
+import { useScrollHint, useWholeRows } from '@seasonal/kit/react';
+import { useRef, type ReactElement } from 'react';
 
 import { CutScreen } from './CutScreen.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
@@ -103,11 +104,20 @@ function Header({ result, view }: PlaybackProps): ReactElement {
 
 // One row per ticked prize: its name, then "open" or the winners and the deciding draw.
 export function PrizeList({ result, view }: PlaybackProps): ReactElement {
+  const rows = useRef<HTMLUListElement>(null);
+  useScrollHint(rows);
+  useWholeRows(rows);
   return (
-    // It scrolls where the column is short: a named tab stop (WCAG 2.1.1).
-    <section className="sk-panel sk-panel--bare" aria-label="Prizes" tabIndex={0}>
+    <section className="sk-panel sk-panel--bare prizes-panel">
       <h3>Prizes</h3>
-      <ul className="prize-rows" data-testid="prize-list">
+      {/* It scrolls where the column is short: a named tab stop (WCAG 2.1.1). */}
+      <ul
+        ref={rows}
+        className="prize-rows sk-scroll-box"
+        aria-label="Prizes"
+        tabIndex={0}
+        data-testid="prize-list"
+      >
         {result.tickedPrizes.map((key) => {
           const win = view.prizeWinners[key];
           return (

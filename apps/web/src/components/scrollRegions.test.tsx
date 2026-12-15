@@ -12,7 +12,7 @@
  *                 would take its items out of it) with a name and a tab stop; under the docked
  *                 chat the status panel scrolls too (the same). The patterns panel never scrolls
  *                 and is no tab stop (owner decision of 2026-12-07).
- * Depends on:     @testing-library/react, ./DrawTicker, ./Standings, ./PatternsPanel, ./PlayerPills,
+ * Depends on:     @testing-library/react, ./DrawTicker, ./Standings, ./PatternsPanel, ./PlayerPills, ./Playback (PrizeList),
  *                 ./OwnerStatusPanel, ../playback, ../test/quickTestFixture
  * Spec:           docs/concepts/fit-audit.md §7; WCAG 2.1.1
  */
@@ -22,6 +22,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DrawTicker } from './DrawTicker.js';
 import { OwnerStatusPanel } from './OwnerStatusPanel.js';
 import { PatternsPanel } from './PatternsPanel.js';
+import { PrizeList } from './Playback.js';
 import { PlayerPills } from './PlayerPills.js';
 import { Standings } from './Standings.js';
 import { playbackAt } from '../playback.js';
@@ -90,5 +91,18 @@ describe('regions that scroll on their own', () => {
       />,
     );
     expect(screen.getByTestId('owner-status-owner-01').getAttribute('tabindex')).toBe('0');
+  });
+});
+
+describe('the prizes, a region that scrolls on its own', () => {
+  // The list is the scroll box, so the "More below" sign ends at a whole prize; the panel around
+  // it keeps its heading in place (fault of 2026-12-15: the classic result scrolled as a whole).
+  it('the prizes of a classic match are a named list a keyboard can reach', () => {
+    const result = { ...royaleFixture(), gameType: 'classic' as const, tickedPrizes: ['rows-1'] };
+    render(<PrizeList result={result} view={playbackAt(result, 11)} />);
+    const list = screen.getByRole('list', { name: 'Prizes' });
+    expect(list).toBe(screen.getByTestId('prize-list'));
+    expect(list.getAttribute('tabindex')).toBe('0');
+    expect(list.classList.contains('sk-scroll-box')).toBe(true);
   });
 });
