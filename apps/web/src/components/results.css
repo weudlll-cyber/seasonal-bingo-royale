@@ -246,8 +246,10 @@
   box-shadow: inset 3px 0 0 var(--sk-color-autumn);
 }
 
-/* "draw 36 (B 11)" stays one piece. */
+/* "draw 36 (B 11)" stays one piece, apart from the winners by its small grey text alone: a dot
+   started its line where it wrapped. */
 .prize-decided {
+  margin-left: 0.3em;
   white-space: nowrap;
 }
 

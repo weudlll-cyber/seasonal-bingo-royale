@@ -118,7 +118,7 @@ export function PrizeList({ result, view }: PlaybackProps): ReactElement {
               ) : (
                 <span className="prize-winners">
                   <strong>{win.accountIds.join(', ')}</strong>{' '}
-                  <span className="sbr-muted prize-decided">· {win.decided}</span>
+                  <span className="sbr-muted prize-decided">{win.decided}</span>
                 </span>
               )}
             </li>
