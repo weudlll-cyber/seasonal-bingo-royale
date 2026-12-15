@@ -294,6 +294,9 @@
 }
 
 .wide-col .final-list .rank-note {
+  /* It gives way in its one-line row, or it cannot wrap and the list cuts it (result at
+     1279x663, 2026-12-15). */
+  flex: 0 1 auto;
   min-width: 0;
   white-space: normal;
   text-align: end;

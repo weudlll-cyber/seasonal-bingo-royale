@@ -27,6 +27,10 @@
 }
 
 /* "107 pts" and "rank #26" never break inside. */
+.owner-status-head > strong {
+  margin-right: 0.3em;
+}
+
 .owner-status-head > span {
   white-space: nowrap;
 }

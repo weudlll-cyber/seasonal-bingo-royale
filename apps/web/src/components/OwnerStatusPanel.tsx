@@ -90,12 +90,12 @@ export function OwnerStatusPanel(props: OwnerStatusPanelProps): ReactElement {
         </p>
       ) : null}
       <p className="owner-status-head">
-        {/* The points and the rank each stay whole on a line (matchSide.css). */}
-        <strong>{accountId}</strong> ·{' '}
+        {/* Points and rank move under the name together: no dot is left hanging at a line's
+            end (matchSide.css). */}
+        <strong>{accountId}</strong>{' '}
         <span>
-          <CountUp value={points} /> pts
-        </span>{' '}
-        · <span>rank #{String(rank)}</span>
+          <CountUp value={points} /> pts · rank #{String(rank)}
+        </span>
       </p>
       {props.outInCut !== null ? (
         <p className="status-out" data-testid="owner-out">
