@@ -96,6 +96,27 @@ describe('lobby and your matches', () => {
   });
 });
 
+describe('the host link on a phone', () => {
+  // Owner answer of 2026-12-15: on a phone the button stands on a line under the title, so it no
+  // longer takes the title's room: it has a box of its own (arena.css puts that box on its own
+  // line); LIVE stays beside the title.
+  it('gives the host link a box of its own for the phone, with LIVE apart from it', async () => {
+    // The stacked screen: a phone window, the kit's phone view (useDockView).
+    vi.stubGlobal('innerWidth', 390);
+    vi.stubGlobal('innerHeight', 844);
+    const match = summary('RUN01', { youHost: true, status: 'running' });
+    serve((url) =>
+      url.endsWith('/session')
+        ? session
+        : { match, seq: 0, since: 0, me: null, view: royaleFixture() },
+    );
+    await show(<MatchScreen code="RUN01" />);
+    const link = screen.getByTestId('open-host-console');
+    expect(link.parentElement?.className).toBe('arena-head__host');
+    expect(link.closest('.arena-head')?.querySelector('.sk-badge-live')).not.toBeNull();
+  });
+});
+
 describe('host console and host link', () => {
   it('shows the host link only to the host', () => {
     const { rerender } = render(<HostLink match={summary('A', { youHost: true })} />);

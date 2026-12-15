@@ -33,6 +33,11 @@
   margin: 0.25rem 0 0;
 }
 
+/* The host link's own box changes nothing here; the phone puts it on a line of its own below. */
+.arena-head__host {
+  display: contents;
+}
+
 .arena-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -125,9 +130,11 @@
   gap: var(--sk-space-1);
 }
 
-/* The host link and LIVE stand beside the title, which wraps in the room left (owner
-   decision of 2026-11-30); only where that is under 5rem they wrap below it at the right
-   (never over it, fit audit F14). The progress line is last, at full width. */
+/* LIVE stands beside the title, which wraps in the room left (owner decision of 2026-11-30);
+   only where that is under 5rem it wraps below it at the right (never over it, fit audit F14).
+   The host link has a line of its own under the title, so it no longer takes the title's room
+   (owner answer of 2026-12-15, replacing the decision of 2026-11-30 for the link). The progress
+   line is last, at full width. */
 :root[data-sk-view='phone'] .arena > .arena-head {
   flex-wrap: wrap;
   align-items: center;
@@ -152,17 +159,22 @@
 }
 
 :root[data-sk-view='phone'] .arena > .arena-head [data-testid='arena-progress'] {
-  order: 1;
+  order: 2;
   flex-basis: 100%;
   margin: 0;
   font-size: var(--sk-font-size-small);
 }
 
-/* LIVE goes under the host link where the two do not fit side by side (a large font). */
+/* The row of the host link and LIVE gives its two parts to the head: LIVE beside the title, the
+   link on a line of its own after it (an empty box where nobody hosts: no height). */
 :root[data-sk-view='phone'] .arena > .arena-head .sbr-row {
-  justify-content: flex-end;
-  gap: 0.4rem;
-  margin-left: auto;
+  display: contents;
+}
+
+:root[data-sk-view='phone'] .arena > .arena-head .arena-head__host {
+  display: block;
+  order: 1;
+  flex-basis: 100%;
 }
 
 /* A smaller ball than the stacked default, so the card below keeps its height. */

@@ -237,7 +237,10 @@ function ArenaHeader({
         </p>
       </div>
       <div className="sbr-row">
-        <HostLink match={live.match} />
+        {/* Its own box: on a phone it stands on a line under the title (./arena.css). */}
+        <span className="arena-head__host">
+          <HostLink match={live.match} />
+        </span>
         {live.match.status === 'running' ? (
           <span className="sk-badge-live">{runningBadge(live.match.mode)}</span>
         ) : null}
