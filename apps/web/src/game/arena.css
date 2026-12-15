@@ -102,7 +102,10 @@
   white-space: nowrap;
 }
 
-.arena:not(.wide) .arena-cards {
+/* Only in the play area's named grid: the result's own cards (.arena-own) stand in a one-column grid
+   of their own, where an area name made implicit columns and pushed the card past a phone's edge
+   (owner's note of 2026-12-15; the rule had matched every .arena-cards since 67d37e6). */
+.arena:not(.wide) .arena-play > .arena-cards {
   grid-area: cards;
 }
 

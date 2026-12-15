@@ -751,3 +751,19 @@ Followed: the kit's DELIVERY "v0.64.1 for the games" (K184). No screen looks dif
 | `sk-after-fit` holds a CSS animation until the fit has settled | The drawn ball's flight (`CurrentBall`, `afterFit` from `ArenaBall` `beside`, the wide fitted screens). The phone has no fit.     |
 | The drum is not a CSS animation                                | `useDrumMotion` starts its frame loop only once an ancestor carries `data-sk-fit-scale` (`whenFitted`): the kit's mark, no timer. |
 | Fewer layouts per fitting                                      | Nothing to do; the numbers are in docs/MORNING.md "Kit v0.64.1: the round's change measured".                                     |
+
+## 39. v0.64.2 adopted, from v0.64.1 (branch `fix/owner-answers-2026-12-15`, 2026-12-15)
+
+Tag v0.64.2 (K185); the four pins and `pnpm install --no-frozen-lockfile`; the 471 unit tests of the web package green,
+typecheck clean, `pnpm audit --audit-level high` clean (4 moderate). Followed: the kit's DELIVERY "v0.64.2 for the
+games". The measured items are in docs/MORNING.md "Kit v0.64.2: end test".
+
+| Change (kit)                                                    | Bingo                                                                                                                                                                                                |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-sk-fit-floor` on the fitted root at the floor             | No Bingo rule reads a scale number (searched: `--fit` only in `--u`, `wideBase.css`; the e2e helpers read `data-sk-fit-scale` to wait). The `fit-gauge` spans are a width gauge, not a floor reader. |
+| Window change fits as a fresh load; the sign under the last row | Nothing to do; end test 4c.                                                                                                                                                                          |
+| A result frame on a phone scrolls once                          | Not worn by Bingo's own phone result.                                                                                                                                                                |
+| The docked screen is never lower than its dock needs            | Nothing to do; end test 4b.                                                                                                                                                                          |
+| The open sheet keeps one message line                           | Nothing to do; end test 4a.                                                                                                                                                                          |
+| A phone reserves nothing for `--sk-dock-strip-height`           | Bingo's 150 px is read on the desktop view only; nothing to change.                                                                                                                                  |
+| The fit reads the style of a part once                          | The fit's cost at the change to the round, measured in docs/MORNING.md.                                                                                                                              |
