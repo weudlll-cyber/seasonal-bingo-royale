@@ -26,8 +26,8 @@
 
 /* A height of 0 and the room left to grow into: the least the list asks of its panel is the floor,
    not all its rows. The floor: 3 rows, the gaps, the "Still in" line and the strip of "More
-   below". */
-.wide-col .standings-panel .rank-list {
+   below". The scrolling list alone: the strip with the pinned own row is a ranked list too. */
+.wide-col .standings-panel .rank-list:not(.rank-pinned) {
   --row-least: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
 
   flex: 1 0 auto;
