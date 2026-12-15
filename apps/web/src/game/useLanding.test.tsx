@@ -25,6 +25,8 @@ const full = royaleFixture('manual');
 const second = full.events.findIndex(
   (e, i) => e.type === 'drawMade' && full.events.slice(0, i).some((x) => x.type === 'drawMade'),
 );
+// The index of the draw after `second`.
+const third = full.events.findIndex((e, i) => i > second && e.type === 'drawMade');
 const upTo = (n: number): QuickTestResult => ({ ...full, events: full.events.slice(0, n) });
 // The hook reads only the draw mode, the interval and the mode of the match.
 const MATCH = {
@@ -83,5 +85,33 @@ describe('the newest draw at its landing (01 §6, 2026-12-07)', () => {
     const { result } = renderHook(() => useLanding(upTo(second + 1), MATCH));
     expect(result.current.ball.arrival).toMatchObject({ fresh: false, landed: true });
     expect(result.current.view?.drawsSoFar).toEqual(result.current.ball.draws);
+  });
+});
+
+// Owner answer of 2026-12-15: a number that was already there when the screen first had the
+// match (a reload, a late join) shows no speed-window bar; the next draw does.
+describe('the draw that was already there', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('knows the draw that was there when the match first came, not the next one', () => {
+    const { result, rerender } = renderHook(({ r }) => useLanding(r, MATCH), {
+      initialProps: { r: upTo(second + 1) },
+    });
+    expect(result.current.ball.arrival.known).toBe(true);
+    rerender({ r: upTo(third + 1) });
+    expect(result.current.ball.arrival.known).toBe(false);
+  });
+
+  it('knows it too when the match arrives after the screen mounted', () => {
+    const { result, rerender } = renderHook(({ r, m }) => useLanding(r, m), {
+      initialProps: { r: undefined as QuickTestResult | undefined, m: undefined as typeof MATCH },
+    });
+    rerender({ r: upTo(second + 1), m: MATCH });
+    expect(result.current.ball.arrival).toMatchObject({ known: true, fresh: false, landed: true });
   });
 });
