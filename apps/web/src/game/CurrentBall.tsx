@@ -17,14 +17,16 @@
  *                 says so, and in the pause between rounds it says "Round over" in place of
  *                 the last number (D21); at the end of the match the last number stays with
  *                 "Match over". Announced to screen readers when the ball has landed.
- * Depends on:     react, ../components/SeasonIcon, ../types, ./useStartedAt, ./ball.css
+ * Depends on:     react, ../components/SeasonIcon, ../types, ../useReducedMotion, ./useStartedAt,
+ *                 ./ball.css
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §5, §6, §7 (D21), §13
  */
-import { useRef, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 
 import { SeasonIcon } from '../components/SeasonIcon.js';
 import { ballLabel, itemTone, seasonOfSymbol } from '../types.js';
+import { useReducedMotion } from '../useReducedMotion.js';
 import { useStartedAt } from './useStartedAt.js';
 import './ball.css';
 
@@ -129,18 +131,43 @@ function BallNote(props: {
   return <WindowBar key={props.drawKey} ms={props.windowMs} delayMs={props.delayMs} />;
 }
 
+// Whether the bar is emptying now, for the played match's frame sequences (kit K171): from the
+// landing for the window; never under reduced motion, where it stands still.
+function useEmptying(ms: number, delayMs: number): boolean {
+  const reduced = useReducedMotion();
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (reduced) return undefined;
+    const start = window.setTimeout(() => {
+      setMoving(true);
+    }, delayMs);
+    const stop = window.setTimeout(() => {
+      setMoving(false);
+    }, delayMs + ms);
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(stop);
+    };
+  }, [ms, delayMs, reduced]);
+  return moving;
+}
+
 // The speed window as a bar: hidden while the ball is on its way, then full, emptying over the
 // whole window, which opens at the landing as the server counts it (01 §6, owner decision of
 // 2026-12-07). No animation means a static bar.
 function WindowBar(props: { readonly ms: number; readonly delayMs: number }): ReactElement {
+  const moving = useEmptying(props.ms, props.delayMs);
+  const win = `${String(props.ms)}ms`;
   return (
     <div
       className="window-bar"
+      data-sk-motion={moving ? '' : undefined}
       role="presentation"
       data-delay={props.delayMs}
-      style={{ '--win-delay': `${String(props.delayMs)}ms` } as CSSProperties}
+      // The window's length on the bar too: it leaves when the window has ended (./ball.css).
+      style={{ '--win-delay': `${String(props.delayMs)}ms`, '--win-ms': win } as CSSProperties}
     >
-      <span style={{ '--win-ms': `${String(props.ms)}ms` } as CSSProperties} />
+      <span style={{ '--win-ms': win } as CSSProperties} />
     </div>
   );
 }

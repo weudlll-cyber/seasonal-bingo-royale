@@ -8,8 +8,9 @@
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §10
  */
 
-/* The console while the match is open (./HostLobby): one column; on a desktop two, so the
-   start is in view in a short window (owner decision of 2026-11-28). */
+/* The console while the match is open (./HostLobby): one column; on the kit's desktop view
+   two, so the start is in view in a short window (owner decision of 2026-11-28; K155 of
+   2026-12-08). */
 .host-lobby {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -17,31 +18,40 @@
   gap: var(--sk-space-2);
 }
 
-@container page (min-width: 48rem) {
-  .host-lobby {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    column-gap: var(--sk-space-3);
-  }
+:root[data-sk-view='desktop'] .host-lobby {
+  column-gap: var(--sk-space-3);
+}
 
-  .host-lobby > * {
-    align-content: start;
-  }
+:root[data-sk-view='desktop'] .host-lobby > * {
+  align-content: start;
 }
 
 /* A fresh layout (owner decision of 2026-12-06): who is there on the left, a compact control
    column on the right; every button at the kit's normal height, no page scroll with the dock. */
-@container page (min-width: 48rem) {
-  .host-lobby {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
-  }
+:root[data-sk-view='desktop'] .host-lobby {
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
 }
 
 .host-lobby.sk-panel {
   padding-block: 0;
 }
 
-.host-lobby__controls {
+/* The controls stand close and the abort row is one line (the reason and the button side by side), so
+   the open console fits a short window with nothing scrolled but the players (owner decision of
+   2026-12-10); the .host-lobby prefix wins over the stack's own gap. */
+.host-lobby .host-lobby__controls {
   gap: var(--sk-space-1);
+}
+
+.host-console.fit-window {
+  gap: var(--sk-space-1);
+}
+
+/* The players' column: the notice, the start rule and the heading stand close, so the list below
+   keeps one row of pills and the sign's strip at the console's smallest height (the strip is the
+   box's own border since kit v0.60.4). */
+:root[data-sk-view='desktop'] .host-lobby .host-lobby__info {
+  gap: 0;
 }
 
 .host-lobby__controls .host-bots {
@@ -52,6 +62,7 @@
 /* The reason field takes the row, "Abort match" under it. */
 .host-lobby__controls form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--sk-space-1);
 }
 

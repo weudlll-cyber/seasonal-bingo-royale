@@ -40,6 +40,7 @@ import { LastNumbers } from './LastNumbers.js';
 import { PatternWon } from './PatternWon.js';
 import { useDrawArrival } from './useDrawArrival.js';
 import { lateBehindServer } from './useLanding.js';
+import { RankRow } from '../components/RankRow.js';
 
 afterEach(() => {
   cleanup();
@@ -126,6 +127,33 @@ describe('who moved up', () => {
   });
 });
 
+// The "▲" takes width: a row without it keeps the place free, so no row widens the standings
+// when somebody moves up (played match of 2026-12-13: the column stuck out of the arena).
+describe('the place of the moved mark', () => {
+  const row = (moved: boolean | undefined) =>
+    render(
+      <ol>
+        <RankRow
+          rank={1}
+          name="a"
+          note="0 pts"
+          seasons={null}
+          own={false}
+          out={false}
+          attrs={{}}
+          {...(moved === undefined ? {} : { moved })}
+        />
+      </ol>,
+    ).container.querySelector('.rank-moved');
+
+  it('is kept empty in a row that stayed, and only where movement is shown', () => {
+    expect(row(false)?.getAttribute('aria-hidden')).toBe('true');
+    expect(row(false)?.textContent).toBe('');
+    expect(row(true)?.textContent).toBe('▲');
+    expect(row(undefined)).toBeNull();
+  });
+});
+
 describe('the won pill', () => {
   const result = royaleFixture();
   const key = result.stagePlan[0]?.activePatterns[0] ?? 'row';
@@ -144,6 +172,8 @@ describe('the won pill', () => {
     rerender(<PatternWon result={result} view={viewWith(true)} />);
     expect(screen.getByTestId('pattern-won').textContent).toMatch(/! \+\d+$/);
     expect(screen.getByRole('status')).toBe(screen.getByTestId('pattern-won'));
+    // The pill moves (it scales in and floats up): marked for the played match (kit K171).
+    expect(document.querySelector('.pattern-won')?.hasAttribute('data-sk-motion')).toBe(true);
   });
 
   it('says "First <pattern>! +n" with the points the server awarded when the player was first', () => {
@@ -172,6 +202,25 @@ describe('the won pill', () => {
       vi.advanceTimersByTime(2_400);
     });
     expect(screen.getByTestId('pattern-won').textContent).toBe('');
+  });
+});
+
+describe('last numbers, the five places', () => {
+  // 2026-12-12: the row holds five places from the first draw, so it never changes size while it fills.
+  it('holds five places from the first draw: the empty ones are outlines, not children of the ticker', () => {
+    const { rerender } = render(
+      <LastNumbers draws={[5]} speedWindowMs={3000} showWindow={false} paused={false} />,
+    );
+    const filled = () =>
+      [...document.querySelectorAll('.last-place')].map((p) => p.getAttribute('data-filled'));
+    expect(filled()).toEqual(['false', 'false', 'false', 'false', 'false']);
+    expect(screen.getByTestId('draw-ticker').querySelector('.last-place')).toBeNull();
+    rerender(
+      <LastNumbers draws={[5, 6, 7]} speedWindowMs={3000} showWindow={false} paused={false} />,
+    );
+    expect(filled()).toEqual(['true', 'true', 'false', 'false', 'false']);
+    rerender(<LastNumbers draws={DRAWS} speedWindowMs={3000} showWindow={false} paused={false} />);
+    expect(filled()).toEqual(['true', 'true', 'true', 'true', 'true']);
   });
 });
 
@@ -359,11 +408,29 @@ describe('points count up', () => {
     });
     // On its way: the moving digits are hidden from a screen reader, the final value is there.
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
-    expect(container.querySelector('.sbr-visually-hidden')?.textContent).toBe('50');
+    // It holds its width from the first frame: a fit that measures during the roll sees the row as
+    // it will be (played match of 2026-12-14: the standings ran past the arena).
+    expect(container.querySelector('.count-up > .count-up-final')?.textContent).toBe('50');
     act(() => {
       vi.advanceTimersByTime(900);
     });
     expect(container.textContent).toBe('50');
+  });
+
+  it('never leaves the way between the two values, whatever time a frame carries', () => {
+    // A frame's time can be older than the moment the roll was started (a late frame).
+    let frame: FrameRequestCallback = () => undefined;
+    vi.stubGlobal('requestAnimationFrame', (step: FrameRequestCallback) => {
+      frame = step;
+      return 1;
+    });
+    const { rerender, container } = render(<CountUp value={60} />);
+    rerender(<CountUp value={604} />);
+    act(() => {
+      frame(performance.now() - 1_000);
+    });
+    expect(container.querySelector('[aria-hidden="true"]')?.textContent).toBe('60');
+    vi.unstubAllGlobals();
   });
 });
 

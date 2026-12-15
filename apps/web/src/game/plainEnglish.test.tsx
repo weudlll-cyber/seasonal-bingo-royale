@@ -17,7 +17,7 @@
  */
 import { BUILTIN_PRIZE_KEYS } from '@sbr/contracts';
 import { act, cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Playback } from '../components/Playback.js';
 import { HostConsole } from '../host/HostConsole.js';
@@ -36,6 +36,12 @@ vi.mock('./socket.js', () => ({
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+// The stacked screens: a phone window, the kit's phone view (useDockView, K155 of 2026-12-08).
+beforeEach(() => {
+  vi.stubGlobal('innerWidth', 390);
+  vi.stubGlobal('innerHeight', 844);
 });
 
 const REASONS = [

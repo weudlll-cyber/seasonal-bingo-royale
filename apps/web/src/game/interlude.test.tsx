@@ -176,14 +176,23 @@ describe('the interlude over the pause (D14, D20)', () => {
     expect(screen.getByTestId('interlude-step').textContent).toBe('Card 1 of 5');
   });
 
-  it('moves without animation under prefers-reduced-motion', () => {
-    motion(true);
-    render(<Interlude recap={RECAP} pause={{ kind: 'host' }} nextRoundAt={null} me={null} />);
-    expect(screen.getByTestId('interlude-card-top').className).not.toContain('sbr-anim-fade');
-    cleanup();
+  // A fade from nothing left the box empty under its title for its first moments (played match of
+  // 2026-12-14, the final's end).
+  it('shows a card at once, in both forms', () => {
     motion(false);
-    render(<Interlude recap={RECAP} pause={{ kind: 'host' }} nextRoundAt={null} me={null} />);
-    expect(screen.getByTestId('interlude-card-top').className).toContain('sbr-anim-fade');
+    for (const compact of [false, true]) {
+      render(
+        <Interlude
+          recap={RECAP}
+          pause={{ kind: 'host' }}
+          nextRoundAt={null}
+          me={null}
+          compact={compact}
+        />,
+      );
+      expect(screen.getByTestId('interlude-card-top').className).not.toContain('sbr-anim-fade');
+      cleanup();
+    }
   });
 });
 
@@ -244,5 +253,20 @@ describe('the Test a match round end (D20)', () => {
     cleanup();
     render(<Playback result={result} view={playbackAt(result, 6)} />);
     expect(screen.queryByTestId('interlude')).toBeNull();
+  });
+});
+
+describe('a pause as it arrives on screen', () => {
+  it('keeps both cards when the next start arrives a fetch later', () => {
+    const pause = { kind: 'wait', ms: 2 * CALM_CARD_MS } as const;
+    expect(planInterlude(RECAP, pause, null).cards).toHaveLength(2);
+    expect(planInterlude(RECAP, pause, 2 * CALM_CARD_MS - 600).cards).toHaveLength(2);
+  });
+
+  it('offers no step and no count for a single card', () => {
+    const recap = { roundIndex: RECAP.roundIndex, facts: RECAP.facts };
+    render(<Interlude recap={recap} pause={{ kind: 'host' }} nextRoundAt={null} me={null} />);
+    expect(screen.queryByTestId('interlude-next')).toBeNull();
+    expect(screen.queryByTestId('interlude-step')).toBeNull();
   });
 });

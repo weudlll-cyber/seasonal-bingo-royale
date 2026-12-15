@@ -90,6 +90,8 @@ describe("the website's chat docked under the game in website mode (07 §6)", ()
     await screen.findByTestId('chat-frame');
     // The lobby sits in the docked screen; there is no button and no side panel.
     expect(screen.getByTestId('docked-screen').getAttribute('data-sk-view')).toBe('desktop');
+    // The stylesheets' one layout switch is the same view, on the root (K155 of 2026-12-08).
+    expect(document.documentElement.dataset['skView']).toBe('desktop');
     expect(screen.queryByTestId('chat-toggle')).toBeNull();
     expect(screen.queryByTestId('chat-panel')).toBeNull();
     // On the site's own origin; sandboxed (K17) and with the strict-origin referrer.
@@ -124,6 +126,7 @@ describe("the website's chat docked under the game in website mode (07 §6)", ()
     await renderShell();
     await screen.findByTestId('chat-bar');
     expect(screen.getByTestId('docked-screen').getAttribute('data-sk-view')).toBe('phone');
+    expect(document.documentElement.dataset['skView']).toBe('phone');
   });
 
   it('is not under the sign-in page', async () => {

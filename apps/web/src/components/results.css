@@ -22,14 +22,12 @@
 }
 
 /* Desktop: one compact line (text, then the button) so the play area keeps its height. */
-@media (min-width: 960px) {
-  .cut-screen {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--sk-space-1) var(--sk-space-2);
-  }
+:root[data-sk-view='desktop'] .cut-screen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sk-space-1) var(--sk-space-2);
 }
 
 .cut-screen.is-out {
@@ -89,8 +87,8 @@
 
 /* The name gets the row's free width first: it never shrinks below its own width. When
    name, seasons and points do not fit one line (a phone, a large font), the seasons and
-   points move to a second line, at the right; only a name longer than the whole line
-   wraps (fit audit F7). */
+   points move to a second line, at the right, on a phone together (.rank-figures below);
+   only a name longer than the whole line wraps (fit audit F7). */
 .rank-name {
   flex: 1 0 auto;
   max-width: calc(100% - 2.5rem);
@@ -148,6 +146,42 @@
   text-align: right;
 }
 
+/* The points take the width of the highest (--note-floor, ./RankRow.tsx), so the season marks
+   stand in one column. */
+.rank-list .rank-row:not(.is-out) .rank-note {
+  min-width: var(--note-floor, 0);
+}
+
+/* No box of its own, so the figures sit in the row itself; on a phone one box (below). */
+.rank-figures {
+  display: contents;
+}
+
+.note-points {
+  white-space: nowrap;
+}
+
+/* A rolling number (./CountUp): the moving digits and the final value in one place, the final one
+   unseen but there for a screen reader, so the number is as wide as it will be from the start. */
+.count-up {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.count-up > * {
+  grid-area: 1 / 1;
+}
+
+.count-up-final {
+  opacity: 0;
+}
+
+/* The moved mark's place in a row that stayed (./RankRow). */
+.rank-moved:empty::before {
+  content: '▲';
+  visibility: hidden;
+}
+
 .rank-out {
   flex: none;
   padding: 0 0.3rem;
@@ -157,15 +191,25 @@
 }
 
 /* Phones: the small type size leaves the names room next to icons and points */
-@media (max-width: 480px) {
-  .rank-row {
-    font-size: var(--sk-font-size-small);
-  }
+:root[data-sk-view='phone'] .rank-row {
+  font-size: var(--sk-font-size-small);
+}
 
-  /* An out row keeps its name and "out in cut K · P pts"; its seasons no longer count. */
-  .rank-row.is-out .rank-seasons {
-    display: none;
-  }
+/* The figures wrap as one: they stood on two lines of their own, points below the season marks
+   or "out" alone below the name (fault of 2026-12-14). */
+:root[data-sk-view='phone'] .rank-figures {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+/* An out row keeps its name and "out in cut K · P pts"; its seasons no longer count. */
+:root[data-sk-view='phone'] .rank-row.is-out .rank-seasons {
+  display: none;
 }
 
 .rank-divider {
@@ -200,6 +244,13 @@
 
 .prize-rows li.is-won {
   box-shadow: inset 3px 0 0 var(--sk-color-autumn);
+}
+
+/* "draw 36 (B 11)" stays one piece, apart from the winners by its small grey text alone: a dot
+   started its line where it wrapped. */
+.prize-decided {
+  margin-left: 0.3em;
+  white-space: nowrap;
 }
 
 .prize-name {

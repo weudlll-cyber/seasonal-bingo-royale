@@ -15,18 +15,32 @@
  *                 Season marks have shapes and names, so colour never carries meaning alone.
  *                 The player's figure stands as a small bust before the name (./PlayerFigure,
  *                 2026-12-08), laughing in the winner's row.
- * Depends on:     react, ./PlayerFigure, ./SeasonSet, ../types, ./results.css
+ * Depends on:     react, ./PlayerFigure, ./SeasonSet, ../types, ../useReducedMotion,
+ *                 ./results.css
  * Used by:        ./Standings, ./FinalPlacement, ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7.5, §8.4, §13
  */
-import type { ReactElement, ReactNode } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 
 import { PlayerBust } from './PlayerFigure.js';
 import { SeasonSet } from './SeasonSet.js';
 import type { Season } from '../types.js';
+import { useReducedMotion } from '../useReducedMotion.js';
 import './results.css';
 
 const MEDALS = ['gold', 'silver', 'bronze'] as const;
+
+// A character's room in em: a digit is up to 0.65 (the own row's points are bold), " pts" takes 2.
+const EM_PER_DIGIT = 0.65;
+const EM_OF_UNIT = 2;
+
+// The least width of a list's points (`--note-floor`), from the highest of all players: this
+// font's digits differ in width, so the season marks stood crooked and a new figure widened the
+// standings' column after the fit.
+export function noteFloor(points: readonly number[]): string {
+  const digits = String(Math.max(0, ...points)).length;
+  return `${(digits * EM_PER_DIGIT + EM_OF_UNIT).toFixed(2)}em`;
+}
 
 // The profile link of a shown name, or null for a name without a profile (bots).
 export type ProfileHref = (name: string) => string | null;
@@ -48,18 +62,42 @@ interface RankRowProps {
   readonly onSelect?: (() => void) | undefined;
   // The note already says the player is out ("out in cut 2 · 515 pts"): no "out" badge.
   readonly outNoted?: boolean;
-  // Moved up since the draw before (the live standings): a "▲" until the next draw.
-  readonly moved?: boolean;
+  // Moved up since the draw before (the live standings): a "▲" until the next draw. False keeps
+  // its place empty; left out where the list shows no movement.
+  readonly moved?: boolean | undefined;
   // Place 1, 2 or 3 of the final placement: a small gold, silver or bronze medal before the name.
   readonly medal?: number | undefined;
+}
+
+// How long a moved row slides and glows (../game/arenaStatus.css, look-glow).
+const RISE_MS = 1_200;
+
+// Whether the row is sliding now, for the played match's frame sequences (kit K171): from the
+// moment it moved up, for the animation's length; never under reduced motion.
+function useRising(moved: boolean): boolean {
+  const reduced = useReducedMotion();
+  const [rising, setRising] = useState(false);
+  useEffect(() => {
+    if (!moved || reduced) return undefined;
+    setRising(true);
+    const done = window.setTimeout(() => {
+      setRising(false);
+    }, RISE_MS);
+    return () => {
+      window.clearTimeout(done);
+      setRising(false);
+    };
+  }, [moved, reduced]);
+  return rising;
 }
 
 export function RankRow(props: RankRowProps): ReactElement {
   const { rank, note, seasons, own, out } = props;
   const moved = props.moved === true;
   const className = `rank-row${own ? ' is-own' : ''}${out ? ' is-out' : ''}${moved ? ' is-moved' : ''}`;
+  const rising = useRising(moved);
   return (
-    <li className={className} {...props.attrs}>
+    <li className={className} {...props.attrs} data-sk-motion={rising ? '' : undefined}>
       <span className="rank-num">#{rank}</span>
       {props.medal === undefined ? null : (
         <span className="rank-medal" data-medal={MEDALS[props.medal - 1]} aria-hidden="true" />
@@ -67,15 +105,27 @@ export function RankRow(props: RankRowProps): ReactElement {
       {/* The player's figure before the name; the winner of the final placement laughs. */}
       <PlayerBust name={props.name} happy={props.medal === 1} />
       <RankName {...props} />
-      {moved ? (
-        <span className="rank-moved" role="img" aria-label="moved up">
-          ▲
-        </span>
-      ) : null}
-      {seasons === null ? null : <SeasonSet seasons={seasons} className="rank-seasons" />}
-      <span className="rank-note">{note}</span>
-      {out && props.outNoted !== true ? <span className="rank-out">out</span> : null}
+      {props.moved === undefined ? null : <MovedMark now={moved} />}
+      {/* One unit on a phone (results.css): where the row has no room, seasons, points and "out"
+          move under the name together, never the points alone. */}
+      <span className="rank-figures">
+        {seasons === null ? null : <SeasonSet seasons={seasons} className="rank-seasons" />}
+        <span className="rank-note">{note}</span>
+        {out && props.outNoted !== true ? <span className="rank-out">out</span> : null}
+      </span>
     </li>
+  );
+}
+
+// The "▲", or its place kept free (results.css): a row never grows when its player moves up, so
+// the standings' column keeps the width the fit measured.
+function MovedMark({ now }: { readonly now: boolean }): ReactElement {
+  return now ? (
+    <span className="rank-moved" role="img" aria-label="moved up">
+      ▲
+    </span>
+  ) : (
+    <span className="rank-moved" aria-hidden="true" />
   );
 }
 
@@ -84,13 +134,13 @@ export function RankRow(props: RankRowProps): ReactElement {
 function RankName({ name, href, own, onSelect }: RankRowProps): ReactElement {
   if (onSelect !== undefined)
     return (
-      <button type="button" className="rank-name rank-name-btn" onClick={onSelect}>
+      <button type="button" className="rank-name rank-name-btn" title={name} onClick={onSelect}>
         {name}
         <span className="sbr-visually-hidden"> — show this card</span>
       </button>
     );
   return (
-    <span className="rank-name">
+    <span className="rank-name" title={name}>
       {href == null ? name : <a href={href}>{name}</a>}
       {own ? <span className="sbr-visually-hidden"> (you)</span> : null}
     </span>
@@ -107,7 +157,7 @@ export function GroupLabel({
   readonly divider?: boolean;
 }): ReactElement {
   return (
-    <li className={divider ? 'rank-divider' : 'rank-group'} aria-hidden="true">
+    <li className={divider ? 'rank-divider' : 'rank-group'} aria-hidden="true" data-sk-row="head">
       {text}
     </li>
   );

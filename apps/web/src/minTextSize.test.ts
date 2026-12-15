@@ -92,13 +92,15 @@ describe('minimum text size', () => {
     expect(below).toEqual([]);
   });
 
-  it('never cuts a name with an ellipsis: rows wrap their figures instead (fit F7)', () => {
+  // Two places shorten a long name, each keeping at least ten characters, the whole name in its
+  // title (owner rule of 2026-12-14): a watched card's name line and a recap row between rounds.
+  it('cuts a name with an ellipsis only on a watched card and in the recap (fit F7)', () => {
     const cut = allSources()
       .filter((file) =>
         stripComments(readFileSync(file, 'utf8')).includes('text-overflow: ellipsis'),
       )
       .map((file) => path.basename(file));
-    expect(cut).toEqual([]);
+    expect(cut.sort()).toEqual(['watch.css', 'widePanels.css']);
   });
 
   it('never breaks a podium name inside its step: the podium turns into rows instead', () => {
@@ -106,9 +108,11 @@ describe('minimum text size', () => {
     const name = /\n\.podium-name \{([^}]*)\}/.exec(podium)?.[1] ?? '';
     expect(name).toContain('white-space: nowrap;');
     expect(podium).not.toContain('overflow-wrap: anywhere');
-    // Rows below the width three 24-character names need side by side (fit audit §6).
-    const rows = Number(/@container \(max-width: ([\d.]+)rem\)/.exec(podium)?.[1] ?? 0);
-    expect(rows).toBeGreaterThanOrEqual(46);
+    // Rows on the kit's phone view, the one switch of the layout (K155 of 2026-12-08; it was a
+    // container width of the game's own, fit audit §6).
+    const rows = /\n:root\[data-sk-view='phone'\] \.podium \{([^}]*)\}/.exec(podium)?.[1] ?? '';
+    expect(rows).toContain('grid-template-columns: minmax(0, 1fr);');
+    expect(podium).not.toContain('@container');
   });
 
   it('gives `small` the small size', () => {

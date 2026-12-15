@@ -5,8 +5,8 @@
  *
  * Responsibility: three steps side by side, the first in the middle and tallest, each with
  *                 place, name and note; a name stays on one line and is never broken inside;
- *                 a podium too narrow for three long names (phones, tablets, a large font)
- *                 shows its steps as rows in place order. Colours, spacing and radii from @sbr/ui tokens only.
+ *                 on the kit's phone view the steps are rows in place order (K155 of
+ *                 2026-12-08). Colours, spacing and radii from @sbr/ui tokens only.
  * Used by:        ./Podium
  * Spec:           docs/spec/01-game-design.md §7.5, §13; docs/concepts/fit-audit.md (F7)
  */
@@ -64,68 +64,62 @@
 }
 
 .podium-name {
-  /* One line, never broken inside the name ("dev-" / "player-2"): a podium too narrow for
-     its names shows rows instead (below). */
+  /* One line, never broken inside the name ("dev-" / "player-2"); on a phone the steps are
+     rows instead (below). */
   white-space: nowrap;
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* A podium too narrow for three names of up to 24 characters side by side (46rem: phones,
-   tablets, a large font on a small desktop) shows its steps as rows in place order: place,
-   name, note. The name gets the row's width first and the note wraps under it; only a name
-   longer than the whole row wraps, at its own break points (fit audit F7, §6). */
-.podium-box {
-  container-type: inline-size;
+/* The kit's phone view (K155 of 2026-12-08; until then a container width of the game's own,
+   46rem) shows the steps as rows in place order: place, name, note. The name gets the row's
+   width first and the note wraps under it; only a name longer than the whole row wraps, at its
+   own break points (fit audit F7, §6). */
+:root[data-sk-view='phone'] .podium {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
 }
 
-@container (max-width: 46rem) {
-  .podium {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
-  }
+:root[data-sk-view='phone'] .podium-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--sk-space-1);
+  min-height: 0;
+  padding: var(--sk-space-1) var(--sk-space-2);
+  border-radius: var(--sk-radius);
+  text-align: left;
+}
 
-  .podium-step {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--sk-space-1);
-    min-height: 0;
-    padding: var(--sk-space-1) var(--sk-space-2);
-    border-radius: var(--sk-radius);
-    text-align: left;
-  }
+:root[data-sk-view='phone'] .podium-step--1,
+:root[data-sk-view='phone'] .podium-step--2,
+:root[data-sk-view='phone'] .podium-step--3 {
+  min-height: 0;
+}
 
-  .podium-step--1,
-  .podium-step--2,
-  .podium-step--3 {
-    min-height: 0;
-  }
+:root[data-sk-view='phone'] .podium-step--1 {
+  order: 1;
+}
 
-  .podium-step--1 {
-    order: 1;
-  }
+:root[data-sk-view='phone'] .podium-step--2 {
+  order: 2;
+}
 
-  .podium-step--2 {
-    order: 2;
-  }
+:root[data-sk-view='phone'] .podium-step--3 {
+  order: 3;
+}
 
-  .podium-step--3 {
-    order: 3;
-  }
+:root[data-sk-view='phone'] .podium-place {
+  font-size: var(--sk-font-size-lead);
+}
 
-  .podium-place {
-    font-size: var(--sk-font-size-lead);
-  }
+:root[data-sk-view='phone'] .podium-name {
+  flex: 1 0 auto;
+  max-width: calc(100% - 3rem);
+  white-space: normal;
+}
 
-  .podium-name {
-    flex: 1 0 auto;
-    max-width: calc(100% - 3rem);
-    white-space: normal;
-  }
-
-  .podium-note {
-    margin-left: auto;
-  }
+:root[data-sk-view='phone'] .podium-note {
+  margin-left: auto;
 }
 
 .podium-note {

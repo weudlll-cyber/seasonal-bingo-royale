@@ -15,9 +15,9 @@
  * Spec:           docs/concepts/arena-look.md "The type scale and the spacing"
  */
 :root {
-  /* Page title 24-28 px (scaled down on a phone), section heading 18 px, body 16 px, secondary
-     text 15 px; the caption is the kit's (14 px, below). */
-  --sbr-fs-title: clamp(1.5rem, 1.1rem + 0.9vw, 1.75rem);
+  /* Page title 24-28 px (it grows with the kit's lead size, smaller on a phone), section
+     heading 18 px, body 16 px, secondary text 15 px; the caption is the kit's (below). */
+  --sbr-fs-title: calc(1.4 * var(--sk-font-size-lead));
   --sbr-fs-section: 1.125rem;
   --sbr-fs-body: 1rem;
   --sbr-fs-secondary: 0.9375rem;
@@ -49,7 +49,10 @@
    arena's fit (the kit's token is resolved at the root, where no fit is: compare of 2026-12-07),
    and a caption that is a paragraph keeps the body's line height. */
 .shell-main .sk-caption {
-  --sk-caption-size: max(14px, var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+  --sk-caption-size: max(
+    var(--sk-floor-text),
+    var(--sk-fit-font-size-small, var(--sk-font-size-small))
+  );
 }
 
 /* Outside the arena look (a test match's result) the standings' heading stands closer to its list. */

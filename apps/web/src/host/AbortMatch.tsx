@@ -38,7 +38,7 @@ export function AbortMatch({ code, path, onDone }: AbortMatchProps): ReactElemen
       <input
         className="sk-input"
         style={{ flex: '1 1 12rem' }}
-        placeholder="Reason (shown to players)"
+        placeholder="Reason for players"
         value={reason}
         minLength={3}
         required

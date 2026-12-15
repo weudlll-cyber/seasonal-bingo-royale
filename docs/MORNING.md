@@ -1,5 +1,854 @@
 # Morning sheet
 
+## Owner decisions of 2026-12-14 (recorded before any further fix)
+
+- **Refit freezes** are fixed at their cause in the kit (v0.64.0, kit K180), with no Bingo workaround. This answers the first open question of the day task below.
+- **NEW findings:** the owner decides on every one, each time anew. Findings taken while rows move are shown to the owner, never counted or dropped by a rule. This answers the second open question below.
+
+Both arrived the same day: kit v0.64.0 and the note with the working routine and the merge condition (the fix order below).
+
+## Fix order of 2026-12-14 (branch `fix/kit-0.57.1`, draft PR #101)
+
+State: the list's own faults are fixed and pushed, kit v0.64.0 is adopted (docs/concepts/kit-adoption.md §37) and the
+larger test has run: every picture of a royale (match `A723MU`, website mode with the call and chat dock) and of the
+classic result was looked at in full size. What still scrolls is the phone's area beside the dock, which is the kit's
+item.
+
+### Fixed, each pushed
+
+- Waiting room: the list fills the window; the host's notice texts.
+- Host: the draw switch and interval on one line, with a decimal point.
+- Watched cards stand in 1, 2 or 4 columns, never 3.
+- Phone console: the arena's ball and last numbers; the plain ball is gone.
+- Season badge on small cards.
+- Pause keeps the cards; no step buttons for a single card; the clock offset; the cut line's indent.
+- Phone standings: season marks, points and out badge move under the name together.
+- Result screens keep points, rank, names and card headings whole; season marks in one column.
+- The waiting words keep two lines beside the drum in the narrowest column.
+- The pinned own row only glows, so its strip does not cut it.
+- The speed-window bar leaves when its window ends.
+- The host's result stands in two columns; a prize's draw stays one piece.
+- Beside the call and chat dock, the standings keep three rows and the final list seven, in wide layouts
+  ([wideFloors.css](../apps/web/src/game/wideFloors.css)); the pinned own row is not floored.
+- The fit counts the match head and the result's left column; the watched cards' season badge is smaller on a phone.
+- A recap's names are counted up from one, so the fit never measures all of them at once.
+- Where even the fit's smallest scale is too little, the standings show fewer than three rows and a classic
+  result's prizes scroll in their box, so the game area itself never scrolls.
+- A card in a pause says the round is over instead of asking for a tap.
+
+Kit v0.64.0 also settled the finding measured here before it (classic result at the fit floor, from a sub-pixel
+width).
+
+Not measured again, since the order allows no played match: the 21 NEW findings of the played match below and the
+refit freezes that v0.64.0 addresses. The preview of this order is stopped (`pnpm preview` starts it again).
+
+### Questions for the owner
+
+1. The banner "First 1 column! +150" covers the I, N and G of B-I-N-G-O for 2.4 s. Proposal: keep it (short, and the
+   numbers below stay free).
+2. After a reload or a late join the speed-window bar runs a whole window, although the server's may be closed.
+   Proposal: show no bar for a number that was already there.
+3. Standings rows overlap briefly while they slide to their new places. Proposal: let them jump and only glow.
+4. Phone: the "You're out… Watch" block stays until tapped, and your own card and place are below the first screen on
+   the result. Proposal: keep the block; move your own place above the fold.
+5. Phone, a host who also plays: the "Host console" button beside a long title squeezes it into five or six lines (it
+   stands there by the decision of 2026-11-30). Proposal: put the button under the title on a phone.
+6. The recap card "Biggest climber" says the same twice, as a sentence and as its row. Proposal: keep one of the two.
+
+## Day task of 2026-12-14 (branch `fix/kit-0.57.1`, PR #101; history, its preview and matches are gone)
+
+**Not ready for the owner's test, by the rule:** the played match on the head below reports 21 NEW findings, 15 of them at the 150 % windows, and the refits still freeze the drum about five times a round ("Refit side effects"). The first look, at reduced sheets, found no fault at rest; a later full-size pass over all 168 pictures found several, so that statement was wrong. The preview is up if you want to look anyway.
+
+**Kit:** v0.63.2 adopted (kit-adoption §36). v0.63.1 was taken first and replaced; the last played match ran on v0.63.2. CI on 138d04c: passed (CI and CodeQL).
+
+### Owner's test
+
+- **Address:** `http://127.0.0.1:4491/preview/` (game on 3903, database `sbr_preview2`), the **production** client. Build badge: **bingo 138d04ce479f** (later commits are documents only). This replaces the night's preview and matches further down.
+- **Sign in:** `http://127.0.0.1:4491/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1002` (Preview Tester; 1001 is the admin, 1003 a member).
+- **Two held matches** (the host draws, so each screen stays until you act): **host console in a round, with a drawn ball** `http://127.0.0.1:4491/games/bingo/#/host/V588G2` (the player's screen: `#/match/V588G2`); **end of the final** `http://127.0.0.1:4491/games/bingo/#/match/K5G754` (host: `#/host/K5G754`).
+- **What to look at:** nothing over the text beside the big ball; "Top of the round" never empty; your row once, pinned only while the list hides it.
+
+### Three faults seen in the pictures
+
+| Fault                                                                 | Cause                                                                                                                                                | Repair                                                                   | Commit  |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------- |
+| Host console: the big ball over "Numbers are drawn every 5.5 seconds" | The ball's box reports no width. Only the player's column said what it needs (881189b); 92d1bfc widened the console's middle column and made it show | Every column with the ball holds drum, gap and the smallest ball         | 6593001 |
+| "Top of the round" with heading and buttons but no rows               | The card faded in from nothing (5caa867), so a picture, or a player, met an empty box first                                                          | A recap card shows at once                                               | 382e76b |
+| The own row twice, in the list and pinned                             | The pin asked for 99 % of the row in sight, while the kit counts a row 0.75 px past the foot as whole; two patches (e47a4c4, fa10b8c) sat on that    | One rule from the list's geometry; the observer and its patches are gone | 645fa4c |
+
+A fourth, seen in this task's own pictures: at the start of a match the player's card was a grid of zeros for a moment (the server's stand-in card, printed as numbers). It is an empty grid now (cc4e651).
+
+**A fifth, found by CI:** in the spectator's view between rounds at 1024x663 with 24-letter names the standings stood 2-4 px past the window (`e2e/playerFit`, run 49267270329; reproduced locally). The three columns did not fit with the fit at its smallest scale, and whether it showed depended on chance content, so I cannot name one commit for it. A standings name now ends in "…" there on a narrow window, never under 11 characters (970c4b4). `widePanels.css` is at 298 of 300 lines.
+
+### Played matches of this task
+
+| Run | Head      | Kit     | Against   | NEW | GONE | STAYED |
+| --- | --------- | ------- | --------- | --- | ---- | ------ |
+| 1   | `b982491` | v0.63.1 | `487bbd1` | 5   | 8    | 69     |
+| 2   | `138d04c` | v0.63.2 | run 1     | 21  | 1    | 53     |
+
+| Kind (NEW / GONE / STAYED) | run 1  | run 2  |
+| -------------------------- | ------ | ------ |
+| text size                  | 0/0/0  | 0/0/0  |
+| overlap                    | 2/6/19 | 8/1/16 |
+| cut                        | 0/0/8  | 5/0/0  |
+| sign                       | 0/0/2  | 1/0/1  |
+| other                      | 3/2/40 | 7/0/36 |
+
+(A run stopped between the two, on the planner's note about v0.63.1, wrote no comparison.)
+
+**The 21 NEW findings of run 2 and their cause.** None traces to a commit of this task: none is in a pause, where the only layout change since run 1 acts.
+
+- 5 "cut" and 2 small targets on the pinned own row at 2:21: the row was caught while it rose 18 px with its glow (`arenaStatus.css:189`, older than this task). The picture shows it whole.
+- 8 rows or names over each other while the standings reorder, or in the final with other demo names than the run before.
+- 4 small targets: links and name buttons 24 px high in the standings (the same kind as among STAYED, under other names).
+- 1 scrollbar on the phone's standings while moving (a ranked list), 1 measurement of the kit's sign on the phone.
+
+No rework round after run 2: there was no line to rework. One round was made after run 1 (the grid of zeros, cc4e651).
+
+**Pictures:** `C:\Users\weudl\sbr-review\play-latest\pictures\` (run 2 only). Looked at as sheets of four roles each: the host console in every round, the end of the final and the pinned row show none of the three faults.
+
+### Open questions
+
+- **Refit freezes** ("Refit side effects"): keep room from the round's start, or wait for a cheaper refit in the kit? Proposal: keep the room, if a somewhat smaller screen at 150 % is acceptable to you.
+- **The readiness rule** cannot be met reliably while the probe measures moving rows and demo names change from match to match. Proposal: until the kit changes that, count NEW findings at rest only.
+
+### Touched files (hygiene)
+
+Lines now: `Interlude.tsx` 262, `useOwnRowPinned.ts` 96 (new, with its test 50), `Standings.tsx` 203 (57 lines of observer code removed), `ballFlight.css` 196, `fitSignature.ts` 43, `CellFace.tsx` 125, `OwnerCard.tsx` 223, `widePanels.css` 298, `vite.config.ts` 63 (Bingo's own build badge removed), `play.spec.ts` 96, `playPorts.ts` 14, `previewStart.mjs` 73, `previewConfig.mjs` 45, `buildCommit.mjs` 29, `ownPorts.mjs` 26 (new). Reused: the kit's `buildStamp` and config entry in place of Bingo's own. Dependencies: only the kit's version.
+
+### Refit side effects (35b693f, da72d05)
+
+- **They add no refit.** Replayed over 20 simulated 30-player royales (about 39,000 events) and the held matches, the fit's signature changes at the same events with and without them. The console's recap changes it only in the pause, with no drum or ball on screen.
+- **The freezes came from an older trigger:** the signature read the match log's line count, which grows with nearly every draw: 1306 of 1347 mid-round refits, about 13 a round. Only the log link's appearing and a further digit are read now (f2e4d83): 539 are left, about 5 a round.
+- **"Worst frame under 100 ms" is not met.** One refit costs 300 ms or more, so each one left still freezes the drum and the ball once: a pattern reached or first completed (269), a second completion (189), a further digit of the points (61) or of the log count (40). Each makes a part on screen grow.
+- **No usable frame comparison with the head before 35b693f:** the machine was up to 84 % busy with other sessions and froze for up to 4 s with no refit at all. The comparison rests on the replay above.
+- **Proposal (your decision):** keep room from the round's start for the "first:" line and the reached patterns. That ends most of these refits, and everything stands a little smaller at 150 %. Or leave it until the kit's refit is cheaper.
+
+### Kit note of 2026-12-14: answers (for the kit planner)
+
+```text
+Seasonal Bingo Royale, answers to the release gate's note on 97d7856. Measured on b982491 (kit v0.63.1), one played demo match, 2026-12-14; point 1 also held on 138d04c (kit v0.63.2).
+1. Host paused between rounds, 1280x630@1.5 and 1279x663@1.5, standings cut on the right and sideways scroll: not reproduced. Both pauses of the match: no finding on the host console, and the pictures show the standings whole, "pts" and the pinned row's "out" badge included. Fixed after 97d7856 by 6175f8b (the standings hold their least widths from the start) and da72d05 (refit when a listed player goes out: the "out" badge reached the screen after the pause's fit). Which of the two alone was not separated. Part of the cause is in the kit: useFitScale does not fit again when content grows inside a box that keeps its size; Bingo names each such case in its signature.
+2. 390x844, card headings cut to "Dem…": fixed by 58445a0 (a watched card's name has a line of its own). Measured: at least 15 characters in sight ("Demo_Gwendolyn_…").
+3. Standings reorder: in the NEW/GONE/STAYED table of docs/MORNING.md. They remain the probe measuring rows in mid-glide (kit finding).
+
+Kit findings from this task:
+A. The probe measures moving rows: rows over each other in mid-glide, a scrollbar while moving, and a pinned row "cut" while it rises. NEW then appears by chance.
+B. The comparison keys a place by the player's name. Demo names fall on other places in every match, so the same kind is NEW and GONE by chance. Proposal: key by place in the list, not by name.
+C. The probe saw none of three faults visible in the pictures. Wanted checks: an opaque part lying over text (the drawn ball over a sentence); a panel with its heading and buttons but no rows; the same list row shown twice (in the list and pinned).
+D. useFitScale does not fit again when content grows inside a box that keeps its size, and one refit costs 300 ms or more in a full match screen, which freezes running animations.
+E. The sk-build tag names the head's commit with no mark for a dirty working tree.
+```
+
+## Night task of 2026-12-13/14 (branch `fix/kit-0.57.1`, draft PR #101)
+
+**Not ready for the owner's test, by the rule's letter:** the last played match still reports 10 NEW findings, 3 of them at the 150 % windows, and the sweep shows a new one at 1024x600 (spectator, website mode, "Sweep" below). All 10 of the match were caught while rows were moving; in the pictures I found no fault at rest at 1280x630 or 1279x663. They come from the probe measuring a gliding row (Kit finding 1), so a run without NEW findings depends on chance until the kit changes that. The preview below is up if you want to look anyway.
+
+**Kit:** v0.63.0 adopted (kit-adoption §34). v0.63.1 was not released by 04:12 (asked every 30 minutes for two hours); the night ended on v0.63.0.
+
+### Owner's test
+
+- **Address:** `http://127.0.0.1:4491/preview/` (game on 3903, database `sbr_preview2`), the **production** client of this branch's code. Reload with Ctrl+F5 if the page was open before. The build badge is in the final message of the night.
+- **Sign in:** `http://127.0.0.1:4491/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>` with **1001** Preview Admin, **1002** Preview Tester, **1003** Preview Member.
+- **Two held matches** (sign in as 1002; the host draws, so each screen stays until you act): **in a round** `http://127.0.0.1:4491/games/bingo/#/match/2M9TTX` (host console `#/host/2M9TTX`); **end of a round** `http://127.0.0.1:4491/games/bingo/#/match/FZDJKB` (host console `#/host/FZDJKB`; "Next round" goes on).
+- **Which window:** your 150 % window (1280x630 or 1279x663).
+- **What to look at:** the watched cards and "Top of the round" between rounds (nothing over anything), long names, "✓ first:" on one line, the host console's "Patterns reached", no sideways page scroll on the console, the ball row.
+- **Known open points:** rows while the standings reorder are measured as findings by the probe (below); the lobby and the ranked lists scroll where allowed.
+
+### What was repaired, each at its cause
+
+Places repaired more than once before tonight: docs/notes/repair-audit-2026-12-13.md (one cause, one solution per place).
+
+| Fault (as seen at the 150 % windows)                                                  | Cause                                                                                    | Repair                                                                                                                                                                | Commit           |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Watched cards over "Top of the round"                                                 | a fixed maximum for the cards' column, and a wrap rule that squeezed the recap           | the news column is never under its content, the cards take what is left                                                                                               | a2476d8, 58445a0 |
+| Words one letter per line or past their box ("✓ first:", "pts", points)               | grids between a column and its words that report no least width                          | one rule for all of them (`wideColumns.css`)                                                                                                                          | a2476d8          |
+| Points below zero while rolling                                                       | the frame time could be older than the roll's start                                      | the roll is clamped between its two values (already in 83b163d)                                                                                                       | 83b163d          |
+| Right column cut at 0:32                                                              | the column grew after the fit (rolling number, longer name, wider figures)               | the standings hold their least widths from the start, a rolling number holds its final width                                                                          | 6175f8b          |
+| "Last numbers" balls ovals, watched names 1 px cut                                    | the player's column gave the balls less than their text; line box under the glyphs       | their least width from their font; padding on the name                                                                                                                | 881189b          |
+| Spectator's page scrolls, patterns panel cut (2:45)                                   | measured against the docked box, the fit does not see a column's content past the column | the arena measures itself again (`self: true`; bdcc437 had removed it, wrongly)                                                                                       | cacbf3c          |
+| Host console scrolls sideways between rounds (3:45)                                   | the "out" badges can reach the screen after the pause's fit                              | the fit's signature counts eliminations (also a pattern's first completion and the console's recap, 35b693f)                                                          | da72d05, 35b693f |
+| "Patterns reached": "1 / row", "Both300 pts" (seen in the pictures; no probe finding) | the list's grids report no least width, the same cause as the second row                 | its columns report their words, name and points do not break, and the abort field says its hint's width (the same cause, shown once the pattern column took its room) | 92d1bfc          |
+
+`self: true` on the arena: **kept, because a played-match picture proves it is needed** (kit-adoption §34).
+
+### Played matches
+
+Each run against the one before (`sk-play`'s comparison; match times differ between matches, and rows that move are caught by chance).
+
+| Run              | Head      | Findings | NEW | GONE | STAYED |
+| ---------------- | --------- | -------- | --- | ---- | ------ |
+| before the night | `8ffdaab` | 602      |     |      |        |
+| 1                | `31ad651` | 206      | 7   | 23   | 67     |
+| 2                | `881189b` | 191      | 27  | 18   | 56     |
+| 3                | `35b693f` | 146      | 7   | 22   | 61     |
+| 4                | `da72d05` | 218      | 20  | 13   | 55     |
+| 5, the last      | `487bbd1` | 316      | 10  | 8    | 67     |
+
+GONE, NEW and STAYED count places, not findings. The last match ran longer (9:10 of play against 8:39), so rows moved more often; that is why it has more findings and no more places.
+
+| Kind (NEW / GONE / STAYED) | run 1   | run 2   | run 3  | run 4  | run 5  |
+| -------------------------- | ------- | ------- | ------ | ------ | ------ |
+| text size                  | 0/0/0   | 0/0/0   | 0/0/0  | 0/0/0  | 0/0/0  |
+| overlap                    | 1/5/24  | 1/11/14 | 6/4/11 | 8/0/17 | 5/5/20 |
+| cut                        | 6/6/8   | 8/6/8   | 0/10/6 | 9/6/0  | 0/1/8  |
+| sign                       | 0/0/2   | 0/0/2   | 0/0/2  | 0/1/1  | 1/0/1  |
+| other                      | 0/12/33 | 18/1/32 | 1/8/42 | 3/6/37 | 4/2/38 |
+
+**Every NEW finding and its cause**
+
+- Run 1, 6× right column cut at 0:32: since a2476d8 the column takes its words' width, so it grows with them and no fit runs for that. Reworked in 6175f8b. 1× rows over each other while moving.
+- Run 2, 8× lobby list with a scrollbar: the run before had passed the lobby in its first frame; no commit of the night touches the lobby. 2× small targets and the pinned own row: rows in movement. Spectator's page scroll: bdcc437 (`WideArena.tsx`), reworked in cacbf3c. Host pause sideways: 6175f8b (every row at the floor width, `Standings.tsx`) with a late "out" badge, reworked in da72d05. The rest: rows in movement in the final.
+- Run 3, 6× rows over each other and 1× small target, all while the standings reorder. No line to rework: the rows' rules were as in run 2.
+- Run 4, 20×: at 2:03 the pinned own row and two rows cut or over each other, all marked "only while moving" (the pinned row also did this in run 2); at 4:58 and 5:32 rows over each other in the final's reorder; 2× small targets in the final; 1× the phone's standings with a scrollbar while moving (a ranked list, allowed). Looked at in the pictures: at rest nothing lies over anything.
+
+- Run 5, 10×, every one marked "only while moving": at 2:11, 2:28 and 6:28 rows and the pinned own row in movement (3 of the 10 at the 150 % windows, the rest on the phone), 1× the phone standings' scrollbar and 1× the kit's sign measured while moving. No commit to rework: nothing in the run is new at rest. The console fix (92d1bfc) is in this run's pictures: each pattern and its points on one line, the abort field's hint whole.
+
+**The standings-reorder findings (release gate's 11 and ours):** each is a row, its link or the pinned row measured in the middle of its glide. At rest no picture shows one. They are the probe's (Kit findings), not a fault on the screen.
+
+**The 367 of the fifth run by kind:** overlap 238 (rows in movement, and the watched cards over the recap: fixed), sign 3, text size 0, cut 0, other 126 (small targets 100: links in moving rows; scrollbar 24: ranked lists, the waiting list and the lobby page, allowed; 2: the match did not reach its result inside the script's cap of 900 s, now 25 minutes).
+
+**What STAYED and why it stays:** lobby page scroll on the phone (a phone page); waiting list, standings and final placement scrolling inside their own box (ranked lists); draw ticker on the host's phone; rows in movement; 2 sign measurements on the phone's standings (the kit's sign, already listed).
+
+**Pictures:** `C:\Users\weudl\sbr-review\play-latest\` (the last run only; `pictures\<window>_<role>\`). Every one was looked at. Not a review folder and left alone: `sbr-review\kit22-backup-old` (holds a key and a backup).
+
+### Names (rule of 2026-12-14: at least 10 characters)
+
+Measured with a 30-character name, 1280x630 and 1279x663 at 150 % and 390x844; least characters in sight.
+
+| Place                                  | Before the night (seen in pictures)  | 1280x630                    | 1279x663                    | 390x844   |
+| -------------------------------------- | ------------------------------------ | --------------------------- | --------------------------- | --------- |
+| Watched card heads, in a round         | cut to "D…"                          | 23                          | 22                          | 16        |
+| Watched card heads, between rounds     | cut to "D…"                          | 14                          | 14                          | 16        |
+| "Top of the round" rows (player, host) | rows wrapped and lay over each other | 12                          | 12                          | 30 (host) |
+| "Top of the round" rows (spectator)    | the same                             | 12                          | 15                          | not shown |
+| Its lead line and "collected"          | whole                                | 30                          | 30                          | 30        |
+| Standings (player, spectator, host)    | whole                                | 30                          | 30                          | 30        |
+| "✓ first:"                             | one letter per line                  | not on screen when measured | not on screen when measured | 30        |
+| Podium, recent events                  | whole                                | not on screen when measured | not on screen when measured | 30        |
+
+Every measured place shows at least 12, so the floor of 10 holds; a shortened name keeps the full name as its title and its text. Not measured with the long name: the lobby and the waiting room (the demo names there are whole in the pictures) and the final result list (whole in the last run's pictures). The player figure carries no visible name of its own.
+
+### Sweep
+
+The long sweep ran once on `487bbd1` (run 49226539723, all five window sizes and the edges; the second 150 % pass runs only nightly or on request and was not started). Against the last branch sweep (48955797074, `b3e113e`, 12.12.): **82 findings before, 23 now**; at the 16 px font 24 before, 3 now, and **none at the 150 % sizes of the probe** (8 before).
+
+| Finding                                                                                            | Now | Against the sweep before |
+| -------------------------------------------------------------------------------------------------- | --- | ------------------------ |
+| Spectator, 1024x600, website mode: the arena scrolls (with four cards watched, and between rounds) | 2   | **new**                  |
+| Spectator between rounds, 1920x950 at 32 px: the standings sign's words outside their strip        | 2   | **new**                  |
+| Lobby, 1024x600, website mode: no match card in sight                                              | 1   | stayed                   |
+| Phone at 32 px: the player's card wider than the window                                            | 16  | stayed (kit)             |
+| Console lobby, 320x568 at 32 px: abort field over its button                                       | 2   | stayed                   |
+
+**The two new 1024x600 findings are open.** The same two screens at 1024x600 run here (Windows) with nothing found, so it shows only on GitHub's Linux fonts or by the luck of the match; the finding names no amount and no axis. Suspects, not proven: the night's changes to the watcher's column (a2476d8, 58445a0). Proposal: have the sweep's message name the amount and the part that overflows (Kit finding 7), then fix it from that.
+
+### Hygiene and reuse
+
+**The night's commits** (`b3fcfc0` to the head), lines added / removed in source files: `Standings.tsx` 27/2 (260 lines), `CountUp.tsx` 8/5 (66), `results.css` 15/0 (261), `fitSignature.ts` 8/4 (41), `WideArena.tsx` 3/5 (281), `WideConsole.tsx` 15/7 (217), `hostPatterns.css` 11/4 (94), `wideBase.css` 8/10 (289), `widePanels.css` 22/9 (278), `wideColumns.css` 23/19 (178), `ballFlight.css` 16/3 (190), `watch.css` 18/15 (143), `WatchCards.tsx` 6/7, `RankRow.tsx` 2/2, `vite.config.ts` 23/2; new `e2e/buildCommit.mjs` (34), `e2e/playPorts.ts` (19); `e2e/playerFit.spec.ts` 77/10 (a test file, no limit). The whole branch against `master`: 157 files, +6873 / −1797.
+
+- **Removed:** `e2e/acceptance/comparePlay.mjs` (82 lines; `sk-play` compares by itself since v0.63.0), the four separate least-width declarations and the recap's wrap rule.
+- **Moved out:** Bingo's ports into `e2e/playPorts.ts`.
+- **New helpers, and what was looked for first:** `headCommit` (`buildCommit.mjs`; no existing reader of the head), `rowFloors` (`Standings.tsx`) and `momentOf` (`WideConsole.tsx`), both local; in the fit spec `checkBallsRound`, `checkGrownPatterns` (used for both screens) and `checkPatternWords`. No new dependency.
+- **Noticed, left:** `playerFit.spec.ts` now holds the in-page line counter twice (`checkPatternWords`, `checkPauseColumns`), and `leagueScreens.spec.ts` has its own. `wideBase.css` (289) and `WideArena.tsx` (281) are close to the 300-line limit.
+
+### Kit findings
+
+```text
+Seasonal Bingo Royale on kit v0.63.0, played matches and checks of 2026-12-13/14:
+1. The probe measures the link inside a row that carries data-sk-motion, and the pinned own row while it rises: most "overlaps", "cut" and "smallTargets" findings of a standings that reorders are this. Wanted: skip the content of a moving element, or measure it at rest.
+2. The probe does not report text lying over a pill, a column spilling into its neighbour, elements in mid-glide, or words broken inside their own box ("1 / row", "Both300 pts"): all four were found only in the pictures.
+3. The fit does not run again when content inside its box grows without changing the box's size (a longer name, a further digit, a badge). A game has to name every such case in its signature.
+4. useFitScale without "self" does not see a column's content past a column that ends short of the box (the page scrolled by 26 px); the v0.63.0 change covers a narrower root only.
+5. .sk-result (frames.css) gives its tracks minmax(0, 1fr): a game's column cannot take the content's width.
+6. sk-play cannot replay one role or one window: a repair is re-checked with the whole match (13 minutes).
+7. The sweep's "fitted screen scrolls in a window it should fit" names no amount, axis or part, so a finding that shows only on the CI runner cannot be located.
+```
+
+## Owner's test (2026-12-12, fifth part: no gap before "Last numbers"; the head is the last commit of this branch)
+
+- **Address:** `http://127.0.0.1:4491/preview/` (the stand-in; the game behind it on 3903; database `sbr_preview2`). "Coming soon" is on, as on the server. The dev containers stopped once after the task (exit 255, a Docker or machine shutdown) and took the preview down; the containers and the 4491 preview were started again and both held matches survived. The old stand-in on 4490 and its game on 3902 are no longer running and were not restarted. Start: docs/HOW-TO-CHECK.md "A preview that serves the production build".
+- **Build:** the **production** client (`vite build`, no "Test a match" in the menu) of this head. Reload with Ctrl+F5 if the page was open before.
+- **Sign in** with `http://127.0.0.1:4491/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=<id>`: **1001** Preview Admin, **1002** Preview Tester (may host and test), **1003** Preview Member (who is who: docs/HOW-TO-CHECK.md "The local preview").
+- **Two held matches, between rounds (the host pauses until "Next round"):** **you play** `http://127.0.0.1:4491/games/bingo/#/match/R65SVQ` (host console `#/host/R65SVQ`; your numbers are tapped at once, you stay in); **you watch** `http://127.0.0.1:4491/games/bingo/#/match/55VMHE` (host console `#/host/55VMHE`; you never tap and are cut, so you watch the top cards). Open them as 1002; the matches of the earlier part were aborted. After "Next round" watch a number leave the big spot: it is in "Last numbers" at that same moment. Nothing is merged, tagged or released; the server is untouched.
+- **Pictures** (for the plan chat): `C:\Users\weudl\sbr-review\review-2026-12-12\`, one folder per phase (lobby, waiting-room, round1-running, round1-between, round2-running, round2-between, round3-running, final-result), names `<phase>-<role>-<w>x<h>[-at150]-light.png` and the player at a 32 px root font (`...-32px-light.png`); 104 files in 5 sizes (1024x600, 1920x950, 1280x720 for the 32 px ones, 1920x945 and 1919x995 for the 150 % windows); no two of different phases or sizes are the same bytes (the lobby is the same page for every role, so its three roles share a file at one size). Before and after against master: `compare\bingo\0.60.4\{old,new,changed}` at 1920x950, 390x844 and the two 150 % windows.
+
+## Kit v0.61.0: the first played match (2026-12-13)
+
+`pnpm play` on the code of `575c851`: the demo match from the lobby to the final result in 11.6 min, four roles (player in, player out, spectator, host) at 1280x630 and 1279x663 (pixel ratio 1.5) and 390x844. 607 findings, most of them text sizes because the script did not yet declare Bingo's own (it does since `d95476c`).
+
+**Cut rows above "More below" (kit v0.62.0 brings the helper; nothing built here).** In the end pictures of every phase I looked at, the last row above "More below" is whole in the standings and in the final list. What is cut in those lists is **sideways**: the points column of "Final placement" (1280x630 and 1279x663, player and spectator: "60…", "100…"), and the last letters of "pts" in the standings of the right column in the pause and the final pause (player out and spectator, the same two windows).
+
+**Seen in the same pictures, Bingo's, to fix with the v0.62.0 run:**
+
+1. **Points below zero.** A rolling points number showed "-9864 pts", "-710 pts", "-575 pts" (final, spectator and player). `CountUp.tsx` takes a frame time that can be older than its start, and the ease-out then runs backwards.
+2. **Host console after the qualification:** "Top of the round" runs into the standings, rows on top of each other (1280x630 and 1279x663, long names).
+3. **"✓ first: <name>"** under "Patterns this round" wraps one letter per line (spectator, 1279x663, final).
+
+## No gap between the big spot and "Last numbers" (task of 2026-12-12, fifth part; code in `7a8c0f1`)
+
+- **Owner finding:** a number showed in "Last numbers" long after it had left the big spot.
+- **Cause:** two sources for one moment. The big spot reads the ball's feed, which takes the next draw at once (`apps/web/src/game/useLanding.ts:136-139`); the row read the landed view (`WideBall.tsx` `draws={view.drawsSoFar}`, `MatchScreen.tsx` the same) and left out its newest as "current" (`LastNumbers.tsx` `skip = paused ? 0 : 1`). So while the next ball flew, the number was in neither place for one flight. The draw-count change of `126e42f` did not cause it: the row's source was the same before.
+- **Fix:** while the next ball is on its way (`!arrival.landed`) the row no longer leaves out its newest (`onTheWay`). Order and contents are the landed draws, as before; the number on the way is in neither the row nor its hidden text. The speed window, marking, the cards and the standings are untouched. No animation was built.
+- **Measured** (production build, 1280x630 at pixel ratio 1.5; player, a second player in round 2 (out), spectator, host console; ms after the server's draw of the number, ranges over 6 to 7 draws and the four views; a = 0 the server's draw; the next draw comes 5 to 8 s later):
+
+  | Draws                              | b leaves the drum | c lands   | d leaves the big spot | e in "Last numbers" before | after     | gap before | after |
+  | ---------------------------------- | ----------------- | --------- | --------------------- | -------------------------- | --------- | ---------- | ----- |
+  | Host (a press every 6 s)           | 64–232            | 2265–2396 | 6106–6248             | 8308–8390                  | 6109–6247 | 2172–2211  | 0     |
+  | Timed, shortest interval (5.5 s)\* | 76–909            | 2273–3015 | 5574–6273             | 7773–7805                  | 5635–6273 | 2176–2210  | 0     |
+
+  \*An interval of 2 s was asked for; the server keeps it in the mode's range and draws every 5.5 s.
+
+- **Frame times** (same build and size, one match, draws 1–8): median 16.7 ms every draw; 0 refits in every draw; worst frame 50.1, **100.0**, 83.4, 33.4, 33.3, 33.4, 33.4, 16.8 ms. Draw 2 reached the 100 ms limit (not under it) with one long task of 86 ms; draw 3 had six long tasks of 51–76 ms. Draws 4–8 stay at 33 ms. Not measured a second time, so I cannot say whether that was the machine or the page; the change adds no work to a frame.
+- **End check** (player, spectator, host console: `website-player-royale`, `website-spectator-4`, `website-console-round`; sweep parts at 1920x950 and 390x844, and at 1280x630 and 1279x663 at pixel ratio 1.5; probe, floors, axe): signOverlaps, signJumps, signWords and loop notices: none at any size. 1920x950 and 390x844: no finding. 1280x630: one, "cut text" on the watched card head `#1 Sweep_Player` (spectator; the name's ellipsis, BACKLOG). 1279x663: that same one, and "clipped fitted root … cuts [ball-machine] g" on the host console (the spokes' turned box, BACKLOG). Both are older than this change. In the first part `fitAudit.spec.ts:450` failed again in its cleanup ("the game do…" is not JSON); not re-run.
+- **Noticed, left alone:** both callers of `WideBall` pass a match, so its plain-ball branch (`PlainBall`, `last`, DrawTicker's `last`) is never reached (BACKLOG).
+
+## The growing ball and the five places (task of 2026-12-12, fourth part; code in `126e42f`)
+
+- **What changed:** the drawn ball is one real ball from the outlet to its place (transform and opacity only, outside the measured flow): it leaves the drum at the drum balls' size, grows along the tube and lands as the big ball; beside the drawing the small ball of the drawing is gone. "Last numbers" draws five outline places from the first draw (a layer under the ticker, so the ticker's children are still the draws), and `fitSignature` no longer reads the draws' count (the cap at five is removed). Reduced motion: the ball is in place, as before. Drum sizes unchanged (4.25 u / 3.75 u). Docs: docs/concepts/arena-look.md.
+- **Frame times** (production build, 1280x630 at pixel ratio 1.5, headless; two matches, draws 1–8 each; frames of draw 1 and draw 6 in `C:\Users\weudl\sbr-review\review-2026-12-12d\draw-1\` and `draw-6\`, 16 frames each, 100–2700 ms after the draw):
+
+  | Draw | Median | Worst, match 1 | Worst, match 2 | Refits of the fit (both) |
+  | ---- | ------ | -------------- | -------------- | ------------------------ |
+  | 1    | 16.7   | 66.5           | 66.7           | 0                        |
+  | 2    | 16.7   | 33.3           | 33.3           | 0                        |
+  | 3    | 16.7   | 33.4           | 33.4           | 0                        |
+  | 4    | 16.7   | 33.4           | 83.4           | 0                        |
+  | 5    | 16.7   | 33.4           | 33.4           | 0                        |
+  | 6    | 16.7   | 33.4           | 66.7           | 0                        |
+  | 7    | 16.7   | 16.8           | 33.3           | 0                        |
+  | 8    | 16.7   | 16.8           | 50.1           | 0                        |
+
+  No refit at an arrival or a landing in any draw (before: two at the landing of draws 1–5, worst frames 517–650 ms); worst frame 83 ms (draw 4 of the second match, a long task of 71 ms); target met (under 100 ms, no refit).
+
+- **End check** (changed screens: player, spectator/out, host console; `website-player-royale`, `website-spectator-4`, `website-console-round`; sweep parts at 1920x950 and 390x844, and at 1280x630 and 1279x663 at pixel ratio 1.5, probe, floors, axe): the step "the sweep found nothing" passed in both: no signOverlaps, signJumps, signWords or loop-notice finding, no cut or "past a box" finding, also none for the flying ball and none for the spokes' turned box of the earlier part (that one depends on the spokes' angle). Before/after pictures (reduced motion, so the ball is in place; the five outlines show in the "after") of the running screens: `...\review-2026-12-12d\compare\{old,new}` (old = `4399db7`, new = `126e42f`), `player-running`, `out-or-watching-running`, `host-console-running`, `out-round2-running` at 1920x950, 390x844, 1280x630 and 1279x663.
+- **Not green, not mine:** in both sweep parts the website stand-in's game stopped answering at the end of the two fit-audit tests (`fitAudit.spec.ts:450` and `:517`, "Unexpected token 'h', "the game do"…" in their cleanup, `webStop` / `removeAccounts`); the sweep step itself passed. Not re-run (check budget). A possible Kit finding: the stand-in's answer when its game is gone is text, not JSON, so the helpers fail with a syntax error and not with the cause.
+- **Kit findings of this part (collected, not fixed here):** none new for the flying ball; the probe did not flag it. The two of the earlier part (spokes' turned box, the strip that appears when the docked main box scrolls a few pixels) stand.
+
+## The larger drum and kit v0.60.5 (task of 2026-12-12, third part)
+
+- **Kit v0.60.5 adopted;** the result-page override `--sk-scroll-fade-height: 0px` (`shell/dock.css`) is removed: the strip is the kit's 22 px everywhere. The strip question is decided, no workaround. The rank pin (`Standings.tsx`) and the host console's loop notice hold: no sign or loop-notice finding in either sweep.
+- **Drum:** 4.25 u with four patterns or fewer, 3.75 u with five (was 3.75 u always). The owner's 5 u was refused: at 1280x630 in round 2 the fit fell to 0.6 and in round 1 the root was 9 px over; 4.5 u left round 2 at fit 0.71; 4 u with five patterns put the root 31 px over in 2 of 4 runs. Drum, player: 1024x600 36 → 41 px (round 1; round 2 unchanged at 36, fit floor), 1280x630@1.5 59 → 67 px (round 1; the rolling ball 5.0 → 5.7 px), 1279x663@1.5 73 px, 1920x950 67 px. Round 2 keeps its size at a given fit.
+- **Whole rows (round 1, standings):** player 3 of 12 at 1024x600, 1280x630 and 1279x663 (4 before at 1280x630: the price of the larger drum), 12 of 12 at 1920x950; host 6 of 12. Final placement: player and out 7 / 7 / 8 / 12 (1024x600, 1280x630, 1279x663, 1920x950), host 6 / 7 / 8 of 12. No page, main or root scroll at any window.
+- **Probe (sweeps A: 1920x950 and 390x844; B: 1280x630 and 1279x663 at 150 %; nine changed screens each):** signOverlaps, signJumps, signWords and loop notices: none. One finding each: `website-player-royale` "clipped fitted root … cuts [ball-machine] g" at 1920x950 and at 1279x663. Cause: the browser bounds the turning spokes group by its turned box, which passes the drum's left edge by about 1.4 px at some angles (nothing is drawn there; it depends on the turn's phase, so most runs do not see it). Not clipped; a Kit finding (the probe should bound drawn geometry, not a turned box).
+- **Frame times (production build, 1280x630@1.5, draws 1–8):** median 16.7 ms every draw; no refit at a draw's arrival (draws 6–8: 0 refits, worst frame 50 / 83 / 67 ms); draws 1–5 have the two refits of the landing, worst 517–650 ms. Fifteen frames of a draw: `C:\Users\weudl\sbr-review\review-2026-12-12c\draw\`. Before/after (master / this head): `...\review-2026-12-12c\compare\{old,new}` at the four sizes.
+- **Kit findings (collected, not fixed here):** the probe's turned-box bound (above); when the docked main box starts to scroll by a few px, its own 22 px strip appears and shrinks it (the stale-fit item in BACKLOG).
+
+## The ball draw and the watched balls' season marks (task of 2026-12-12, second part)
+
+**1a. The measurements** (production build, `vite build`; Chromium 1280x630 at pixel ratio 1.5, motion on;
+a royale match of 12 bots, the host drawing by API, the viewer a player; `reports/logs/draw.ts`: rAF
+intervals, `longtask`, a `MutationObserver` on `data-sk-fit-scale`; headless with software rendering, so
+the absolute times are those of this PC, the comparison is what counts). Per draw, over 6.5 s from the
+host's call:
+
+| client                                | refits per draw    | long tasks per draw | longest long task | worst rAF interval | median rAF |
+| ------------------------------------- | ------------------ | ------------------- | ----------------- | ------------------ | ---------- |
+| master (kit 0.57.0, built in a clone) | 4                  | 4 to 7              | 337 to 526 ms     | 733 to 933 ms      | 16.7 ms    |
+| branch before (`1b1d584`)             | 4                  | 4 to 6              | 340 to 507 ms     | 550 to 767 ms      | 16.7 ms    |
+| branch after, draws 1 to 5            | 2 (at the landing) | 2 to 5              | 301 to 413 ms     | 467 to 667 ms      | 16.7 ms    |
+| branch after, draw 6 on               | 0                  | 0 or 1              | 52 to 54 ms       | 50 to 67 ms        | 16.7 ms    |
+
+- **(i) Cause, found in the CPU profile of one draw:** the kit's fit (`useFitScale`) refits the arena at the
+  draw's arrival and again at its landing, and one refit freezes the page for 300 to 600 ms: the drum's
+  `requestAnimationFrame` loop and the small ball's CSS animation (an SVG transform, main thread) stand
+  still exactly while the ball drops out of the outlet (the first 11 % of the flight). Self time over one draw:
+  the fit's function 714 ms, `getBoundingClientRect` 471 ms, `setAttribute` 114 ms. One forced layout of the
+  arena costs 6.6 ms; setting one custom property on the root (the fit sets `--fit` once per step) costs 32 ms
+  of style work for 427 elements, and a fit takes about ten steps. Master refits exactly as often (4 per draw,
+  worse in this measure), so the refit itself is not new in this branch; why the page looked smooth on
+  2026-12-07 I could not establish (that build is not at hand; the machine, the window and the fit's cost
+  all differ). The trigger was `live.seq` in the fit signature: `WideArena.tsx` (head `1b1d584`, line 94, and on master)
+  and `WideConsole.tsx:68`; the seq moves when the draw reaches the page, one flight before the ball lands.
+- **(ii) Refits during the animation:** 2 at the draw's arrival (+200 and +260 ms) and 2 at the landing,
+  each a rewrite of `data-sk-fit-scale` (same value 0.98: the work is the measuring). The drum and the flying
+  ball change no measured box (transform and opacity only, `ballMachine.css`, `useDrumMotion.ts`); they are not
+  what triggers the fit.
+- **(iii) Clipping:** none. The small ball's flight, computed from the keyframes in drawing units, stays
+  inside the drawing's `0 0 330 212` box (the farthest point is `x 323` at the end of the roll, `y 191`, the ball
+  r 7; the jump ends at `(253, 99)` at r 17); `overflow: hidden` on `.machine` (new in this branch) clips nothing
+  of it, and the fitted ancestors do not clip it. The real ball is HTML beside the drawing, not inside it.
+- **Why the roll is hard to see at the owner's window:** the drum is `3.75 u` wide (the owner's rule of
+  2026-12-08, `arenaLook.css`), 59 px at 1280x630 (master: 63 px, `clamp(5rem, …) x fit`), so the small ball
+  is about 5 px across while it rolls. Not changed (a size rule of the owner's); a proposal for you below.
+
+**1b. The fix** (`apps/web/src/game/fitSignature.ts`, used by `WideArena.tsx` and `WideConsole.tsx`): the
+signature reads the landed view (draws up to the five of "Last numbers", standings count, log link count,
+patterns found) instead of the server's seq, so the arrival of a draw refits nothing, and from the sixth draw
+on the landing refits nothing either; a draw that changes the layout (the row still filling, a new standings
+row, a pattern, a banner) still refits, at the landing. Draws 1 to 5 keep one refit at the landing (about
+0.5 s, after the ball has landed). The flying ball was not moved into an overlay: it changes no box (K155 holds)
+and nothing clips it, so there is nothing to move; the kit's probe flags nothing for it.
+
+**1c. Pictures and numbers:** `C:\Users\weudl\sbr-review\review-2026-12-12b\draw\` (16 frames of the 7th draw,
+a screencast of the page, 1280x630 at 1.5; names carry the time in ms from the host's call). With the screencast
+running the worst interval is 100 to 150 ms (the cast's own cost); without it 50 to 67 ms, median 16.7 ms.
+
+**Proposal (not done, your word needed):** a floor for the drum at small windows (for example `--g` at least
+5 u) would make the roll larger at 1280x630; it takes room from the left column, whose patterns then have less
+height (the column must still hold them whole, so this needs a look at 1024x600 first).
+
+**2. The season mark on a watched ball** (`components/SeasonShape.tsx`, `game/wideCards.css`): 0.32 of the cell
+(8.1 px at 1280x630, was 2.8 px), a plain one-colour shape on the season's colour (Spring four petals, Summer a
+sun, Autumn a leaf, Winter a snowflake of three bars), in the square cell's empty top-right corner at the ring's
+45 degree point (pushed 0.07 of a cell outward); size and offset are shares of the cell, never of the window.
+Inside the ring a third of the ball would touch the digits (1.3 px at 1280x720: the digits leave 0.25 of the cell
+above them), so the badge sits on the ring's edge. `e2e/seasonIcons.spec.ts` now measures the digits' ink and
+lets the badge stand 0.08 of the cell past the corner (the old spec measured the text run's box, which also holds
+the font's room above the caps). The spec passed (chromium) at the usual sizes and the 32 px font.
+
+**The one check at the end** (narrowed local sweep, probe, floors, axe, light, 16 px; the screens player, spectator
+(= the player out, who watches the same top cards), host console, and the between-rounds screens of player,
+console and spectator, in website mode; two runs, `reports/logs/final-a.log` and `final-b.log`; no full
+Sweep). All 12 screens-by-size looks of each run passed except one finding kind:
+
+| size            | signOverlaps | signJumps | signWords | loop notices | other findings                                                           |
+| --------------- | ------------ | --------- | --------- | ------------ | ------------------------------------------------------------------------ |
+| 1920x950        | 0            | 0         | 0         | 0            | 0                                                                        |
+| 390x844         | 0            | 0         | 0         | 0            | 1: interlude spectator, a watched card's head "#2 bot-07" cut (ellipsis) |
+| 1280x630 at 1.5 | 0            | 0         | 0         | 0            | 2: spectator and interlude spectator, head "#3 Sweep_Player" cut         |
+| 1279x663 at 1.5 | 0            | 0         | 0         | 0            | 2: the same two                                                          |
+
+The cut heads are the one-line head's ellipsis (owner decision of the task before: the name may end in an
+ellipsis, the full name is the `title`); the probe counts an ellipsis as cut text, and the same finding stood in
+the earlier Sweeps (`sweep-final.log`). The drum's glow, the small ball and the badges raised no finding (the
+badge is inside its cell's box plus 0.08, no fit root is cut). Pictures before (master's client) and after (this
+head): `C:\Users\weudl\sbr-review\review-2026-12-12b\compare\{old,new}\<screen>__<w>x<h>.png`, screens
+`player-running`, `player-between`, `out-or-watching-running` and `-between` (the player 1003 of that match is
+still in the first round), `out-round2-running` (cut, watching the top cards), `host-console-running`,
+`host-console-between`, at 1920x950, 390x844, 1280x630 and 1279x663 (the last two at 1.5).
+
+**Kit finding (new):** the kit's fit costs about 30 ms of style work per step (one `--fit` write on the root,
+427 elements here) and about ten steps per refit, and it refits on any signature change even while an
+animation runs. A game cannot ask it to wait; a kit option "not while an animation runs" (or a cheaper step:
+a transform on one wrapper) would take the cost away for every game. Nothing the probe flagged about a
+decorative animation layer: Bingo has none outside its box.
+
+## Result of the task of 2026-12-12 (head `21faf5d`)
+
+- **Kit:** v0.60.4 (annotated tag, kit master ec3fdd6). The kit's change for Bingo was `dock.css` only (`--sk-scroll-fade-height: 0px` where nothing is docked); `--sk-scroll-fade` is set nowhere. Bingo's own two findings: the rank pin (`Standings.tsx`) turns itself off when the list scrolls only because the pin is on, so the resize sequence 1024x600 → 1280x630 → 1279x663 (all at 150 %) ends as a fresh load does (list 118/85/398 px, pin on in both; held royale match); the ResizeObserver loop notice is gone because `useWholeRows` and the pin write in the next frame.
+- **Commits** (`fix/kit-0.57.1`, draft PR #101): `fa10b8c` (v0.60.4), `3f305c9`, `f4075cd`, `b629a33`, `5f84fe7`, `c1b0ec4` (pictures, second preview), `96b02a6` (`self` back, the fit sees the log link, the machine's glow), `b3e113e` (trace shows the strip, 1.5 px drum tolerance), `21faf5d` (the machine's left leg, backlog).
+- **Owner-view scenarios (all phases and roles; the owner's two 150 % windows, 1024x600, 1280x720, 1366x768, 1920x950):** on `b3e113e` **royale-watched, royale-timed, classic-timed: pass** (one run, 38 minutes); **royale: pass** on `96b02a6` (with the pictures); **classic: not run on the final head** (on `b629a33` it showed only the watched names' ellipsis and the final-result item in docs/BACKLOG.md). Before the fixes the runs on `5f84fe7` showed, on the owner's window 1280x630 at 150 %, a stale fit for the player (fit 0.98, 45 px of scroll) in royale-watched and, once, royale; it did not return on `b3e113e`.
+- **Page scroll per size** (held royale, the `ovworst` runs and the scenarios' own check, which counts any page or box that scrolls and is no ranked list): 0 px at 1024x600, 1280x630 and 1279x663 (150 %), 1280x720, 1366x768, 1920x950 in every passed scenario.
+- **Worst case of the watched cards** (four names of 20 characters, four "1 to go" marks, injected on a held match, after the one-line head): head 16.3 px on all four cards at 1024x600, 1280x630, 1279x663 and 1280x720, 17.8 px at 1920x950; root equals main (337, 311, 344, 457, 670 px), page scroll 0, columns 2/4/3/3/3, names end in an ellipsis (190 of 119 px at 1024x600, 190 of 69 at 1280x630, 190 of 107 at 1279x663 and 1280x720, 217 of 133 at 1920x950), no card over another.
+- **GitHub:** CI 48934210174 on `5f84fe7`: all green but `e2e` (`speedWindowBar` 101 ms against 100 and `playerFit` once, see BACKLOG); CodeQL 48934209976 green. Sweep 48934205020 on `5f84fe7`: red, 95 findings at 16 px (34 in the 150 % windows), 0 at 20 and 24 px, 64 at 32 px. **Final Sweep 48955797074 on `b3e113e`** (default font, 20, 24 and 32 px, the two 150 % windows once): red, 24 at 16 px (8 in the 150 % windows), 0 at 20 and 24 px, 58 at 32 px. Both are listed in docs/BACKLOG.md "Fit and scroll leftovers"; the 32 px ones are the kit's known ones. CI on `b3e113e` and later heads was not read (the task ended).
+- **The kit probe on Bingo's screens** (final Sweep, per size 1920x950, 1280x720, 1024x600, 1278x629, 1280x630 and 1279x663 at 150 %, 390x844, 320x568): `signJumps` 0, `signWords` 0 and ResizeObserver loop notices 0 at every size; `signOverlaps` 0 at 16 px at every size and 9 at 32 px, all in the kit's own header menu (`website-header-menu` 390x844: 3, 320x568: 6). The old head showed `signWords` findings (words outside their strip) on four screens in a local run with the v0.60.3 CSS; none with v0.60.4.
+- **Lines, whole branch against `origin/master`** (before → after): `Standings.tsx` 213 → 236, `useWholeRows.ts` new 88, `LobbyScroll.tsx` new 42, `playerPills.css` new 58, `wideColumns.css` new 155, `watch.css` 109 → 140, `wideBase.css` 188 → 262, `wideCards.css` 159 → 180, `widePanels.css` 263 → 257, `arenaCards.css` 268 → 281, `lobbyWide.css` 99 → 126, `hostLobby.css` 61 → 72, `WideArena.tsx` 280 → 284, `WideConsole.tsx` 202 → 206, `WatchCards.tsx` 136 → 136, `BallMachine.tsx` 208 → 210, `Lobby.tsx` 241 → 246, `dock.css` 72 → 72, `PatternsLine.tsx` 56 → gone, `useCardsAcross.ts` gone, `noScroll.ts` new 263, `ownerViewPages.ts` new 271, `ownerView.spec.ts` new 168, `ownerViewDrive.ts` new 151, `clarity.test.tsx` 341 → 321. No file over 300 lines, none of the others touched.
+
+### Kit findings (one list)
+
+1. **v0.60.3: the stale "More below" latch after a resize** (reported 2026-12-11): fixed by the kit in v0.60.4 (the resize sequence now ends as a fresh load).
+2. **The fit does not see a column past the root's right edge** (`useFitScale` without `self`, kit migration note of v0.60.3 allows leaving `self` out): in the standalone game the root is narrower than the box, the grid's least widths were 29 px wider than the root at fit 1.5 (1230 against 1201 px at 1280x720) and the fit measured against the box saw room. Bingo set `self: true` again; one kit-side question is whether the fit should compare against the root's own width.
+3. **The probe counts an ellipsis as a cut** (`cut text` on `watch-card … strong "#2 bot-06"`): the one-line head with an ellipsis is the owner's decision of 2026-12-11; the sweep has no declaration for an intended ellipsis (it has for text sizes and targets). 9 findings, none in the owner's windows.
+4. **The strip's room can latch (observed, not proven):** the owner-view failure on the player at 1280x630 at 150 % had main 35 px lower than in a clean load (331 against 366 px, the strip's height) and content 376 px. In that state the kit's `scrollMore.js` keeps `data-sk-scrolls` while content exceeds the box's inner height plus the strip, so a fit made at the larger room stays latched. Not reproduced on a held match, not on the final head; the trace now prints the strip (`strip main=… root=…`) to settle it.
+5. **A path's bounds are its control points** (Blink): a drawing whose Bézier control point lies outside its viewBox is read as past its box by the probe (`cuts [ball-machine] g`); Bingo moved the control point and the glow inside; two screens still show it at 1280x630 (docs/BACKLOG.md).
+6. **The fit stays stale after a window resize in one page** (earlier note, unchanged): 1280x630 to 1279x663 left scale 1 once; the scenarios reload for every window.
+
+### Strip-room observations (not fixed, by your word; screen, size, rows before → now)
+
+- **`dock.css`** `:root:not(:has(.sk-docked)) .sk-scroll-box { --sk-scroll-fade-height: 0px }` (the kit's DELIVERY change) stays as it is: in the standalone game a list has no strip.
+- **Host's waiting room, `playerPills.css` and `hostLobby.css`** (built on `3f305c9`, before the instruction not to): the players' list keeps one row of pills above the strip (`min-height: calc(1.9rem + var(--sk-scroll-fade-height, 0px))`) and the info column's gap is 0; the half row of "waiting-players" (list 48 px, 12 px visible after the strip) was the finding. Not extended.
+- **`useWholeRows.ts`** cuts a list at the last whole row above the strip (room = the box's whole height, rows must end above the strip): rows shown before the cut → now are not counted.
+- **`website-lobby-open` 1024x600:** 0 of the first 2 matches in sight (Sweep 48955797074 and 48934205020; intermittent in a local re-check). **`website-player-royale` 1278x629:** 0 of the first 3 standings rows in sight (same). **`website-results-player` and `-spectator` 1280x720:** 0 of the first 7 places in sight (Sweep 48934205020, not in 48955797074). Rows before the kit's v0.60.4: not measured.
+
+## State, final adoption (2026-12-11, head `f10f77f`): v0.60.3 adopted, piece 3 not finished (older, kept)
+
+Pieces 1 and 2 are done and pushed (kit v0.60.3; the kit's list a to d; the container query at `wideCards.css` is gone, replaced by an auto-fit grid; details in `docs/concepts/arena-look.md` and `docs/concepts/kit-adoption.md` §29). **Piece 3 is not green on v0.60.3**: `royale-timed` showed 1 finding (round 2, out, 1024x600) and `royale` failed twice at 1279x663 (150 %), player in, rounds 1 to 3. **Not done**: `royale-watched`, `classic-timed`, `classic` on this head, the GitHub round and Sweep, the pictures, `sk-compare`, the preview hold.
+
+**Watched cards, the badge as a mark (2026-12-12, after the royale run on `3f305c9` showed 8 px over at 1024x600 with two-line heads):** a head is one line now (`watch.css` `.watch-head`, `.watch-who`: the name ends in an ellipsis, the whole name is the head's title); "1 to go" is an absolutely placed mark at the head's end (`.watch-togo`), out of the text flow, the name leaves it 4.25 em. Worst case measured on a held match (four names of 20 characters, four badges, injected): head 16.3 px high on all four cards at 1024x600, 1280x630 and 1279x663 (150 %), 1280x720 (16.3), 1920x950 (17.8); root equals main (337/337, 311/311, 323/323, 455/455 and 672/672 px), page scroll 0 px at each; the 20-character name fits at these widths (190 of 190 px), so no ellipsis shows yet. Phases measured: between rounds (round 2) and round 2 running, player out.
+
+**Kit finding (reproduced, held match, one page):** after 1024x600 and 1280x630 (bar), a resize to 1279x663 (bar, 150 %) leaves the main box's "More below" line (`--sk-scroll-fade-height`, 33 px, `scroll-box.css:40`) kept free: the arena is 290 px high in a main box of 323 px (`fit=1.16 root=422/290 main=422/323`), the cards' cells and the log button are clipped, 99 px of scroll. A fresh load at 1279x663 shows no finding. Cause in the kit: `scrollMore.js` `mark()` keeps `data-sk-scrolls` while the box has grown by no more than the line (`grown <= line + 1`), and a window that grows by 33 px (630 to 663) is exactly that, so the line is never released and the fitted arena stays 33 px short. Reproduce: `ovone.ts <code> in 1002 1024x600,1280x630b,1279x663b`. The `royale-timed` finding (arena 304 of 337 px, 33 px short, drum over "Last numbers") has the same signature but was not reproduced alone.
+
+Branch `fix/kit-0.57.1` (draft PR #101), kit v0.60.2. Pushed: `0a38eda` (the scroll rule and the owner-view check) and `312150d` (watched cards, host log link). **Not committed yet** (in the working tree, built into the preview client): `wideBase.css` (a placement's note wraps; the standings' least height 10 units) and `e2e/acceptance/noScroll.ts` (waits for the page's body). Kit v0.60.3 was checked once at the end (`ls-remote` on seasonal-kit): **not released**. Per your note, **no GitHub round, no Sweep, no pictures, no `sk-compare` were run on v0.60.2**; the next task takes v0.60.3 and does them once.
+
+**Piece 1, the check.** `e2e/acceptance/noScroll.ts` (page or box that scrolls and is no ranked list; text or control clipped by an ancestor; half row or heading under "More below"; the drum over "Last numbers") run by `e2e/ownerView.spec.ts` at the owner's view (preview page with bar, 150 %, 1280x630 and 1279x663) and 1024x600, 1280x720, 1366x768, 1920x950, in every phase and role of five complete matches. Run: `pnpm e2e:preview -g "owner view: <royale|royale-watched|royale-timed|classic-timed|classic>$"` (docs/HOW-TO-CHECK.md "The owner's view").
+
+**Piece 2, results per scenario on the current tree** (zero findings = pass; the four watched cards at 1024x600 with two-line heads are counted separately, see "Open"):
+
+- `royale`: pass (after `312150d`). `royale-watched`: pass (after `312150d`). `royale-timed`: pass after the standings height change; **not re-run after the note wrap**. `classic-timed`: pass after the note wrap. `classic`: **running when this was written** (result in `reports/logs/owner-view-classic.log`; if the file is empty it passed). Not re-run after the note wrap: `royale`, `royale-watched`, `royale-timed` (the change touches only the final placement's note).
+- Runs that failed on the way and what they were: connection reset by the server (once, re-run), a null `document.body` while a frame reloaded (the check waits for it now), the database container stopped by a Docker restart at about 04:00 (restarted with `docker compose --env-file ops/.env.dev.example -f ops/compose.dev.yml up -d`; the preview's stand-in on 4490 is an older process, its game server on 3902 is new).
+
+**How the five findings were fixed (file):** (1) spectator's watched cards no longer scroll: columns never scroll (`wideBase.css` `.wide-col`), the cards' rows touch (`wideCards.css`), four across where the column holds them (`useCardsAcross.ts`, `data-across`). (2) host console's middle box: no scrolling column, one-line texts (`HostDrawControls.tsx`, `StartNextRound.tsx`), the log link under the standings (`WideConsole.tsx`), controls gap (`wideBase.css`). (3) standings heading under the hint: lists end at a whole row (`useWholeRows.ts`, used by `Standings.tsx`, `FinalPlacement.tsx`). (4) drum over "Last numbers": the caption's line has room (`ballFlight.css` `--last-cap-h`, `--last-row`; measured before: caption top 181.5, drum bottom 183.0; now equal). (5) 1024x600 spectator: see "Open".
+
+**The card arrangement and why:** two by two at the floor; where the column holds four cards across (the owner's windows) four in a row, half as high. At 1024x600 two by two with the cells touching (`gap: 0`) and the head's line 1.1: one-line heads need 278 px of the 282, a mix of one- and two-line heads (the usual state) passes (checked on a held match), **four two-line heads do not** (4 x 15.4 + 243 + 1 = 306 px).
+
+**Open (for you):**
+
+1. Four watched cards at 1024x600 when all four heads have two lines (bust, "#1 name", points and "1 to go" on one line needs about 220 px; a card is 180). Measured arrangements: 2x2 with two-line heads 306-311 px (box 282-288); 2x2 with one-line heads 278 px (fits, but the head cannot be one line with points and "1 to go" and a long name); four across needs 543 px of cards plus the standings' 331 against 952 px, leaving 78 px for the machine (impossible); head beside the grid needs 56 px for a name that is up to 110 px wide (impossible without breaking a name); the match head moved into the standings' column: that column grew to 432 px (a head is 230 px tall there). Proposal: drop "pts" from the watched card's head (the standings beside it show them) and let "1 to go" be a badge on the card; or accept two cards plus one tap below 640 px. Your word is needed, the floor "4 cards in sight" is your decision of 2026-11-28.
+2. The lobby's list of matches and the open match's players scroll as ranked lists (declared in `noScroll.ts` `RANKED_LISTS`); your word on that.
+3. **Intermittent, not explained:** in `royale-timed` twice (of five runs) the owner windows showed 49 px and 82 px of scroll (cut player in a pause; player in round 2) with the cards' numbers clipped; 31 cycles of a live timed match on the same windows showed only a 3 px scroll (fixed by the standings' height), never the large ones; the last `royale-timed` run was clean. Possibly a stale fit (see the kit list) but not proven.
+4. `pnpm audit --audit-level high` and the domain test: **the audit was not run**; one domain test (`royale.properties.test.ts`, invariant 10) timed out at 30 s once while a browser scenario ran in parallel; not re-run alone.
+5. File lines before/after were not counted (all touched files are under 300 lines, checked with `wc -l`).
+
+**For the kit's v0.60.3 list (observations only, nothing sent):**
+
+- The fit stays stale after a window resize in one page: 1280x630 to 1279x663 left scale 1 with 393 px of content in 344 px; 1280x720 to 1024x600 left 19 px over. A fresh load is right. The check reloads for every window, so this does not touch the results above. Reproduce: load a spectator screen at 1280x630, `setViewportSize` to 1279x663, read `data-sk-fit-scale`.
+- A fit with a flexible list (the standings column) settled at 0.99 with the content 120 px too tall when a tall block was put above the list (scale does not shrink; seen once in a held match).
+- Unscaled minimum heights of a game's parts (11 rem) pushed a column out at small scales and, scaled by `--u` alone, out at scales above 1: a kit token for a part's least height that follows the fit's floor and ceiling would help.
+
+**Where the owner can look:** the preview is `http://127.0.0.1:4490/preview/` (game server on 3902, database on 5490). "Coming soon" was left off by my debug runs; turn it on in the bar. No match is held for you; matches from the runs are aborted or finished.
+
+## Owner's test (2026-12-10, in plain words)
+
+**What you test:** branch `fix/kit-0.57.1`, code head `22a7b21` (docs commits after it change no code), on the seasonal kit **v0.60.2**. The client has no build badge of its own; the build is the development build of this head, made on 2026-12-10 after the comparison (`apps/web/dist/index.html`).
+
+**Where:** `pnpm preview` is running on this PC (website stand-in with the back link, the chat strip and "Coming soon"). Open `http://127.0.0.1:4490/preview/` in a browser on this PC. If it does not answer, start it again (docs/HOW-TO-CHECK.md "The local website-mode preview": `pnpm preview` in the background, wait about a minute).
+
+**Sign in** (open one of these; each browser window keeps its own member): host and admin `http://127.0.0.1:4490/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=1001`; tester who plays `as=1002`; plain member `as=1003`; guest: just open the game without signing in. In the game the bar's member switch does the same.
+
+**Two matches are held between rounds for you (19 bots each, no clock running), made 2026-12-10:**
+
+- You play: player screen `http://127.0.0.1:4490/games/bingo/#/match/PQARY4`, host console `http://127.0.0.1:4490/games/bingo/#/host/PQARY4` (sign in as 1002 to play, as 1001 to host).
+- You watch: `http://127.0.0.1:4490/games/bingo/#/match/JVGWDU`, host console `.../#/host/JVGWDU` (sign in as 1003 or as a guest to watch).
+- On the host console press "Start next round" (test id `host-next-round`; `host-draw-next` draws) to go on.
+
+**A short royale with bots in one click:** `http://127.0.0.1:4490/games/bingo/#/quicktest` ("Test a match"; test ids `test-match-bots`, `test-match-fast`, `test-match-create`, `test-match-start`; sign-in as host `test-match-sign-in-host`). Or in a terminal `pnpm preview-matches` (two new held matches, a few minutes; it prints their addresses). Abort an old match in its console; matches are never deleted.
+
+**On the Samsung phone:** not possible without a change I did not make. The preview listens on 127.0.0.1 only (this PC), so the phone cannot reach it. Opening it on the LAN address would need the stand-in and the game to listen on all addresses and a Windows firewall rule; I changed no firewall or system setting. If you want it, say so, and the next task adds a start option for the LAN.
+
+**What to look at:** the eight screens (lobby, waiting room, player, spectator, player out, between rounds, host console, final result) at 1278x629, 1280x720, 1366x768, 1920x950, 1915x1008, phone 390x844, light and dark; at 1280x630 and 1279x663 at Windows 150 %; the player at a 32 px root font. The pictures are in `C:\Users\weudl\sbr-review\review-2026-12-10b\` (113 files, e.g. `player-1280x720-light.png`, `player-1280x720-32px-light.png`, `host-console-1279x663-at150-light.png`; the two 150 % windows are now really 1920x945 and 1919x995, checked, and no two pictures of different sizes are identical); before and after against master in `C:\Users\weudl\sbr-review\review-2026-12-10b\compare\bingo\0.60.2\index.md` (**32 screens changed**, 7 not comparable, 45 unchanged; four sizes each: 1920x950, 390x844, and 1280x630 and 1279x663 at 150 %). **One screen is known not to fit:** the spectator's four cards at 1024x600 (see "2026-12-10, second task" below).
+
+**Known, not done:** see "2026-12-10, second task" below (the spectator at 1024x600 is the one open screen so far).
+
+## 2026-12-10, second task (`fix/kit-0.57.1`, head at the start `b6caf6f`)
+
+- **The four 1024x600 screens, reproduced on the preview** (website embed, docked strip; docs/concepts/arena-look.md "The four screens that scrolled at 1024x600"). A 24 px head (commit `9cb0903`) closed the result screens but the sweep's own small-control rule refused it (44 px targets, no intended sizes declared), so it was taken back; the results screens at 1024x600 pass without it on kit v0.60.2 (narrowed run). The watched cards have no padding and a 1 px gap, the own card's padding is a quarter step (`wideCards.css`), which fixes the spectator at 1278x629. **Open: the spectator at 1024x600** (website-spectator-4 and interlude-spectator): at the floor of 0.6 the four watched cards are 331 px in a box of 282 (a card is a head of two lines, 34 px, and five rows of 24.3 px; a cell below 1.45 of its number's size cannot hold two digits, tried at 1.3 and 1.35, `roundCells` failed). Proposal for the owner: below a window height of about 640 px a spectator sees the two leading cards, the others one tap away (the floor "4 cards in sight" is an owner decision of 2026-11-28, so it needs your word); or the kit's 24 px target for the head, declared as intended.
+- **`speedWindowBar`: load and latency, not the adoption.** The bar is the window less `lateMs`, the gap between the update's arrival and the server's landing (`useLanding.ts:66-75,168-181`, `CurrentBall.tsx:88`); the shortfall followed that delay in the measurement of 2026-12-10, not the kit's refits or re-renders. The spec stays as it is (tolerance 100 ms, not widened). docs/concepts/kit-adoption.md §27 point 8.
+- **05:20 to 07:18 last night, no push (from `reports/logs` and `git log`, local clock):** 04:24 the last push before it (`149b2fc`); 05:25 and 05:48 the Sweep and CI logs of that head read (`sweep-n2*.log`, `ci-n2-failed.log`); 05:51 `topBar`, `chatEmbed`, `seasonIcons`: 3 failed (they followed the kit's K167: phone layout at a large font), 05:53 passed after adapting them (`pw-n4`, `pw-n5`); 06:14 `playColumns` with the console measuring the docked box: **test timeout after 8.0 minutes** (`pw-n6.log:32`), the console stood still; 06:36 the same spec again: **timeout after 20.0 minutes** (`pw-n7.log:42`) with a failed clean-up (`sql failed`, the traces' files gone: the run had been stopped under it). Then the fix (`self: true` on the console, `a5d1552`, 07:18). So the two hours went on one hang of the kit's fit loop (§27 point 5), found twice, not on idle time; the chain did not push because the pieces were not green.
+- **Review pictures:** the script took the two 150 % pictures with a device-metrics override that clashed with the browser's viewport emulation, so they were byte copies of 390x844; now a separate context with a pixel ratio of 1.5, and the script checks the picture's size (`docs/HOW-TO-CHECK.md`).
+- **Kit v0.60.2 taken** (tag, commit 63fec61; docs/concepts/kit-adoption.md §28): install clean; the console measures the docked box again and its 2 px gap is gone; the arena keeps `self: true` and `.wide-grid` its 2 px margin (the docked box left the standalone spectator's standings column past the root's edge: Kit finding, §28). `playColumns` passed on the pure v0.60.2 tree (10.8 minutes).
+- **The one GitHub round on `f8a5ed1`** (CI 48530258164 and CodeQL 48530257008 green, `speedWindowBar` passed; Sweep 48530256684 red, 252 findings in three parts, each part's default-font run and 150 % run): default font, what was Bingo's: the 24 px head's small controls (128 + 56 + 16 lines: refused, taken back), the clipped fitted root of the standalone spectator (fixed by `self`), the watched cards' last row 1 px (fixed by the 1 px gap), and the 1024x600 spectator screens (open). At 20 and 24 px none. At 32 px: the known kit findings (card wider than the phone at 390x844 and 320x568, the clipped root at 1920x950, the small "Match settings" at 32 px went with the 24 px head). Re-check of the named screens by a narrowed local sweep, not a second full round: results screens clean at 1024x600, standalone spectator 9 of 9, spectator at 1278x629 clean.
+
+## 2026-12-09/10, night chain (`fix/kit-0.57.1`, draft PR #101; head at the start `cdacd59`)
+
+Status of the chain, kept current after every piece. No merge, no tag, no release, no server update; the ten identity headers are unchanged.
+
+### Done
+
+- **Piece 1, season marks inside their cell** (2026-12-09, evening). The season badge of a watched card's cell no longer reaches into the gap or the next cell: its width is half of the cell's room less the number, no least size (`arenaCards.css`, `wideCards.css`; was 0.5 rem at least and 1 px past the number). The own card's check badge keeps its corner (4 px out, inside the 6 px gap): inside the cell it covered a number at 390x844 (`seasonIcons`). New assertion in `e2e/seasonIcons.spec.ts`: a badge box lies inside its cell (or its grid column on the wide cards); it failed first (2 to 4 px out at six sizes), then passed. A small "Last numbers" ball is at least 1.5 text floors wide (`ballFlight.css`; with 2 floors the own card's check covered a number by 0.6 px at 1280x720 and 24 px).
+  Local: `seasonIcons` (the own and the watched cards at the six sizes and 24 px), `playColumns` and `playerFit` passed in Chromium, light and dark where they cover both; the narrowed sweep `player-classic` at 1024x600 and 1278x629 (probe, floors, axe) passed, 9 of 9.
+
+- **Piece 2, kit v0.60.1 taken** (2026-12-10; tag v0.60.1, commit 508cbb8; K167 and K168 with it). One adoption: v0.59.0 was in for a short while (commit 6aaddf5) and is replaced; v0.60.0 was never taken alone. The four pins moved, `pnpm install --no-frozen-lockfile` ran without error. The migration for a game that follows K155 is nothing: no media query on a size, no zoom, scale or size rule of Bingo's own, no `overflow: hidden` that hides a few px (the ones left are structural; docs/concepts/kit-adoption.md §27). Local: typecheck of web and e2e, lint of the touched files, web unit tests 80 files, 393 tests passed.
+- **The sweep's second step** (new): the owner's Windows 150 % windows, 1280x630 and 1279x663 at a pixel ratio of 1.5, default font, same screens, own log (`SBR_SWEEP_DPR`, `e2e/acceptance/kitSweep.ts`, `.github/workflows/sweep.yml`). A local run of one screen (`standalone-player-royale`) passed, 9 of 9.
+
+- **Piece 3, first check** (Sweep 48444539952 on `606cfd2`; CI 48444538738 and CodeQL 48444538124 on the same head): 68 findings, **52 at the default font** (`fitScrolls`: result, interlude and spectator screens in the low windows and the two 150 % windows) and 16 at 32 px (standalone player royale 4, interlude player 4, results player 4, player classic 4). The default-font ones are reproduced and treated in docs/concepts/kit-adoption.md §27: the result's list (fixed in Bingo, `WidePlacement`), and the kit's height rounding that put every arena screen at the floor of 0.6 (Kit finding below, with a workaround in Bingo). The sweep's 150 % windows ran (26 lines); they show the same kind of finding.
+- **Kit finding (v0.60.1), the height never fits** and **Kit finding (v0.60.1), settled scales lower than the room and not monotone**: screen, window, measured values and file lines in docs/concepts/kit-adoption.md §27 points 2 and 3. Bingo's workaround (2 px free under the columns' grid, `wideBase.css`) is documented there and removable. Point 5 there: a console measured against the docked box left the standalone host console unresponsive (kit finding, `playColumns` 30 minutes).
+- `e2e/playerFit.spec.ts` reads the view from `data-sk-view` (a 24 px root font on a 1280x720 window is the phone layout since K167).
+
+- **Piece 3, the one round on the final head `0ed559b`** (Sweep 48490248498, CI 48490237485, CodeQL 48490236812, all on the same head; the Sweep is the second one, after the fixes below):
+  - **Fixed after the first check** (commits `149b2fc`, `a5d1552`, `c536e62`, `0ed559b`): the result's list scrolls outside the kit's fit (`WidePlacement`); arena and console fit their own box and the columns' grid leaves 2 px (`wideBase.css`); the own card's padding is half a step (`wideCards.css`: it was 3 px higher than the column at 1024x600); the check badge stands 2 px further out (`arenaCards.css`); `topBar`, `chatEmbed` and `playerFit` follow K167 (docs/concepts/kit-adoption.md §27 points 4 and 6).
+  - **Sweep counts, final head: default font 50** (46 are the kit's header text sizes, below; **4 are Bingo's**, below), **20 px 0, 24 px 0, 32 px 16** (player royale 4, interlude player 4, results player 4, player classic 4: the own card past the window at 390x844 and 320x568). The first Sweep had 52 at the default font.
+  - **Bingo's four, open:** `website-results-player`, `website-results-divider-player`, `website-spectator-4`, `website-interlude-spectator`, each at 1024x600, 16 px, light: the fitted screen scrolls (`[arena] div.arena.arena-look`; the docked box no longer does). The player's own screen at 1024x600 fits since `0ed559b` (probe on the preview: marked `fit`); these four I could not reproduce on the preview's matches (the preview's result and spectator screens fit at 1024x600), so I changed nothing for them and did not run a second Sweep. Next: one narrowed Sweep (`SBR_SWEEP_SCREENS=website-results-player,...`, `SBR_SWEEP_SIZES=1024x600`, probe) and the measure of `diag3.mjs` on its match.
+  - **CI on the final head: red, one spec: `speedWindowBar`** ("bar run of 11": 361 ms past the 100 ms allowed). Locally 479 and 205 ms (a loaded PC). The bar's length is the window left at the render of the draw, so a late render shortens it; it passed on the two earlier heads (`606cfd2`, `a5d1552`), so a late render after `c536e62` or `0ed559b` is possible but not shown (with the arena's `self` flag put back it still failed locally). Not found; it is the one open red spec.
+  - **Kit finding (v0.60.1), the probe flags the kit's own header**: at 1280x720 and 1278x629 (light, dark) and the two 150 % windows, on the spectator's results, interlude and top-4 screens, `textSizes` names `[app-header]` spans, links, the sign-out and dev-menu buttons as "text size outside the tokens" (46 lines). The header grows with the screen's fit above 1 (`--sk-bar-scale`, `css/header.css:89`, K168); the probe does not know its sizes. Nothing for Bingo.
+  - **32 px**: the same four screens as on every Sweep since v0.59.0 (kit's floor 0.6 at a 40 rem window; phone layout, the card wider than the window); not a regression.
+
+### Running
+
+- Nothing. Piece 4 of the second task is done on `22a7b21`: `sk-compare` (origin/master against the head, four sizes since kit v0.60.2): **32 screens changed**, 7 not comparable, 45 unchanged, `C:\Users\weudl\sbr-review\review-2026-12-10b\compare\bingo\0.60.2\index.md`; the 113 review pictures in `review-2026-12-10b`. `pnpm build` of the compare overwrote the preview's client; the development client was built again afterwards. The preview runs (`http://127.0.0.1:4490/preview/`, "Coming soon" on); the two held matches PQARY4 (play, as 1002) and JVGWDU (watch, as 1003 or a guest) are between rounds. My own test matches are aborted or finished.
+
+### Open / needs the owner's word
+
+- The spectator's watched cards at 1024x600 (333 px of content in 284, proposal in "2026-12-10, second task") are Bingo's design and need the owner's word. `speedWindowBar`: no change, measured as load (§27 point 8). The Kit findings of §27 points 2, 3 and 5 are answered by v0.60.2 (§28).
+- The 32 px findings stay open as the Kit finding (v0.59.0).
+
+## 2026-12-09, afternoon: the arena grows with the kit's fit (addendum 5; `fix/kit-0.57.1`, draft PR #101)
+
+Owner decisions of 2026-12-09 after the review pictures. No merge, no tag, no release. The ten identity headers are unchanged.
+
+### The fit, measured before and after (`data-sk-fit-scale`, root box in brackets, preview, light, default font, under the chat strip)
+
+Before (`grow: false` on the arena, `3db7c98` + the Sweep fixes):
+
+| Screen         | 1278x629         | 1280x720        | 1366x768       | 1920x950       | 1915x1008      |
+| -------------- | ---------------- | --------------- | -------------- | -------------- | -------------- |
+| player         | 0.867 (1199x366) | 1 (1201x457)    | 1 (1287x505)   | 1 (1472x687)   | 1 (1472x745)   |
+| host console   | 1.031 (1199x366) | 1.5 (1201x457)  | 1.5 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| spectator      | 0.958 (1199x366) | 1 (1201x457)    | 1 (1287x505)   | 1 (1472x687)   | 1 (1472x745)   |
+| between rounds | 0.867 (1199x366) | 1 (1201x457)    | 1 (1287x505)   | 1 (1472x687)   | 1 (1472x745)   |
+| player out     | 0.934 (1199x366) | 1 (1201x457)    | 1 (1287x505)   | 1 (1472x687)   | 1 (1472x745)   |
+| final result   | 0.6 (1199x416)   | 0.99 (1201x507) | 1 (1287x555)   | 1 (1472x737)   | 1 (1472x795)   |
+
+After (`grow: false` removed, columns from content):
+
+| Screen         | 1278x629         | 1280x720         | 1366x768         | 1920x950       | 1915x1008      |
+| -------------- | ---------------- | ---------------- | ---------------- | -------------- | -------------- |
+| player         | 0.958 (1199x366) | 1.265 (1201x457) | 1.438 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| host console   | 1.031 (1199x366) | 1.5 (1201x457)   | 1.5 (1287x505)   | 1.5 (1472x687) | 1.5 (1472x745) |
+| spectator      | 0.958 (1199x366) | 1.265 (1201x457) | 1.438 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| between rounds | 0.958 (1199x366) | 1.132 (1201x457) | 1.305 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| player out     | 0.934 (1199x366) | 1.196 (1201x457) | 1.329 (1287x505) | 1.5 (1472x687) | 1.5 (1472x745) |
+| final result   | 0.6 (1199x416)   | 1.079 (1201x507) | 1.219 (1287x555) | 1.5 (1472x737) | 1.5 (1472x795) |
+
+**Does the console grow? Yes, and it did before.** It reached 1.5 at 1280x720 and larger and 1.031 at 1278x629; its two columns have no content-sized minimum (`wideColumns.css`, the console grids stay shares, `minmax(0, …)`), so nothing but the height limits it. The arena was the one that did not grow, and only because of `grow: false` (`WideArena.tsx`, removed).
+At 1278x629 the arena stays below 1 (0.958; 0.934 on the player out): the height of the window, not a column, sets it. The final result there is at the kit's floor of 0.6 at its height (416 px of root box in a window of 629 under the chat strip; the same as before).
+
+### What changed in the columns (no game rule for a window or a text size, K155)
+
+- `WideArena.tsx`: `grow: false` removed (the arena grows like every screen, K158). The right column is no fixed part itself (its standings scroll, and the kit counts a scrolling list's hidden height), so it starts with a zero-height `fit-gauge` marked `data-sk-fit-fixed`, which lets the kit see the column's width (`WideArena.tsx`, `Right`; `wideColumns.css` `.wide-col > .fit-gauge`). Without it a too-wide standings column stayed invisible to the fit and the page scrolled sideways at a 20 px root font (`playerFit`).
+- `wideColumns.css` (new, split from `wideBase.css`, which was 326 lines): the column templates and the card widths come from content: `--own-card-w` (five cells, never under the kit's 44 px target, plus padding and gaps), `--follow-card-w`, `--watch-pair-w` (two watched cards and the gap); side and standings columns are `minmax(min-content, …)`; the round's grids `.wide-grid--round`, the pause's and the result's. The pause's and the result's left columns keep a zero minimum (the patterns line hides itself where it does not fit, `PatternsLine.tsx`); the result's left column counts the three buttons' row (`.wide-grid--result .end-actions`: `flex-wrap: nowrap`, `width: max-content`; the live "Join the call" button made the row 50 to 84 px wider than the column, found in the pictures run).
+- `wideBase.css`: pattern rows `calc(1.4*var(--u)) auto minmax(min-content,1fr) auto` with one-line names, points and "+50 % first"; the standings rows' column `minmax(max-content,1fr)` on the arena only (`.arena.wide .wide-col .standings-panel .rank-list`; the console is untouched).
+- `wideCards.css`: a watched cell is a fifth of the card's width less the gaps (`(100cqw - 8px)/5`; the four 2 px gaps were not counted and the cells spilled 3 px).
+- Watched cards under the chat strip: 318 px in a column of 318 px at 1278x629 (the owner's window, as before), 472 px in a column of 637 px at 1920x950 (were 330 in 639).
+- **`grow: false` left: none.** No other screen had one.
+
+### The 32 px root font (Sweep 48279819415)
+
+Left open as the kit finding, no `allow` exemption, no game rule (kit-adoption.md §26 finding 3). In this round only the findings at the default, 20 and 24 px fonts count; they must be zero.
+
+**The Sweep 48378286077 on `18f6260`** (CI 48378293956 and CodeQL 48378293600 green): 74 findings in all, **73 at 32 px (Sweep 48279819415: 90)** and **one at the default font**: `standalone-player-classic` 1024x600 16 px, "text covered" on the small balls of "Last numbers" (the side column came out narrower than a ball needs once the standings column took its content width). Fixed: a small ball is never smaller than its two lines of text (`ballFlight.css`, `--last-min`, twice the kit's text floor). Re-checked locally, only what it can change: the narrowed sweep (`player-classic`, `player-royale` at 1024x600, 1278x629, 1920x950, 16 px; probe, floors, axe): 9 passed, the audit test clean; `playColumns` and `playerFit` once more.
+
+The 73 findings at 32 px, by screen (all light): standalone spectator (4 players) 7, spectator (1) 8, player royale 10, player classic 5, results player 6, interlude player 6, results spectator 2, interlude spectator 2, console round 4; website player royale 3, player classic 5, spectator 4, results console 2, results divider console 2, interlude console 1, results spectator 1, results divider player 1, interlude player 1, results player 1, interlude spectator 1. Kinds: the clipped fitted root at the fit's floor (1024x600 to 1599x950), the page scrolling sideways and the own card outside the window on phones (390x844, 320x568): the kit finding.
+
+### Local checks (no full run)
+
+- Typecheck (web and e2e), lint and format of the touched files; web unit tests: 80 files passed.
+- Browser specs in Chromium on the migration of the columns: the seven (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `realGame`, `verifyMatch`, `chatEmbed`), light and dark where they cover both; after the buttons' row fix `playColumns` and `playerFit` once more.
+- The pictures run found one more fault no spec had (the result with a live "Join the call" button); fixed in `wideColumns.css`, checked in a short royale (fast test rules) at the five sizes: no column overflows.
+
+### Pictures
+
+`C:\Users\weudl\sbr-review\review-2026-12-09\`: 96 new pictures (the old ones deleted, `compare\` kept): the eight screens at 1278x629, 1280x720, 1366x768, 1915x1008, 1920x950 and 390x844, light and dark, from the preview on the working tree. The final result was taken in a short royale. The preview processes (4490, 3902) are stopped.
+
+## 2026-12-09: kit v0.58.0 and the Sweep of `2777e6e` (`fix/kit-0.57.1`, draft PR #101)
+
+Kit v0.58.0 (tag, b74b633) is taken into the branch in one piece with the fixes of the Sweep 48246957948. Install: `pnpm install --no-frozen-lockfile` after the four pins; no error (the kit's install proof for the tag did not run, nothing failed here). The ten identity headers are unchanged. No merge, no tag, no release.
+
+### What was done (docs/concepts/kit-adoption.md §26, step by step)
+
+- **`<html data-sk-view>`** (K164): Bingo's own mark is gone (`AppShell.tsx:64` only reads `useDockView()`); all stylesheets and two tests use the kit's attribute.
+- **The docked strip** (K159): `--sk-dock-strip-height: 150px` (`shell/shell.css:21`, every desktop height; it was 150 px only under 760 px high), 100 px on the final result (`shell/dock.css:64`). The sweep's edge 1280x759 went with the step.
+- **The docked content's tab stop** (K159): the own follower in `DockedChat.tsx` and its focus rule are removed.
+- **`BackToCall`** (K162): `shell/sharedCall.tsx:29`, `callLabel="Join the call"`.
+- **Nothing to do:** the stand-in's figure (no test reads it), the chat's view message (`WebsiteChatFrame`, `DockedChat.tsx:76`), the probe's zoom exemptions (none).
+- **The fit grows** (K158): the host's console grows; the player's and spectator's arena had `grow: false` here, replaced the same afternoon by columns from content (the section above).
+
+### The Sweep 48246957948 on `2777e6e` (fitAudit "the sweep found nothing", three parts)
+
+First run 48183058440 on `4181c79` hung 4 h in the royale (the one-card column bug of `232bd9e`) and gave no verdict. The second run, after the fix in `2777e6e`, passed 8 of 9 audit tests in each part and failed the last one with the findings below. Fixed in `1d74749`: the watched cards' numbers (the sweep declared only `.cell-num`: 14.9 px text in a cell without a season badge, about 1,600 lines), `.rank-pinned` as a scroller without keyboard access, the result's buttons cut at a large font (`nowrap` removed), the standings name buttons 2.4 px apart at the tightest fit (a row is the kit's 24 px target plus the row gap). Not fixed here: the findings at the 32 px root font in windows from 1024x600 to 1599x950 and on phones (the clipped fitted roots, the cut "Verify this match", the watched cards over each other, "Last numbers" under the ball, the card wider than a phone): the kit's fit at its floor of 0.6; kit v0.58.0 counts the width as well.
+
+**The Sweep 48279819415 on `3db7c98`** (the one GitHub round of the kit piece, with CI 48279817187 and CodeQL 48279816932, both green; `speedWindowBar` passed, 2.3 min): in each part 8 of the 9 audit tests pass; the last one lists 90 findings in all (over 3,000 lines in the Sweep before), **every one at the 32 px root font, light, none at the default font**: the caption of "Last numbers" under the ball in the player's arena at 1280x720, 1278x629 and 1599x950 (the left column is a share of the window while the drum grows with the root font), the card wider than a phone (390x844 and 320x568), the clipped fitted roots and cut texts on the result and interlude screens at 1024x600 and 1278x629 (the fit at its floor of 0.6), the watched cards' heads over each other at 1024x600 and 1280x720, and a pattern's name over its points on the host's console at 1599x950. Each is the kit's fit at the largest root font in a window that is small for it; the game has no rule of its own for them (K155). **Kit finding** (kit-adoption.md §26, finding 3). Proposal: the kit either lets the fit go below 0.6 for a root font above 24 px, or the sweep's 32 px font is checked only at sizes from 1920x950 up; the owner's word.
+
+### Local checks (no full run)
+
+- Typecheck (web and e2e), lint and format of the touched files; the web unit tests: 393 passed.
+- Browser specs in Chromium (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `chatEmbed`, `verifyMatch`, `realGame`), light and dark where they cover both. Round 1 on the migration: 14 passed, 1 failed (the own standings row with its rank marker cut at 1280x720 qualification; the fit had grown to 1.35). Rounds 2 and 3 tried columns in steps of the scale; they moved the failure (5 failed) and were dropped. Final round (the seven specs, with `grow: false` on the player's arena; superseded by addendum 5 above): 15 passed, 6 local rounds of browser specs in all.
+- The four watched cards under the chat strip: 318 px in a column of 318 px at 1278x629 (the owner's window), 330 px in a column of 639 px at 1920x950 (1280x720: 330 in 409; 1366x768: 330 in 457; 1915x1008: 330 in 697). They do not grow on the spectator's screen (before addendum 5, which removed `grow: false`: 472 px in a column of 637 px at 1920x950).
+
+### Pictures for the owner (never in the repository)
+
+- `C:\Users\weudl\sbr-review\review-2026-12-09\`: 96 pictures, the eight screens (lobby, waiting room, player, host console, spectator, between rounds, player out, final result) at 1278x629, 1280x720, 1366x768, 1915x1008, 1920x950 and 390x844, light and dark, from the preview on `3db7c98`.
+- `C:\Users\weudl\sbr-review\review-2026-12-09\compare\bingo\0.58.0\` (`index.md`, `old`, `new`, `changed`): sk-compare, before = `2777e6e` on kit v0.57.1, after = the working tree on v0.58.0. 3 screens changed (`live-host-console` and `live-player-round` at 390x844, `website-lobby` at 1920x950), 2 not comparable, 37 unchanged. After the merge: `pnpm exec sk-compare --clean bingo --root C:/Users/weudl/sbr-review/review-2026-12-09/compare`.
+- The preview processes this task started (4490, 3902) are stopped.
+
+### Runs of this piece
+
+GitHub: CI on `4181c79` (red, `realGame`; fixed in `2777e6e`), the Sweep on `4181c79` (cancelled at 4 h), CI and CodeQL on `2777e6e` (green), the Sweep on `2777e6e` (red, the findings above), `1d74749` (pushed, its CI not watched, superseded), CI, CodeQL and the Sweep on `3db7c98`. Four rounds of the Sweep's kind in all across the branch, one for the kit piece. Local: no full run; seven rounds of browser specs, three of a narrowed sweep.
+
+### For HOW-TO-CHECK (K156: the commands of this adoption, for the queued docs/HOW-TO-CHECK.md task)
+
+- Install a kit tag: edit the four pins (`package.json`, `apps/server/package.json`, `apps/web/package.json`, `load/package.json`), then `pnpm install --no-frozen-lockfile` (output to `reports/logs/`); the lockfile shows the commit the tag resolves to. The kit's notes: `../seasonal-kit/CHANGELOG.md` ("Migration, per game") and `../seasonal-kit/docs/ADOPTION.md` (read only).
+- Web unit tests: `pnpm exec vitest run apps/web --reporter=dot > reports/logs/<name>.log 2>&1` (about 4 min); typecheck: `pnpm exec tsc --noEmit -p apps/web` and `-p e2e`.
+- Browser specs, one browser: `pnpm e2e:quiet --project=chromium <spec files> --output=reports/logs/pw-out > reports/logs/<name>.log 2>&1` (the seven layout specs: about 13 min; `playColumns` and `playerFit` about 7 and 10 min).
+- A narrowed local sweep: `SBR_SWEEP_SCREENS=<names> SBR_SWEEP_SIZES=<WxH,…> SBR_SWEEP_FONTS=16 SBR_SWEEP_CHECKS=probe,floors,axe pnpm sweep --reporter=dot > reports/logs/<name>.log 2>&1` (about 22 min for six screens; own test server and containers, never the development database).
+- The targeted re-check on GitHub: `gh workflow run sweep.yml --ref <branch>` (inputs `checks`, `screens`); read a red run: `gh run view <id> --log-failed > reports/logs/<name>.log`, then the lines after "the sweep found".
+- A failing spec's trace: `unzip -o -q <trace.zip> -d <folder>` (the trace has no screenshots here; add a temporary measurement to the failing assertion's message instead, and revert it).
+- The CI and CodeQL watcher needs the full SHA (a short one finds no runs).
+- The preview: `pnpm preview` starts the stand-in (4490) and the game (3902); a second `pnpm preview:game-website` fails with EADDRINUSE. Stop what you started: find the PIDs on 4490 and 3902 in `netstat -ano -p tcp`, then `taskkill //F //T //PID <pid>`.
+- `sk-compare`: `pnpm exec sk-compare --game bingo --build "pnpm build" --base <ref> --run "pnpm compare e2e/acceptance/compareScreens.spec.ts" --root C:/Users/weudl/sbr-review/review-2026-12-09/compare`; `--run` must name the spec file (or give `--capture`); after the merge `pnpm exec sk-compare --clean bingo --root <same root>`.
+
+## 2026-12-08, night: the kit's fit and switch points only, K155 (`fix/kit-0.57.1`, draft PR #101)
+
+Kit rule K155 (owner decision of 2026-12-08): no game rule for a particular window size or text size; only the kit's shared switch points and its two choices (`foldBelow`, `--sk-dock-strip-height`; `--sk-dock-low-height` until kit v0.58.0). It replaces the evening's own scale below. Every card number follows the kit's 14 px floor (owner decision of 2026-12-08). The ten identity headers are unchanged; the kit moved to v0.58.0 the next morning (the section above). No merge, no tag, no release.
+
+### Needs the owner's word
+
+- **Container units as lengths.** Kept, because they are lengths inside a box and never a switch: the ball's room beside the drum and "Last numbers" (`ballFlight.css`), a watched card's column at most a fifth of the card (`wideCards.css`), a season badge's room in its cell (`arenaCards.css`), the ball rain's fall (`arenaRain.css`). Proposal: keep them; if they count as "box measures", the kit would need a column-relative length (kit wish) and they go.
+- **Two content checks kept:** `PatternsLine.tsx` shows the patterns line only where it fits, `FittedNames.tsx` shows as many names as fit two lines. They choose words, not sizes. Proposal: keep.
+- **What looks different:** on a phone the own card's cells are the kit's 44 px at the default font (were about 58 px), and every phone shows the ball without the drum (only phones 800 px high or lower did); a large font no longer stacks a desktop's match screens; on large windows the wide screens stay at their 1280x720 size (the kit's fit did not grow above 1 until v0.58.0; since then only the host's console grows, see above); the result page's chat strip is 100 px again, now as the kit's per-screen property.
+
+- **The Sweep of 2026-12-09 (run 48246957948 on `2777e6e`; the first run, 48183058440 on `4181c79`, hung 4 h in the royale, the one-card column bug) found, in each of its three parts, the same things.** Fixed: the watched cards' numbers (14.9 px: the sweep declared only `.cell-num`, a card without a season badge has its number as plain cell text, now `.watch-card [data-tone] span`; about 1,600 lines), `.rank-pinned` as a scroller without keyboard access (now `overflow: visible`), the result's three buttons cut at a large font (`nowrap` removed, the row wraps), the standings name buttons 2.4 px apart at the tightest fit (a row is the kit's 24 px target plus the row gap). **Not fixed, and not exempted: every finding at the 32 px root font in a window of 1024x600 to 1599x950 and on phones**: the clipped fitted roots and the cut "Verify this match" at 1024x600, the watched cards over each other at 1024x600, "Last numbers" under the ball at 1280x720 to 1599x950, the result console's buttons at 1278x629, and on a phone the card wider than the window (390x844 and 320x568). They are the kit's fit at its floor of 0.6 (height only), what the removed game rules (stacking at large fonts, the own scale) used to catch. Proposal: keep the sweep as it is and ask the kit for wish 2 (a fit by width) and a lower floor, or declare these 32 px sizes as known (`allow`) with the kit wish as their reason; the owner's word. One more line, `standalone-reset-password` 1280x759 at 32 px (the root 1 px past the window), is not looked at yet.
+
+### Kit wishes (docs/concepts/kit-adoption.md §25)
+
+1. A fit that grows above 1 on a large window: delivered, kit v0.58.0 (K158).
+2. A fit by width: delivered, kit v0.58.0 (K158).
+3. A height step for the phone layout (a low phone's tap hint and drum): open.
+4. A CSS hook for `useDockView` on the root: delivered, `<html data-sk-view>`, kit v0.58.0 (K164).
+5. A per-screen chat strip height (the result page): delivered, `--sk-dock-strip-height`, kit v0.58.0 (K159).
+6. `FIT_FLOORS` in the package's entry: delivered, kit v0.58.0 (K158).
+
+### Done
+
+- **The kit's fit:** `WideArena.tsx` and `WideConsole.tsx` use `useFitScale('bingo', signature, true, { afterFonts: true })` again; `--u` is `--fit` times 1 rem. `useSpaceScale.ts` and its test are removed.
+- **The kit's switch:** `AppShell.tsx` reads the kit's `useDockView()`, which marks the root (`data-sk-view` since v0.58.0; Bingo's own `data-view` before); `Lobby`, `MatchScreen`, `HostConsole` and `SeasonsOverview` take the same hook. `useWideScreen.ts` and `useDesktopWidth.ts` are removed.
+- **Every game size rule removed**, each with its line before, what it did and what replaces it: docs/concepts/arena-look.md "Every game size rule removed" (32 rows: 15 media and container queries, 3 hooks, the px and window-unit sizes).
+- **Card numbers:** every card at the kit's text floor; no 42 px cells (K18) any more, every cell the kit's 44 px.
+- **Specs and sweep:** `fitProbe` holds every card number at 14 px times the scale; `kitSweepParts` declares the cards' numbers at the kit's floor and no target below 44 px; the sweep's `edges` are the kit's switch points (899x600, 1280x759, 1599x950) with 1278x629; `playerFit` and the sweep's scroll check take the kit's desktop view (900 wide, landscape); `chatEmbed`'s large-font test now checks that the columns stay beside each other at 32 px (it checked the removed stacking); `minTextSize` checks the podium's rows on the phone view; the unit tests of the stacked screens set a phone window.
+- **New tests, each failed first:** the root's view mark (`dockedChat.test.tsx`, against the old `AppShell`), the podium's rows (`minTextSize.test.ts`, against the old `podium.css`).
+
+### The final grep
+
+`rg "@media|@container|matchMedia|innerWidth|innerHeight|ResizeObserver" apps/web/src` outside tests: `useGlide.ts:44`, `:45` (a moving row's glide, no size), `motion.css:43` and `useReducedMotion.ts` (reduced motion), `shell.css:26` and `thinScrollbars.css:26` (hover, fine pointer), `thinScrollbars.css:37` (forced colours). The kit's switch points are used through `useDockView` (the `data-sk-view` selectors), `foldBelow={960}` (`Header.tsx`), `--sk-dock-strip-height: 150px` (`shell.css`, `--sk-dock-low-height` until v0.58.0) and the kit's own `.sk-docked[data-sk-view]` (`dock.css`).
+
+### Measured: the four watched cards at 1278x629 under the chat strip
+
+317-318 px in a column of 318 px (every phase, light and dark); 330 px at 1280x720, 1366x768, 1920x950 and 1915x1008 (columns 409, 417, 599, 657 px).
+
+### Checks before the push
+
+- Typecheck (web and e2e), lint and format of the touched files; the web unit tests: 393 passed.
+- Browser specs in Chromium, light and dark (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `verifyMatch`, `chatEmbed`): two local rounds. Round 1: 12 passed, 3 failed: the bold own row's points cut by a few px in the round's standings column at 1920x950, a 360x640 phone's card 30 px below the window (the drum; every phone now shows the ball without it), a check badge 1.5 px over a phone cell's number (the number is the cell over 2.4). Round 2, the five specs the fixes can change: 13 passed. The first CI (`48183049837` on `4181c79`) failed only in `realGame`: a player with one card had a 0 px middle column (`fit-content()` sees no content inside the contained `.arena-cards`; the rule dates from `232bd9e`), so a click on the card hit the neighbouring columns. Now the middle column is the card's own width (five cells, never under the kit's 44 px target, plus padding and gaps), and the standings column is never narrower than its widest one-line row (`minmax(min-content, 1fr)`, shares 0.8 / 1.6 / 1). Round 3 (`realGame`, `playColumns`, `playerFit`, `layout`): 6 passed, 1 failed (the own standings row cut at 1280x720, before the `min-content` column). Round 4 (`playColumns`, `playerFit`, `layout`, `chatEmbed`): 12 passed.
+
+### Lines per touched file (against `4c52284`)
+
+| File                                      | Before | After |
+| ----------------------------------------- | ------ | ----- |
+| `apps/web/src/useWideScreen.ts`           | 51     | -     |
+| `apps/web/src/useDesktopWidth.ts`         | 34     | -     |
+| `apps/web/src/game/useSpaceScale.ts`      | 85     | -     |
+| `apps/web/src/game/useSpaceScale.test.ts` | 37     | -     |
+| `apps/web/src/shell/AppShell.tsx`         | 174    | 186   |
+| `apps/web/src/game/WideArena.tsx`         | 274    | 280   |
+| `apps/web/src/host/WideConsole.tsx`       | 201    | 202   |
+| `apps/web/src/game/MatchScreen.tsx`       | 268    | 267   |
+| `apps/web/src/game/Lobby.tsx`             | 241    | 241   |
+| `apps/web/src/game/SeasonsOverview.tsx`   | 53     | 53    |
+| `apps/web/src/host/HostConsole.tsx`       | 240    | 239   |
+| `apps/web/src/components/Podium.tsx`      | 62     | 57    |
+| `apps/web/src/quicktest/Simulation.tsx`   | 152    | 152   |
+| `apps/web/src/components/podium.css`      | 140    | 134   |
+| `apps/web/src/components/results.css`     | 240    | 236   |
+| `apps/web/src/game/arena.css`             | 178    | 175   |
+| `apps/web/src/game/arenaCards.css`        | 268    | 267   |
+| `apps/web/src/game/arenaLook.css`         | 215    | 209   |
+| `apps/web/src/game/arenaStatus.css`       | 196    | 196   |
+| `apps/web/src/game/ball.css`              | 124    | 124   |
+| `apps/web/src/game/ballFlight.css`        | 162    | 162   |
+| `apps/web/src/game/game.css`              | 254    | 252   |
+| `apps/web/src/game/liveCard.css`          | 99     | 69    |
+| `apps/web/src/game/lobbyWide.css`         | 99     | 99    |
+| `apps/web/src/game/seasonsOverview.css`   | 80     | 78    |
+| `apps/web/src/game/watch.css`             | 109    | 99    |
+| `apps/web/src/game/wide.css`              | 16     | 16    |
+| `apps/web/src/game/wideBase.css`          | 261    | 265   |
+| `apps/web/src/game/wideCards.css`         | 159    | 151   |
+| `apps/web/src/host/host.css`              | 269    | 265   |
+| `apps/web/src/host/hostLobby.css`         | 61     | 57    |
+| `apps/web/src/host/hostPatterns.css`      | 82     | 82    |
+| `apps/web/src/league/league.css`          | 196    | 188   |
+| `apps/web/src/quicktest/quicktest.css`    | 94     | 90    |
+| `apps/web/src/shell/dock.css`             | 72     | 63    |
+| `apps/web/src/shell/shell.css`            | 116    | 104   |
+| `apps/web/src/typeScale.css`              | 115    | 118   |
+| `apps/web/src/minTextSize.test.ts`        | 118    | 120   |
+| `apps/web/src/game/plainEnglish.test.tsx` | 201    | 207   |
+| `apps/web/src/game/wideScreens.test.tsx`  | 106    | 109   |
+| `apps/web/src/host/rules.test.tsx`        | 183    | 189   |
+| `apps/web/src/shell/dockedChat.test.tsx`  | 148    | 151   |
+| `e2e/acceptance/fitProbe.ts`              | 300    | 299   |
+| `e2e/acceptance/kitSweep.ts`              | 272    | 272   |
+| `e2e/acceptance/kitSweepParts.ts`         | 54     | 46    |
+| `e2e/chatEmbed.spec.ts`                   | 316    | 285   |
+| `e2e/playerFit.spec.ts`                   | 311    | 312   |
+
+Every source file is within 300 lines.
+
+### GitHub
+
+One round on this head: CI, CodeQL and the three-part Sweep; the results follow in the next docs commit.
+
+## 2026-12-08, evening: one scale for the wide match screens (`fix/kit-0.57.1`, draft PR #101)
+
+The owner's rule of 2026-12-08 (evening): no special solutions for particular resolutions or font sizes, except the phone layout; everything follows one style that scales with the available size. No merge, no release, no tag, nothing on the VPS. Kit v0.57.1 and the ten identity headers (`98f6d70`, `73cc858`) are unchanged.
+
+### Needs the owner's word
+
+- **The speed-window bar spec (`e2e/speedWindowBar.spec.ts`) on this PC.** Locally the draw's update arrives 150 ms after the server's draw, so the bar is shorter by design (`useLanding` `lateMs`). The spec allows 100 ms. On CI the delay is about 55 ms and the spec passed on `232bd9e` before that run was cancelled for the next head. Proposal: none needed while CI passes; on a slower runner the spec should compare the bar with the window less the measured delay.
+- **Kit finding (corrected the same night):** `FIT_FLOORS` is exported from the kit's `src/fit.ts` (`node_modules/@seasonal/kit/dist/fit.d.ts:37`), but the package's entry does not re-export it (`node_modules/@seasonal/kit/dist/index.d.ts:27`: only `MIN_POINTER_TARGET`, `FitGame`, `FitOptions`) and there is no `./fit` subpath. `useSpaceScale.ts` is gone since (K155, below).
+
+### Done
+
+- **The four watched cards in the owner's window under the chat strip (1278x629)** (decision of 2026-12-08, late evening; docs/concepts/arena-look.md "Watched cards", docs/concepts/fit-audit.md §19):
+  - On the one scale alone the cards needed 400 px in a column of 319.
+  - A watched card now has no B I N G O row, and its numbers take the general text floor of 14 px. The own card keeps its row and its 16 px.
+  - The cards now take **312 px in the column's 319**, round balls at least as large as their numbers. At 1280x720, 1366x768, 1920x950 and 1915x1008 under the strip they take 325, 330, 392 and 392 px of 409, 417, 598 and 656.
+  - `e2e/playColumns.spec.ts` asserts the fit at every size it covers again. The probe and the sweep hold watched numbers against 14 px and the own card's against 16 px.
+  - A new unit test (`clarity.test.tsx`, the missing letter row) failed first.
+- **The inventory** (piece 1, `fbcbc0d`): docs/concepts/arena-look.md "Scaling rules". It found 22 special cases on the wide match screens; the 14 groups of phone and layout-switch rules are kept.
+- **One scale** (piece 2):
+  - `apps/web/src/game/useSpaceScale.ts` measures the wide screen's own box and sets `--space`: 1 at 1280x720 under the chat strip, counted in root-font steps, the smaller of width and height. It also sets the kit's `--fit` and `data-sk-fit-scale` (clamped 0.6 to 1).
+  - `--u` is `--space` times 1 rem. Every box without text is a fixed number of units.
+  - The text takes the kit's scaled tokens.
+  - Boxes that hold text (the text columns' least widths, the standings' least height) are in root-font steps.
+  - A card cell is never narrower than its number: its share is 1.45 on a watched card and 2.2 on the own card, whose corners hold badges.
+  - A watched card's column is 1.6 cells, never more than a fifth of the card.
+  - All 22 special cases are gone, and none was added.
+  - The three findings come from the scale: wide ranked rows never wrap; the result's buttons stand in one row; cells are round and never smaller than their numbers.
+- **Retuned proportions:**
+  - the drum: 3.75 u, 1.25 u less per pattern beyond five;
+  - "Last numbers": 2.5 u at most;
+  - the console's columns: 1.05 / 0.85 / 1.1;
+  - the console shows no speed-window text line at any size (the host does not tap; the bar stays).
+- **Removed** (no dead code left):
+  - `wideLow.css`;
+  - `useWrappedHeads.ts` and its two tests in `clarity.test.tsx`;
+  - `useRowFit.ts` and `rankRowFit.test.tsx`;
+  - `useOneRow.ts` and `endActions.test.tsx`;
+  - the `is-terse`, `is-wrapping` and `is-stacked` CSS, and the out row's terse note;
+  - the media and container queries listed in arena-look.md;
+  - the sweep's declaration for names with a set size (`kitSweepParts.ts`).
+
+  `RankRow.tsx`, `Standings.tsx`, `FinalPlacement.tsx`, `EndActions.tsx` and `results.css` are back to master's code.
+
+- **Reused:** the kit's spacing tokens (redeclared on the wide root), its fit tokens and floors, `useWideScreen` as the phone switch, and `e2e/roundCells.ts`.
+- **New test:** `useSpaceScale.test.ts` (failed first with a wrong reference height).
+- **Checks before the push:**
+  - typecheck, lint and format of the touched files; the web unit tests (398, with the two removed and four added);
+  - the layout specs in Chromium (`playColumns`, `seasonIcons`, `playerFit`, `layout`, `verifyMatch`, `chatEmbed`), all sizes and fonts they cover, light and dark: 15 passed in the seventh local round;
+  - the six rounds before it each found what the unit or the proportions did not yet hold. Two of those were a watched cell's 2 px ring and the 24 px root font's text columns. Each was fixed in the scale, never with a size rule.
+
+### Lines per touched file (against the branch head before this piece)
+
+| File                                          | Before | After |
+| --------------------------------------------- | ------ | ----- |
+| `apps/web/src/game/useSpaceScale.ts`          | -      | 85    |
+| `apps/web/src/game/useSpaceScale.test.ts`     | -      | 37    |
+| `apps/web/src/game/wideBase.css`              | 188    | 261   |
+| `apps/web/src/game/wideCards.css`             | 188    | 158   |
+| `apps/web/src/game/wideLow.css`               | 169    | -     |
+| `apps/web/src/game/widePanels.css`            | 263    | 256   |
+| `apps/web/src/game/wide.css`                  | 17     | 16    |
+| `apps/web/src/game/arenaLook.css`             | 235    | 215   |
+| `apps/web/src/game/ballFlight.css`            | 168    | 162   |
+| `apps/web/src/game/ballMachine.css`           | 130    | 130   |
+| `apps/web/src/game/arenaCards.css`            | 268    | 268   |
+| `apps/web/src/game/game.css`                  | 253    | 254   |
+| `apps/web/src/game/WideArena.tsx`             | 280    | 274   |
+| `apps/web/src/game/WatchCards.tsx`            | 136    | 130   |
+| `apps/web/src/game/useWrappedHeads.ts`        | 43     | -     |
+| `apps/web/src/game/useOneRow.ts`              | 47     | -     |
+| `apps/web/src/game/EndActions.tsx`            | 59     | 48    |
+| `apps/web/src/game/endActions.test.tsx`       | 64     | -     |
+| `apps/web/src/host/WideConsole.tsx`           | 202    | 201   |
+| `apps/web/src/host/hostPatterns.css`          | 85     | 82    |
+| `apps/web/src/components/useRowFit.ts`        | 195    | -     |
+| `apps/web/src/components/rankRowFit.test.tsx` | 203    | -     |
+| `apps/web/src/components/RankRow.tsx`         | 149    | 114   |
+| `apps/web/src/components/Standings.tsx`       | 214    | 213   |
+| `apps/web/src/components/FinalPlacement.tsx`  | 184    | 184   |
+| `apps/web/src/components/results.css`         | 287    | 240   |
+| `apps/web/src/components/clarity.test.tsx`    | 341    | 302   |
+| `e2e/playColumns.spec.ts`                     | 341    | 363   |
+| `e2e/acceptance/kitSweepParts.ts`             | 60     | 51    |
+
+Every source file is within 300 lines.
+
+### GitHub
+
+One round: CI, CodeQL and the three-part Sweep on this piece's head; the results are added in the next docs commit.
+
 ## 2026-12-08, later: old preset speeds, the server's landing time, kit v0.57.0 and the player figure (PR #99, merged)
 
 PR #99 is merged into master. Nothing on the VPS, no release, no tag: v1.3.0 and the server update come after the new website is live.

@@ -29,6 +29,7 @@ const DEV_MARKERS = [
   'dev/demo-league',
   'Jump ahead',
   'Test a match',
+  'Start the demo match',
   '127.0.0.1:3900',
   '/dev/time-travel',
 ];

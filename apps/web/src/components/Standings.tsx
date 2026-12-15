@@ -12,30 +12,26 @@
  *                 named tab stop (WCAG 2.1.1). With `onFollow` (out player or spectator, D24)
  *                 names of players still in are buttons, else links to profiles (`profileHref`).
  *                 With `showMoves` a row that moved up since the draw before wears a "▲"
- *                 (./useRankMoves).
+ *                 (./useRankMoves). The panel tells the stylesheet the least widths of a name and
+ *                 of the points (`--name-floor`, `--note-floor`, from all players): which names
+ *                 and figures are listed changes from draw to draw, the column must not.
  * Depends on:     react, @seasonal/kit/react (useScrollHint), ./RankRow, ./useRankMoves, ../playback, ../shell/session (useScreens),
- *                 ../types,
+ *                 ./useOwnRowPinned, ../types,
  *                 ./matchSide.css
  * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23, D24), docs/spec/15-implementation-plan.md WP-08
  */
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { CountUp } from './CountUp.js';
-import { GroupLabel, RankRow, type ProfileHref } from './RankRow.js';
+import { GroupLabel, noteFloor, RankRow, type ProfileHref } from './RankRow.js';
+import { useOwnRowPinned } from './useOwnRowPinned.js';
 import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
 import './matchSide.css';
 import { useScreens } from '../shell/session.js';
-import { useScrollHint } from '@seasonal/kit/react';
+import { useScrollHint, useWholeRows } from '@seasonal/kit/react';
 
 interface StandingsProps {
   readonly result: QuickTestResult;
@@ -60,8 +56,9 @@ export function Standings(props: StandingsProps): ReactElement {
   const shown = view.standings.filter((p, i) => i < rows || p.isOwner);
   const firstOut = shown.findIndex((p) => p.eliminated);
   const own = shown.find((p) => p.isOwner);
-  const { list, pinned } = useOwnRowOutOfView();
+  const { list, pinned } = useOwnRowPinned();
   useScrollHint(list);
+  useWholeRows(list);
   const row = (player: PlayerView, pin = false) => (
     <PlayerRow
       key={player.accountId}
@@ -72,11 +69,15 @@ export function Standings(props: StandingsProps): ReactElement {
       onFollow={onFollow}
       href={profileHref?.(player.accountId) ?? null}
       pinned={pin}
-      moved={showMoves && moved.has(player.accountId)}
+      moved={showMoves ? moved.has(player.accountId) : undefined}
     />
   );
   return (
-    <section className="sk-panel sk-panel--bare standings-panel" data-testid="standings-panel">
+    <section
+      className="sk-panel sk-panel--bare standings-panel"
+      data-testid="standings-panel"
+      style={rowFloors(view.standings)}
+    >
       <h3 className="sk-caption">Standings</h3>
       {/* The rows scroll inside the panel: a list with a name and a tab stop, so a keyboard can
           scroll it (WCAG 2.1.1); a region role would take the rows out of the list. */}
@@ -104,33 +105,17 @@ export function Standings(props: StandingsProps): ReactElement {
   );
 }
 
-// Whether the viewer's row lies outside the visible part of the scrolling list.
-function useOwnRowOutOfView(): {
-  readonly list: RefObject<HTMLOListElement | null>;
-  readonly pinned: boolean;
-} {
-  const list = useRef<HTMLOListElement>(null);
-  const [pinned, setPinned] = useState(false);
-  useEffect(() => {
-    const root = list.current;
-    const target = root?.querySelector('.rank-row.is-own');
-    // Test DOMs (jsdom) have no IntersectionObserver; every browser has.
-    if (root == null || target == null || typeof IntersectionObserver === 'undefined') {
-      setPinned(false);
-      return undefined;
-    }
-    const watch = new IntersectionObserver(
-      ([entry]) => {
-        setPinned((entry?.intersectionRatio ?? 1) < 0.99);
-      },
-      { root, threshold: [0, 0.99, 1] },
-    );
-    watch.observe(target);
-    return () => {
-      watch.disconnect();
-    };
-  });
-  return { list, pinned };
+// A letter's room in em: the demo match's names take 0.57 a letter.
+const EM_PER_LETTER = 0.6;
+
+// The least widths of a name (the wide screens' standings, ../game/widePanels.css) and of the
+// points (./results.css), from all players: the longest name and the highest points.
+function rowFloors(players: readonly PlayerView[]): CSSProperties {
+  const longest = Math.max(0, ...players.map((p) => p.accountId.length));
+  return {
+    '--name-floor': `${(longest * EM_PER_LETTER).toFixed(1)}em`,
+    '--note-floor': noteFloor(players.map((p) => p.points)),
+  } as CSSProperties;
 }
 
 interface RowProps {
@@ -143,7 +128,7 @@ interface RowProps {
   readonly href: string | null;
   // The copy of the viewer's row in the strip below the list.
   readonly pinned: boolean;
-  readonly moved: boolean;
+  readonly moved: boolean | undefined;
 }
 
 // The row's note and whether it already says "out": in the final an out row names its cut and

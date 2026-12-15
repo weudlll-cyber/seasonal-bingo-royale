@@ -3,7 +3,8 @@
  * @module web
  * @brief  Read-only 5×5 card with per-cell mark state (WP-08).
  *
- * Responsibility: lay out a card under its B I N G O letters with season cells and
+ * Responsibility: lay out a card under its B I N G O letters (none on a watched card, whose
+ *                 column colours are on its balls; decision of 2026-12-08) with season cells and
  *                 marks as the server reported them; used for bot cards when the owner plays without a card,
  *                 and for the cards a player out or a spectator watches (D24), with a heading of
  *                 their own and the cell size of the surrounding card look (--cell-size). A cell
@@ -25,9 +26,17 @@ interface CardGridProps {
   readonly marks: readonly boolean[];
   // Shown above the grid instead of the name.
   readonly heading?: ReactNode;
+  // The B I N G O row above the numbers (default shown).
+  readonly letters?: boolean;
 }
 
-export function CardGrid({ accountId, card, marks, heading }: CardGridProps): ReactElement {
+export function CardGrid({
+  accountId,
+  card,
+  marks,
+  heading,
+  letters = true,
+}: CardGridProps): ReactElement {
   return (
     <div style={{ display: 'grid', gap: '0.25rem' }}>
       {heading ?? <strong>{accountId}</strong>}
@@ -38,7 +47,7 @@ export function CardGrid({ accountId, card, marks, heading }: CardGridProps): Re
           gap: '2px',
         }}
       >
-        <BingoHeader />
+        {letters ? <BingoHeader /> : null}
         {card.cells.map((_cell, i) => (
           <div
             key={i}

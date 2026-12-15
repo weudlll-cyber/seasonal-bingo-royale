@@ -6,9 +6,9 @@
  *
  * Responsibility: look at one screen with the kit's `sweep`: its default walk (K128, K129) and Bingo's
  *                 `edges` (the owner's window and one size just below every width and height
- *                 where Bingo's layout switches, K129); the kit's probe, told what is meant (the sizes that
- *                 follow their component, the 42 px cells of K18, the development badge over the
- *                 test page's text); axe (WCAG 2 A and AA; the website's
+ *                 where the layout switches: the kit's switch points, K129, K155); the kit's probe,
+ *                 told what is meant (the sizes that follow their component, the development
+ *                 badge over the test page's text); axe (WCAG 2 A and AA; the website's
  *                 chat page in its frame left out), Bingo's text floor and overlap check
  *                 (./fitProbe), and on a match screen or a lobby in a desktop window at 16 px that
  *                 neither the page nor the game area scrolls (K127). The owner's floors: the
@@ -19,7 +19,8 @@
  *                 as they are (the kit's axe waits out a fade, v0.47.0). Findings go to reports/logs/<tag>-kit-sweep.log, one a
  *                 line, so one run sees every screen. A re-check after a fix is narrowed:
  *                 SBR_SWEEP_SCREENS names the screens, SBR_SWEEP_SIZES the sizes (light only),
- *                 SBR_SWEEP_FONTS the root fonts, SBR_SWEEP_CHECKS the kit's `checks`
+ *                 SBR_SWEEP_FONTS the root fonts, SBR_SWEEP_DPR the pixel ratio of the
+ *                 browser contexts, SBR_SWEEP_CHECKS the kit's `checks`
  *                 (probe, floors, axe, contrast: "probe,floors,axe" for a size or spacing fix,
  *                 "contrast" for a colour fix; Bingo's own rules ride on axe). With
  *                 SBR_SCAN=1 a screen is only scanned for boxes that scroll (./scrollScan).
@@ -46,7 +47,7 @@ import {
 import { REPO_ROOT } from '../devStack.js';
 import { ARENA_MOTION } from './arenaMotion.js';
 import { probe } from './fitProbe.js';
-import { TARGETS, TEXT_SIZES } from './kitSweepParts.js';
+import { TEXT_SIZES } from './kitSweepParts.js';
 import { SCAN, scanScreen } from './scrollScan.js';
 
 const sizeOf = (name: string): Size => {
@@ -55,11 +56,11 @@ const sizeOf = (name: string): Size => {
 };
 
 // The owner's window (1920×1080 at 150 % without the browser's bars) and one size just below
-// each switch of Bingo's layout (the tighter side, K129): the desktop layout from 960 wide, the
-// phone rules up to 640 and 480, the chat strip's height under 760 and the header's account chip
-// under 1600 (kit).
+// each switch of the layout (the tighter side, K129), all the kit's since K155 (2026-12-08): the
+// desktop view from 900 wide and the header's account chip under 1600. The chat strip's height
+// has no step at 760 px any more (one property at every height, kit v0.58.0, K159).
 const OWNER = sizeOf('1278x629');
-const EDGES = [OWNER, ...['480x844', '640x844', '959x600', '1280x759', '1599x950'].map(sizeOf)];
+const EDGES = [OWNER, ...['899x600', '1599x950'].map(sizeOf)];
 
 const listOf = (name: string): string[] | null => {
   const value = process.env[name];
@@ -68,6 +69,9 @@ const listOf = (name: string): string[] | null => {
 const ONLY_SCREENS = listOf('SBR_SWEEP_SCREENS');
 const ONLY_SIZES = listOf('SBR_SWEEP_SIZES')?.map(sizeOf) ?? null;
 const FONTS = listOf('SBR_SWEEP_FONTS')?.map(Number);
+// The pixel ratio of the audit's browser contexts: 1.5 for the owner's Windows 150 % windows
+// (1280x630 and 1279x663; the kit's must-fit windows, v0.60.0), else 1.
+export const SWEEP_DPR = Number(process.env['SBR_SWEEP_DPR'] ?? 1);
 const CHECKS = listOf('SBR_SWEEP_CHECKS') as Check[] | null;
 const LOG = path.join(
   REPO_ROOT,
@@ -103,9 +107,10 @@ const FITS = /waiting-room|royale|classic|round|spectator|interlude|results/;
 // Such a screen in a desktop window at 16 px: neither the page nor the game area scrolls; the
 // lobby's game area may, its page never (owner decision of 2026-12-06).
 async function scrollLines(page: Page, screen: string): Promise<string[]> {
-  const width = page.viewportSize()?.width ?? 0;
+  const { width = 0, height = 0 } = page.viewportSize() ?? {};
   const lobby = /^website-.*lobby/.test(screen);
-  if (width < 960 || !(FITS.test(screen) || lobby)) return [];
+  // The kit's desktop view (useDockView): 900 wide and landscape.
+  if (width < 900 || height > width || !(FITS.test(screen) || lobby)) return [];
   const scrolls = await page.evaluate(() => {
     if (getComputedStyle(document.documentElement).fontSize !== '16px') return [];
     const over = (el: Element | null, name: string) =>
@@ -254,7 +259,6 @@ export async function kitLooks(
     const looks = await sweep(page, [named], {
       axe: finderOf(screen),
       intendedTextSizes: TEXT_SIZES,
-      intendedTargets: TARGETS,
       ...(ONLY_SIZES === null ? { edges: EDGES } : { sizes: ONLY_SIZES, themes: ['light'] }),
       ...(FONTS === undefined ? {} : { fonts: FONTS }),
       ...(CHECKS === null ? {} : { checks: CHECKS }),

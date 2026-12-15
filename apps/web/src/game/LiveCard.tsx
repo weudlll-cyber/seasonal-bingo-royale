@@ -38,6 +38,7 @@ interface LiveCardProps {
 
 // The line under the card before the first tap.
 const HINT = 'Tap a drawn number on your card.';
+const OVER = 'Round over — no more taps';
 
 // The answer to a tap, naming the number ("Marked G 52"); a refusal in plain words, except where
 // the card already shows the mark (the missed-number rule marked it first): then it says so.
@@ -64,7 +65,7 @@ export function LiveCard(props: LiveCardProps): ReactElement {
     const c = card.cells[cell];
     if (!canTap || c === undefined || c.kind === 'free' || marks[cell] === true) return;
     if (roundOver) {
-      setFeedback('Round over — no more taps');
+      setFeedback(OVER);
       return;
     }
     if (!draws.includes(c.value)) {
@@ -97,7 +98,8 @@ export function LiveCard(props: LiveCardProps): ReactElement {
           // A very low phone shows no hint, only the answers to taps (./liveCard.css).
           data-hint={feedback === HINT ? '' : undefined}
         >
-          {feedback}
+          {/* In a pause the hint would ask for a tap the card refuses. */}
+          {roundOver && feedback === HINT ? OVER : feedback}
         </p>
       ) : null}
     </section>

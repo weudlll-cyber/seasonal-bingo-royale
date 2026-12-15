@@ -1,7 +1,7 @@
 /**
  * @file   e2e/previewGame.mjs
  * @module e2e
- * @brief  The game in website mode on port 3902 for the local preview (`pnpm preview:game-website`).
+ * @brief  The game in website mode on port 3903 for the local preview (`pnpm preview:game-website`).
  *
  * Responsibility: starts `pnpm --filter @sbr/server start` with the preview's settings
  *                 (./previewConfig.mjs) and stays in front of it until it ends or is stopped. The

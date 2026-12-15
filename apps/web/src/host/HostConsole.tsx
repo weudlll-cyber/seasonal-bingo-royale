@@ -18,7 +18,7 @@
  *                 the newest draw at its landing, 01 §6), ./AbortMatch,
  *                 ./HostDrawControls, ./HostLobby, ./JumpAhead (development only),
  *                 ./StartNextRound, ./WideConsole, ./host.css, ../shell/router,
- *                 ../shell/sharedCall, ../useWideScreen
+ *                 ../shell/sharedCall, @seasonal/kit/react (useDockView)
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/05-api-design.md §3; docs/spec/11-admin-panel.md §3.2; docs/spec/01-game-design.md §5
  */
@@ -29,7 +29,7 @@ import { FinalPlacement } from '../components/FinalPlacement.js';
 import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { TestMark } from '../components/TestMark.js';
-import { ScrollBox } from '@seasonal/kit/react';
+import { ScrollBox, useDockView } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
 import { BallAndNumbers } from '../game/MatchScreen.js';
@@ -49,7 +49,6 @@ import { AbortMatch } from './AbortMatch.js';
 import { HostLobby } from './HostLobby.js';
 import { StartNextRound } from './StartNextRound.js';
 import { WideConsole } from './WideConsole.js';
-import { useWideScreen } from '../useWideScreen.js';
 
 // Development only (time travel): a production build replaces import.meta.env.DEV with false
 // and leaves the module out.
@@ -59,7 +58,7 @@ const JumpAhead = import.meta.env.DEV
 
 export function HostConsole({ code }: { readonly code: string }): ReactElement {
   const { live, error } = useLiveMatch(code);
-  const wide = useWideScreen();
+  const wide = useDockView() === 'desktop';
   // The newest draw reaches everything but the ball when its ball has landed, as on a
   // player's screen (../game/useLanding, 01 §6).
   const { view, ball } = useLiveLanding(live);
@@ -92,9 +91,9 @@ function NarrowConsole({
   readonly ball: BallFeed;
 }): ReactElement {
   return (
-    // fit-window: while the match runs the console fills the window below the top bar.
+    // fit-window: while the match is open or runs the console fills the window below the top bar.
     <div
-      className={`sbr-stack host-console${live.match.status === 'running' ? ' fit-window' : ''}`}
+      className={`sbr-stack host-console${live.match.status === 'running' || live.match.status === 'lobby' ? ' fit-window' : ''}`}
       data-testid="host-console"
       data-seq={live.seq}
     >
@@ -180,8 +179,10 @@ function HostLive({
       ) : null}
       {/* Ball, drawn numbers and the newest lines beside the controls; the standings in
           a bounded panel beside both (host.css). */}
-      <section className="host-play">
-        <BallAndNumbers result={result} view={view} ball={ball} />
+      {/* The arena's look, as on every other screen: without it the ball was amber for every letter
+          and the numbers plain chips (played match of 2026-12-14). */}
+      <section className="host-play arena-look">
+        <BallAndNumbers result={result} view={view} ball={ball} match={live.match} />
       </section>
       <ScrollBox as="section" className="host-controls">
         <FinalNotice result={result} view={view} />

@@ -4,20 +4,21 @@
  * @brief  Layout of the player client: the main column under the top bar.
  *
  * Responsibility: a centred main column under the top bar (the kit's header, its look
- *                 ./header.css). On desktop a live screen (.fit-window: the arena, the running
- *                 host console) fills the window below the bar exactly, so the page does not
- *                 scroll during a round; the `page` container the match screens' desktop layouts
- *                 ask (a large font stacks them). The docked chat strip's low height (150 px, the
- *                 kit's token). The maintenance page and banner. Colours come from @sbr/ui.
- * Used by:        ./AppShell; the `page` container: ../host/hostLobby.css
+ *                 ./header.css). On the kit's desktop view (`data-sk-view`, ./AppShell) a live
+ *                 screen (.fit-window: the arena, the running host console) fills the window
+ *                 below the bar exactly, so the page does not scroll during a round. The docked
+ *                 chat strip's height (150 px, the kit's property). The maintenance page and
+ *                 banner. Colours come from @sbr/ui.
+ * Used by:        ./AppShell
  * Spec:           docs/spec/01-game-design.md §13
  */
 
-/* The docked chat strip in a desktop window under 760 px high is 150 px (owner decision of
-   2026-12-06; the kit's token, kit v0.54.0, K142, 100 to 190 allowed). The kit's call slot and
-   the dock's reserve read it themselves; Bingo does not call `callSlot` of its own. */
+/* The docked chat strip is 150 px at every desktop height (owner decision of 2026-12-06, the
+   kit's property since v0.58.0, K159: 100 to 190 allowed, settable per screen; the final result
+   sets its own, ./dock.css). The kit's call slot and the dock's reserve read it themselves;
+   Bingo does not call `callSlot` of its own. */
 :root {
-  --sk-dock-low-height: 150px;
+  --sk-dock-strip-height: 150px;
 }
 
 /* The page column keeps its width whether or not the page needs a scrollbar. Only with
@@ -39,39 +40,27 @@
 /* A live screen fills the window below the top bar (PLAYER-CLARITY): the page is one window
    high, the main column takes what the bar leaves, and the screen takes the column; panels
    inside scroll on their own. Wider than the reading column, so large windows give the cards
-   room. */
-@media (min-width: 960px) {
-  #root:has(.fit-window) {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-  }
+   room. On the kit's desktop view (`useDockView`, marked on the root by ./AppShell) only;
+   the kit's visible height where the kit gives one (K155 of 2026-12-08). */
+:root[data-sk-view='desktop'] #root:has(.fit-window) {
+  display: flex;
+  flex-direction: column;
+  height: var(--sk-visible-height, 100dvh);
+}
 
-  #root:has(.fit-window) > .shell-main {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-    max-width: 96rem;
-    padding-top: var(--sk-space-2);
-    padding-bottom: var(--sk-space-2);
-  }
+:root[data-sk-view='desktop'] #root:has(.fit-window) > .shell-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-width: 96rem;
+  padding-top: var(--sk-space-2);
+  padding-bottom: var(--sk-space-2);
+}
 
-  /* The match screens' desktop layouts ask this width in root-font steps, not the window's
-     pixels: `@container page (min-width: 48rem)` is a desktop whose page is wide enough for
-     columns at the reader's font (48 rem: 768 px at 16, 1536 px at 32). Narrower, at a large
-     font, they stack as on a phone and the page or the game area scrolls (owner decisions of
-     2026-11-20 and 2026-11-26). Defined from 960 px only, so no phone matches it. */
-  .shell-main {
-    container: page / inline-size;
-  }
-
-  @container page (min-width: 48rem) {
-    #root:has(.fit-window) .fit-window {
-      flex: 1 1 auto;
-      min-height: 0;
-    }
-  }
+:root[data-sk-view='desktop'] #root:has(.fit-window) .fit-window {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* Headings in the kit's sizes, never the browser's own (kit text sizes, 2026-11-28); a

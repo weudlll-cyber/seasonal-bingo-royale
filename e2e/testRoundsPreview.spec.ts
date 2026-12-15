@@ -10,12 +10,14 @@
  *                 the leaderboard; the admin deletes it and nobody sees it any more.
  *                 Run with `pnpm e2e:preview` (./preview.config) against `pnpm preview`; it starts
  *                 nothing itself.
- * Depends on:     @playwright/test, ./preview.config
+ * Depends on:     @playwright/test, ./ownPorts.mjs, ./preview.config
  * Spec:           docs/concepts/kit-adoption.md §19; docs/spec/12-testing-strategy.md §4
  */
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 
-const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? 'http://127.0.0.1:4490';
+import { SITE_ORIGIN } from './ownPorts.mjs';
+
+const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
 const GAME = `${ORIGIN}/games/bingo/`;
 const API = `${GAME}api/v1`;
 const ADMIN = 1001;

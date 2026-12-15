@@ -44,8 +44,11 @@ export const AREAS: readonly Area[] = [
 // What no browser spec reads.
 const NONE =
   /^(docs\/|ops\/|load\/|e2e\/acceptance\/|reports\/|e2e\/sweep\.config\.ts$|\.github\/workflows\/sweep\.yml$)|\.md$|\.(test|spec)\.tsx?$|\/test\//;
+// The played match runs by its own config (`pnpm play`) and nightly workflow, never here.
+const PLAY = /^(e2e\/play\.(spec|config)\.ts|\.github\/workflows\/play\.yml)$/;
 
 function specsOf(file: string): readonly string[] | 'all' {
+  if (PLAY.test(file)) return [];
   const spec = /^e2e\/([^/]+\.spec\.ts)$/.exec(file)?.[1];
   if (spec !== undefined) return [spec];
   if (NONE.test(file)) return [];

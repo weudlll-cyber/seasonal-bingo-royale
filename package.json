@@ -8,6 +8,13 @@
   "engines": {
     "node": ">=22"
   },
+  "seasonalKit": {
+    "game": "bingo",
+    "port": 5392,
+    "previewPort": 4491,
+    "gamePort": 3903,
+    "folder": "sbr-review/play-latest"
+  },
   "scripts": {
     "dev": "pnpm --parallel --filter @sbr/server --filter @sbr/web run dev",
     "lint": "eslint . --max-warnings 0",
@@ -21,6 +28,7 @@
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "e2e:quiet": "playwright test -c e2e/playwright.config.ts --reporter=dot",
     "sweep": "playwright test -c e2e/sweep.config.ts",
+    "play": "playwright test -c e2e/play.config.ts",
     "build": "pnpm --filter @sbr/web build",
     "compare": "playwright test -c e2e/compare.config.ts",
     "e2e:preview": "playwright test -c e2e/preview.config.ts",
@@ -36,7 +44,7 @@
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.64.1",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.57.0",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.64.0",
     "@sbr/contracts": "workspace:*",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",

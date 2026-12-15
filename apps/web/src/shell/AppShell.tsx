@@ -11,14 +11,17 @@
  *                 match and console sit in the website's chat dock (./DockedChat). While the website
  *                 shows the game as "Coming soon" and the session may not test, the kit's notice
  *                 stands in place of the game (K139). The dev-only "Test a match" page (../App)
- *                 loads on demand, out of production builds.
- * Depends on:     react, @seasonal/kit/react (TestersOnlyNotice), ./Header, ./router, ./session, ./Maintenance, ./useMaintenance,
+ *                 loads on demand, out of production builds. The kit's one choice of layout
+ *                 (`useDockView`: desktop from 900 px in landscape, else phone) marks itself on the
+ *                 root as `data-sk-view` while a component reads it (kit v0.58.0, K164); the shell
+ *                 reads it, so the stylesheets switch where the kit does (K155).
+ * Depends on:     react, @seasonal/kit/react (TestersOnlyNotice, useDockView), ./Header, ./router, ./session, ./Maintenance, ./useMaintenance,
  *                 ./DockedChat, ../App (lazy, development only), ../admin/AdminArea, ../game/*,
  *                 ../host/*, ../account/*, ../league/*, ./shell.css
  * Used by:        ../main
  * Spec:           docs/spec/01-game-design.md §10, §13; docs/spec/05-api-design.md §2.1, §2.2, §2.4
  */
-import { TestersOnlyNotice } from '@seasonal/kit/react';
+import { TestersOnlyNotice, useDockView } from '@seasonal/kit/react';
 import { lazy, Suspense, type ReactElement } from 'react';
 
 import { AdminArea } from '../admin/AdminArea.js';
@@ -57,6 +60,8 @@ export function AppShell({ dev }: { readonly dev: boolean }): ReactElement {
   // "Coming soon" (K139): someone who may not test sees the kit's notice in place of the game.
   const closed = useSession().session?.testRounds?.mayEnter === false;
   const screen = <MaintainedScreen route={route} dev={dev} maintenance={maintenance} />;
+  // Reading the kit's view marks `<html data-sk-view>` for the stylesheets (K155, K164).
+  useDockView();
   return (
     <MaintenanceContext.Provider value={maintenance}>
       <Header route={route} dev={dev} />

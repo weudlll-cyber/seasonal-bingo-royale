@@ -20,7 +20,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 
 import { BingoHeader } from './BingoHeader.js';
-import { CellFace, cellBoxStyle, seasonOfCell } from './CellFace.js';
+import { CellFace, cellBoxStyle, isUndealt, seasonOfCell } from './CellFace.js';
 import {
   autoMarkMissed,
   feedbackText,
@@ -79,7 +79,10 @@ export function OwnerCard(props: OwnerCardProps): ReactElement {
         </p>
       ) : null}
       <p className="live-card-feedback" data-testid="owner-feedback" role="status">
-        {manualMode ? feedbackText(manual.feedback) : 'Marking: numbers are marked for you'}
+        {/* In a pause the hint would ask for a tap the card refuses. */}
+        {manualMode
+          ? feedbackText(manual.feedback ?? (roundOver ? { kind: 'roundOver' } : null))
+          : 'Marking: numbers are marked for you'}
       </p>
     </div>
   );
@@ -131,7 +134,8 @@ function useAutoMarker({ enabled, manual, setManual, card, drawTimes, rules }: M
 
 // Screen-reader name of a cell: "G 52", the season of a symbol cell, or "free".
 function cellName(cell: Card['cells'][number]): string {
-  return cell.kind === 'free' ? 'free' : ballLabel(cell.value);
+  if (cell.kind === 'free') return 'free';
+  return isUndealt(cell) ? 'no number yet' : ballLabel(cell.value);
 }
 
 interface TapGridProps {

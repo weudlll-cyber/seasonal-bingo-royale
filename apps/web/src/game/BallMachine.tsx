@@ -83,7 +83,9 @@ function Stand(): ReactElement {
   return (
     <g>
       <ellipse cx="170" cy="206" rx="158" ry="5.5" fill="url(#bm-shadow)" />
-      <path d="M8 84 Q-4 142 32 180" className="bm-leg" />
+      {/* The left leg's control point lies inside the viewBox (x 0, not -4): the browser bounds a path by
+          its control points, and a drawing past its box counts as a cut root in the kit's probe. */}
+      <path d="M8 84 Q0 142 32 180" className="bm-leg" />
       <path d="M172 84 Q184 142 148 180" className="bm-leg" />
       <rect x="2" y="78" width="9" height="12" rx="3" fill="url(#bm-steel)" />
       <rect x="169" y="78" width="9" height="12" rx="3" fill="url(#bm-steel)" />
@@ -193,7 +195,9 @@ export function BallMachine({
       data-testid="ball-machine"
     >
       <Defs />
-      <ellipse cx="150" cy="100" rx="150" ry="104" fill="url(#bm-glow)" />
+      {/* The stage glow lies inside the viewBox (top edge at 0, not 4 units above it): no part of
+          the drawing reaches past its box, which the kit's probe counts as a cut root. */}
+      <ellipse cx="150" cy="100" rx="150" ry="100" fill="url(#bm-glow)" />
       <Stand />
       <Drum balls={balls} spokes={spokes} />
       <Tube />

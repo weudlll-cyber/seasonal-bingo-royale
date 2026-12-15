@@ -7,8 +7,8 @@
  * Responsibility: the one head row (./MatchHead) with its settings link, the slim notice strips,
  *                 the recap in its compact form (./Interlude), the patterns' line, the status's
  *                 season marks, and the "Whole match log" link with the sheet it opens
- *                 (../components/MatchLogLink). Kit tokens only; the sizes follow the fit's
- *                 scale (./wide.css; the log's sheet over the screen does not).
+ *                 (../components/MatchLogLink). Kit tokens only; the sizes follow the screen's
+ *                 unit (./wideBase.css; the log's sheet over the screen does not).
  * Used by:        ./wide.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
@@ -132,9 +132,15 @@
 .notice-strip {
   display: block;
   margin: 0;
-  padding: calc(var(--fit, 1) * 0.25rem) var(--sk-space-2);
+  padding: var(--w-gap) var(--sk-space-2);
   font-size: var(--sk-fit-font-size-body);
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* The cut's and the final's lines stand bare: no inner edge at the sides, so they start where the
+   headings under them start. (The desktop box of ../components/results.css has the edge.) */
+:root[data-sk-view='desktop'] .notice-strip.cut-screen {
+  padding-inline: 0;
 }
 
 .notice-strip :is(p, strong) {
@@ -155,7 +161,7 @@
 }
 
 .interlude--compact {
-  gap: calc(var(--fit, 1) * 0.25rem);
+  gap: var(--w-gap);
 }
 
 .interlude--compact .interlude-head {
@@ -168,8 +174,50 @@
 }
 
 .interlude--compact .rank-row {
-  min-height: max(var(--sk-floor-row), calc(var(--fit, 1) * 1.5rem));
+  min-height: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
   padding-block: 0;
+}
+
+/* The standings' least widths for the name and the points come from all players
+   (../components/Standings.tsx): the listed names and figures change from draw to draw, and a
+   column that followed them grew after the fit, past the arena (played match of 2026-12-14). */
+.wide .wide-col .standings-panel .rank-name {
+  min-width: var(--name-floor, 0);
+}
+
+.wide .wide-col .standings-panel .rank-note {
+  min-width: var(--note-floor, 0);
+}
+
+/* Between rounds the three columns can lack room with the fit at its floor (1024x663, long names:
+   the standings stood past the window). There a standings name gives way like the recap's: it
+   keeps at least its first 10 characters, and grows with the window to its full length, which it
+   has from about 1150 px on (the whole name is its title). */
+.wide-grid--pause .wide-col .standings-panel .rank-name {
+  --name-room: max(11ch, calc(50vw - 390px));
+
+  min-width: min(var(--name-floor, 0px), var(--name-room));
+  max-width: var(--name-room);
+  overflow-x: clip;
+  text-overflow: ellipsis;
+}
+
+/* A watcher's names are buttons: a flex box's text takes no "…", a block's does, at the same
+   height. */
+.wide-grid--pause .wide-col .standings-panel button.rank-name {
+  display: block;
+  line-height: var(--sk-min-target);
+}
+
+/* Where the columns lack room, a recap name ends in "…" and keeps at least its first 10
+   characters (owner rule of 2026-12-14; the whole name is its title): the row stays one line. */
+.interlude--compact .rank-name {
+  flex: 1 1 0;
+  /* Ten characters and the ellipsis. */
+  min-width: 11ch;
+  contain: inline-size;
+  overflow-x: clip;
+  text-overflow: ellipsis;
 }
 
 /* The final placement: plain rows, a thin divider between them, no grey box per row. */
@@ -203,56 +251,6 @@
   display: flex;
   flex: none;
   gap: var(--sk-space-1);
-}
-
-/* Every card in one place: the box keeps the tallest card's height. */
-.interlude-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.interlude-cards > .interlude-card {
-  grid-area: 1 / 1;
-  min-height: 0;
-}
-
-.interlude-cards > [data-current='false'] {
-  visibility: hidden;
-}
-
-.interlude--compact p {
-  margin: 0;
-}
-
-.interlude-dots {
-  display: flex;
-  justify-content: center;
-  gap: var(--sk-space-1);
-}
-
-.interlude-dots > [aria-hidden] {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--sk-color-border-strong);
-}
-
-.interlude-dots > .is-current {
-  background: var(--sk-color-text);
-}
-
-.patterns-line {
-  margin: 0;
-  overflow: hidden;
-  font-size: var(--sk-fit-font-size-small);
-  white-space: nowrap;
-}
-
-/* In a low window the line does not fit under the recap. */
-@media (max-height: 619px) {
-  .patterns-line {
-    display: none;
-  }
 }
 
 .season-marks {

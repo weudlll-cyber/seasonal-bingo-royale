@@ -12,16 +12,16 @@
  *                 shown. It is a disclosure, open on a desktop and closed on a phone, so it never
  *                 pushes the Join button out of view there; a desktop shows it in a column beside
  *                 the players and Join (owner decision of 2026-11-25).
- * Depends on:     react, ../components/SeasonIcon, ../types, ../useDesktopWidth,
+ * Depends on:     react, ../components/SeasonIcon, ../types, @seasonal/kit/react (useDockView),
  *                 ./liveTypes, ./seasonText, ./seasonsOverview.css
  * Used by:        ./WaitingRoom
  * Spec:           docs/spec/01-game-design.md §8.2, §8.3, §13
  */
+import { useDockView } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { SEASON_MARK_SIZE, SeasonIcon } from '../components/SeasonIcon.js';
 import { SEASON_NAMES } from '../types.js';
-import { useDesktopWidth } from '../useDesktopWidth.js';
 import type { LiveState } from './liveTypes.js';
 import { seasonCompleteNote, seasonOverviewLine } from './seasonText.js';
 import './seasonsOverview.css';
@@ -31,7 +31,7 @@ export function SeasonsOverview({
 }: {
   readonly result: LiveState['view'];
 }): ReactElement | null {
-  const desktop = useDesktopWidth();
+  const desktop = useDockView() === 'desktop';
   if (result.gameType !== 'royale') return null;
   return (
     // `open` follows the width when it changes; a viewer's own toggle stays until then.

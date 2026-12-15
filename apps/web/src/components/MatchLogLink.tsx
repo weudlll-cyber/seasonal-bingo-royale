@@ -79,7 +79,13 @@ function LogSheet({
             Close
           </button>
         </header>
-        <ScrollBox className="log-sheet__lines" role="region" aria-label="Log lines" tabIndex={0}>
+        <ScrollBox
+          className="log-sheet__lines"
+          role="region"
+          aria-label="Log lines"
+          tabIndex={0}
+          wholeRows
+        >
           <div data-testid="match-log">
             <LogRounds banners={banners} />
           </div>

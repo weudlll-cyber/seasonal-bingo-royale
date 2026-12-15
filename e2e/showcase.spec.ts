@@ -62,7 +62,7 @@ test('showcase-32: three players share fourCorners on draw 53 (classicSeasons)',
     marking: 'auto',
   });
   await expect(page.getByTestId('prize-fourCorners')).toHaveText(
-    /^Four corners[\w-]+, [\w-]+, [\w-]+ · draw 53 \([^)]+\)$/,
+    /^Four corners[\w-]+, [\w-]+, [\w-]+ draw 53 \([^)]+\)$/,
   );
   await screenshot(page, info, 'showcase-32');
 });
@@ -78,6 +78,6 @@ test('showcase-273: fullCard only, decided on the last of 75 draws (classic)', a
     prizes: ['fullCard'],
   });
   await expect(page.getByTestId('stage-banner')).toContainText('draw 75 / 75');
-  await expect(page.getByTestId('prize-fullCard')).toContainText('· draw 75 (');
+  await expect(page.getByTestId('prize-fullCard')).toContainText('draw 75 (');
   await screenshot(page, info, 'showcase-273');
 });

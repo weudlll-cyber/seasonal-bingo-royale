@@ -11,7 +11,8 @@
  *                 final's closable notice (all start at 0, how it is won); standings groups with
  *                 the cut and points at that moment; only players still in can be followed;
  *                 watched cards (name, place, points, "1 to go"), the followed player alone with
- *                 "Back to the top 4", and a note when that player went out.
+ *                 "Back to the top 4", a note when that player went out, and no letter row on a
+ *                 watched card (2026-12-08).
  * Depends on:     @testing-library/react, ./PatternsPanel, ./RecentEvents, ./FinalNotice,
  *                 ./Standings, ../game/WatchCards, ../playback, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §7.5, §8.1, §13 (D23, D24)
@@ -213,17 +214,12 @@ describe('grouped standings (D23)', () => {
 
 describe('the standings rows (D24)', () => {
   it('keeps the own row in the strip below the list on one line: the out badge, the long text as its name', () => {
-    // The list has the own row out of view: the observer reports no part of it.
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        constructor(private readonly callback: (e: { intersectionRatio: number }[]) => void) {}
-        observe(): void {
-          this.callback([{ intersectionRatio: 0 }]);
-        }
-        disconnect(): void {}
-      },
-    );
+    // The list has the own row out of view: rows of 40 px in a list that shows none, with more
+    // content than it holds (a test's DOM lays nothing out).
+    const sizes = { offsetTop: 0, offsetHeight: 40, scrollHeight: 500 };
+    for (const [name, value] of Object.entries(sizes)) {
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => value });
+    }
     try {
       render(<Standings result={result} view={playbackAt(result, 13)} />);
       const pinned = screen.getByTestId('own-row-pinned');
@@ -233,7 +229,7 @@ describe('the standings rows (D24)', () => {
       );
       expect(pinned.textContent).toContain('10 pts');
     } finally {
-      vi.unstubAllGlobals();
+      for (const name of Object.keys(sizes)) Reflect.deleteProperty(HTMLElement.prototype, name);
     }
   });
 
@@ -246,6 +242,44 @@ describe('the standings rows (D24)', () => {
   });
 });
 
+// Only the top rows and the own one are listed, so which names and figures stand there changes
+// from draw to draw: the columns' least widths come from all players, or the panel would grow
+// after the fit (played match of 2026-12-14).
+describe("the standings' least widths", () => {
+  it('gives the names one least width, the longest of all players', () => {
+    const view = playbackAt(result, 11);
+    const floor = () =>
+      screen.getByTestId('standings-panel').style.getPropertyValue('--name-floor');
+    const named = (name: string) => ({
+      ...view,
+      standings: view.standings.map((p, i) => (i === 1 ? { ...p, accountId: name } : p)),
+    });
+    const { rerender } = render(
+      <Standings result={result} view={named('Demo_Gwendolyn_Ashbrooke')} />,
+    );
+    // 0.6 em a letter: a name's letters are narrower than a `ch`, which is a digit's width.
+    expect(floor()).toBe('14.4em');
+    // Without it the longest left is "owner-01".
+    rerender(<Standings result={result} view={named('bo')} />);
+    expect(floor()).toBe('4.8em');
+  });
+
+  // This font's digits are not all one width: the points take the room of their digit count.
+  it('gives the points one least width, by the digits of the highest', () => {
+    const view = playbackAt(result, 11);
+    const floor = () =>
+      screen.getByTestId('standings-panel').style.getPropertyValue('--note-floor');
+    const at = (points: number) => ({
+      ...view,
+      standings: view.standings.map((p, i) => (i === 0 ? { ...p, points } : { ...p, points: 0 })),
+    });
+    const { rerender } = render(<Standings result={result} view={at(40)} />);
+    expect(floor()).toBe('3.30em');
+    rerender(<Standings result={result} view={at(100)} />);
+    expect(floor()).toBe('3.95em');
+  });
+});
+
 describe('the watched cards (D24)', () => {
   const watch = {
     top: ['bot-02', 'bot-03'],
@@ -255,12 +289,18 @@ describe('the watched cards (D24)', () => {
   // In the final round both bots hold a card (round 2 deals them).
   const view = playbackAt(result, 15);
 
-  it('shows the best players still in with place, points and "1 to go"', () => {
+  // Owner decision of 2026-12-11: the head is place and name (the standings beside the cards show
+  // the points) and "1 to go" is a badge at its end, not a line of its own.
+  it('shows the best players still in with place, name and a "1 to go" badge, no points', () => {
     render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
     const best = screen.getByTestId('watch-card-bot-02');
-    expect(best.textContent).toContain('#1 bot-02');
+    expect(best.querySelector('.watch-who')?.textContent).toContain('#1');
+    expect(best.querySelector('.watch-head > .watch-name')?.textContent).toBe('bot-02');
+    expect(best.querySelector('.watch-head')?.getAttribute('title')).toBe('#1 bot-02');
     expect(best.textContent).toContain('1 to go: Full card');
-    expect(screen.getByTestId('watch-card-bot-03')).toBeTruthy();
+    expect(best.textContent).not.toContain('pts');
+    expect(best.querySelector('.watch-head > .watch-togo')).not.toBeNull();
+    expect(screen.getByTestId('watch-card-bot-03').querySelector('.watch-togo')).toBeNull();
   });
 
   // Owner decision of 2026-12-07: the cards follow the standings (#1 #2 top, #3 #4 below), no
@@ -301,41 +341,15 @@ describe('the watched cards (D24)', () => {
   });
 });
 
-// The sweep of 2026-12-08: a head that wrapped ("#1 Sweep_Player · 123 pts · 1 to go") pushed
-// two of the four cards out of sight. The cards keep room for a second head line only then.
-describe('the watched cards with a head that wraps (2026-12-08)', () => {
-  const watch = { top: ['bot-02', 'bot-03'], cards: {}, oneToGo: { 'bot-02': ['fullCard'] } };
-  const view = playbackAt(result, 15);
-
-  // jsdom has no layout: each head measures `headPx` high with 20 px lines.
-  const withHeads = (headPx: number): void => {
-    const real = window.getComputedStyle.bind(window);
-    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) =>
-      el instanceof HTMLElement && el.classList.contains('watch-head')
-        ? ({ lineHeight: '20px' } as CSSStyleDeclaration)
-        : real(el),
+// Decision of 2026-12-08: a watched card has no B I N G O row; its balls carry the column colours.
+describe('a watched card without its letter row (2026-12-08)', () => {
+  it('leaves out the letters and keeps the 25 coloured cells', () => {
+    const watch = { top: ['bot-02'], cards: {}, oneToGo: {} };
+    render(
+      <WatchCards watch={watch} view={playbackAt(result, 15)} followed={null} onBack={vi.fn()} />,
     );
-    // Everything else measures nothing, as in jsdom.
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-      this: Element,
-    ) {
-      return new DOMRect(0, 0, 200, this.classList.contains('watch-head') ? headPx : 0);
-    });
-  };
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('marks the cards when a head runs to two lines', () => {
-    withHeads(40);
-    render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
-    expect(screen.getByTestId('watch-cards').dataset['headLines']).toBe('2');
-  });
-
-  it('keeps the one-line size while every head is one line', () => {
-    withHeads(20);
-    render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
-    expect(screen.getByTestId('watch-cards').dataset['headLines']).toBe('1');
+    const card = screen.getByTestId('watch-card-bot-02');
+    expect(within(card).queryAllByTestId('bingo-letter')).toEqual([]);
+    expect(card.querySelectorAll('[data-tone]')).toHaveLength(25);
   });
 });

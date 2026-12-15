@@ -58,7 +58,7 @@ export function BallRain({ won }: { readonly won: boolean }): ReactElement | nul
   }, [phase]);
   if (phase !== 'rain') return null;
   return (
-    <div className="ball-rain" aria-hidden="true" data-testid="ball-rain">
+    <div className="ball-rain" aria-hidden="true" data-testid="ball-rain" data-sk-motion="">
       {BALLS.map((b) => (
         <span
           key={b.x}

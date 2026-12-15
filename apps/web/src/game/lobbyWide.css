@@ -7,7 +7,7 @@
  *                 list with its heading on the first row's line, a small "Open" and two rows in
  *                 sight; the match cards two in a row (more where the width allows): the title,
  *                 LIVE and the buttons, the chips, the rules in small type. The classes come
- *                 with ../useWideScreen, so phones and large fonts keep ./game.css's lobby.
+ *                 with the kit's desktop view (useDockView), so phones keep ./game.css's lobby.
  * Used by:        ./game.css (@import)
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
@@ -96,4 +96,31 @@
 
 .lobby--wide .lobby-item-rules {
   font-size: var(--sk-font-size-small);
+}
+
+/* The window holds the heading and "My matches"; the match cards scroll in their own box (owner
+   decision of 2026-12-11), which takes the height that is left and ends at a whole row of cards
+   (./LobbyScroll). */
+.sk-docked-main > .lobby--wide {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lobby--wide .lobby-scroll {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--sbr-gap-section);
+  min-height: 0;
+  overflow-y: auto;
+  /* The rows' visually hidden status texts are positioned: inside this box, they scroll with it
+     and do not add height to the window's own area. */
+  position: relative;
+}
+
+/* The rows keep their height; the box scrolls instead of squeezing them. */
+.lobby--wide .lobby-scroll > * {
+  flex: none;
 }

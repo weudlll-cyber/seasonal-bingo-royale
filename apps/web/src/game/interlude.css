@@ -5,7 +5,8 @@
  *
  * Responsibility: the layout of ./Interlude's cards, podium and step controls with design
  *                 tokens only, so both themes follow; motion comes from ../motion.css and
- *                 stops under prefers-reduced-motion.
+ *                 stops under prefers-reduced-motion. Every card stands in one place, the
+ *                 box as high as the tallest; the dots and the buttons in one row under it.
  * Used by:        ./Interlude
  * Spec:           docs/spec/01-game-design.md §7 (D20), §13
  */
@@ -76,4 +77,50 @@
 .interlude-countdown {
   margin-left: auto;
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* Every card in one place: the box keeps the tallest card's height. */
+.interlude-cards {
+  display: grid;
+}
+
+.interlude-cards > .interlude-card {
+  grid-area: 1 / 1;
+  /* A short card starts under its title: centred in the tallest card's room it floated, with a
+     wide blank between the title and its rows (played match of 2026-12-14). */
+  align-content: start;
+  min-height: 0;
+}
+
+.interlude-cards > [data-current='false'] {
+  visibility: hidden;
+}
+
+.interlude--compact p {
+  margin: 0;
+}
+
+/* The dots and the buttons in one row under the cards. */
+.interlude-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-1);
+}
+
+.interlude-dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--sk-space-1);
+}
+
+.interlude-dots > [aria-hidden] {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--sk-color-border-strong);
+}
+
+.interlude-dots > .is-current {
+  background: var(--sk-color-text);
 }

@@ -8,7 +8,7 @@
 #                 (an older install gets its database roles, the env file kept for a rollback; the
 #                 roles; the recovery key once, K20; the website's route file), the roles after a
 #                 rollback's restore, status lines, usage, the route file for an uninstall; and the
-#                 verbs admin, maintenance and loadcheck. The backup's settings: ./backup.sh.
+#                 verbs admin, maintenance, route and loadcheck. The backup's settings: ./backup.sh.
 # Depends on:     ./common.sh, ./config.sh, ./website.sh, ./websiteApply.sh, ./loadcheck.sh,
 #                 ../kit/lib/admin.sh (sk_admin_confirm), Docker Compose
 # Used by:        ops/sbr
@@ -104,6 +104,8 @@ game_usage() {
   admin create-super             create the first admin account (standalone only)
   admin reset-2fa <name>         an admin who lost the authenticator enrols again at the next sign-in
   maintenance on ["reason"]|off  no new matches while on (players see the page and reason)
+  route                          website installs: the route file written again by this version,
+                                 the website's proxy reloaded and checked (run after an update)
   loadcheck [--players 200] [--spectators 50] [--minutes 10] [--cpuset CPUS]
                                  one measured royale with temporary accounts (refused while
                                  players play, or are signed in with maintenance off)
@@ -165,6 +167,19 @@ game_cmd_maintenance() {
     off) compose "$1" exec -T app rm -f /data/maintenance && info "maintenance off" ;;
     *) die "usage: sbr maintenance on [\"reason for players\"] | off" ;;
   esac
+}
+
+# route: the website's route file written again by this (the installed) version's scripts, the
+# website's proxy checked and reloaded, then the checks through it. `sbr update` runs inside the
+# command that started it, so its route step is the previous version's; this verb, run after the
+# update, brings a route change of the new version (the ten identity headers of kit v0.57.1, K154).
+game_cmd_route() {
+  local env=$1
+  [[ $(env_value "$SBR_ETC/$env.env" SBR_INSTALL_TYPE) == website ]] ||
+    die "not a website install: there is no route file"
+  refresh_website "$env"
+  info "  identity headers in the route: $(sk_route_headers)"
+  final_checks "$env" || die "the route file is live, but a check through the website failed (above)"
 }
 
 game_cmd_loadcheck() {

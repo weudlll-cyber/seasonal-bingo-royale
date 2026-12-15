@@ -10,6 +10,7 @@
  *                 starts the next round, so each screen stays for as long as it is looked at.
  *                 Development builds only (bots and the fast test rules). Prints the matches'
  *                 addresses and nothing of the session.
+ * Depends on:     ./ownPorts.mjs
  * Used by:        `pnpm preview-matches` (docs/operator-guide.md "Test matches in the preview")
  * Spec:           docs/spec/12-testing-strategy.md §4
  */
@@ -17,7 +18,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { QuickTestResult } from '@sbr/contracts';
 
-const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? 'http://127.0.0.1:4490';
+import { SITE_ORIGIN } from './ownPorts.mjs';
+
+const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
 const BASE = `${ORIGIN}/games/bingo`;
 const PLAYERS = 20;
 // A royale ends long before this; past it something is wrong.

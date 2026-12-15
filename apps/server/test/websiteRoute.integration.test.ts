@@ -10,9 +10,10 @@
  *                 WebSocket upgrade. The website's session cookie (`__Host-se.sid`, `se.sid`
  *                 without Secure) goes to the website's authorize request only, never to the game
  *                 (HTTP, sign-in route, WebSocket upgrade); the game's own cookies still reach it,
- *                 the upgrade answers 101. The website's identity headers, the player figure
- *                 among them (kit K153), reach the game on the sign-in route only; the ones a
- *                 browser sends are cleared.
+ *                 the upgrade answers 101. All ten identity headers the kit's identityFrom reads
+ *                 (kit K154, v0.57.1; this file's own list, not the route's) reach the game from the
+ *                 website's answer on the sign-in route only; the ones a browser forges are
+ *                 cleared on every path and on both sign-in answers (member and guest).
  * Depends on:     vitest, testcontainers, node:http, node:child_process, ops/lib/websiteApply.sh
  * Spec:           docs/spec/09-deployment-architecture.md §3; docs/spec/07-integration-architecture.md §2.3
  */
@@ -32,12 +33,37 @@ const HOST = 'host.testcontainers.internal';
 const SECRET = 'ab'.repeat(32);
 // The browser's cookies: the game's session, the website's session and another site cookie.
 const BROWSER = 'sbr_session=game1; __Host-se.sid=web1; theme=dark';
-// The member's player figure code as the website's authorize answer carries it (kit K153).
-const FIGURE = 'figure7code';
+// Every identity header the kit's identityFrom reads (kit K154): this test's own list, so a
+// header the route leaves out lets its forged value through and turns the test red.
+const IDENTITY = [
+  'X-Acting-User-Id',
+  'X-Acting-User',
+  'X-Acting-User-Roles',
+  'X-Acting-User-Email-Verified',
+  'X-Acting-User-Can-Host',
+  'X-Acting-User-Can-Test',
+  'X-Acting-User-Steps',
+  'X-Acting-User-Figure',
+  'X-Acting-Guest',
+  'X-Game-Testers-Only',
+] as const;
+// The website's answer for a member: a value of its own for every header but the guest's.
+const MEMBER = Object.fromEntries(
+  IDENTITY.filter((h) => h !== 'X-Acting-Guest').map((h) => [h, `site-${h}`]),
+);
+const GUEST = { 'X-Acting-Guest': 'true' };
+// What a browser forges: a value for each of the ten.
+const FORGED = Object.fromEntries(IDENTITY.map((h) => [h, `forged-${h}`]));
 
 interface Seen {
   site: string[];
-  app: { path: string; cookie: string; id: string; secret: string; figure: string }[];
+  app: {
+    path: string;
+    cookie: string;
+    secret: string;
+    // The identity headers the game got, by their name in lower case.
+    identity: Record<string, string>;
+  }[];
 }
 const seen: Seen = { site: [], app: [] };
 let site: http.Server;
@@ -56,12 +82,7 @@ function startSite(): http.Server {
     const cookie = req.headers.cookie ?? '';
     seen.site.push(cookie);
     const member = /(^|; )(__Host-)?se\.sid=/.test(cookie);
-    res.writeHead(
-      204,
-      member
-        ? { 'X-Acting-User-Id': '7', 'X-Acting-User': 'Walter', 'X-Acting-User-Figure': FIGURE }
-        : { 'X-Acting-Guest': 'true' },
-    );
+    res.writeHead(204, member ? MEMBER : GUEST);
     res.end();
   });
 }
@@ -72,9 +93,10 @@ function startApp(): http.Server {
     seen.app.push({
       path: req.url ?? '',
       cookie: req.headers.cookie ?? '',
-      id: String(req.headers['x-acting-user-id'] ?? ''),
       secret: String(req.headers['x-sbr-proxy-secret'] ?? ''),
-      figure: String(req.headers['x-acting-user-figure'] ?? ''),
+      identity: Object.fromEntries(
+        IDENTITY.map((h) => [h.toLowerCase(), String(req.headers[h.toLowerCase()] ?? '')]),
+      ),
     });
   };
   const server = http.createServer((req, res) => {
@@ -217,11 +239,36 @@ afterAll(async () => {
 }, SUITE_TIMEOUT_MS);
 
 const last = () => seen.app.at(-1);
+// The identity headers the game should get when the website answered `values`: those values,
+// every other header empty (cleared), whatever the browser forged.
+const only = (values: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(IDENTITY.map((h) => [h.toLowerCase(), values[h] ?? '']));
 const proxyOf = (mode: 'nginx' | 'caddy'): StartedTestContainer => {
   const proxy = proxies.get(mode);
   if (proxy === undefined) throw new Error(`no ${mode} container`);
   return proxy;
 };
+
+describe("the installer's header list", () => {
+  it('keeps a header the env file renames and still names all ten (K154)', () => {
+    const script = [
+      'set -e',
+      'source ops/lib/common.sh',
+      'source ops/lib/website.sh',
+      'source ops/kit/lib/website-route.sh',
+      'source ops/lib/websiteApply.sh',
+      'SBR_ETC=$(mktemp -d)',
+      `printf 'SBR_WEBSITE_HEADER_ID=X-Site-User-Id\\n' >"$SBR_ETC/test.env"`,
+      'header_names test',
+      'printf "%s\\n" "${HEADERS[@]}"',
+    ].join('\n');
+    const r = spawnSync('bash', ['-c', script], { cwd: REPO, encoding: 'utf8' });
+    const names = r.stdout.trim().split('\n');
+    expect(names).toContain('X-Site-User-Id');
+    for (const h of IDENTITY) expect(names).toContain(h);
+    expect(names).toHaveLength(IDENTITY.length + 1);
+  });
+});
 
 describe.each(['nginx', 'caddy'] as const)('the route file in %s', (mode) => {
   it('gives the game its own cookies on every path, never the website session', async () => {
@@ -237,22 +284,29 @@ describe.each(['nginx', 'caddy'] as const)('the route file in %s', (mode) => {
 
   it('asks the website with its session on the sign-in route, then gives the game its answer only', async () => {
     seen.site.length = 0;
-    expect(await request(proxyOf(mode), '/games/bingo/auth/website?next=%2Fgames%2Fbingo%2F')).toBe(
-      200,
-    );
+    const signIn = '/games/bingo/auth/website?next=%2Fgames%2Fbingo%2F';
+    expect(await request(proxyOf(mode), signIn, { forged: FORGED })).toBe(200);
     expect(seen.site).toEqual([BROWSER]);
-    expect(last()).toMatchObject({
-      id: '7',
-      secret: SECRET,
-      cookie: 'sbr_session=game1; theme=dark',
-      figure: FIGURE,
-    });
+    expect(last()).toMatchObject({ secret: SECRET, cookie: 'sbr_session=game1; theme=dark' });
+    // All ten from the website, none of the forged values (K154).
+    expect(last()?.identity).toEqual(only(MEMBER));
   });
 
-  it('clears identity headers a browser sends, the figure as the others', async () => {
-    const forged = { 'X-Acting-User-Id': '1', 'X-Acting-User-Figure': 'forged' };
-    expect(await request(proxyOf(mode), '/games/bingo/api/v1/session', { forged })).toBe(200);
-    expect(last()).toMatchObject({ id: '', figure: '' });
+  it('gives a guest only the guest header on the sign-in route, whatever the browser forged', async () => {
+    const signIn = '/games/bingo/auth/website?next=%2Fgames%2Fbingo%2F';
+    const cookie = 'sbr_session=game3';
+    expect(await request(proxyOf(mode), signIn, { cookie, forged: FORGED })).toBe(200);
+    expect(last()?.identity).toEqual(only(GUEST));
+  });
+
+  it('clears all ten identity headers a browser forges on every other path (K154)', async () => {
+    for (const path of ['/games/bingo/', '/games/bingo/api/v1/session']) {
+      expect(await request(proxyOf(mode), path, { forged: FORGED })).toBe(200);
+      expect(last()?.identity).toEqual(only({}));
+    }
+    const ws = '/games/bingo/ws/?EIO=4&transport=websocket';
+    expect(await request(proxyOf(mode), ws, { upgrade: true, forged: FORGED })).toBe(101);
+    expect(last()?.identity).toEqual(only({}));
   });
 
   it('upgrades the game socket without the website session', async () => {

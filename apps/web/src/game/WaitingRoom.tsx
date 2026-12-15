@@ -6,12 +6,14 @@
  * Responsibility: show the match's title, game type, prizes (classic types) and rules in
  *                 plain words, in a royale what each season does (./SeasonsOverview, a disclosure
  *                 under those facts), every player who joined (their figure's bust before the
- *                 name, ../components/PlayerFigure, 2026-12-08), the registration status
+ *                 name, ../components/PlayerFigure, 2026-12-08) in the one list that scrolls on this
+ *                 screen (../components/PlayerPills; the room fills the window, owner decision of
+ *                 2026-12-10), the registration status
  *                 (./Registration: the host, a set time with a live countdown, or places
  *                 left, or "Full"), and the 10-second countdown to the first round once it runs. A signed-in
  *                 player who has not joined yet gets a Join button while a place is left. No host link here: the host's console has its own tab
  *                 (Manage in the lobby, the test page opens it; QUICKTEST-GUIDE-2).
- * Depends on:     react, ../account/WebsiteSignIn, ../components/PlayerFigure, ../components/StepBadges, ../shell/http, ../shell/session, ../shell/session,
+ * Depends on:     react, ../account/WebsiteSignIn, ../components/PlayerFigure, ../components/PlayerPills, ../components/StepBadges, ../shell/http, ../shell/session, ../shell/session,
  *                 ../playback (types), ./useLiveMatch, ./labels, ./Registration, ./SeasonsOverview
  * Used by:        ./MatchScreen
  * Spec:           docs/spec/01-game-design.md §3a, §5, §6; docs/spec/05-api-design.md §2.3
@@ -20,6 +22,7 @@ import type { ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
 import { PlayerBust } from '../components/PlayerFigure.js';
+import { PlayerPills } from '../components/PlayerPills.js';
 import { NameSteps, StepsByName } from '../components/StepBadges.js';
 import { TestMark } from '../components/TestMark.js';
 import type { PlaybackView } from '../playback.js';
@@ -39,7 +42,8 @@ export function WaitingRoom({
 }): ReactElement {
   const joined = live.me !== null;
   return (
-    <div className="sbr-stack waiting" data-testid="waiting-room">
+    // fit-window: the room fills the window below the top bar, so only the players' list scrolls.
+    <div className="sbr-stack waiting fit-window" data-testid="waiting-room">
       <header className="sbr-stack">
         <h1>{live.match.title}</h1>
         <TestMark round={live.match.testRound} />
@@ -66,7 +70,7 @@ export function WaitingRoom({
             <h2>
               Players {live.match.players} / {live.match.maxPlayers}
             </h2>
-            <ul className="waiting-players" data-testid="waiting-players">
+            <PlayerPills testId="waiting-players">
               <StepsByName players={live.view.players}>
                 {view.standings.map((p) => (
                   <li key={p.accountId} className={p.isOwner ? 'is-me' : undefined}>
@@ -76,7 +80,7 @@ export function WaitingRoom({
                   </li>
                 ))}
               </StepsByName>
-            </ul>
+            </PlayerPills>
           </section>
           {joined || live.match.full ? null : <JoinAction code={live.match.code} />}
           <p className="sbr-muted" data-testid="start-rule">

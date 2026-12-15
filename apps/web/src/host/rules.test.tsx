@@ -17,7 +17,7 @@
  * Spec:           docs/spec/01-game-design.md §5, §7.1 (D12, D13, D14, D21)
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MatchScreen } from '../game/MatchScreen.js';
 import type { LiveState, MatchSummary } from '../game/useLiveMatch.js';
@@ -39,6 +39,12 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   sent.mockClear();
+});
+
+// The stacked screens: a phone window, the kit's phone view (useDockView, K155 of 2026-12-08).
+beforeEach(() => {
+  vi.stubGlobal('innerWidth', 390);
+  vi.stubGlobal('innerHeight', 844);
 });
 
 // A running royale match with host draws, as the rules tests need it.

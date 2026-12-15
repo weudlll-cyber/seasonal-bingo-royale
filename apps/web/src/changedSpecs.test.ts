@@ -24,6 +24,10 @@ describe("a pull request's browser specs", () => {
         'ops/lib/backup.sh',
         'e2e/sweep.config.ts',
         '.github/workflows/sweep.yml',
+        // The played match has its own config and nightly workflow (kit K171).
+        'e2e/play.spec.ts',
+        'e2e/play.config.ts',
+        '.github/workflows/play.yml',
       ]),
     ).toEqual([]);
   });

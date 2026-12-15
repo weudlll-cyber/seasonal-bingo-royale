@@ -79,6 +79,37 @@ Owner decisions of 2026-11-28, for every game (kit K127, K128).
 - The sweep looks at the edges: the kit's five window sizes and, as `edges`, one size just below each width or height where Bingo's own layout switches (the tighter side, K129), with 1278x629 (the owner's window). The sweep is its own workflow (`.github/workflows/sweep.yml`, `pnpm sweep`: by hand on a branch and nightly on master), never part of a push or a pull request (K130).
 - A re-check after a fix runs only what the fix can change. Size or spacing: the probe and the floors at the sizes where the finding appeared, plus 1920x950, 1024x600, 320x568 and the 32 px font, without axe (`sizes`, `themes: ['light']`, `checks: ['probe', 'floors']`; in Bingo `SBR_SWEEP_CHECKS=probe,floors,axe`, because its own text rules ride on the axe step). A colour: contrast only (`checks: ['contrast']`). A match needed to reach screens is played once per re-check.
 
+### The played match
+
+Owner decision of 2026-12-12, for every game (kit HANDBOOK "A played match proves it", K171, K172, since v0.61.0).
+
+- A change that can alter a screen is proven by one played demo match, watched from the lobby to the final result and
+  looked at, not by single screens at chosen moments. A change that cannot alter a screen needs none; the report says
+  why.
+- Fault work follows "Working routine for faults" instead: screens are opened directly, with no played match.
+- `pnpm play` runs it (every role and window, the kit's probe following the whole match); the pictures are looked at
+  in full size. How, and the demo match's start button: docs/HOW-TO-CHECK.md "The played match" and
+  docs/concepts/played-match.md. Nightly by `.github/workflows/play.yml`.
+- A rule that lets a part shrink or grow states where it stops: for Bingo's own parts in the table of
+  docs/concepts/arena-look.md "Where a part stops shrinking or growing"; a new or changed rule updates it.
+- A part that moves carries `data-sk-motion` while it moves.
+- Only the last run's pictures are kept.
+- A repair must not create a new fault (owner decision of 2026-12-13): every run is compared with the run before
+  (docs/HOW-TO-CHECK.md "The played match"). Every NEW finding counts as caused by a change since that run: name its
+  commit and line and rework that change so the old and the new fault are both fixed, with no second patch on top.
+  The report gives the NEW/GONE/STAYED table of each run and the cause of every NEW finding. The owner tests only a
+  state whose last run has no NEW finding and no known fault at the owner's window.
+- The owner decides on every NEW finding, each time anew. Findings taken while rows move are shown to the owner,
+  never counted or dropped by a rule (owner decision of 2026-12-14).
+- Refit freezes are fixed at their cause in the kit (v0.64.0, kit K180), with no Bingo workaround (owner decision
+  of 2026-12-14).
+
+- Bingo's own ports and folder (owner decision of 2026-12-14, so game sessions on this PC never collide): the
+  preview 4491, the game port 3903, the played match's pictures `C:\Users\<owner>\sbr-review\play-latest\`. Never
+  another game's port or folder. Before a measurement or a played match, read the server's build badge (game and
+  commit, docs/HOW-TO-CHECK.md) and stop the run when it is not Bingo's current head; never measure a foreign
+  preview. Stop only processes you started.
+
 ### Where a check may look and write
 
 The kit's four rules (kit HANDBOOK "Where a check may look and write", K125; owner decision of 2026-11-27).
@@ -87,7 +118,20 @@ The kit's four rules (kit HANDBOOK "Where a check may look and write", K125; own
 - Browser tests, sweeps and measurements never write the owner's development database: they use their own database, made empty and dropped afterwards (`pnpm test-server`, ports 3901 and 5392; docs/spec/08-devops-architecture.md §1.1). No old test data is kept or carried over, and nothing in the development database is deleted (D64).
 - Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky outcome is a test defect, not a flaky run to repeat.
 - A website-mode part is looked at in the kit's local preview (`sk-preview`, kit OPERATIONS "The local website-mode preview"; CONTRIBUTING.md "Look at website mode locally") before a merge, on a database of its own; the real shared call only on the website.
-- The owner's local view is the production frame (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`, address `http://127.0.0.1:4490/preview/`: the website stand-in with the back link, the docked chat strip, the call slot and the "Coming soon" button), and the report gives that address instead of the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests.
+- The owner's local view is the production frame (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`, address `http://127.0.0.1:4491/preview/`: the website stand-in with the back link, the docked chat strip, the call slot and the "Coming soon" button), and the report gives that address instead of the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests.
+
+## Working routine for faults
+
+Owner rules of 2026-12-14 (D70), for every fault order from that day on. Where an older rule in this file says otherwise, this one wins.
+
+- A fault found during the work is fixed right away, not reported. A report comes only when no known fault is left. Cosmetic faults are faults and are fixed too.
+- When a fault appears, first check whether the last change caused it. If so, rework that change so the old fault stays fixed and the new one is gone; never a patch on top.
+- Before repairing a spot, look in the git history whether it was repaired before. If more than once, rework it at its cause instead of repairing it again.
+- After each change, a small test of exactly what changed: the unit tests of the touched files, and that screen at the three windows.
+- Only when all small tests pass (and, where the order adopts a kit release, the release is adopted): one larger test at the end, every screen of the fault list opened directly (demo state, scene or dev route) at the three windows with the longest names and full content, every picture looked at in full size. No played matches and no long runs. One game's test at a time on this machine, leaving cores free.
+- A matter that needs the owner (whether something is meant, or a change to how a screen looks by design) does not stop the work: leave that item, finish everything else, and list it at the end as a question with a picture and a proposal.
+- The owner's windows: 1280x630@1.5, 1279x663@1.5, 390x844. Items outside them stay out.
+- Faults of the kit are fixed in the kit, with no workaround in the game. If one still shows after the kit release is adopted, first check whether Bingo uses the kit part wrongly; if so fix that here, otherwise the measurement goes to the kit planner.
 
 ## Working cheaply
 

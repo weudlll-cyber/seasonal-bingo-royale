@@ -36,6 +36,20 @@ export function resultCardHeading(
   return `${who} · ${round}${cut}`;
 }
 
+// The heading's two lines, so it never breaks inside "round 1" or "out in cut 1": your own card
+// says round and, once out, the cut below it; the winner's card has the name alone on top, so a
+// long one has the whole line.
+function headingLines(text: string, whose: 'own' | 'winner'): readonly string[] {
+  if (whose === 'winner') {
+    const name = text.lastIndexOf("'s card") + 2;
+    return [text.slice(0, name), text.slice(name + 1)];
+  }
+  const parts = text.split(' · ');
+  return [parts.slice(0, 2), parts.slice(2)]
+    .filter((line) => line.length > 0)
+    .map((line) => line.join(' · '));
+}
+
 // The winner of the match (place 1), with a card to show.
 export function winnerWithCard(live: LiveState, view: PlaybackView): PlayerView | undefined {
   const id = live.view.players.find((p) => p.place === 1)?.accountId;
@@ -91,13 +105,21 @@ function ShownCard(props: {
   const finalStage = live.view.stagePlan[player.cardStage ?? -1]?.kind === 'final';
   return (
     <div className="own-cards result-card" data-testid="result-card">
-      <div className="result-card-head">
+      <div className={`result-card-head${props.whose === 'winner' ? ' is-winner' : ''}`}>
         <p className="sk-caption" data-testid="result-card-heading">
           {/* The winner's full figure, laughing, beside the heading that names them. */}
           {props.whose === 'winner' ? (
             <PlayerFull name={player.accountId} size="2.5em" happy />
-          ) : null}{' '}
-          {resultCardHeading(player, props.whose, finalStage)}
+          ) : null}
+          <span>
+            {headingLines(resultCardHeading(player, props.whose, finalStage), props.whose).map(
+              (line) => (
+                <span key={line} className="result-card-line">
+                  {line}
+                </span>
+              ),
+            )}
+          </span>
         </p>
         {props.toggle}
       </div>

@@ -10,8 +10,9 @@
  *                 page, how often a bar was mounted, when the bar began to empty (its animation
  *                 starts after its delay: the landing) and when it was empty: one bar per draw, the
  *                 landing 2.2 s (the longest animation, host draws) after the step, and the bar's
- *                 run the speed window, 3 s, each within 100 ms (owner decisions of 2026-12-07
- *                 and 2026-12-08). The measured
+ *                 run what it was mounted with, each within 100 ms; that is the speed window, 3 s,
+ *                 less at most 500 ms for a draw that reached the page late (the bar then ends
+ *                 with the server's window; owner decisions of 2026-12-07 and 2026-12-08). The measured
  *                 times are written to the report. Match aborted, accounts removed. Chromium only.
  * Depends on:     @playwright/test, @sbr/contracts, ./websiteStack, ./acceptance/websiteSweep
  * Spec:           docs/spec/01-game-design.md §6, §13
@@ -26,6 +27,8 @@ const HOST = 9151;
 const PLAYER = 9152;
 const WINDOW_MS = 3_000;
 const SLACK_MS = 100;
+// How late a draw may reach the page on a loaded runner: its bar runs that much shorter.
+const LATE_MS = 500;
 // Consecutive draws measured; a full card needs at least 24.
 const DRAWS = 20;
 
@@ -55,6 +58,8 @@ interface BarTimes {
   readonly item: number;
   readonly drawnAt: number;
   readonly mounts: number;
+  // The run the bar was mounted with (`--win-ms`): the window less the draw's lateness.
+  readonly plannedMs: number;
   readonly startAt: number;
   readonly endAt: number;
 }
@@ -88,6 +93,14 @@ const watchBar = (page: Page) =>
     const w = window as unknown as { barLog: Record<string, number>[]; stepFrames?: number[] };
     w.barLog = [];
     let last: string | undefined;
+    // A mounted bar of the draw in hand: counted, with the run it was mounted with.
+    const noteBar = (n: Node): void => {
+      const entry = w.barLog.at(-1);
+      if (entry === undefined || !(n instanceof HTMLElement) || !n.matches('.window-bar')) return;
+      entry['mounts'] = (entry['mounts'] ?? 0) + 1;
+      const span = n.querySelector('span');
+      entry['plannedMs'] = Number.parseFloat(span?.style.getPropertyValue('--win-ms') ?? '');
+    };
     new MutationObserver((records) => {
       const item = document.querySelector<HTMLElement>('[data-testid="current-ball"]')?.dataset[
         'item'
@@ -97,11 +110,7 @@ const watchBar = (page: Page) =>
         const drawnAt = w.stepFrames?.at(-1) ?? performance.now();
         w.barLog.push({ item: Number(item), drawnAt, mounts: 0 });
       }
-      const entry = w.barLog.at(-1);
-      for (const r of records)
-        for (const n of r.addedNodes)
-          if (entry !== undefined && n instanceof HTMLElement && n.matches('.window-bar'))
-            entry['mounts'] = (entry['mounts'] ?? 0) + 1;
+      for (const r of records) r.addedNodes.forEach(noteBar);
     }).observe(document.body, { subtree: true, childList: true, attributes: true });
     // Where the bar's emptying begins or ends on the document timeline.
     const timeOf = (e: AnimationEvent, end: boolean): number => {
@@ -135,19 +144,21 @@ async function draw(host: Page, code: string): Promise<void> {
   throw new Error('the host could not draw');
 }
 
-// One draw: one bar, the landing 2.2 s after the number, the bar's run the window, each within
-// 100 ms.
+// One draw: one bar, the landing 2.2 s after the number, the bar's run what it was planned with,
+// each within 100 ms; the plan is the window, less a late draw's delay.
 function checkTimes(e: BarTimes): void {
   const landing = e.startAt - e.drawnAt;
   const run = e.endAt - e.startAt;
-  const measured = `item ${String(e.item)}: landing ${landing.toFixed(0)} ms, bar ${run.toFixed(0)} ms, mounted ${String(e.mounts)}x`;
+  const measured = `item ${String(e.item)}: landing ${landing.toFixed(0)} ms, bar ${run.toFixed(0)} of ${String(e.plannedMs)} ms, mounted ${String(e.mounts)}x`;
   test.info().annotations.push({ type: 'bar', description: measured });
   // In the run's output, for the report.
   console.log(`speed-window bar: ${measured}`);
   const what = String(e.item);
   expect(e.mounts, `bars mounted for ${what}`).toBe(1);
   expect(Math.abs(landing - DRAW_ANIMATION_MAX_MS), `landing of ${what}`).toBeLessThan(SLACK_MS);
-  expect(Math.abs(run - WINDOW_MS), `bar run of ${what}`).toBeLessThan(SLACK_MS);
+  expect(Math.abs(run - e.plannedMs), `bar run of ${what}`).toBeLessThan(SLACK_MS);
+  expect(e.plannedMs, `window of ${what}`).toBeLessThanOrEqual(WINDOW_MS);
+  expect(WINDOW_MS - e.plannedMs, `lateness of ${what}`).toBeLessThanOrEqual(LATE_MS);
 }
 
 test('the speed-window bar runs the whole window from the landing', async ({ browser }) => {
