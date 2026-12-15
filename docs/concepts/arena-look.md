@@ -388,8 +388,9 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
 - **Standings and the final placement end at a whole row** (the kit's `useWholeRows`); the host console's right column
   is as wide as its widest row too (`wideColumns.css`), so "out in cut 2 · 105 pts" is never cut.
 - **The recap's head is the title alone**; its buttons stand with the dots under the cards, and the lead of a
-  card (the cut's count, the climber's way up) stands in the card (`Interlude.tsx` `CompactRecap`), so the box
-  keeps the height of the tallest card and the longest title no longer wraps beside the buttons.
+  card (the cut's count) stands in the card (`Interlude.tsx` `CompactRecap`), so the box keeps the height of
+  the tallest card and the longest title no longer wraps beside the buttons. The climber's card is its row
+  alone, with no sentence repeating it (owner answer of 2026-12-15).
 - **The own card's cell is never under the kit's 24 px pointer target** (`--sk-min-target`, which the fit
   keeps) instead of the 44 px of a button (`wideCards.css`, `wideColumns.css`): at the fit's floor the card then
   fits the box's height (it was 284 px in 262 at 1280x630 at 150 %). Buttons keep their 44 px.

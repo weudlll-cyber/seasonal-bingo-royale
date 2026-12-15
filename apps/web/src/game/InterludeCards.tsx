@@ -12,8 +12,8 @@
  *                 recap's top three carry no seasons (the recap has points only), so its podium
  *                 shows none. In the wide form (owner decision of 2026-11-28) the top three
  *                 are dense standings rows, the cut names as many as fit in two lines
- *                 (./FittedNames), and the cut's count and the climber's way up stand in the
- *                 card's head line (./Interlude).
+ *                 (./FittedNames), and the cut's count leads its card (./Interlude); the climber's
+ *                 row alone says the name and the places (owner answer of 2026-12-15).
  * Depends on:     react, @sbr/contracts (types), ../components/Podium, ../components/RankRow,
  *                 ../components/SeasonIcon, ../components/SeasonSet, ../types, ./FittedNames,
  *                 ./labels

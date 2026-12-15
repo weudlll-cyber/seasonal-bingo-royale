@@ -126,6 +126,16 @@ describe('the recap cards (D20)', () => {
       '12 numbers drawn · 11 players still in',
     );
   });
+
+  it('says the biggest climber once, in the row, in the wide form too', () => {
+    motion(false);
+    render(
+      <Interlude recap={RECAP} pause={{ kind: 'host' }} nextRoundAt={null} me={null} compact />,
+    );
+    // Owner answer of 2026-12-15: no sentence that repeats the row's name and places.
+    expect(screen.getAllByText(/up from #6 to #2/)).toHaveLength(1);
+    expect(screen.queryAllByText(/bot-03, up from/)).toHaveLength(0);
+  });
 });
 
 // One card's time after another: each card's timer starts once React has shown the card.
