@@ -37,7 +37,9 @@ interface MatchHeadProps {
 export function MatchHead(props: MatchHeadProps): ReactElement {
   const { live, view, progress, actions } = props;
   return (
-    <header className="match-head">
+    // A fixed part of the fit, like the columns under it: the fit measures from the first fixed
+    // part, so an unmarked head's height would not be counted.
+    <header className="match-head" data-sk-fit-fixed>
       <div className="match-head__text">
         <h1>{live.match.title}</h1>
         <TestMark round={live.match.testRound} />

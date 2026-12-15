@@ -135,7 +135,18 @@ describe('a wide page between rounds', () => {
 // The final list scrolls, so the fit sees its floor (./wideFloors.css) only where its column is a
 // fixed part: without the mark the host's result grew to the ceiling and kept 2 places in sight
 // (docked at 1280x630, 2026-12-15).
-describe('a wide page at the result', () => {
+describe('what the fit of a wide page counts', () => {
+  // The fit measures from the first fixed part: with only the columns marked, the head's 56 px were
+  // not counted, and a column that much too high was cut with "More below" (docked, 2026-12-15).
+  it('counts the head in the fit, for the player and the host', async () => {
+    for (const page of [<MatchScreen code="MATCH1" />, <HostConsole code="MATCH1" />]) {
+      servePause();
+      await show(page);
+      expect(document.querySelector('.match-head')?.hasAttribute('data-sk-fit-fixed')).toBe(true);
+      cleanup();
+    }
+  });
+
   it("counts the final list's column in the fit, for the player and the host", async () => {
     for (const page of [<MatchScreen code="MATCH1" />, <HostConsole code="MATCH1" />]) {
       serveMatch(matchSummary({ status: 'finished', youHost: true }), royaleFixture());
