@@ -1,5 +1,18 @@
 # Morning sheet
 
+## Owner answers of 2026-12-15 (branch `fix/owner-answers-2026-12-15`, recorded before any build)
+
+The owner's answers to the six questions of the fix order below (questions 1 to 6 there):
+
+1. The banner "First 1 column! +150" may cover the B-I-N-G-O letters for its 2.4 s. It stays as it is.
+2. After a reload or a late join, no speed-window bar is shown for a number that was already there.
+3. Standings rows keep sliding to their new places. The moving row slides on top of the others with an opaque
+   background, so rows never show through each other while moving. No jump-and-glow instead.
+4. Phone: the "You're out… Watch" block stays. On the result, the player's own card and own place stand higher, so they
+   are seen without scrolling past the whole list.
+5. Phone, a host who also plays: the "Host console" button goes under the title, so the title has the whole width.
+6. The recap card "Biggest climber" keeps only its row (name and places); the sentence that says the same is dropped.
+
 ## Owner decisions of 2026-12-14 (recorded before any further fix)
 
 - **Refit freezes** are fixed at their cause in the kit (v0.64.0, kit K180), with no Bingo workaround. This answers the first open question of the day task below.
