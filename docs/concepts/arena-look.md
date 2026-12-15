@@ -610,7 +610,7 @@ listed.
 | Prize rows (`wideBase.css`)                                     | columns by the width               | a column at least 18 u                                                        |
 | A phone's ranked row (`results.css`)                            | wraps under the name               | marks, points and "out" stay together on one line                             |
 | The result card's heading (`game/ResultCard.tsx`)               | two lines                          | "round N" and "out in cut N" never break; a winner's name has a line          |
-| Standings (`wideFloors.css`)                                    | takes the column's rest            | 3 rows whole, the group line and the "More below" strip; its rows scroll      |
+| Standings (`wideFloors.css`)                                    | takes the column's rest            | 3 rows, group line, "More below"; fewer only at the fit's floor; rows scroll  |
 | Final placement (`wideFloors.css`)                              | takes the column's rest            | 7 places whole, where there are 7; the fit counts it in a marked column       |
 | Classic result's prizes, player (`wideFloors.css`)              | gives way at the fit's floor       | 3 prizes; the fit counts all of them first, then the list scrolls in its box  |
 | Season icon in a cell (`arenaCards.css`, `liveCard.css`)        | with the cell                      | 0.875 rem to 1 rem (phone 0.5 rem to 0.8 rem)                                 |

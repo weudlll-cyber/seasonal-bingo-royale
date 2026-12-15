@@ -37,9 +37,10 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
   the final list 3 px short (list 67 px; the left column gets 115 of 312 px at fit 0.6, the right column needs 197);
   the player at 1024x600 15 px over (root 402 of 387) and 36 px over once (root 402 of 366, the sign's strip).
   Not seen on `b3e113e` (classic-timed passed). A floor for the list clips the links by 5 px, so it needs a layout idea
-  or the owner's word. Since 2026-12-14 the host's result stands in two columns (`70c1c31`); the host case was not
-  run again in `classic`. The player's result at 1279x663 takes the fit floor (0.61) from a sub-pixel width the kit
-  counts as overflow (docs/MORNING.md "Fix order of 2026-12-14"): kit, nothing built here.
+  or the owner's word. Since 2026-12-14 the host's result stands in two columns (`70c1c31`). On 2026-12-15 the classic
+  result was walked beside the call and chat dock: the player's at 1280x630 takes no page scroll, its prizes scrolling
+  in their box at the floor (`64bff43`), and the sub-pixel width that put the player's at 1279x663 on the floor is
+  settled by the kit's v0.64.0. The 1024x600 cases and the two `classic` owner-view scenarios were not run again.
 - **The player at 1280x630 at 150 % with a stale fit** (fit 0.98, main 376 in 331 px, 45 px of scroll; "Whole match log (n)"
   and the own card's cells clipped), rounds 1 to 4 of `royale-watched`, on the owner's view, in three runs on
   `5f84fe7` and the log-link build; **not on `b3e113e`** (passed) and not reproducible on a held match
