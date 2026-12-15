@@ -1,5 +1,59 @@
 # Morning sheet
 
+## Kit v0.64.2: end test (2026-12-15/16, head `c771cec`)
+
+Adopted as its DELIVERY says (docs/concepts/kit-adoption.md §39). Pictures (not in the repository) are in
+`C:\Users\weudl\sbr-review\play-latest\pictures\`, prefix `v0642_`.
+
+**The phone result's clipped card (fixed at its cause).** At 390x844 the player's own card on the final result stood
+236 px from the left and ran past the right edge. Cause: `.arena:not(.wide) .arena-cards { grid-area: cards }`
+(`arena.css`, since `67d37e6`) matched every `.arena-cards`, also the one inside `.arena-own` (the result's own place
+and cards, added in the owner answer of 2026-12-15), a one-column grid with no areas; the area name created implicit
+columns (`326px 0 0`) and put the card in the last. The rule now names the play area's own grid
+(`.arena-play > .arena-cards`); `arenaOwnGrid.test.ts` fails on the old selector. Before this, the spot was repaired
+once, when the area was introduced; no earlier repair of it.
+
+**Rules that read a scale number.** None found: the only use of `--fit` in Bingo's CSS is `--u` (a size, not a
+condition); `e2e/` reads `data-sk-fit-scale` only to wait for the fit. The two `fit-gauge` spans are a width gauge for
+the fit's counting of a scrolling column, not a floor reader, so `data-sk-fit-floor` does not replace them. The
+comments in `wideFloors.css` that say "only at the fit's floor" describe the intent; the rules themselves are
+unconditional (3-row standings floor, prizes `--prize-rows: 1` in the host result) and need no scale. Nothing removed.
+
+| Test (kit's end test)                                                | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 4a Phone chat sheet at a 32 px root font keeps a message line        | 390x844: the sheet's chat frame 203 px high, the line 36 px: kept. Extra, outside the owner's windows: 320x568 at 32 px: 11 px high (not kept) and the page 78 px over; kit finding below.                                                                                                                                                                                                                                                                                                                                                                |
+| 4b A docked screen is never lower than its dock needs                | Phone: `--sk-dock-need` 130 px, docked screen 697 px (main 579) on the round and the lobby; wide windows: need 0 px, 533 and 566 px, no page scroll at 1280x630@1.5 and 1279x663@1.5.                                                                                                                                                                                                                                                                                                                                                                     |
+| 4c After a window change the fit equals a fresh load's               | A held round, 12 changes among 1920x950, 1280x720, 1280x630, 1279x663, 1024x600 (each 3 s): every fit equal to a fresh load's at that size (0.96, 1.05, 1.5, 1.16, 0.6 with `data-sk-fit-floor` set only at 0.6, no overflow). Two deviations in other runs, one not repeated: a fresh load at 1279x663 gave 1.05 in two runs and 0.99 in two (a fresh load is not deterministic there; after a move 1.05 against fresh 0.99, both without overflow), and once, after five changes, 1024x600 gave 0.87 against 0.6 (not seen again in the 12-change run). |
+| 4d The change to the round (1280x630@1.5, machine at 77 to 86 % CPU) | See below.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+
+**4d, the change from the waiting room to the round** (one run, `measure.mjs`, production preview at `c771cec`, the
+host presses start): host: longest task 619 ms (`MessagePort.onmessage` 619 + frame callback 275, style/layout 7),
+longest frame gap 900 ms. Player: longest tasks 1106 and 1109 ms (`MessagePort.onmessage` 1106, then a
+`TimerHandler:setTimeout` task 1110 ms 1.5 s later), longest frame gap 1400 ms and 1150 ms. Ten draws afterwards: host
+longest task 128 ms, gap 150 ms; player one task of 812 ms at the first draw, gap 850 ms, the others 76 and 64 ms.
+On v0.64.1 (same machine state, 80 to 87 %): host 730 ms, player 1074 to 1119 ms: **not better under this load**. The
+player's CPU profile over the change: 1596 ms self time in the fit's restyle helper (v0.64.1: 757 ms; the profile
+covers 11 s with draws in it, so the two are not strictly comparable), `getBoundingClientRect` 97 ms, React about 300
+ms. The kit's DELIVERY says the style reads are cached; the profile still has its time in the helper that writes
+`flex`/`height` as important on the ancestors and reads boxes afterwards (a forced layout per element), not in
+`getComputedStyle`.
+
+Kit findings, copy for the planner:
+
+```
+v0.64.2 in Bingo (1280x630@1.5, machine at 77-86 % CPU, one run):
+1. The change from the waiting room to the round is still one task of 619 ms (host) / 1106 ms (player) plus a second
+   task of 1110 ms on the player (TimerHandler:setTimeout) 1.5 s later; long-animation-frame style/layout 5-9 ms.
+   CPU profile (player): the fit's restyle helper (writes flex/height "important" on flex ancestors, reads boxes
+   after) has 1596 ms self time; getBoundingClientRect 97 ms. Suggest: batch writes then reads once for all ancestors
+   (no read between two writes), and do not run the second fitting in the same screen change.
+2. Open chat sheet on a phone at 320x568 with a 32 px root font: the chat frame is 11 px high (one message line is
+   36 px) and the page is 78 px over; at 390x844 it is 203 px (kept).
+3. A fresh load at 1279x663 gives 0.99 or 1.05 on the same match state, and a move from 1280x630 gives 1.05; both
+   have no overflow, so the search is path/time dependent where the screen fits at both.
+4. Once, 1024x600 after five window changes kept 0.87 where a fresh load gives 0.6 (not reproduced in 12 changes).
+```
+
 ## Kit v0.64.1: the round's change measured (2026-12-15, head `3f55a0b`)
 
 Adopted as its DELIVERY says (docs/concepts/kit-adoption.md §38). The drum's turning (`useDrumMotion`, a JS frame loop,
@@ -95,14 +149,14 @@ branch's head; the build badge reads `bingo <head>`: `node e2e/buildCommit.mjs h
 One match is held in a round and one at its end; their codes and the sign-in links are in the final message
 (`?as=1002` is the player "Preview Tester", `?as=1001` the host and admin, `?as=1003` a member).
 
-Matches on this preview (kit v0.64.1 adopted; the badge reads the head of this branch): `EGX79A` held in round 1 after
+Matches on this preview (kit v0.64.2 adopted; the badge reads the head of this branch): `EGX79A` held in round 1 after
 8 draws (`?as=1002` plays, `?as=1001` hosts and plays), `EE3R7C` held in the waiting room just before its start (host
 start rule, 12 players: `?as=1001` presses "Start match" and you watch the change to the round as host; `?as=1002` is
 in it as a player, open it first in a second window to watch the same change as a player), `WMAV8Z` a finished royale
-(`?as=1002` played, `?as=1001` is host and spectator). What to watch at the start: the drum and the drawn ball hold
-still until the screen has settled, then turn and fly; there is still one short stall when the screen changes (the
-kit's fit, see "Kit v0.64.1: the round's change measured" above). Pictures of the round at the three windows, the lobby
-page with its matches list on a computer and the host's lobby on a phone were looked at in full size: no fault.
+(`?as=1002` played, `?as=1001` is host and spectator). All three were opened again after the preview's restart. What to
+watch: on a phone (390x844, `?as=1002`, `WMAV8Z`) the final result's own card stands inside the window; at the start
+the drum and the drawn ball hold still until the screen has settled; there is still one stall when the screen changes
+(the kit's fit, see "Kit v0.64.2: end test" above).
 
 What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 
