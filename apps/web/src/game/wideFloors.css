@@ -44,11 +44,13 @@
   overflow-y: auto;
 }
 
-/* 7 places, each a row and its line, under the heading and over the strip of "More below"; only
-   where there are 7, so a short list leaves no hole. */
+/* 7 places, each a row and the places' grid gap (the kit's, one step of the scale; the row's divider
+   is inside the row), under the heading and over the strip of "More below"; only where there are
+   7, so a short list leaves no hole. A gap of 1px here left the 7th place under the strip once the
+   fit grew to its ceiling (the host's result with no buttons under the list, 2026-12-15). */
 .wide-col > .final-list:has(.rank-row:nth-of-type(7)) {
   min-height: calc(
-    7 * (max(var(--sk-floor-row), var(--sk-space-3)) + 1px) + 3.5rem +
+    7 * (max(var(--sk-floor-row), var(--sk-space-3)) + var(--sk-space-1)) + 3.5rem +
       var(--sk-scroll-fade-height, 0px)
   );
 }
@@ -57,18 +59,31 @@
    little height: the fit still counts them all, and shrinks the screen before it hides one (five
    prizes beside the chat dock scrolled the whole game area at 1280x630, fault of 2026-12-15). At
    least 3 stay in sight, and the box keeps the winners' width. A round's prizes never scroll
-   (./wideBase.css). Only where there are more than 3, so a short list leaves no hole. */
-.wide-right > .prizes-panel:has(li:nth-child(4)) {
+   (./wideBase.css). Only where there are more than 3, so a short list leaves no hole. The host's
+   result has them in its second column, which now also holds the rules line and the buttons. */
+.wide-right > .prizes-panel:has(li:nth-child(4)),
+.wide-console--result > .wide-col > .prizes-panel:has(li:nth-child(4)) {
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  min-height: 0;
+  /* Never under its heading and the 3 rows below: a box squeezed past them let the rows run over
+     the lines under the panel (the host's classic result at the fit's floor, 2026-12-15). */
+  min-height: calc(
+    var(--prize-rows, 3) * (3lh + 8px) + var(--sk-scroll-fade-height, 0px) + 2.5 * var(--u)
+  );
 }
 
 /* A prize is its name, its winner and its draw, each a line, with the row's padding and gap. */
-.wide-right > .prizes-panel:has(li:nth-child(4)) .prize-rows {
+.wide-right > .prizes-panel:has(li:nth-child(4)) .prize-rows,
+.wide-console--result > .wide-col > .prizes-panel:has(li:nth-child(4)) .prize-rows {
   align-content: start;
   min-width: min-content;
-  min-height: calc(3 * (3lh + 8px) + var(--sk-scroll-fade-height, 0px));
+  min-height: calc(var(--prize-rows, 3) * (3lh + 8px) + var(--sk-scroll-fade-height, 0px));
   overflow-y: auto;
+}
+
+/* In the host's result the right column also holds the rules line, the buttons and the log link: the
+   prizes keep one row of two in sight as their floor and give the rest to those, which must stay whole. */
+.wide-console--result {
+  --prize-rows: 1;
 }

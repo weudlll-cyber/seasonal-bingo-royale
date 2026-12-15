@@ -1,5 +1,21 @@
 # Morning sheet
 
+## Owner answers of 2026-12-15, second round (recorded before any build)
+
+The owner's answers to questions 1 to 3 above and two further findings, built on the same branch:
+
+1. A result screen without an own card (a host who does not play, a spectator): the rules line and the buttons move
+   into the free right column, so the final placement list on the left gets the room. One rule for every viewer
+   without an own card, not a host exception. Players with an own card keep their layout.
+2. Phone lobbies (host and player): one gap size for the whole stack, so there are no blank bands of different heights.
+3. Interlude (recap) cards are as high as their lines, not a fixed height, so a one-row card like the climber's has
+   no empty bands around it.
+4. The standings beside the big place display ("11th") show at least three rows besides the pinned own row at every
+   window; the place display gives way (smaller, or beside the name line) where room is short. A general rule from
+   content, never for one window (K155).
+5. The lobby page on a computer: the list of matches gets its own scroll box (the kit's `ScrollBox`) like the other
+   lists, instead of running past the bottom of the page with half-cut cards.
+
 ## Owner's test (branch `fix/owner-answers-2026-12-15`, draft PR #105, not merged)
 
 Preview: `http://127.0.0.1:4491/preview/` (production build, `SBR_PREVIEW_PROD=1`, game on 3903, started from this

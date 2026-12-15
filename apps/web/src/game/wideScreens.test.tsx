@@ -158,6 +158,21 @@ describe('what the fit of a wide page counts', () => {
   });
 });
 
+// The host's console has no own card: the final list stands alone on the left, the rules line and the
+// buttons on the right (owner answer of 2026-12-15, ./resultSide.test.tsx for the same rule).
+describe("the host console's result", () => {
+  it('keeps the rules line and the buttons beside the list, not under it', async () => {
+    serveMatch(matchSummary({ status: 'finished', youHost: true }), royaleFixture());
+    await show(<HostConsole code="MATCH1" />);
+    const list = screen.getByTestId('result').closest('.wide-col');
+    for (const id of ['final-rule', 'end-actions']) {
+      const side = screen.getByTestId(id).closest('.wide-col');
+      expect(side).not.toBe(list);
+      expect(side?.classList.contains('wide-left')).toBe(false);
+    }
+  });
+});
+
 // The wait for the next round can stand before the recap has arrived: the console fits again when
 // it does, or it keeps the scale of an empty column (played match of 2026-12-14: the standings ran
 // past the window).

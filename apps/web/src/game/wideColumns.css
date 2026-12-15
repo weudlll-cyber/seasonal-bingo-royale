@@ -155,11 +155,20 @@
   grid-template-columns: minmax(min-content, 1.3fr) minmax(0, 1.1fr);
 }
 
-.wide-grid--result .end-actions {
+.wide-grid--result .wide-left .end-actions {
   flex-wrap: nowrap;
   /* The row counts with its full width: a flex row of unshrinking buttons that may wrap inside
      lets the column shrink to their longest words (the live "Join the call" made it 50 px short). */
   width: max-content;
+}
+
+/* A result without an own card (a spectator, the host's console) has the rules line and the buttons
+   in its right column, which is free (./ResultSide): they stand in a stack there, the buttons
+   wrapping as a row where the column is narrow, and the left column holds the list alone. */
+.result-side {
+  display: grid;
+  gap: var(--sk-space-1);
+  min-width: 0;
 }
 
 /* The console: the draw machine and the patterns reached (two columns) take more than the host's

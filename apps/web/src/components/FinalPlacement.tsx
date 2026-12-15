@@ -46,9 +46,12 @@ export function FinalPlacement({
   view,
   profileHref,
   wide = false,
+  ruleApart = false,
 }: PlaybackProps & {
   readonly profileHref?: ProfileHref | undefined;
   readonly wide?: boolean;
+  // The wide list alone: its caller puts the rules line (`PlacementRule`) elsewhere.
+  readonly ruleApart?: boolean;
 }): ReactElement {
   const rows = useScreens().finalPlacementRows;
   const byId = new Map(view.standings.map((p) => [p.accountId, p]));
@@ -61,7 +64,7 @@ export function FinalPlacement({
   const rule = <PlacementRule gameType={result.gameType} />;
   const placings = <RankRows shown={shown} result={result} byId={byId} row={row} />;
   return wide ? (
-    <WidePlacement rule={rule}>{placings}</WidePlacement>
+    <WidePlacement rule={ruleApart ? null : rule}>{placings}</WidePlacement>
   ) : (
     <ResultFrame
       game="bingo"
@@ -89,7 +92,7 @@ function WidePlacement({
   rule,
   children,
 }: {
-  readonly rule: ReactElement;
+  readonly rule: ReactElement | null;
   readonly children: ReactElement;
 }): ReactElement {
   return (
@@ -123,7 +126,7 @@ function WidePlacement({
   );
 }
 
-function PlacementRule({
+export function PlacementRule({
   gameType,
 }: {
   readonly gameType: QuickTestResult['gameType'];

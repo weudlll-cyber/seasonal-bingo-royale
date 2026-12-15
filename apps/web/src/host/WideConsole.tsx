@@ -28,7 +28,7 @@ import { FinalPlacement } from '../components/FinalPlacement.js';
 import { MatchLogLink } from '../components/MatchLogLink.js';
 import { PrizeList } from '../components/Playback.js';
 import { Standings } from '../components/Standings.js';
-import { EndActions } from '../game/EndActions.js';
+import { ResultSide } from '../game/ResultSide.js';
 import { fitSignature } from '../game/fitSignature.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
 import { gameTypeName, progressText, rulesLine, statusName } from '../game/labels.js';
@@ -205,11 +205,12 @@ function Ended({ live, view }: Seen): ReactElement {
   return (
     <>
       <section className="wide-col wide-left host-end" data-sk-fit-fixed>
-        <FinalPlacement result={live.view} view={view} wide />
-        <EndActions host code={live.match.code} call />
+        <FinalPlacement result={live.view} view={view} wide ruleApart />
       </section>
       <section className="wide-col wide-mid" data-sk-fit-fixed>
         <Prizes live={live} view={view} />
+        {/* The console has no own card: the rules line and the buttons stand here (../game/ResultSide). */}
+        <ResultSide gameType={live.view.gameType} host code={live.match.code} />
         <MatchLogLink banners={view.banners} />
       </section>
     </>
