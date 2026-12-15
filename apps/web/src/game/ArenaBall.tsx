@@ -79,6 +79,7 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
         landed={arrival.landed}
         startAt={startAt}
         lateMs={arrival.lateMs}
+        afterFit={beside}
       />
     </div>
   );
@@ -98,6 +99,8 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
         urgentMs={windowShown && playing ? arrival.ms + speedWindowMs : null}
         // The drum winds up before the next timed draw; none comes after a round or the match.
         gapMs={playing ? shortestGapMs(match.settings, match.mode) : null}
+        // Beside the drawing is the wide, fitted screen; the phone's stacked arena has no fit.
+        afterFit={beside}
       />
       {beside ? (
         <div className="arena-machine-slot">

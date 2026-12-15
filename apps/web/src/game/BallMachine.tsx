@@ -160,6 +160,7 @@ export function BallMachine({
   animate,
   urgentMs = null,
   gapMs = null,
+  afterFit = false,
 }: {
   // The newest draw, whose ball drops (undefined before the first draw).
   readonly item: number | undefined;
@@ -170,6 +171,8 @@ export function BallMachine({
   readonly urgentMs?: number | null;
   // The gap to the next timed draw (null: the host draws, or no draw is coming).
   readonly gapMs?: number | null;
+  // The machine stands on a fitted screen: its drum turns after the fit has settled.
+  readonly afterFit?: boolean;
 }): ReactElement {
   const svg = useRef<SVGSVGElement | null>(null);
   const spokes = useRef<SVGGElement | null>(null);
@@ -184,7 +187,7 @@ export function BallMachine({
     fast.current = (now: number) =>
       item !== undefined && drawIsNear(now - arrivedAt.current, gapMs, urgentMs);
   }, [item, gapMs, urgentMs]);
-  useDrumMotion({ svg, spokes, balls, fast }, useReducedMotion());
+  useDrumMotion({ svg, spokes, balls, fast, afterFit }, useReducedMotion());
   return (
     <svg
       ref={svg}

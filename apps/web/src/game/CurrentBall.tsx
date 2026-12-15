@@ -52,6 +52,15 @@ interface CurrentBallProps {
   // How much later the ball lands here than on the server (./useLanding `lateMs`): the bar
   // runs that much shorter and ends with the server's window (2026-12-08).
   readonly lateMs?: number;
+  // The ball stands on a fitted screen: its flight waits for the kit's `sk-after-fit` (K184).
+  readonly afterFit?: boolean;
+}
+
+// The flight of a new draw; on a fitted screen it waits, paused, until the fit has settled (the
+// kit's class: `data-sk-fit-scale` is set before the screen's first paint), then runs from its first frame.
+function arriveClass(arrive: boolean, afterFit: boolean): string {
+  if (!arrive) return 'ball sk-ball';
+  return afterFit ? 'ball sk-ball ball-arrive sk-after-fit' : 'ball sk-ball ball-arrive';
 }
 
 export function CurrentBall(props: CurrentBallProps): ReactElement {
@@ -76,7 +85,7 @@ export function CurrentBall(props: CurrentBallProps): ReactElement {
       </span>
       <div
         key={draws.length}
-        className={props.arrive === true ? 'ball sk-ball ball-arrive' : 'ball sk-ball'}
+        className={arriveClass(props.arrive === true, props.afterFit === true)}
         data-testid="current-ball"
         data-item={item}
         data-tone={itemTone(item)}

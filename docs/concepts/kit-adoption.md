@@ -739,3 +739,15 @@ games" and CHANGELOG [0.64.0].
 | Result names and headlines are no longer broken or hidden   | Nothing to remove.                                                           |
 | `--sk-bar-scale` on the kit's bars only                     | Bingo does not read it.                                                      |
 | New probe checks (covered parts, empty panels, twin rows)   | A first comparison shows new findings from the checks; judged by the frames. |
+
+## 38. v0.64.1 adopted, from v0.64.0 (branch `fix/owner-answers-2026-12-15`, 2026-12-15)
+
+Tag v0.64.1; `pnpm install --no-frozen-lockfile` after the four pins (root, server, web, load); typecheck, lint of the
+touched files and the unit tests of `game` and `components` green; `pnpm audit --audit-level high` clean (4 moderate).
+Followed: the kit's DELIVERY "v0.64.1 for the games" (K184). No screen looks different at rest.
+
+| Change (kit)                                                   | Bingo                                                                                                                             |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sk-after-fit` holds a CSS animation until the fit has settled | The drawn ball's flight (`CurrentBall`, `afterFit` from `ArenaBall` `beside`, the wide fitted screens). The phone has no fit.     |
+| The drum is not a CSS animation                                | `useDrumMotion` starts its frame loop only once an ancestor carries `data-sk-fit-scale` (`whenFitted`): the kit's mark, no timer. |
+| Fewer layouts per fitting                                      | Nothing to do; the numbers are in docs/MORNING.md "Kit v0.64.1: the round's change measured".                                     |
