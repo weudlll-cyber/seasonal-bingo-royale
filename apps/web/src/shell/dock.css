@@ -42,16 +42,8 @@
   min-height: 0;
 }
 
-/* The game area scrolls on its own where its content is taller than what the strip leaves. */
-.sk-docked-main {
-  overflow-y: auto;
-
-  /* The scroller holds the absolutely placed parts inside it (the kit's visually hidden texts):
-     without it they are placed against the page and lengthen the document by their own height,
-     so the page scrolls into empty space (owner finding of 2026-12-06; a kit wish). */
-  position: relative;
-}
-
+/* The game area scrolls on its own where its content is taller than what the strip leaves, and
+   says "More below" (the kit, since v0.64.0); its parts keep their height. */
 .sk-docked-main > * {
   flex: none;
 }

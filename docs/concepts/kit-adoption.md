@@ -725,3 +725,17 @@ arrangement of §35.
 | `sk-preview` takes its port by `--port` again (K178) | `e2e/previewStart.mjs` passes `previewPort` (4491) of the `seasonalKit` entry.                               |
 | The entry's port is the game under test              | `port` is 5392; `e2e/play.spec.ts` passes no config of its own. `previewPort` and `gamePort` are Bingo keys. |
 | Development dependencies of the kit                  | Nothing to do.                                                                                               |
+
+## 37. v0.64.0 adopted, from v0.63.2 (branch `fix/kit-0.57.1`, 2026-12-15)
+
+Tag v0.64.0 (kit master 63b83b3); `pnpm install --no-frozen-lockfile` after the four pins; typecheck and the web
+unit tests green; `pnpm audit --audit-level high` clean (4 moderate). Followed: the kit's DELIVERY "v0.64.0 for the
+games" and CHANGELOG [0.64.0].
+
+| Change (kit)                                                | Bingo                                                                        |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| The docked game area scrolls and says "More below" itself   | `DockedChat` marks nothing any more; `dock.css` drops its overflow lines.    |
+| A width a fraction of a pixel past its box no longer counts | The classic result at 1279x663 is no longer drawn at the floor scale.        |
+| Result names and headlines are no longer broken or hidden   | Nothing to remove.                                                           |
+| `--sk-bar-scale` on the kit's bars only                     | Bingo does not read it.                                                      |
+| New probe checks (covered parts, empty panels, twin rows)   | A first comparison shows new findings from the checks; judged by the frames. |
