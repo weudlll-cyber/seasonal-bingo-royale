@@ -84,9 +84,14 @@ test('journey 2: a day away from an asynchronous match', async ({ browser }, inf
     expect(travel.status()).toBe(200);
     const back = await (await browser.newContext()).newPage();
     await signIn(back, 'player-1');
-    await back.goto(`/#/match/${code}`);
     const summary = back.getByTestId('away-summary');
-    await expect(summary).toBeVisible({ timeout: 20_000 });
+    // The draws of the day are made by the server's clock after the jump: a page opened before they
+    // exist has nothing to summarise (CI under load, PR #105), so the page is opened again until it has.
+    await expect(async () => {
+      await back.goto(`/#/match/${code}`);
+      await back.reload();
+      await expect(summary).toBeVisible({ timeout: 5_000 });
+    }).toPass({ timeout: 90_000, intervals: [1_000, 2_000, 5_000] });
     const draws = await drawsInLog(back, code);
     expect(draws).toBeGreaterThan(50);
     await expect(summary).toHaveAttribute('data-draws', String(draws));
