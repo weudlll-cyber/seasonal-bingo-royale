@@ -11,6 +11,7 @@
  */
 
 @import './lobbyWide.css';
+@import './lobbyStack.css';
 
 .lobby-head h1,
 .arena-head h1,
