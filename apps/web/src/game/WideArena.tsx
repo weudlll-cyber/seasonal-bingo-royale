@@ -38,6 +38,7 @@ import type { PlaybackView } from '../playback.js';
 import { ResultCallLink } from '../shell/sharedCall.js';
 import { OwnCards, Watching } from './ArenaCards.js';
 import { AwaySummary, type AwayState } from './AwaySummary.js';
+import { EndActions } from './EndActions.js';
 import { ResultSide } from './ResultSide.js';
 import { HostLink } from './HostLink.js';
 import { currentRecap, Interlude } from './Interlude.js';
@@ -261,7 +262,16 @@ function ResultColumns(seen: Seen): ReactElement {
     <>
       {/* A fixed part of the fit: it counts the list's floor (./wideFloors.css). */}
       <section className="wide-col wide-left" data-sk-fit-fixed>
-        <FinalPlacement result={live.view} view={view} profileHref={playerHref} wide />
+        <FinalPlacement
+          result={live.view}
+          view={view}
+          profileHref={playerHref}
+          wide
+          ruleApart={owner === undefined}
+        />
+        {/* A player keeps the rules line and the buttons here; a viewer without a card has them
+            in the right column (./ResultSide). */}
+        {owner === undefined ? null : <EndActions host={false} code={live.match.code} call />}
       </section>
       {!hasResultCard(seen) ? null : (
         <section className="wide-col wide-mid arena-cards" aria-label="Cards" data-sk-fit-fixed>
@@ -273,7 +283,9 @@ function ResultColumns(seen: Seen): ReactElement {
           <OwnerStatusFor result={live.view} view={view} owner={owner} short />
         )}
         <Goals {...seen} />
-        <ResultSide gameType={live.view.gameType} host={false} code={live.match.code} />
+        {owner !== undefined ? null : (
+          <ResultSide gameType={live.view.gameType} host={false} code={live.match.code} />
+        )}
         <MatchLogLink banners={view.banners} />
       </aside>
     </>

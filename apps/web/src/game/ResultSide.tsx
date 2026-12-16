@@ -1,13 +1,13 @@
 /**
  * @file   apps/web/src/game/ResultSide.tsx
  * @module web/game
- * @brief  What a wide result shows in its right column: the rules line and the buttons.
+ * @brief  What a result without an own card shows in its right column: the rules line and the buttons.
  *
- * Responsibility: on the wide result the final list has the left column's whole height; the line
- *                 that says how places are decided and the buttons after the match stand in the
- *                 column on the right, for every viewer: one without a card (owner answer of
- *                 2026-12-15) and a player with one (owner order of 2026-12-16: under the list the
- *                 chat strip cut the buttons at 1024x600).
+ * Responsibility: on the wide result a viewer without an own card (a spectator, the host's console)
+ *                 has nothing but the final list on the left, so the list gets the column's whole
+ *                 height; the line that says how places are decided and the buttons after the match
+ *                 stand in the free column on the right (owner answer of 2026-12-15, one rule for
+ *                 every such viewer). A player with an own card keeps both under the list.
  * Depends on:     react, ../components/FinalPlacement (PlacementRule), ../types, ./EndActions
  * Used by:        ./WideArena, ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §13

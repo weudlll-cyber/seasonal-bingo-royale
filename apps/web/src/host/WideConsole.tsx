@@ -205,7 +205,7 @@ function Ended({ live, view }: Seen): ReactElement {
   return (
     <>
       <section className="wide-col wide-left host-end" data-sk-fit-fixed>
-        <FinalPlacement result={live.view} view={view} wide />
+        <FinalPlacement result={live.view} view={view} wide ruleApart />
       </section>
       <section className="wide-col wide-mid" data-sk-fit-fixed>
         <Prizes live={live} view={view} />
