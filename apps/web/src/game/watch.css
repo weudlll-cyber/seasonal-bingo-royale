@@ -160,7 +160,7 @@
   justify-content: center;
 }
 
-:root[data-sk-view='phone'] .watch-cards:not(.is-following) .watch-card [data-marked] {
+:root[data-sk-view='phone'] .watch-card [data-marked] {
   width: 100% !important;
   height: auto !important;
   aspect-ratio: 1;
@@ -185,4 +185,24 @@
 :root[data-sk-view='phone'] .watch-cards.is-following .watch-card.live-card {
   --cell-size: var(--own-cell-size);
   --cell-font: var(--sk-font-size-body);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  padding-inline: 0;
+}
+
+/* Its five cells share the card's width where they are wider than it, as the own card's do
+   (./liveCard.css): at a 32 px font they reached past a 390 px phone (sweep of 2026-12-16). */
+:root[data-sk-view='phone'] .watch-cards.is-following {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-sk-view='phone'] .watch-cards.is-following .watch-card > div {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+:root[data-sk-view='phone'] .watch-cards.is-following .watch-card > div > div {
+  grid-template-columns: repeat(5, minmax(0, var(--cell-size))) !important;
+  justify-content: center;
+  max-width: 100%;
 }
