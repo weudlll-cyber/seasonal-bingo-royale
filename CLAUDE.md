@@ -120,6 +120,22 @@ The kit's four rules (kit HANDBOOK "Where a check may look and write", K125; own
 - A website-mode part is looked at in the kit's local preview (`sk-preview`, kit OPERATIONS "The local website-mode preview"; CONTRIBUTING.md "Look at website mode locally") before a merge, on a database of its own; the real shared call only on the website.
 - The owner's local view is the production frame (owner decision of 2026-12-06): every task that ends with "dev server on a branch" ends with the game behind `sk-preview` (`pnpm preview`, address `http://127.0.0.1:4491/preview/`: the website stand-in with the back link, the docked chat strip, the call slot and the "Coming soon" button), and the report gives that address instead of the bare port. The bare dev server (`pnpm dev`, 5390) stays for tests.
 
+## Nightly runs are current, and every order starts with them
+
+Owner rule of 2026-12-15, standing, for this repository. It is part of the working routine.
+
+- Every nightly workflow (the browser suite in every browser, the played match, the sweep, the security and quality
+  jobs: `ci.yml`, `browsers.yml`, `sweep.yml`, `play.yml`, `knip.yml`, `codeql.yml`) runs on master, on the kit version
+  master uses. A workflow that names a kit version (`weudlll-cyber/seasonal-kit/.github/workflows/<name>.yml@<tag>`: in
+  `ci.yml`, `play.yml`, `release.yml`, `release-dry.yml`) moves to the new tag in the same change that moves the
+  `package.json` pins. Renovate keeps both together (`renovate.json`, group "seasonal kit"), so a pin cannot fall behind.
+- Every order starts with the last nights' runs: before any other work, look at the scheduled workflows' results
+  (`gh run list --event schedule`, per workflow). Anything red, or a finding a nightly run lists, goes on the order's
+  fault list and is fixed under the routine below, not reported separately. A run that could not run at all (install,
+  timeout, runner) is an obstacle and is removed.
+- A schedule runs the workflow file of the default branch: a workflow that exists only on a work branch has no
+  nightly run until it is merged. The commands: docs/HOW-TO-CHECK.md "The nightly runs".
+
 ## Working routine for faults
 
 Owner rules of 2026-12-14 (D70), for every fault order from that day on. Where an older rule in this file says otherwise, this one wins.
