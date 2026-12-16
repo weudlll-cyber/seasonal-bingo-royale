@@ -299,6 +299,27 @@ branch (never a rebase); in a Markdown table both rows of a conflict stay. Verif
 read the failing lines with `rg -n "Error:|^    \+ " <log>`, then `git stash pop`. **Is a kit tag out?**
 `git -C ../seasonal-kit ls-remote --tags origin v0.59.0` (read only; no output means no tag). Verified 2026-12-09.
 
+## The nightly runs
+
+Owner rule of 2026-12-15 (CLAUDE.md "Nightly runs are current, and every order starts with them"): look here first
+in every order.
+
+| Workflow (file)           | When (UTC)   | What                                                                  | Kit version named in the file |
+| ------------------------- | ------------ | --------------------------------------------------------------------- | ----------------------------- |
+| CI (`ci.yml`)             | daily 02:07  | `changes`, `security`, the kit's `scan`, the image                    | `changes.yml`, `scan.yml`     |
+| Browsers (`browsers.yml`) | daily 02:30  | the whole suite: firefox, webkit-mobile, chromium (2 shards + timing) | none                          |
+| Sweep (`sweep.yml`)       | daily 02:41  | the layout sweep in three parts and its summary                       | none                          |
+| Played match (`play.yml`) | daily 03:23  | the demo match in the nightly windows, four parts                     | `play.yml`                    |
+| knip (`knip.yml`)         | daily 03:37  | unused code, report only                                              | none                          |
+| CodeQL (`codeql.yml`)     | Monday 04:23 | code scanning                                                         | none                          |
+
+    gh run list --event schedule --limit 30 --json workflowName,conclusion,createdAt,headSha,databaseId --jq ".[] | [.workflowName,.conclusion,.createdAt,.headSha[0:7],.databaseId] | @tsv"
+
+One line per run; a workflow with no line for a night did not run (a schedule runs the default branch's file: a
+workflow that is only on a work branch has no night). A red one: `gh run view <id> --log-failed > reports/logs/run-<id>.log`,
+then Grep it. Run one by hand on master: `gh workflow run <file> --ref master`. The kit pins:
+`rg "seasonal-kit/.github/workflows" .github/workflows` must show the same tag as `package.json`'s `@seasonal/kit`.
+
 ## The sweep
 
 Only to reproduce or to re-check; the full sweep is GitHub's (`.github/workflows/sweep.yml`: three parts by

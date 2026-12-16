@@ -83,6 +83,8 @@ As built (2026-10-24): `lint`, `unit` and `integration` run as one job `verify` 
 
 Concurrency: a newer push to a pull request's branch cancels that pull request's older run; on `master` every commit has its own concurrency group and is never cancelled, so each merge commit gets a finished run even when merges follow each other quickly.
 
+Nightly runs (decision of 2026-12-15): every scheduled workflow (`ci.yml`, `browsers.yml`, `sweep.yml`, `play.yml`, `knip.yml`, weekly `codeql.yml`) runs on master and uses the kit version master uses; a workflow that names a kit tag moves with the `package.json` pins in the same change, and Renovate moves them together. Every order starts with the last nights' results; red runs and findings join the order's fault list. Commands: [HOW-TO-CHECK.md](../HOW-TO-CHECK.md) "The nightly runs".
+
 Note for operators of this repo: a green local check is not a green CI — after every merge to `master` the CI run for the merge commit is checked (`gh run list --branch master`).
 
 ## 4. Containers
