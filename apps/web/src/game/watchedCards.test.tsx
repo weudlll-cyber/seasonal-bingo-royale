@@ -26,7 +26,7 @@ afterEach(cleanup);
 
 const LONG = 'Wilhelmina_Maximiliane';
 
-function fourCards(oneToGo: Record<string, readonly string[]> = {}) {
+function fourCards(oneToGo: Record<string, readonly string[]> = {}, roundOver = false) {
   const base = playbackAt(royaleFixture(), 15);
   const [first] = base.standings;
   if (first === undefined) throw new Error('the fixture has no players');
@@ -35,7 +35,12 @@ function fourCards(oneToGo: Record<string, readonly string[]> = {}) {
   const standings = names.map((accountId) => ({ ...card, accountId, eliminated: false }));
   const watch = { top: names, cards: {}, oneToGo };
   render(
-    <WatchCards watch={watch} view={{ ...base, standings }} followed={null} onBack={vi.fn()} />,
+    <WatchCards
+      watch={watch}
+      view={{ ...base, standings, roundOver }}
+      followed={null}
+      onBack={vi.fn()}
+    />,
   );
 }
 
@@ -69,6 +74,12 @@ describe('the watched cards’ layout (2026-12-16)', () => {
     expect(badge('bot-c')?.classList.contains('is-none')).toBe(true);
     expect(badge('bot-c')?.getAttribute('aria-hidden')).toBe('true');
     expect(badge('bot-b')?.classList.contains('is-none')).toBe(false);
+  });
+
+  it('keeps no place for the badge once the round is over: it would be an empty line', () => {
+    fourCards({}, true);
+    expect(document.querySelectorAll('.watch-card')).toHaveLength(4);
+    expect(document.querySelector('.watch-togo')).toBeNull();
   });
 
   it('sizes the watched cards by no container, window or formula of its own', () => {

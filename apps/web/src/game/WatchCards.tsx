@@ -12,8 +12,9 @@
  *                 sight on every screen (owner decision of 2026-12-16): they stand in two pairs
  *                 that wrap as units, four across or two by two. A head keeps room for the first
  *                 ten characters of every shown name (so the four cards are one size) and carries
- *                 the full name; "1 to go" keeps its place when there is nothing to say, so a card
- *                 never changes its width in a round. The cards stand in the standings' order,
+ *                 the full name; in a round "1 to go" keeps its place when there is nothing to
+ *                 say, so a card never changes its width; once the round is over there is no badge
+ *                 and no place for it (it wrapped into an empty head line). The cards stand in the standings' order,
  *                 #1 #2 before #3 #4; when places swap, they glide calmly to their new slots in
  *                 400 ms (./useGlide; none under reduced motion; owner decision of 2026-12-07). A
  *                 followed player's card alone and larger with "Back to the top 4"; when that
@@ -89,7 +90,7 @@ export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): 
                   key={player.accountId}
                   player={player}
                   place={view.standings.indexOf(player) + 1}
-                  oneToGo={watch.oneToGo[player.accountId] ?? []}
+                  oneToGo={view.roundOver ? null : (watch.oneToGo[player.accountId] ?? [])}
                   floor={floor}
                 />
               ))}
@@ -109,7 +110,8 @@ function WatchedCard({
 }: {
   readonly player: PlayerView;
   readonly place: number;
-  readonly oneToGo: readonly string[];
+  // null once the round is over.
+  readonly oneToGo: readonly string[] | null;
   // The text whose width every name box keeps at least.
   readonly floor: string;
 }): ReactElement | null {
@@ -124,7 +126,7 @@ function WatchedCard({
       <strong className="watch-name" title={player.accountId} data-floor={floor}>
         <span className="watch-name__text">{player.accountId}</span>
       </strong>
-      <ToGo patterns={oneToGo} />
+      {oneToGo === null ? null : <ToGo patterns={oneToGo} />}
     </p>
   );
   return (
@@ -145,7 +147,7 @@ function WatchedCard({
 }
 
 // "1 to go" with the patterns for a screen reader and as its hint; with nothing to say it keeps
-// its place unseen, so the card's width holds through the round.
+// its place unseen, so the card's width holds through the round (not rendered after it).
 function ToGo({ patterns }: { readonly patterns: readonly string[] }): ReactElement {
   const named = patterns.map(prizeName).join(', ');
   const none = patterns.length === 0;
