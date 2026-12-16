@@ -24,15 +24,10 @@
 }
 
 /* The own card's cell, shared with a followed card (./watch.css): 2.2 of the kit's lead size,
-   which grows with the window and the font, never under the kit's 44 px target and never over a
-   quarter more than it (five cells of 2.2 lead sizes at a 32 px root font were wider than any
-   phone, sweep of 2026-12-16; the numbers keep the kit's text floor, which grows with the font). Where five
+   which grows with the window and the font, and never under the kit's 44 px target. Where five
    cells are wider than the card, they share its width (below). */
 .live-card {
-  --own-cell-size: max(
-    var(--sk-floor-target),
-    min(calc(2.2 * var(--sk-font-size-lead)), calc(1.25 * var(--sk-floor-target)))
-  );
+  --own-cell-size: max(var(--sk-floor-target), calc(2.2 * var(--sk-font-size-lead)));
   --card-padding: var(--sk-space-2);
   --cell-size: var(--own-cell-size);
   /* The number is a share of its cell, so the check badge in the corner never covers it. */
