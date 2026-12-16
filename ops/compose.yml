@@ -98,7 +98,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: mirror.gcr.io/library/postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    image: ${SBR_REGISTRY:-}postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
     environment:
       POSTGRES_USER: sbr
       POSTGRES_DB: sbr
@@ -140,7 +140,7 @@ services:
   # Standalone only: automatic HTTPS for the public address (internal CA for an IP).
   caddy:
     profiles: ['standalone']
-    image: mirror.gcr.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    image: ${SBR_REGISTRY:-}caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     environment:
       SBR_SITE_ADDRESS: ${SBR_SITE_ADDRESS:-}
       SBR_TLS: ${SBR_TLS:-}

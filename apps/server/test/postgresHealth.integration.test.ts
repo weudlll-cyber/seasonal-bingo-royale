@@ -21,7 +21,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SUITE_TIMEOUT_MS } from './harness.js';
 
 const COMPOSE = readFileSync(new URL('../../../ops/compose.yml', import.meta.url), 'utf8');
-const IMAGE = /image: (\S*postgres:\S+)/.exec(COMPOSE)?.[1] ?? 'missing image';
+const IMAGE =
+  /image: (?:\$\{SBR_REGISTRY:-\})?(postgres:\S+)/.exec(COMPOSE)?.[1] ?? 'missing image';
 const HEALTH = /'(pg_isready[^']*)'/.exec(COMPOSE)?.[1] ?? 'missing healthcheck';
 // The init script marks that the temporary server runs, then holds it for a while.
 const SLOW_INIT = 'touch /tmp/initdb-running\nsleep 15\n';

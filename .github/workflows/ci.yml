@@ -54,6 +54,8 @@ concurrency:
 env:
   # The images the integration tests start themselves (Testcontainers).
   TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io
+  # The registry of the compose files and the Dockerfile; empty (Docker Hub) everywhere else.
+  SBR_REGISTRY: mirror.gcr.io/
   OSV_SCANNER_IMAGE: ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
   LYCHEE_IMAGE: mirror.gcr.io/lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
@@ -226,7 +228,7 @@ jobs:
       MAX_IMAGE_BYTES: 250000000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build -t "$IMAGE" .
+      - run: docker build --build-arg SBR_REGISTRY -t "$IMAGE" .
       - name: Size budget
         run: |
           size=$(docker image inspect "$IMAGE" --format '{{.Size}}')
