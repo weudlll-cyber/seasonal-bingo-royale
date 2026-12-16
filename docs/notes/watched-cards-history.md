@@ -68,3 +68,10 @@ watched card needs:
    container, so the card says nothing about its own width and the column needs the formula above.
 3. **The head's width is taken from the cells** (`max-width: calc(5 * cell + 1rem)`, `contain: inline-size`), so the
    name's room shrinks with the cells and needs a line of its own, which costs the height the four cards lack.
+
+## After the rebuild (2026-12-16)
+
+- The first row's season mark touched the head. Moving it to the cell's edge put it over a number at 1280x720
+  (`e2e/seasonIcons` on CI). Cause: the head left no room for the mark. Now it does; every row's mark is alike.
+- "#3" and "#4" are wider than "#1", so only the lower heads wrapped. Every place number keeps the width of "#4".
+- Between rounds the hidden "1 to go" badge wrapped into an empty line. It is not rendered once a round is over.
