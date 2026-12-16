@@ -67,6 +67,15 @@ number now keeps the width of "#4"); a first-row season mark touched a head, and
 at 1280x720 (caught by CI; the head now leaves the mark its room); between rounds the hidden "1 to go" badge left an
 empty line in the heads; a wrapped "out in cut 2 · 80 pts" could start a line with the dot.
 
+**A worse fault the new kit showed, fixed** (`897ea7a`): a player's screen could go blank at 1278x629. The pinned copy
+of your own row in the standings was switched on and off without end once the kit cut the list to whole rows. The list
+is now measured without the copy, not worked out.
+
+**CI**: from `dae7525` on, GitHub's runners were refused the Docker images (`429 Too Many Requests` from Docker Hub), so
+the jobs that need one did not run. The repository holds no Docker
+credential and no sign-in step; a rerun on the same head failed the same way.
+The last green run is `49881822727` (head `7655877`). Before a merge, CI needs a green run.
+
 **The final Sweep** (run `49881479480`, head `a695dc5`): red, 7 findings.
 
 | Findings | Screen                                                  | Cause                                                                                 | Now                               |
@@ -326,7 +335,8 @@ One match is held in a round and one at its end; their codes and the sign-in lin
 
 Matches on this preview: `QN9SY5` in the waiting room, `N9V85J` held in a round (`?as=1002` watches), `XS4M8M` held
 between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watched it, `?as=1001` hosted it) and
-`WMAV8Z` a finished test royale (`?as=1002` played).
+`WMAV8Z` a finished test royale (`?as=1002` played). `NXYP5J` is held in a round with the admin playing (`?as=1001`,
+the pinned own row under the standings).
 
 To look at: the four watched cards in `N9V85J` and `XS4M8M` at your two computer windows and on the phone.
 
