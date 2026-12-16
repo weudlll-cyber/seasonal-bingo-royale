@@ -24,7 +24,7 @@ green of 12-14 was the old `master` (`6f5b474`), and the green run on `1f4cb77` 
 | 10  | 0 of the first 7 result rows                    | website host result, 1280x720                                | match-dependent                 | not found | 9 rows are in sight on the preview's finished match; not in the full sweep with hints                                                                                  | Open                               |
 | 11  | A standings row over the next, 0 of the first 3 | classic player, 1920x950                                     | match-dependent                 | not found | Seen in one full run only (`49773696017`), not reproduced                                                                                                              | Open                               |
 
-Counted: **a** (a Bingo change) 1, 2, 3, 4, 5, 8: six. **b** (only the kit's stricter probe shows it) 6: one.
+Counted: **a** (a Bingo change) 1, 2, 3, 4, 5, 8, 12: seven. **b** (only the kit's stricter probe shows it) 6: one.
 **c** (inside a kit part) 7: one. Cause not found: 9, 10, 11.
 
 **The causing changes (class a), and what each was meant to fix.**
@@ -51,6 +51,15 @@ characters of a name show (2026-12-14), and a fitted screen does not scroll. One
 Proposal: at that height show the first two watched cards, as a phone does; the others stay one click away in the
 standings.
 
+**Question for you (class 12).** A player's result at 1024x600 inside the website (picture
+`v0643_result_1024x600.png`): "at least 7 places" and "a fitted screen does not scroll" cannot both hold; the buttons
+are cut by the chat strip. Proposal: put the rules line and the buttons in the right column for a player too, as the
+host's result has them (there is room beside the standings).
+
+**The final Sweep** on this branch (`49793060248`, head `df481ea`): **red, 9 findings**, down from 37. 5 are the header
+menu (class 7, for the kit), 2 the spectator's arena (class 4, your question), 2 the player's result (class 12, your
+question). No other class showed. It cannot turn green before your two answers and the kit's.
+
 **For the kit planner (class 7)** - copy this block:
 
 ```text
@@ -62,6 +71,37 @@ its subtitle and the empty-lobby panel. The geometry is the same in light.
 Same result with Bingo's shell files from before its v0.64.0 adoption; with kit v0.63.2 there is no finding.
 Question: should the probe count the header's open menu as intended, or is a game to declare it
 (intendedOverlaps)?
+```
+
+**Kit v0.64.3** (released 2026-12-16 12:5x, adopted): the four package pins and the five workflow calls, after
+master's PR #106 was merged into this branch (the nightly rule). No screen of Bingo needed a change; details in
+docs/concepts/kit-adoption.md §40.
+
+**A fault of my own first card fix, reworked.** The CI run of `017911a` was red: at 1280x720 with a 24 px font the
+check mark lay 1x3 px over its number (`seasonIcons.spec.ts`). Cause: the cap on the own card's cell from `92a1f5c`.
+The cap is gone (`df481ea`); only the shared grid tracks narrow a cell. The spec passes, and the player's round screen
+shows no finding at 320x568, 390x844, 1280x630 and 1279x663 with 32 and 16 px.
+
+**Pictures** (folder `sbr-review\play-latest\pictures\`, prefix `v0643_`): host lobby, lobby (also scrolled to the open
+entries), player and spectator round, results of player and host, interlude spectator, at 1280x630@1.5,
+1279x663@1.5 and 390x844. All looked at. The pictures of a spectator that show "404 NOT_FOUND" are of test matches,
+which Preview Member cannot see by design.
+
+**One fault at your window, for the kit: the spectator's round at 1279x663.** The bottom row of the two lower watched
+cards is cut, with "More below" (picture `v0643_spectator_round_b.png`). The first fit ends at 1.07 with the arena's
+content over its box (397 px in 373 px with the strip), the strip stays, and no new fit follows; a forced refit (the
+window one pixel shorter and back) ends at 1.06 with 396 in 396. It happens in most loads, with long and with short
+names. Nothing changed by this order applies to that screen (the two candidates, the kit's new button rule and the
+"1 to go" line, were each taken back in the page: no difference). Bingo calls the fit in the usual way
+(`apps/web/src/game/WideArena.tsx:90`), so nothing was worked around here.
+
+```text
+Bingo, kit v0.64.3: the fit can settle one step too high and keep it.
+Screen: website spectator, round, four watched cards, 1279x663 at 150 %, 16 px, light; arena is the fitted root
+(useFitScale('bingo', signature, true, { afterFonts: true })).
+After the first fit: data-sk-fit-scale 1.07, scrollHeight 397, clientHeight 373, data-sk-scrolls on (the strip
+takes 22 px); nothing fits again. After a window change of 1 px and back: scale 1.06, 396 / 396, no strip.
+Seen in 5 of 6 fresh loads; one load fitted at 1.06 at once.
 ```
 
 ## Kit v0.64.2: end test (2026-12-15/16, head `c771cec`)
@@ -213,14 +253,17 @@ branch's head; the build badge reads `bingo <head>`: `node e2e/buildCommit.mjs h
 One match is held in a round and one at its end; their codes and the sign-in links are in the final message
 (`?as=1002` is the player "Preview Tester", `?as=1001` the host and admin, `?as=1003` a member).
 
-Matches on this preview (kit v0.64.2 adopted; the badge reads the head of this branch): `EGX79A` held in round 1 after
-8 draws (`?as=1002` plays, `?as=1001` hosts and plays), `EE3R7C` held in the waiting room just before its start (host
-start rule, 12 players: `?as=1001` presses "Start match" and you watch the change to the round as host; `?as=1002` is
-in it as a player, open it first in a second window to watch the same change as a player), `WMAV8Z` a finished royale
-(`?as=1002` played, `?as=1001` is host and spectator). All three were opened again after the preview's restart. What to
-watch: on a phone (390x844, `?as=1002`, `WMAV8Z`) the final result's own card stands inside the window; at the start
-the drum and the drawn ball hold still until the screen has settled; there is still one stall when the screen changes
-(the kit's fit, see "Kit v0.64.2: end test" above).
+Matches on this preview (kit v0.64.3; opened again after the last restart): `EE3R7C` held in the waiting room just
+before its start (12 players; `?as=1001` presses "Start match" as host, `?as=1002` is in it as a player), `EGX79A` held
+in round 1 after 8 draws (`?as=1002` plays, `?as=1001` hosts and plays, `?as=1003` watches), `WMAV8Z` a finished royale
+(`?as=1002` played, `?as=1001` is the host).
+
+What the order of 2026-12-16 changed that you can see at your windows:
+
+- **Lobby page on a computer**: open matches stand two side by side (scroll the box past "My matches").
+- **Everything else it fixed** shows only at a 32 px font, on a 320 px phone or in the 1024x600 docked window: the own
+  card's cells sharing its width, the abort row wrapping, no sideways scroll between rounds, the rolling points.
+- **To look at** because it is not fixed here: the spectator's round at 1279x663 (above, for the kit).
 
 What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 
@@ -241,7 +284,7 @@ What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 11. **A round as a player** (1280x630@1.5): "11th" stands beside your name line; three standings rows and your own.
 12. **Lobby page on a computer**: the matches scroll in their own box, "More below" under it, whole cards only.
 
-Open points: the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
+Open points: the question on the spectator at 1024x600 ("Sweep findings", above); the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
 the bands in the lobbies, the small interlude cards), the Sweep result for the console round (below, 3a) and the
 stale-fit observation (3b). Nothing is merged.
 

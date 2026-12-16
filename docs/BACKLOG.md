@@ -98,12 +98,18 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
 - **The spectator's arena scrolls at 1024x600 in website mode** (`website-spectator-4`, the interlude's spectator
   and results): from `58445a0`, the second head line on a watched card on top of the taller header; the four cards need
   about 54 px more than the area at the fit's floor. **The owner's question**, docs/MORNING.md "Sweep findings".
+- **A player's result scrolls at 1024x600 in website mode** (2026-12-16): 7 places, the rules line and the buttons are
+  21 px more than the left column, the buttons cut by the chat strip. **The owner's question**, docs/MORNING.md "Sweep
+  findings".
 - **The header's open menu over the page** (`website-header-menu`, 320x568 at 32 px and 390x844 dark): the kit's new
   check, from `6d5b8f0` (kit v0.64.0). For the kit planner, docs/MORNING.md "Sweep findings".
 - **Three sweep findings without a found cause** (2026-12-16): the sign's words outside their strip
   (interlude spectator, 1920x950 at 32 px), 0 of the first 7 result rows (website host result, 1280x720), a standings
   row over the next (classic player, 1920x950). Each depends on the match's state; the sweep's `HINT` lines name the
   parts when one shows again.
+- **The spectator's round at 1279x663** (2026-12-16, kit v0.64.3): the first fit ends at 1.07 with the arena over its
+  box, the "More below" strip stays and no new fit follows; the two lower watched cards are cut. For the kit planner,
+  docs/MORNING.md "Sweep findings".
 - **"Whole match log (n)" once cut** (kit DELIVERY v0.61.0: `website-player-royale`, 1280x630 at 150 %, intermittent).
 
 ### Needed from the website repository
