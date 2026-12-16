@@ -128,7 +128,15 @@ async function scrollLines(page: Page, screen: string): Promise<string[]> {
 }
 
 // The development badge may lie over the test page's text (owner decision of 2026-11-30): it is
-// fixed (08 §1.1) and in no production build. Anywhere else a cover by it is still a finding.
+// fixed (08 §1.1) and in no production build; elsewhere a cover by it is a finding. Told to the
+// kit's probe (`intendedOverlaps`, read by its cover check since v0.64.0) and to Bingo's rule below.
+const BADGE_OVER_TEXT = [
+  {
+    control: '[data-testid="dev-badge"]',
+    over: '[data-testid="test-page"]',
+    decision: 'owner decision of 2026-11-30',
+  },
+];
 const badgeOnTestPage = (screen: string, o: { a: string; b: string }): boolean =>
   screen.endsWith('-quicktest') && `${o.a} ${o.b}`.includes('[data-testid="dev-badge"]');
 
@@ -265,7 +273,13 @@ export async function kitLooks(
   try {
     const floors = floorsOf(screen);
     if (screen.startsWith('website-results-')) await dividerWithinFloor(page, screen);
-    const named = { name: screen, open: shown, floors, intendedMotion: ARENA_MOTION };
+    const named = {
+      name: screen,
+      open: shown,
+      floors,
+      intendedMotion: ARENA_MOTION,
+      ...(screen.endsWith('-quicktest') ? { intendedOverlaps: BADGE_OVER_TEXT } : {}),
+    };
     const looks = await sweep(page, [named], {
       axe: finderOf(screen),
       intendedTextSizes: TEXT_SIZES,

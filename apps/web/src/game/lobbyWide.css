@@ -74,7 +74,7 @@
 /* A card: the title, LIVE and the buttons on the first row, the chips, the rules small; the
    buttons go under the title where the row cannot hold them. */
 .lobby--wide .lobby-list {
-  grid-template-columns: repeat(auto-fill, minmax(min(32rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(28rem, 100%), 1fr));
 }
 
 .lobby--wide .lobby-item {

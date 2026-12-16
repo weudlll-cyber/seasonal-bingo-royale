@@ -82,7 +82,11 @@
   text-overflow: ellipsis;
 }
 
+/* The badge holds its hidden pattern names: without a positioned ancestor they were placed
+   against the page, past the scrolling row of cards, and the page scrolled sideways (sweep of
+   2026-12-16). */
 .watch-togo {
+  position: relative;
   padding: 0 0.25rem;
   border-radius: 999px;
   background: var(--sk-color-surface-2);

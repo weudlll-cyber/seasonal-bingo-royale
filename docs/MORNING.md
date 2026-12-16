@@ -1,6 +1,29 @@
 # Morning sheet
 
-## Kit v0.64.2: end test (2026-12-15/16, head `c771cec`)
+## Sweep findings: why each one exists (order of 2026-12-16, written before any fix)
+
+How a commit was found: the screen at its window and font, run on single commits (a temporary spec that reaches only
+that screen, about 2 to 5 minutes a commit). Where the finding depends on text widths, the commit's runs forced a wider
+font (Verdana), because GitHub's Linux fonts are wider than this PC's and the match has no fixed seed. Where neither
+worked, the row says so and rests on the earlier sweep runs of `fix/kit-0.57.1`.
+
+The sweep was never green on the merged work: every full sweep of `fix/kit-0.57.1` from 12-08 to 12-14 was red. The
+green of 12-14 was the old `master` (`6f5b474`), and the green run on `1f4cb77` was narrowed to one screen.
+
+| #   | Class                                   | Where                                                  | First commit                    | a/b/c | Why it happens                                                                                                                                   | Planned fix                                                          |
+| --- | --------------------------------------- | ------------------------------------------------------ | ------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| 1   | Own card wider than the window          | player screens, 390x844 and 320x568, 32 px             | `4181c79`                       | a     | The K155 change replaced the cell size taken from the window with 2.2 times the lead size; five cells outgrow a phone at 32 px                   | The five cells share the card's own width                            |
+| 2   | Abort field over "Abort match"          | host lobby, 320x568, 32 px                             | `0a38eda`                       | a     | Made the abort row a two-column grid that cannot wrap (to stand on one line in a short window)                                                   | Drop the grid; the row wraps when it must                            |
+| 3   | Page scrolls sideways                   | interlude spectator, 390x844 and 320x568               | `f4075cd`                       | a     | The "1 to go" badge's hidden names are absolutely placed with no positioned ancestor, so they escape the scrolling card row and widen the page   | The badge holds its own hidden text                                  |
+| 4   | Arena scrolls                           | website spectator and interlude spectator, 1024x600    | `58445a0`                       | a     | The watched card's name moved to a second head line (ten characters must show); the four cards no longer fit the docked arena at the fit's floor | One head line where it holds the name; else a question for the owner |
+| 5   | 0 of the first 2 lobby entries in sight | website lobby, 1024x600                                | `2cde5cc`                       | a     | The entries got their own box; a card's least width of 32rem gives one a row, and two rows need 13 px more than the box has                      | A card's least width lets two stand side by side                     |
+| 6   | Development badge over the test page    | quicktest, 390x844 and 320x568, 32 px                  | `6d5b8f0` (kit v0.64.0)         | b     | The badge always lay over that text (owner decision of 2026-11-30); only Bingo's own check was told. The kit's new check was not                 | Declare it to the kit's probe (`intendedOverlaps`, that decision)    |
+| 7   | Header menu over content and chat bar   | website header menu, 320x568 32 px, 390x844 16 px dark | `6d5b8f0` (kit v0.64.0)         | c     | The open menu is the kit's panel over the page; the kit's new check flags it. The same with Bingo's old shell files on kit v0.64.0               | Nothing in Bingo; measurement for the kit planner                    |
+| 8   | Rolling points "covered"                | classic player, 1920x950                               | `6175f8b`                       | a     | The rolling number stacks the moving and the final digits in one place; Bingo's own overlap check counts the invisible one                       | The check passes over invisible text                                 |
+| 9   | Sign words outside their strip          | interlude spectator, 1920x950, 32 px                   | between `b3e113e` and `487bbd1` | open  | Not reproduced here; the hints of the full sweep are to show the parts                                                                           | after that run                                                       |
+| 10  | 0 of the first 7 result rows            | website host result, 1280x720                          | state-dependent                 | open  | 9 rows are in sight on the preview's finished match at that window; the finding needs another match state                                        | after that run                                                       |
+
+: end test (2026-12-15/16, head `c771cec`)
 
 Adopted as its DELIVERY says (docs/concepts/kit-adoption.md §39). Pictures (not in the repository) are in
 `C:\Users\weudl\sbr-review\play-latest\pictures\`, prefix `v0642_`.
