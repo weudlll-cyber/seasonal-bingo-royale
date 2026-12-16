@@ -787,3 +787,11 @@ pinned its own scale) and the probe's finding on the header's open menu.
 One change after all, found in the screens' final test: the kit's cut to whole rows sets a box's `max-height`, and
 Bingo's floor of 7 places was a `min-height` on that box, so a half row showed above "More below" on a player's
 result. The floor is now on a slot around the list (`wideFloors.css`, `.final-slot`).
+
+## 42. v0.64.5 adopted, from v0.64.4 (branch `fix/owner-answers-2026-12-15`, 2026-12-16)
+
+Tag v0.64.5 (K190, K191); the four package pins and the five workflow calls, then
+`pnpm install --no-frozen-lockfile`. Followed: the kit's DELIVERY "v0.64.5 for the games". No change in Bingo: the fit
+no longer remembers a floor met while loading (Bingo's finding on the spectator's round), the reusable scan and release
+image pull through `mirror.gcr.io` by themselves, and Bingo's result frame carries `data-sk-reveal="none"`, so the
+new order of placings and reveal on a phone does not reach it.
