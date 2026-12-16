@@ -581,7 +581,8 @@ the next round can stand before it).
 Every earlier repair and what followed it: docs/notes/watched-cards-history.md. The sections above that describe
 `--watch-card-least`, `--watch-pair-w`, the `auto-fit` grid and the two-line head are history.
 
-- **All four in sight on every screen**, a phone too (the two-card phone view is gone).
+- **Four cards on every screen**, a phone too (the two-card phone view is gone). On a computer window all four stand
+  in sight without scrolling; on a phone the spectator's page may scroll to reach them (owner decision of 2026-12-16).
 - **Two pairs that wrap as units** (`WatchCards.tsx`, `watch.css` `.watch-grid`, `.watch-pair`): four across where
   the column holds them, else two by two. No formula says a card's width: the card is as wide as its cells or its
   head, whichever is more, and the column of the wide screens reads it (`wideColumns.css`,

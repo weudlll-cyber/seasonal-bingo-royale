@@ -19,38 +19,17 @@ After a window change of 1 px and back: 1.0 (1280x630) and 1.01 (1279x663), fit,
 Seen in every load measured (2 at each window). Between rounds the fit does not end at its floor (0.92, 1.01).
 ```
 
-## Watched cards rebuilt (order of 2026-12-16): three questions for you
+## Watched cards rebuilt (order of 2026-12-16)
 
 Pictures are in `sbr-review\play-latest\pictures\`, prefix `v0644_`. All numbers are from the preview, inside the
 website frame, with 19-character names and the longest match title.
 
-**Question 1: the spectator at 1024x600.** Your three rules (all four cards in sight, ten characters of a name,
-nothing scrolls) cannot all hold there. The cards stand two by two and need about 57 px (round) and 26 px (between
-rounds) more than the area of 952x315 has at the fit's floor; the lower cards are cut with "More below" (pictures
-`v0644_round_1024x600.png`, `v0644_question_between_rounds_1024x600.png`). One row of four needs 75 to 113 px more
-width than the screen has. With short names one row fits. Left as it is, no two-card view and no exception built.
+**Answered on 2026-12-16**, one rule each for every window:
 
-- (a) Keep it: the lower two cards are one scroll away at this window.
-- (b) Move "1 to go" off the head line, onto the card's free centre cell. The cards get about as narrow as their
-  cells, and four should fit in one row; in a round its empty kept line under the heads would go too (estimated, not
-  built or measured). **Proposal.**
-- (c) Fewer than ten characters at this window.
-
-**Question 2: the watched cards on a phone (390x844).** In a round the lower cards reach 715 px and the chat and call
-dock begins near 690; between rounds they stand under the recap, at 986 to 1177 px (pictures
-`v0644_spectator_round_p.png`, `v0644_spectator_pause_p.png`). The page scrolls there.
-
-- (a) "In sight" is meant for computer windows; a phone scrolls. **Proposal.**
-- (b) Between rounds, put the cards above the recap on a phone.
-
-**Question 3: a player's result at 1024x600.** The buttons are cut by the chat strip: they end at 489 px, the area
-at 468 (picture `v0644_result_player_1024x600.png`). I tried the rules line and the buttons in the right column: the
-buttons are whole there, but "Whole match log" is pushed 44 px below the area, so it was taken out again, as ordered.
-
-- (a) Keep it.
-- (b) Move only the buttons to the right column; the rules line stays under the list. By the heights it fits (not
-  built). **Proposal.**
-- (c) At this height the rules line goes into "Match settings", and the buttons stay under the list.
+- "1 to go" of a watched card stands in the card's free centre cell; the head holds the place and the name (built,
+  `9c7eabd`).
+- "All four in sight" is meant for computer windows. A phone keeps four cards and may scroll to reach them.
+- A player's result has its buttons in the right column; the rules line stays under the list (built, `cc32073`).
 
 **At your own windows** (1280x630 and 1279x663 at 150 %) all four watched cards are in sight, names show at least ten
 characters, the heads are level, every season mark is clear and nothing scrolls but the lists. The spectator's round

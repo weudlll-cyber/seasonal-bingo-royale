@@ -5,7 +5,7 @@
  *
  * Responsibility: the watched cards in the card look of a player's own card (./liveCard.css
  *                 .live-card), smaller: two pairs that wrap as units (four across or two by two,
- *                 all four in sight on every screen, a phone too), a followed player's card
+ *                 all four on every screen, a phone too, in sight on a computer window), a followed player's card
  *                 alone and larger; the head with figure, place and name, "1 to go" in the free
  *                 centre cell. A card is as
  *                 wide as its cells or its head, whichever is more: no formula, container or
