@@ -48,18 +48,15 @@
 /* The head is one line: figure and place, the name, "1 to go" at its end. Where the columns beside
    the cards leave it no room (long names in the standings of a 1024 px window), it wraps instead
    of widening its card past the screen: the content decides, no size rule. */
-/* Every place number is as wide as the next, so the four heads wrap alike and a row's cards stand
-   level ("#1" is narrower than "#4" in proportional digits). */
-.watch-who {
-  font-variant-numeric: tabular-nums;
-}
-
 .watch-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--sk-space-1);
+  /* Half a step between the parts: at a full step the second row's heads ("#3", "#4" are wider
+     than "#1") were under a pixel too wide at 1280x630 and 1279x663, wrapped alone and left the
+     row's cards uneven (2026-12-16). */
+  gap: var(--sk-space-1) calc(var(--sk-space-1) / 2);
   margin: 0;
   font-size: var(--sk-font-size-small);
   line-height: 1.3;

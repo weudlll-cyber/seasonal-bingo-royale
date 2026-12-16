@@ -1,5 +1,48 @@
 # Morning sheet
 
+## Watched cards rebuilt (order of 2026-12-16): three questions for you
+
+Pictures are in `sbr-review\play-latest\pictures\`, prefix `v0644_`. All numbers are from the preview, inside the
+website frame, with 19-character names and the longest match title.
+
+**Question 1: the spectator at 1024x600.** Your three rules (all four cards in sight, ten characters of a name,
+nothing scrolls) cannot all hold there. The cards stand two by two and need about 50 px (round) and 57 px (between
+rounds) more than the area of 952x315 has at the fit's floor; the lower cards are cut with "More below" (pictures
+`v0644_round_1024x600.png`, `v0644_question_between_rounds_1024x600.png`). One row of four needs 75 to 113 px more
+width than the screen has. With short names one row fits. Left as it is, no two-card view and no exception built.
+
+- (a) Keep it: the lower two cards are one scroll away at this window.
+- (b) Move "1 to go" off the head line, onto the card's free centre cell. The cards get about as narrow as their
+  cells, and four should fit in one row (estimated, not built or measured). **Proposal.**
+- (c) Fewer than ten characters at this window.
+
+**Question 2: the watched cards on a phone (390x844).** In a round the lower cards reach 708 px and the chat and call
+dock begins near 690; between rounds they stand under the recap, at 983 to 1171 px (pictures
+`v0644_spectator_round_p.png`, `v0644_spectator_pause_p.png`). The page scrolls there.
+
+- (a) "In sight" is meant for computer windows; a phone scrolls. **Proposal.**
+- (b) Between rounds, put the cards above the recap on a phone.
+
+**Question 3: a player's result at 1024x600.** The buttons are cut by the chat strip: they end at 489 px, the area
+at 468 (picture `v0644_result_player_1024x600.png`). I tried the rules line and the buttons in the right column: the
+buttons are whole there, but "Whole match log" is pushed 44 px below the area, so it was taken out again, as ordered.
+
+- (a) Keep it.
+- (b) Move only the buttons to the right column; the rules line stays under the list. By the heights it fits (not
+  built). **Proposal.**
+- (c) At this height the rules line goes into "Match settings", and the buttons stay under the list.
+
+**At your own windows** (1280x630 and 1279x663 at 150 %) all four watched cards are in sight, names show at least ten
+characters and nothing scrolls but the lists. The spectator's round at 1279x663 is no longer cut (fit 1.04, lower
+cards end at 480 px of 481), so the kit block further down about that screen needs no answer from Bingo any more.
+
+**The "404 NOT_FOUND" picture** is no fault: it was a test match, which only testers, the host and admins may open.
+
+**Three small faults found in the final look, fixed**: card rows stood uneven because "#1" is narrower than "#4"; a
+season mark touched a card head by 1.5 px; a wrapped "out in cut 2 · 80 pts" could start a line with the dot.
+
+The history of the watched cards' earlier repairs: docs/notes/watched-cards-history.md.
+
 ## Sweep findings: why each one exists (order of 2026-12-16, table written before any fix)
 
 How a commit was found: the screen at its window and font, run on single commits (a temporary spec that reaches only
@@ -45,16 +88,7 @@ added. Each is right at 16 px in those windows and wrong at a 32 px font, on a 3
 1024x600. The sweep that looks there ran only at night on `master`, which did not yet hold the work, so nothing said so
 before the merge.
 
-**Question for you (class 4).** At 1024x600 inside the website the four watched cards need about 54 px more than the
-area has (picture `v0643_question_spectator_1024x600.png` in the pictures folder). Two of your rules meet: ten
-characters of a name show (2026-12-14), and a fitted screen does not scroll. One head line would save only 36 px.
-Proposal: at that height show the first two watched cards, as a phone does; the others stay one click away in the
-standings.
-
-**Question for you (class 12).** A player's result at 1024x600 inside the website (picture
-`v0643_result_1024x600.png`): "at least 7 places" and "a fitted screen does not scroll" cannot both hold; the buttons
-are cut by the chat strip. Proposal: put the rules line and the buttons in the right column for a player too, as the
-host's result has them (there is room beside the standings).
+The two questions asked here (classes 4 and 12) are replaced by questions 1 and 3 at the top of this sheet.
 
 **The final Sweep** on this branch (`49793060248`, head `df481ea`): **red, 9 findings**, down from 37. 5 are the header
 menu (class 7, for the kit), 2 the spectator's arena (class 4, your question), 2 the player's result (class 12, your
@@ -253,17 +287,17 @@ branch's head; the build badge reads `bingo <head>`: `node e2e/buildCommit.mjs h
 One match is held in a round and one at its end; their codes and the sign-in links are in the final message
 (`?as=1002` is the player "Preview Tester", `?as=1001` the host and admin, `?as=1003` a member).
 
-Matches on this preview (kit v0.64.3; opened again after the last restart): `EE3R7C` held in the waiting room just
-before its start (12 players; `?as=1001` presses "Start match" as host, `?as=1002` is in it as a player), `EGX79A` held
-in round 1 after 8 draws (`?as=1002` plays, `?as=1001` hosts and plays, `?as=1003` watches), `WMAV8Z` a finished royale
-(`?as=1002` played, `?as=1001` is the host).
+Matches on this preview: `QN9SY5` in the waiting room, `N9V85J` held in a round (`?as=1002` watches), `XS4M8M` held
+between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watched it, `?as=1001` hosted it) and
+`WMAV8Z` a finished test royale (`?as=1002` played).
+
+To look at: the four watched cards in `N9V85J` and `XS4M8M` at your two computer windows and on the phone.
 
 What the order of 2026-12-16 changed that you can see at your windows:
 
 - **Lobby page on a computer**: open matches stand two side by side (scroll the box past "My matches").
 - **Everything else it fixed** shows only at a 32 px font, on a 320 px phone or in the 1024x600 docked window: the own
   card's cells sharing its width, the abort row wrapping, no sideways scroll between rounds, the rolling points.
-- **To look at** because it is not fixed here: the spectator's round at 1279x663 (above, for the kit).
 
 What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 
@@ -284,7 +318,7 @@ What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 11. **A round as a player** (1280x630@1.5): "11th" stands beside your name line; three standings rows and your own.
 12. **Lobby page on a computer**: the matches scroll in their own box, "More below" under it, whole cards only.
 
-Open points: the question on the spectator at 1024x600 ("Sweep findings", above); the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
+Open points: questions 1 to 3 at the top of this sheet; the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
 the bands in the lobbies, the small interlude cards), the Sweep result for the console round (below, 3a) and the
 stale-fit observation (3b). Nothing is merged.
 
