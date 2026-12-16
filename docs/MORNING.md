@@ -41,6 +41,17 @@ cards end at 480 px of 481), so the kit block further down about that screen nee
 **Three small faults found in the final look, fixed**: card rows stood uneven because "#1" is narrower than "#4"; a
 season mark touched a card head by 1.5 px; a wrapped "out in cut 2 · 80 pts" could start a line with the dot.
 
+**The final Sweep** (run `49881479480`, head `a695dc5`): red, 7 findings.
+
+| Findings | Screen                                                  | Cause                                                                                 | Now                               |
+| -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
+| 4        | a followed card, phone at 32 px (390x844 and 320x568)   | mine: the rebuild removed the scrolling row, and the card's cells did not share width | fixed after the Sweep (`214fbe0`) |
+| 2        | the header's open menu over the chat bar, 320x568 32 px | the kit's part (block below)                                                          | for the kit                       |
+| 1        | a player's result, 1024x600                             | question 3                                                                            | your decision                     |
+
+The spectator screens at 1024x600 passed there: the Sweep's bots have short names, so question 1 shows only with long
+ones. No second Sweep was run; the fix was checked alone, on the preview, at 390x844 and 320x568 with a 32 px font.
+
 The history of the watched cards' earlier repairs: docs/notes/watched-cards-history.md.
 
 ## Sweep findings: why each one exists (order of 2026-12-16, table written before any fix)
