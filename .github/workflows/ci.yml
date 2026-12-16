@@ -49,11 +49,16 @@ concurrency:
   # Every merge commit on master must get its own finished run.
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
-# Scanner images pinned by digest, like the actions by commit SHA.
+# Scanner images pinned by digest, like the actions by commit SHA. No image comes from Docker Hub
+# (its pull limit refused whole runs): mirror.gcr.io mirrors it, digests unchanged.
 env:
+  # The images the integration tests start themselves (Testcontainers).
+  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io
+  # The registry of the compose files and the Dockerfile; empty (Docker Hub) everywhere else.
+  SBR_REGISTRY: mirror.gcr.io/
   OSV_SCANNER_IMAGE: ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-  LYCHEE_IMAGE: lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
+  LYCHEE_IMAGE: mirror.gcr.io/lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
 
 jobs:
   # What the change touches (fails closed: without a base every job runs). docs/PRIVACY-DATA.md is
@@ -164,7 +169,7 @@ jobs:
       options: --user 1001
     services:
       postgres:
-        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        image: mirror.gcr.io/library/postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
         env:
           POSTGRES_USER: sbr
           POSTGRES_PASSWORD: ci-only
@@ -174,7 +179,7 @@ jobs:
           --health-retries 30
       # The e2e server's mail (password reset, D60), read back through Mailpit's API.
       mailpit:
-        image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+        image: ghcr.io/axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
     env:
       SBR_E2E_BROWSER: chromium
       # The PostgreSQL service by its name (e2e/devStack.ts; no docker compose in the container).
@@ -223,7 +228,7 @@ jobs:
       MAX_IMAGE_BYTES: 250000000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build -t "$IMAGE" .
+      - run: docker build --build-arg SBR_REGISTRY -t "$IMAGE" .
       - name: Size budget
         run: |
           size=$(docker image inspect "$IMAGE" --format '{{.Size}}')
@@ -253,7 +258,7 @@ jobs:
       start: |
         db=$(openssl rand -hex 16)
         docker run -d --name sbr-scan-db --network host -e POSTGRES_USER=sbr -e POSTGRES_DB=sbr \
-          -e POSTGRES_PASSWORD="$db" postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+          -e POSTGRES_PASSWORD="$db" mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
         for i in $(seq 1 60); do docker exec sbr-scan-db pg_isready -h 127.0.0.1 -U sbr -d sbr && break; sleep 1; done
         settings=(-e DATABASE_URL="postgres://sbr:$db@127.0.0.1:5432/sbr" -e SBR_PORT=3000
           -e SBR_SEED_KEY="$(openssl rand -hex 32)" -e SBR_RECOVERY_KEY="$(openssl rand -hex 32)")
