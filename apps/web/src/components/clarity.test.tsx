@@ -297,12 +297,10 @@ describe('the watched cards (D24)', () => {
     expect(best.querySelector('.watch-who')?.textContent).toContain('#1');
     expect(best.querySelector('.watch-head > .watch-name')?.textContent).toBe('bot-02');
     expect(best.querySelector('.watch-head')?.getAttribute('title')).toBe('#1 bot-02');
-    expect(best.textContent).toContain('1 to go: Full card');
-    expect(best.textContent).not.toContain('pts');
+    expect(best.textContent).toMatch(/^(?!.*pts).*1 to go: Full card/);
     expect(best.querySelector('.watch-head > .watch-togo')).not.toBeNull();
-    expect(
-      screen.getByTestId('watch-card-bot-03').querySelector('.watch-togo.is-none'),
-    ).not.toBeNull();
+    const quiet = screen.getByTestId('watch-card-bot-03');
+    expect(quiet.querySelector('.watch-togo.is-none')).not.toBeNull();
   });
 
   // Owner decision of 2026-12-07: the cards follow the standings (#1 #2 top, #3 #4 below), no

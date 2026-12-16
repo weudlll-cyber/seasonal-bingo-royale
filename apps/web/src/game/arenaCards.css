@@ -234,7 +234,15 @@
   border-radius: 50%;
 }
 
-/* A phone's watched cell is 28 px: at 0.32 the badge ended level with the digits' top and, with
+/* A watched card's head stands right on its first row: there the badge is a little smaller and
+   barely stands above the cell (it lay over the head's "#1", sweep of 2026-12-16). Its lower edge
+   stays where every badge ends, clear of the digits. */
+.arena-look .watch-card [data-marked]:nth-child(-n + 5) .cell-season-badge {
+  top: calc(-2px - 0.03 * var(--cell-size, 2.6rem));
+  width: calc(0.28 * var(--cell-size, 2.6rem));
+}
+
+/* A phone's watched cell is small (24 px): at 0.32 the badge ended level with the digits' top and, with
    another system's font, over it (e2e/seasonIcons at 390x844 on CI, 2026-12-15). */
 :root[data-sk-view='phone'] .arena-look .live-card .cell-season-badge {
   width: calc(0.28 * var(--cell-size, 2.6rem));

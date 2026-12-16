@@ -120,8 +120,9 @@
 
 /* Phone (the kit's view, K155 of 2026-12-08): two by two under the ball and the numbers, a
    narrow padding and corner, the name on a line of its own under figure, place and "1 to go"
-   (two cards side by side are narrower than one line of the four). A cell is 1.75rem (it grows
-   with the font) and gives way down to the room of its number at the kit's text floor before a
+   (two cards side by side are narrower than one line of the four). A cell is the room of its
+   number at the kit's text floor (it grows with the font), so the four stand whole under the ball
+   on a 360 × 640 phone (at 1.75rem they ended 38 px below it). It gives way by its ring before a
    card moves under the other: two cards share the window, and only where two cannot stand side by
    side do the four stand under each other, never past the window's side. */
 :root[data-sk-view='phone'] .watch-pair {
@@ -137,10 +138,11 @@
 
 :root[data-sk-view='phone'] .watch-card.live-card {
   --card-padding: 0.25rem;
-  --cell-size: 1.75rem;
-  --cell-font: var(--sk-font-size-body);
+  --cell-size: calc(1.45 * var(--sk-floor-text) + 0.25rem);
+  --cell-font: var(--sk-floor-text);
   flex: 1 1 0;
   max-width: max-content;
+  padding-block: 0;
   border-radius: var(--sk-radius);
 }
 
