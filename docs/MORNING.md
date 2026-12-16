@@ -1,23 +1,33 @@
 # Morning sheet
 
-## Kit v0.64.4 adopted: one finding for the kit planner
+## Order of 2026-12-16, evening: built, with two questions for you
 
-All four watched cards are whole at 1280x630 and 1279x663, with no "More below" on them. But the spectator's round
-now opens far smaller than before: the fit ends at its floor, 0.6, although the screen fits at 1.0 (1280x630) and 1.01
-(1279x663). The ball, the drum and the pattern list are about half as large, with empty room under them (pictures
-`v0644_spectator_round_a.png`, `v0644_spectator_round_b.png`). With v0.64.3 the same screen opened at 0.99 and 1.04
-(measured then, with slightly lower cards).
-Nothing was worked around.
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0645_`.
 
-```text
-Bingo, kit v0.64.4: the fit can end at its floor on load and stay there.
-Screen: website spectator, round, four watched cards, 1280x630 and 1279x663 at 150 %, 16 px, light; the arena is the
-fitted root (useFitScale('bingo', signature, true, { afterFonts: true })).
-Load: a first arena fits at 0.99 while the page is not docked (566 px high), leaves the page, and the arena in its
-place (367 / 400 px) ends at data-sk-fit-scale 0.6, data-sk-fit fit, scrollHeight = clientHeight.
-After a window change of 1 px and back: 1.0 (1280x630) and 1.01 (1279x663), fit, nothing overflows.
-Seen in every load measured (2 at each window). Between rounds the fit does not end at its floor (0.92, 1.01).
-```
+- "1 to go" stands in the card's free centre cell; a player's result has its buttons in the right column at every
+  computer window (on a phone there is one column, so they stay under the list).
+- Kit v0.64.5 is in (`64a2d3b`): the spectator's round opens at 1.06 (1280x630) and 1.11 (1279x663) on all three fresh
+  loads of each, four cards whole, no "More below" on them.
+- On the phone a running round shows all four cards at once; between rounds the page scrolls and reaches all four.
+- At 1024x600 the player's result is whole: buttons, rules line and "Whole match log".
+
+**Question 1: between rounds at 1279x663 the watched heads take two lines** (place, then name), although "Top of the
+round" beside them has about 130 px to spare (picture `v0645_spectator_pause_b.png`). It was so before this order. At
+1280x630 they are one line. **Proposal:** give the cards' column its width first on this screen; the news column
+keeps what its rows need. Not built: it changes how the screen looks.
+
+**Question 2: may `chore/no-dockerhub` (PR #109) be merged with a red Sweep?** CI, Browsers and the played match run on
+it; the Sweep is red with the same findings as master's own nightly Sweep (`49703921687`), none from the images. Your
+approval asked for green runs, so it is not merged. **Proposal:** merge it; those findings are fixed on this branch.
+This branch already holds it (`b1a00c2`).
+
+**Images** (`SBR_REGISTRY`, a prefix, empty by default): `ops/compose.yml` (PostgreSQL, Caddy),
+`ops/compose.dev.yml` (PostgreSQL, Mailpit) and the `Dockerfile` (Node) use it. Empty means Docker Hub with the names
+as before, so nothing changes on your server. `ci.yml` sets it to `mirror.gcr.io/`, and `e2e/testServer.ts` does on a
+GitHub runner; the workflows' own services name the mirror (Mailpit: `ghcr.io/axllent/mailpit`).
+
+**Kit finding:** the kit's `play.yml` takes no environment from its caller, so a game cannot name an image registry for
+the services the played match starts. Bingo sets it in its test server.
 
 ## Watched cards rebuilt (order of 2026-12-16)
 
@@ -50,10 +60,7 @@ empty line in the heads; a wrapped "out in cut 2 · 80 pts" could start a line w
 of your own row in the standings was switched on and off without end once the kit cut the list to whole rows. The list
 is now measured without the copy, not worked out.
 
-**CI**: from `dae7525` on, GitHub's runners were refused the Docker images (`429 Too Many Requests` from Docker Hub), so
-the jobs that need one did not run. The repository holds no Docker
-credential and no sign-in step; a rerun on the same head failed the same way.
-The last green run is `49881822727` (head `7655877`). Before a merge, CI needs a green run.
+**CI**: Docker Hub refused GitHub's runners from `dae7525` on; the images now come from a mirror there (see the top).
 
 **The final Sweep** (run `49881479480`, head `a695dc5`): red, 7 findings.
 
@@ -61,7 +68,7 @@ The last green run is `49881822727` (head `7655877`). Before a merge, CI needs a
 | -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
 | 4        | a followed card, phone at 32 px (390x844 and 320x568)   | mine: the rebuild removed the scrolling row, and the card's cells did not share width | fixed after the Sweep (`214fbe0`) |
 | 2        | the header's open menu over the chat bar, 320x568 32 px | the kit's probe                                                                       | fixed in kit v0.64.4              |
-| 1        | a player's result, 1024x600                             | question 3                                                                            | your decision                     |
+| 1        | a player's result, 1024x600                             | question 3                                                                            | built (`cc32073`)                 |
 
 The spectator screens at 1024x600 passed there: the Sweep's bots have short names, so question 1 shows only with long
 ones. No second Sweep was run; the fix was checked alone, on the preview, at 390x844 and 320x568 with a 32 px font.
@@ -317,13 +324,11 @@ between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watc
 `WMAV8Z` a finished test royale (`?as=1002` played). `NXYP5J` is held in a round with the admin playing (`?as=1001`,
 the pinned own row under the standings).
 
-To look at: the four watched cards in `N9V85J` and `XS4M8M` at your two computer windows and on the phone.
-
 What the order of 2026-12-16 changed that you can see at your windows:
 
+- **Watched cards** (`N9V85J`, `XS4M8M`): "1 to go" in the centre cell; the round's ball and drum at normal size.
+- **Player's result** (`WMAV8Z`): the buttons in the right column.
 - **Lobby page on a computer**: open matches stand two side by side (scroll the box past "My matches").
-- **Everything else it fixed** shows only at a 32 px font, on a 320 px phone or in the 1024x600 docked window: the own
-  card's cells sharing its width, the abort row wrapping, no sideways scroll between rounds, the rolling points.
 
 What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 
@@ -338,13 +343,13 @@ What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 6. **Waiting room and host lobby**: the outline of your own pill is whole in the first row.
 7. **Test page** (development only, not on this preview): its choices are boxes again.
 8. **Result as the host or a spectator** (`?as=1001`, the finished match): the rules line and the buttons stand in the
-   right column; the list on the left shows more places. As a player the buttons stay under the list.
+   right column; the list on the left shows more places. As a player the buttons stand there too.
 9. **Phone lobby** (host and player, 390x844): all blocks stand 16 px apart.
 10. **Interlude**: a card is as high as its lines; "Biggest climber" is one row with nothing around it.
 11. **A round as a player** (1280x630@1.5): "11th" stands beside your name line; three standings rows and your own.
 12. **Lobby page on a computer**: the matches scroll in their own box, "More below" under it, whole cards only.
 
-Open points: questions 1 to 3 at the top of this sheet; the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
+Open points: the two questions at the top of this sheet; the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
 the bands in the lobbies, the small interlude cards), the Sweep result for the console round (below, 3a) and the
 stale-fit observation (3b). Nothing is merged.
 
