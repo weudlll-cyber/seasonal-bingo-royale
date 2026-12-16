@@ -775,3 +775,11 @@ Tag v0.64.3 (K186, K187); the four package pins and the five workflow calls (the
 instead of a flex container; Bingo's kit buttons hold text only, so no rule of Bingo sets `inline-flex`. The one
 `justify-content` on the result's buttons (`components/results.css`) did nothing any more and is gone. Nothing else
 changes for a game; the Firefox result fix is the kit's own.
+
+## 41. v0.64.4 adopted, from v0.64.3 (branch `fix/owner-answers-2026-12-15`, 2026-12-16)
+
+Tag v0.64.4 (K188, K189); the four package pins and the five workflow calls (the nightly rule), then
+`pnpm install --no-frozen-lockfile`. Followed: the kit's DELIVERY "v0.64.4 for the games". No change in Bingo: no
+rule or spec reads `--sk-bar-scale`, `data-sk-floors-over` or `--sk-scroll-sign-lift`, and Bingo declares nothing for
+an open menu. The release holds Bingo's two kit findings: the fit that settled one step too high (the app header
+pinned its own scale) and the probe's finding on the header's open menu.
