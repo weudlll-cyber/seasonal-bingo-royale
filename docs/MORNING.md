@@ -1,5 +1,23 @@
 # Morning sheet
 
+## Kit v0.64.4 adopted: one finding for the kit planner
+
+All four watched cards are whole at 1280x630 and 1279x663, with no "More below" on them. But the spectator's round
+now opens far smaller than before: the fit ends at its floor, 0.6, although the screen fits at 1.0 (1280x630) and 1.04
+(1279x663). The ball, the drum and the pattern list are about half as large, with empty room under them (pictures
+`v0644_spectator_round_a.png`, `v0644_spectator_round_b.png`). With v0.64.3 the same screen opened at 0.99 and 1.04.
+Nothing was worked around.
+
+```text
+Bingo, kit v0.64.4: the fit can end at its floor on load and stay there.
+Screen: website spectator, round, four watched cards, 1280x630 and 1279x663 at 150 %, 16 px, light; the arena is the
+fitted root (useFitScale('bingo', signature, true, { afterFonts: true })).
+Load: a first arena fits at 0.99 while the page is not docked (566 px high), leaves the page, and the arena in its
+place (367 / 400 px) ends at data-sk-fit-scale 0.6, data-sk-fit fit, scrollHeight = clientHeight.
+After a window change of 1 px and back: 1.0 (1280x630) and 1.04 (1279x663), fit, nothing overflows.
+Seen in every load measured (2 at each window). Between rounds the fit is as before (0.75, 0.92).
+```
+
 ## Watched cards rebuilt (order of 2026-12-16): three questions for you
 
 Pictures are in `sbr-review\play-latest\pictures\`, prefix `v0644_`. All numbers are from the preview, inside the
@@ -34,9 +52,12 @@ buttons are whole there, but "Whole match log" is pushed 44 px below the area, s
 
 **At your own windows** (1280x630 and 1279x663 at 150 %) all four watched cards are in sight, names show at least ten
 characters and nothing scrolls but the lists. The spectator's round at 1279x663 is no longer cut (fit 1.04, lower
-cards end at 480 px of 481), so the kit block further down about that screen needs no answer from Bingo any more.
+cards end at 480 px of 481), and v0.64.4 holds the kit's fix for it; the new finding about that screen is at the top.
 
 **The "404 NOT_FOUND" picture** is no fault: it was a test match, which only testers, the host and admins may open.
+
+**A fault the new kit showed, fixed**: the player's result list had a half row above "More below". The kit now cuts a
+list to whole rows, and Bingo's floor of 7 places held the list over that cut (`dae7525`).
 
 **Three small faults found in the final look, fixed**: card rows stood uneven because "#1" is narrower than "#4"; a
 season mark touched a card head by 1.5 px; a wrapped "out in cut 2 · 80 pts" could start a line with the dot.
@@ -46,7 +67,7 @@ season mark touched a card head by 1.5 px; a wrapped "out in cut 2 · 80 pts" co
 | Findings | Screen                                                  | Cause                                                                                 | Now                               |
 | -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
 | 4        | a followed card, phone at 32 px (390x844 and 320x568)   | mine: the rebuild removed the scrolling row, and the card's cells did not share width | fixed after the Sweep (`214fbe0`) |
-| 2        | the header's open menu over the chat bar, 320x568 32 px | the kit's part (block below)                                                          | for the kit                       |
+| 2        | the header's open menu over the chat bar, 320x568 32 px | the kit's probe                                                                       | fixed in kit v0.64.4              |
 | 1        | a player's result, 1024x600                             | question 3                                                                            | your decision                     |
 
 The spectator screens at 1024x600 passed there: the Sweep's bots have short names, so question 1 shows only with long

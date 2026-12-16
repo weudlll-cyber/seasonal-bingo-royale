@@ -596,7 +596,8 @@ Every earlier repair and what followed it: docs/notes/watched-cards-history.md. 
   holds through a round.
 - **Cells** are square; rows and columns touch. On a wide page they are the watched room on the fit's scale; on a
   phone they give way down to 1.45 times the text floor, two digits at the floor.
-- **The season mark of a first-row cell** is smaller and sits lower on a watched card, so it stays off the head.
+- **The head of a watched card** leaves 0.07 of a cell free over the first row: the room a season mark stands
+  above its cell. Every row's mark is placed alike.
 
 ## Left for the owner
 

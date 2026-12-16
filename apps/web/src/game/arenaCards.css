@@ -234,12 +234,11 @@
   border-radius: 50%;
 }
 
-/* A watched card's head stands right on its first row: there the badge is a little smaller and
-   starts at the cell's edge (it lay over the head's "#1", sweep of 2026-12-16, and by 1.5 px at
-   1280x630, 2026-12-16). Smaller, it still ends above the digits. */
-.arena-look .watch-card [data-marked]:nth-child(-n + 5) .cell-season-badge {
-  top: 0;
-  width: calc(0.28 * var(--cell-size, 2.6rem));
+/* The badge stands 0.07 of a cell above its cell, so a watched card's head leaves that room over
+   the first row: every row's badge is placed alike. Moving or shrinking the first row's badge
+   instead put it over the head's "#1" or over a number (2026-12-16). */
+.arena-look .watch-card .watch-head {
+  margin-block-end: calc(0.07 * var(--cell-size, 2.6rem));
 }
 
 /* A phone's watched cell is small (24 px): at 0.32 the badge ended level with the digits' top and, with

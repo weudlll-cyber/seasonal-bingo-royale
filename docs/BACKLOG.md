@@ -101,8 +101,8 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
   question 2**, docs/MORNING.md.
 - **A player's result at 1024x600 in website mode**: the buttons end 21 px under the area, cut by the chat strip.
   **The owner's question 3**, docs/MORNING.md.
-- **The header's open menu over the page** (`website-header-menu`, 320x568 at 32 px and 390x844 dark): the kit's new
-  check, from `6d5b8f0` (kit v0.64.0). For the kit planner, docs/MORNING.md "Sweep findings".
+- **The spectator's round opens at the fit's floor** (kit v0.64.4, 1280x630 and 1279x663): 0.6 on load, 1.0 after a
+  window change. For the kit planner, docs/MORNING.md.
 - **Three sweep findings without a found cause** (2026-12-16): the sign's words outside their strip
   (interlude spectator, 1920x950 at 32 px), 0 of the first 7 result rows (website host result, 1280x720), a standings
   row over the next (classic player, 1920x950). Each depends on the match's state; the sweep's `HINT` lines name the
