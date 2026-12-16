@@ -17,8 +17,8 @@
  *                 `dense`, K93; `frameless`, K144, so no card look); ./results.css styles Bingo's
  *                 content.
  *                 In the wide form (owner decisions of 2026-11-28 and 2026-11-30) the list
- *                 scrolls in a box of its own with a "More below" sign, and the line on how
- *                 places are decided stands under it, always in view; its markup is Bingo's
+ *                 scrolls in a box of its own with a "More below" sign; the line on how places
+ *                 are decided stands in the column beside it (../game/ResultSide). Its markup is Bingo's
  *                 own, in the frame's classes, so the kit's fit does not count the whole
  *                 list (`WidePlacement`, 2026-12-10).
  * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox), ./Podium, ./RankRow, ./Playback
@@ -46,12 +46,10 @@ export function FinalPlacement({
   view,
   profileHref,
   wide = false,
-  ruleApart = false,
 }: PlaybackProps & {
   readonly profileHref?: ProfileHref | undefined;
-  readonly wide?: boolean;
   // The wide list alone: its caller puts the rules line (`PlacementRule`) elsewhere.
-  readonly ruleApart?: boolean;
+  readonly wide?: boolean;
 }): ReactElement {
   const rows = useScreens().finalPlacementRows;
   const byId = new Map(view.standings.map((p) => [p.accountId, p]));
@@ -61,10 +59,9 @@ export function FinalPlacement({
     ...rowFacts(result, view, byId.get(p.accountId), p),
     href: profileHref?.(p.accountId) ?? null,
   });
-  const rule = <PlacementRule gameType={result.gameType} />;
   const placings = <RankRows shown={shown} result={result} byId={byId} row={row} />;
   return wide ? (
-    <WidePlacement rule={ruleApart ? null : rule}>{placings}</WidePlacement>
+    <WidePlacement>{placings}</WidePlacement>
   ) : (
     <ResultFrame
       game="bingo"
@@ -74,7 +71,7 @@ export function FinalPlacement({
       dense
       frameless
       headline="Final placement"
-      lines={rule}
+      lines={<PlacementRule gameType={result.gameType} />}
       placings={placings}
       // Not fitted (a panel keeps its height), so the signature only names the placings.
       signature={sorted.map((p) => `${p.accountId}:${String(p.place)}`).join(' ')}
@@ -87,42 +84,33 @@ export function FinalPlacement({
 // `ResultFrame` marks its first part as a fixed part of the fit and the fit counts a fixed part
 // whole even inside a scrolling box, so 20 places could not fit and the screen scrolled at its
 // floor (kit v0.60, `fitScrolls`, 2026-12-10). Here the list only scrolls; the fit does not count
-// it, and the rule and the buttons under it keep their place (./game/wideFloors.css).
-function WidePlacement({
-  rule,
-  children,
-}: {
-  readonly rule: ReactElement | null;
-  readonly children: ReactElement;
-}): ReactElement {
+// it (./game/wideFloors.css).
+function WidePlacement({ children }: { readonly children: ReactElement }): ReactElement {
   return (
-    <>
-      <ScrollBox
-        className="final-list"
-        role="region"
-        aria-label="Final placement"
-        tabIndex={0}
-        wholeRows
+    <ScrollBox
+      className="final-list"
+      role="region"
+      aria-label="Final placement"
+      tabIndex={0}
+      wholeRows
+    >
+      <section
+        className="sk-result"
+        data-testid="result"
+        data-sk-layout="list"
+        data-sk-variant="panel"
+        data-sk-reveal="none"
+        data-sk-density="dense"
+        data-sk-frame="none"
       >
-        <section
-          className="sk-result"
-          data-testid="result"
-          data-sk-layout="list"
-          data-sk-variant="panel"
-          data-sk-reveal="none"
-          data-sk-density="dense"
-          data-sk-frame="none"
-        >
-          <div className="sk-result-first" data-testid="result-first">
-            <header className="sk-result-head">
-              <h3>Final placement</h3>
-            </header>
-            <div className="sk-result-places">{children}</div>
-          </div>
-        </section>
-      </ScrollBox>
-      {rule}
-    </>
+        <div className="sk-result-first" data-testid="result-first">
+          <header className="sk-result-head">
+            <h3>Final placement</h3>
+          </header>
+          <div className="sk-result-places">{children}</div>
+        </div>
+      </section>
+    </ScrollBox>
   );
 }
 

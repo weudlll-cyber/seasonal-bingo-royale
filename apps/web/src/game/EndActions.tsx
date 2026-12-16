@@ -3,7 +3,7 @@
  * @module web/game
  * @brief  What to do once a match is over: verify it, back to the lobby, or host another match.
  *
- * Responsibility: under the final placement of a player with an own card, in the right column for a viewer without one (./ResultSide), or on the cancelled page: "Verify this match"
+ * Responsibility: in the wide result's right column (./ResultSide), under the placement elsewhere, or on the cancelled page: "Verify this match"
  *                 (the revealed seed, 01 §9) and "Back to the lobby" for everyone; the host
  *                 also gets "Host another match" first; with `call` "Join the call" follows
  *                 "Back to the lobby", a button of the same style. The buttons keep their own

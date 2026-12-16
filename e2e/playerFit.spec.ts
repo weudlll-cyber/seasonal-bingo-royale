@@ -496,7 +496,7 @@ const misalignedGridRows = (page: Page) =>
     const cards = [
       ...document.querySelectorAll<HTMLElement>('[data-testid^="watch-card-"]'),
     ].filter((c) => c.checkVisibility());
-    const name = cards[0]?.querySelector('.watch-name');
+    const name = cards[0]?.querySelector('.watch-name__text');
     const before = name?.textContent ?? '';
     if (name) name.textContent = 'a-very-long-name-24chr';
     const rows = new Map<number, number[]>();

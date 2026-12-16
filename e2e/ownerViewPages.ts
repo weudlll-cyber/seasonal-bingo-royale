@@ -183,7 +183,7 @@ function diagnose(target: Page | Frame): Promise<string> {
       `kids[${kids.join(' ')}]`,
       parts.join(' '),
       `imgLoading=${String(Array.from(document.images).filter((img) => !img.complete).length)}`,
-      `drum=${rows('.arena-machine .machine')} caption=${rows('.last-numbers .sk-caption')} last=${rows('.last-numbers')} cols=${String(getComputedStyle(document.querySelector('.watch-grid') ?? document.body).gridTemplateColumns.split(' ').length)}`,
+      `drum=${rows('.arena-machine .machine')} caption=${rows('.last-numbers .sk-caption')} last=${rows('.last-numbers')} cardRows=${String(new Set([...document.querySelectorAll('.watch-card')].map((c) => Math.round(c.getBoundingClientRect().top))).size)}`,
       `colsH[${heights('.wide-grid, .wide-col')}] cardsH[${heights('.watch-card')}] headsH[${heights('.watch-head')}]`,
       `past[${past}]`,
       // The kit's "More below" strip is the scroll box's own bottom border: whether it is on (latched) and

@@ -12,8 +12,8 @@
  *                 chat page in its frame left out), Bingo's text floor and overlap check
  *                 (./fitProbe), and on a match screen or a lobby in a desktop window at 16 px that
  *                 neither the page nor the game area scrolls (K127). The owner's floors: the
- *                 standings' first 3 whole, the spectator's four cards whole at 1280×720 and
- *                 1278×629, the docked result at least 7 places at 1280×720 (K116), where the log
+ *                 standings' first 3 whole, the spectator's four cards whole at every size
+ *                 (owner decision of 2026-12-16), the docked result at least 7 places at 1280×720 (K116), where the log
  *                 also says whether the "Out of the match" divider fell within them. The screen
  *                 keeps its state (only scrolled to the top); the interlude screens are looked at
  *                 as they are (the kit's axe waits out a fade, v0.47.0). Findings go to reports/logs/<tag>-kit-sweep.log, one a
@@ -187,8 +187,7 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
     on: /spectator-4|interlude-spectator/,
     selector: '[data-testid="watch-cards"] .watch-card',
     least: 4,
-    decision: 'owner decision of 2026-11-28',
-    sizes: [sizeOf('1280x720'), OWNER],
+    decision: 'owner decision of 2026-12-16',
   },
   {
     on: /^website-results-/,

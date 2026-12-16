@@ -300,7 +300,9 @@ describe('the watched cards (D24)', () => {
     expect(best.textContent).toContain('1 to go: Full card');
     expect(best.textContent).not.toContain('pts');
     expect(best.querySelector('.watch-head > .watch-togo')).not.toBeNull();
-    expect(screen.getByTestId('watch-card-bot-03').querySelector('.watch-togo')).toBeNull();
+    expect(
+      screen.getByTestId('watch-card-bot-03').querySelector('.watch-togo.is-none'),
+    ).not.toBeNull();
   });
 
   // Owner decision of 2026-12-07: the cards follow the standings (#1 #2 top, #3 #4 below), no
