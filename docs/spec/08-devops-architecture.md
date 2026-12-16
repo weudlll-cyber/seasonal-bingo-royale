@@ -89,6 +89,7 @@ Note for operators of this repo: a green local check is not a green CI — after
 
 ## 4. Containers
 
+- **No image comes from Docker Hub** (2026-12-16: its pull limit refused whole CI runs): the official images (Node, PostgreSQL, Caddy), lychee and the images the integration tests start come from `mirror.gcr.io`, Google’s mirror of Docker Hub, with the digests unchanged; Mailpit from its publisher’s `ghcr.io/axllent/mailpit`. Workflows, compose files and the Dockerfile name them so.
 - Multi-stage Dockerfile: `deps` (pnpm fetch) → `build` (tsc, vite) → `runtime` (`node:22-alpine` or distroless, non-root UID 10001, read-only root FS, `NODE_ENV=production`, only `dist/` and prod deps).
 - One image runs three commands: `server` (HTTP + WS + scheduler), `migrate`, `cli`.
 - Healthcheck: `GET /healthz`.
