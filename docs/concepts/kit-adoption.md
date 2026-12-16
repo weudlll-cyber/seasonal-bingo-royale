@@ -783,3 +783,7 @@ Tag v0.64.4 (K188, K189); the four package pins and the five workflow calls (the
 rule or spec reads `--sk-bar-scale`, `data-sk-floors-over` or `--sk-scroll-sign-lift`, and Bingo declares nothing for
 an open menu. The release holds Bingo's two kit findings: the fit that settled one step too high (the app header
 pinned its own scale) and the probe's finding on the header's open menu.
+
+One change after all, found in the screens' final test: the kit's cut to whole rows sets a box's `max-height`, and
+Bingo's floor of 7 places was a `min-height` on that box, so a half row showed above "More below" on a player's
+result. The floor is now on a slot around the list (`wideFloors.css`, `.final-slot`).

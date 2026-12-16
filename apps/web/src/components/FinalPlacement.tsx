@@ -97,30 +97,33 @@ function WidePlacement({
 }): ReactElement {
   return (
     <>
-      <ScrollBox
-        className="final-list"
-        role="region"
-        aria-label="Final placement"
-        tabIndex={0}
-        wholeRows
-      >
-        <section
-          className="sk-result"
-          data-testid="result"
-          data-sk-layout="list"
-          data-sk-variant="panel"
-          data-sk-reveal="none"
-          data-sk-density="dense"
-          data-sk-frame="none"
+      {/* The slot holds the floor of places, so the box inside is free to be cut to whole rows. */}
+      <div className="final-slot">
+        <ScrollBox
+          className="final-list"
+          role="region"
+          aria-label="Final placement"
+          tabIndex={0}
+          wholeRows
         >
-          <div className="sk-result-first" data-testid="result-first">
-            <header className="sk-result-head">
-              <h3>Final placement</h3>
-            </header>
-            <div className="sk-result-places">{children}</div>
-          </div>
-        </section>
-      </ScrollBox>
+          <section
+            className="sk-result"
+            data-testid="result"
+            data-sk-layout="list"
+            data-sk-variant="panel"
+            data-sk-reveal="none"
+            data-sk-density="dense"
+            data-sk-frame="none"
+          >
+            <div className="sk-result-first" data-testid="result-first">
+              <header className="sk-result-head">
+                <h3>Final placement</h3>
+              </header>
+              <div className="sk-result-places">{children}</div>
+            </div>
+          </section>
+        </ScrollBox>
+      </div>
       {rule}
     </>
   );

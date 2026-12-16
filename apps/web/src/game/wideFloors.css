@@ -6,7 +6,7 @@
  * Responsibility: the standings keep their first 3 rows whole (owner decision of 2026-11-28; fewer
  *                 only at the fit's floor), the
  *                 final placement its first 7 (owner decision of 2026-11-24). Each floor is in the
- *                 rows' own units, on the list or its box, so it holds with whatever stands around
+ *                 rows' own units, on the list, its box or its slot, so it holds with whatever stands around
  *                 the list (a log link, the chat dock), and the fit counts it: a column shrinks the
  *                 screen before it hides a row of the floor, and never grows it over one. (A floor
  *                 of 10 units on the standings' panel left 2 rows under the dock, and the host's
@@ -43,8 +43,17 @@
   min-height: var(--list-floor);
 }
 
-.wide-col > .final-list {
+/* The list stands in a slot that takes the column's room and holds the floor; the box inside is as
+   high as its rows allow, and the kit cuts it to whole rows. A least height on the box itself held
+   it over that cut, and a half row showed above "More below" (kit v0.64.4). */
+.wide-col > .final-slot {
+  display: flex;
   flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.final-slot > .final-list {
   min-height: 0;
   overflow-y: auto;
 }
@@ -53,7 +62,7 @@
    is inside the row), under the heading and over the strip of "More below"; only where there are
    7, so a short list leaves no hole. A gap of 1px here left the 7th place under the strip once the
    fit grew to its ceiling (the host's result with no buttons under the list, 2026-12-15). */
-.wide-col > .final-list:has(.rank-row:nth-of-type(7)) {
+.wide-col > .final-slot:has(.rank-row:nth-of-type(7)) {
   min-height: calc(
     7 * (max(var(--sk-floor-row), var(--sk-space-3)) + var(--sk-space-1)) + 3.5rem +
       var(--sk-scroll-fade-height, 0px)
