@@ -1,6 +1,26 @@
 # Morning sheet
 
-## Order of 2026-12-16, evening: built, with two questions for you
+## Order of 2026-12-17: the two answers built, one question
+
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0646_`.
+
+**Owner answers of 2026-12-17:** between rounds the watched cards' column takes its width first; `chore/no-dockerhub`
+(PR #109) is merged although its Sweep was red with master's own findings (merge `dd089dd`).
+
+- A card that is one number from a pattern shows a large "1" in its centre cell. Its tooltip and accessible name read
+  "1 to go: <patterns>".
+- Between rounds the four cards stand two by two at every window (before, four in a row on very wide ones). A card's
+  head is one line at 1280x630, 1279x663 and 390x844, and "Top of the round" shows at least 10 characters of a name.
+
+**Question: the "1" can read as the drawn number 1** (picture `v0646_spectator_round_a.png`, first card, middle). It
+stands on the free cell's orange ball, in the same style as the numbers around it. **Proposal:** draw it on a white
+disc with a dashed ring, so it reads as a count and not as a ball. Not built: it changes the look you asked for.
+
+**Kit finding:** the kit's `play.yml` takes no environment from its caller, so a game cannot name an image registry for
+the services the played match starts. Bingo sets it in its test server. Kit v0.64.6 was not released during this order;
+its adoption belongs to the next one.
+
+## Order of 2026-12-16, evening: built
 
 Pictures: `sbr-review\play-latest\pictures\`, prefix `v0645_`.
 
@@ -11,23 +31,10 @@ Pictures: `sbr-review\play-latest\pictures\`, prefix `v0645_`.
 - On the phone a running round shows all four cards at once; between rounds the page scrolls and reaches all four.
 - At 1024x600 the player's result is whole: buttons, rules line and "Whole match log".
 
-**Question 1: between rounds at 1279x663 the watched heads take two lines** (place, then name), although "Top of the
-round" beside them has about 130 px to spare (picture `v0645_spectator_pause_b.png`). It was so before this order. At
-1280x630 they are one line. **Proposal:** give the cards' column its width first on this screen; the news column
-keeps what its rows need. Not built: it changes how the screen looks.
-
-**Question 2: may `chore/no-dockerhub` (PR #109) be merged with a red Sweep?** CI, Browsers and the played match run on
-it; the Sweep is red with the same findings as master's own nightly Sweep (`49703921687`), none from the images. Your
-approval asked for green runs, so it is not merged. **Proposal:** merge it; those findings are fixed on this branch.
-This branch already holds it (`b1a00c2`).
-
 **Images** (`SBR_REGISTRY`, a prefix, empty by default): `ops/compose.yml` (PostgreSQL, Caddy),
 `ops/compose.dev.yml` (PostgreSQL, Mailpit) and the `Dockerfile` (Node) use it. Empty means Docker Hub with the names
 as before, so nothing changes on your server. `ci.yml` sets it to `mirror.gcr.io/`, and `e2e/testServer.ts` does on a
 GitHub runner; the workflows' own services name the mirror (Mailpit: `ghcr.io/axllent/mailpit`).
-
-**Kit finding:** the kit's `play.yml` takes no environment from its caller, so a game cannot name an image registry for
-the services the played match starts. Bingo sets it in its test server.
 
 ## Watched cards rebuilt (order of 2026-12-16)
 
@@ -324,9 +331,16 @@ between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watc
 `WMAV8Z` a finished test royale (`?as=1002` played). `NXYP5J` is held in a round with the admin playing (`?as=1001`,
 the pinned own row under the standings).
 
+What the order of 2026-12-17 changed that you can see at your windows:
+
+- **Watched cards** (`N9V85J`): a large "1" in the centre cell of a card one number from a pattern; hover it for the
+  pattern.
+- **Between rounds** (`XS4M8M`): a card's place and name on one line; the four cards two by two; "Top of the round"
+  narrower.
+
 What the order of 2026-12-16 changed that you can see at your windows:
 
-- **Watched cards** (`N9V85J`, `XS4M8M`): "1 to go" in the centre cell; the round's ball and drum at normal size.
+- **Watched cards** (`N9V85J`, `XS4M8M`): "1 to go" in the centre cell (now the large "1"); the round's ball and drum at normal size.
 - **Player's result** (`WMAV8Z`): the buttons in the right column.
 - **Lobby page on a computer**: open matches stand two side by side (scroll the box past "My matches").
 
@@ -349,7 +363,7 @@ What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
 11. **A round as a player** (1280x630@1.5): "11th" stands beside your name line; three standings rows and your own.
 12. **Lobby page on a computer**: the matches scroll in their own box, "More below" under it, whole cards only.
 
-Open points: the two questions at the top of this sheet; the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
+Open points: the question at the top of this sheet; the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
 the bands in the lobbies, the small interlude cards), the Sweep result for the console round (below, 3a) and the
 stale-fit observation (3b). Nothing is merged.
 
