@@ -1,13 +1,14 @@
 /**
  * @file   apps/web/src/game/ResultSide.tsx
  * @module web/game
- * @brief  What a result without an own card shows in its right column: the rules line and the buttons.
+ * @brief  A result without an own card: the rules line and the buttons in its right column.
  *
  * Responsibility: on the wide result a viewer without an own card (a spectator, the host's console)
  *                 has nothing but the final list on the left, so the list gets the column's whole
  *                 height; the line that says how places are decided and the buttons after the match
  *                 stand in the free column on the right (owner answer of 2026-12-15, one rule for
- *                 every such viewer). A player with an own card keeps both under the list.
+ *                 every such viewer). A player with an own card keeps the rules line under the
+ *                 list; the buttons stand on the right there too (./WideArena, 2026-12-16).
  * Depends on:     react, ../components/FinalPlacement (PlacementRule), ../types, ./EndActions
  * Used by:        ./WideArena, ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §13

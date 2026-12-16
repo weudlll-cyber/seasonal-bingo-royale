@@ -2,13 +2,14 @@
 /**
  * @file   apps/web/src/game/resultSide.test.tsx
  * @module web/game
- * @brief  A result without an own card puts its rules line and buttons in the right column.
+ * @brief  The wide result's buttons stand in the right column; the rules line depends on the own card.
  *
  * Responsibility: on the wide result a viewer without an own card (a spectator; the host's console
  *                 is the same rule, ./wideScreens.test.tsx) sees the final list alone in
  *                 the left column, and the rules line and the buttons in the right one, so the list
  *                 gets the room (owner answer of 2026-12-15). A player with an own card keeps the
- *                 rules line and the buttons under the list.
+ *                 rules line under the list; the buttons stand on the right for every viewer
+ *                 (owner decision of 2026-12-16).
  * Depends on:     @testing-library/react, ./MatchScreen, ../test/matchFixture,
  *                 ../test/quickTestFixture, ../shell/session
  * Spec:           docs/spec/01-game-design.md §13
@@ -85,11 +86,10 @@ describe('the wide result without an own card', () => {
 });
 
 describe('the wide result of a player', () => {
-  it('keeps the rules line and the buttons under the list', async () => {
+  it('keeps the rules line under the list and puts the buttons on the right', async () => {
     await showResult(true);
-    const left = column('result');
-    expect(column('final-rule')).toBe(left);
-    expect(column('end-actions')).toBe(left);
+    expect(column('final-rule')).toBe(column('result'));
+    expect(column('end-actions')?.classList.contains('wide-right')).toBe(true);
   });
 
   // The floor of 7 places is the slot's (./wideFloors.css): a least height on the box itself held it

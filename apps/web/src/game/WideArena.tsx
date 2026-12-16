@@ -269,9 +269,6 @@ function ResultColumns(seen: Seen): ReactElement {
           wide
           ruleApart={owner === undefined}
         />
-        {/* A player keeps the rules line and the buttons here; a viewer without a card has them
-            in the right column (./ResultSide). */}
-        {owner === undefined ? null : <EndActions host={false} code={live.match.code} call />}
       </section>
       {!hasResultCard(seen) ? null : (
         <section className="wide-col wide-mid arena-cards" aria-label="Cards" data-sk-fit-fixed>
@@ -283,8 +280,12 @@ function ResultColumns(seen: Seen): ReactElement {
           <OwnerStatusFor result={live.view} view={view} owner={owner} short />
         )}
         <Goals {...seen} />
-        {owner !== undefined ? null : (
+        {/* The buttons stand here for every viewer; a viewer without a card has the rules line
+            with them, a player keeps it under the list (./ResultSide). */}
+        {owner === undefined ? (
           <ResultSide gameType={live.view.gameType} host={false} code={live.match.code} />
+        ) : (
+          <EndActions host={false} code={live.match.code} call />
         )}
         <MatchLogLink banners={view.banners} />
       </aside>

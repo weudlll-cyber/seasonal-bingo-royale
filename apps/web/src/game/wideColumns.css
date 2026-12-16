@@ -122,10 +122,8 @@
     minmax(min-content, 1fr);
 }
 
-/* The result: the three buttons stand in one row, which is the left column's least width (the
-   other texts of the column wrap); the own card's column is as wide as the card. The left column
-   also holds the placements list, whose widest row ("out in cut 2 · 120 pts") a scroll box's
-   own width does not count into the track, so the share is the larger one (1.7fr, 2026-12-10). */
+/* The result: the own card's column is as wide as the card. The left column holds
+   the placements list, whose widest row ("out in cut 2 · 120 pts") a scroll box's own width does not count into the track, so the share is the larger one (1.7fr, 2026-12-10). */
 .wide-grid--result {
   grid-template-columns:
     minmax(min-content, 1.7fr)
@@ -137,16 +135,10 @@
   grid-template-columns: minmax(min-content, 1.3fr) minmax(0, 1.1fr);
 }
 
-.wide-grid--result .wide-left .end-actions {
-  flex-wrap: nowrap;
-  /* The row counts with its full width: a flex row of unshrinking buttons that may wrap inside
-     lets the column shrink to their longest words (the live "Join the call" made it 50 px short). */
-  width: max-content;
-}
-
 /* A result without an own card (a spectator, the host's console) has the rules line and the buttons
    in its right column, which is free (./ResultSide): they stand in a stack there, the buttons
-   wrapping as a row where the column is narrow, and the left column holds the list alone. */
+   wrapping as a row where the column is narrow (a player's buttons stand in that column too,
+   ./WideArena), and the left column holds the list. */
 .result-side {
   display: grid;
   gap: var(--sk-space-1);
