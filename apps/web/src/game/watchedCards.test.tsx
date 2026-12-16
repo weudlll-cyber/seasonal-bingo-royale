@@ -82,6 +82,16 @@ describe('the watched cards’ layout (2026-12-16)', () => {
     expect(document.querySelector('.watch-togo')).toBeNull();
   });
 
+  it('gives every place number the widest one’s room, so the four heads wrap alike', () => {
+    expect(css('./watch.css')).toMatch(/\.watch-who strong::after\s*\{\s*content: '#4';/);
+  });
+
+  it('keeps the head’s lowest line off the first row’s season marks', () => {
+    expect(css('./arenaCards.css')).toContain(
+      'margin-block-end: calc(0.07 * var(--cell-size, 2.6rem) + 0.1em)',
+    );
+  });
+
   it('sizes the watched cards by no container, window or formula of its own', () => {
     const sheets = css('./watch.css') + css('./wideCards.css') + css('./wideColumns.css');
     expect(sheets).not.toMatch(/@container|@media|cqw|cqh|svh|--watch-card|--watch-pair/);

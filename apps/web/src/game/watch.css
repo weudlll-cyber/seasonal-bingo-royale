@@ -71,6 +71,18 @@
   min-width: 0;
 }
 
+/* "#1" is narrower than "#4": every place keeps the wider one's room, so the four heads are one
+   width and wrap alike. */
+.watch-who strong {
+  display: inline-grid;
+}
+
+.watch-who strong::after {
+  content: '#4';
+  height: 0;
+  visibility: hidden;
+}
+
 .watch-name::before {
   content: attr(data-floor);
   display: block;
