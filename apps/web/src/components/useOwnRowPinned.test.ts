@@ -4,9 +4,10 @@
  * @module web
  * @brief  When the viewer's own standings row is in sight, so no copy of it is pinned below.
  *
- * Responsibility: the rule on a list's geometry: whole rows and their sub-pixel rounding count as
- *                 in sight, a hidden or cut row does not, and the pin's own space changes nothing:
- *                 the list is measured without the strip and without the kit's cut.
+ * Responsibility: the rule on a list's geometry: a row is in sight as far as the kit's whole-rows
+ *                 cut keeps it (0.75 px past the foot at most), a hidden or cut row is not, and the
+ *                 pin's own space changes nothing: the list is measured in exact pixels, without the
+ *                 strip and without the kit's cut.
  * Depends on:     vitest, ./useOwnRowPinned
  * Spec:           docs/spec/01-game-design.md §7.5, §13
  */
@@ -26,28 +27,28 @@ const LIST: ListGeometry = {
 
 describe("the viewer's own row in the standings", () => {
   it('is in sight as the last whole row, a rounding past the foot included', () => {
-    expect(ownRowInSight(LIST, false)).toBe(true);
-    expect(ownRowInSight({ ...LIST, view: 263 }, false)).toBe(true);
+    expect(ownRowInSight(LIST)).toBe(true);
+    expect(ownRowInSight({ ...LIST, view: 263.5 })).toBe(true);
+  });
+
+  // The kit drops a row that passes the foot by more than 0.75 px: counted as in sight, it stood in
+  // neither the list nor the strip (CI run 49931497326, 1366x768).
+  it('is not in sight where the kit cuts it, a pixel and more past the foot', () => {
+    expect(ownRowInSight({ ...LIST, view: 262.5 })).toBe(false);
   });
 
   it('is not in sight below the foot, or cut by it', () => {
-    expect(ownRowInSight({ ...LIST, rowTop: 264 }, false)).toBe(false);
-    expect(ownRowInSight({ ...LIST, view: 250 }, false)).toBe(false);
+    expect(ownRowInSight({ ...LIST, rowTop: 264 })).toBe(false);
+    expect(ownRowInSight({ ...LIST, view: 250 })).toBe(false);
   });
 
   it('is not in sight once the list has scrolled it out above', () => {
-    expect(ownRowInSight({ ...LIST, rowTop: 0, scrollTop: 24 }, false)).toBe(false);
+    expect(ownRowInSight({ ...LIST, rowTop: 0, scrollTop: 24 })).toBe(false);
   });
 
   it('counts as in sight when every row fits without the strip', () => {
     // The list scrolls only because the strip took its room.
-    expect(ownRowInSight({ ...LIST, rowTop: 264, view: 250, box: 290 }, true)).toBe(true);
-  });
-
-  it('asks a little more of a pinned row than of an unpinned one, so the answer stays', () => {
-    const edge = { ...LIST, view: 262.5 };
-    expect(ownRowInSight(edge, false)).toBe(true);
-    expect(ownRowInSight(edge, true)).toBe(false);
+    expect(ownRowInSight({ ...LIST, rowTop: 264, view: 250, box: 290 })).toBe(true);
   });
 });
 
@@ -64,8 +65,9 @@ function cappedList() {
   list.style.setProperty('--sk-scroll-cut', '50px');
   const height = (): number =>
     list.style.maxHeight !== '' ? 200 : strip.style.display === 'none' ? 250 : 224;
-  Object.defineProperty(list, 'clientHeight', { get: height });
-  Object.defineProperty(list, 'offsetHeight', { get: height });
+  list.getBoundingClientRect = () => new DOMRect(0, 100, 200, height());
+  row.getBoundingClientRect = () => new DOMRect(0, 310.5, 200, 24.25);
+  Object.defineProperty(list, 'offsetHeight', { get: () => Math.round(height()) });
   return { list, strip, row };
 }
 
@@ -75,5 +77,13 @@ describe('the list’s measure for the own row (2026-12-16)', () => {
     expect(geometryOf(list, row)).toMatchObject({ view: 250, box: 250 });
     expect(list.style.maxHeight).toBe('200px');
     expect(strip.style.display).toBe('');
+  });
+
+  it('takes the row in exact pixels, its glide to a new place aside', () => {
+    const { list, row } = cappedList();
+    row.style.translate = '0px 30px';
+    document.body.append(list.parentElement as HTMLElement);
+    expect(geometryOf(list, row)).toMatchObject({ rowTop: 180.5, rowHeight: 24.25 });
+    list.parentElement?.remove();
   });
 });

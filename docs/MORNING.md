@@ -12,6 +12,10 @@ Pictures: `sbr-review\play-latest\pictures\`, prefix `v0646_`.
 - Between rounds the four cards stand two by two at every window (before, four in a row on very wide ones). A card's
   head is one line at 1280x630, 1279x663 and 390x844, and "Top of the round" shows at least 10 characters of a name.
 
+- **Fault found by CI and fixed:** a player's own standings row could stand neither in the list nor below it, when it
+  passed the list's foot by 1 to 2 px (the kit cuts from 0.75 px; Bingo counted 2 px as in sight). Bingo now measures
+  in exact pixels with the kit's own allowance (`useOwnRowPinned.ts`).
+
 **Question: the "1" can read as the drawn number 1** (picture `v0646_spectator_round_a.png`, first card, middle). It
 stands on the free cell's orange ball, in the same style as the numbers around it. **Proposal:** draw it on a white
 disc with a dashed ring, so it reads as a count and not as a ball. Not built: it changes the look you asked for.

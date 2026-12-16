@@ -216,9 +216,15 @@ describe('the standings rows (D24)', () => {
   it('keeps the own row in the strip below the list on one line: the out badge, the long text as its name', () => {
     // The list has the own row out of view: rows of 40 px in a list that shows none, with more
     // content than it holds (a test's DOM lays nothing out).
-    const sizes = { offsetTop: 0, offsetHeight: 40, scrollHeight: 500 };
+    const sizes = {
+      scrollHeight: 500,
+      getBoundingClientRect(this: HTMLElement) {
+        return new DOMRect(0, 0, 0, this.classList.contains('rank-row') ? 40 : 0);
+      },
+    };
     for (const [name, value] of Object.entries(sizes)) {
-      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => value });
+      const as = typeof value === 'function' ? { value } : { get: () => value };
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, ...as });
     }
     try {
       render(<Standings result={result} view={playbackAt(result, 13)} />);
