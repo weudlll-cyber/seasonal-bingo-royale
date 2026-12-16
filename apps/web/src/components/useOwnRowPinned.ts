@@ -5,10 +5,10 @@
  *
  * Responsibility: one rule on the list's geometry, asked after every render, after a scroll and
  *                 when the list's size changes: would the own row show whole if there were no
- *                 strip? The strip's room is added back, so the answer is the same with the strip
- *                 and without it, and the strip never stands under a list that shows the row. The
- *                 room is counted with the kit's whole-rows cut added back (useWholeRows), whose
- *                 rounding leaves a whole row up to a pixel past the foot.
+ *                 strip? The list is measured without the strip and without the kit's whole-rows
+ *                 cut, so the answer is the same with the strip and without it, and the strip never
+ *                 stands under a list that shows the row. The cut's rounding leaves a whole row up
+ *                 to a pixel past the foot.
  * Depends on:     react
  * Used by:        ./Standings
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23)
@@ -21,7 +21,7 @@ export interface ListGeometry {
   readonly rowHeight: number;
   readonly scrollTop: number;
   readonly contentHeight: number;
-  // What the list would show without the strip: with the "More below" sign, and without any.
+  // What the list shows without the strip and the cut, and its outer height then.
   readonly view: number;
   readonly box: number;
 }
@@ -39,20 +39,26 @@ export function ownRowInSight(list: ListGeometry, pinned: boolean): boolean {
   return top >= -slack && top + list.rowHeight <= list.view + slack;
 }
 
-function geometryOf(list: HTMLElement, row: HTMLElement): ListGeometry {
+// Measured, not worked out: the strip hidden and the kit's cut lifted (its `max-height`) for this
+// one reading. Adding the strip's room back counted it twice where the cut list had given it none,
+// and the strip was pinned and unpinned without end (2026-12-16).
+export function geometryOf(list: HTMLElement, row: HTMLElement): ListGeometry {
   const strip = list.parentElement?.querySelector<HTMLElement>(':scope > .rank-pinned');
-  const stripRoom =
-    strip == null ? 0 : strip.offsetTop + strip.offsetHeight - (list.offsetTop + list.offsetHeight);
-  const cut = Number.parseFloat(list.style.getPropertyValue('--sk-scroll-cut')) || 0;
-  return {
+  const cap = list.style.maxHeight;
+  list.style.maxHeight = '';
+  if (strip != null) strip.style.display = 'none';
+  const measured = {
     rowTop:
       row.offsetParent === list ? row.offsetTop : row.offsetTop - list.offsetTop - list.clientTop,
     rowHeight: row.offsetHeight,
     scrollTop: list.scrollTop,
     contentHeight: list.scrollHeight,
-    view: list.clientHeight + cut + stripRoom,
-    box: list.offsetHeight - list.clientTop + stripRoom,
+    view: list.clientHeight,
+    box: list.offsetHeight - list.clientTop,
   };
+  list.style.maxHeight = cap;
+  if (strip != null) strip.style.display = '';
+  return measured;
 }
 
 export function useOwnRowPinned(): {
