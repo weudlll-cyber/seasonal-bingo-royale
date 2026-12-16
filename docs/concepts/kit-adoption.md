@@ -767,3 +767,11 @@ games". The measured items are in docs/MORNING.md "Kit v0.64.2: end test".
 | The open sheet keeps one message line                           | Nothing to do; end test 4a.                                                                                                                                                                          |
 | A phone reserves nothing for `--sk-dock-strip-height`           | Bingo's 150 px is read on the desktop view only; nothing to change.                                                                                                                                  |
 | The fit reads the style of a part once                          | The fit's cost at the change to the round, measured in docs/MORNING.md.                                                                                                                              |
+
+## 40. v0.64.3 adopted, from v0.64.2 (branch `fix/owner-answers-2026-12-15`, 2026-12-16)
+
+Tag v0.64.3 (K186, K187); the four package pins and the five workflow calls (the nightly rule), then
+`pnpm install --no-frozen-lockfile`. Followed: the kit's DELIVERY "v0.64.3 for the games". `.sk-btn` is now a block
+instead of a flex container; Bingo's kit buttons hold text only, so no rule of Bingo sets `inline-flex`. The one
+`justify-content` on the result's buttons (`components/results.css`) did nothing any more and is gone. Nothing else
+changes for a game; the Firefox result fix is the kit's own.
