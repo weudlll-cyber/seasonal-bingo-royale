@@ -6,7 +6,8 @@
  * Responsibility: the watched cards in the card look of a player's own card (./liveCard.css
  *                 .live-card), smaller: two pairs that wrap as units (four across or two by two,
  *                 all four in sight on every screen, a phone too), a followed player's card
- *                 alone and larger; the head with figure, place, name and "1 to go". A card is as
+ *                 alone and larger; the head with figure, place and name, "1 to go" in the free
+ *                 centre cell. A card is as
  *                 wide as its cells or its head, whichever is more: no formula, container or
  *                 window measure says its size (owner decision of 2026-12-16; a wide page sets
  *                 the cells, ./wide.css). Colours and spacing from @sbr/ui tokens.
@@ -45,7 +46,7 @@
   --card-padding: var(--sk-space-1);
 }
 
-/* The head is one line: figure and place, the name, "1 to go" at its end. Where the columns beside
+/* The head is one line: figure and place, then the name. Where the columns beside
    the cards leave it no room (long names in the standings of a 1024 px window), it wraps instead
    of widening its card past the screen: the content decides, no size rule. */
 .watch-head {
@@ -106,21 +107,18 @@
   text-overflow: ellipsis;
 }
 
-/* The badge holds its hidden pattern names: without a positioned ancestor they were placed
-   against the page, past the scrolling row of cards, and the page scrolled sideways (sweep of
+/* "1 to go" stands in the free centre cell, in two tight lines at the card numbers' size: a cell
+   is narrower than the words on one line. It holds its hidden pattern names: without a positioned
+   ancestor they were placed against the page, and the page scrolled sideways (sweep of
    2026-12-16). */
 .watch-togo {
   position: relative;
-  padding: 0 0.25rem;
-  border-radius: 999px;
-  background: var(--sk-color-surface-2);
-  box-shadow: inset 0 0 0 1px var(--sk-color-border-strong);
+  display: grid;
+  justify-items: center;
   font-weight: var(--sk-font-weight-strong);
-}
-
-/* The patterns are there for a screen reader and as the badge's hint (its title). */
-.watch-togo.is-none {
-  visibility: hidden;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .watch-togo__names {
@@ -137,12 +135,11 @@
 }
 
 /* Phone (the kit's view, K155 of 2026-12-08): two by two under the ball and the numbers, a
-   narrow padding and corner, the name on a line of its own under figure, place and "1 to go"
-   (two cards side by side are narrower than one line of the four). A cell is the room of its
-   number at the kit's text floor (it grows with the font), so the four stand whole under the ball
-   on a 360 × 640 phone (at 1.75rem they ended 38 px below it). It gives way by its ring before a
-   card moves under the other: two cards share the window, and only where two cannot stand side by
-   side do the four stand under each other, never past the window's side. */
+   narrow padding and corner. A cell is the room of its number at the kit's text floor (it grows
+   with the font). It gives way by its ring before a card moves under the other: two cards share
+   the window, and only where two cannot stand side by side do the four stand under each other,
+   never past the window's side. The page may scroll to the lower two (owner decision of
+   2026-12-16). */
 :root[data-sk-view='phone'] .watch-pair {
   display: flex;
   flex-wrap: wrap;
@@ -181,16 +178,6 @@
 :root[data-sk-view='phone'] .watch-cards.is-following .watch-card.live-card {
   --card-padding: var(--sk-space-1);
   border-radius: var(--sk-radius-card);
-}
-
-:root[data-sk-view='phone'] .watch-head {
-  column-gap: var(--sk-space-1);
-}
-
-:root[data-sk-view='phone'] .watch-name {
-  order: 1;
-  flex-basis: 100%;
-  text-align: center;
 }
 
 /* A followed card alone: as large as the own card (./liveCard.css). */

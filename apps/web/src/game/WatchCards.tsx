@@ -5,16 +5,16 @@
  *
  * Responsibility: "Top 4 still in": the cards of the best players still in as the server
  *                 names them, each with the player's figure as a bust (../components/PlayerFigure),
- *                 place, name and "1 to go" (no points: the standings beside the cards show them,
- *                 owner decision of 2026-12-11), the marks as they happen (the fold of the public
+ *                 place and name (no points: the standings beside the cards show them, owner
+ *                 decision of 2026-12-11), the marks as they happen (the fold of the public
  *                 cellMarked events) in the look of a player's own card without its B I N G O row
  *                 (the column colours are on the balls; decision of 2026-12-08). All four are in
  *                 sight on every screen (owner decision of 2026-12-16): they stand in two pairs
  *                 that wrap as units, four across or two by two. A head keeps room for the first
  *                 ten characters of every shown name (so the four cards are one size) and carries
- *                 the full name; in a round "1 to go" keeps its place when there is nothing to
- *                 say, so a card never changes its width; once the round is over there is no badge
- *                 and no place for it (it wrapped into an empty head line). The cards stand in the standings' order,
+ *                 the full name. While a pattern is one number away in a running round, "1 to go"
+ *                 stands in the card's free centre cell instead of its star (owner decision of
+ *                 2026-12-16), so a card never changes its size for it. The cards stand in the standings' order,
  *                 #1 #2 before #3 #4; when places swap, they glide calmly to their new slots in
  *                 400 ms (./useGlide; none under reduced motion; owner decision of 2026-12-07). A
  *                 followed player's card alone and larger with "Back to the top 4"; when that
@@ -90,7 +90,7 @@ export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): 
                   key={player.accountId}
                   player={player}
                   place={view.standings.indexOf(player) + 1}
-                  oneToGo={view.roundOver ? null : (watch.oneToGo[player.accountId] ?? [])}
+                  oneToGo={view.roundOver ? [] : (watch.oneToGo[player.accountId] ?? [])}
                   floor={floor}
                 />
               ))}
@@ -110,8 +110,8 @@ function WatchedCard({
 }: {
   readonly player: PlayerView;
   readonly place: number;
-  // null once the round is over.
-  readonly oneToGo: readonly string[] | null;
+  // None once the round is over.
+  readonly oneToGo: readonly string[];
   // The text whose width every name box keeps at least.
   readonly floor: string;
 }): ReactElement | null {
@@ -126,7 +126,6 @@ function WatchedCard({
       <strong className="watch-name" title={player.accountId} data-floor={floor}>
         <span className="watch-name__text">{player.accountId}</span>
       </strong>
-      {oneToGo === null ? null : <ToGo patterns={oneToGo} />}
     </p>
   );
   return (
@@ -141,23 +140,20 @@ function WatchedCard({
         marks={player.marks[0] ?? []}
         heading={heading}
         letters={false}
+        centre={oneToGo.length > 0 ? <ToGo patterns={oneToGo} /> : undefined}
       />
     </div>
   );
 }
 
-// "1 to go" with the patterns for a screen reader and as its hint; with nothing to say it keeps
-// its place unseen, so the card's width holds through the round (not rendered after it).
+// "1 to go" in two lines (one line is nearly two cells wide), with the patterns for a screen
+// reader and as its hint.
 function ToGo({ patterns }: { readonly patterns: readonly string[] }): ReactElement {
   const named = patterns.map(prizeName).join(', ');
-  const none = patterns.length === 0;
   return (
-    <span
-      className={`watch-togo${none ? ' is-none' : ''}`}
-      title={none ? undefined : named}
-      aria-hidden={none}
-    >
-      1 to go<span className="watch-togo__names">{none ? '' : `: ${named}`}</span>
+    <span className="watch-togo" title={named}>
+      <span>1 to</span> <span>go</span>
+      <span className="watch-togo__names">: {named}</span>
     </span>
   );
 }

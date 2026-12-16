@@ -289,8 +289,8 @@ describe('the watched cards (D24)', () => {
   // In the final round both bots hold a card (round 2 deals them).
   const view = playbackAt(result, 15);
 
-  // Owner decision of 2026-12-11: the head is place and name (the standings beside the cards show
-  // the points) and "1 to go" is a badge at its end, not a line of its own.
+  // Owner decisions of 2026-12-11 and 2026-12-16: the head is place and name (the standings beside
+  // the cards show the points) and "1 to go" stands in the card's free centre cell.
   it('shows the best players still in with place, name and a "1 to go" badge, no points', () => {
     render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
     const best = screen.getByTestId('watch-card-bot-02');
@@ -298,9 +298,9 @@ describe('the watched cards (D24)', () => {
     expect(best.querySelector('.watch-head > .watch-name')?.textContent).toBe('bot-02');
     expect(best.querySelector('.watch-head')?.getAttribute('title')).toBe('#1 bot-02');
     expect(best.textContent).toMatch(/^(?!.*pts).*1 to go: Full card/);
-    expect(best.querySelector('.watch-head > .watch-togo')).not.toBeNull();
+    expect(best.querySelectorAll('[data-marked]')[12]?.querySelector('.watch-togo')).not.toBeNull();
     const quiet = screen.getByTestId('watch-card-bot-03');
-    expect(quiet.querySelector('.watch-togo.is-none')).not.toBeNull();
+    expect(quiet.querySelectorAll('[data-marked]')[12]?.textContent).toBe('★');
   });
 
   // Owner decision of 2026-12-07: the cards follow the standings (#1 #2 top, #3 #4 below), no

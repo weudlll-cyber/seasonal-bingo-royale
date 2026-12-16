@@ -449,10 +449,8 @@ no scroll; the five windows and 1024x600 clean (`ovone`).
 ## The watched cards' head and the declared lists (decision of 2026-12-11)
 
 **The head of a watched card** is the place and the name alone ("#1 bot-10"): the standings beside it show the
-points, so the head drops "pts" (`WatchCards.tsx`). "1 to go" is a badge on the card's first head line
-(`watch.css` `.watch-togo`: a pill of the kit's surface colour with a 1 px strong border ring, the text at the
-14 px floor, `title` with the pattern names; inside the card, over no number); the name stands on the line below
-(2026-12-14).
+points, so the head drops "pts" (`WatchCards.tsx`). "1 to go" was a badge on the card's first head line until
+2026-12-16; its place today: "The watched cards, rebuilt", below.
 
 Measured on 2026-12-11, with the head on one line, at 1024x600 (grid box 290 px, the four cards in two rows): the usual head (short names, no badge)
 277 px; 16-character names 277 px; 12-character names with a badge on all four 277 px; 20-character names
@@ -589,16 +587,18 @@ Every earlier repair and what followed it: docs/notes/watched-cards-history.md. 
   head, whichever is more, and the column of the wide screens reads it (`wideColumns.css`,
   `minmax(min-content, max-content)`; that one box does not contain its width). No container query, window
   measure or fixed width.
-- **The head is one line** where it has the room (figure and place, name, "1 to go") and wraps only in a column too
-  narrow for it, instead of widening its card past the screen; on a phone it is two lines. The name keeps the room of
-  the first ten characters of every shown name, so the four cards are one size, and ends in an ellipsis past it (the
-  whole name in its tooltip and its text). "1 to go" keeps its place when there is nothing to say, so a card's width
-  holds through a round.
+- **The head holds the place and the name** (owner decision of 2026-12-16), on one line where the column has the
+  room, and wraps only in a column too narrow for it, instead of widening its card past the screen; on a phone it
+  is two lines. The name keeps the room of the first ten characters of every shown name, so the four cards are one
+  size, and ends in an ellipsis past it (the whole name in its tooltip and its text).
+- **"1 to go" stands in the card's free centre cell** in place of its star, at every window (owner decision of
+  2026-12-16), in two lines ("1 to" over "go": one line is wider than the cell); the pattern names are its hint and
+  are read out. A card with nothing to say, and every card once a round is over, shows the star.
 - **Cells** are square; rows and columns touch. On a wide page they are the watched room on the fit's scale; on a
   phone they give way down to 1.45 times the text floor, two digits at the floor.
 - **The head of a watched card** leaves 0.07 of a cell free over the first row: the room a season mark stands
   above its cell. Every row's mark is placed alike. Every place number keeps the width of "#4", so the four heads wrap
-  alike; once a round is over there is no "1 to go" badge and no place kept for it.
+  alike.
 
 ## Left for the owner
 

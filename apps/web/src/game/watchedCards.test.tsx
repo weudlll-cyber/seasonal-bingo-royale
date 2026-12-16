@@ -67,17 +67,18 @@ describe('the watched cards’ layout (2026-12-16)', () => {
     expect(short?.getAttribute('data-floor')).toBe(name?.getAttribute('data-floor'));
   });
 
-  it('keeps the badge’s place on a card with nothing to say, hidden from a screen reader', () => {
+  it('puts “1 to go” in the card’s free centre cell, not in its head; a quiet card keeps the star', () => {
     fourCards({ 'bot-b': ['fullCard'] });
-    const badge = (id: string) =>
-      screen.getByTestId(`watch-card-${id}`).querySelector('.watch-togo');
-    expect(badge('bot-c')?.classList.contains('is-none')).toBe(true);
-    expect(badge('bot-c')?.getAttribute('aria-hidden')).toBe('true');
-    expect(badge('bot-b')?.classList.contains('is-none')).toBe(false);
+    const card = (id: string) => screen.getByTestId(`watch-card-${id}`);
+    const centre = (id: string) => card(id).querySelectorAll('[data-marked]')[12];
+    expect(centre('bot-b')?.querySelector('.watch-togo')?.textContent).toContain('1 to go');
+    expect(card('bot-b').querySelector('.watch-head .watch-togo')).toBeNull();
+    expect(centre('bot-c')?.textContent).toBe('★');
+    expect(card('bot-c').querySelector('.watch-togo')).toBeNull();
   });
 
-  it('keeps no place for the badge once the round is over: it would be an empty line', () => {
-    fourCards({}, true);
+  it('shows the star again once the round is over', () => {
+    fourCards({ 'bot-b': ['fullCard'] }, true);
     expect(document.querySelectorAll('.watch-card')).toHaveLength(4);
     expect(document.querySelector('.watch-togo')).toBeNull();
   });
