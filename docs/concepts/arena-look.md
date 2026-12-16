@@ -589,11 +589,14 @@ Every earlier repair and what followed it: docs/notes/watched-cards-history.md. 
   head, whichever is more, and the column of the wide screens reads it (`wideColumns.css`,
   `minmax(min-content, max-content)`; that one box does not contain its width). No container query, window
   measure or fixed width.
-- **The head is one line** on a wide page (figure and place, name, "1 to go"), two on a phone. The name keeps the
-  room of the first ten characters of every shown name, so the four cards are one size, and ends in an ellipsis
-  past it (the whole name in its tooltip and its text). "1 to go" keeps its place when there is nothing to say,
-  so a card's width holds through a round.
-- **Cells** are the watched room on the fit's scale, square; rows and columns touch.
+- **The head is one line** where it has the room (figure and place, name, "1 to go") and wraps only in a column too
+  narrow for it, instead of widening its card past the screen; on a phone it is two lines. The name keeps the room of
+  the first ten characters of every shown name, so the four cards are one size, and ends in an ellipsis past it (the
+  whole name in its tooltip and its text). "1 to go" keeps its place when there is nothing to say, so a card's width
+  holds through a round.
+- **Cells** are square; rows and columns touch. On a wide page they are the watched room on the fit's scale; on a
+  phone they give way down to 1.45 times the text floor, two digits at the floor.
+- **The season mark of a first-row cell** is smaller and sits lower on a watched card, so it stays off the head.
 
 ## Left for the owner
 
