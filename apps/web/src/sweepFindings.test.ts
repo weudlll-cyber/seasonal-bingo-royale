@@ -35,10 +35,6 @@ describe('sweep findings of 2026-12-16', () => {
     expect(body(sheet, '.host-lobby__controls form .sk-input')).toContain('min-width: 0');
   });
 
-  it('keeps a “1 to go” badge’s hidden names inside the badge', () => {
-    expect(body(css('./game/watch.css'), '.watch-togo')).toContain('position: relative');
-  });
-
   it('lets two lobby cards stand side by side in a 1024 px window', () => {
     expect(body(css('./game/lobbyWide.css'), '.lobby--wide .lobby-list')).toContain('28rem');
   });

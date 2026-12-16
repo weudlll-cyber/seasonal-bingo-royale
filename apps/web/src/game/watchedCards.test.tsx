@@ -67,11 +67,15 @@ describe('the watched cards’ layout (2026-12-16)', () => {
     expect(short?.getAttribute('data-floor')).toBe(name?.getAttribute('data-floor'));
   });
 
-  it('puts “1 to go” in the card’s free centre cell, not in its head; a quiet card keeps the star', () => {
+  it('shows a “1” named “1 to go” in the free centre cell, not in the head; a quiet card keeps the star', () => {
     fourCards({ 'bot-b': ['fullCard'] });
     const card = (id: string) => screen.getByTestId(`watch-card-${id}`);
     const centre = (id: string) => card(id).querySelectorAll('[data-marked]')[12];
-    expect(centre('bot-b')?.querySelector('.watch-togo')?.textContent).toContain('1 to go');
+    const togo = centre('bot-b')?.querySelector('.watch-togo');
+    expect(togo?.textContent).toBe('1');
+    expect(togo?.getAttribute('title')).toBe('1 to go: Full card');
+    expect(togo?.getAttribute('aria-label')).toBe('1 to go: Full card');
+    expect(togo?.getAttribute('role')).toBe('img');
     expect(card('bot-b').querySelector('.watch-head .watch-togo')).toBeNull();
     expect(centre('bot-c')?.textContent).toBe('★');
     expect(card('bot-c').querySelector('.watch-togo')).toBeNull();
@@ -96,5 +100,18 @@ describe('the watched cards’ layout (2026-12-16)', () => {
   it('sizes the watched cards by no container, window or formula of its own', () => {
     const sheets = css('./watch.css') + css('./wideCards.css') + css('./wideColumns.css');
     expect(sheets).not.toMatch(/@container|@media|cqw|cqh|svh|--watch-card|--watch-pair/);
+  });
+});
+
+describe('the watched cards between rounds (2026-12-17)', () => {
+  // Between rounds the cards' column is as wide as two cards with one-line heads where the screen
+  // has the room; "Top of the round" takes the rest (owner decision of 2026-12-17).
+  it('gives the cards their width first between rounds, two by two', () => {
+    expect(css('./wideColumns.css')).toMatch(
+      /\.wide-grid--pause:has\(\.watch-cards:not\(\.is-following\)\) \{\s*grid-template-columns:\s*minmax\(min-content, 1fr\)\s*minmax\(min-content, max-content\)\s*minmax\(min-content, max-content\);/,
+    );
+    expect(css('./watch.css')).toMatch(
+      /\.wide-grid--pause \.watch-grid \{\s*flex-direction: column;/,
+    );
   });
 });

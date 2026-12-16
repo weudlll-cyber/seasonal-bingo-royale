@@ -6,7 +6,7 @@
  * Responsibility: the watched cards in the card look of a player's own card (./liveCard.css
  *                 .live-card), smaller: two pairs that wrap as units (four across or two by two,
  *                 all four on every screen, a phone too, in sight on a computer window), a followed player's card
- *                 alone and larger; the head with figure, place and name, "1 to go" in the free
+ *                 alone and larger; the head with figure, place and name, a "1" for "1 to go" in the free
  *                 centre cell. A card is as
  *                 wide as its cells or its head, whichever is more: no formula, container or
  *                 window measure says its size (owner decision of 2026-12-16; a wide page sets
@@ -107,26 +107,24 @@
   text-overflow: ellipsis;
 }
 
-/* "1 to go" stands in the free centre cell, in two tight lines at the card numbers' size: a cell
-   is narrower than the words on one line. It holds its hidden pattern names: without a positioned
-   ancestor they were placed against the page, and the page scrolled sideways (sweep of
-   2026-12-16). */
+/* "1 to go" is a large "1" filling the free centre cell, larger than the card's numbers and never
+   under the text floor (the words are wider than a cell; owner decision of 2026-12-17). */
 .watch-togo {
-  position: relative;
   display: grid;
-  justify-items: center;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: max(var(--sk-floor-text), calc(0.72 * var(--cell-size)));
   font-weight: var(--sk-font-weight-strong);
-  line-height: 0.86;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
+  line-height: 1;
 }
 
-.watch-togo__names {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+/* Between rounds the cards stand two by two: their column is then as wide as two cards with their
+   heads on one line, and takes that width first (./wideColumns.css; owner decision of
+   2026-12-17). */
+.wide-grid--pause .watch-grid {
+  flex-direction: column;
+  align-items: center;
 }
 
 .watch-note {

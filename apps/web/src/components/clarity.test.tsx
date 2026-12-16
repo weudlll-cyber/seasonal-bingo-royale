@@ -290,15 +290,15 @@ describe('the watched cards (D24)', () => {
   const view = playbackAt(result, 15);
 
   // Owner decisions of 2026-12-11 and 2026-12-16: the head is place and name (the standings beside
-  // the cards show the points) and "1 to go" stands in the card's free centre cell.
+  // the cards show the points) and a "1", named "1 to go", stands in the card's free centre cell.
   it('shows the best players still in with place, name and a "1 to go" badge, no points', () => {
     render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
     const best = screen.getByTestId('watch-card-bot-02');
     expect(best.querySelector('.watch-who')?.textContent).toContain('#1');
     expect(best.querySelector('.watch-head > .watch-name')?.textContent).toBe('bot-02');
     expect(best.querySelector('.watch-head')?.getAttribute('title')).toBe('#1 bot-02');
-    expect(best.textContent).toMatch(/^(?!.*pts).*1 to go: Full card/);
-    expect(best.querySelectorAll('[data-marked]')[12]?.querySelector('.watch-togo')).not.toBeNull();
+    expect(best.textContent).not.toContain('pts');
+    expect(screen.getByRole('img', { name: '1 to go: Full card' })).toBeTruthy();
     const quiet = screen.getByTestId('watch-card-bot-03');
     expect(quiet.querySelectorAll('[data-marked]')[12]?.textContent).toBe('★');
   });

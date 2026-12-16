@@ -115,6 +115,16 @@
     minmax(min-content, 1fr);
 }
 
+/* The watched cards' column takes its width first (two cards with one-line heads where the screen
+   has the room), "Top of the round" the rest, never under its content: ten characters of a name
+   (./widePanels.css). One rule for every window (owner decision of 2026-12-17). */
+.wide-grid--pause:has(.watch-cards:not(.is-following)) {
+  grid-template-columns:
+    minmax(min-content, 1fr)
+    minmax(min-content, max-content)
+    minmax(min-content, max-content);
+}
+
 .wide-grid--pause:has(.watch-cards.is-following) {
   grid-template-columns:
     minmax(min-content, 1.05fr)

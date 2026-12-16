@@ -10,11 +10,12 @@
  *                 cellMarked events) in the look of a player's own card without its B I N G O row
  *                 (the column colours are on the balls; decision of 2026-12-08). All four are in
  *                 sight on every screen (owner decision of 2026-12-16): they stand in two pairs
- *                 that wrap as units, four across or two by two. A head keeps room for the first
+ *                 that wrap as units, four across or two by two (between rounds two by two, their column taking
+ *                 its width first; owner decision of 2026-12-17). A head keeps room for the first
  *                 ten characters of every shown name (so the four cards are one size) and carries
- *                 the full name. While a pattern is one number away in a running round, "1 to go"
- *                 stands in the card's free centre cell instead of its star (owner decision of
- *                 2026-12-16), so a card never changes its size for it. The cards stand in the standings' order,
+ *                 the full name. While a pattern is one number away in a running round, a large "1",
+ *                 named "1 to go", stands in the card's free centre cell instead of its star (owner
+ *                 decisions of 2026-12-16 and 2026-12-17). The cards stand in the standings' order,
  *                 #1 #2 before #3 #4; when places swap, they glide calmly to their new slots in
  *                 400 ms (./useGlide; none under reduced motion; owner decision of 2026-12-07). A
  *                 followed player's card alone and larger with "Back to the top 4"; when that
@@ -80,7 +81,7 @@ export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): 
         </button>
       ) : null}
       {/* Two pairs that wrap as units: four across where the column holds them, else two by
-          two, never three and one. */}
+          two, never three and one (between rounds always two by two, ./watch.css). */}
       <div className="watch-grid" role="group" aria-label="Watched cards" ref={grid}>
         {[shown.slice(0, 2), shown.slice(2)].map((pair, index) =>
           pair.length === 0 ? null : (
@@ -146,14 +147,13 @@ function WatchedCard({
   );
 }
 
-// "1 to go" in two lines (one line is nearly two cells wide), with the patterns for a screen
-// reader and as its hint.
+// The words are wider than a cell, so the cell shows the number; its hint and accessible name say
+// "1 to go" and the patterns.
 function ToGo({ patterns }: { readonly patterns: readonly string[] }): ReactElement {
-  const named = patterns.map(prizeName).join(', ');
+  const named = `1 to go: ${patterns.map(prizeName).join(', ')}`;
   return (
-    <span className="watch-togo" title={named}>
-      <span>1 to</span> <span>go</span>
-      <span className="watch-togo__names">: {named}</span>
+    <span className="watch-togo" role="img" aria-label={named} title={named}>
+      1
     </span>
   );
 }

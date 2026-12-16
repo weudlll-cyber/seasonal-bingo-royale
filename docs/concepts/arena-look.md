@@ -592,9 +592,12 @@ Every earlier repair and what followed it: docs/notes/watched-cards-history.md. 
   room, and wraps only in a column too narrow for it, instead of widening its card past the screen; on a phone it
   is two lines. The name keeps the room of the first ten characters of every shown name, so the four cards are one
   size, and ends in an ellipsis past it (the whole name in its tooltip and its text).
-- **"1 to go" stands in the card's free centre cell** in place of its star, at every window (owner decision of
-  2026-12-16), in two lines ("1 to" over "go": one line is wider than the cell); the pattern names are its hint and
-  are read out. A card with nothing to say, and every card once a round is over, shows the star.
+- **"1 to go" is a large "1" in the card's free centre cell** in place of its star, at every window (owner
+  decisions of 2026-12-16 and 2026-12-17; the words are wider than the cell). "1 to go" and the pattern names are
+  its hint and accessible name. A card with nothing to say, and every card once a round is over, shows the star.
+- **Between rounds the cards' column takes its width first** (owner decision of 2026-12-17, `wideColumns.css`): the
+  four stand two by two, the column as wide as two cards with one-line heads where the screen has the room, and
+  "Top of the round" takes the rest, never under ten characters of a name. Four across is the running round's.
 - **Cells** are square; rows and columns touch. On a wide page they are the watched room on the fit's scale; on a
   phone they give way down to 1.45 times the text floor, two digits at the floor.
 - **The head of a watched card** leaves 0.07 of a cell free over the first row: the room a season mark stands

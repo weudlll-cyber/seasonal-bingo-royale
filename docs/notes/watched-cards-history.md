@@ -76,3 +76,4 @@ watched card needs:
 - "#3" and "#4" are wider than "#1", so only the lower heads wrapped. Every place number keeps the width of "#4".
 - Between rounds the hidden "1 to go" badge wrapped into an empty line. It is not rendered once a round is over.
 - 2026-12-16 (owner decision): "1 to go" left the head for the card's free centre cell, at every window.
+- 2026-12-17 (owner decisions): the two-line "1 to go" in the centre cell became a large "1"; between rounds the cards' column takes its width first and the four stand two by two.
