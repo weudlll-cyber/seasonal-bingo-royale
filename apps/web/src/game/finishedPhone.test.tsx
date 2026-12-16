@@ -111,4 +111,9 @@ describe('the result on a phone', () => {
     expect(before(place, list)).toBe(true);
     expect(before(list, cards)).toBe(true);
   });
+
+  it('never starts a wrapped placement note with the dot between cut and points', async () => {
+    await showMatch(false);
+    expect(screen.getByTestId('result').textContent).toContain('out in cut 1\u00a0·');
+  });
 });

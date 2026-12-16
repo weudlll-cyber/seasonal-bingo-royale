@@ -235,10 +235,10 @@
 }
 
 /* A watched card's head stands right on its first row: there the badge is a little smaller and
-   barely stands above the cell (it lay over the head's "#1", sweep of 2026-12-16). Its lower edge
-   stays where every badge ends, clear of the digits. */
+   starts at the cell's edge (it lay over the head's "#1", sweep of 2026-12-16, and by 1.5 px at
+   1280x630, 2026-12-16). Smaller, it still ends above the digits. */
 .arena-look .watch-card [data-marked]:nth-child(-n + 5) .cell-season-badge {
-  top: calc(-2px - 0.03 * var(--cell-size, 2.6rem));
+  top: 0;
   width: calc(0.28 * var(--cell-size, 2.6rem));
 }
 

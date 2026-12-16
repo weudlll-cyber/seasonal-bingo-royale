@@ -48,6 +48,12 @@
 /* The head is one line: figure and place, the name, "1 to go" at its end. Where the columns beside
    the cards leave it no room (long names in the standings of a 1024 px window), it wraps instead
    of widening its card past the screen: the content decides, no size rule. */
+/* Every place number is as wide as the next, so the four heads wrap alike and a row's cards stand
+   level ("#1" is narrower than "#4" in proportional digits). */
+.watch-who {
+  font-variant-numeric: tabular-nums;
+}
+
 .watch-head {
   display: flex;
   flex-wrap: wrap;

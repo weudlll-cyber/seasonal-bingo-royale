@@ -224,7 +224,8 @@ function finalNote(
     if (cut === null) return <Points of={p.points} />;
     return (
       <>
-        {`out in cut ${String(cut)} · `}
+        {/* Where the note wraps, the dot ends the first line (a no-break space before it). */}
+        {`out in cut ${String(cut)}\u00a0· `}
         <Points of={player?.outPoints ?? p.points} />
       </>
     );
