@@ -136,6 +136,16 @@ Owner rule of 2026-12-15, standing, for this repository. It is part of the worki
 - A schedule runs the workflow file of the default branch: a workflow that exists only on a work branch has no
   nightly run until it is merged. The commands: docs/HOW-TO-CHECK.md "The nightly runs".
 
+## Fixed data for comparisons, one random case a night
+
+Owner decisions of 2026-12-17, for every Seasonal project.
+
+- A comparison after a change uses fixed, hardest test data: the longest names, the most players, the largest numbers.
+- The nightly runs play one random case per game a night. A case they find goes into the fixed data, and the fixed set stays small.
+- A nightly run stays within about one hour.
+
+Where Bingo stands, and where the data is: docs/HOW-TO-CHECK.md "Fixed and random data".
+
 ## Working routine for faults
 
 Owner rules of 2026-12-14 (D70), for every fault order from that day on. Where an older rule in this file says otherwise, this one wins.

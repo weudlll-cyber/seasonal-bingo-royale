@@ -320,6 +320,20 @@ workflow that is only on a work branch has no night). A red one: `gh run view <i
 then Grep it. Run one by hand on master: `gh workflow run <file> --ref master`. The kit pins:
 `rg "seasonal-kit/.github/workflows" .github/workflows` must show the same tag as `package.json`'s `@seasonal/kit`.
 
+## Fixed and random data
+
+Owner decisions of 2026-12-17 (CLAUDE.md): comparisons use fixed, hardest data; one random case per game a night; a
+nightly run within about one hour.
+
+| Run          | Fixed data                                                                                      | Left to chance                              |
+| ------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Sweep        | titles of 60 letters and member names of 24 (`e2e/acceptance/hardestData.ts`); 16 to 20 players | the matches' draws and cards (server seeds) |
+| Played match | the demo match: 29 players, names of 24 letters (`apps/server/src/dev/demoMatch.ts`)            | the draws: the night's random case          |
+| Browsers     | fixed quick-test seeds (CLAUDE.md "Where a check may look and write")                           | none                                        |
+
+A case the played match finds is added to the fixed data (`hardestData.ts`, or a scene of its own), and the set stays
+small. Nightly wall times on 2026-12-17: CI 2 min, Browsers 15 min, Sweep 53 min, Played match 11 min, knip 20 s.
+
 ## The sweep
 
 Only to reproduce or to re-check; the full sweep is GitHub's (`.github/workflows/sweep.yml`: three parts by
