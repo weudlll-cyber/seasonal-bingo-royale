@@ -22,6 +22,7 @@ import { SessionProvider } from './session.js';
 
 afterEach(() => {
   cleanup();
+  document.getElementById('root')?.remove();
   vi.unstubAllGlobals();
   window.location.hash = '';
   document.documentElement.removeAttribute('data-theme');
@@ -68,11 +69,17 @@ function serve(mode: 'local' | 'website'): string[] {
   return sent;
 }
 
+// The page's root, as index.html has it.
+const page = (): HTMLElement => document.getElementById('root') as HTMLElement;
+
 async function renderShell(): Promise<void> {
+  const root = document.body.appendChild(document.createElement('div'));
+  root.id = 'root';
   render(
     <SessionProvider>
       <AppShell dev={false} />
     </SessionProvider>,
+    { container: root },
   );
   await act(async () => {
     await Promise.resolve();
@@ -147,5 +154,19 @@ describe('a standalone install (07 §6)', () => {
     expect(screen.queryByTestId('docked-screen')).toBeNull();
     expect(screen.queryByTestId('chat-frame')).toBeNull();
     expect(sent.some((url) => url.includes('embed'))).toBe(false);
+  });
+});
+
+describe('the page around the docked screen (kit v0.65.0)', () => {
+  it("leaves the page's size to the kit while the chat is docked (sk-docked-page)", async () => {
+    serve('website');
+    await renderShell();
+    await screen.findByTestId('chat-frame');
+    expect(page().classList.contains('sk-docked-page')).toBe(true);
+    await act(async () => {
+      window.location.hash = '#/sign-in';
+      await Promise.resolve();
+    });
+    expect(page().classList.contains('sk-docked-page')).toBe(false);
   });
 });

@@ -814,7 +814,7 @@ kit's DELIVERY "v0.65.0 for the games".
 | Least rows             | adopted: the standings (3), a result's places (7), the prizes of a classic result (3, the host's 1), an open match's players (1), the lobby's matches (2). Bingo's row floors are deleted |
 | Pinned own row         | not adopted: kit fault. `.sk-docked-main` carries `sk-scroll-box`, and the kit's hide rule matches through it, so the copy never shows on a docked screen. `useOwnRowPinned` stays        |
 | Whole items, "+N more" | not adopted: the kit counts only the items it is given; the server names at most 8 of the players out. `FittedNames` stays                                                                |
-| Docked page            | see below                                                                                                                                                                                 |
+| Docked page            | adopted: `shell/dock.css` is deleted; `DockedChat` marks `#root` `sk-docked-page`; the room under the screen and the result's 100 px strip are in `shell/shell.css`                       |
 | Below the bar          | nothing to do: Bingo has no game bar and no sheet of its own                                                                                                                              |
 
 Kit states Bingo still reads: `data-sk-fit-scale` (a documented mark, HANDBOOK "Fit states a game reads").

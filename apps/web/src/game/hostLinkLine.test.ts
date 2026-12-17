@@ -30,3 +30,14 @@ describe('the host link line', () => {
     expect(css).toMatch(/\[data-testid='arena-progress'\]\s*\{[^}]*flex:\s*1 1 10rem/);
   });
 });
+
+// Owner fault of 2026-12-17: at 390 px the title broke inside a word ("Previe / w: you play").
+describe("the match's title on a phone", () => {
+  it('breaks a word only where the word is longer than the line', () => {
+    const rule = /\.arena > \.arena-head h1\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    // Its least width stays its longest word, held to the line; `anywhere` and 0 let it go under.
+    expect(rule).toContain('overflow-wrap: break-word;');
+    expect(rule).toContain('max-width: 100%;');
+    expect(rule).not.toContain('min-width: 0');
+  });
+});

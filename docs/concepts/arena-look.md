@@ -124,7 +124,7 @@ Decisions of that evening, as facts:
 - **Host console and spectator.** (Since 2026-12-07 the host console's patterns are "Patterns reached", see below.) The columns that scroll show the kit's thin scrollbar rule (`thinScrollbars.css`: thin and transparent until the pointer is over the box or it has focus). A pointer that cannot hover (a touch screen, a pen) gets the thin bar too, always in the muted text colour, on those columns and on the standings list (owner finding of 2026-12-07: the host console standings showed the thick bar with arrows); the "More below" fade stays. "Top of the round" rows and the final placement's rows are plain rows with thin dividers, no grey box per row. A player's name is never broken inside (no hyphen break, no ellipsis): it moves to the next line as a whole. The own row in the strip below the standings stays on one line: the small "out" badge and the points; the long text ("out in cut 1 · 0 pts") is its tooltip and its text for screen readers.
 - **Check badge.** A marked cell's check is a white disc with a dark check and a thin dark rim, visible on the dark page as on the light one (2026-12-06, late evening: the dark disc vanished in the dark theme).
 - **Final result page.** No frame (since kit v0.54.0 the kit's `<ResultFrame frameless />`, K144; before, Bingo stripped the cards in `frameless.css`), one list with thin dividers; places 1 to 3 are normal rows with a small glossy gold, silver or bronze medal (the season colours and the text colours, no new fixed colour) before the name; the line "You finished #N of M" is gone (the big place stays in the player's status); "Back to the call" is a button in the row of "Back to the lobby" and "Verify this match" (2026-12-06, late evening; order and wrapping since 2026-12-07, below).
-- **The docked chat strip** is 150 px high at every desktop height (2026-12-06; the kit's `--sk-dock-strip-height`, K159, kit v0.58.0, 100 to 190 px; the final result sets 100 px for its own screen in `shell/dock.css`). Before v0.58.0 it was 150 px only under 760 px high (`--sk-dock-low-height`, K142).
+- **The docked chat strip** is 150 px high at every desktop height (2026-12-06; the kit's `--sk-dock-strip-height`, K159, kit v0.58.0, 100 to 190 px; the final result sets 100 px for its own screen in `shell/shell.css`). Before v0.58.0 it was 150 px only under 760 px high (`--sk-dock-low-height`, K142).
 
 ## The owner's test of 2026-12-07
 
@@ -544,7 +544,7 @@ The final grep of `apps/web/src` for `@container`, `@media`, `matchMedia`, `inne
 `prefers-reduced-motion` (`motion.css`, `useReducedMotion.ts`), `hover`/`pointer` (`shell.css`,
 `thinScrollbars.css`) and `forced-colors` (`thinScrollbars.css`). Fixed px left in the CSS are hairlines
 (1 px borders and gaps, 2 to 4 px rules, 6 px offsets of a badge) and two kit tokens for the chat strip's height
-(`shell/dock.css:64` 100 px, `shell/shell.css:21` 150 px, the kit's `--sk-dock-strip-height`); none is a size
+(both in `shell/shell.css`, 100 px and 150 px, the kit's `--sk-dock-strip-height`); none is a size
 rule of a screen.
 
 ## The season mark on a watched ball and the draw's refits (owner decisions of 2026-12-12)
