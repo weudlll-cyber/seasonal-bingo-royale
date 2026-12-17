@@ -81,15 +81,6 @@ describe('the watched cards’ layout (2026-12-16)', () => {
     expect(card('bot-c').querySelector('.watch-togo')).toBeNull();
   });
 
-  // Owner answer of 2026-12-17: a count, not a drawn number.
-  it('draws the "1" on a white disc with a dashed ring', () => {
-    const rule = /\.watch-togo \{([^}]*)\}/.exec(css('./watch.css'))?.[1] ?? '';
-    expect(rule).toContain('background: #fff;');
-    expect(rule).toContain('border: 2px dashed var(--sk-color-on-season);');
-    expect(rule).toContain('border-radius: 50%;');
-    expect(rule).toContain('color: var(--sk-color-on-season);');
-  });
-
   it('shows the star again once the round is over', () => {
     fourCards({ 'bot-b': ['fullCard'] }, true);
     expect(document.querySelectorAll('.watch-card')).toHaveLength(4);
@@ -109,6 +100,17 @@ describe('the watched cards’ layout (2026-12-16)', () => {
   it('sizes the watched cards by no container, window or formula of its own', () => {
     const sheets = css('./watch.css') + css('./wideCards.css') + css('./wideColumns.css');
     expect(sheets).not.toMatch(/@container|@media|cqw|cqh|svh|--watch-card|--watch-pair/);
+  });
+});
+
+describe('the watched card’s “1” (2026-12-17)', () => {
+  // Owner answer of 2026-12-17: a count, not a drawn number.
+  it('draws the "1" on a white disc with a dashed ring', () => {
+    const rule = /\.watch-togo \{([^}]*)\}/.exec(css('./watch.css'))?.[1] ?? '';
+    expect(rule).toContain('background: #fff;');
+    expect(rule).toContain('border: 2px dashed var(--sk-color-on-season);');
+    expect(rule).toContain('border-radius: 50%;');
+    expect(rule).toContain('color: var(--sk-color-on-season);');
   });
 });
 
