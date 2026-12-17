@@ -23,6 +23,10 @@ describe('the phone lobby stack', () => {
     expect(css).toMatch(/\.waiting-main\)[^{]*\{[^}]*gap:\s*var\(--lobby-gap\)/);
   });
 
+  it('keeps the rows at the top, so a short room does not share its spare height out', () => {
+    expect(css).toMatch(/:is\(\.waiting, \.host-console\)\s*\{[^}]*align-content:\s*start/);
+  });
+
   it('takes the blocks own margins and the panels padding out', () => {
     expect(css).toMatch(/> \*\s*\{[^}]*margin-block:\s*0/);
     expect(css).toMatch(/\.sk-panel\s*\{[^}]*padding-block:\s*0/);

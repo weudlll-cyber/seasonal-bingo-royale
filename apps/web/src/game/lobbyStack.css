@@ -7,7 +7,9 @@
  *                 next. The kit's paragraphs, the panels' padding and the disclosure's padding added
  *                 their own space to the stack's gap, so the bands between blocks were 20, 31 and
  *                 55 px high (owner answer of 2026-12-15); they are taken out here, and the gap alone
- *                 spaces the blocks. A heading keeps its row gap to the list it names. A desktop sets
+ *                 spaces the blocks. A heading keeps its row gap to the list it names. The screen is as
+ *                 high as the window leaves it, so its rows stay at the top: a grid left on `normal`
+ *                 shares the spare height out between them and the gap grows again. A desktop sets
  *                 its own, closer gaps (./game.css, ../host/hostLobby.css).
  * Used by:        ./game.css (import), ./WaitingRoom, ../host/HostLobby
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
@@ -20,6 +22,10 @@
 :root[data-sk-view='phone'] :is(.waiting, .waiting > header, .waiting-body, .waiting-main),
 :root[data-sk-view='phone'] .host-lobby__info {
   gap: var(--lobby-gap);
+}
+
+:root[data-sk-view='phone'] :is(.waiting, .host-console) {
+  align-content: start;
 }
 
 /* The blocks' own margins and the panels' and disclosure's padding out: the gap spaces them. */
