@@ -1,5 +1,44 @@
 # Morning sheet
 
+## Order of 2026-12-17, third: kit v0.66.0, the kit's own row and names, a fixed seed for the sweep
+
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0660_`. Draft PR #105, not merged. **Your test does not wait
+for a kit release any more.**
+
+**Owner answer of 2026-12-17:** the sweep uses a fixed seed for the drawn numbers too, through a development-only
+setting on its server, so a finding comes back the next night. Production is not affected.
+
+**Built**
+
+- Kit v0.66.0 (with v0.65.1 and v0.65.2) and every workflow pin (docs/concepts/kit-adoption.md §45, §46).
+- The pinned own row is the kit's part, in the standings and in the wide final placement; `useOwnRowPinned` is gone.
+- The cut's names are the kit's `useWholeItems`, with the players the server does not name counted into "and N
+  more"; `FittedNames` is gone.
+- `SBR_DEV_SEED`: the sweep's server takes one seed and counted match ids (a draw derives from both). Refused without
+  `SBR_DEV=1`. The cards still differ from night to night: they follow the account ids.
+- The final placement's copy shows only while your own row is scrolled out of view. On a phone the page scrolls as a
+  whole, so no copy is pinned there, as before.
+- "and N more" was checked with a scene in the browser (27 players out, names of 24 letters); the held match has
+  only 5 out.
+
+**Not clean:** at 1279x663 one screen pixel of the row below shows along the foot of the pinned row (picture
+`v0660_player_round_b.png`, under your name's figure). It is the kit's part; nothing built around it.
+
+### For the kit planner
+
+```text
+From Seasonal Bingo Royale, adopting seasonal-kit v0.66.0 (2026-12-17).
+
+1. The pinned own row lets one device pixel of the row under it through at its foot.
+   Window 1279x663 at 1.5, standings list as ScrollBox as="ol" wholeRows, copy data-sk-own-pin="bottom".
+   Pin 406.94 to 435.13 px, the box's clip edge at 435.13 px, the row under the copy 411.10 to 439.30 px: it runs
+   4 px past the clip edge, and both layers end between two device pixels, so the row's colour shows in the last one.
+   Asked: cut the box so that the copy covers a whole row (row top = copy top, row bottom <= copy bottom).
+
+2. The installed package has no DELIVERY file. A game that may only install released tags cannot read "adopt as
+   DELIVERY says". Asked: ship DELIVERY (or the release's section) in the package.
+```
+
 ## Order of 2026-12-17, second: kit v0.65.0, the dashed "1", the phone title
 
 **Your test waits for kit v0.65.1:** it was not released by 09:48 UTC, 2 hours after the other steps. This branch
@@ -390,6 +429,13 @@ Matches on this preview: `QN9SY5` in the waiting room, `N9V85J` held in a round 
 between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watched it, `?as=1001` hosted it) and
 `WMAV8Z` a finished test royale (`?as=1002` played). `NXYP5J` is held in a round with the admin playing (`?as=1001`,
 the pinned own row under the standings).
+
+What the third order of 2026-12-17 changed that you can see at your windows:
+
+- **Your own row in the standings** (`NXYP5J`, `?as=1001`): it stands at the list's foot while the list has it out of
+  view, with the chat below.
+- **Final placement** (`WMAV8Z`): scroll the list past your place; a copy of your row stays at its foot.
+- **The cut's names** (`XS4M8M`, third card): as before; "and N more" needs more players out than this match has.
 
 What the second order of 2026-12-17 changed that you can see at your windows:
 

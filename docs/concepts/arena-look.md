@@ -319,7 +319,7 @@ A first answer the same evening, `useSpaceScale.ts` (a scale of the game's own f
 - `apps/web/src/game/useGlide.ts` (`ResizeObserver`): a moving row glides to its new place; it sets no size.
 - Tests that stub `matchMedia`, `innerWidth` and `innerHeight` to give the kit's hooks a window.
 
-Not in that list and kept, for the owner's word (docs/MORNING.md): container units used as lengths inside a box, never as a switch (`ballFlight.css`: the ball's room beside the drum and "Last numbers"; `wideCards.css`: a watched card's column, a fifth of the card at most; `arenaCards.css`: a season badge's room in its cell; `arenaRain.css`: the fall's path), and two content checks that choose words, not sizes (`PatternsLine.tsx`: the patterns line shows only where it fits; `FittedNames.tsx`: as many names as fit two lines).
+Not in that list and kept, for the owner's word (docs/MORNING.md): container units used as lengths inside a box, never as a switch (`ballFlight.css`: the ball's room beside the drum and "Last numbers"; `wideCards.css`: a watched card's column, a fifth of the card at most; `arenaCards.css`: a season badge's room in its cell; `arenaRain.css`: the fall's path), and one content check that chooses words, not sizes (`PatternsLine.tsx`: the patterns line shows only where it fits; the cut's names are the kit's `useWholeItems`, two lines, since 2026-12-17).
 
 ### Watched cards (decision of 2026-12-08, late evening)
 

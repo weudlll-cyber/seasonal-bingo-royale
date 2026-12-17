@@ -827,3 +827,18 @@ screen's height, the fold strip and the play tool. Nothing of Bingo's is replace
 
 - `scroll-box.css` and the whole-items hook are unchanged: the two kit findings of §44 stay open, so
   `useOwnRowPinned` and `FittedNames` stay.
+
+## 46. v0.66.0 adopted, from v0.65.1 (branch `fix/owner-answers-2026-12-15`, 2026-12-17)
+
+Tag v0.66.0 (with v0.65.2); the four package pins and the five workflow calls, then `pnpm install`. The package
+ships no DELIVERY file and the order kept the kit repository to `ls-remote` and installing, so the installed versions
+were compared file by file.
+
+| Kit part                     | Bingo                                                                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Pinned own row               | adopted: the standings are a `ScrollBox as="ol"`, the wide final placement pins a copy of the own place; `useOwnRowPinned` is gone |
+| Whole items, "+N more"       | adopted: `useWholeItems`, two lines, `data-sk-more-rest` for the unnamed players; `FittedNames` is gone                            |
+| Drawing box (`data-sk-draw`) | not used: no part of Bingo's needs it                                                                                              |
+
+One thing of the kit's part shows: one device pixel of the row under the pinned copy at its foot (docs/MORNING.md
+"For the kit planner").
