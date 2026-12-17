@@ -2,6 +2,9 @@
 
 ## Order of 2026-12-17, second: kit v0.65.0, the dashed "1", the phone title
 
+**Your test waits for kit v0.65.1:** it was not released by 09:48 UTC, 2 hours after the other steps. This branch
+stands on v0.65.0.
+
 Pictures: `sbr-review\play-latest\pictures\`, prefix `v0650_`. Draft PR #105, not merged.
 
 **Owner answer of 2026-12-17:** the large "1" in a watched card's centre cell is drawn on a white disc with a dashed
