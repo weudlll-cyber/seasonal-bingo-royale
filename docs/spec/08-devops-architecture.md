@@ -89,7 +89,7 @@ Note for operators of this repo: a green local check is not a green CI — after
 
 ## 4. Containers
 
-- **Image sources** (2026-12-16: Docker Hub’s pull limit refused whole CI runs). The compose files and the Dockerfile take their images from Docker Hub by default, through one variable, `SBR_REGISTRY` (a prefix; empty on the owner’s server and on a developer’s machine). Only GitHub’s runners use `mirror.gcr.io`, Google’s mirror of Docker Hub, with the digests unchanged: the workflows name it or set the variable, and `e2e/testServer.ts` sets it on a runner for the played match. CI’s Mailpit comes from `ghcr.io/axllent/mailpit`.
+- **Image sources** (2026-12-16: Docker Hub’s pull limit refused whole CI runs). The compose files and the Dockerfile take their images from Docker Hub by default, through one variable, `SBR_REGISTRY` (a prefix; empty on the owner’s server and on a developer’s machine). Only GitHub’s runners use `mirror.gcr.io`, Google’s mirror of Docker Hub, with the digests unchanged: the workflows name it or set the variable, the played match through the `env` input of the kit’s `play.yml` (since v0.64.6). CI’s Mailpit comes from `ghcr.io/axllent/mailpit`.
 - Multi-stage Dockerfile: `deps` (pnpm fetch) → `build` (tsc, vite) → `runtime` (`node:22-alpine` or distroless, non-root UID 10001, read-only root FS, `NODE_ENV=production`, only `dist/` and prod deps).
 - One image runs three commands: `server` (HTTP + WS + scheduler), `migrate`, `cli`.
 - Healthcheck: `GET /healthz`.

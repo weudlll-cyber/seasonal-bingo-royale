@@ -795,3 +795,11 @@ Tag v0.64.5 (K190, K191); the four package pins and the five workflow calls, the
 no longer remembers a floor met while loading (Bingo's finding on the spectator's round), the reusable scan and release
 image pull through `mirror.gcr.io` by themselves, and Bingo's result frame carries `data-sk-reveal="none"`, so the
 new order of placings and reveal on a phone does not reach it.
+
+## 43. v0.64.6 adopted, from v0.64.5 (branch `fix/owner-answers-2026-12-15`, 2026-12-17)
+
+Tag v0.64.6 (K192); the four package pins and the five workflow calls, then `pnpm install --no-frozen-lockfile`.
+Followed: the kit's DELIVERY "v0.64.6 for the games". `play.yml` gives the played match its image registry through the
+new `env` input, and `e2e/testServer.ts` holds no setting of its own any more. The value ends in a slash
+(`mirror.gcr.io/`), since `SBR_REGISTRY` is a prefix; DELIVERY's example has none. No other change in Bingo: it has no
+rule that restored a bar button's padding, and it copies no play report.

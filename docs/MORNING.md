@@ -20,9 +20,9 @@ Pictures: `sbr-review\play-latest\pictures\`, prefix `v0646_`.
 stands on the free cell's orange ball, in the same style as the numbers around it. **Proposal:** draw it on a white
 disc with a dashed ring, so it reads as a count and not as a ball. Not built: it changes the look you asked for.
 
-**Kit finding:** the kit's `play.yml` takes no environment from its caller, so a game cannot name an image registry for
-the services the played match starts. Bingo sets it in its test server. Kit v0.64.6 was not released during this order;
-its adoption belongs to the next one.
+**Kit v0.64.6 is in** (released during this order): `play.yml` names the image registry for the played match, and the
+test server's workaround is gone. **Kit finding:** DELIVERY's example `SBR_REGISTRY=mirror.gcr.io` lacks the slash a
+prefix needs; Bingo writes `mirror.gcr.io/`.
 
 ## Order of 2026-12-16, evening: built
 

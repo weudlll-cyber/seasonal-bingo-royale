@@ -5,8 +5,7 @@
  *
  * Responsibility: locally, starts the dev compose services that are not running (a running one is
  *                 never recreated, so a changed compose file cannot cut a running dev server off
- *                 its database), on a GitHub runner from mirror.gcr.io (the kit's workflow that
- *                 plays the match takes no variable from its caller); makes an empty database and data folder; runs the server in this
+ *                 its database); makes an empty database and data folder; runs the server in this
  *                 process on the tests' port with the development features, its public address the
  *                 tests' client and its mail to Mailpit. The database is thrown away by
  *                 ./globalTeardown, on Ctrl+C when run by hand, and in any case before the next
@@ -37,10 +36,7 @@ import { dropDatabase, freshDatabase } from './testDatabase.js';
 function startServices(): void {
   const compose = ['compose', '--env-file', ENV_FILE, '-f', COMPOSE_FILE];
   const up = ['up', '-d', '--wait', '--no-recreate', 'postgres', 'mailpit'];
-  // Docker Hub's pull limit refuses GitHub's shared runners; everywhere else it stays the source.
-  const registry = process.env.GITHUB_ACTIONS === 'true' ? { SBR_REGISTRY: 'mirror.gcr.io/' } : {};
-  const env = { ...process.env, ...registry };
-  execFileSync('docker', [...compose, ...up], { cwd: REPO_ROOT, stdio: 'inherit', env });
+  execFileSync('docker', [...compose, ...up], { cwd: REPO_ROOT, stdio: 'inherit' });
 }
 
 if (externalDatabase() === undefined) startServices();
