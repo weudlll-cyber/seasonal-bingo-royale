@@ -109,11 +109,18 @@
 
 /* "1 to go" is a large "1" filling the free centre cell, larger than the card's numbers and never
    under the text floor (the words are wider than a cell; owner decision of 2026-12-17). */
+/* A count, not a drawn number: a white disc with a dashed ring, in the fixed ink of both themes
+   (owner answer of 2026-12-17). */
 .watch-togo {
   display: grid;
+  box-sizing: border-box;
   place-items: center;
   width: 100%;
   height: 100%;
+  border: 2px dashed var(--sk-color-on-season);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--sk-color-on-season);
   font-size: max(var(--sk-floor-text), calc(0.72 * var(--cell-size)));
   font-weight: var(--sk-font-weight-strong);
   line-height: 1;
