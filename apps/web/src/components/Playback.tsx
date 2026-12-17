@@ -17,7 +17,7 @@
  *                 ../game/MatchScreen and ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §3a, §7, §13; docs/spec/15-implementation-plan.md WP-08
  */
-import { useScrollHint, useWholeRows } from '@seasonal/kit/react';
+import { useLeastRows, useScrollHint, useWholeRows } from '@seasonal/kit/react';
 import { useRef, type ReactElement } from 'react';
 
 import { CutScreen } from './CutScreen.js';
@@ -103,12 +103,18 @@ function Header({ result, view }: PlaybackProps): ReactElement {
 }
 
 // One row per ticked prize: its name, then "open" or the winners and the deciding draw.
-export function PrizeList({ result, view }: PlaybackProps): ReactElement {
+// `least`: the prizes a place keeps in sight however tight the screen (the results' columns).
+export function PrizeList({
+  result,
+  view,
+  least,
+}: PlaybackProps & { readonly least?: number | undefined }): ReactElement {
   const rows = useRef<HTMLUListElement>(null);
   useScrollHint(rows);
   useWholeRows(rows);
+  const panel = useLeastRows(least);
   return (
-    <section className="sk-panel sk-panel--bare prizes-panel">
+    <section ref={panel} className="sk-panel sk-panel--bare prizes-panel">
       <h3>Prizes</h3>
       {/* It scrolls where the column is short: a named tab stop (WCAG 2.1.1). */}
       <ul

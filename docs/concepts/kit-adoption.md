@@ -803,3 +803,18 @@ Followed: the kit's DELIVERY "v0.64.6 for the games". `play.yml` gives the playe
 new `env` input, and `e2e/testServer.ts` holds no setting of its own any more. The value ends in a slash
 (`mirror.gcr.io/`), since `SBR_REGISTRY` is a prefix; DELIVERY's example has none. No other change in Bingo: it has no
 rule that restored a bar button's padding, and it copies no play report.
+
+## 44. v0.65.0 adopted, from v0.64.6 (branch `fix/owner-answers-2026-12-15`, 2026-12-17)
+
+Tag v0.65.0 (K193, K194); the four package pins and the five workflow calls, then `pnpm install`. Followed: the
+kit's DELIVERY "v0.65.0 for the games".
+
+| Kit part               | In Bingo                                                                                                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Least rows             | adopted: the standings (3), a result's places (7), the prizes of a classic result (3, the host's 1), an open match's players (1), the lobby's matches (2). Bingo's row floors are deleted |
+| Pinned own row         | not adopted: kit fault. `.sk-docked-main` carries `sk-scroll-box`, and the kit's hide rule matches through it, so the copy never shows on a docked screen. `useOwnRowPinned` stays        |
+| Whole items, "+N more" | not adopted: the kit counts only the items it is given; the server names at most 8 of the players out. `FittedNames` stays                                                                |
+| Docked page            | see below                                                                                                                                                                                 |
+| Below the bar          | nothing to do: Bingo has no game bar and no sheet of its own                                                                                                                              |
+
+Kit states Bingo still reads: `data-sk-fit-scale` (a documented mark, HANDBOOK "Fit states a game reads").

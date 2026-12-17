@@ -17,16 +17,16 @@ import { describe, expect, it } from 'vitest';
 
 const floors = readFileSync(new URL('../game/wideFloors.css', import.meta.url), 'utf8');
 const side = readFileSync(new URL('./matchSide.css', import.meta.url), 'utf8');
+const standings = readFileSync(new URL('./Standings.tsx', import.meta.url), 'utf8');
 
 describe('the owner status and the standings', () => {
   it('stand the large place beside the status body', () => {
     expect(side).toMatch(/\.owner-status:has\(> \.place-big\)\s*\{[^}]*display:\s*flex/);
   });
 
-  it('never give the list less than its 3 rows', () => {
-    const rule = /\.rank-list:not\(\.rank-pinned\)\s*\{([^}]*)\}/.exec(floors)?.[1] ?? '';
-    const basis = /flex:\s*1 1 ([^;]+);/.exec(rule)?.[1];
-    expect(basis).toBeDefined();
-    expect(rule).toContain(`min-height: ${basis ?? ''};`);
+  it("leaves the standings' floor of 3 rows to the kit", () => {
+    expect(standings).toContain('useLeastRows(LEAST_ROWS)');
+    expect(standings).toContain('const LEAST_ROWS = 3;');
+    expect(floors).not.toContain('--list-floor');
   });
 });

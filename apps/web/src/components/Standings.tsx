@@ -15,9 +15,11 @@
  *                 (./useRankMoves). The panel tells the stylesheet the least widths of a name and
  *                 of the points (`--name-floor`, `--note-floor`, from all players): which names
  *                 and figures are listed changes from draw to draw, the column must not.
- * Depends on:     react, @seasonal/kit/react (useScrollHint), ./RankRow, ./useRankMoves, ../playback, ../shell/session (useScreens),
- *                 ./useOwnRowPinned, ../types,
- *                 ./matchSide.css
+ *                 The panel keeps at least 3 rows whole in sight (the kit's useLeastRows, owner
+ *                 decision of 2026-11-28).
+ * Depends on:     react, @seasonal/kit/react (useLeastRows, useScrollHint, useWholeRows), ./RankRow,
+ *                 ./useRankMoves, ../playback, ../shell/session (useScreens), ./useOwnRowPinned,
+ *                 ../types, ./matchSide.css
  * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23, D24), docs/spec/15-implementation-plan.md WP-08
  */
@@ -31,7 +33,7 @@ import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
 import './matchSide.css';
 import { useScreens } from '../shell/session.js';
-import { useScrollHint, useWholeRows } from '@seasonal/kit/react';
+import { useLeastRows, useScrollHint, useWholeRows } from '@seasonal/kit/react';
 
 interface StandingsProps {
   readonly result: QuickTestResult;
@@ -42,6 +44,17 @@ interface StandingsProps {
   readonly profileHref?: ProfileHref | undefined;
   // Mark the rows that moved up since the draw before (the player's and spectator's screens).
   readonly showMoves?: boolean;
+}
+
+// The standings never show fewer rows than this (owner decision of 2026-11-28).
+const LEAST_ROWS = 3;
+
+// The list's hooks: the viewer's row pinned while out of sight, whole rows above "More below".
+function useStandingsList(): ReturnType<typeof useOwnRowPinned> {
+  const rows = useOwnRowPinned();
+  useScrollHint(rows.list);
+  useWholeRows(rows.list);
+  return rows;
 }
 
 export function Standings(props: StandingsProps): ReactElement {
@@ -56,9 +69,8 @@ export function Standings(props: StandingsProps): ReactElement {
   const shown = view.standings.filter((p, i) => i < rows || p.isOwner);
   const firstOut = shown.findIndex((p) => p.eliminated);
   const own = shown.find((p) => p.isOwner);
-  const { list, pinned } = useOwnRowPinned();
-  useScrollHint(list);
-  useWholeRows(list);
+  const { list, pinned } = useStandingsList();
+  const panel = useLeastRows(LEAST_ROWS);
   const row = (player: PlayerView, pin = false) => (
     <PlayerRow
       key={player.accountId}
@@ -74,6 +86,7 @@ export function Standings(props: StandingsProps): ReactElement {
   );
   return (
     <section
+      ref={panel}
       className="sk-panel sk-panel--bare standings-panel"
       data-testid="standings-panel"
       style={rowFloors(view.standings)}

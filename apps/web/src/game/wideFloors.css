@@ -3,44 +3,23 @@
  * @module web/game
  * @brief  What the wide screens' lists keep in sight, however tight the screen.
  *
- * Responsibility: the standings keep their first 3 rows whole (owner decision of 2026-11-28; fewer
- *                 only at the fit's floor), the
- *                 final placement its first 7 (owner decision of 2026-11-24). Each floor is in the
- *                 rows' own units, on the list, its box or its slot, so it holds with whatever stands around
- *                 the list (a log link, the chat dock), and the fit counts it: a column shrinks the
- *                 screen before it hides a row of the floor, and never grows it over one. (A floor
- *                 of 10 units on the standings' panel left 2 rows under the dock, and the host's
- *                 final list 2 places at the fit's ceiling: faults of 2026-12-15.) A classic
- *                 result's prizes scroll only at the fit's floor, 3 at least in sight.
+ * Responsibility: how the wide screens' scrolling lists take their room. Their row floors are the
+ *                 kit's least rows (kit v0.65.0): 3 of the standings (../components/Standings), 7
+ *                 of a result's places (../components/FinalPlacement), the prizes of a classic
+ *                 result (../components/Playback). The fit counts them: a column shrinks the screen
+ *                 before it hides a row of a floor, and never grows it over one.
  * Depends on:     ./wideBase.css (the columns), the kit's fit
  * Used by:        ./wide.css
  * Spec:           docs/concepts/arena-look.md "Where a part stops shrinking or growing"
  */
 
 /* The standings take the column's height under whatever stands above them; their rows scroll
-   inside, the top 3 and the viewer's own row in sight. */
+   inside, the viewer's own row in sight. */
 .wide-col > .standings-panel {
   flex: 1 1 auto;
   min-height: 0;
   padding-inline: var(--sk-space-1);
   overflow: hidden;
-}
-
-/* The list's basis and least height are the floor: 3 rows, the gaps, the "Still in" line and the
-   strip of "More below", at every window (owner answer of 2026-12-15; before, the list gave way to
-   one row at the fit's floor, and 1280x630 at 150 % showed one row beside the large place). The
-   room comes from what stands above it: the large place stands beside the status, not over it
-   (../components/matchSide.css). The scrolling list alone: the strip with the pinned own row is
-   a ranked list too. */
-.wide-col .standings-panel .rank-list:not(.rank-pinned) {
-  --row-least: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
-
-  --list-floor: calc(
-    3 * (var(--row-least) + var(--w-gap)) + 1.5rem + var(--sk-scroll-fade-height, 0px)
-  );
-
-  flex: 1 1 var(--list-floor);
-  min-height: var(--list-floor);
 }
 
 /* The list stands in a slot that takes the column's room and holds the floor; the box inside is as
@@ -58,46 +37,22 @@
   overflow-y: auto;
 }
 
-/* 7 places, each a row and the places' grid gap (the kit's, one step of the scale; the row's divider
-   is inside the row), under the heading and over the strip of "More below"; only where there are
-   7, so a short list leaves no hole. A gap of 1px here left the 7th place under the strip once the
-   fit grew to its ceiling (the host's result with no buttons under the list, 2026-12-15). */
-.wide-col > .final-slot:has(.rank-row:nth-of-type(7)) {
-  min-height: calc(
-    7 * (max(var(--sk-floor-row), var(--sk-space-3)) + var(--sk-space-1)) + 3.5rem +
-      var(--sk-scroll-fade-height, 0px)
-  );
-}
-
 /* A classic result's prize rows scroll inside their box only where even the fit's floor leaves too
-   little height: the fit still counts them all, and shrinks the screen before it hides one (five
-   prizes beside the chat dock scrolled the whole game area at 1280x630, fault of 2026-12-15). At
-   least 3 stay in sight, and the box keeps the winners' width. A round's prizes never scroll
-   (./wideBase.css). Only where there are more than 3, so a short list leaves no hole. The host's
-   result has them in its second column, which now also holds the rules line and the buttons. */
+   little height (five prizes beside the chat dock scrolled the whole game area at 1280x630, fault
+   of 2026-12-15). How many stay in sight is the kit's least rows (../components/Playback); the box
+   keeps the winners' width. A round's prizes never scroll (./wideBase.css). Only where there are
+   more than 3, so a short list leaves no hole. The host's result has them in its second column,
+   which also holds the rules line and the buttons. */
 .wide-right > .prizes-panel:has(li:nth-child(4)),
 .wide-console--result > .wide-col > .prizes-panel:has(li:nth-child(4)) {
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  /* Never under its heading and the 3 rows below: a box squeezed past them let the rows run over
-     the lines under the panel (the host's classic result at the fit's floor, 2026-12-15). */
-  min-height: calc(
-    var(--prize-rows, 3) * (3lh + 8px) + var(--sk-scroll-fade-height, 0px) + 2.5 * var(--u)
-  );
 }
 
-/* A prize is its name, its winner and its draw, each a line, with the row's padding and gap. */
 .wide-right > .prizes-panel:has(li:nth-child(4)) .prize-rows,
 .wide-console--result > .wide-col > .prizes-panel:has(li:nth-child(4)) .prize-rows {
   align-content: start;
   min-width: min-content;
-  min-height: calc(var(--prize-rows, 3) * (3lh + 8px) + var(--sk-scroll-fade-height, 0px));
   overflow-y: auto;
-}
-
-/* In the host's result the right column also holds the rules line, the buttons and the log link: the
-   prizes keep one row of two in sight as their floor and give the rest to those, which must stay whole. */
-.wide-console--result {
-  --prize-rows: 1;
 }

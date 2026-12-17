@@ -22,13 +22,20 @@ import { LobbyScroll } from './LobbyScroll.js';
 vi.mock('@seasonal/kit/react', () => ({
   ScrollBox: ({
     wholeRows,
+    leastRows,
     children,
     ...rest
   }: {
     readonly wholeRows?: boolean;
+    readonly leastRows?: number;
     readonly children?: ReactNode;
   }) => (
-    <div {...rest} data-kit-box="true" data-whole-rows={String(wholeRows)}>
+    <div
+      {...rest}
+      data-kit-box="true"
+      data-whole-rows={String(wholeRows)}
+      data-least-rows={leastRows}
+    >
       {children}
     </div>
   ),
@@ -59,7 +66,7 @@ describe('LobbyScroll', () => {
     expect(screen.getByText('card')).toBeTruthy();
   });
 
-  it('is the kit ScrollBox with whole rows, also when the desktop view comes after the first render', () => {
+  it('is the kit ScrollBox with whole rows and two matches at least, also when the desktop view comes late', () => {
     const { rerender } = render(
       <LobbyScroll boxed={false}>
         <p>card</p>
@@ -74,5 +81,6 @@ describe('LobbyScroll', () => {
     const box = screen.getByTestId('lobby-scroll');
     expect(box.getAttribute('data-kit-box')).toBe('true');
     expect(box.getAttribute('data-whole-rows')).toBe('true');
+    expect(box.getAttribute('data-least-rows')).toBe('2');
   });
 });

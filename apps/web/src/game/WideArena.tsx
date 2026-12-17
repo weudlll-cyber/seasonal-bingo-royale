@@ -124,13 +124,16 @@ export function WideArena(props: WideArenaProps): ReactElement {
   );
 }
 
+// The prizes a player's result keeps in sight however tight the screen.
+const RESULT_PRIZES = 3;
+
 // The patterns of a royale round, the prizes of a classic one.
-function Goals({ live, view }: Seen): ReactElement {
+function Goals({ live, view, least }: Seen & { readonly least?: number }): ReactElement {
   const result = live.view;
   return result.gameType === 'royale' ? (
     <PatternsPanel result={result} view={view} />
   ) : (
-    <PrizeList result={result} view={view} />
+    <PrizeList result={result} view={view} least={least} />
   );
 }
 
@@ -279,7 +282,7 @@ function ResultColumns(seen: Seen): ReactElement {
         {owner === undefined ? null : (
           <OwnerStatusFor result={live.view} view={view} owner={owner} short />
         )}
-        <Goals {...seen} />
+        <Goals {...seen} least={RESULT_PRIZES} />
         {/* The buttons stand here for every viewer; a viewer without a card has the rules line
             with them, a player keeps it under the list (./ResultSide). */}
         {owner === undefined ? (

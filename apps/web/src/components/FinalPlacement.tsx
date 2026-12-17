@@ -21,14 +21,14 @@
  *                 places are decided stands under it, always in view; its markup is Bingo's
  *                 own, in the frame's classes, so the kit's fit does not count the whole
  *                 list (`WidePlacement`, 2026-12-10).
- * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox), ./Podium, ./RankRow, ./Playback
+ * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox, useLeastRows), ./Podium, ./RankRow, ./Playback
  *                 (props), ../game/labels, ../playback, ../shell/session (useScreens), ../types,
  *                 ./results.css
  * Used by:        ./Playback, ../game/ArenaNotice, ../game/WideArena, ../host/HostConsole,
  *                 ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §3a.2, §7.5, §13
  */
-import { ResultFrame, ScrollBox } from '@seasonal/kit/react';
+import { ResultFrame, ScrollBox, useLeastRows } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import type { PlaybackProps } from './Playback.js';
@@ -82,6 +82,9 @@ export function FinalPlacement({
   );
 }
 
+// The first places a wide result keeps in sight (owner decision of 2026-11-24).
+const LEAST_PLACES = 7;
+
 // The wide screens: the list is Bingo's own markup in a scrolling box, in the frame's classes and
 // attributes (the same look; the sweep's floor of 7 places reads `.sk-result-first`). The kit's
 // `ResultFrame` marks its first part as a fixed part of the fit and the fit counts a fixed part
@@ -95,10 +98,11 @@ function WidePlacement({
   readonly rule: ReactElement | null;
   readonly children: ReactElement;
 }): ReactElement {
+  const slot = useLeastRows<HTMLDivElement>(LEAST_PLACES);
   return (
     <>
       {/* The slot holds the floor of places, so the box inside is free to be cut to whole rows. */}
-      <div className="final-slot">
+      <div ref={slot} className="final-slot">
         <ScrollBox
           className="final-list"
           role="region"
