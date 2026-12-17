@@ -130,13 +130,13 @@ async function scrollLines(page: Page, screen: string): Promise<string[]> {
 // The development badge may lie over the test page's text (owner decision of 2026-11-30): it is
 // fixed (08 §1.1) and in no production build; elsewhere a cover by it is a finding. Told to the
 // kit's probe (`intendedOverlaps`, read by its cover check since v0.64.0) and to Bingo's rule below.
-const BADGE_OVER_TEXT = [
-  {
-    control: '[data-testid="dev-badge"]',
-    over: '[data-testid="test-page"]',
-    decision: 'owner decision of 2026-11-30',
-  },
-];
+// The probe names what a part covers by its nearest test id: the test page's choice of game has its
+// own (nightly sweep of 2026-12-17, 320x568 at 32 px).
+const BADGE_OVER_TEXT = ['test-page', 'choose-play'].map((part) => ({
+  control: '[data-testid="dev-badge"]',
+  over: `[data-testid="${part}"]`,
+  decision: 'owner decision of 2026-11-30',
+}));
 const badgeOnTestPage = (screen: string, o: { a: string; b: string }): boolean =>
   screen.endsWith('-quicktest') && `${o.a} ${o.b}`.includes('[data-testid="dev-badge"]');
 
