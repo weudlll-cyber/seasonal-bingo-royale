@@ -30,7 +30,8 @@ const run = (tool: string, toolInput: Record<string, unknown>) =>
 const bash = (command: string) => run('Bash', { command });
 const powershell = (command: string) => run('PowerShell', { command });
 
-// One test starts several hook processes (about 0.7 s each on Windows): more than the default 5 s.
+// A hook process takes about 0.7 s on Windows, and several on a busy machine: more than the
+// default 5 s for a test with several of them, or for one under load.
 const SLOW = 30_000;
 
 const HEREDOC = "git commit -F - <<'EOF'\nsubject\n\nbody with | ; && 'quote and \"double\nEOF\n";
@@ -107,75 +108,55 @@ const UNREADABLE = [
   'echo `date',
 ];
 
-describe('the command guard: what passes', () => {
+describe('the command guard: what passes', { timeout: SLOW }, () => {
   it.each(ALLOWED)('lets %j through', (command) => {
     expect(bash(command)).toEqual({ code: 0, reason: '' });
   });
 
-  it(
-    'lets PowerShell quotes and a here-string through',
-    () => {
-      expect(powershell('Get-ChildItem -Path "a;b" -Filter \'x|y\'').code).toBe(0);
-      expect(powershell("Write-Output @'\na; b | c && d\n'@").code).toBe(0);
-      expect(powershell('& git status').code).toBe(0);
-      expect(powershell('git commit -m "it`"s; fine"').code).toBe(0);
-    },
-    SLOW,
-  );
+  it('lets PowerShell quotes and a here-string through', () => {
+    expect(powershell('Get-ChildItem -Path "a;b" -Filter \'x|y\'').code).toBe(0);
+    expect(powershell("Write-Output @'\na; b | c && d\n'@").code).toBe(0);
+    expect(powershell('& git status').code).toBe(0);
+    expect(powershell('git commit -m "it`"s; fine"').code).toBe(0);
+  });
 
-  it(
-    'lets other tools and an agent without isolation through',
-    () => {
-      expect(run('Read', { file_path: 'a; b' }).code).toBe(0);
-      expect(run('Agent', { prompt: 'x' }).code).toBe(0);
-      expect(run('Task', { isolation: 'none' }).code).toBe(0);
-    },
-    SLOW,
-  );
+  it('lets other tools and an agent without isolation through', () => {
+    expect(run('Read', { file_path: 'a; b' }).code).toBe(0);
+    expect(run('Agent', { prompt: 'x' }).code).toBe(0);
+    expect(run('Task', { isolation: 'none' }).code).toBe(0);
+  });
 });
 
-describe('the command guard: what it refuses', () => {
+describe('the command guard: what it refuses', { timeout: SLOW }, () => {
   it.each([...CHAINED, ...GIT_RULES, ...UNREADABLE])('refuses %j with one line', (command) => {
     const answer = bash(command);
     expect(answer.code).toBe(2);
     expect(answer.reason.trimEnd().split('\n')).toHaveLength(1);
   });
 
-  it(
-    'says what to do instead',
-    () => {
-      expect(bash('a && b').reason).toContain('one command per tool call');
-      expect(bash('git worktree add x').reason).toContain('worktrees');
-      expect(bash('git push -f').reason).toContain('Force-push');
-      expect(bash('echo "abc').reason).toContain('open quote');
-    },
-    SLOW,
-  );
+  it('says what to do instead', () => {
+    expect(bash('a && b').reason).toContain('one command per tool call');
+    expect(bash('git worktree add x').reason).toContain('worktrees');
+    expect(bash('git push -f').reason).toContain('Force-push');
+    expect(bash('echo "abc').reason).toContain('open quote');
+  });
 
-  it(
-    'refuses the same chains in PowerShell',
-    () => {
-      expect(powershell('Get-Date; Get-Date').code).toBe(2);
-      expect(powershell('Get-Date | Select-Object Year').code).toBe(2);
-      expect(powershell('Get-Date && Get-Date').code).toBe(2);
-      expect(powershell('powershell -Command "Get-Date; Get-Date"').code).toBe(2);
-      expect(powershell('powershell -EncodedCommand AAAA').code).toBe(2);
-      expect(powershell('Write-Output "open').code).toBe(2);
-      expect(powershell('Write-Output $(Get-Date; Get-Date)').code).toBe(2);
-      expect(powershell('Write-Output "$(git push --force)"').code).toBe(2);
-      expect(powershell('Write-Output $(Get-Date)').code).toBe(0);
-    },
-    SLOW,
-  );
+  it('refuses the same chains in PowerShell', () => {
+    expect(powershell('Get-Date; Get-Date').code).toBe(2);
+    expect(powershell('Get-Date | Select-Object Year').code).toBe(2);
+    expect(powershell('Get-Date && Get-Date').code).toBe(2);
+    expect(powershell('powershell -Command "Get-Date; Get-Date"').code).toBe(2);
+    expect(powershell('powershell -EncodedCommand AAAA').code).toBe(2);
+    expect(powershell('Write-Output "open').code).toBe(2);
+    expect(powershell('Write-Output $(Get-Date; Get-Date)').code).toBe(2);
+    expect(powershell('Write-Output "$(git push --force)"').code).toBe(2);
+    expect(powershell('Write-Output $(Get-Date)').code).toBe(0);
+  });
 
-  it(
-    'refuses an agent with worktree isolation, as Agent or Task',
-    () => {
-      expect(run('Agent', { isolation: 'worktree' }).code).toBe(2);
-      expect(run('Task', { isolation: 'worktree' }).code).toBe(2);
-    },
-    SLOW,
-  );
+  it('refuses an agent with worktree isolation, as Agent or Task', () => {
+    expect(run('Agent', { isolation: 'worktree' }).code).toBe(2);
+    expect(run('Task', { isolation: 'worktree' }).code).toBe(2);
+  });
 
   it('refuses the EnterWorktree tool', () => {
     const answer = run('EnterWorktree', { name: 'x' });

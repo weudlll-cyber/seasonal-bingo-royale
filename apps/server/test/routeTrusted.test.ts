@@ -36,7 +36,7 @@ function trusted(proxies: string): string {
   return r.stdout;
 }
 
-describe("the route file's trusted addresses", { timeout: 30_000 }, () => {
+describe("the route file's trusted addresses", { timeout: 60_000 }, () => {
   it('are the environment’s, where they are addresses', () => {
     expect(trusted('172.30.249.0/24,10.0.0.1')).toBe('172.30.249.0/24,10.0.0.1');
   });

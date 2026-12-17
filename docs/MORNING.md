@@ -18,6 +18,8 @@ ring, so it reads as a count and not as a drawn number. Tooltip and accessible n
 - The sweep's fixed data is the hardest there is (60-character titles, 24-character names); the data rules are in
   CLAUDE.md and docs/HOW-TO-CHECK.md "Fixed and random data". Every nightly run stays under an hour (longest: Sweep,
   53 minutes).
+- One CI run was red because the runner could not pull the PostgreSQL image; that test now starts its container up
+  to three times. Two tests that timed out on this PC under load have longer limits.
 
 **Last night's runs:** all green but the Sweep (on master, kit v0.64.0). Fixed here: the lobby's and the standings'
 first rows at 1024x600 and the dev badge over the test page. Not reproduced: the solo card at 32 px, the abort row at
