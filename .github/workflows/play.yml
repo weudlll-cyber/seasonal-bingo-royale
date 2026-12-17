@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.1
     # Docker Hub's pull limit refuses GitHub's shared runners (ops/compose.dev.yml reads this).
     with:
       env: SBR_REGISTRY=mirror.gcr.io/

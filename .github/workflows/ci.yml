@@ -64,7 +64,7 @@ jobs:
   # What the change touches (fails closed: without a base every job runs). docs/PRIVACY-DATA.md is
   # read by a test (apps/web/src/privacyData.test.ts), so it is code here.
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.1
     with:
       not-docs: '^docs/PRIVACY-DATA\.md$'
 
@@ -247,7 +247,7 @@ jobs:
     # reusable workflow the caller skips reports as `scan`, so the required name would never
     # arrive and block the merge (found on PR #93, 2026-12-07).
     if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/master' }}
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.65.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.65.1
     permissions:
       contents: read
     with:

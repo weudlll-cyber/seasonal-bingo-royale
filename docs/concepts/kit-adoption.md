@@ -818,3 +818,12 @@ kit's DELIVERY "v0.65.0 for the games".
 | Below the bar          | nothing to do: Bingo has no game bar and no sheet of its own                                                                                                                              |
 
 Kit states Bingo still reads: `data-sk-fit-scale` (a documented mark, HANDBOOK "Fit states a game reads").
+
+## 45. v0.65.1 adopted, from v0.65.0 (branch `fix/owner-answers-2026-12-15`, 2026-12-17)
+
+Tag v0.65.1; the four package pins and the five workflow calls, then `pnpm install`. The two installed versions
+were compared file by file: the changes are in the bar's padding, the chat sheet's least height, the docked
+screen's height, the fold strip and the play tool. Nothing of Bingo's is replaced or removed by them.
+
+- `scroll-box.css` and the whole-items hook are unchanged: the two kit findings of §44 stay open, so
+  `useOwnRowPinned` and `FittedNames` stay.
