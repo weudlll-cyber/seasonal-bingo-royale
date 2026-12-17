@@ -80,6 +80,12 @@
   color: var(--sk-color-text-muted);
 }
 
+/* The pinned copy is opaque (the kit holds the page's ground under it); the own row's tint goes on
+   that ground as an image, which the kit leaves to the game. */
+.rank-row.is-own[data-sk-own-pin] {
+  background-image: linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg));
+}
+
 .rank-num {
   flex: 0 0 2.1rem;
   color: var(--sk-color-text-muted);

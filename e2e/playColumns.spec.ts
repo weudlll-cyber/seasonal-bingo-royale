@@ -114,14 +114,14 @@ const wideBars = (page: Page) =>
       ),
   );
 
-// The viewer's own standings row, with its points, whole: the copy pinned under the list when the
-// list shows it, else the row in its list (none for a spectator).
+// The viewer's own standings row, with its points, whole: the copy pinned at the list's foot while
+// that shows, else the row in its list (none for a spectator).
 const ownRowCut = (page: Page) =>
   page.evaluate(() => {
     const pick = () => {
       const pinned = document.querySelector('[data-testid="own-row-pinned"]');
       if (pinned?.checkVisibility() === true)
-        return [pinned, document.querySelector('.sk-docked-main')] as const;
+        return [pinned, pinned.closest('.sk-scroll-box')] as const;
       const row = document.querySelector('.standings-panel .rank-row.is-own');
       return [row, row?.closest('.rank-list, .sk-scroll-box') ?? null] as const;
     };

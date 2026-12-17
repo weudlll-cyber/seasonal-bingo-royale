@@ -12,15 +12,16 @@
  *                 recap's top three carry no seasons (the recap has points only), so its podium
  *                 shows none. In the wide form (owner decision of 2026-11-28) the top three
  *                 are dense standings rows, the cut names as many as fit in two lines
- *                 (./FittedNames), and the cut's count leads its card (./Interlude); the climber's
+ *                 (the kit's useWholeItems), and the cut's count leads its card (./Interlude); the climber's
  *                 row alone says the name and the places (owner answer of 2026-12-15).
  * Depends on:     react, @sbr/contracts (types), ../components/Podium, ../components/RankRow,
- *                 ../components/SeasonIcon, ../components/SeasonSet, ../types, ./FittedNames,
- *                 ./labels
+ *                 ../components/SeasonIcon, ../components/SeasonSet, ../types, ./labels,
+ *                 @seasonal/kit/react (useWholeItems)
  * Used by:        ./Interlude
  * Spec:           docs/spec/01-game-design.md §7 (D20), §13
  */
 import type { RoundRecap } from '@sbr/contracts';
+import { useWholeItems } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { Podium } from '../components/Podium.js';
@@ -28,12 +29,12 @@ import { RankRow } from '../components/RankRow.js';
 import { SeasonIcon } from '../components/SeasonIcon.js';
 import { SeasonSet } from '../components/SeasonSet.js';
 import { SEASON_NAMES } from '../types.js';
-import { FittedNames } from './FittedNames.js';
 import {
   climberLine,
   cutOutLine,
   factsLine,
   fastestLine,
+  MORE_LINE,
   moreLine,
   nameList,
   seasonCompleteLine,
@@ -120,11 +121,7 @@ function CutCard({ recap, me, compact }: CardProps): ReactElement | null {
       {cut.outCount > 0 && !compact ? (
         <p className="interlude-lead">{cutOutLine(cut.outCount)}</p>
       ) : null}
-      {cut.out.length === 0 ? null : compact ? (
-        <FittedNames names={cut.out} total={cut.outCount} me={me} />
-      ) : (
-        <AllNames cut={cut} me={me} />
-      )}
+      {cut.out.length === 0 ? null : <CutNames cut={cut} me={me} fitted={compact === true} />}
       {cut.saved.length > 0 ? (
         <p data-testid="recap-saved">
           <SeasonIcon season="winter" size="1.1rem" onColor /> {shieldSavedLine(cut.saved)}
@@ -134,23 +131,41 @@ function CutCard({ recap, me, compact }: CardProps): ReactElement | null {
   );
 }
 
-// Every name the server sent, and how many more are out.
-function AllNames({
+// The names the server sent (up to eight) and how many more are out. `fitted`: as many as two
+// lines hold, the viewer's own among them; the kit counts the others into the line, with those
+// the server did not name (`data-sk-more-rest`).
+function CutNames({
   cut,
   me,
+  fitted,
 }: {
   readonly cut: NonNullable<RoundRecap['cut']>;
   readonly me: string | null;
+  readonly fitted: boolean;
 }): ReactElement {
+  const twoLines = useWholeItems<HTMLUListElement>({ lines: 2 });
   const more = cut.outCount - cut.out.length;
   return (
-    <ul className="interlude-names" data-testid="recap-out">
+    <ul
+      ref={fitted ? twoLines : undefined}
+      className="interlude-names"
+      data-testid="recap-out"
+      data-sk-more-rest={fitted ? more : undefined}
+    >
       {cut.out.map((name) => (
-        <li key={name} className={name === me ? 'is-own' : undefined}>
+        <li
+          key={name}
+          className={name === me ? 'is-own' : undefined}
+          data-sk-own={name === me ? '' : undefined}
+        >
           {name}
         </li>
       ))}
-      {more > 0 ? <li className="sbr-muted">{moreLine(more)}</li> : null}
+      {fitted ? (
+        <li className="sbr-muted" data-sk-more-line={MORE_LINE} />
+      ) : more > 0 ? (
+        <li className="sbr-muted">{moreLine(more)}</li>
+      ) : null}
     </ul>
   );
 }

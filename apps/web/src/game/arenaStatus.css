@@ -196,7 +196,7 @@
     look-glow 1.2s ease-out;
 }
 
-.arena-look .rank-list:not(.rank-pinned) .rank-row.is-moved::before {
+.arena-look .rank-list .rank-row.is-moved::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -209,10 +209,6 @@
 
 /* The strip below the list holds one row in a box of its own height: it only glows, a slide
    would cut it at the strip's edge (fault of 2026-12-14). */
-.arena-look .rank-pinned .rank-row.is-moved {
-  animation: look-glow 1.2s ease-out;
-}
-
 .arena-look .rank-moved {
   flex: none;
   color: var(--look-gold);

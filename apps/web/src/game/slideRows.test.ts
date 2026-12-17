@@ -33,10 +33,7 @@ describe('the row that slides up', () => {
   });
 
   it('has an opaque layer behind its text during the slide, none at rest', () => {
-    const layer = rule(
-      status,
-      '.arena-look .rank-list:not(.rank-pinned) .rank-row.is-moved::before',
-    );
+    const layer = rule(status, '.arena-look .rank-list .rank-row.is-moved::before');
     // The colour mixes into the surface, which is opaque in both themes: no alpha anywhere.
     expect(layer).toMatch(/background:\s*var\(--look-slide\);/);
     expect(layer).toMatch(/opacity:\s*0;/);

@@ -4,8 +4,9 @@
  * @brief  Live standings: the top rows (20 unless changed) plus the owner's own, grouped (WP-08, D23).
  *
  * Responsibility: the current ranking (players still in first, ./standingsOrder) as rows: rank,
- *                 name, season icons (royale), points; the owner's row highlighted and, when the
- *                 scrolling list hides it, repeated in a strip below the list; eliminated dimmed
+ *                 name, season icons (royale), points; the owner's row highlighted and, while the
+ *                 scrolling list has it out of view, pinned at the list's foot (a copy the kit's
+ *                 scroll box shows, `data-sk-own-pin`); eliminated dimmed
  *                 with "out". Royale groups: "Still in" and "Out of the match"; in the final "In
  *                 the final" and "Out of the match", each out row with the cut and points then
  *                 (from the server); order and rule as 01 §7.5. The list scrolls on its own: a
@@ -17,9 +18,8 @@
  *                 and figures are listed changes from draw to draw, the column must not.
  *                 The panel keeps at least 3 rows whole in sight (the kit's useLeastRows, owner
  *                 decision of 2026-11-28).
- * Depends on:     react, @seasonal/kit/react (useLeastRows, useScrollHint, useWholeRows), ./RankRow,
- *                 ./useRankMoves, ../playback, ../shell/session (useScreens), ./useOwnRowPinned,
- *                 ../types, ./matchSide.css
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useLeastRows), ./RankRow, ./useRankMoves,
+ *                 ../playback, ../shell/session (useScreens), ../types, ./matchSide.css
  * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23, D24), docs/spec/15-implementation-plan.md WP-08
  */
@@ -27,13 +27,12 @@ import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { CountUp } from './CountUp.js';
 import { GroupLabel, noteFloor, RankRow, type ProfileHref } from './RankRow.js';
-import { useOwnRowPinned } from './useOwnRowPinned.js';
 import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
 import './matchSide.css';
 import { useScreens } from '../shell/session.js';
-import { useLeastRows, useScrollHint, useWholeRows } from '@seasonal/kit/react';
+import { ScrollBox, useLeastRows } from '@seasonal/kit/react';
 
 interface StandingsProps {
   readonly result: QuickTestResult;
@@ -49,14 +48,6 @@ interface StandingsProps {
 // The standings never show fewer rows than this (owner decision of 2026-11-28).
 const LEAST_ROWS = 3;
 
-// The list's hooks: the viewer's row pinned while out of sight, whole rows above "More below".
-function useStandingsList(): ReturnType<typeof useOwnRowPinned> {
-  const rows = useOwnRowPinned();
-  useScrollHint(rows.list);
-  useWholeRows(rows.list);
-  return rows;
-}
-
 export function Standings(props: StandingsProps): ReactElement {
   const { result, view, onFollow, profileHref, showMoves = false } = props;
   const royale = result.gameType === 'royale';
@@ -69,11 +60,10 @@ export function Standings(props: StandingsProps): ReactElement {
   const shown = view.standings.filter((p, i) => i < rows || p.isOwner);
   const firstOut = shown.findIndex((p) => p.eliminated);
   const own = shown.find((p) => p.isOwner);
-  const { list, pinned } = useStandingsList();
   const panel = useLeastRows(LEAST_ROWS);
   const row = (player: PlayerView, pin = false) => (
     <PlayerRow
-      key={player.accountId}
+      key={pin ? 'pin' : player.accountId}
       rank={view.standings.indexOf(player) + 1}
       player={player}
       showSeasons={royale}
@@ -94,12 +84,13 @@ export function Standings(props: StandingsProps): ReactElement {
       <h3 className="sk-caption">Standings</h3>
       {/* The rows scroll inside the panel: a list with a name and a tab stop, so a keyboard can
           scroll it (WCAG 2.1.1); a region role would take the rows out of the list. */}
-      <ol
-        className="rank-list sk-dense-list sk-scroll-box"
+      <ScrollBox
+        as="ol"
+        className="rank-list sk-dense-list"
         data-testid="standings"
         aria-label="Standings rows"
         tabIndex={0}
-        ref={list}
+        wholeRows
       >
         {royale && firstOut !== 0 ? (
           <GroupLabel key="in" text={final ? 'In the final' : 'Still in'} />
@@ -108,12 +99,10 @@ export function Standings(props: StandingsProps): ReactElement {
           i === firstOut ? <GroupLabel key="out" text="Out of the match" divider /> : null,
           row(player),
         ])}
-      </ol>
-      {/* The viewer's row, in a strip of its own below the list while the list has it out
-          of view: it never covers another row. */}
-      {pinned && own !== undefined ? (
-        <ol className="rank-list rank-pinned sk-dense-list">{row(own, true)}</ol>
-      ) : null}
+        {/* The viewer's row again, which the kit pins at the foot only while the list has the row
+            itself out of view. */}
+        {own === undefined ? null : row(own, true)}
+      </ScrollBox>
     </section>
   );
 }
@@ -139,13 +128,13 @@ interface RowProps {
   readonly outNote: boolean;
   readonly onFollow: StandingsProps['onFollow'];
   readonly href: string | null;
-  // The copy of the viewer's row in the strip below the list.
+  // The copy of the viewer's row, pinned at the list's foot.
   readonly pinned: boolean;
   readonly moved: boolean | undefined;
 }
 
 // The row's note and whether it already says "out": in the final an out row names its cut and
-// points; in the strip below the list that stays on one line (the small "out" badge and the points,
+// points; in the pinned copy that stays on one line (the small "out" badge and the points,
 // the long text as the row's tooltip and for screen readers; owner decision of 2026-12-06, evening).
 function rowNote(
   player: PlayerView,
@@ -202,6 +191,7 @@ function PlayerRow(props: RowProps): ReactElement {
       }
       attrs={{
         'data-testid': props.pinned ? 'own-row-pinned' : `standing-${player.accountId}`,
+        ...(props.pinned ? { 'data-sk-own-pin': 'bottom' } : {}),
         'data-points': player.points,
         'data-seasons': player.seasonsActivated,
         'data-eliminated': player.eliminated ? 'true' : 'false',

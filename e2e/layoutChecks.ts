@@ -63,11 +63,14 @@ export async function layoutReport(
       return { top: r.top, left: r.left, bottom: r.bottom, right: r.right };
     };
     const rows = (sel: string): RowBox[] =>
-      [...document.querySelectorAll(sel)].map((row) => ({
-        ...rect(row),
-        name: row.getAttribute('data-testid') ?? '',
-        list: rect(row.closest('ol') ?? row),
-      }));
+      // Shown rows only: the pinned copy is in the list and hidden while the row itself shows.
+      [...document.querySelectorAll(sel)]
+        .filter((row) => row.checkVisibility())
+        .map((row) => ({
+          ...rect(row),
+          name: row.getAttribute('data-testid') ?? '',
+          list: rect(row.closest('ol') ?? row),
+        }));
     const ball = document.querySelector('[data-testid="current-ball"]:not(.ball--empty)');
     const side = document.querySelector('.arena-side');
     return {
@@ -79,8 +82,10 @@ export async function layoutReport(
           return [name, el === undefined ? null : rect(el)];
         }),
       ),
-      rows: rows('[data-testid="standings-panel"] .rank-row'),
-      listRows: rows('[data-testid="standings"] .rank-row'),
+      // The pinned copy lies over a row by design (the kit's `data-sk-own-pin`), so the rows that
+      // must not cover each other are those without it.
+      rows: rows('[data-testid="standings-panel"] .rank-row:not([data-sk-own-pin])'),
+      listRows: rows('[data-testid="standings"] .rank-row:not([data-sk-own-pin])'),
       ownRows: rows('[data-testid="standings-panel"] .rank-row.is-own'),
       ball:
         ball === null

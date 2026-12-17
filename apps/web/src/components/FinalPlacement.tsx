@@ -17,7 +17,8 @@
  *                 `dense`, K93; `frameless`, K144, so no card look); ./results.css styles Bingo's
  *                 content.
  *                 In the wide form (owner decisions of 2026-11-28 and 2026-11-30) the list
- *                 scrolls in a box of its own with a "More below" sign, and the line on how
+ *                 scrolls in a box of its own with a "More below" sign, the own row pinned at its
+ *                 foot while out of view (the kit's `data-sk-own-pin`), and the line on how
  *                 places are decided stands under it, always in view; its markup is Bingo's
  *                 own, in the frame's classes, so the kit's fit does not count the whole
  *                 list (`WidePlacement`, 2026-12-10).
@@ -63,8 +64,18 @@ export function FinalPlacement({
   });
   const rule = <PlacementRule gameType={result.gameType} />;
   const placings = <RankRows shown={shown} result={result} byId={byId} row={row} />;
+  const own = shown.find((p) => p.isOwner);
   return wide ? (
-    <WidePlacement rule={ruleApart ? null : rule}>{placings}</WidePlacement>
+    <WidePlacement
+      rule={ruleApart ? null : rule}
+      pin={
+        own === undefined ? null : (
+          <RankRows shown={shown} only={own} result={result} byId={byId} row={row} />
+        )
+      }
+    >
+      {placings}
+    </WidePlacement>
   ) : (
     <ResultFrame
       game="bingo"
@@ -93,9 +104,12 @@ const LEAST_PLACES = 7;
 // it, and the rule and the buttons under it keep their place (./game/wideFloors.css).
 function WidePlacement({
   rule,
+  pin,
   children,
 }: {
   readonly rule: ReactElement | null;
+  // The viewer's row again, which the kit shows while the list has the row itself out of view.
+  readonly pin: ReactElement | null;
   readonly children: ReactElement;
 }): ReactElement {
   const slot = useLeastRows<HTMLDivElement>(LEAST_PLACES);
@@ -126,6 +140,7 @@ function WidePlacement({
               <div className="sk-result-places">{children}</div>
             </div>
           </section>
+          {pin}
         </ScrollBox>
       </div>
       {rule}
@@ -150,6 +165,8 @@ interface RankRowsProps {
   readonly result: QuickTestResult;
   readonly byId: ReadonlyMap<string, PlayerView>;
   readonly row: (p: Placed) => ReturnType<typeof rowFacts> & { readonly href: string | null };
+  // The pinned copy: this row alone, in a list of the same columns.
+  readonly only?: Placed;
 }
 
 // A royale player's seasons (podium and rows alike); null where seasons do not exist.
@@ -163,11 +180,12 @@ function seasonsOf(
 
 // Every shown place as a ranked row, the first three with a medal; in a royale the players out
 // below a divider (D23).
-function RankRows({ shown, result, byId, row }: RankRowsProps): ReactElement {
+function RankRows({ shown, result, byId, row, only }: RankRowsProps): ReactElement {
   const firstOut = shown.findIndex((p) => byId.get(p.accountId)?.eliminated === true);
   return (
     <ol
       className="rank-list sk-dense-list"
+      data-sk-own-pin={only === undefined ? undefined : 'bottom'}
       // The points as wide as the highest, so the season marks stand in one column.
       style={
         result.gameType === 'royale'
@@ -175,7 +193,7 @@ function RankRows({ shown, result, byId, row }: RankRowsProps): ReactElement {
           : undefined
       }
     >
-      {shown.map((p, i) => [
+      {(only === undefined ? shown : [only]).map((p, i) => [
         i === firstOut && i > 0 ? (
           <GroupLabel key="out-divider" text="Out of the match" divider />
         ) : null,
@@ -187,6 +205,7 @@ function RankRows({ shown, result, byId, row }: RankRowsProps): ReactElement {
           own={p.isOwner}
           medal={p.place <= 3 ? p.place : undefined}
           {...row(p)}
+          {...(only === undefined ? {} : { attrs: { 'data-testid': 'final-own-pin' } })}
         />,
       ])}
     </ol>

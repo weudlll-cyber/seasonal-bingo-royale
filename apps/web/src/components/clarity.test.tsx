@@ -196,6 +196,7 @@ describe('grouped standings (D23)', () => {
       'standing-bot-03',
       'Out of the match',
       'standing-owner-01',
+      'own-row-pinned',
     ]);
   });
 
@@ -207,36 +208,26 @@ describe('grouped standings (D23)', () => {
       'standing-bot-03',
       'Out of the match',
       'standing-owner-01',
+      'own-row-pinned',
     ]);
     expect(screen.getByTestId('standing-owner-01').textContent).toContain('out in cut 1 · 10 pts');
   });
 });
 
 describe('the standings rows (D24)', () => {
-  it('keeps the own row in the strip below the list on one line: the out badge, the long text as its name', () => {
-    // The list has the own row out of view: rows of 40 px in a list that shows none, with more
-    // content than it holds (a test's DOM lays nothing out).
-    const sizes = {
-      scrollHeight: 500,
-      getBoundingClientRect(this: HTMLElement) {
-        return new DOMRect(0, 0, 0, this.classList.contains('rank-row') ? 40 : 0);
-      },
-    };
-    for (const [name, value] of Object.entries(sizes)) {
-      const as = typeof value === 'function' ? { value } : { get: () => value };
-      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, ...as });
-    }
-    try {
-      render(<Standings result={result} view={playbackAt(result, 13)} />);
-      const pinned = screen.getByTestId('own-row-pinned');
-      expect(pinned.querySelector('.rank-out')?.textContent).toBe('out');
-      expect(pinned.querySelector('.rank-note [title]')?.getAttribute('title')).toBe(
-        'out in cut 1 · 10 pts',
-      );
-      expect(pinned.textContent).toContain('10 pts');
-    } finally {
-      for (const name of Object.keys(sizes)) Reflect.deleteProperty(HTMLElement.prototype, name);
-    }
+  // The kit shows the copy while the list has the own row out of view (./ownPin).
+  it('pins the own row as a copy of the list box: on one line, the out badge, the long text as its name', () => {
+    render(<Standings result={result} view={playbackAt(result, 13)} />);
+    const pinned = screen.getByTestId('own-row-pinned');
+    expect(pinned.getAttribute('data-sk-own-pin')).toBe('bottom');
+    expect(pinned.parentElement).toBe(screen.getByTestId('standings'));
+    expect(pinned.parentElement?.className).toContain('sk-scroll-box');
+    expect(screen.getByTestId('standing-owner-01').hasAttribute('data-sk-own')).toBe(true);
+    expect(pinned.querySelector('.rank-out')?.textContent).toBe('out');
+    expect(pinned.querySelector('.rank-note [title]')?.getAttribute('title')).toBe(
+      'out in cut 1 · 10 pts',
+    );
+    expect(pinned.textContent).toContain('10 pts');
   });
 
   it('lets a watcher follow only players still in', () => {
