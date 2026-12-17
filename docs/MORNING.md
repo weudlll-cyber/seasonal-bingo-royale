@@ -1,5 +1,55 @@
 # Morning sheet
 
+## Order of 2026-12-17, second: kit v0.65.0, the dashed "1", the phone title
+
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0650_`. Draft PR #105, not merged.
+
+**Owner answer of 2026-12-17:** the large "1" in a watched card's centre cell is drawn on a white disc with a dashed
+ring, so it reads as a count and not as a drawn number. Tooltip and accessible name stay "1 to go: <pattern>".
+
+**Built**
+
+- Kit v0.65.0 and every workflow pin. Row floors are the kit's least rows; the kit sizes the docked page
+  (`shell/dock.css` is gone). docs/concepts/kit-adoption.md §44.
+- A phone's match title breaks between words.
+- A short phone waiting room stands close again: its rows shared the spare height out, so the gaps had grown.
+- The played match reads the phase from the progress line. The three phases "never came" because the test looked for a
+  line a phone does not have; the finding named the host only because the kit files it under the first viewer.
+- The sweep's fixed data is the hardest there is (60-character titles, 24-character names); the data rules are in
+  CLAUDE.md and docs/HOW-TO-CHECK.md "Fixed and random data". Every nightly run stays under an hour (longest: Sweep,
+  53 minutes).
+
+**Last night's runs:** all green but the Sweep (on master, kit v0.64.0). Fixed here: the lobby's and the standings'
+first rows at 1024x600 and the dev badge over the test page. Not reproduced: the solo card at 32 px, the abort row at
+320x568. Not looked at, they need the sweep itself: the sign's words at 32 px, the header menu at 32 px and 16 px, the
+fitted spectator screen that scrolls at 1024x600. The nightly Sweep shows them again only after the merge.
+
+**Not replaced: two kit parts fall short.** Bingo keeps `useOwnRowPinned` and `FittedNames` until the kit changes.
+
+### For the kit planner
+
+```text
+From Seasonal Bingo Royale, adopting seasonal-kit v0.65.0 (2026-12-17).
+
+1. Pinned own row never shows on a docked screen.
+   The rule `.sk-scroll-box:not([data-sk-own-seen='false']) [data-sk-own-pin] { display: none }` is a descendant
+   selector. DockedScreen marks `.sk-docked-main` as `sk-scroll-box`, and that ancestor has no data-sk-own-seen, so it
+   matches every pinned copy inside a list on a docked screen. Seen: list box data-sk-own-seen="false", copy still
+   display:none. Asked: match the copy against its nearest scroll box only (for example a child or :scope selector).
+
+2. useWholeItems cannot count items the game does not render.
+   Bingo's server names at most 8 of the players out and sends the total. "+N more" counts rendered children only, so
+   the unnamed players are lost. Asked: a game-set rest, for example data-sk-more-rest="4" on the list, added to {n},
+   with the line shown even when all rendered items fit.
+
+3. Smaller:
+   - `:where([data-sk-own-pin]) { position: sticky }` loses to any game row rule that sets position.
+   - `ScrollBox as` has no 'ol'.
+   - The played match's note() files "phase never came" under the first viewer, which names a role and a window that
+     have nothing to do with it.
+   - DELIVERY v0.64.6: the example SBR_REGISTRY=mirror.gcr.io lacks the trailing slash a prefix needs.
+```
+
 ## Order of 2026-12-17: the two answers built, one question
 
 Pictures: `sbr-review\play-latest\pictures\`, prefix `v0646_`.
@@ -335,6 +385,12 @@ Matches on this preview: `QN9SY5` in the waiting room, `N9V85J` held in a round 
 between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watched it, `?as=1001` hosted it) and
 `WMAV8Z` a finished test royale (`?as=1002` played). `NXYP5J` is held in a round with the admin playing (`?as=1001`,
 the pinned own row under the standings).
+
+What the second order of 2026-12-17 changed that you can see at your windows:
+
+- **Watched cards** (`N9V85J`): the "1" stands on a white disc with a dashed ring.
+- **Phone title** (any match at 390x844): it breaks between words only.
+- **Phone waiting room** (`QN9SY5`, `?as=1002`): the blocks stand close, the spare room is below them.
 
 What the order of 2026-12-17 changed that you can see at your windows:
 
