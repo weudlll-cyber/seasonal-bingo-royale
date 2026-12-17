@@ -96,6 +96,8 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
 - **NEW findings are the owner's to decide** (2026-12-14): every one, each time anew. Findings taken while rows
   move are shown to the owner, never counted or dropped by a rule.
 - **The large "1" can read as the drawn number 1** (2026-12-17). **The owner's question**, docs/MORNING.md.
+- **The played match, host on a phone** (390x844): its report says the phases "qualification", "elimination" and
+  "final" never came. The same three lines stand in master's nightly run `49710055007`; cause not looked for.
 - **Three sweep findings without a found cause** (2026-12-16): the sign's words outside their strip
   (interlude spectator, 1920x950 at 32 px), 0 of the first 7 result rows (website host result, 1280x720), a standings
   row over the next (classic player, 1920x950). Each depends on the match's state; the sweep's `HINT` lines name the

@@ -21,7 +21,8 @@ stands on the free cell's orange ball, in the same style as the numbers around i
 disc with a dashed ring, so it reads as a count and not as a ball. Not built: it changes the look you asked for.
 
 **Kit v0.64.6 is in** (released during this order): `play.yml` names the image registry for the played match, and the
-test server's workaround is gone. **Kit finding:** DELIVERY's example `SBR_REGISTRY=mirror.gcr.io` lacks the slash a
+test server's workaround is gone (proof: Played match `49941247424`, all four parts ran, images from the mirror). Its
+report for the phone host says three phases "never came", as master's nightly run does (docs/BACKLOG.md). **Kit finding:** DELIVERY's example `SBR_REGISTRY=mirror.gcr.io` lacks the slash a
 prefix needs; Bingo writes `mirror.gcr.io/`.
 
 ## Order of 2026-12-16, evening: built
