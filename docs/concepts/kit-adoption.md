@@ -842,3 +842,19 @@ were compared file by file.
 
 One thing of the kit's part shows: one device pixel of the row under the pinned copy at its foot (docs/MORNING.md
 "For the kit planner").
+
+## 47. v0.66.2 adopted, from v0.66.0 (branch `fix/owner-answers-2026-12-15`, 2026-12-18)
+
+Tag v0.66.2 (with v0.66.1); the four package pins and the five workflow calls, then `pnpm install`. The sections "v0.66.1
+for the games" and "v0.66.2 for the games" of the kit's DELIVERY file came with the order (the planner's text).
+
+| Kit part                                        | Bingo                                                                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| v0.66.1: `box.inSight` of `useDrawingBox`       | not used: Bingo has no drawing box (Mini Games' Cases)                                                                   |
+| v0.66.2: pinned own row below a head            | the copy is a child of the list box as before; Bingo has no pinned head over its lists                                   |
+| v0.66.2: `.sk-list-area`, `.sk-list-rest`       | not used: no area of Bingo's measures a list itself (searched `scrollHeight`, `clientHeight`, `ResizeObserver`)          |
+| v0.66.2: `data-sk-more-line` on a button's `li` | not used: the cut card's "and N more" is a plain `li`                                                                    |
+| v0.66.2: `leastRows` read at the judged scale   | looked at again at the owner's three windows (standings beside the place display, the lobby's list, the final placement) |
+
+A fault of Bingo's own found on the way: the final placement's pinned copy stands beside `.sk-result`, so it missed the
+rows' least height (`wideBase.css`, 2026-12-18). The one device pixel of §46 is still there.

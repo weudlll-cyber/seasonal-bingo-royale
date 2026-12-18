@@ -1,5 +1,46 @@
 # Morning sheet
 
+## Order of 2026-12-18: kit v0.66.2 (with v0.66.1)
+
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0662_` (every earlier picture deleted first). Draft PR #105, not
+merged.
+
+**Built**
+
+- Kit v0.66.2 (with v0.66.1) and every workflow pin (docs/concepts/kit-adoption.md §47), from the sections "v0.66.1 for
+  the games" and "v0.66.2 for the games" of the kit's DELIVERY file, as the planner sent them.
+- Nothing of Bingo measures an area that ends in a list itself (no `.sk-list-area` to take), and the cut card's "and N
+  more" is an `li`, not a button: no `data-sk-more-line` change. v0.66.1 (the drawing box) concerns Mini Games.
+- A fault the final test showed, fixed: the final placement's pinned copy of your own place was 28 px high where its
+  rows are 31.7 px (1280x630; 35.3 px at 1279x663). It stands beside the result section, not inside it, so it missed the
+  rows' least height; `.wide :is(.sk-result, [data-sk-own-pin]) .rank-row` names it
+  (`apps/web/src/game/wideBase.css`, test `pinnedCopyRow.test.ts`). It was there since the copy was built.
+- Two checks of the browser suite, fixed on the way (CI of `39bd357` and `42eb15e`): the list's own-row copy is a hidden
+  `li` the row counts leave out; the fit probe now leaves out text lying wholly under the opaque pinned row, and no longer clips a scrolling
+  box at its outer edge, though content is painted inside its borders (the kit's cut is a bottom border); the cell check
+  measures the white "1" disc where it covers the ball.
+
+**Looked at again** (the fitted screens with `leastRows` lists, at your three windows): the standings beside the place
+display (player, spectator, between rounds, host console), the lobby's match list, the final placement with and without
+the pinned copy. No page scroll and no sideways scroll at 1280x630 and 1279x663; every list shows whole rows and "More
+below" with no blank band.
+
+**Not clean:** at 1279x663 one screen pixel of the row below still shows along the foot of the pinned row on v0.66.2
+(pin 406.44 to 434.63 px, the row under the copy 411.13 to 439.31 px; picture `v0662_player_round_b.png`, under the
+avatar). It stays a kit finding (block below); nothing is built around it.
+
+### For the kit planner
+
+```text
+From Seasonal Bingo Royale, on seasonal-kit v0.66.2 (2026-12-18).
+
+1. Still there: the pinned own row lets one device pixel of the row under it through at its foot.
+   Window 1279x663 at 1.5, standings list as ScrollBox as="ol" wholeRows, copy data-sk-own-pin="bottom".
+   Pin 406.44 to 434.63 px, the row under the copy 411.13 to 439.31 px: it runs 4.7 px past the copy's foot, and the
+   box's clip edge and the copy end between two device pixels, so the row's colour shows in the last one.
+   Asked: cut the box so that the copy covers a whole row (row top = copy top, row bottom <= copy bottom).
+```
+
 ## Order of 2026-12-17, third: kit v0.66.0, the kit's own row and names, a fixed seed for the sweep
 
 Pictures: `sbr-review\play-latest\pictures\`, prefix `v0660_`. Draft PR #105, not merged. **Your test does not wait
@@ -429,6 +470,14 @@ Matches on this preview: `QN9SY5` in the waiting room, `N9V85J` held in a round 
 between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watched it, `?as=1001` hosted it) and
 `WMAV8Z` a finished test royale (`?as=1002` played). `NXYP5J` is held in a round with the admin playing (`?as=1001`,
 the pinned own row under the standings).
+
+What the order of 2026-12-18 (kit v0.66.2) changed that you can see at your windows:
+
+- **Final placement** (`WMAV8Z`, `?as=1002`, or `DNSA9S` hosted with `?as=1001`): the copy of your own place at the list's
+  foot is as high as the other rows (it was 4 to 7 px lower).
+- **Lists with "More below"** (the standings in `N9V85J`, `XS4M8M`, `NXYP5J`; the lobby's list): the line stands at the
+  foot of the list with no blank band above it.
+- **Still open, the kit's:** one screen pixel of the row under your pinned place at 1279x663 (`NXYP5J`, `?as=1001`).
 
 What the third order of 2026-12-17 changed that you can see at your windows:
 
