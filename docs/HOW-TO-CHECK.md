@@ -460,6 +460,76 @@ a while: check its log within minutes. The folder is outside the repository (`re
 `reports/screens/latest/` stays). The script is not in the repository; the 2026-12-09 one took 96 pictures
 (8 screens). The repository uses no orphan branch for pictures. Not yet verified as a repository command.
 
+## Review pictures for the kit
+
+Planner rules of 2026-12-18 for kit releases (they replace every earlier instruction for adopting a kit version).
+
+**Rule A, kit adoption.** From kit v0.66.5 on, the kit checks every release in Bingo itself: it clones Bingo's
+current working branch (below) into its own scratch folder, puts the new kit build in and produces Bingo's review
+pictures for the screens that use a changed kit part, at the owner's three windows (1280x630@1.5, 1279x663@1.5,
+390x844). It never writes to Bingo's repository. Its DELIVERY section says "checked in seasonal-bingo-royale at
+<branch> <commit>: screens ..., no fault" or gives a note. So adopting a release has no final test of its own: take the
+new version (the Renovate pull request, or bump it on the working branch with every workflow pin), let CI run, go on.
+Build and check nothing by hand for the adoption itself. Test only where Bingo changes its own code (deleting an own
+solution a kit part now covers, or acting on a kit note): a small test of exactly that spot, then once at the end the
+owner's three windows for that spot only. Other sizes and browsers stay the nightly runs' job.
+
+**Rule B, kit findings.** A kit finding names the screen (below), the window, Bingo's branch and commit, so the kit can
+reproduce it with the command below before it fixes anything. Bingo builds nothing around a kit fault in its own code.
+
+**Bingo's current working branch:** `fix/owner-answers-2026-12-15` (draft pull request #105). Whenever the working
+branch changes, this line changes in the same commit.
+
+**The command** (in a fresh clone of that branch, after `pnpm install --frozen-lockfile`):
+
+    pnpm review-pictures --kit <kit folder or npm-pack tarball> --screens <names|all> --windows <a,b,c> --out <folder> --port <port>
+
+- `--kit`: a folder with the kit's `package.json` and `dist` (a link into another checkout's `node_modules` is fine) or
+  a `.tgz` from `npm pack`; it replaces the installed `@seasonal/kit` in `node_modules` only (`e2e/reviewKit.ts`; no
+  package.json, no lockfile). Left out, the installed kit is used. Run it in a clone, not in the checkout the owner
+  works in.
+- `--screens`: names from the table below, comma separated, or `all` (the default); always taken in the table's order.
+- `--windows`: `a` 1280x630@1.5, `b` 1279x663@1.5, `c` 390x844 at ratio 2 (default: all three).
+- `--out`: the folder for `<screen>_<window letter>.png`, made when missing. `--port`: the stand-in website's port
+  (1024 to 65535; never 4491 or 3903, which are Bingo's own preview and game and stay untouched); the game takes a
+  free port.
+- Touches: the throwaway database `sbr_e2e_review_<port>` on the dev compose PostgreSQL (5490; made empty, dropped at
+  the end, kit K125; `SBR_E2E_DATABASE_URL` names another PostgreSQL), a temporary client build, a data folder in the
+  system's temp folder. Never `.env`, never the development database. The dev compose PostgreSQL must be running;
+  the command does not start it (a second compose project would collide with it). Matches it makes are aborted at the
+  end, never deleted. It prints the kit version and the list of pictures; exit 0 means every picture was written.
+- Built from what exists: `e2e/websiteStack.ts` (database, stand-in website with its docked chat strip, game in website
+  mode; now takes a port, a database name and a seed), `e2e/acceptance/hardestData.ts` (titles of 60 letters, member
+  names of 24 with all three Discord steps), `e2e/acceptance/websiteSweep.ts` (sign-in, posts). New: `e2e/reviewPictures.ts`
+  (the command), `reviewScreens.ts` (screens, windows, command line; `apps/server/src/reviewScreens.test.ts`),
+  `reviewFixtures.ts` (the matches), `reviewScenes.ts`, `reviewKit.ts`.
+- The draws follow a fixed seed (`SBR_DEV_SEED`), the cards follow the member ids: the same numbers every run.
+
+**The screens** (Bingo's hardest fixed states of 2026-12-17: titles of 60 letters, member names of 24, 30 players;
+each in website mode with the docked chat strip, as Bingo runs embedded). A match is made only when a screen of its
+state is asked for:
+
+| Screen            | Who looks | State it needs                                                             |
+| ----------------- | --------- | -------------------------------------------------------------------------- |
+| `waiting_room`    | player    | 30 seats, the player in, not started                                       |
+| `lobby`           | player    | the same, and three more waiting matches: four rows of "My matches"        |
+| `player_round`    | player    | running, 30 players, six numbers drawn, the player never taps: pinned row  |
+| `host_running`    | host      | the same match, the host's console                                         |
+| `phone_standings` | player    | the same match, the standings in view; 390x844 only                        |
+| `spectator_round` | watcher   | the same match, drawn on until the dashed "1" disc shows (at most 40 more) |
+| `between_rounds`  | player    | held in the pause after round 1 (the cut is made)                          |
+| `cut_card`        | player    | the same, the cut card rewritten in the browser: 27 out, 8 names of 24     |
+| `result_player`   | player    | played to the final result by the host's draws                             |
+| `result_watcher`  | watcher   | the same finished match                                                    |
+| `result_host`     | host      | the same finished match, the host's console                                |
+
+Time: the client build and the start, about a minute; `waiting_room` and `lobby` add seconds; the running screens
+about a minute of draws; `between_rounds` and `cut_card` one round; the result screens a whole match played by the
+host's draws, several minutes (not measured). Verified 2026-12-18 in a fresh clone of the branch outside the
+repository, with the installed kit v0.66.4 as `--kit`, for `waiting_room` and `lobby` at window `a` on port 4651
+(the only screens run; both pictures looked at; the port free and the database gone afterwards). The other screens
+are written from the same parts and not yet run.
+
 ## Ops and installer tests
 
 The installer and ops tests are bash for Linux; they run on GitHub or in a Linux shell, not on Windows under

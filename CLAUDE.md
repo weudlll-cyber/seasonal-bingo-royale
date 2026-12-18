@@ -48,6 +48,15 @@ The kit's four tiers (kit HANDBOOK "Check tiers", K150, since v0.56.0; owner dec
 3. **Nightly:** the whole browser suite (`browsers.yml`), the image build and scan (`ci.yml` on its schedule), the sweep in three parts (`sweep.yml`) and knip (`knip.yml`, report only, never on a pull request, never blocking).
 4. **Before any production release:** everything, including the sweep in parts, the before/after images for the owner (`sk-compare`) and ZAP.
 
+### Adopting a kit release, and a kit finding
+
+Planner rules of 2026-12-18; the details and the command are in docs/HOW-TO-CHECK.md "Review pictures for the kit".
+From kit v0.66.5 on, the kit checks every release in Bingo itself and says so in its DELIVERY section, so adopting a
+release has no final test of its own: take the version with every workflow pin, let CI run, go on. Test only where
+Bingo changes its own code (small test of that spot, then once the owner's three windows for that spot only). A kit
+finding names the screen, the window, Bingo's branch and commit; Bingo builds nothing around a kit fault. The working
+branch named in that section is kept current in the commit that changes it.
+
 ### A small task
 
 - Locally, before each push: the typecheck, the lint of the touched files and the fast tests of the changed files; when the change touches what a browser spec checks (a UI text, test id, route or event wording: `rg` over `e2e/` and `**/*.test.*`), that one spec in one browser, never the whole browser suite.

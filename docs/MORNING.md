@@ -44,6 +44,17 @@ merged.
   box at its outer edge, though content is painted inside its borders (the kit's cut is a bottom border); the cell check
   measures the white "1" disc where it covers the ball.
 
+**Review pictures for the kit** (planner note of 2026-12-18, rules A and B, docs/HOW-TO-CHECK.md "Review pictures for
+the kit"): the working branch is `fix/owner-answers-2026-12-15`; the command `pnpm review-pictures --kit <folder|tarball>
+--screens <names|all> --windows <a,b,c> --out <folder> --port <port>` (`e2e/reviewPictures.ts`) takes the kit build into
+a fresh clone and writes `<screen>_<window>.png`; the screens are `waiting_room`, `lobby`, `player_round`,
+`host_running`, `phone_standings`, `spectator_round`, `between_rounds`, `cut_card`, `result_player`, `result_watcher`,
+`result_host`. Run once, as ordered: in a fresh clone outside the repository with the installed kit as `--kit`, two
+screens (`waiting_room`, `lobby`) at one window on port 4651. It found one fault of its own on the way (a kit folder
+that is a link into another checkout's `node_modules` failed the copy and left the clone without a kit), fixed in
+`2288634`. The other screens are written from the same parts and not yet run. The owner's preview on 4491 was not
+touched (its build badge reads `d5d2344`, the head before this command; this change adds no client code).
+
 **Looked at again** (the fitted screens with `leastRows` lists, at your three windows): the standings beside the place
 display (player, spectator, between rounds, host console), the lobby's match list, the final placement with and without
 the pinned copy. No page scroll and no sideways scroll at 1280x630 and 1279x663; every list shows whole rows and "More
