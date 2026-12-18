@@ -858,3 +858,14 @@ for the games" and "v0.66.2 for the games" of the kit's DELIVERY file came with 
 
 A fault of Bingo's own found on the way: the final placement's pinned copy stands beside `.sk-result`, so it missed the
 rows' least height (`wideBase.css`, 2026-12-18). The one device pixel of §46 is still there.
+
+## 48. v0.66.3 adopted, from v0.66.2 (branch `fix/owner-answers-2026-12-15`, 2026-12-18)
+
+Tag v0.66.3; the four package pins and the five workflow calls, then `pnpm install`. The package now ships
+`docs/DELIVERY.md`; the section "v0.66.3 for the games" was read there.
+
+| Kit part                                          | Bingo                                                                                                           |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `vite` peer range `^8.3.7` (GHSA-p4f5-76q4-ffq7)  | already on 8.3.7: no change                                                                                     |
+| The fit counts a bottom margin of the lowest part | searched: none of Bingo's margins is air outside a box on a lowest part; the fit's numbers are those of v0.66.2 |
+| Pinned own row: a pixel of cover (`box-shadow`)   | looked at once at 1279x663: the pixel still shows; the shadow of a bottom copy covers upward (docs/MORNING.md)  |

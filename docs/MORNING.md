@@ -1,14 +1,19 @@
 # Morning sheet
 
-## Order of 2026-12-18: kit v0.66.2 (with v0.66.1)
+## Order of 2026-12-18: kit v0.66.3 (with v0.66.1 and v0.66.2)
 
-Pictures: `sbr-review\play-latest\pictures\`, prefix `v0662_` (every earlier picture deleted first). Draft PR #105, not
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0663_` (every earlier picture deleted first). Draft PR #105, not
 merged.
 
 **Built**
 
-- Kit v0.66.2 (with v0.66.1) and every workflow pin (docs/concepts/kit-adoption.md §47), from the sections "v0.66.1 for
-  the games" and "v0.66.2 for the games" of the kit's DELIVERY file, as the planner sent them.
+- Kit v0.66.3 (with v0.66.1 and v0.66.2) and every workflow pin (docs/concepts/kit-adoption.md §47, §48), from the
+  sections "v0.66.1", "v0.66.2" and "v0.66.3 for the games" of the kit's DELIVERY file (v0.66.3 ships it in the package).
+- Vite: the kit's peer range is now `^8.3.7`; Bingo was already on 8.3.7, nothing to update.
+- A screen's lowest part with a `margin-bottom` (the fit now counts it): none of Bingo's is air outside a box on a lowest
+  part (the margins found are on list separators and dividers, headings, and the ball flight's room inside the left
+  column), so nothing moved; the fit's numbers at your three windows are the same as on v0.66.2 and no screen stands
+  smaller.
 - Nothing of Bingo measures an area that ends in a list itself (no `.sk-list-area` to take), and the cut card's "and N
   more" is an `li`, not a button: no `data-sk-more-line` change. v0.66.1 (the drawing box) concerns Mini Games.
 - A fault the final test showed, fixed: the final placement's pinned copy of your own place was 28 px high where its
@@ -25,20 +30,24 @@ display (player, spectator, between rounds, host console), the lobby's match lis
 the pinned copy. No page scroll and no sideways scroll at 1280x630 and 1279x663; every list shows whole rows and "More
 below" with no blank band.
 
-**Not clean:** at 1279x663 one screen pixel of the row below still shows along the foot of the pinned row on v0.66.2
-(pin 406.44 to 434.63 px, the row under the copy 411.13 to 439.31 px; picture `v0662_player_round_b.png`, under the
-avatar). It stays a kit finding (block below); nothing is built around it.
+**Not clean:** at 1279x663 one screen pixel of the row below still shows along the foot of the pinned row on v0.66.3,
+which was meant to cover it (pin 406.44 to 434.63 px, the row under the copy 411.13 to 439.31 px; picture
+`v0663_player_round_b.png`, under the avatar). It stays a kit finding (block below); nothing is built around it.
 
 ### For the kit planner
 
 ```text
-From Seasonal Bingo Royale, on seasonal-kit v0.66.2 (2026-12-18).
+From Seasonal Bingo Royale, on seasonal-kit v0.66.3 (2026-12-18).
 
-1. Still there: the pinned own row lets one device pixel of the row under it through at its foot.
+1. Still there on v0.66.3: the pinned own row lets one device pixel of the row under it through at its foot.
    Window 1279x663 at 1.5, standings list as ScrollBox as="ol" wholeRows, copy data-sk-own-pin="bottom".
-   Pin 406.44 to 434.63 px, the row under the copy 411.13 to 439.31 px: it runs 4.7 px past the copy's foot, and the
-   box's clip edge and the copy end between two device pixels, so the row's colour shows in the last one.
-   Asked: cut the box so that the copy covers a whole row (row top = copy top, row bottom <= copy bottom).
+   Pin 406.44 to 434.63 px (foot at device pixel 651.94), the row under the copy 411.13 to 439.31 px: it runs 4.7 px
+   past the copy's foot, and the foot ends between two device pixels, so the row's colour shows in the last one.
+   The cover of v0.66.3 for a bottom copy is `box-shadow: 0 -1px 0 0` (scroll-box.css): it covers a pixel above the
+   copy, toward the rows that scrolled under its top, not below its foot, where the pixel shows (computed style on
+   the page: `rgb(251, 250, 246) 0px -1px 0px 0px`).
+   Asked: cover the foot too (for example `0 -1px 0 0, 0 1px 0 0`), or cut the box so that the copy covers a whole row
+   (row top = copy top, row bottom <= copy bottom).
 ```
 
 ## Order of 2026-12-17, third: kit v0.66.0, the kit's own row and names, a fixed seed for the sweep
@@ -471,13 +480,14 @@ between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watc
 `WMAV8Z` a finished test royale (`?as=1002` played). `NXYP5J` is held in a round with the admin playing (`?as=1001`,
 the pinned own row under the standings).
 
-What the order of 2026-12-18 (kit v0.66.2) changed that you can see at your windows:
+What the order of 2026-12-18 (kit v0.66.3) changed that you can see at your windows:
 
 - **Final placement** (`WMAV8Z`, `?as=1002`, or `DNSA9S` hosted with `?as=1001`): the copy of your own place at the list's
   foot is as high as the other rows (it was 4 to 7 px lower).
 - **Lists with "More below"** (the standings in `N9V85J`, `XS4M8M`, `NXYP5J`; the lobby's list): the line stands at the
   foot of the list with no blank band above it.
-- **Still open, the kit's:** one screen pixel of the row under your pinned place at 1279x663 (`NXYP5J`, `?as=1001`).
+- **Still open, the kit's:** one screen pixel of the row under your pinned place at 1279x663 (`NXYP5J`, `?as=1001`);
+  v0.66.3 was to cover it and covers the other side.
 
 What the third order of 2026-12-17 changed that you can see at your windows:
 

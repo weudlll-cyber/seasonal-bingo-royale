@@ -95,7 +95,7 @@ windows), 0 at 20 and 24 px, 58 at 32 px (the kit's known ones).
   open until v0.64.0 is released and adopted.
 - **NEW findings are the owner's to decide** (2026-12-14): every one, each time anew. Findings taken while rows
   move are shown to the owner, never counted or dropped by a rule.
-- **One pixel of the row under the pinned own row** (2026-12-17, kit v0.66.0, still there on v0.66.2, seen at 1279x663): the kit's part;
+- **One pixel of the row under the pinned own row** (2026-12-17, kit v0.66.0, still there on v0.66.3, seen at 1279x663): the kit's part;
   nothing built in Bingo (docs/MORNING.md "For the kit planner").
 - **Sweep findings of 2026-12-17 not looked at** (docs/MORNING.md): the sign's words and the header menu at 32 px,
   the fitted spectator screen that scrolls at 1024x600.
