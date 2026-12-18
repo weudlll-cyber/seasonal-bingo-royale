@@ -2,7 +2,7 @@
 
 ## Order of 2026-12-18: kit v0.66.4 (with v0.66.1, v0.66.2 and v0.66.3)
 
-Pictures: `sbr-review\play-latest\pictures\`, prefix `v0664_` (every earlier picture deleted first). Draft PR #105, not
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0664_`, and `v0665_` for the lobby, the waiting room and the host's matches (every earlier picture of those deleted first). Draft PR #105, not
 merged.
 
 **Built**
@@ -12,6 +12,20 @@ merged.
   screen, measured at 390x844 on the held matches `NXYP5J` and `N9V85J`), so nothing doubles and `--sk-bar-gutter` stays
   unset. The fold below a part's whole foot, `usePinFit` and the refit on style-sheet changes need nothing from Bingo;
   the fit's numbers and every measurement of the final test equal those of v0.66.3.
+- Two faults of the lobby's "My matches" list found by the planner's check of `7fcc136` (picture
+  `v0664_lobby_c.png`), both Bingo's, fixed at their cause:
+  1. The TEST badge's letters on its ring: `lobbyWide.css` squeezed the kit's badge to the dense row (padding 1.6 px,
+     17 px high) with a selector (`.shell-main .own-match`) that also reached the phone's rows and the host's "Your
+     matches". The squeeze was the cause at every width (the zoom at 4x shows the letters on the ring in the dense list
+     too, not only on the phone). One rule now (`game.css`, `.own-match .sk-test-badge`): 22 px high (padding 4 px), the
+     letters keep about 2.5 px inside the ring, and the badge is clear of the dense row's rules (the kit's 28 px crossed
+     them; tried and rejected). The rule was last touched in `30c6875` (the badge's gap and height); no earlier repair of
+     the ring room. Test `lobbyBadge.test.ts`.
+  2. A line starting with a lone dot: the row's separators followed a plain space, so a wrap put the dot first. Each
+     dot now follows a no-break space (`MyMatches.tsx`, the same device as the final placement's "out in cut 2 ·"),
+     for the three separators of the row and the one inside the state ("Round 2 · you're through"). The unit tests
+     read the no-break space; the row's text is otherwise unchanged. Measured at 390x844, 1280x630 and 1279x663: no
+     line of any row starts with a dot, no sideways scroll.
 - Kit v0.66.3 (with v0.66.1 and v0.66.2) and every workflow pin (docs/concepts/kit-adoption.md §47, §48), from the
   sections "v0.66.1", "v0.66.2" and "v0.66.3 for the games" of the kit's DELIVERY file (v0.66.3 ships it in the package).
 - Vite: the kit's peer range is now `^8.3.7`; Bingo was already on 8.3.7, nothing to update.
@@ -487,6 +501,9 @@ the pinned own row under the standings).
 
 What the order of 2026-12-18 (kit v0.66.4) changed that you can see at your windows:
 
+- **Lobby, "My matches"** (`?as=1002`, `#/lobby`, at 390x844 first): the TEST badge has room for its letters inside its
+  ring (22 px high at every width); a row that wraps ends its first line with the dot ("Owner test: ... before the start
+  ·" / "Realtime · Waiting for the host").
 - **Final placement** (`WMAV8Z`, `?as=1002`, or `DNSA9S` hosted with `?as=1001`): the copy of your own place at the list's
   foot is as high as the other rows (it was 4 to 7 px lower).
 - **Lists with "More below"** (the standings in `N9V85J`, `XS4M8M`, `NXYP5J`; the lobby's list): the line stands at the
