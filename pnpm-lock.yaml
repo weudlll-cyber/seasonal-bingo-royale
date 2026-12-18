@@ -204,8 +204,8 @@ importers:
         specifier: workspace:*
         version: link:packages/contracts
       '@seasonal/kit':
-        specifier: github:weudlll-cyber/seasonal-kit#v0.66.3
-        version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/385f0344743708d3ba21d7d95eae9abc262c043e(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: github:weudlll-cyber/seasonal-kit#v0.66.4
+        version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/f19be23d295ad44c799bc492e5379bbdbafc39be(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@types/node':
         specifier: 22.20.7
         version: 22.20.7
@@ -299,8 +299,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@seasonal/kit':
-        specifier: github:weudlll-cyber/seasonal-kit#v0.66.3
-        version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/385f0344743708d3ba21d7d95eae9abc262c043e(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: github:weudlll-cyber/seasonal-kit#v0.66.4
+        version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/f19be23d295ad44c799bc492e5379bbdbafc39be(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@testcontainers/postgresql':
         specifier: 12.2.2
         version: 12.2.2(supports-color@7.2.0)
@@ -335,8 +335,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       '@seasonal/kit':
-        specifier: github:weudlll-cyber/seasonal-kit#v0.66.3
-        version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/385f0344743708d3ba21d7d95eae9abc262c043e(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: github:weudlll-cyber/seasonal-kit#v0.66.4
+        version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/f19be23d295ad44c799bc492e5379bbdbafc39be(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -372,8 +372,8 @@ importers:
   load:
     dependencies:
       '@seasonal/kit':
-        specifier: github:weudlll-cyber/seasonal-kit#v0.66.3
-        version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/385f0344743708d3ba21d7d95eae9abc262c043e(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: github:weudlll-cyber/seasonal-kit#v0.66.4
+        version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/f19be23d295ad44c799bc492e5379bbdbafc39be(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       socket.io-client:
         specifier: 4.8.4
         version: 4.8.4(supports-color@7.2.0)
@@ -1265,9 +1265,9 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@seasonal/kit@https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/385f0344743708d3ba21d7d95eae9abc262c043e':
-    resolution: {gitHosted: true, integrity: sha512-0bFRZD+DLObhJOT/yWkY3JZf5lrWrW1MnjyOAEvQqnNf0QGeztUAaLQN64vxf/6LgpbXQpxMQvy3oN1TEPdHvg==, tarball: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/385f0344743708d3ba21d7d95eae9abc262c043e}
-    version: 0.66.3
+  '@seasonal/kit@https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/f19be23d295ad44c799bc492e5379bbdbafc39be':
+    resolution: {gitHosted: true, integrity: sha512-HxkIuq7z0TrKc3hj47LqrgLbBJMRMAF/6VF7cs37qpWch8YQvHXbvIkT0M2HX1P2CL7Xb4FqSeVYPF3KeILnfA==, tarball: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/f19be23d295ad44c799bc492e5379bbdbafc39be}
+    version: 0.66.4
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -4003,7 +4003,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@seasonal/kit@https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/385f0344743708d3ba21d7d95eae9abc262c043e(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))':
+  '@seasonal/kit@https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/f19be23d295ad44c799bc492e5379bbdbafc39be(@playwright/test@1.64.1)(react@19.3.1)(vite@8.3.7(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))':
     optionalDependencies:
       '@playwright/test': 1.64.1
       react: 19.3.1
