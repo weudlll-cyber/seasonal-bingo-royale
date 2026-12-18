@@ -31,7 +31,7 @@ import {
   type Who,
 } from '../realGame.js';
 import { startWebsiteStack, type WebsiteStack } from '../websiteStack.js';
-import { MEMBERS, TITLES } from './hardestData.js';
+import { MEMBERS, STEPS, TITLES } from './hardestData.js';
 import { dividerWithinFloor, kitLooks, openMenu, SWEEP_DPR, sweepFindings } from './kitSweep.js';
 import { tapCurrent } from './screenPlay.js';
 import { BASE, signInMember, sweep, webPost } from './websiteSweep.js';
@@ -316,19 +316,8 @@ test('fit: a guest in website mode', async ({ browser }) => {
   }
 });
 
-// The website-mode sweep (./websiteSweep): the stand-in website's members, a context each.
-// The header's worst case: all three of a member's Discord steps.
-const STEPS = (
-  [
-    ['holder', 'Golden', 'a'],
-    ['farmer', 'Farmer Bronze', 'b'],
-    ['investor', 'Level 2 Investor', 'c'],
-  ] as const
-).map(([ladder, name, hex]) => ({
-  ladder,
-  name,
-  icon: `/media/step-icons/${hex.repeat(32)}.webp`,
-}));
+// The website-mode sweep (./websiteSweep): the stand-in website's members, a context each; their
+// header's worst case is `STEPS` (./hardestData).
 
 async function memberPage(browser: Browser, stack: WebsiteStack, id: number): Promise<Page> {
   const context = await browser.newContext({
