@@ -97,6 +97,15 @@
   border-top: var(--sbr-rule);
 }
 
+/* The kit's TEST badge after a title, whole at every width (its letters need the room inside its ring;
+   squeezing it to the dense row's 24 px put them on the ring): apart from the title, centred on the
+   line, and its two extra pixels above and below outside the row's height, so a dense row stays 24 px. */
+.own-match .sk-test-badge {
+  margin-block: -0.125rem;
+  margin-inline: var(--sk-space-1) 0;
+  vertical-align: middle;
+}
+
 /* "new" after an asynchronous match with unseen events, behind a dot (D54) */
 .own-match__new {
   margin-left: var(--sk-space-1);
