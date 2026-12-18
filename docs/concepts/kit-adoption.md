@@ -869,3 +869,14 @@ Tag v0.66.3; the four package pins and the five workflow calls, then `pnpm insta
 | `vite` peer range `^8.3.7` (GHSA-p4f5-76q4-ffq7)  | already on 8.3.7: no change                                                                                     |
 | The fit counts a bottom margin of the lowest part | searched: none of Bingo's margins is air outside a box on a lowest part; the fit's numbers are those of v0.66.2 |
 | Pinned own row: a pixel of cover (`box-shadow`)   | looked at once at 1279x663: the pixel still shows; the shadow of a bottom copy covers upward (docs/MORNING.md)  |
+
+## 49. v0.66.4 adopted, from v0.66.3 (branch `fix/owner-answers-2026-12-15`, 2026-12-18)
+
+Tag v0.66.4; the four package pins and the five workflow calls, then `pnpm install`. Section "v0.66.4 for the games" of
+the package's `docs/DELIVERY.md`.
+
+| Kit part                                                 | Bingo                                                                                                 |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Phone game bar: gutter above it (`--sk-bar-gutter`)      | Bingo has no `.sk-game-bar` on any screen (390x844, measured): nothing doubles, the token stays unset |
+| Fold below a part's whole foot, `usePinFit`, style refit | nothing from Bingo; the fit's numbers are those of v0.66.3                                            |
+| Pinned own row: a pixel of cover                         | looked at once at 1279x663: the pixel still shows, same numbers (docs/MORNING.md)                     |

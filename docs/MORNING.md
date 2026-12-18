@@ -1,12 +1,17 @@
 # Morning sheet
 
-## Order of 2026-12-18: kit v0.66.3 (with v0.66.1 and v0.66.2)
+## Order of 2026-12-18: kit v0.66.4 (with v0.66.1, v0.66.2 and v0.66.3)
 
-Pictures: `sbr-review\play-latest\pictures\`, prefix `v0663_` (every earlier picture deleted first). Draft PR #105, not
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0664_` (every earlier picture deleted first). Draft PR #105, not
 merged.
 
 **Built**
 
+- Kit v0.66.4 and every workflow pin (docs/concepts/kit-adoption.md §49), from the section "v0.66.4 for the games"
+  of the kit's DELIVERY file. The phone game bar's new gutter above it: Bingo has no game bar (`.sk-game-bar` is on no
+  screen, measured at 390x844 on the held matches `NXYP5J` and `N9V85J`), so nothing doubles and `--sk-bar-gutter` stays
+  unset. The fold below a part's whole foot, `usePinFit` and the refit on style-sheet changes need nothing from Bingo;
+  the fit's numbers and every measurement of the final test equal those of v0.66.3.
 - Kit v0.66.3 (with v0.66.1 and v0.66.2) and every workflow pin (docs/concepts/kit-adoption.md §47, §48), from the
   sections "v0.66.1", "v0.66.2" and "v0.66.3 for the games" of the kit's DELIVERY file (v0.66.3 ships it in the package).
 - Vite: the kit's peer range is now `^8.3.7`; Bingo was already on 8.3.7, nothing to update.
@@ -30,16 +35,16 @@ display (player, spectator, between rounds, host console), the lobby's match lis
 the pinned copy. No page scroll and no sideways scroll at 1280x630 and 1279x663; every list shows whole rows and "More
 below" with no blank band.
 
-**Not clean:** at 1279x663 one screen pixel of the row below still shows along the foot of the pinned row on v0.66.3,
-which was meant to cover it (pin 406.44 to 434.63 px, the row under the copy 411.13 to 439.31 px; picture
-`v0663_player_round_b.png`, under the avatar). It stays a kit finding (block below); nothing is built around it.
+**Not clean:** at 1279x663 one screen pixel of the row below still shows along the foot of the pinned row on v0.66.4
+(unchanged since v0.66.3), which was meant to cover it (pin 406.44 to 434.63 px, the row under the copy 411.13 to 439.31 px; picture
+`v0664_player_round_b.png`, under the avatar). It stays a kit finding (block below); nothing is built around it.
 
 ### For the kit planner
 
 ```text
-From Seasonal Bingo Royale, on seasonal-kit v0.66.3 (2026-12-18).
+From Seasonal Bingo Royale, on seasonal-kit v0.66.4 (2026-12-18).
 
-1. Still there on v0.66.3: the pinned own row lets one device pixel of the row under it through at its foot.
+1. Still there on v0.66.4 (measured again, same numbers as on v0.66.3): the pinned own row lets one device pixel of the row under it through at its foot.
    Window 1279x663 at 1.5, standings list as ScrollBox as="ol" wholeRows, copy data-sk-own-pin="bottom".
    Pin 406.44 to 434.63 px (foot at device pixel 651.94), the row under the copy 411.13 to 439.31 px: it runs 4.7 px
    past the copy's foot, and the foot ends between two device pixels, so the row's colour shows in the last one.
@@ -480,14 +485,14 @@ between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watc
 `WMAV8Z` a finished test royale (`?as=1002` played). `NXYP5J` is held in a round with the admin playing (`?as=1001`,
 the pinned own row under the standings).
 
-What the order of 2026-12-18 (kit v0.66.3) changed that you can see at your windows:
+What the order of 2026-12-18 (kit v0.66.4) changed that you can see at your windows:
 
 - **Final placement** (`WMAV8Z`, `?as=1002`, or `DNSA9S` hosted with `?as=1001`): the copy of your own place at the list's
   foot is as high as the other rows (it was 4 to 7 px lower).
 - **Lists with "More below"** (the standings in `N9V85J`, `XS4M8M`, `NXYP5J`; the lobby's list): the line stands at the
   foot of the list with no blank band above it.
 - **Still open, the kit's:** one screen pixel of the row under your pinned place at 1279x663 (`NXYP5J`, `?as=1001`);
-  v0.66.3 was to cover it and covers the other side.
+  v0.66.3 was to cover it and covers the other side; v0.66.4 did not change it.
 
 What the third order of 2026-12-17 changed that you can see at your windows:
 
