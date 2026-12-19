@@ -44,4 +44,4 @@ overrides:
   fast-uri@4.2.2: 4.2.4
   # socket.io-adapter 2.5.8 and engine.io-client 6.6.7 (socket.io 4.8.4) pin ws ~8.21.0
   # (GHSA-37g9-w4hg-h9qr, high); 8.23.0 is the lowest 8.x release that fixes it.
-  ws@8.21.3: 8.23.1
+  ws@8.21.3: 8.23.3
