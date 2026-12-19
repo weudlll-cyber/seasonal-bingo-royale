@@ -1,10 +1,10 @@
 /**
  * @file   apps/web/src/game/useGlide.ts
  * @module web/game
- * @brief  Lets the children of a box glide to their new places when their order changes.
+ * @brief  Lets the marked elements of a box glide to their new places when their order changes.
  *
- * Responsibility: after a render with a new order (or a new size of the box), the box's children
- *                 that carry `data-glide` (a stable key) are measured inside the box; when the
+ * Responsibility: after a render with a new order (or a new size of the box), the elements inside
+ *                 it that carry `data-glide` (a stable key) are measured inside the box; when the
  *                 order changed since they were measured before, a child whose place moved
  *                 starts where it was and glides to its new place in `ms` (a "first, last,
  *                 invert, play" move with the browser's own animation, transform only).
@@ -25,7 +25,7 @@ interface Place {
   readonly y: number;
 }
 
-// The box's size and each child's place in it at one measure, by the child's key.
+// The box's size and each marked element's place in it at one measure, by the child's key.
 interface Places {
   readonly width: number;
   readonly height: number;
@@ -35,7 +35,7 @@ interface Places {
 function placesOf(box: HTMLElement): Places {
   const frame = box.getBoundingClientRect();
   const at = new Map<string, Place>();
-  for (const child of box.querySelectorAll<HTMLElement>(':scope > [data-glide]')) {
+  for (const child of box.querySelectorAll<HTMLElement>('[data-glide]')) {
     const rect = child.getBoundingClientRect();
     at.set(child.dataset['glide'] ?? '', { x: rect.left - frame.left, y: rect.top - frame.top });
   }
@@ -77,7 +77,7 @@ export function useGlide<T extends HTMLElement>(
     stale.current = false;
     before.current = { places: now, order };
     if (last === null || last.order === order || still || !sameSize(last.places, now)) return;
-    for (const child of el.querySelectorAll<HTMLElement>(':scope > [data-glide]')) {
+    for (const child of el.querySelectorAll<HTMLElement>('[data-glide]')) {
       const key = child.dataset['glide'] ?? '';
       glide(child, last.places.at.get(key), now.at.get(key), ms);
     }

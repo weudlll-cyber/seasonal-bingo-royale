@@ -82,6 +82,16 @@ test('journey 2: a day away from an asynchronous match', async ({ browser }, inf
     // A day later (development time travel): the match ran its draws meanwhile.
     const travel = await post(host, '/api/v1/dev/time-travel', { code, ms: DAY_MS });
     expect(travel.status()).toBe(200);
+    // The draws of the day are made by the server after the jump. The summary is built from the log
+    // once, when the page asks (the ask acknowledges it): a page opened while the catch-up is still
+    // running summarises only part of it, or none (CI under load, PR #105). So the page is opened
+    // when the log holds the day's draws and has stopped growing.
+    await expect(async () => {
+      const before = await drawsInLog(host, code);
+      await host.waitForTimeout(1_500);
+      expect(before).toBeGreaterThan(50);
+      expect(await drawsInLog(host, code)).toBe(before);
+    }).toPass({ timeout: 90_000, intervals: [1_000, 2_000, 5_000] });
     const back = await (await browser.newContext()).newPage();
     await signIn(back, 'player-1');
     await back.goto(`/#/match/${code}`);

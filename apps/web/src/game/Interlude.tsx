@@ -9,9 +9,10 @@
  *                 with Previous and Next (none where there is one card); a timed pause ends with "Next round in N s", a pause
  *                 the host ends loops the cards until the next round starts. The cut screen
  *                 (D15) stays above it. In the wide form (owner decision of 2026-11-28) a
- *                 card's head line reads "Title · lead" with Previous and Next at its right, the
- *                 step shows as dots under the card, every card of the pause takes the height of
- *                 the tallest, and the countdown is the screen's head row's. A card shows at
+ *                 card's head line is its title, the cut's count leads its card, the biggest
+ *                 climber has no sentence beside its row (owner answer of 2026-12-15), the
+ *                 step shows as dots under the card, a card is as high as its own lines (owner
+ *                 answer of 2026-12-15), and the countdown is the screen's head row's. A card shows at
  *                 once, with no entrance motion: a fade from nothing left the box empty under
  *                 its title for its first moments (played match of 2026-12-14). Fun only: it
  *                 shows what the server sent and changes nothing.
@@ -27,14 +28,7 @@ import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import type { PlaybackView } from '../playback.js';
 import { planInterlude, type InterludePlan, type Pause } from './interludePlan.js';
 import { RecapCardBody } from './InterludeCards.js';
-import {
-  climberLine,
-  cutOutLine,
-  nextRoundLine,
-  RECAP_TITLE,
-  recapStep,
-  type RecapCard,
-} from './labels.js';
+import { cutOutLine, nextRoundLine, RECAP_TITLE, recapStep, type RecapCard } from './labels.js';
 import './interlude.css';
 import { useClockOffset, useScreens, useServerCountdown } from '../shell/session.js';
 
@@ -120,8 +114,8 @@ interface CompactProps {
   readonly steps: ReactElement | null;
 }
 
-// Every card lies in the same place, only the current one shown, so the box keeps the height
-// of the tallest card of this pause.
+// Only the current card stands in the layout (the others stay for the screen reader's count), so
+// the box is as high as that card's own lines.
 function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactElement {
   const card = plan.cards[index] ?? 'facts';
   return (
@@ -131,9 +125,9 @@ function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactEle
       aria-label="Round recap"
     >
       {/* The head is the title alone, one line whatever the card (the longest title next to the
-          buttons wrapped in the narrow column); a card's lead (the cut's count, the climber's way
-          up) stands in the card itself, so the box keeps the height of the tallest card, lead
-          included (owner decision of 2026-12-10: nothing is cut, nothing scrolls). */}
+          buttons wrapped in the narrow column); the cut's count stands in the card itself, so the
+          box is as high as the current card, lead included (owner decision of 2026-12-10:
+          nothing is cut, nothing scrolls; owner answer of 2026-12-15: no fixed height). */}
       <header className="interlude-head">
         <h3>{RECAP_TITLE[card]}</h3>
       </header>
@@ -175,13 +169,13 @@ function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactEle
   );
 }
 
-// What a card's head line says after its title: the cut's count, the climber's way up.
+// What a card says before its body: the cut's count. The climber's card has none: its row
+// already gives the name and the places (owner answer of 2026-12-15).
 function recapLead(card: RecapCard, recap: RoundRecap): string | null {
   if (card === 'cut' && recap.cut !== undefined && recap.cut.outCount > 0) {
     return cutOutLine(recap.cut.outCount);
   }
-  const climber = card === 'climber' ? recap.climber : undefined;
-  return climber === undefined ? null : `${climber.name}, ${climberLine(climber.from, climber.to)}`;
+  return null;
 }
 
 // Previous and Next; a pause the host ends goes round.

@@ -47,6 +47,10 @@ function lobbyStart(m: MyMatch, now: number): string {
   return m.startsWhenFull ? 'Waiting for players' : 'Waiting for the host';
 }
 
+// A dot never starts a line: each one follows a no-break space, so where the row wraps it stays with
+// the text before it (the line ends with the dot) and the next line starts with a word.
+const DOT = '\u00a0· ';
+
 function MyMatchRow({
   match: m,
   now,
@@ -62,9 +66,10 @@ function MyMatchRow({
         <strong>{m.title}</strong>
         <TestMark round={m.testRound} />
         <span className="sbr-muted">
-          {' '}
-          · {m.mode === 'async' ? 'Asynchronous' : 'Realtime'} ·{' '}
-          <span data-testid={`my-match-state-${m.code}`}>{myMatchState(m, now)}</span>
+          {`${DOT}${m.mode === 'async' ? 'Asynchronous' : 'Realtime'}${DOT}`}
+          <span data-testid={`my-match-state-${m.code}`}>
+            {myMatchState(m, now).replaceAll(' · ', DOT)}
+          </span>
         </span>
         {m.news && (
           <span className="own-match__new" data-testid={`my-match-new-${m.code}`}>

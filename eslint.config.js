@@ -65,6 +65,8 @@ export default defineConfig(
       '**/dist/',
       '**/coverage/',
       'tmp/',
+      // Git-ignored logs, pictures and scratch scripts of runs.
+      'reports/',
       'test-results/',
       'playwright-report/',
       // The load check: a plain Node script against a running stack, outside the TS projects.

@@ -66,6 +66,14 @@ const envSchema = z.object({
     .string()
     .regex(/^[0-9a-f]{64}$/i)
     .optional(),
+  // Development only: every match takes this seed (64 hex characters) and a counted id, so the
+  // sweep's draws repeat night after night (./devSeed).
+  SBR_DEV_SEED: unsetIfEmpty(
+    z
+      .string()
+      .regex(/^[0-9a-f]{64}$/i)
+      .optional(),
+  ),
   // HMAC key (64 hex characters) that recovery codes are stored under (K20; never the seed
   // key, which seals the TOTP secrets); required in production, a fixed development key
   // otherwise (./seedKey recoveryKeyFrom).
@@ -178,6 +186,10 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 // Development features on a public address would be an open door: refuse to start.
 function checkDevSafe(env: Env): Env {
+  // A known seed makes every draw known in advance: development servers only.
+  if (env.SBR_DEV_SEED !== undefined && !env.SBR_DEV) {
+    throw new Error('SBR_DEV_SEED is a development setting: it needs SBR_DEV=1');
+  }
   if (env.SBR_DEV && env.SBR_PUBLIC_URL !== undefined) {
     const host = new URL(env.SBR_PUBLIC_URL).hostname;
     if (!LOCAL_HOSTS.has(host)) {

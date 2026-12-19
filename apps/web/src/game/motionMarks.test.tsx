@@ -30,7 +30,7 @@ describe('the flying ball', () => {
       match={{ settings: { drawMode: 'auto', drawIntervalMs: 8_000 }, mode: 'live' } as never}
       ball={{
         draws: [5],
-        arrival: { fresh: true, animate: true, ms: 1_000, at: 0, landed, lateMs: 0 },
+        arrival: { fresh: true, animate: true, ms: 1_000, at: 0, landed, lateMs: 0, known: false },
       }}
       speedWindowMs={3_000}
       showWindow={false}
@@ -45,6 +45,37 @@ describe('the flying ball', () => {
     expect(marked(current())).toBe(true);
     rerender(ball(true));
     expect(marked(current())).toBe(false);
+  });
+});
+
+describe('the speed-window bar of a known draw', () => {
+  // Owner answer of 2026-12-15: a number that was already there (a reload, a late join) has no bar.
+  it('is not shown for a draw that was already there, and is for the next one', () => {
+    const feed = (known: boolean) => (
+      <ArenaBall
+        match={{ settings: { drawMode: 'auto', drawIntervalMs: 8_000 }, mode: 'live' } as never}
+        ball={{
+          draws: [5],
+          arrival: {
+            fresh: false,
+            animate: false,
+            ms: 1_000,
+            at: 0,
+            landed: true,
+            lateMs: 0,
+            known,
+          },
+        }}
+        speedWindowMs={3_000}
+        showWindow
+        roundOver={false}
+        finished={false}
+      />
+    );
+    const { rerender } = render(feed(true));
+    expect(document.querySelector('.window-bar')).toBeNull();
+    rerender(feed(false));
+    expect(document.querySelector('.window-bar')).not.toBeNull();
   });
 });
 

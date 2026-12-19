@@ -39,6 +39,7 @@ import { ResultCallLink } from '../shell/sharedCall.js';
 import { OwnCards, Watching } from './ArenaCards.js';
 import { AwaySummary, type AwayState } from './AwaySummary.js';
 import { EndActions } from './EndActions.js';
+import { ResultSide } from './ResultSide.js';
 import { HostLink } from './HostLink.js';
 import { currentRecap, Interlude } from './Interlude.js';
 import { fitSignature } from './fitSignature.js';
@@ -123,13 +124,16 @@ export function WideArena(props: WideArenaProps): ReactElement {
   );
 }
 
+// The prizes a player's result keeps in sight however tight the screen.
+const RESULT_PRIZES = 3;
+
 // The patterns of a royale round, the prizes of a classic one.
-function Goals({ live, view }: Seen): ReactElement {
+function Goals({ live, view, least }: Seen & { readonly least?: number }): ReactElement {
   const result = live.view;
   return result.gameType === 'royale' ? (
     <PatternsPanel result={result} view={view} />
   ) : (
-    <PrizeList result={result} view={view} />
+    <PrizeList result={result} view={view} least={least} />
   );
 }
 
@@ -261,8 +265,13 @@ function ResultColumns(seen: Seen): ReactElement {
     <>
       {/* A fixed part of the fit: it counts the list's floor (./wideFloors.css). */}
       <section className="wide-col wide-left" data-sk-fit-fixed>
-        <FinalPlacement result={live.view} view={view} profileHref={playerHref} wide />
-        <EndActions host={false} code={live.match.code} call />
+        <FinalPlacement
+          result={live.view}
+          view={view}
+          profileHref={playerHref}
+          wide
+          ruleApart={owner === undefined}
+        />
       </section>
       {!hasResultCard(seen) ? null : (
         <section className="wide-col wide-mid arena-cards" aria-label="Cards" data-sk-fit-fixed>
@@ -273,7 +282,14 @@ function ResultColumns(seen: Seen): ReactElement {
         {owner === undefined ? null : (
           <OwnerStatusFor result={live.view} view={view} owner={owner} short />
         )}
-        <Goals {...seen} />
+        <Goals {...seen} least={RESULT_PRIZES} />
+        {/* The buttons stand here for every viewer; a viewer without a card has the rules line
+            with them, a player keeps it under the list (./ResultSide). */}
+        {owner === undefined ? (
+          <ResultSide gameType={live.view.gameType} host={false} code={live.match.code} />
+        ) : (
+          <EndActions host={false} code={live.match.code} call />
+        )}
         <MatchLogLink banners={view.banners} />
       </aside>
     </>

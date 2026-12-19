@@ -34,7 +34,15 @@ function screenAt(flying: boolean): { view: PlaybackView; ball: BallFeed } {
     finished: false,
     banners: [],
   } as unknown as PlaybackView;
-  const arrival = { fresh: flying, animate: flying, ms: 2200, at: 0, landed: !flying, lateMs: 0 };
+  const arrival = {
+    fresh: flying,
+    animate: flying,
+    ms: 2200,
+    at: 0,
+    landed: !flying,
+    lateMs: 0,
+    known: false,
+  };
   return { view, ball: { draws: flying ? [1, 16, 31] : [1, 16], arrival } };
 }
 

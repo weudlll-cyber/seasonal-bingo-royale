@@ -73,11 +73,19 @@
 .rank-row.is-own {
   background: var(--sk-color-active-bg);
   box-shadow: inset 3px 0 0 var(--sk-color-accent);
+  /* The kit's pin rule replaces box-shadow on the pinned copy; this token keeps the accent bar there. */
+  --sk-own-pin-shadow: inset 3px 0 0 var(--sk-color-accent);
   font-weight: var(--sk-font-weight-strong);
 }
 
 .rank-row.is-out {
   color: var(--sk-color-text-muted);
+}
+
+/* The pinned copy is opaque (the kit holds the page's ground under it); the own row's tint goes on
+   that ground as an image, which the kit leaves to the game. */
+.rank-row.is-own[data-sk-own-pin] {
+  background-image: linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg));
 }
 
 .rank-num {
@@ -174,6 +182,10 @@
 
 .count-up-final {
   opacity: 0;
+
+  /* Unseen, so never hit either: it lay over the rolling digits for every look at what covers
+     them (sweep of 2026-12-16). */
+  pointer-events: none;
 }
 
 /* The moved mark's place in a row that stayed (./RankRow). */
@@ -279,7 +291,6 @@
 
 .end-actions > .sk-btn {
   flex: none;
-  justify-content: center;
   min-height: var(--sk-hit-target);
   /* 0.75 rem a side: the three buttons are one row in the result's left column at 1280x720
      (with 1 rem "Verify this match" stood alone on a second line, 2026-12-07). */

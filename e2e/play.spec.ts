@@ -57,8 +57,10 @@ async function phaseOn(spectator: Page): Promise<string> {
   const { status } = (await summary.json()) as { status: string };
   if (status === 'finished') return 'result';
   if (await spectator.getByTestId('interlude').first().isVisible()) return 'pause';
-  const head = await spectator.locator('.match-head').allInnerTexts();
-  return /stage \d+ \((\w+)\)/.exec(head.join(' '))?.[1] ?? 'lobby';
+  // The progress line stands in the wide head and in a phone's alike; a part whose first window is a
+  // phone read the wide head only and never saw qualification, elimination or final (2026-12-17).
+  const progress = await spectator.getByTestId('arena-progress').allInnerTexts();
+  return /stage \d+ \((\w+)\)/.exec(progress.join(' '))?.[1] ?? 'lobby';
 }
 
 const script: PlayScript = {

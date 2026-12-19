@@ -11,6 +11,7 @@
  */
 
 @import './lobbyWide.css';
+@import './lobbyStack.css';
 
 .lobby-head h1,
 .arena-head h1,
@@ -96,6 +97,16 @@
   border-top: var(--sbr-rule);
 }
 
+/* The kit's TEST badge after a title, one rule at every width: 22 px high (the kit's 28 px crosses the
+   dense row's rules; 17 px put its letters on the ring), so the letters keep about 2.5 px inside the
+   ring, apart from the title and centred on the line. */
+.own-match .sk-test-badge {
+  min-height: 0;
+  margin-inline: var(--sk-space-1) 0;
+  padding-block: 0.25rem;
+  vertical-align: middle;
+}
+
 /* "new" after an asynchronous match with unseen events, behind a dot (D54) */
 .own-match__new {
   margin-left: var(--sk-space-1);
@@ -132,6 +143,9 @@
 .waiting-players li.is-me {
   background: var(--sk-color-active-bg);
   outline: 1px solid var(--sk-color-accent);
+  /* Inside the pill: the players' list scrolls, so it clips an outline that lies outside the pill
+     (the first row's top edge was cut). */
+  outline-offset: -1px;
 }
 
 /* A desktop: the lobby's and the waiting room's parts stand close, at every window height (one

@@ -97,7 +97,13 @@ export function RankRow(props: RankRowProps): ReactElement {
   const className = `rank-row${own ? ' is-own' : ''}${out ? ' is-out' : ''}${moved ? ' is-moved' : ''}`;
   const rising = useRising(moved);
   return (
-    <li className={className} {...props.attrs} data-sk-motion={rising ? '' : undefined}>
+    <li
+      className={className}
+      {...props.attrs}
+      // The viewer's row: the kit keeps it in sight or pins its copy.
+      data-sk-own={own ? '' : undefined}
+      data-sk-motion={rising ? '' : undefined}
+    >
       <span className="rank-num">#{rank}</span>
       {props.medal === undefined ? null : (
         <span className="rank-medal" data-medal={MEDALS[props.medal - 1]} aria-hidden="true" />

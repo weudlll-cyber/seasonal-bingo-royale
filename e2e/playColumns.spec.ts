@@ -114,14 +114,14 @@ const wideBars = (page: Page) =>
       ),
   );
 
-// The viewer's own standings row, with its points, whole: the copy pinned under the list when the
-// list shows it, else the row in its list (none for a spectator).
+// The viewer's own standings row, with its points, whole: the copy pinned at the list's foot while
+// that shows, else the row in its list (none for a spectator).
 const ownRowCut = (page: Page) =>
   page.evaluate(() => {
     const pick = () => {
       const pinned = document.querySelector('[data-testid="own-row-pinned"]');
       if (pinned?.checkVisibility() === true)
-        return [pinned, document.querySelector('.sk-docked-main')] as const;
+        return [pinned, pinned.closest('.sk-scroll-box')] as const;
       const row = document.querySelector('.standings-panel .rank-row.is-own');
       return [row, row?.closest('.rank-list, .sk-scroll-box') ?? null] as const;
     };
@@ -256,9 +256,9 @@ async function reachStage(host: Page, code: string, stage: string): Promise<void
   expect(drawsInStage, `six draws in the ${stage}`).toBe(6);
 }
 
-// Places #1 to #3 of the result whole in the window, and the end buttons in one row, at every
-// size: with a live call, so all three show ("Join the call" made "Verify this match" stand alone
-// at 1280x720, picture review of 2026-12-08).
+// Places #1 to #3 of the result and the end buttons whole in the window, at every size: with a
+// live call, so all three buttons show. They stand in the right column for every viewer (owner
+// decision of 2026-12-16) and wrap there.
 async function firstPlacesWhole(page: Page, what: string): Promise<void> {
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
   await callSays(page, 'ready', { call: 7, status: 'live', signedIn: true });
@@ -279,14 +279,16 @@ async function firstPlacesWhole(page: Page, what: string): Promise<void> {
         .map((row) => row.textContent);
     });
     expect(cut, `${what} ${String(width)}x${String(height)}: places #1 to #3 cut`).toEqual([]);
-    // The end buttons stand in one row (each one's top within a pixel of the first's).
-    const tops = await page
-      .getByTestId('end-actions')
-      .evaluate((nav) => [...nav.children].map((b) => Math.round(b.getBoundingClientRect().top)));
-    const first = tops[0] ?? 0;
+    // Each end button stands whole inside the window.
+    const boxes = await page.getByTestId('end-actions').evaluate((nav) =>
+      [...nav.children].map((b) => {
+        const r = b.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, right: r.right };
+      }),
+    );
     expect(
-      tops.every((top) => Math.abs(top - first) <= 1),
-      `${what} ${String(width)}x${String(height)}: the end buttons in one row (${tops.join(', ')})`,
+      boxes.every((b) => b.top >= 0 && b.bottom <= height && b.right <= width),
+      `${what} ${String(width)}x${String(height)}: the end buttons whole in the window`,
     ).toBe(true);
   }
 }

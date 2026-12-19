@@ -739,3 +739,144 @@ games" and CHANGELOG [0.64.0].
 | Result names and headlines are no longer broken or hidden   | Nothing to remove.                                                           |
 | `--sk-bar-scale` on the kit's bars only                     | Bingo does not read it.                                                      |
 | New probe checks (covered parts, empty panels, twin rows)   | A first comparison shows new findings from the checks; judged by the frames. |
+
+## 38. v0.64.1 adopted, from v0.64.0 (branch `fix/owner-answers-2026-12-15`, 2026-12-15)
+
+Tag v0.64.1; `pnpm install --no-frozen-lockfile` after the four pins (root, server, web, load); typecheck, lint of the
+touched files and the unit tests of `game` and `components` green; `pnpm audit --audit-level high` clean (4 moderate).
+Followed: the kit's DELIVERY "v0.64.1 for the games" (K184). No screen looks different at rest.
+
+| Change (kit)                                                   | Bingo                                                                                                                             |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sk-after-fit` holds a CSS animation until the fit has settled | The drawn ball's flight (`CurrentBall`, `afterFit` from `ArenaBall` `beside`, the wide fitted screens). The phone has no fit.     |
+| The drum is not a CSS animation                                | `useDrumMotion` starts its frame loop only once an ancestor carries `data-sk-fit-scale` (`whenFitted`): the kit's mark, no timer. |
+| Fewer layouts per fitting                                      | Nothing to do; the numbers are in docs/MORNING.md "Kit v0.64.1: the round's change measured".                                     |
+
+## 39. v0.64.2 adopted, from v0.64.1 (branch `fix/owner-answers-2026-12-15`, 2026-12-15)
+
+Tag v0.64.2 (K185); the four pins and `pnpm install --no-frozen-lockfile`; the 471 unit tests of the web package green,
+typecheck clean, `pnpm audit --audit-level high` clean (4 moderate). Followed: the kit's DELIVERY "v0.64.2 for the
+games". The measured items are in docs/MORNING.md "Kit v0.64.2: end test".
+
+| Change (kit)                                                    | Bingo                                                                                                                                                                                                |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-sk-fit-floor` on the fitted root at the floor             | No Bingo rule reads a scale number (searched: `--fit` only in `--u`, `wideBase.css`; the e2e helpers read `data-sk-fit-scale` to wait). The `fit-gauge` spans are a width gauge, not a floor reader. |
+| Window change fits as a fresh load; the sign under the last row | Nothing to do; end test 4c.                                                                                                                                                                          |
+| A result frame on a phone scrolls once                          | Not worn by Bingo's own phone result.                                                                                                                                                                |
+| The docked screen is never lower than its dock needs            | Nothing to do; end test 4b.                                                                                                                                                                          |
+| The open sheet keeps one message line                           | Nothing to do; end test 4a.                                                                                                                                                                          |
+| A phone reserves nothing for `--sk-dock-strip-height`           | Bingo's 150 px is read on the desktop view only; nothing to change.                                                                                                                                  |
+| The fit reads the style of a part once                          | The fit's cost at the change to the round, measured in docs/MORNING.md.                                                                                                                              |
+
+## 40. v0.64.3 adopted, from v0.64.2 (branch `fix/owner-answers-2026-12-15`, 2026-12-16)
+
+Tag v0.64.3 (K186, K187); the four package pins and the five workflow calls (the nightly rule), then
+`pnpm install --no-frozen-lockfile`. Followed: the kit's DELIVERY "v0.64.3 for the games". `.sk-btn` is now a block
+instead of a flex container; Bingo's kit buttons hold text only, so no rule of Bingo sets `inline-flex`. The one
+`justify-content` on the result's buttons (`components/results.css`) did nothing any more and is gone. Nothing else
+changes for a game; the Firefox result fix is the kit's own.
+
+## 41. v0.64.4 adopted, from v0.64.3 (branch `fix/owner-answers-2026-12-15`, 2026-12-16)
+
+Tag v0.64.4 (K188, K189); the four package pins and the five workflow calls (the nightly rule), then
+`pnpm install --no-frozen-lockfile`. Followed: the kit's DELIVERY "v0.64.4 for the games". No change in Bingo: no
+rule or spec reads `--sk-bar-scale`, `data-sk-floors-over` or `--sk-scroll-sign-lift`, and Bingo declares nothing for
+an open menu. The release holds Bingo's two kit findings: the fit that settled one step too high (the app header
+pinned its own scale) and the probe's finding on the header's open menu.
+
+One change after all, found in the screens' final test: the kit's cut to whole rows sets a box's `max-height`, and
+Bingo's floor of 7 places was a `min-height` on that box, so a half row showed above "More below" on a player's
+result. The floor is now on a slot around the list (`wideFloors.css`, `.final-slot`).
+
+## 42. v0.64.5 adopted, from v0.64.4 (branch `fix/owner-answers-2026-12-15`, 2026-12-16)
+
+Tag v0.64.5 (K190, K191); the four package pins and the five workflow calls, then
+`pnpm install --no-frozen-lockfile`. Followed: the kit's DELIVERY "v0.64.5 for the games". No change in Bingo: the fit
+no longer remembers a floor met while loading (Bingo's finding on the spectator's round), the reusable scan and release
+image pull through `mirror.gcr.io` by themselves, and Bingo's result frame carries `data-sk-reveal="none"`, so the
+new order of placings and reveal on a phone does not reach it.
+
+## 43. v0.64.6 adopted, from v0.64.5 (branch `fix/owner-answers-2026-12-15`, 2026-12-17)
+
+Tag v0.64.6 (K192); the four package pins and the five workflow calls, then `pnpm install --no-frozen-lockfile`.
+Followed: the kit's DELIVERY "v0.64.6 for the games". `play.yml` gives the played match its image registry through the
+new `env` input, and `e2e/testServer.ts` holds no setting of its own any more. The value ends in a slash
+(`mirror.gcr.io/`), since `SBR_REGISTRY` is a prefix; DELIVERY's example has none. No other change in Bingo: it has no
+rule that restored a bar button's padding, and it copies no play report.
+
+## 44. v0.65.0 adopted, from v0.64.6 (branch `fix/owner-answers-2026-12-15`, 2026-12-17)
+
+Tag v0.65.0 (K193, K194); the four package pins and the five workflow calls, then `pnpm install`. Followed: the
+kit's DELIVERY "v0.65.0 for the games".
+
+| Kit part               | In Bingo                                                                                                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Least rows             | adopted: the standings (3), a result's places (7), the prizes of a classic result (3, the host's 1), an open match's players (1), the lobby's matches (2). Bingo's row floors are deleted |
+| Pinned own row         | not adopted: kit fault. `.sk-docked-main` carries `sk-scroll-box`, and the kit's hide rule matches through it, so the copy never shows on a docked screen. `useOwnRowPinned` stays        |
+| Whole items, "+N more" | not adopted: the kit counts only the items it is given; the server names at most 8 of the players out. `FittedNames` stays                                                                |
+| Docked page            | adopted: `shell/dock.css` is deleted; `DockedChat` marks `#root` `sk-docked-page`; the room under the screen and the result's 100 px strip are in `shell/shell.css`                       |
+| Below the bar          | nothing to do: Bingo has no game bar and no sheet of its own                                                                                                                              |
+
+Kit states Bingo still reads: `data-sk-fit-scale` (a documented mark, HANDBOOK "Fit states a game reads").
+
+## 45. v0.65.1 adopted, from v0.65.0 (branch `fix/owner-answers-2026-12-15`, 2026-12-17)
+
+Tag v0.65.1; the four package pins and the five workflow calls, then `pnpm install`. The two installed versions
+were compared file by file: the changes are in the bar's padding, the chat sheet's least height, the docked
+screen's height, the fold strip and the play tool. Nothing of Bingo's is replaced or removed by them.
+
+- `scroll-box.css` and the whole-items hook are unchanged: the two kit findings of §44 stay open, so
+  `useOwnRowPinned` and `FittedNames` stay.
+
+## 46. v0.66.0 adopted, from v0.65.1 (branch `fix/owner-answers-2026-12-15`, 2026-12-17)
+
+Tag v0.66.0 (with v0.65.2); the four package pins and the five workflow calls, then `pnpm install`. The package
+ships no DELIVERY file and the order kept the kit repository to `ls-remote` and installing, so the installed versions
+were compared file by file.
+
+| Kit part                     | Bingo                                                                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Pinned own row               | adopted: the standings are a `ScrollBox as="ol"`, the wide final placement pins a copy of the own place; `useOwnRowPinned` is gone |
+| Whole items, "+N more"       | adopted: `useWholeItems`, two lines, `data-sk-more-rest` for the unnamed players; `FittedNames` is gone                            |
+| Drawing box (`data-sk-draw`) | not used: no part of Bingo's needs it                                                                                              |
+
+One thing of the kit's part shows: one device pixel of the row under the pinned copy at its foot (docs/MORNING.md
+"For the kit planner").
+
+## 47. v0.66.2 adopted, from v0.66.0 (branch `fix/owner-answers-2026-12-15`, 2026-12-18)
+
+Tag v0.66.2 (with v0.66.1); the four package pins and the five workflow calls, then `pnpm install`. The sections "v0.66.1
+for the games" and "v0.66.2 for the games" of the kit's DELIVERY file came with the order (the planner's text).
+
+| Kit part                                        | Bingo                                                                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| v0.66.1: `box.inSight` of `useDrawingBox`       | not used: Bingo has no drawing box (Mini Games' Cases)                                                                   |
+| v0.66.2: pinned own row below a head            | the copy is a child of the list box as before; Bingo has no pinned head over its lists                                   |
+| v0.66.2: `.sk-list-area`, `.sk-list-rest`       | not used: no area of Bingo's measures a list itself (searched `scrollHeight`, `clientHeight`, `ResizeObserver`)          |
+| v0.66.2: `data-sk-more-line` on a button's `li` | not used: the cut card's "and N more" is a plain `li`                                                                    |
+| v0.66.2: `leastRows` read at the judged scale   | looked at again at the owner's three windows (standings beside the place display, the lobby's list, the final placement) |
+
+A fault of Bingo's own found on the way: the final placement's pinned copy stands beside `.sk-result`, so it missed the
+rows' least height (`wideBase.css`, 2026-12-18). The one device pixel of §46 is still there.
+
+## 48. v0.66.3 adopted, from v0.66.2 (branch `fix/owner-answers-2026-12-15`, 2026-12-18)
+
+Tag v0.66.3; the four package pins and the five workflow calls, then `pnpm install`. The package now ships
+`docs/DELIVERY.md`; the section "v0.66.3 for the games" was read there.
+
+| Kit part                                          | Bingo                                                                                                           |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `vite` peer range `^8.3.7` (GHSA-p4f5-76q4-ffq7)  | already on 8.3.7: no change                                                                                     |
+| The fit counts a bottom margin of the lowest part | searched: none of Bingo's margins is air outside a box on a lowest part; the fit's numbers are those of v0.66.2 |
+| Pinned own row: a pixel of cover (`box-shadow`)   | looked at once at 1279x663: the pixel still shows; the shadow of a bottom copy covers upward (docs/MORNING.md)  |
+
+## 49. v0.66.4 adopted, from v0.66.3 (branch `fix/owner-answers-2026-12-15`, 2026-12-18)
+
+Tag v0.66.4; the four package pins and the five workflow calls, then `pnpm install`. Section "v0.66.4 for the games" of
+the package's `docs/DELIVERY.md`.
+
+| Kit part                                                 | Bingo                                                                                                 |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Phone game bar: gutter above it (`--sk-bar-gutter`)      | Bingo has no `.sk-game-bar` on any screen (390x844, measured): nothing doubles, the token stays unset |
+| Fold below a part's whole foot, `usePinFit`, style refit | nothing from Bingo; the fit's numbers are those of v0.66.3                                            |
+| Pinned own row: a pixel of cover                         | looked at once at 1279x663: the pixel still shows, same numbers (docs/MORNING.md)                     |

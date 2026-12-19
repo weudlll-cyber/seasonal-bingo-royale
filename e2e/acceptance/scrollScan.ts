@@ -96,7 +96,10 @@ export async function scanScreen(page: Page, screen: string): Promise<void> {
       ...(await page.evaluate(boxesOf)),
       atFullSize: await page.evaluate(atFullSize),
       cards: await page.evaluate(wholeOf, '[data-testid="watch-cards"] .watch-card'),
-      rows: await page.evaluate(wholeOf, '.standings-panel .rank-list > .rank-row'),
+      rows: await page.evaluate(
+        wholeOf,
+        '.standings-panel .rank-list > .rank-row:not([data-sk-own-pin])',
+      ),
       places: await page.evaluate(wholeOf, '.sk-result .rank-row'),
     };
     appendFileSync(LOG, `${JSON.stringify(seen)}\n`);

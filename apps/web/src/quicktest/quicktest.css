@@ -54,6 +54,19 @@ button.test-choice {
   text-decoration: none;
 }
 
+/* The kit's bare panel takes background, border and side padding away, which left a choice as
+   plain text: a choice is a button, so it is a filled, rounded box again (two classes beat the
+   kit's one; larger test of 2026-12-15). */
+.sk-panel.test-choice {
+  padding: var(--sk-space-2) var(--sk-space-3);
+  border-radius: var(--sk-radius-card);
+  background: var(--sk-color-surface-2);
+}
+
+.sk-panel.test-choice:is(:hover, :focus-visible) {
+  background: var(--sk-color-active-bg);
+}
+
 .test-choice strong {
   font-size: var(--sk-font-size-lead);
 }

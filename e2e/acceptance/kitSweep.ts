@@ -12,12 +12,13 @@
  *                 chat page in its frame left out), Bingo's text floor and overlap check
  *                 (./fitProbe), and on a match screen or a lobby in a desktop window at 16 px that
  *                 neither the page nor the game area scrolls (K127). The owner's floors: the
- *                 standings' first 3 whole, the spectator's four cards whole at 1280×720 and
- *                 1278×629, the docked result at least 7 places at 1280×720 (K116), where the log
+ *                 standings' first 3 whole, the spectator's four cards whole at every size
+ *                 (owner decision of 2026-12-16), the docked result at least 7 places at 1280×720 (K116), where the log
  *                 also says whether the "Out of the match" divider fell within them. The screen
  *                 keeps its state (only scrolled to the top); the interlude screens are looked at
  *                 as they are (the kit's axe waits out a fade, v0.47.0). Findings go to reports/logs/<tag>-kit-sweep.log, one a
- *                 line, so one run sees every screen. A re-check after a fix is narrowed:
+ *                 line, so one run sees every screen; a look that shows a sideways scroll, a scrolling
+ *                 arena or a sign box sticking out adds a "HINT" note naming the parts (./sweepHints). A re-check after a fix is narrowed:
  *                 SBR_SWEEP_SCREENS names the screens, SBR_SWEEP_SIZES the sizes (light only),
  *                 SBR_SWEEP_FONTS the root fonts, SBR_SWEEP_DPR the pixel ratio of the
  *                 browser contexts, SBR_SWEEP_CHECKS the kit's `checks`
@@ -25,7 +26,7 @@
  *                 "contrast" for a colour fix; Bingo's own rules ride on axe). With
  *                 SBR_SCAN=1 a screen is only scanned for boxes that scroll (./scrollScan).
  * Depends on:     node:fs, node:path, @axe-core/playwright, @playwright/test,
- *                 @seasonal/kit/testing, ../devStack, ./fitProbe, ./scrollScan
+ *                 @seasonal/kit/testing, ../devStack, ./fitProbe, ./scrollScan, ./sweepHints
  * Used by:        ./fitAudit.spec (the log's start and end too), ./websiteSweep
  * Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
  */
@@ -47,6 +48,7 @@ import {
 import { REPO_ROOT } from '../devStack.js';
 import { ARENA_MOTION } from './arenaMotion.js';
 import { probe } from './fitProbe.js';
+import { hintsOf } from './sweepHints.js';
 import { TEXT_SIZES } from './kitSweepParts.js';
 import { SCAN, scanScreen } from './scrollScan.js';
 
@@ -90,14 +92,14 @@ export function resetSweepLog(): void {
   writeFileSync(LOG, '');
 }
 
-// What the run found: every line of the log that is not a "SEEN" or "DIVIDER" note. The sweep
+// What the run found: every line of the log that is not a "SEEN", "DIVIDER" or "HINT" note. The sweep
 // collects its findings instead of throwing, so one run sees every screen; the last test of the
 // audit fails on them (the nightly workflow goes red, .github/workflows/sweep.yml).
 export function sweepFindings(): string[] {
   if (!existsSync(LOG)) return [];
   return readFileSync(LOG, 'utf8')
     .split('\n')
-    .filter((line) => line !== '' && !/^(SEEN|DIVIDER) /.test(line));
+    .filter((line) => line !== '' && !/^(SEEN|DIVIDER|HINT) /.test(line));
 }
 
 // The screens meant to fit (K127): every match screen; the lobby scrolls as a page (owner decision
@@ -126,7 +128,15 @@ async function scrollLines(page: Page, screen: string): Promise<string[]> {
 }
 
 // The development badge may lie over the test page's text (owner decision of 2026-11-30): it is
-// fixed (08 §1.1) and in no production build. Anywhere else a cover by it is still a finding.
+// fixed (08 §1.1) and in no production build; elsewhere a cover by it is a finding. Told to the
+// kit's probe (`intendedOverlaps`, read by its cover check since v0.64.0) and to Bingo's rule below.
+// The probe names what a part covers by its nearest test id: the test page's choice of game has its
+// own (nightly sweep of 2026-12-17, 320x568 at 32 px).
+const BADGE_OVER_TEXT = ['test-page', 'choose-play'].map((part) => ({
+  control: '[data-testid="dev-badge"]',
+  over: `[data-testid="${part}"]`,
+  decision: 'owner decision of 2026-11-30',
+}));
 const badgeOnTestPage = (screen: string, o: { a: string; b: string }): boolean =>
   screen.endsWith('-quicktest') && `${o.a} ${o.b}`.includes('[data-testid="dev-badge"]');
 
@@ -157,7 +167,7 @@ const DESKTOPS = ['1920x950', '1280x720', '1024x600', '1278x629'].map(sizeOf);
 const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
   {
     on: /console-round|player-royale|player-classic|(?<!results-)spectator|interlude/,
-    selector: '.standings-panel .rank-list > .rank-row',
+    selector: '.standings-panel .rank-list > .rank-row:not([data-sk-own-pin])',
     least: 3,
     first: true,
     decision: 'owner decision of 2026-11-28',
@@ -177,8 +187,7 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
     on: /spectator-4|interlude-spectator/,
     selector: '[data-testid="watch-cards"] .watch-card',
     least: 4,
-    decision: 'owner decision of 2026-11-28',
-    sizes: [sizeOf('1280x720'), OWNER],
+    decision: 'owner decision of 2026-12-16',
   },
   {
     on: /^website-results-/,
@@ -249,13 +258,27 @@ export async function kitLooks(
     return;
   }
   mkdirSync(path.dirname(LOG), { recursive: true });
+  // The screen as the sweep opens it; where it is suspicious, a "HINT" note names the parts
+  // (./sweepHints), which are no finding but say what a finding of this run stood on.
   const shown = async (at: Page) => {
     await open(at);
+    const hints = await hintsOf(at);
+    if (hints.length === 0) return;
+    const notes = hints.map((h) => `HINT ${screen} ${h}`);
+    appendFileSync(LOG, `${notes.join('\n')}\n`);
+    // Also in the run's own output, where a run on GitHub can be read without its artifacts.
+    for (const note of notes) console.log(note);
   };
   try {
     const floors = floorsOf(screen);
     if (screen.startsWith('website-results-')) await dividerWithinFloor(page, screen);
-    const named = { name: screen, open: shown, floors, intendedMotion: ARENA_MOTION };
+    const named = {
+      name: screen,
+      open: shown,
+      floors,
+      intendedMotion: ARENA_MOTION,
+      ...(screen.endsWith('-quicktest') ? { intendedOverlaps: BADGE_OVER_TEXT } : {}),
+    };
     const looks = await sweep(page, [named], {
       axe: finderOf(screen),
       intendedTextSizes: TEXT_SIZES,

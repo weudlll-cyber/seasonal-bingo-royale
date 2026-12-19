@@ -8,7 +8,8 @@
  *                 (@sbr/contracts drawTiming). Until then the newest draw rides only on the ball
  *                 (`ball.draws`): the cards, their glow and taps, "Last numbers", the standings
  *                 and the screen reader get it, and everything logged after it, at the landing.
- *                 A draw that was already there (a reload, a late joiner) or one that follows the
+ *                 A draw that was already there (a reload, a late joiner: the newest of the first
+ *                 log the screen had, `known`, which shows no bar) or one that follows the
  *                 previous within the animation's length is not held. `ball.arrival` tells the
  *                 ball whether to play the animation (never under reduced motion; the hold and
  *                 the bar's wait stay, they follow the server's timing, not the dressing). The
@@ -38,6 +39,9 @@ import { useDrawArrival } from './useDrawArrival.js';
 export interface Arrival {
   // The draw came while the screen was open: the window's bar waits for its landing.
   readonly fresh: boolean;
+  // The draw was already there when the screen first had the match (a reload, a late join): its
+  // window may be over on the server, so it shows no bar (owner answer of 2026-12-15).
+  readonly known: boolean;
   // The machine plays its animation (fresh, and motion is on).
   readonly animate: boolean;
   // How long after the draw the ball lands.
@@ -123,7 +127,8 @@ export function useLanding(
   const ms = landingFor(match);
   const reduced = useReducedMotion();
   const target = newest.index;
-  const fresh = useDrawArrival(target, ms, newest.open && ms > 0);
+  const known = useKnownDraw(result !== undefined, target);
+  const fresh = useDrawArrival(target, ms, newest.open && ms > 0 && !known);
   const server = { landsAt, offsetMs: useClockOffset() };
   const { at, lateMs } = useArrivedAt(target, receivedAt, ms, server);
   // The draw on its way: its item while its ball has not landed, else null.
@@ -140,6 +145,7 @@ export function useLanding(
   );
   const arrival = {
     fresh,
+    known,
     animate: fresh && !reduced,
     ms,
     at,
@@ -148,6 +154,15 @@ export function useLanding(
     lateMs: fresh ? lateMs : 0,
   };
   return { view, ball: { draws, arrival } };
+}
+
+// Whether the newest draw (log index `target`) is the one of the first log this screen had: it was
+// there before the screen was, even when the match came after the first render (a reload loads it
+// while the hook is already mounted). `loaded`: the match's log is here.
+function useKnownDraw(loaded: boolean, target: number): boolean {
+  const first = useRef<number | null>(null);
+  if (first.current === null && loaded) first.current = target;
+  return target >= 0 && target === first.current;
 }
 
 // The same for a live screen's state (null while it loads).

@@ -63,7 +63,7 @@ describe('a full lobby', () => {
     expect(screen.queryByTestId('join-MATCH1')).toBeNull();
     expect(card.textContent).toContain('Watch');
     expect(screen.getByTestId('my-match-state-MATCH1').textContent).toBe(
-      'Full · Waiting for the host',
+      'Full\u00a0· Waiting for the host',
     );
   });
 

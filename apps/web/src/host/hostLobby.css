@@ -36,9 +36,8 @@
   padding-block: 0;
 }
 
-/* The controls stand close and the abort row is one line (the reason and the button side by side), so
-   the open console fits a short window with nothing scrolled but the players (owner decision of
-   2026-12-10); the .host-lobby prefix wins over the stack's own gap. */
+/* The controls stand close, so the open console fits a short window with nothing scrolled but the
+   players (owner decision of 2026-12-10); the .host-lobby prefix wins over the stack's own gap. */
 .host-lobby .host-lobby__controls {
   gap: var(--sk-space-1);
 }
@@ -59,14 +58,10 @@
   gap: var(--sk-space-1);
 }
 
-/* The reason field takes the row, "Abort match" under it. */
-.host-lobby__controls form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--sk-space-1);
-}
-
+/* The abort row is the wrapping row of ./AbortMatch: the reason and "Abort match" on one line
+   where both fit, else the button under the field (two columns that could not wrap put them over one
+   another at 320 px and a 32 px font; sweep of 2026-12-16). The field's least width is its row's. */
 .host-lobby__controls form .sk-input {
-  flex: none;
-  width: 100%;
+  flex-basis: 8rem !important;
+  min-width: 0;
 }

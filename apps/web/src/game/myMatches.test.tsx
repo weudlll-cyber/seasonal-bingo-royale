@@ -64,9 +64,11 @@ describe('my matches in the lobby (D39)', () => {
     serveMatch(matchSummary(), undefined, null, [slow, mine()]);
     await show(<Lobby />);
     const section = screen.getByTestId('my-matches');
-    expect(section.textContent).toContain("Slow royale · Asynchronous · Round 2 · you're through");
+    expect(section.textContent).toContain(
+      "Slow royale\u00a0· Asynchronous\u00a0· Round 2\u00a0· you're through",
+    );
     expect(screen.getByTestId('my-match-MINE01').textContent).toContain(
-      'Evening royale · Realtime · Waiting for the host',
+      'Evening royale\u00a0· Realtime\u00a0· Waiting for the host',
     );
     const open = screen.getByTestId('my-open-SLOW01');
     expect(open.getAttribute('href')).toBe('#/match/SLOW01');

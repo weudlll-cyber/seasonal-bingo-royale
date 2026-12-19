@@ -4,7 +4,7 @@
  * @brief  The players' list of an open match: it takes the height the screen leaves it.
  *
  * Responsibility: the box of ./PlayerPills (the pills' own look is ../game/game.css): a flex child
- *                 that may shrink to nothing and scrolls inside itself; the screens above it
+ *                 that may shrink to one row and scrolls inside itself; the screens above it
  *                 (the waiting room, the host's open console) fill the window below the top bar
  *                 and never scroll (owner decision of 2026-12-10).
  * Used by:        ./PlayerPills
@@ -12,12 +12,11 @@
  */
 
 /* On a desktop the open match's screens are one window high: the list takes what is left, never
-   less than one row of pills (two paddings and a line) and the sign's strip under it: since kit
-   v0.60.4 the strip is the box's own border, so a box any lower shows no row at all. */
+   less than one row of pills and the sign's strip under it (the kit's least rows,
+   ./PlayerPills). */
 :root[data-sk-view='desktop'] .waiting-players {
   flex: 1 1 0;
   align-content: flex-start;
-  min-height: calc(1.9rem + var(--sk-scroll-fade-height, 0px));
   overflow-y: auto;
 }
 

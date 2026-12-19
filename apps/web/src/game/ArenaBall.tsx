@@ -9,7 +9,8 @@
  *                 `under` below it there ("Last numbers"). How the newest draw arrives comes
  *                 from the screen (./useLanding): whether the machine plays it, how long until
  *                 the ball lands (the speed-window bar waits that long, then runs the whole
- *                 window, 01 §6, owner decision of 2026-12-07) and whether it has landed (the
+ *                 window, 01 §6, owner decision of 2026-12-07; a number that was already there
+ *                 when the screen first had the match has no bar, 2026-12-15) and whether it has landed (the
  *                 screen reader hears the number then). The gap to the next timed draw tells
  *                 the machine when to wind its drum up (./BallMachine). The flight and the bar
  *                 count from when the draw reached the page (./useStartedAt, 2026-12-08).
@@ -48,10 +49,17 @@ const machineClass = (beside: boolean): string =>
 const flightMark = (animate: boolean, landed: boolean): '' | undefined =>
   animate && !landed ? '' : undefined;
 
+// Whether the newest draw has a speed window to show: a number that was already there (a reload,
+// a late join) has none, the server's may be over (owner answer of 2026-12-15). The bar and the
+// drum's urgency follow the same answer.
+const windowOf = (showWindow: boolean, arrival: BallFeed['arrival']): boolean =>
+  showWindow && !arrival.known;
+
 export function ArenaBall(props: ArenaBallProps): ReactElement {
   const { match, ball, speedWindowMs, showWindow, roundOver, finished, beside = false } = props;
   const { arrival, draws } = ball;
   const playing = !roundOver && !finished;
+  const windowShown = windowOf(showWindow, arrival);
   // Neither a pause nor the end plays a draw: the ball stands at its final state.
   const animate = arrival.animate && playing;
   // The machine's flight counts from the draw's arrival, as the ball and its bar do.
@@ -63,7 +71,7 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
       <CurrentBall
         draws={draws}
         speedWindowMs={speedWindowMs}
-        showWindow={showWindow}
+        showWindow={windowShown}
         roundOver={roundOver}
         finished={finished}
         arrive={animate}
@@ -71,6 +79,7 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
         landed={arrival.landed}
         startAt={startAt}
         lateMs={arrival.lateMs}
+        afterFit={beside}
       />
     </div>
   );
@@ -87,9 +96,11 @@ export function ArenaBall(props: ArenaBallProps): ReactElement {
         // Beside the drawing the real ball makes the whole roll (./ballFlight.css): no small one.
         animate={animate && !beside}
         // The window closes its length after the landing; the next draw follows that close.
-        urgentMs={showWindow && playing ? arrival.ms + speedWindowMs : null}
+        urgentMs={windowShown && playing ? arrival.ms + speedWindowMs : null}
         // The drum winds up before the next timed draw; none comes after a round or the match.
         gapMs={playing ? shortestGapMs(match.settings, match.mode) : null}
+        // Beside the drawing is the wide, fitted screen; the phone's stacked arena has no fit.
+        afterFit={beside}
       />
       {beside ? (
         <div className="arena-machine-slot">

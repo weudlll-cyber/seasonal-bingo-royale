@@ -46,6 +46,7 @@ import type { TestersOnlyState } from '../website/testersOnlyState.js';
 import type { AccountFeed } from '../website/accountFeed.js';
 import type { Mailer } from '../auth/mailer.js';
 import { registerSessions, SESSION_COOKIE } from '../auth/sessionPlugin.js';
+import { matchRandomness } from '../config/devSeed.js';
 import { allowedOrigins, type Env } from '../config/env.js';
 import { liveSwitches, type Switches } from '../config/features.js';
 import { liveTechnical, sessionLengthsOf, type LiveTechnical } from '../config/technical.js';
@@ -107,6 +108,7 @@ const runtimeOptions = (
   live: { readonly settings: SettingsStore; readonly switches: () => Switches },
 ) => ({
   clock,
+  ...matchRandomness(env),
   onTapBatch: metrics.taps.batch,
   onAppend: metrics.taps.appended,
   league: () => ({

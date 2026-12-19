@@ -4,10 +4,11 @@
  * @brief  The way to the host console for the match's host on the player-side screens.
  *
  * Responsibility: when the server says the signed-in account hosts this match (`youHost`),
- *                 show "Host console" on a secondary button beside the title, which opens the
- *                 console in a new tab (D25), so a host who plays along keeps the player screen;
- *                 for everyone else nothing. One form for the wide and the stacked screens
- *                 (owner decisions of 2026-11-28 and 2026-11-30).
+ *                 show "Host console" on a secondary button beside the title (on a phone on a
+ *                 line under it, owner answer of 2026-12-15), which opens the console in a new
+ *                 tab (D25), so a host who plays along keeps the player screen; for everyone
+ *                 else nothing. One form for the wide and the stacked screens (owner decisions
+ *                 of 2026-11-28 and 2026-11-30).
  * Depends on:     react, ../shell/router, ./useLiveMatch (types)
  * Used by:        ./MatchScreen (the arena; not the waiting room), ./WideArena
  * Spec:           docs/spec/01-game-design.md §13

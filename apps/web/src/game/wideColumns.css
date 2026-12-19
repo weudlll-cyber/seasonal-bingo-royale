@@ -15,30 +15,9 @@
  */
 
 .arena.wide {
-  /* What the cards' column needs, from the cards' own cells (./wideCards.css): a watched card's
-     cell is its room or its number's share, five of them, the gaps and the padding; the pair side
-     by side; the own card as the single-card rule below has it; a followed card's columns are 1.6
-     cells wide. The columns below take these as their least width, so a larger fit makes the
-     cards larger and the column follows (the kit's fit stops where the width no longer fits). */
-  --watch-cell-size: max(
-    var(--watch-cell),
-    calc(
-      1.45 *
-        max(
-          var(--sk-floor-text),
-          min(var(--sk-fit-font-size-body), calc((var(--watch-cell) - var(--cell-ring)) / 1.45))
-        ) +
-        var(--cell-ring)
-    )
-  );
-  --watch-card-w: calc(5 * var(--watch-cell-size) + var(--card-pad) + 2 * var(--w-gap));
-  /* A card's least width is its width at the fit's cell size (--watch-card-w): the cells never lie
-     wider than the card (at a large fit a column of cards at the text floor's width held cells
-     of 38 px and 192 px of cells lay over the next card). The cards' grid places as many as the
-     column holds; the column and the card scale together, so the count does not swing with the fit. */
-  --watch-card-least: var(--watch-card-w);
-  --watch-pair-w: calc(2 * var(--watch-card-w) + var(--w-gap));
-  --watch-quad-w: calc(4 * var(--watch-card-w) + 3 * var(--w-gap));
+  /* What the column of a player's own or a followed card needs, from the card's cells
+     (./wideCards.css): the columns below take these as their least width, so a larger fit makes
+     the cards larger and the column follows. The four watched cards say their own width. */
   /* The pause's news column (the cut's notice, the recap card with its buttons) never narrower than
      this, so the cards' column, which grows up to four cards wide, takes only what is left. */
   --pause-news-w: calc(26 * var(--u));
@@ -53,17 +32,20 @@
    larger and the columns follow, never overflow): the left column's patterns are one row each
    (their least width is the row's: ./wideBase.css, the pattern rows), the standings never
    narrower than their widest row (rows never wrap), the cards' column never narrower than its
-   cards (--watch-pair-w and the others above: given, never read from the cards, whose box
-   contains its width (./arena.css), so fit-content() saw no content and made the column 0 px
-   wide, CI realGame on 4181c79). */
-/* The watched cards' column: two cards wide at least, four wide at most. Where the free width
-   reaches four, the cards stand in one row (a container query, ./wideCards.css): half as high, so the four stay in
-   sight on a low window (owner decision of 2026-12-10). The column's own width does not depend
-   on how many stand in a row. */
+   cards. The own and the followed card's column take --own-card-w and --follow-card-w (given,
+   never read from the cards, whose box contains its width (./arena.css), so fit-content() saw
+   no content and made the column 0 px wide, CI realGame on 4181c79). */
+/* The watched cards' column is as wide as its cards: at least one pair, four across where the
+   free width holds them (half as high, so they stay in sight on a low window). Its box does not
+   contain its width, so the grid reads the cards themselves. */
+.arena.wide .arena-cards:has(> .watch-cards:not(.is-following)) {
+  container-type: normal;
+}
+
 .wide-grid--round {
   grid-template-columns:
     minmax(min-content, 0.8fr)
-    minmax(var(--watch-pair-w), var(--watch-quad-w))
+    minmax(min-content, max-content)
     minmax(min-content, 1fr);
 }
 
@@ -122,7 +104,7 @@
 .wide-grid--pause {
   grid-template-columns:
     minmax(min-content, var(--pause-news-w))
-    minmax(var(--watch-pair-w), 1fr)
+    minmax(min-content, 1fr)
     minmax(min-content, max-content);
 }
 
@@ -133,6 +115,16 @@
     minmax(min-content, 1fr);
 }
 
+/* The watched cards' column takes its width first (two cards with one-line heads where the screen
+   has the room), "Top of the round" the rest, never under its content: ten characters of a name
+   (./widePanels.css). One rule for every window (owner decision of 2026-12-17). */
+.wide-grid--pause:has(.watch-cards:not(.is-following)) {
+  grid-template-columns:
+    minmax(min-content, 1fr)
+    minmax(min-content, max-content)
+    minmax(min-content, max-content);
+}
+
 .wide-grid--pause:has(.watch-cards.is-following) {
   grid-template-columns:
     minmax(min-content, 1.05fr)
@@ -140,10 +132,8 @@
     minmax(min-content, 1fr);
 }
 
-/* The result: the three buttons stand in one row, which is the left column's least width (the
-   other texts of the column wrap); the own card's column is as wide as the card. The left column
-   also holds the placements list, whose widest row ("out in cut 2 · 120 pts") a scroll box's
-   own width does not count into the track, so the share is the larger one (1.7fr, 2026-12-10). */
+/* The result: the own card's column is as wide as the card. The left column holds
+   the placements list, whose widest row ("out in cut 2 · 120 pts") a scroll box's own width does not count into the track, so the share is the larger one (1.7fr, 2026-12-10). */
 .wide-grid--result {
   grid-template-columns:
     minmax(min-content, 1.7fr)
@@ -155,11 +145,14 @@
   grid-template-columns: minmax(min-content, 1.3fr) minmax(0, 1.1fr);
 }
 
-.wide-grid--result .end-actions {
-  flex-wrap: nowrap;
-  /* The row counts with its full width: a flex row of unshrinking buttons that may wrap inside
-     lets the column shrink to their longest words (the live "Join the call" made it 50 px short). */
-  width: max-content;
+/* A result without an own card (a spectator, the host's console) has the rules line and the buttons
+   in its right column, which is free (./ResultSide): they stand in a stack there, the buttons
+   wrapping as a row where the column is narrow (a player's buttons stand in that column too,
+   ./WideArena), and the left column holds the list. */
+.result-side {
+  display: grid;
+  gap: var(--sk-space-1);
+  min-width: 0;
 }
 
 /* The console: the draw machine and the patterns reached (two columns) take more than the host's

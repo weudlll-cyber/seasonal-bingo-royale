@@ -13,7 +13,9 @@
  *                 run what it was mounted with, each within 100 ms; that is the speed window, 3 s,
  *                 less at most 500 ms for a draw that reached the page late (the bar then ends
  *                 with the server's window; owner decisions of 2026-12-07 and 2026-12-08). The measured
- *                 times are written to the report. Match aborted, accounts removed. Chromium only.
+ *                 times are written to the report. After the last draw a reload shows no bar for the
+ *                 number that was already there (owner answer of 2026-12-15). Match aborted,
+ *                 accounts removed. Chromium only.
  * Depends on:     @playwright/test, @sbr/contracts, ./websiteStack, ./acceptance/websiteSweep
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
@@ -206,6 +208,12 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
     const log = await barLog(player);
     expect(log).toHaveLength(DRAWS);
     for (const e of log) checkTimes(e);
+    // Owner answer of 2026-12-15: a number that was already there when the page loaded (a reload,
+    // a late join) shows no bar, although the match is still on.
+    await player.reload();
+    await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
+    await expect(player.getByTestId('current-ball')).toBeVisible();
+    await expect(player.locator('.window-bar')).toHaveCount(0);
   } finally {
     const match = await host.request.get(`${stack.origin}${BASE}/api/v1/matches/${code}`);
     const { status } = (await match.json()) as { status: string };

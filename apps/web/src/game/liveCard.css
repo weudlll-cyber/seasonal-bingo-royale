@@ -7,7 +7,8 @@
  *                 ../components/OwnerCard, and the watched cards, ./watch.css): cells grow
  *                 with the kit's lead text size, never under the kit's 44 px target, numbers
  *                 never under the kit's text floor (K155 of 2026-12-08: no window or box
- *                 measure of the game's own). The wide page sizes its cells from the kit's fit
+ *                 measure of the game's own). Where five cells are wider than the card, they
+ *                 share its width. The wide page sizes its cells from the kit's fit
  *                 (./wideCards.css).
  *                 Colours and sizes from @sbr/ui tokens.
  * Used by:        ./arena.css (@import)
@@ -23,9 +24,8 @@
 }
 
 /* The own card's cell, shared with a followed card (./watch.css): 2.2 of the kit's lead size,
-   which grows with the window and the font, and never under the kit's 44 px target. Five
-   cells, their gaps and the padding stay inside a 360 px phone up to a 24 px font; a larger
-   font is a kit wish (a fit by width, docs/MORNING.md). */
+   which grows with the window and the font, and never under the kit's 44 px target. Where five
+   cells are wider than the card, they share its width (below). */
 .live-card {
   --own-cell-size: max(var(--sk-floor-target), calc(2.2 * var(--sk-font-size-lead)));
   --card-padding: var(--sk-space-2);
@@ -53,6 +53,31 @@
 
 .live-card > div {
   gap: 6px !important;
+}
+
+/* The player's five cells share the card's own width: a cell has its usual size where five of
+   them fit and narrows with the card where they do not (at a 32 px root font five cells of 2.2
+   lead sizes were wider than a 390 px phone; sweep of 2026-12-16). No window or box measure: the
+   grid's own tracks do it. */
+.arena:not(.wide) .own-cards .live-card {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+
+  /* The arena's card has no surface (./arenaCards.css): at its sides the padding only took
+     width from the cells. */
+  padding-inline: 0;
+}
+
+.arena:not(.wide) .own-cards .live-card > div {
+  grid-template-columns: repeat(5, minmax(0, var(--cell-size))) !important;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.arena:not(.wide) .own-cards .live-card [data-marked] {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
 }
 
 /* A season cell holds its number above its icon: where the two do not fit (a large font), the
