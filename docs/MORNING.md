@@ -1,5 +1,85 @@
 # Morning sheet
 
+## Order of 2026-12-19: scrolling lists, the owner's finding (kit measurement, nothing built)
+
+Pictures and frames: `sbr-review\play-latest\pictures\`, prefix `scroll_` (a wheel step, one frame every 50 ms for 1 s, per
+list and window; `scroll_lobby_stuck_1280x630.png`, `scroll_phone_stuck_player.png`), the per-frame logs in
+`sbr-review\play-latest\scroll-data\`. Branch `fix/owner-answers-2026-12-15`, commit `7799139` (kit v0.66.6), draft PR #105, not
+merged. No game code changed: every cause below lies in the kit's scroll box with whole rows (`ScrollBox wholeRows`,
+`watchWholeRows`), so there is no "after" and no `v0667_` picture (rule B).
+
+**Measured** (held matches; wheel = mouse wheel in steps of 60 or 100 px, drag = the scrollbar thumb, every animation frame logged)
+
+- Standings (player round `NXYP5J` with the pinned own row, spectator round `N9V85J`, between rounds `XS4M8M`, host console
+  `N9V85J`) at 1280x630 and 1279x663: a wheel step moves the list 60 to 89 px in 60 to 260 ms with no jump against the
+  scroll and no step beyond it; the lowest row is painted in the frame the scroll stops or before it (never later) in
+  every wheel run that reaches the end.
+- Where the list settles at its end, the kit's pass moves it again: player round, 1279x663, the box is lowered
+  254.33 to 250.14 px at the end of a wheel run (273 ms) and of a drag (1289 ms), the rows move 6.3 px (29.4 px against
+  23.1 expected) and 4.2 px (-25.7 against -29.9); on a drag to the end the list moves back 34 px in 1 frame (host console,
+  1280x630), 56 px in 2 frames (host console, 1279x663: 197 to 175, 232 to 198) and 42 px in 2 frames (result of the host,
+  1279x663: 235 to 214, 227 to 206). One frame with
+  a row hidden (`visibility: hidden` by the kit's hold) after a drag: player round 1280x630 and 1279x663 1 frame each,
+  host console 1280x630 1 and 1279x663 2, result of the host 1280x630 1, result of a player (22 rows) 1280x630 and 1279x663 1.
+- Result of a watcher (`DNSA9S` as member 1002, "Final placement", `.sk-scroll-box.final-list`) at 1279x663 at 1.5: five wheel
+  steps of 100 px swing the list for 2.1 s (below, point 1). 1280x630 does not.
+- The lobby at 1280x630 (50 matches, two columns): the wheel stops short of the end (below, point 2).
+- The phone, 390x844 at 2 (the page's own box `.sk-docked-main`): the wheel stops at 700 of 790 (below, point 3).
+
+### Cause, and why it is not Bingo's
+
+Bingo runs nothing on a scroll: no scroll listener, no `scrollTop` write for these lists, no transition on rows (grep over
+`apps/web/src`: only `DrawTicker`, which is not a list here, writes a `scrollTop`). During the swing of point 1 the inline
+styles of `.arena`, of `.final-slot` and of the root do not change (read every frame), so no refit runs. These did not
+change it: `.final-slot` `min-height: 0`, the box's floor off, `--fit: 1`, a fixed slot height, `overflow-anchor: none`, a
+sibling after the box (so the box no longer ends its parent and the cut leaves the strip), smooth scrolling off in the
+browser, a device ratio of 1 or 2. The kit's plan alone (`planRows` on the rows read from the page, eight passes from each
+start) settles at a row start (40.5, 71.7, 103.1 px) from every start; the swing is the passes' repetition. Bingo marks
+its group label `data-sk-row="head"` (`RankRow.tsx:166`) and uses `ScrollBox` as the kit asks, so this is no wrong use of
+the part. A page with only the kit's `watchMore` and `watchWholeRows` and the same row heights did not swing, so the kit
+planner needs Bingo's page to see it (point 1 of the block).
+
+### For the kit planner
+
+```text
+From Seasonal Bingo Royale, branch fix/owner-answers-2026-12-15, commit 7799139, on seasonal-kit v0.66.6 (2026-12-19).
+Owner's finding: when a list is scrolled, the lowest row appears late and the list jumps instead of moving evenly.
+
+1. The list swings for 2.1 s after five wheel steps and stops in the middle.
+   Screen: result of a watcher (match DNSA9S as member 1002), "Final placement", ScrollBox className="final-list" wholeRows,
+   13 rows (12 rows 27.45 px, one li data-sk-row="head" 17.09 px, gap 4 px), box 393.63 px high, strip 22 px, content 443 px.
+   Window 1279x663 at 1.5 (the same at ratio 1 and 2). 1280x630 does not swing.
+   Five wheel steps of 100 px, 70 ms apart, then nothing. scrollTop per frame: 71 61 40 80 103 93 72 62 40 80 102 92 72 62
+   40 80 102 92 72 62 51 61 40 80 103 93 71 61 40 80 103 93 ... (20 frames backwards, 302 px; the last at 40 of 80). clientHeight
+   372 363 340 371 in the same cycle, the cut (--sk-scroll-cut, in the bottom border because the box ends its parent)
+   0.96 9.98 32.73 1.03, and each cycle 0.07 px more than the one before (1.03, 1.10, 1.17, 1.24). scrollHeight stays 443.
+   The plan alone (planRows on these rows) has fixed points at 40.5, 71.7 and 103.1; a page with the kit's watchMore and
+   watchWholeRows, a box of the same size and rows of the same heights, and nothing of Bingo, does not swing (header
+   heights 22 to 50 px tried), so the cause needs Bingo's page: open the held match above at this window.
+   Frames (log per animation frame): sbr-review\play-latest\scroll-data\scroll_result_watched_b_sk_scroll_box0_wheelrun.json.
+   Asked: a pass that runs at the end of the kit's own scrollTop write (scrollend of a programmatic scroll) must not
+   start another one while the position is a plan position already.
+
+2. The wheel stops 551 px before the end of the list, and a blank band stands under one row.
+   Screen: the lobby, ScrollBox data-testid="lobby-scroll" wholeRows leastRows={2}, 50 matches in two columns.
+   Window 1280x630 at 1.5. Wheel, 100 px a step: scrollTop 2154 of 2705 and no further for 60 steps (6 s). There the
+   rows are 115.6 px and 177.9 px high, 8 px apart; the view is 299 px, 115.6 + 8 + 177.9 = 301.5, so the plan keeps one
+   row: cut 183.88 px, in the bottom border (205 px), clientHeight 116, a blank band of that height under the row.
+   With the pointer over the band the wheel does nothing (the element at the pointer is the box itself); with the pointer
+   over the padding box the list goes on to 2650 of 2650, and scrollBy works too. Picture scroll_lobby_stuck_1280x630.png.
+   Asked: the cut of the strip variant (box ends its parent) should not leave a band that takes the wheel but does not
+   scroll; or no cut larger than one row of the box's own height.
+
+3. The phone's page stops 90 px before its end.
+   Screen: the match, player round (held match NXYP5J as member 1001), the page's own box .sk-docked-main, 390x844 at 2.
+   Wheel, 100 px a step: scrollTop 700 of 790 and no further for 20 steps; the own row #11 is half cut at the foot with
+   "More below" under it (picture scroll_phone_stuck_player.png). scrollTop = 790 by script is kept (clientHeight 557, border 22 px).
+
+4. At the end of a scroll the pass moves the list once more (4 to 6 px, up to 56 px after a drag), and holds back rows
+   for one frame: numbers in the list above; screens: standings of the player round at 1279x663 (box 254.33 to 250.14 px),
+   host console at 1280x630 and 1279x663 (drag, 232 to 198), result of the host at 1279x663 (drag, 235 to 214).
+```
+
 ## Order of 2026-12-18: kit v0.66.4 (with v0.66.1, v0.66.2 and v0.66.3)
 
 Pictures: `sbr-review\play-latest\pictures\`, prefix `v0664_`, and `v0665_` for the lobby, the waiting room and the host's matches (every earlier picture of those deleted first). Draft PR #105, not
