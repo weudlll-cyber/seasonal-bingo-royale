@@ -1,5 +1,21 @@
 # Morning sheet
 
+## Order of 2026-12-21: kit v0.66.8, the scroll measurement repeated (no kit finding left)
+
+Branch `fix/owner-answers-2026-12-15`, commit `64bf19e` (kit v0.66.8, tag commit `63b34a7`), draft PR #105, not merged. No game
+code changed. Frames: `sbr-review\play-latest\pictures\`, prefix `v0668_scroll_` (one wheel step, a frame every 50 ms for 1 s);
+per-frame logs in `sbr-review\play-latest\scroll-data\`. The same tool as on 2026-12-19, every animation frame logged.
+
+| Fault                                                        | DNSA9S as 1002, "Final placement", 1279x663@1.5                          | NXYP5J as 1001, player round, page box, 390x844 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------- |
+| Swing (was 2.1 s, 20 backward frames, 302 px)                | none: box height constant, 0 backward frames in wheel, run and drag      | not seen before, none now                       |
+| Stop before the end (was: phone 700/790)                     | reaches 71/71 by wheel and by scrollbar drag                             | reaches 790/790 by wheel run                    |
+| Move after the user stops (was 4-6 px settle, 21-56 px back) | 0.00 px row shift, 0.00 px box height change after the last scroll frame | 0.00 px, 0.00 px                                |
+| Row hidden for a frame (was 1-2 frames)                      | 0 frames                                                                 | 0 frames                                        |
+
+A scrollbar drag is measured on the first screen only: the phone window has no scrollbar. No fault remains, so there is no
+kit finding (rule B) and nothing was built in the game.
+
 ## Order of 2026-12-19: scrolling lists, the owner's finding (kit measurement, nothing built)
 
 Pictures and frames: `sbr-review\play-latest\pictures\`, prefix `scroll_` (a wheel step, one frame every 50 ms for 1 s, per
