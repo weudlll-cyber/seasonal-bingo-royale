@@ -8,6 +8,7 @@
  * Spec:           docs/concepts/played-match.md
  */
 import { act, cleanup, render, screen } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RankRow } from '../components/RankRow.js';
@@ -228,6 +229,26 @@ describe('a standings row that moved up', () => {
     });
     expect(marked(row())).toBe(false);
     vi.useRealTimers();
+  });
+
+  // The slide starts with the class `is-moved`; a mark that came one effect later left a frame of
+  // sliding rows that the played match took for rows at rest (run of 2026-12-22, 80 s).
+  it('carries the mark in the very render that gives it the slide', () => {
+    const html = renderToStaticMarkup(
+      <ol>
+        <RankRow
+          rank={2}
+          name="Ann"
+          note="10 pts"
+          seasons={null}
+          own={false}
+          out={false}
+          attrs={{}}
+          moved
+        />
+      </ol>,
+    );
+    expect(html).toContain('data-sk-motion');
   });
 });
 
