@@ -1,5 +1,64 @@
 # Morning sheet
 
+## Pre-test round of 2026-12-22 (kit v0.66.10, then frozen)
+
+Branch `fix/owner-answers-2026-12-15`, kit v0.66.10 from `c237c6d`, own fix in `1e91222`, draft PR #105, not merged. Pictures in
+`sbr-review\play-latest\pictures\`, prefix `pre_` (`pre_review_<screen>_<window>.png`: Bingo's review command over all 11
+screens at the three windows, website mode with the docked chat strip, 30 players, titles of 60 letters, names of 24;
+`pre_play_<phase>_<role>_<window>_<when>_<time>.jpg`: the played match's stills; `pre_scroll_*`: the scroll check). Every
+review picture and the played match's host and player stills (lobby, end of round 1 with the cut, round 2, result) were
+looked at in full size.
+
+**Scroll check (v0.66.10), DNSA9S as 1002 "Final placement" 1279x663@1.5 and NXYP5J as 1001 player round 390x844:** wheel,
+wheel run and (first screen) scrollbar drag, every animation frame logged: no swing, every list reaches its end (71 of 71, 790
+of 790), 0.00 px row shift and 0.00 px box change after the last scroll frame, 0 backward frames, 0 hidden rows. As on v0.66.8.
+
+**Fixed in Bingo's own code**
+
+- Played match, spectator 1280x630@1.5, 80 s, 4 findings "rows over each other" (two pairs of standings rows) taken in the
+  middle of a slide and not marked as moving. Cause: the slide starts with the class `is-moved`; `data-sk-motion` came one
+  effect later (`useRising`, `RankRow.tsx`, since `d95476c`). The mark is now derived in the render; a timer only ends it. Test
+  `motionMarks.test.tsx` "carries the mark in the very render that gives it the slide" failed first.
+
+**Kit findings (rule B; nothing built around them)**
+
+1. Screen `result_player`, window 1280x630@1.5 (a), branch `fix/owner-answers-2026-12-15`, commit `c237c6d` (kit v0.66.10), and
+   the played match's host standings at the end of round 1 and the host result at the same window (`pre_play_qualification_host_…1280x630…`,
+   `pre_play_result_host_…1280x630…`): the whole-rows cut does not count the room of the pinned own row. On the player's
+   result the 9 rows are whole and row #10 stands half (25 of 50 px) above the pinned #30 row, the other half under it; in the two host
+   screens row #10 lies wholly behind the pin. On v0.66.8 the same player screen showed nine whole rows, the pin, and a blank
+   band of about 70 px under it (`review-668`, same fixture), so the half row is new with v0.66.9 or v0.66.10 (the end of the
+   band; probably `bandFits`, K205 and K206). `dist/leastRows.js` counts the pin's room (`pin.room`); `dist/wholeRows*.js` has no reference to
+   `own-pin`. At 1279x663 the same list stops after a whole row, so it is the height that decides.
+2. Screen `lobby`, window 1280x630@1.5 (a), same branch and commit, also on v0.66.8: with four "My matches" rows the kit writes
+   `min-height: 67.3047px` inline on each row (`box-sizing: border-box; min-height: 67.3047px`, `wholeRowsRoom.js` `set`),
+   which is 24 px in Bingo's CSS (`lobbyWide.css:46-52`). The four rows stand 67 to 69 px high (section 303 of a 317 px box), the heading "My
+   matches" (line height 24 px) no longer stands on the first row's line, and the first card is not in sight ("More below"). At
+   1279x663 the rows are 26 to 28 px. Question for the owner: is a row stretched to fill the band under the last whole row meant?
+
+**Table of every screen and window** (review pictures; v0.66.8 only for the two it differs on)
+
+| Screen            | 1280x630@1.5                         | 1279x663@1.5 | 390x844                                          |
+| ----------------- | ------------------------------------ | ------------ | ------------------------------------------------ |
+| `waiting_room`    | clean (STAYED)                       | clean        | clean                                            |
+| `lobby`           | kit finding 2 (STAYED since v0.66.8) | clean        | clean                                            |
+| `player_round`    | clean                                | clean        | clean                                            |
+| `host_running`    | clean                                | clean        | clean                                            |
+| `phone_standings` | not a window of this screen          | not a window | own row half under "More below" (allowed)        |
+| `spectator_round` | clean                                | clean        | "Patterns" row half under "More below" (allowed) |
+| `between_rounds`  | clean                                | clean        | clean                                            |
+| `cut_card`        | clean                                | clean        | clean                                            |
+| `result_player`   | kit finding 1 (NEW with v0.66.9/10)  | clean        | clean                                            |
+| `result_watcher`  | clean                                | clean        | clean                                            |
+| `result_host`     | clean                                | clean        | clean                                            |
+
+**Played match** (one, 10:05 of play, v0.66.10, all four roles at the three windows, 149 findings: 43 at rest, 106 while
+something moved): no earlier run of this branch was left for `sk-play` to compare with ("There is none"), so the table is
+against the kinds of run 5 below. At rest: 4 overlaps (fixed above), 13 small targets (24 to 26 px links in the pinned row and
+the final rows: STAYED, the kind "links and name buttons 24 px high"), 26 scrollbars (the waiting list, ranked lists, the final
+placement and the phone's page: STAYED, allowed), cut 0, sign 0, text size 0 (STAYED). The 106 while moving are shown to the
+owner and not counted. GONE: nothing named. NEW: only the four overlaps, caused by `d95476c`'s mark and now reworked.
+
 ## Order of 2026-12-21: kit v0.66.8, the scroll measurement repeated (no kit finding left)
 
 Branch `fix/owner-answers-2026-12-15`, commit `64bf19e` (kit v0.66.8, tag commit `63b34a7`), draft PR #105, not merged. No game
