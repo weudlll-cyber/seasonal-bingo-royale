@@ -22,6 +22,8 @@ describe("the sweep's fixed data", () => {
   it('has every title at the longest a title may be, each different', async () => {
     const titles = Object.values((await data()).TITLES);
     for (const title of titles) expect(title).toHaveLength(LIMITS.titleMaxLength);
+    // A title is a whole sentence: the pictures must not show a word cut off by the data itself.
+    for (const title of titles) expect(title).toMatch(/\.$/u);
     expect(new Set(titles).size).toBe(titles.length);
   });
 

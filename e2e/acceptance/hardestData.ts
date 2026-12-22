@@ -3,7 +3,7 @@
  * @module e2e/acceptance
  * @brief  The sweep's fixed data: the hardest there is (owner decision of 2026-12-17).
  *
- * Responsibility: every title as long as a title may be (60), every website member's name as long as
+ * Responsibility: every title as long as a title may be (60) and a whole sentence (no word cut by the data), every website member's name as long as
  *                 a display name may be (24) with all three Discord steps in the header (`STEPS`), so two
  *                 nights' looks compare the same, worst content.
  *                 A case the nightly random match finds is added here; the set stays small. Checked
@@ -13,11 +13,11 @@
  */
 export const TITLES = {
   audit: 'Fit audit: the longest title a match of this kind may carry.',
-  second: 'Sweep second: the longest title a match of this kind may car',
-  classic: 'Fit audit classic: the longest title a match of this kind ma',
-  royale: 'Sweep royale: the longest title a match of this kind may car',
-  webClassic: 'Sweep classic: the longest title a match of this kind may ca',
-  divider: 'Sweep divider: the longest title a match of this kind may ca',
+  second: 'Sweep second: the longest title a match of this kind may do.',
+  classic: 'Fit audit classic: the longest title a match may carry here.',
+  royale: 'Sweep royale: the longest title a match of this kind may be.',
+  webClassic: 'Sweep classic: the longest title any match of this kind has.',
+  divider: 'Sweep divider: the longest title this kind of match may own.',
 } as const;
 
 // The header's worst case: all three of a member's Discord steps.
