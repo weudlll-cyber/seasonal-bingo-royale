@@ -485,7 +485,7 @@ After the owner's look, Bingo planning drafted every screen in the owner's windo
 | G7 the host's controls never covered                   | `host/WideConsole.tsx` (their own column)                               |
 | S1 lobby                                               | `game/Lobby.tsx`, `MyMatches.tsx`, `lobbyWide.css`                      |
 | S2, S3 round                                           | `game/WideArena.tsx`, `WideBall.tsx`, `components/OwnerStatusPanel.tsx` |
-| S4 between rounds                                      | `game/WideArena.tsx`, `Interlude.tsx`, `FittedNames.tsx`                |
+| S4 between rounds                                      | `game/WideArena.tsx`, `Interlude.tsx`, `InterludeCards.tsx`             |
 | S5 result                                              | `game/WideArena.tsx`, `components/FinalPlacement.tsx`                   |
 | S6 host console                                        | `host/WideConsole.tsx`                                                  |
 

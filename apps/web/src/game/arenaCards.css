@@ -234,7 +234,15 @@
   border-radius: 50%;
 }
 
-/* A phone's watched cell is 28 px: at 0.32 the badge ended level with the digits' top and, with
+/* The badge stands 0.07 of a cell above its cell, so a watched card's head leaves that room over
+   the first row: every row's badge is placed alike. Moving or shrinking the first row's badge
+   instead put it over the head's "#1" or over a number (2026-12-16). The 0.1em more: the name's
+   box reaches that far below its line (./watch.css). */
+.arena-look .watch-card .watch-head {
+  margin-block-end: calc(0.07 * var(--cell-size, 2.6rem) + 0.1em);
+}
+
+/* A phone's watched cell is small (24 px): at 0.32 the badge ended level with the digits' top and, with
    another system's font, over it (e2e/seasonIcons at 390x844 on CI, 2026-12-15). */
 :root[data-sk-view='phone'] .arena-look .live-card .cell-season-badge {
   width: calc(0.28 * var(--cell-size, 2.6rem));

@@ -1,5 +1,925 @@
 # Morning sheet
 
+## Unfreeze of 2026-12-22: titles, the swapping watched cards, the "More below" sign
+
+Branch `fix/owner-answers-2026-12-15`, draft PR #105, not merged. Pictures in `sbr-review\play-latest\pictures\`, prefix `pre2_`.
+
+**Fixed in Bingo's own code**
+
+- Long match titles "cut mid-word" (lobby "My matches", result header, `pre_review_lobby_a.png`, `pre_review_result_player_a.png`):
+  no CSS clipped them. Cause: the fixed data itself, `e2e/acceptance/hardestData.ts`, held titles sliced at 60 characters in the middle
+  of a word ("may car", "may ca", "kind ma"). Not a repair of a rule, so no earlier repair of a spot exists (git history of the
+  data file: made for the owner's decision of 2026-12-17). The six titles are now whole sentences of exactly 60 characters, and
+  `sweepData.test.ts` requires each to end in a full stop (failed first). The pictures show the title whole with a gap before
+  the next text, at 1280x630@1.5, 1279x663@1.5 and 390x844 (`pre2_review_lobby_*`, `pre2_review_result_player_*`, all six looked at
+  in full size: the lobby's rows and the result header show the title whole; on the phone the title wraps).
+- Watched cards (owner order, played match 390x844, spectator, qualification, 207 s, `coveredParts`: the figure of
+  `watch-card-Demo_Philomena_Quillfeld` over the name of `watch-card-Demo_Guinevere_Fernleigh`): both cards of a swap travelled straight through each other
+  (`useGlide`), so a figure had to lie over the neighbour for part of the move. History: the glide was repaired for a changed
+  box (28b0443, 575c851, 8ffdaab; docs/notes/watched-cards-history.md); this case is the travel itself, never repaired.
+  Rework at the cause: the hook is now `useSettle` (opacity only, no travel): a moved card fades in at its new place, marked
+  `data-sk-motion` while it does. Test `motionMarks.test.tsx` "fade in at their new places and never travel across a neighbour" failed first.
+  Checked in a real spectator page (a 30-bot royale in its own database, numbers drawn until the top four swapped four times) at
+  390x844, 1280x630@1.5 and 1279x663@1.5: every animation frame compared the four card boxes, 0 frames with two cards over each other
+  (62, 48 and 46 frames carried the motion mark); frames of the fade in `pre2_watch_<window>_0.png` and `_rest.png`, looked at in full size:
+  the card stands in its slot at a low opacity, nothing lies over a neighbour. The earlier travel is gone; a reorder is now a fade, which
+  the owner may reverse by decision (the glide of 2026-12-07 cannot keep the two cards apart in a swap).
+
+**Owner decisions of the same day (addendum)**
+
+- Overlaps of sliding standings rows: not a fault (the opaque sliding row, 2026-12-14). Small targets of 24 px: not a fault for this
+  release; the open item "larger tap targets for names on the phone" is in docs/BACKLOG.md.
+
+**Kit finding (rule B; nothing built around it)**
+
+- The "More below" sign changes the standings' height (`signJumps`, window 390x844, branch `fix/owner-answers-2026-12-15`, commit
+  `c237c6d` (kit v0.66.10); played match of the pre-test round): spectator, qualification, 80 s: `[standings] ol.sk-scroll-box.rank-list`
+  1123 px with the sign as it is, 1101 px with it flipped; player, elimination, 325 s: 1097 px against 1075 px. The sign is the kit's.
+
+## Pre-test round of 2026-12-22 (kit v0.66.10, then frozen)
+
+Branch `fix/owner-answers-2026-12-15`, kit v0.66.10 from `c237c6d`, own fix in `1e91222`, draft PR #105, not merged. Pictures in
+`sbr-review\play-latest\pictures\`, prefix `pre_` (`pre_review_<screen>_<window>.png`: Bingo's review command over all 11
+screens at the three windows, website mode with the docked chat strip, 30 players, titles of 60 letters, names of 24;
+`pre_play_<phase>_<role>_<window>_<when>_<time>.jpg`: the played match's stills; `pre_scroll_*`: the scroll check). Every
+review picture and the played match's host and player stills (lobby, end of round 1 with the cut, round 2, result) were
+looked at in full size.
+
+**Scroll check (v0.66.10), DNSA9S as 1002 "Final placement" 1279x663@1.5 and NXYP5J as 1001 player round 390x844:** wheel,
+wheel run and (first screen) scrollbar drag, every animation frame logged: no swing, every list reaches its end (71 of 71, 790
+of 790), 0.00 px row shift and 0.00 px box change after the last scroll frame, 0 backward frames, 0 hidden rows. As on v0.66.8.
+
+**Fixed in Bingo's own code**
+
+- Played match, spectator 1280x630@1.5, 80 s, 4 findings "rows over each other" (two pairs of standings rows) taken in the
+  middle of a slide and not marked as moving. Cause: the slide starts with the class `is-moved`; `data-sk-motion` came one
+  effect later (`useRising`, `RankRow.tsx`, since `d95476c`). The mark is now derived in the render; a timer only ends it. Test
+  `motionMarks.test.tsx` "carries the mark in the very render that gives it the slide" failed first.
+
+**Kit findings (rule B; nothing built around them)**
+
+1. Screen `result_player`, window 1280x630@1.5 (a), branch `fix/owner-answers-2026-12-15`, commit `c237c6d` (kit v0.66.10), and
+   the played match's host standings at the end of round 1 and the host result at the same window (`pre_play_qualification_host_…1280x630…`,
+   `pre_play_result_host_…1280x630…`): the whole-rows cut does not count the room of the pinned own row. On the player's
+   result the 9 rows are whole and row #10 stands half (25 of 50 px) above the pinned #30 row, the other half under it; in the two host
+   screens row #10 lies wholly behind the pin. On v0.66.8 the same player screen showed nine whole rows, the pin, and a blank
+   band of about 70 px under it (`review-668`, same fixture), so the half row is new with v0.66.9 or v0.66.10 (the end of the
+   band; probably `bandFits`, K205 and K206). `dist/leastRows.js` counts the pin's room (`pin.room`); `dist/wholeRows*.js` has no reference to
+   `own-pin`. At 1279x663 the same list stops after a whole row, so it is the height that decides.
+2. Screen `lobby`, window 1280x630@1.5 (a), same branch and commit, also on v0.66.8: with four "My matches" rows the kit writes
+   `min-height: 67.3047px` inline on each row (`box-sizing: border-box; min-height: 67.3047px`, `wholeRowsRoom.js` `set`),
+   which is 24 px in Bingo's CSS (`lobbyWide.css:46-52`). The four rows stand 67 to 69 px high (section 303 of a 317 px box), the heading "My
+   matches" (line height 24 px) no longer stands on the first row's line, and the first card is not in sight ("More below"). At
+   1279x663 the rows are 26 to 28 px. Question for the owner: is a row stretched to fill the band under the last whole row meant?
+
+**Table of every screen and window** (review pictures; v0.66.8 only for the two it differs on)
+
+| Screen            | 1280x630@1.5                         | 1279x663@1.5 | 390x844                                          |
+| ----------------- | ------------------------------------ | ------------ | ------------------------------------------------ |
+| `waiting_room`    | clean (STAYED)                       | clean        | clean                                            |
+| `lobby`           | kit finding 2 (STAYED since v0.66.8) | clean        | clean                                            |
+| `player_round`    | clean                                | clean        | clean                                            |
+| `host_running`    | clean                                | clean        | clean                                            |
+| `phone_standings` | not a window of this screen          | not a window | own row half under "More below" (allowed)        |
+| `spectator_round` | clean                                | clean        | "Patterns" row half under "More below" (allowed) |
+| `between_rounds`  | clean                                | clean        | clean                                            |
+| `cut_card`        | clean                                | clean        | clean                                            |
+| `result_player`   | kit finding 1 (NEW with v0.66.9/10)  | clean        | clean                                            |
+| `result_watcher`  | clean                                | clean        | clean                                            |
+| `result_host`     | clean                                | clean        | clean                                            |
+
+**Played match** (one, 10:05 of play, v0.66.10, all four roles at the three windows, 149 findings: 43 at rest, 106 while
+something moved): no earlier run of this branch was left for `sk-play` to compare with ("There is none"), so the table is
+against the kinds of run 5 below. At rest: 4 overlaps (fixed above), 13 small targets (24 to 26 px links in the pinned row and
+the final rows: STAYED, the kind "links and name buttons 24 px high"), 26 scrollbars (the waiting list, ranked lists, the final
+placement and the phone's page: STAYED, allowed), cut 0, sign 0, text size 0 (STAYED). The 106 while moving are shown to the
+owner and not counted. GONE: nothing named. NEW: only the four overlaps, caused by `d95476c`'s mark and now reworked.
+
+## Order of 2026-12-21: kit v0.66.8, the scroll measurement repeated (no kit finding left)
+
+Branch `fix/owner-answers-2026-12-15`, commit `64bf19e` (kit v0.66.8, tag commit `63b34a7`), draft PR #105, not merged. No game
+code changed. Frames: `sbr-review\play-latest\pictures\`, prefix `v0668_scroll_` (one wheel step, a frame every 50 ms for 1 s);
+per-frame logs in `sbr-review\play-latest\scroll-data\`. The same tool as on 2026-12-19, every animation frame logged.
+
+| Fault                                                        | DNSA9S as 1002, "Final placement", 1279x663@1.5                          | NXYP5J as 1001, player round, page box, 390x844 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------- |
+| Swing (was 2.1 s, 20 backward frames, 302 px)                | none: box height constant, 0 backward frames in wheel, run and drag      | not seen before, none now                       |
+| Stop before the end (was: phone 700/790)                     | reaches 71/71 by wheel and by scrollbar drag                             | reaches 790/790 by wheel run                    |
+| Move after the user stops (was 4-6 px settle, 21-56 px back) | 0.00 px row shift, 0.00 px box height change after the last scroll frame | 0.00 px, 0.00 px                                |
+| Row hidden for a frame (was 1-2 frames)                      | 0 frames                                                                 | 0 frames                                        |
+
+A scrollbar drag is measured on the first screen only: the phone window has no scrollbar. No fault remains, so there is no
+kit finding (rule B) and nothing was built in the game.
+
+## Order of 2026-12-19: scrolling lists, the owner's finding (kit measurement, nothing built)
+
+Pictures and frames: `sbr-review\play-latest\pictures\`, prefix `scroll_` (a wheel step, one frame every 50 ms for 1 s, per
+list and window; `scroll_lobby_stuck_1280x630.png`, `scroll_phone_stuck_player.png`), the per-frame logs in
+`sbr-review\play-latest\scroll-data\`. Branch `fix/owner-answers-2026-12-15`, commit `7799139` (kit v0.66.6), draft PR #105, not
+merged. No game code changed: every cause below lies in the kit's scroll box with whole rows (`ScrollBox wholeRows`,
+`watchWholeRows`), so there is no "after" and no `v0667_` picture (rule B).
+
+**Measured** (held matches; wheel = mouse wheel in steps of 60 or 100 px, drag = the scrollbar thumb, every animation frame logged)
+
+- Standings (player round `NXYP5J` with the pinned own row, spectator round `N9V85J`, between rounds `XS4M8M`, host console
+  `N9V85J`) at 1280x630 and 1279x663: a wheel step moves the list 60 to 89 px in 60 to 260 ms with no jump against the
+  scroll and no step beyond it; the lowest row is painted in the frame the scroll stops or before it (never later) in
+  every wheel run that reaches the end.
+- Where the list settles at its end, the kit's pass moves it again: player round, 1279x663, the box is lowered
+  254.33 to 250.14 px at the end of a wheel run (273 ms) and of a drag (1289 ms), the rows move 6.3 px (29.4 px against
+  23.1 expected) and 4.2 px (-25.7 against -29.9); on a drag to the end the list moves back 34 px in 1 frame (host console,
+  1280x630), 56 px in 2 frames (host console, 1279x663: 197 to 175, 232 to 198) and 42 px in 2 frames (result of the host,
+  1279x663: 235 to 214, 227 to 206). One frame with
+  a row hidden (`visibility: hidden` by the kit's hold) after a drag: player round 1280x630 and 1279x663 1 frame each,
+  host console 1280x630 1 and 1279x663 2, result of the host 1280x630 1, result of a player (22 rows) 1280x630 and 1279x663 1.
+- Result of a watcher (`DNSA9S` as member 1002, "Final placement", `.sk-scroll-box.final-list`) at 1279x663 at 1.5: five wheel
+  steps of 100 px swing the list for 2.1 s (below, point 1). 1280x630 does not.
+- The lobby at 1280x630 (50 matches, two columns): the wheel stops short of the end (below, point 2).
+- The phone, 390x844 at 2 (the page's own box `.sk-docked-main`): the wheel stops at 700 of 790 (below, point 3).
+
+### Cause, and why it is not Bingo's
+
+Bingo runs nothing on a scroll: no scroll listener, no `scrollTop` write for these lists, no transition on rows (grep over
+`apps/web/src`: only `DrawTicker`, which is not a list here, writes a `scrollTop`). During the swing of point 1 the inline
+styles of `.arena`, of `.final-slot` and of the root do not change (read every frame), so no refit runs. These did not
+change it: `.final-slot` `min-height: 0`, the box's floor off, `--fit: 1`, a fixed slot height, `overflow-anchor: none`, a
+sibling after the box (so the box no longer ends its parent and the cut leaves the strip), smooth scrolling off in the
+browser, a device ratio of 1 or 2. The kit's plan alone (`planRows` on the rows read from the page, eight passes from each
+start) settles at a row start (40.5, 71.7, 103.1 px) from every start; the swing is the passes' repetition. Bingo marks
+its group label `data-sk-row="head"` (`RankRow.tsx:166`) and uses `ScrollBox` as the kit asks, so this is no wrong use of
+the part. A page with only the kit's `watchMore` and `watchWholeRows` and the same row heights did not swing, so the kit
+planner needs Bingo's page to see it (point 1 of the block).
+
+### For the kit planner
+
+```text
+From Seasonal Bingo Royale, branch fix/owner-answers-2026-12-15, commit 7799139, on seasonal-kit v0.66.6 (2026-12-19).
+Owner's finding: when a list is scrolled, the lowest row appears late and the list jumps instead of moving evenly.
+
+1. The list swings for 2.1 s after five wheel steps and stops in the middle.
+   Screen: result of a watcher (match DNSA9S as member 1002), "Final placement", ScrollBox className="final-list" wholeRows,
+   13 rows (12 rows 27.45 px, one li data-sk-row="head" 17.09 px, gap 4 px), box 393.63 px high, strip 22 px, content 443 px.
+   Window 1279x663 at 1.5 (the same at ratio 1 and 2). 1280x630 does not swing.
+   Five wheel steps of 100 px, 70 ms apart, then nothing. scrollTop per frame: 71 61 40 80 103 93 72 62 40 80 102 92 72 62
+   40 80 102 92 72 62 51 61 40 80 103 93 71 61 40 80 103 93 ... (20 frames backwards, 302 px; the last at 40 of 80). clientHeight
+   372 363 340 371 in the same cycle, the cut (--sk-scroll-cut, in the bottom border because the box ends its parent)
+   0.96 9.98 32.73 1.03, and each cycle 0.07 px more than the one before (1.03, 1.10, 1.17, 1.24). scrollHeight stays 443.
+   The plan alone (planRows on these rows) has fixed points at 40.5, 71.7 and 103.1; a page with the kit's watchMore and
+   watchWholeRows, a box of the same size and rows of the same heights, and nothing of Bingo, does not swing (header
+   heights 22 to 50 px tried), so the cause needs Bingo's page: open the held match above at this window.
+   Frames (log per animation frame): sbr-review\play-latest\scroll-data\scroll_result_watched_b_sk_scroll_box0_wheelrun.json.
+   Asked: a pass that runs at the end of the kit's own scrollTop write (scrollend of a programmatic scroll) must not
+   start another one while the position is a plan position already.
+
+2. The wheel stops 551 px before the end of the list, and a blank band stands under one row.
+   Screen: the lobby, ScrollBox data-testid="lobby-scroll" wholeRows leastRows={2}, 50 matches in two columns.
+   Window 1280x630 at 1.5. Wheel, 100 px a step: scrollTop 2154 of 2705 and no further for 60 steps (6 s). There the
+   rows are 115.6 px and 177.9 px high, 8 px apart; the view is 299 px, 115.6 + 8 + 177.9 = 301.5, so the plan keeps one
+   row: cut 183.88 px, in the bottom border (205 px), clientHeight 116, a blank band of that height under the row.
+   With the pointer over the band the wheel does nothing (the element at the pointer is the box itself); with the pointer
+   over the padding box the list goes on to 2650 of 2650, and scrollBy works too. Picture scroll_lobby_stuck_1280x630.png.
+   Asked: the cut of the strip variant (box ends its parent) should not leave a band that takes the wheel but does not
+   scroll; or no cut larger than one row of the box's own height.
+
+3. The phone's page stops 90 px before its end.
+   Screen: the match, player round (held match NXYP5J as member 1001), the page's own box .sk-docked-main, 390x844 at 2.
+   Wheel, 100 px a step: scrollTop 700 of 790 and no further for 20 steps; the own row #11 is half cut at the foot with
+   "More below" under it (picture scroll_phone_stuck_player.png). scrollTop = 790 by script is kept (clientHeight 557, border 22 px).
+
+4. At the end of a scroll the pass moves the list once more (4 to 6 px, up to 56 px after a drag), and holds back rows
+   for one frame: numbers in the list above; screens: standings of the player round at 1279x663 (box 254.33 to 250.14 px),
+   host console at 1280x630 and 1279x663 (drag, 232 to 198), result of the host at 1279x663 (drag, 235 to 214).
+```
+
+## Order of 2026-12-18: kit v0.66.4 (with v0.66.1, v0.66.2 and v0.66.3)
+
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0664_`, and `v0665_` for the lobby, the waiting room and the host's matches (every earlier picture of those deleted first). Draft PR #105, not
+merged.
+
+**Built**
+
+- Kit v0.66.4 and every workflow pin (docs/concepts/kit-adoption.md §49), from the section "v0.66.4 for the games"
+  of the kit's DELIVERY file. The phone game bar's new gutter above it: Bingo has no game bar (`.sk-game-bar` is on no
+  screen, measured at 390x844 on the held matches `NXYP5J` and `N9V85J`), so nothing doubles and `--sk-bar-gutter` stays
+  unset. The fold below a part's whole foot, `usePinFit` and the refit on style-sheet changes need nothing from Bingo;
+  the fit's numbers and every measurement of the final test equal those of v0.66.3.
+- Two faults of the lobby's "My matches" list found by the planner's check of `7fcc136` (picture
+  `v0664_lobby_c.png`), both Bingo's, fixed at their cause:
+  1. The TEST badge's letters on its ring: `lobbyWide.css` squeezed the kit's badge to the dense row (padding 1.6 px,
+     17 px high) with a selector (`.shell-main .own-match`) that also reached the phone's rows and the host's "Your
+     matches". The squeeze was the cause at every width (the zoom at 4x shows the letters on the ring in the dense list
+     too, not only on the phone). One rule now (`game.css`, `.own-match .sk-test-badge`): 22 px high (padding 4 px), the
+     letters keep about 2.5 px inside the ring, and the badge is clear of the dense row's rules (the kit's 28 px crossed
+     them; tried and rejected). The rule was last touched in `30c6875` (the badge's gap and height); no earlier repair of
+     the ring room. Test `lobbyBadge.test.ts`.
+  2. A line starting with a lone dot: the row's separators followed a plain space, so a wrap put the dot first. Each
+     dot now follows a no-break space (`MyMatches.tsx`, the same device as the final placement's "out in cut 2 ·"),
+     for the three separators of the row and the one inside the state ("Round 2 · you're through"). The unit tests
+     read the no-break space; the row's text is otherwise unchanged. Measured at 390x844, 1280x630 and 1279x663: no
+     line of any row starts with a dot, no sideways scroll.
+- Kit v0.66.3 (with v0.66.1 and v0.66.2) and every workflow pin (docs/concepts/kit-adoption.md §47, §48), from the
+  sections "v0.66.1", "v0.66.2" and "v0.66.3 for the games" of the kit's DELIVERY file (v0.66.3 ships it in the package).
+- Vite: the kit's peer range is now `^8.3.7`; Bingo was already on 8.3.7, nothing to update.
+- A screen's lowest part with a `margin-bottom` (the fit now counts it): none of Bingo's is air outside a box on a lowest
+  part (the margins found are on list separators and dividers, headings, and the ball flight's room inside the left
+  column), so nothing moved; the fit's numbers at your three windows are the same as on v0.66.2 and no screen stands
+  smaller.
+- Nothing of Bingo measures an area that ends in a list itself (no `.sk-list-area` to take), and the cut card's "and N
+  more" is an `li`, not a button: no `data-sk-more-line` change. v0.66.1 (the drawing box) concerns Mini Games.
+- A fault the final test showed, fixed: the final placement's pinned copy of your own place was 28 px high where its
+  rows are 31.7 px (1280x630; 35.3 px at 1279x663). It stands beside the result section, not inside it, so it missed the
+  rows' least height; `.wide :is(.sk-result, [data-sk-own-pin]) .rank-row` names it
+  (`apps/web/src/game/wideBase.css`, test `pinnedCopyRow.test.ts`). It was there since the copy was built.
+- Two checks of the browser suite, fixed on the way (CI of `39bd357` and `42eb15e`): the list's own-row copy is a hidden
+  `li` the row counts leave out; the fit probe now leaves out text lying wholly under the opaque pinned row, and no longer clips a scrolling
+  box at its outer edge, though content is painted inside its borders (the kit's cut is a bottom border); the cell check
+  measures the white "1" disc where it covers the ball.
+
+**Review pictures for the kit** (planner note of 2026-12-18, rules A and B, docs/HOW-TO-CHECK.md "Review pictures for
+the kit"): the working branch is `fix/owner-answers-2026-12-15`; the command `pnpm review-pictures --kit <folder|tarball>
+--screens <names|all> --windows <a,b,c> --out <folder> --port <port>` (`e2e/reviewPictures.ts`) takes the kit build into
+a fresh clone and writes `<screen>_<window>.png`; the screens are `waiting_room`, `lobby`, `player_round`,
+`host_running`, `phone_standings`, `spectator_round`, `between_rounds`, `cut_card`, `result_player`, `result_watcher`,
+`result_host`. Run once, as ordered: in a fresh clone outside the repository with the installed kit as `--kit`, two
+screens (`waiting_room`, `lobby`) at one window on port 4651. It found one fault of its own on the way (a kit folder
+that is a link into another checkout's `node_modules` failed the copy and left the clone without a kit), fixed in
+`2288634`. The other screens are written from the same parts and not yet run. The owner's preview on 4491 was not
+touched (its build badge reads `d5d2344`, the head before this command; this change adds no client code).
+
+**Looked at again** (the fitted screens with `leastRows` lists, at your three windows): the standings beside the place
+display (player, spectator, between rounds, host console), the lobby's match list, the final placement with and without
+the pinned copy. No page scroll and no sideways scroll at 1280x630 and 1279x663; every list shows whole rows and "More
+below" with no blank band.
+
+**Not clean:** at 1279x663 one screen pixel of the row below still shows along the foot of the pinned row on v0.66.4
+(unchanged since v0.66.3), which was meant to cover it (pin 406.44 to 434.63 px, the row under the copy 411.13 to 439.31 px; picture
+`v0664_player_round_b.png`, under the avatar). It stays a kit finding (block below); nothing is built around it.
+
+### For the kit planner
+
+```text
+From Seasonal Bingo Royale, on seasonal-kit v0.66.4 (2026-12-18).
+
+1. Still there on v0.66.4 (measured again, same numbers as on v0.66.3): the pinned own row lets one device pixel of the row under it through at its foot.
+   Window 1279x663 at 1.5, standings list as ScrollBox as="ol" wholeRows, copy data-sk-own-pin="bottom".
+   Pin 406.44 to 434.63 px (foot at device pixel 651.94), the row under the copy 411.13 to 439.31 px: it runs 4.7 px
+   past the copy's foot, and the foot ends between two device pixels, so the row's colour shows in the last one.
+   The cover of v0.66.3 for a bottom copy is `box-shadow: 0 -1px 0 0` (scroll-box.css): it covers a pixel above the
+   copy, toward the rows that scrolled under its top, not below its foot, where the pixel shows (computed style on
+   the page: `rgb(251, 250, 246) 0px -1px 0px 0px`).
+   Asked: cover the foot too (for example `0 -1px 0 0, 0 1px 0 0`), or cut the box so that the copy covers a whole row
+   (row top = copy top, row bottom <= copy bottom).
+```
+
+## Order of 2026-12-17, third: kit v0.66.0, the kit's own row and names, a fixed seed for the sweep
+
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0660_`. Draft PR #105, not merged. **Your test does not wait
+for a kit release any more.**
+
+**Owner answer of 2026-12-17:** the sweep uses a fixed seed for the drawn numbers too, through a development-only
+setting on its server, so a finding comes back the next night. Production is not affected.
+
+**Built**
+
+- Kit v0.66.0 (with v0.65.1 and v0.65.2) and every workflow pin (docs/concepts/kit-adoption.md §45, §46).
+- The pinned own row is the kit's part, in the standings and in the wide final placement; `useOwnRowPinned` is gone.
+- The cut's names are the kit's `useWholeItems`, with the players the server does not name counted into "and N
+  more"; `FittedNames` is gone.
+- `SBR_DEV_SEED`: the sweep's server takes one seed and counted match ids (a draw derives from both). Refused without
+  `SBR_DEV=1`. The cards still differ from night to night: they follow the account ids.
+- The final placement's copy shows only while your own row is scrolled out of view. On a phone the page scrolls as a
+  whole, so no copy is pinned there, as before.
+- "and N more" was checked with a scene in the browser (27 players out, names of 24 letters); the held match has
+  only 5 out.
+
+**Not clean:** at 1279x663 one screen pixel of the row below shows along the foot of the pinned row (picture
+`v0660_player_round_b.png`, under your name's figure). It is the kit's part; nothing built around it.
+
+### For the kit planner
+
+```text
+From Seasonal Bingo Royale, adopting seasonal-kit v0.66.0 (2026-12-17).
+
+1. The pinned own row lets one device pixel of the row under it through at its foot.
+   Window 1279x663 at 1.5, standings list as ScrollBox as="ol" wholeRows, copy data-sk-own-pin="bottom".
+   Pin 406.94 to 435.13 px, the box's clip edge at 435.13 px, the row under the copy 411.10 to 439.30 px: it runs
+   4 px past the clip edge, and both layers end between two device pixels, so the row's colour shows in the last one.
+   Asked: cut the box so that the copy covers a whole row (row top = copy top, row bottom <= copy bottom).
+
+2. The installed package has no DELIVERY file. A game that may only install released tags cannot read "adopt as
+   DELIVERY says". Asked: ship DELIVERY (or the release's section) in the package.
+```
+
+## Order of 2026-12-17, second: kit v0.65.0, the dashed "1", the phone title
+
+**Your test waits for kit v0.65.1:** it was not released by 09:48 UTC, 2 hours after the other steps. This branch
+stands on v0.65.0.
+
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0650_`. Draft PR #105, not merged.
+
+**Owner answer of 2026-12-17:** the large "1" in a watched card's centre cell is drawn on a white disc with a dashed
+ring, so it reads as a count and not as a drawn number. Tooltip and accessible name stay "1 to go: <pattern>".
+
+**Built**
+
+- Kit v0.65.0 and every workflow pin. Row floors are the kit's least rows; the kit sizes the docked page
+  (`shell/dock.css` is gone). docs/concepts/kit-adoption.md §44.
+- A phone's match title breaks between words.
+- A short phone waiting room stands close again: its rows shared the spare height out, so the gaps had grown.
+- The played match reads the phase from the progress line. The three phases "never came" because the test looked for a
+  line a phone does not have; the finding named the host only because the kit files it under the first viewer.
+- The sweep's fixed data is the hardest there is (60-character titles, 24-character names); the data rules are in
+  CLAUDE.md and docs/HOW-TO-CHECK.md "Fixed and random data". Every nightly run stays under an hour (longest: Sweep,
+  53 minutes).
+- One CI run was red because the runner could not pull the PostgreSQL image; that test now starts its container up
+  to three times. Two tests that timed out on this PC under load have longer limits.
+
+**Last night's runs:** all green but the Sweep (on master, kit v0.64.0). Fixed here: the lobby's and the standings'
+first rows at 1024x600 and the dev badge over the test page. Not reproduced: the solo card at 32 px, the abort row at
+320x568. Not looked at, they need the sweep itself: the sign's words at 32 px, the header menu at 32 px and 16 px, the
+fitted spectator screen that scrolls at 1024x600. The nightly Sweep shows them again only after the merge.
+
+**Not replaced: two kit parts fall short.** Bingo keeps `useOwnRowPinned` and `FittedNames` until the kit changes.
+
+### For the kit planner
+
+```text
+From Seasonal Bingo Royale, adopting seasonal-kit v0.65.0 (2026-12-17).
+
+1. Pinned own row never shows on a docked screen.
+   The rule `.sk-scroll-box:not([data-sk-own-seen='false']) [data-sk-own-pin] { display: none }` is a descendant
+   selector. DockedScreen marks `.sk-docked-main` as `sk-scroll-box`, and that ancestor has no data-sk-own-seen, so it
+   matches every pinned copy inside a list on a docked screen. Seen: list box data-sk-own-seen="false", copy still
+   display:none. Asked: match the copy against its nearest scroll box only (for example a child or :scope selector).
+
+2. useWholeItems cannot count items the game does not render.
+   Bingo's server names at most 8 of the players out and sends the total. "+N more" counts rendered children only, so
+   the unnamed players are lost. Asked: a game-set rest, for example data-sk-more-rest="4" on the list, added to {n},
+   with the line shown even when all rendered items fit.
+
+3. Smaller:
+   - `:where([data-sk-own-pin]) { position: sticky }` loses to any game row rule that sets position.
+   - `ScrollBox as` has no 'ol'.
+   - The played match's note() files "phase never came" under the first viewer, which names a role and a window that
+     have nothing to do with it.
+   - DELIVERY v0.64.6: the example SBR_REGISTRY=mirror.gcr.io lacks the trailing slash a prefix needs.
+```
+
+## Order of 2026-12-17: the two answers built, one question
+
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0646_`.
+
+**Owner answers of 2026-12-17:** between rounds the watched cards' column takes its width first; `chore/no-dockerhub`
+(PR #109) is merged although its Sweep was red with master's own findings (merge `dd089dd`).
+
+- A card that is one number from a pattern shows a large "1" in its centre cell. Its tooltip and accessible name read
+  "1 to go: <patterns>".
+- Between rounds the four cards stand two by two at every window (before, four in a row on very wide ones). A card's
+  head is one line at 1280x630, 1279x663 and 390x844, and "Top of the round" shows at least 10 characters of a name.
+
+- **Fault found by CI and fixed:** a player's own standings row could stand neither in the list nor below it, when it
+  passed the list's foot by 1 to 2 px (the kit cuts from 0.75 px; Bingo counted 2 px as in sight). Bingo now measures
+  in exact pixels with the kit's own allowance (`useOwnRowPinned.ts`).
+
+**Question: the "1" can read as the drawn number 1** (picture `v0646_spectator_round_a.png`, first card, middle). It
+stands on the free cell's orange ball, in the same style as the numbers around it. **Proposal:** draw it on a white
+disc with a dashed ring, so it reads as a count and not as a ball. Not built: it changes the look you asked for.
+
+**Kit v0.64.6 is in** (released during this order): `play.yml` names the image registry for the played match, and the
+test server's workaround is gone (proof: Played match `49941247424`, all four parts ran, images from the mirror). Its
+report for the phone host says three phases "never came", as master's nightly run does (docs/BACKLOG.md). **Kit finding:** DELIVERY's example `SBR_REGISTRY=mirror.gcr.io` lacks the slash a
+prefix needs; Bingo writes `mirror.gcr.io/`.
+
+## Order of 2026-12-16, evening: built
+
+Pictures: `sbr-review\play-latest\pictures\`, prefix `v0645_`.
+
+- "1 to go" stands in the card's free centre cell; a player's result has its buttons in the right column at every
+  computer window (on a phone there is one column, so they stay under the list).
+- Kit v0.64.5 is in (`64a2d3b`): the spectator's round opens at 1.06 (1280x630) and 1.11 (1279x663) on all three fresh
+  loads of each, four cards whole, no "More below" on them.
+- On the phone a running round shows all four cards at once; between rounds the page scrolls and reaches all four.
+- At 1024x600 the player's result is whole: buttons, rules line and "Whole match log".
+
+**Images** (`SBR_REGISTRY`, a prefix, empty by default): `ops/compose.yml` (PostgreSQL, Caddy),
+`ops/compose.dev.yml` (PostgreSQL, Mailpit) and the `Dockerfile` (Node) use it. Empty means Docker Hub with the names
+as before, so nothing changes on your server. `ci.yml` sets it to `mirror.gcr.io/`, and `e2e/testServer.ts` does on a
+GitHub runner; the workflows' own services name the mirror (Mailpit: `ghcr.io/axllent/mailpit`).
+
+## Watched cards rebuilt (order of 2026-12-16)
+
+Pictures are in `sbr-review\play-latest\pictures\`, prefix `v0644_`. All numbers are from the preview, inside the
+website frame, with 19-character names and the longest match title.
+
+**Answered on 2026-12-16**, one rule each for every window:
+
+- "1 to go" of a watched card stands in the card's free centre cell; the head holds the place and the name (built,
+  `9c7eabd`).
+- "All four in sight" is meant for computer windows. A phone keeps four cards and may scroll to reach them.
+- A player's result has its buttons in the right column; the rules line stays under the list (built, `cc32073`).
+
+**At your own windows** (1280x630 and 1279x663 at 150 %) all four watched cards are in sight, names show at least ten
+characters, the heads are level, every season mark is clear and nothing scrolls but the lists. The spectator's round
+at 1279x663 is no longer cut (lower cards end at 415 px, the area at 481), and v0.64.4 holds the kit's fix for it; the
+new finding about that screen is at the top.
+
+**The "404 NOT_FOUND" picture** is no fault: it was a test match, which only testers, the host and admins may open.
+
+**A fault the new kit showed, fixed**: the player's result list had a half row above "More below". The kit now cuts a
+list to whole rows, and Bingo's floor of 7 places held the list over that cut (`dae7525`).
+
+**Faults found in the final looks, fixed**: card heads stood uneven because "#1" is narrower than "#4" (every place
+number now keeps the width of "#4"); a first-row season mark touched a head, and moving it down put it over a number
+at 1280x720 (caught by CI; the head now leaves the mark its room); between rounds the hidden "1 to go" badge left an
+empty line in the heads; a wrapped "out in cut 2 · 80 pts" could start a line with the dot.
+
+**A worse fault the new kit showed, fixed** (`897ea7a`): a player's screen could go blank at 1278x629. The pinned copy
+of your own row in the standings was switched on and off without end once the kit cut the list to whole rows. The list
+is now measured without the copy, not worked out.
+
+**CI**: Docker Hub refused GitHub's runners from `dae7525` on; the images now come from a mirror there (see the top).
+
+**The final Sweep** (run `49881479480`, head `a695dc5`): red, 7 findings.
+
+| Findings | Screen                                                  | Cause                                                                                 | Now                               |
+| -------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
+| 4        | a followed card, phone at 32 px (390x844 and 320x568)   | mine: the rebuild removed the scrolling row, and the card's cells did not share width | fixed after the Sweep (`214fbe0`) |
+| 2        | the header's open menu over the chat bar, 320x568 32 px | the kit's probe                                                                       | fixed in kit v0.64.4              |
+| 1        | a player's result, 1024x600                             | question 3                                                                            | built (`cc32073`)                 |
+
+The spectator screens at 1024x600 passed there: the Sweep's bots have short names, so question 1 shows only with long
+ones. No second Sweep was run; the fix was checked alone, on the preview, at 390x844 and 320x568 with a 32 px font.
+
+The history of the watched cards' earlier repairs: docs/notes/watched-cards-history.md.
+
+## Sweep findings: why each one exists (order of 2026-12-16, table written before any fix)
+
+How a commit was found: the screen at its window and font, run on single commits (a temporary spec that reaches only
+that screen, about 2 to 5 minutes a commit). Where the finding depends on text widths, the runs forced a wider font
+(Verdana), because GitHub's Linux fonts are wider than this PC's and a match has no fixed seed. The sweep now writes a
+`HINT` line with the parts behind a sideways scroll, a scrolling arena or a sign box that sticks out.
+
+The sweep was never green on the merged work: every full sweep of `fix/kit-0.57.1` from 12-08 to 12-14 was red. The
+green of 12-14 was the old `master` (`6f5b474`), and the green run on `1f4cb77` was narrowed to one screen.
+
+| #   | Class                                           | Where                                                        | First commit                    | a/b/c     | Why it happens                                                                                                                                                         | Now                                |
+| --- | ----------------------------------------------- | ------------------------------------------------------------ | ------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| 1   | Own card wider than the window                  | player screens, 390x844 and 320x568, 32 px                   | `4181c79`                       | a         | The K155 change replaced the cell size taken from the window with 2.2 times the lead size; five cells outgrow a phone at 32 px                                         | Fixed                              |
+| 2   | Abort field over "Abort match"                  | host lobby, 320x568, 32 px                                   | `0a38eda`                       | a         | The abort row became a two-column grid that cannot wrap                                                                                                                | Fixed                              |
+| 3   | Page scrolls sideways                           | interlude spectator, 390x844 and 320x568                     | `f4075cd`                       | a         | The "1 to go" badge's hidden names were placed against the page, past the scrolling card row                                                                           | Fixed                              |
+| 4   | Fitted screen scrolls                           | website spectator, interlude spectator and results, 1024x600 | `58445a0`                       | a         | A second head line on the watched cards (ten characters of a name must show), on top of a taller header: the four cards do not fit the docked arena at the fit's floor | **Your decision**, below           |
+| 5   | 0 of the first 2 lobby entries                  | website lobby, 1024x600                                      | `2cde5cc`                       | a         | One card a row (least width 32rem) in the entries' own box; two rows are 13 px too high                                                                                | Fixed                              |
+| 6   | Development badge over the test page            | quicktest, 390x844 and 320x568, 32 px                        | `6d5b8f0` (kit v0.64.0)         | b         | It always lay over that text (your decision of 2026-11-30); only Bingo's own check was told                                                                            | Fixed: declared to the kit's probe |
+| 7   | Header menu over content and chat bar           | website header menu, 320x568 32 px, 390x844 16 px dark       | `6d5b8f0` (kit v0.64.0)         | c         | The open menu is the kit's panel over the page; the kit's new check flags it                                                                                           | Open, for the kit                  |
+| 8   | Rolling points "covered"                        | classic player, 1920x950                                     | `6175f8b`                       | a         | The unseen final digits lay over the rolling ones                                                                                                                      | Fixed                              |
+| 9   | Sign words outside their strip                  | interlude spectator, 1920x950, 32 px                         | between `b3e113e` and `487bbd1` | not found | Not reproduced here and not in the full sweep with hints                                                                                                               | Open                               |
+| 10  | 0 of the first 7 result rows                    | website host result, 1280x720                                | match-dependent                 | not found | 9 rows are in sight on the preview's finished match; not in the full sweep with hints                                                                                  | Open                               |
+| 11  | A standings row over the next, 0 of the first 3 | classic player, 1920x950                                     | match-dependent                 | not found | Seen in one full run only (`49773696017`), not reproduced                                                                                                              | Open                               |
+
+Counted: **a** (a Bingo change) 1, 2, 3, 4, 5, 8, 12: seven. **b** (only the kit's stricter probe shows it) 6: one.
+**c** (inside a kit part) 7: one. Cause not found: 9, 10, 11.
+
+**The causing changes (class a), and what each was meant to fix.**
+
+1. `4181c79`, `apps/web/src/game/liveCard.css:32`: the own card's size from content, not from a window size (K155).
+2. `0a38eda`, `apps/web/src/host/hostLobby.css:64`: the abort row on one line, so a short window needs no scroll
+   beside the ranked lists (2026-12-10).
+3. `f4075cd`, `apps/web/src/game/watch.css:88` and `:98`: "1 to go" names out of the text flow, so the card head stays
+   one line.
+4. `58445a0`, `apps/web/src/game/watch.css:47` and `WatchCards.tsx:105`: at least ten characters of a watched name show
+   (2026-12-14).
+5. `2cde5cc`, `apps/web/src/game/lobbyWide.css:76`: the match entries scroll in their own box (2026-12-11).
+6. `6175f8b`, `apps/web/src/components/results.css:175`: the standings keep their width while the points roll.
+
+**What the causes have in common.** Most are Bingo's. Each came from a repair that was looked at only in your three
+windows: a size was tied to the font, a row was made one line, a text was taken out of the flow, a second line was
+added. Each is right at 16 px in those windows and wrong at a 32 px font, on a 320 px phone or in the docked window at
+1024x600. The sweep that looks there ran only at night on `master`, which did not yet hold the work, so nothing said so
+before the merge.
+
+The two questions asked here (classes 4 and 12) are replaced by questions 1 and 3 at the top of this sheet.
+
+**The final Sweep** on this branch (`49793060248`, head `df481ea`): **red, 9 findings**, down from 37. 5 are the header
+menu (class 7, for the kit), 2 the spectator's arena (class 4, your question), 2 the player's result (class 12, your
+question). No other class showed. It cannot turn green before your two answers and the kit's.
+
+**For the kit planner (class 7)** - copy this block:
+
+```text
+Bingo, kit v0.64.0 and later: the sweep flags the header's own open menu as "a part over text or a control".
+Screen: website header menu (AppHeader in a docked screen, the menu opened by its "Menu" button).
+320x568, 32 px root font, light: div.sk-menu (288..728) lies over button.sk-chat-bar "Chat" (477..521).
+390x844, 16 px, dark: header.sk-header (its open .sk-menu, 106..389) lies over the lobby's h1 (131..159),
+its subtitle and the empty-lobby panel. The geometry is the same in light.
+Same result with Bingo's shell files from before its v0.64.0 adoption; with kit v0.63.2 there is no finding.
+Question: should the probe count the header's open menu as intended, or is a game to declare it
+(intendedOverlaps)?
+```
+
+**Kit v0.64.3** (released 2026-12-16 12:5x, adopted): the four package pins and the five workflow calls, after
+master's PR #106 was merged into this branch (the nightly rule). No screen of Bingo needed a change; details in
+docs/concepts/kit-adoption.md §40.
+
+**A fault of my own first card fix, reworked.** The CI run of `017911a` was red: at 1280x720 with a 24 px font the
+check mark lay 1x3 px over its number (`seasonIcons.spec.ts`). Cause: the cap on the own card's cell from `92a1f5c`.
+The cap is gone (`df481ea`); only the shared grid tracks narrow a cell. The spec passes, and the player's round screen
+shows no finding at 320x568, 390x844, 1280x630 and 1279x663 with 32 and 16 px.
+
+**Pictures** (folder `sbr-review\play-latest\pictures\`, prefix `v0643_`): host lobby, lobby (also scrolled to the open
+entries), player and spectator round, results of player and host, interlude spectator, at 1280x630@1.5,
+1279x663@1.5 and 390x844. All looked at. The pictures of a spectator that show "404 NOT_FOUND" are of test matches,
+which Preview Member cannot see by design.
+
+**One fault at your window, for the kit: the spectator's round at 1279x663.** The bottom row of the two lower watched
+cards is cut, with "More below" (picture `v0643_spectator_round_b.png`). The first fit ends at 1.07 with the arena's
+content over its box (397 px in 373 px with the strip), the strip stays, and no new fit follows; a forced refit (the
+window one pixel shorter and back) ends at 1.06 with 396 in 396. It happens in most loads, with long and with short
+names. Nothing changed by this order applies to that screen (the two candidates, the kit's new button rule and the
+"1 to go" line, were each taken back in the page: no difference). Bingo calls the fit in the usual way
+(`apps/web/src/game/WideArena.tsx:90`), so nothing was worked around here.
+
+```text
+Bingo, kit v0.64.3: the fit can settle one step too high and keep it.
+Screen: website spectator, round, four watched cards, 1279x663 at 150 %, 16 px, light; arena is the fitted root
+(useFitScale('bingo', signature, true, { afterFonts: true })).
+After the first fit: data-sk-fit-scale 1.07, scrollHeight 397, clientHeight 373, data-sk-scrolls on (the strip
+takes 22 px); nothing fits again. After a window change of 1 px and back: scale 1.06, 396 / 396, no strip.
+Seen in 5 of 6 fresh loads; one load fitted at 1.06 at once.
+```
+
+## Kit v0.64.2: end test (2026-12-15/16, head `c771cec`)
+
+Adopted as its DELIVERY says (docs/concepts/kit-adoption.md §39). Pictures (not in the repository) are in
+`C:\Users\weudl\sbr-review\play-latest\pictures\`, prefix `v0642_`.
+
+**The phone result's clipped card (fixed at its cause).** At 390x844 the player's own card on the final result stood
+236 px from the left and ran past the right edge. Cause: `.arena:not(.wide) .arena-cards { grid-area: cards }`
+(`arena.css`, since `67d37e6`) matched every `.arena-cards`, also the one inside `.arena-own` (the result's own place
+and cards, added in the owner answer of 2026-12-15), a one-column grid with no areas; the area name created implicit
+columns (`326px 0 0`) and put the card in the last. The rule now names the play area's own grid
+(`.arena-play > .arena-cards`); `arenaOwnGrid.test.ts` fails on the old selector. Before this, the spot was repaired
+once, when the area was introduced; no earlier repair of it.
+
+**Rules that read a scale number.** None found: the only use of `--fit` in Bingo's CSS is `--u` (a size, not a
+condition); `e2e/` reads `data-sk-fit-scale` only to wait for the fit. The two `fit-gauge` spans are a width gauge for
+the fit's counting of a scrolling column, not a floor reader, so `data-sk-fit-floor` does not replace them. The
+comments in `wideFloors.css` that say "only at the fit's floor" describe the intent; the rules themselves are
+unconditional (3-row standings floor, prizes `--prize-rows: 1` in the host result) and need no scale. Nothing removed.
+
+| Test (kit's end test)                                                | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 4a Phone chat sheet at a 32 px root font keeps a message line        | 390x844: the sheet's chat frame 203 px high, the line 36 px: kept. Extra, outside the owner's windows: 320x568 at 32 px: 11 px high (not kept) and the page 78 px over; kit finding below.                                                                                                                                                                                                                                                                                                                                                                |
+| 4b A docked screen is never lower than its dock needs                | Phone: `--sk-dock-need` 130 px, docked screen 697 px (main 579) on the round and the lobby; wide windows: need 0 px, 533 and 566 px, no page scroll at 1280x630@1.5 and 1279x663@1.5.                                                                                                                                                                                                                                                                                                                                                                     |
+| 4c After a window change the fit equals a fresh load's               | A held round, 12 changes among 1920x950, 1280x720, 1280x630, 1279x663, 1024x600 (each 3 s): every fit equal to a fresh load's at that size (0.96, 1.05, 1.5, 1.16, 0.6 with `data-sk-fit-floor` set only at 0.6, no overflow). Two deviations in other runs, one not repeated: a fresh load at 1279x663 gave 1.05 in two runs and 0.99 in two (a fresh load is not deterministic there; after a move 1.05 against fresh 0.99, both without overflow), and once, after five changes, 1024x600 gave 0.87 against 0.6 (not seen again in the 12-change run). |
+| 4d The change to the round (1280x630@1.5, machine at 77 to 86 % CPU) | See below.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+
+**4d, the change from the waiting room to the round** (one run, `measure.mjs`, production preview at `c771cec`, the
+host presses start): host: longest task 619 ms (`MessagePort.onmessage` 619 + frame callback 275, style/layout 7),
+longest frame gap 900 ms. Player: longest tasks 1106 and 1109 ms (`MessagePort.onmessage` 1106, then a
+`TimerHandler:setTimeout` task 1110 ms 1.5 s later), longest frame gap 1400 ms and 1150 ms. Ten draws afterwards: host
+longest task 128 ms, gap 150 ms; player one task of 812 ms at the first draw, gap 850 ms, the others 76 and 64 ms.
+On v0.64.1 (same machine state, 80 to 87 %): host 730 ms, player 1074 to 1119 ms: **not better under this load**. The
+player's CPU profile over the change: 1596 ms self time in the fit's restyle helper (v0.64.1: 757 ms; the profile
+covers 11 s with draws in it, so the two are not strictly comparable), `getBoundingClientRect` 97 ms, React about 300
+ms. The kit's DELIVERY says the style reads are cached; the profile still has its time in the helper that writes
+`flex`/`height` as important on the ancestors and reads boxes afterwards (a forced layout per element), not in
+`getComputedStyle`.
+
+Kit findings, copy for the planner:
+
+```
+v0.64.2 in Bingo (1280x630@1.5, machine at 77-86 % CPU, one run):
+1. The change from the waiting room to the round is still one task of 619 ms (host) / 1106 ms (player) plus a second
+   task of 1110 ms on the player (TimerHandler:setTimeout) 1.5 s later; long-animation-frame style/layout 5-9 ms.
+   CPU profile (player): the fit's restyle helper (writes flex/height "important" on flex ancestors, reads boxes
+   after) has 1596 ms self time; getBoundingClientRect 97 ms. Suggest: batch writes then reads once for all ancestors
+   (no read between two writes), and do not run the second fitting in the same screen change.
+2. Open chat sheet on a phone at 320x568 with a 32 px root font: the chat frame is 11 px high (one message line is
+   36 px) and the page is 78 px over; at 390x844 it is 203 px (kept).
+3. A fresh load at 1279x663 gives 0.99 or 1.05 on the same match state, and a move from 1280x630 gives 1.05; both
+   have no overflow, so the search is path/time dependent where the screen fits at both.
+4. Once, 1024x600 after five window changes kept 0.87 where a fresh load gives 0.6 (not reproduced in 12 changes).
+```
+
+## Kit v0.64.1: the round's change measured (2026-12-15, head `3f55a0b`)
+
+Adopted as its DELIVERY says (docs/concepts/kit-adoption.md §38). The drum's turning (`useDrumMotion`, a JS frame loop,
+so the class cannot gate it: it waits for `data-sk-fit-scale` on an ancestor, no timer) and the flying ball
+(`sk-after-fit`) start only after the fit has settled, on the wide screens that have a fit; the phone's stacked arena has
+none and starts at once.
+
+Measured once, `measure.mjs` (scratch): one fast royale, 12 bots, long names, a player (`?as=1002`) and the host console
+(`?as=1001`) open at 1280x630@1.5, production preview at `3f55a0b`, the host presses start; `longtask`,
+long-animation-frames and animation-frame gaps per page; the player also with the browser's CPU profiler. **The
+machine was at 80 to 87 % CPU in every run (other sessions on this PC), so the numbers are not comparable to the kit's
+29 to 74 %; they are the worst case.**
+
+| Page, window                      | Longest task (ms) | Longest frame gap (ms) | What the task is                                                                     |
+| --------------------------------- | ----------------- | ---------------------- | ------------------------------------------------------------------------------------ |
+| Host console, change to the round | 730, 497          | 1217                   | `MessagePort.onmessage` 730 + frame callback 475; style/layout 7                     |
+| Player, change to the round       | 1074, 1119        | 1317                   | `MessagePort.onmessage` 1074 / 1119 + frame callback 171 to 201; style/layout 7 to 9 |
+| Host, ten draws afterwards        | 87                | 100                    | one message handler, 87 ms                                                           |
+| Player, ten draws afterwards      | 853 (once)        | 883                    | the first draw after the change; later ones 160 and 143 ms                           |
+
+Where the time goes (player's CPU profile over the change, 500 us samples): of about 1.2 s, **757 ms self time is one
+kit function of the fit** (it restyles the fitted elements' flex ancestors and, to decide which ones, calls
+`getComputedStyle` on the element and on every descendant, `querySelectorAll('*')`, so each call forces a style recalc),
+a further 73 ms `getBoundingClientRect`, 61 ms `querySelector`, 85 ms the kit's scroll measure; React's own
+reconcile and Bingo's components together are about 200 ms. So Bingo's mounting before the first `--fit` write does not
+show as the main cost here: it is the fit's own measuring that runs inside the same message task. I changed nothing
+in Bingo's mounting for that reason (it would be a patch for a cost that is not Bingo's).
+
+A drum or ball frame is still skipped once per change of screen (gap 1.2 to 1.3 s under 85 % load) because the fit's
+measuring and the mounting run in one task. After the change the draws are clean on the host (longest 87 ms); the
+player's first draw after the change is still 853 ms in one run and the later draws 143 to 160 ms.
+
+Copy for the kit planner:
+
+```
+Kit fit, change of screen under load (Bingo, 1280x630@1.5, machine at 80-87 % CPU, v0.64.1):
+- One task of 730 ms (host console) / 1074-1119 ms (player) at the change from the waiting room to the round;
+  long-animation-frame style/layout only 7-9 ms, so the time is inside script.
+- CPU profile of the player over that change: 757 ms self time in the fit's restyle helper (the function that
+  sets flex/height "important" on the ancestors and is chosen by a filter calling getComputedStyle on the element
+  and on every descendant: `[e, ...e.querySelectorAll('*')].some(x => /auto|scroll/.test(getComputedStyle(x).overflowY))`),
+  plus 73 ms getBoundingClientRect, 61 ms querySelector.
+- Suggestion: do not read computed style per descendant on every fitting (cache per node set, or one pass reading
+  `overflowY` once per element before any write), and keep the filter out of the write/read interleave so the
+  layout is not forced once per element.
+```
+
+## Owner answers of 2026-12-15, second round (recorded before any build)
+
+The owner's answers to questions 1 to 3 above and two further findings, built on the same branch:
+
+1. A result screen without an own card (a host who does not play, a spectator): the rules line and the buttons move
+   into the free right column, so the final placement list on the left gets the room. One rule for every viewer
+   without an own card, not a host exception. Players with an own card keep their layout.
+2. Phone lobbies (host and player): one gap size for the whole stack, so there are no blank bands of different heights.
+3. Interlude (recap) cards are as high as their lines, not a fixed height, so a one-row card like the climber's has
+   no empty bands around it.
+4. The standings beside the big place display ("11th") show at least three rows besides the pinned own row at every
+   window; the place display gives way (smaller, or beside the name line) where room is short. A general rule from
+   content, never for one window (K155).
+5. The lobby page on a computer: the list of matches gets its own scroll box (the kit's `ScrollBox`) like the other
+   lists, instead of running past the bottom of the page with half-cut cards.
+
+### What was built for the second round, and why
+
+Commits on the branch after `ef09ea0`, each with its tests (a test of each failed before its fix, except the
+console's column test, which was written after the code):
+
+1. `a5e58e9` **Result without an own card.** `ResultSide` (rules line plus the buttons) stands in the free right column
+   of the spectator's result (`WideArena` `ResultColumns`) and of the host's console result (`WideConsole` `Ended`);
+   the final list gets the column's whole height (`FinalPlacement ruleApart`). A player with an own card keeps both under
+   the list. History of this spot: `70c1c31`, `83fec5e`, `ad2fd08`, `64bff43` and `e6f9e41` all touched the host's and
+   the spectator's result layout; the two screens each had their own arrangement, not one rule. Now one condition
+   (`owner === undefined`, no own card) decides, in both places. Found on the way and fixed
+   at the cause: the final list's 7-place floor counted a 1 px row gap, the kit's places have 4 px (the 7th place stood
+   under "More below" at the largest fit), and the console's prizes keep one row of two as their floor at the fit's
+   floor so the rules line, the four buttons and the log link stay whole (`wideFloors.css`, `--prize-rows`).
+2. `1d5e1be` **Phone lobbies.** One gap (`--lobby-gap`, `lobbyStack.css`) for the host's open console and the waiting
+   room; the paragraphs' own margins and the panels' and the disclosure's padding no longer add to it (the bands were 20,
+   31 and 55 px high, now 16 px).
+3. `55e1160` **Recap cards** are as high as their own lines: only the current card stands in the layout, no fixed or
+   least height (`interlude.css`). The dots and the buttons move with the card's height.
+4. `41343ff` **Standings beside the large place.** The place ("11th") stands beside the rest of the status
+   (`OwnerStatusPanel` `.owner-status-body`, `matchSide.css`), and the standings list's least height is its 3-row floor
+   at every window (`wideFloors.css` `--list-floor`; before, it gave way to one row at the fit's floor).
+5. `7225678` **Lobby page**: `LobbyScroll` is the kit's `ScrollBox` (with whole rows), so the sign and the whole rows
+   start when the box mounts (its own hooks ran once at the first render, with no box yet).
+
+## Owner's test (branch `fix/owner-answers-2026-12-15`, draft PR #105, not merged)
+
+Preview: `http://127.0.0.1:4491/preview/` (production build, `SBR_PREVIEW_PROD=1`, game on 3903, started from this
+branch's head; the build badge reads `bingo <head>`: `node e2e/buildCommit.mjs http://127.0.0.1:4491/games/bingo/`).
+One match is held in a round and one at its end; their codes and the sign-in links are in the final message
+(`?as=1002` is the player "Preview Tester", `?as=1001` the host and admin, `?as=1003` a member).
+
+Matches on this preview: `QN9SY5` in the waiting room, `N9V85J` held in a round (`?as=1002` watches), `XS4M8M` held
+between rounds (`?as=1002` watches), `DNSA9S` a finished royale (`?as=1002` watched it, `?as=1001` hosted it) and
+`WMAV8Z` a finished test royale (`?as=1002` played). `NXYP5J` is held in a round with the admin playing (`?as=1001`,
+the pinned own row under the standings).
+
+What the order of 2026-12-18 (kit v0.66.4) changed that you can see at your windows:
+
+- **Lobby, "My matches"** (`?as=1002`, `#/lobby`, at 390x844 first): the TEST badge has room for its letters inside its
+  ring (22 px high at every width); a row that wraps ends its first line with the dot ("Owner test: ... before the start
+  ·" / "Realtime · Waiting for the host").
+- **Final placement** (`WMAV8Z`, `?as=1002`, or `DNSA9S` hosted with `?as=1001`): the copy of your own place at the list's
+  foot is as high as the other rows (it was 4 to 7 px lower).
+- **Lists with "More below"** (the standings in `N9V85J`, `XS4M8M`, `NXYP5J`; the lobby's list): the line stands at the
+  foot of the list with no blank band above it.
+- **Still open, the kit's:** one screen pixel of the row under your pinned place at 1279x663 (`NXYP5J`, `?as=1001`);
+  v0.66.3 was to cover it and covers the other side; v0.66.4 did not change it.
+
+What the third order of 2026-12-17 changed that you can see at your windows:
+
+- **Your own row in the standings** (`NXYP5J`, `?as=1001`): it stands at the list's foot while the list has it out of
+  view, with the chat below.
+- **Final placement** (`WMAV8Z`): scroll the list past your place; a copy of your row stays at its foot.
+- **The cut's names** (`XS4M8M`, third card): as before; "and N more" needs more players out than this match has.
+
+What the second order of 2026-12-17 changed that you can see at your windows:
+
+- **Watched cards** (`N9V85J`): the "1" stands on a white disc with a dashed ring.
+- **Phone title** (any match at 390x844): it breaks between words only.
+- **Phone waiting room** (`QN9SY5`, `?as=1002`): the blocks stand close, the spare room is below them.
+
+What the order of 2026-12-17 changed that you can see at your windows:
+
+- **Watched cards** (`N9V85J`): a large "1" in the centre cell of a card one number from a pattern; hover it for the
+  pattern.
+- **Between rounds** (`XS4M8M`): a card's place and name on one line; the four cards two by two; "Top of the round"
+  narrower.
+
+What the order of 2026-12-16 changed that you can see at your windows:
+
+- **Watched cards** (`N9V85J`, `XS4M8M`): "1 to go" in the centre cell (now the large "1"); the round's ball and drum at normal size.
+- **Player's result** (`WMAV8Z`): the buttons in the right column.
+- **Lobby page on a computer**: open matches stand two side by side (scroll the box past "My matches").
+
+What changed, where to look (windows 1280x630@1.5, 1279x663@1.5, 390x844):
+
+1. **A reload shows no speed-window bar for a number that was already there**: press reload in the round; the ball
+   shows its number, no bar.
+2. **Standings rows slide on top of the others** with an opaque background: a round with a few tapped cards; watch a
+   row that climbs.
+3. **Phone result**: your own place and, if you were still in, your own cards stand above the final list.
+4. **Phone, a host who also plays**: "Host console" stands under the title, with the progress line beside it; the
+   title has the whole width (390x844 and 360x640).
+5. **Interlude, "Biggest climber"**: the card shows its row only.
+6. **Waiting room and host lobby**: the outline of your own pill is whole in the first row.
+7. **Test page** (development only, not on this preview): its choices are boxes again.
+8. **Result as the host or a spectator** (`?as=1001`, the finished match): the rules line and the buttons stand in the
+   right column; the list on the left shows more places. As a player the buttons stand there too.
+9. **Phone lobby** (host and player, 390x844): all blocks stand 16 px apart.
+10. **Interlude**: a card is as high as its lines; "Biggest climber" is one row with nothing around it.
+11. **A round as a player** (1280x630@1.5): "11th" stands beside your name line; three standings rows and your own.
+12. **Lobby page on a computer**: the matches scroll in their own box, "More below" under it, whole cards only.
+
+Open points: the question at the top of this sheet; the questions of the section "Fix order of 2026-12-15" below (the host's result with an empty right half,
+the bands in the lobbies, the small interlude cards), the Sweep result for the console round (below, 3a) and the
+stale-fit observation (3b). Nothing is merged.
+
+## Owner answers of 2026-12-15 (branch `fix/owner-answers-2026-12-15`, recorded before any build)
+
+The owner's answers to the six questions of the fix order below (questions 1 to 6 there):
+
+1. The banner "First 1 column! +150" may cover the B-I-N-G-O letters for its 2.4 s. It stays as it is.
+2. After a reload or a late join, no speed-window bar is shown for a number that was already there.
+3. Standings rows keep sliding to their new places. The moving row slides on top of the others with an opaque
+   background, so rows never show through each other while moving. No jump-and-glow instead.
+4. Phone: the "You're out… Watch" block stays. On the result, the player's own card and own place stand higher, so they
+   are seen without scrolling past the whole list.
+5. Phone, a host who also plays: the "Host console" button goes under the title, so the title has the whole width.
+6. The recap card "Biggest climber" keeps only its row (name and places); the sentence that says the same is dropped.
+
+## Fix order of 2026-12-15 (branch `fix/owner-answers-2026-12-15`, draft PR #105, not merged)
+
+### Built from the owner's answers (each its own commit)
+
+| Answer                       | What changed                                                                                          | Commit    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- | --------- |
+| 1a banner stays              | nothing                                                                                               | -         |
+| 1b no bar for a known number | `useLanding` knows a draw that was already there; `ArenaBall` shows no window bar for it              | `abb2b5b` |
+| 1c rows slide, opaque        | the moved row has a stacking place and an opaque layer while it slides                                | `b7737a1` |
+| 1d phone result              | own place and (if still in) own cards stand above the final list; the "You're out" block is unchanged | `1f4cb77` |
+| 1e host link under the title | "Host console" is on a line of its own under the title on a phone                                     | `c06b93e` |
+| 1f climber card              | the card keeps its row; the sentence is dropped                                                       | `ce4b78c` |
+
+A repair that made a new fault (CI of PR #105, `playerFit.spec.ts` "round screens on phones", 360x640 at 16 px, the
+host who also plays: card bottom 644.3 of 640.5): the host link's own line under the title (`c06b93e`, answer 1e) cost
+the 44 px of the link on top of the progress line. Reworked at that change, not patched: the link and the progress
+stand on one line under the title (a zero-height break item, `arena.css`), so the head is 19.6 px lower than the first
+version of the change and not higher than before it where the host has no link. `hostLinkLine.test.ts` and the spec
+failed first, the spec passes; the empty wrapper of a player without a link draws no line (`:empty`).
+
+### Faults of the kit's larger test (checked on master first)
+
+- **2a own row's outline clipped** (waiting room and host lobby, players list): still there on master. Cause: the list
+  scrolls (`overflow-y: auto`), which cut the 1 px outline of the first row's pill. Fixed at the cause: the outline is
+  drawn inside the pill (`outline-offset: -1px`, `game.css`). Commit `ce3d5e8`; test `ownPill.test.ts` failed first.
+  Not repaired before (git history of `game.css`).
+- **2b classic result of the host console**: not a fault as it stands. At 1280x630@1.5 (picture
+  `dock_result_host_a.png`) the right half is not empty (prizes and the log link); the final list shows 7 whole places
+  and scrolls with "More below" under the call and chat dock, which is the floor of seven (docs/concepts/arena-look.md
+  "Where a part stops shrinking or growing"). The 3 px cut of its first row (earlier list, item 9) is gone since
+  kit v0.64.0 (`wideBase.css` untouched). The royale result of the host has the empty right half: question 1 below.
+- **2c quick-test entries with no visible buttons**: a fault. The kit's `sk-panel--bare` (adopted in `216eb48`) took
+  background and border from the entries, so they read as plain text. Fixed in `quicktest.css`: a filled, rounded box
+  with hover and focus colour. Commit `5cb6945`; `testChoice.test.ts` failed first. Development only, so it is not on
+  the production preview.
+- **2c blank bands in the console lobby, small interlude cards**: not changed, they are layout decisions (questions
+  2 and 3 below).
+
+### Larger test (once, at the end)
+
+Every screen touched by this order was opened directly at 1280x630@1.5, 1279x663@1.5 and 390x844, with the longest
+names (`dockwalk.mjs`, `lobby.mjs`, scratch; a held royale and a classic match on the production preview, plus the test
+page on the dev server), and every picture was looked at in full size: no page scroll at any window; the own pill's
+whole outline (waiting room); the phone result with the own place first; the climber card with its row only; "Host
+console" under the title; the test page's choices as boxes. Pictures: `C:\Users\weudl\sbr-review\play-latest\pictures\`
+(earlier ones deleted first). Not looked at in a picture: the phone result of a player who was still in at the end
+(no such player in the held matches; the unit test `finishedPhone.test.tsx` checks the order, and the picture of a
+player who was out shows the place first).
+
+### Questions for the owner (each with its picture)
+
+1. **The host's result, royale and classic, 1280x630@1.5** (`dock_result_host_b.png`): the final list shows 8 of the
+   players and scrolls ("More below") while the right half holds only "Whole match log (7)". The list floor is seven
+   whole places beside the dock. Proposal: put the rules line and the four buttons into the right column under the log,
+   so the list gains about three rows. It changes how the screen looks, so it waits for a decision.
+2. **Blank bands in the host's and the player's lobby** (`lobby_host_p.png`, `lobby_player_a.png`): on a phone about
+   40 px of air stands between the notice, the registration line and "Players"; at 1280x630 about 60 px between the
+   list's "More below" and the registration line. They come from the gaps the owner set per screen (2026-12-08, 2026-12-10).
+   Proposal: one gap size for the stack on a phone (the desktop's), which frees about 80 px for the list.
+3. **Small interlude cards** (`dock_pause1_player_p.png`): the card is a fixed height, so a card with one row (the
+   climber) shows the row between two empty bands. Proposal: let a card with fewer lines be as high as its lines.
+
+### Open points of the last report
+
+- **3a The scheduled Sweep of 02:48 (run 49449817012)** failed with one finding: `standalone-console-round 1920x950
+32px light: axe: color-contrast: .sk-btn--primary`. It was on master before the merge of PR #101 (kit 0.57.1 to
+  0.64.0). A local run of that screen (`SBR_SWEEP_SCREENS=standalone-console-round SBR_SWEEP_SIZES=1920x950
+SBR_SWEEP_FONTS=32 SBR_SWEEP_CHECKS=axe pnpm sweep`, 22 min, all 9 tests of the file) passed on this branch. The same
+  screen on GitHub for this branch (`gh workflow run sweep.yml`, checks `axe`, run 49501261878) passed as well. Cause
+  not established: the one finding is not reproduced on kit v0.64.0 (the earlier night, 2026-12-14, was green on the
+  same screen too, so it looks like a single sample of a button whose colour was still changing). The nightly sweep on
+  master after the merge decides; no change made for it.
+- **3b Stale fit at 1280x630**: not reproduced on v0.64.0. The owner-view scenario `royale-watched` (all rounds, all
+  phases, host, player and spectator) ran once on this branch: no finding at 1280x630@1.5 or 1279x663@1.5. Its 541
+  findings are all at 1024x600 (531: the watched cards and numbers clipped at the fit floor, spectator) and at 1366x768
+  (10: "half row" of the cut list in a recap, host); both windows are outside the owner's three and stay out by the
+  order. The item stays in the backlog, as an observation, until a nightly run has passed.
+- **3c Phone beside the call and chat dock**: Bingo uses the kit part as the HANDBOOK says: only
+  `--sk-dock-strip-height` is written (`shell.css`, 150 px; `dock.css`, 100 px on the result), nothing else, and the
+  phone layout is the kit's (`data-sk-view="phone"`, bar and sheet). The docked area scrolls with "More below"
+  because a phone screen is taller than the area. Measurement for the kit planner (390x844, round 1, held match):
+
+  ```text
+  Kit planner, Bingo, v0.64.0, phone beside the call and chat dock (390x844, not a played match):
+  - window 844 px; top bar 107 px; docked game area top 131, height 579 px (clientHeight 557); the chat
+    stands 710-818 (108 px) and the call slot is 48 px high, under the area.
+  - content of the area: 1323 px for a player, 1202 px for a host (scrolls by 766 and 645 px); the page itself
+    does not scroll (0 px).
+  - Bingo's custom property --sk-dock-strip-height is 150 px on the page; the HANDBOOK says a phone has no strip.
+  Question: is 579 of 844 px (69 %) the intended room for the game on a phone, and should the strip property be
+  read at all there? Bingo changes nothing of it.
+  ```
+
+### Refit measurement on v0.64.0 (for the owner's decision)
+
+One round of 24 draws (fast profile, 13 players), 1280x630@1.5, a player and the host console open at the same
+time, a held round, not a played match; two runs (`refit.mjs`, scratch). A refit is a cluster of writes of `--fit`
+within 300 ms; the longest task is the longest `longtask` that overlaps it (100 ms before to 300 ms after), the
+frame gap the longest gap between two animation frames in the same span. The drum and the flying ball run on the
+same frames, so their gap is that frame gap; a gap of 0 means no frame fell in the span.
+
+| Run, role | Refits in the round | Longest task per refit (ms) | Frame gap per refit (ms) |
+| --------- | ------------------- | --------------------------- | ------------------------ |
+| 1, player | 1                   | 408                         | 550                      |
+| 1, host   | 3                   | 348, 328, 123               | 0, 667, 133              |
+| 2, player | 1                   | 360                         | 483                      |
+| 2, host   | 3                   | 326, 322, 132               | 0, 633, 133              |
+
+- No refit happened during the 24 draws after the round had started; all of them come with the change from the
+  waiting room to the round (the player's one, the host's first two) and the host's later layout change.
+- The largest frame gap of the whole run equals the one at a refit (player 550 and 483 ms, host 667 and 633 ms):
+  the refits are what freezes the drum and the ball, for about half a second, once per screen change.
+- Background load of the machine (CPU, before and after the round): run 1 71 % and 99 %, run 2 59 % and 54 %. The
+  numbers agree although the load differed, so the load is not what makes them. (A first attempt of the script saw no
+  refits because its probe was wrong; it is not counted.)
+
+### Source hygiene of the branch (once)
+
+Lines before (master `374a9eaf`) and after, files touched in `apps/` and `e2e/`; none is over 300 lines, no function
+over 60. Removed: the climber sentence (`Interlude.tsx`, `climberLine` import) and the progress line's separate line.
+Extracted: `useKnownDraw` (`useLanding.ts`), `windowOf` (`ArenaBall.tsx`), `OwnResult` (`MatchScreen.tsx`),
+`openConsoleFromMatchScreen` and `expectHostLinkUnderTitle` (`e2e/hostNav.spec.ts`). Reused: `matchSummary` and
+`royaleFixture` (tests), `OwnerStatusFor`, `CardsBox`, `HostLink`, `climberLine`, the kit's scroll box. New
+dependencies: none. Left alone, noticed: `arenaCards.css` 292, `results.css` 291, `wideBase.css` 288, `WideArena.tsx`
+281, `fitProbe.ts` 299 stand near the limit.
+
+| File                                                                                             | Before | After |
+| ------------------------------------------------------------------------------------------------ | ------ | ----- |
+| `apps/web/src/game/ArenaBall.tsx`                                                                | 104    | 112   |
+| `apps/web/src/game/HostLink.tsx`                                                                 | 34     | 35    |
+| `apps/web/src/game/Interlude.tsx`                                                                | 274    | 268   |
+| `apps/web/src/game/InterludeCards.tsx`                                                           | 175    | 175   |
+| `apps/web/src/game/MatchScreen.tsx`                                                              | 247    | 272   |
+| `apps/web/src/game/arena.css`                                                                    | 175    | 212   |
+| `apps/web/src/game/arenaLook.css`                                                                | 266    | 269   |
+| `apps/web/src/game/arenaStatus.css`                                                              | 224    | 249   |
+| `apps/web/src/game/game.css`                                                                     | 252    | 255   |
+| `apps/web/src/game/useLanding.ts`                                                                | 204    | 219   |
+| `apps/web/src/quicktest/quicktest.css`                                                           | 96     | 109   |
+| New tests: `finishedPhone` 114, `hostLinkLine` 32, `ownPill` 26, `slideRows` 52, `testChoice` 28 |        |       |
+
+Full runs: none locally (no `pnpm verify`); one narrowed sweep (22 min), one owner-view scenario (16 min), three
+single browser specs (`playerFit`, `hostNav`, `speedWindowBar`), the draft PR's CI twice (the first run was red for the
+host link line, above).
+
 ## Owner decisions of 2026-12-14 (recorded before any further fix)
 
 - **Refit freezes** are fixed at their cause in the kit (v0.64.0, kit K180), with no Bingo workaround. This answers the first open question of the day task below.

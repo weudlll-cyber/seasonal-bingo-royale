@@ -31,6 +31,7 @@ import {
   type Who,
 } from '../realGame.js';
 import { startWebsiteStack, type WebsiteStack } from '../websiteStack.js';
+import { MEMBERS, STEPS, TITLES } from './hardestData.js';
 import { dividerWithinFloor, kitLooks, openMenu, SWEEP_DPR, sweepFindings } from './kitSweep.js';
 import { tapCurrent } from './screenPlay.js';
 import { BASE, signInMember, sweep, webPost } from './websiteSweep.js';
@@ -137,7 +138,7 @@ async function drawUntil(host: Page, tapper: Page, done: string): Promise<void> 
 
 // A second open match, made only so the lobby shows two entries.
 const SECOND_MATCH = {
-  title: 'Sweep second',
+  title: TITLES.second,
   gameType: 'royale',
   drawMode: 'host',
   missedNumbers: { kind: 'noAutoMark' },
@@ -190,7 +191,7 @@ test('fit: a royale from the lobby to the results', async ({ browser }) => {
   test.setTimeout(120 * 60_000);
   const host = await newPage(browser, 'host');
   const code = await hostMatch(host, {
-    title: 'Fit audit',
+    title: TITLES.audit,
     gameType: 'royale',
     drawMode: 'host',
     missed: 'autoMarkAfter',
@@ -247,7 +248,7 @@ test('fit: a classic round', async ({ browser }) => {
   test.setTimeout(30 * 60_000);
   const host = await newPage(browser, 'host');
   const code = await hostMatch(host, {
-    title: 'Fit audit classic',
+    title: TITLES.classic,
     gameType: 'classic',
     drawMode: 'host',
     missed: 'autoMarkAfter',
@@ -315,25 +316,8 @@ test('fit: a guest in website mode', async ({ browser }) => {
   }
 });
 
-// The website-mode sweep (./websiteSweep): the stand-in website's members, a context each.
-const MEMBERS = [
-  [9101, 'Sweep_Host'],
-  [9102, 'Sweep_Player'],
-  [9103, 'Sweep_Watcher'],
-] as const;
-
-// The header's worst case: all three of a member's Discord steps.
-const STEPS = (
-  [
-    ['holder', 'Golden', 'a'],
-    ['farmer', 'Farmer Bronze', 'b'],
-    ['investor', 'Level 2 Investor', 'c'],
-  ] as const
-).map(([ladder, name, hex]) => ({
-  ladder,
-  name,
-  icon: `/media/step-icons/${hex.repeat(32)}.webp`,
-}));
+// The website-mode sweep (./websiteSweep): the stand-in website's members, a context each; their
+// header's worst case is `STEPS` (./hardestData).
 
 async function memberPage(browser: Browser, stack: WebsiteStack, id: number): Promise<Page> {
   const context = await browser.newContext({
@@ -353,7 +337,7 @@ async function webMatch(
   game: 'royale' | 'classic',
 ): Promise<string> {
   const created = await webPost(host, stack, '/matches', {
-    title: `Sweep ${game}`,
+    title: game === 'royale' ? TITLES.royale : TITLES.webClassic,
     gameType: game,
     drawMode: 'host',
     missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
@@ -487,7 +471,7 @@ test('fit: every match screen in website mode (the docked layout baseline, K18)'
 // its result puts the "Out of the match" divider within the first 7 places.
 async function royaleToResult(host: Page, player: Page, stack: WebsiteStack): Promise<boolean> {
   const created = await webPost(host, stack, '/matches', {
-    title: 'Sweep divider',
+    title: TITLES.divider,
     gameType: 'royale',
     drawMode: 'auto',
     drawIntervalMs: 5_500,

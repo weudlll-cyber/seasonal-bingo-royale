@@ -196,6 +196,7 @@ describe('grouped standings (D23)', () => {
       'standing-bot-03',
       'Out of the match',
       'standing-owner-01',
+      'own-row-pinned',
     ]);
   });
 
@@ -207,30 +208,26 @@ describe('grouped standings (D23)', () => {
       'standing-bot-03',
       'Out of the match',
       'standing-owner-01',
+      'own-row-pinned',
     ]);
     expect(screen.getByTestId('standing-owner-01').textContent).toContain('out in cut 1 · 10 pts');
   });
 });
 
 describe('the standings rows (D24)', () => {
-  it('keeps the own row in the strip below the list on one line: the out badge, the long text as its name', () => {
-    // The list has the own row out of view: rows of 40 px in a list that shows none, with more
-    // content than it holds (a test's DOM lays nothing out).
-    const sizes = { offsetTop: 0, offsetHeight: 40, scrollHeight: 500 };
-    for (const [name, value] of Object.entries(sizes)) {
-      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => value });
-    }
-    try {
-      render(<Standings result={result} view={playbackAt(result, 13)} />);
-      const pinned = screen.getByTestId('own-row-pinned');
-      expect(pinned.querySelector('.rank-out')?.textContent).toBe('out');
-      expect(pinned.querySelector('.rank-note [title]')?.getAttribute('title')).toBe(
-        'out in cut 1 · 10 pts',
-      );
-      expect(pinned.textContent).toContain('10 pts');
-    } finally {
-      for (const name of Object.keys(sizes)) Reflect.deleteProperty(HTMLElement.prototype, name);
-    }
+  // The kit shows the copy while the list has the own row out of view (./ownPin).
+  it('pins the own row as a copy of the list box: on one line, the out badge, the long text as its name', () => {
+    render(<Standings result={result} view={playbackAt(result, 13)} />);
+    const pinned = screen.getByTestId('own-row-pinned');
+    expect(pinned.getAttribute('data-sk-own-pin')).toBe('bottom');
+    expect(pinned.parentElement).toBe(screen.getByTestId('standings'));
+    expect(pinned.parentElement?.className).toContain('sk-scroll-box');
+    expect(screen.getByTestId('standing-owner-01').hasAttribute('data-sk-own')).toBe(true);
+    expect(pinned.querySelector('.rank-out')?.textContent).toBe('out');
+    expect(pinned.querySelector('.rank-note [title]')?.getAttribute('title')).toBe(
+      'out in cut 1 · 10 pts',
+    );
+    expect(pinned.textContent).toContain('10 pts');
   });
 
   it('lets a watcher follow only players still in', () => {
@@ -289,18 +286,18 @@ describe('the watched cards (D24)', () => {
   // In the final round both bots hold a card (round 2 deals them).
   const view = playbackAt(result, 15);
 
-  // Owner decision of 2026-12-11: the head is place and name (the standings beside the cards show
-  // the points) and "1 to go" is a badge at its end, not a line of its own.
+  // Owner decisions of 2026-12-11 and 2026-12-16: the head is place and name (the standings beside
+  // the cards show the points) and a "1", named "1 to go", stands in the card's free centre cell.
   it('shows the best players still in with place, name and a "1 to go" badge, no points', () => {
     render(<WatchCards watch={watch} view={view} followed={null} onBack={vi.fn()} />);
     const best = screen.getByTestId('watch-card-bot-02');
     expect(best.querySelector('.watch-who')?.textContent).toContain('#1');
     expect(best.querySelector('.watch-head > .watch-name')?.textContent).toBe('bot-02');
     expect(best.querySelector('.watch-head')?.getAttribute('title')).toBe('#1 bot-02');
-    expect(best.textContent).toContain('1 to go: Full card');
     expect(best.textContent).not.toContain('pts');
-    expect(best.querySelector('.watch-head > .watch-togo')).not.toBeNull();
-    expect(screen.getByTestId('watch-card-bot-03').querySelector('.watch-togo')).toBeNull();
+    expect(screen.getByRole('img', { name: '1 to go: Full card' })).toBeTruthy();
+    const quiet = screen.getByTestId('watch-card-bot-03');
+    expect(quiet.querySelectorAll('[data-marked]')[12]?.textContent).toBe('★');
   });
 
   // Owner decision of 2026-12-07: the cards follow the standings (#1 #2 top, #3 #4 below), no

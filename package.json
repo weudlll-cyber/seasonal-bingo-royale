@@ -36,6 +36,7 @@
     "preview": "node e2e/previewStart.mjs",
     "test-server": "pnpm --filter @sbr/server exec tsx ../../e2e/testServer.ts",
     "preview-matches": "pnpm --filter @sbr/server exec tsx ../../e2e/previewMatches.ts",
+    "review-pictures": "pnpm --filter @sbr/server exec tsx ../../e2e/reviewPictures.ts",
     "demo-league": "pnpm --filter @sbr/server demo-league",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "verify:quiet": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:quiet"
@@ -44,7 +45,7 @@
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.64.1",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.64.0",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.66.11",
     "@sbr/contracts": "workspace:*",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",

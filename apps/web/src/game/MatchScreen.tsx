@@ -8,7 +8,8 @@
  *                 (newest 3 event lines, cards via ./ArenaCards: own with taps, or for out players
  *                 and spectators the top 4 or one followed player, D24); above it ./ArenaNotice
  *                 (final placement, cut, final's fresh start, round recap, quiet hours, waiting
- *                 for host); names link to profiles;
+ *                 for host); on a phone's result the own place and own cards stand above that
+ *                 final list (OwnResult); names link to profiles;
  *                 ./MatchCancelled (D17); async matches show "While you were away" on top
  *                 (./AwaySummary, 01 §11). A wide page takes the columns of ./WideArena
  *                 instead. The newest draw reaches everything but the ball when its ball has
@@ -122,12 +123,30 @@ function CardsBox({ live, view, watching, followed, choose }: CardsBoxProps): Re
   );
 }
 
+// At the end of a match on a phone the player's own place, and their own cards while they were
+// still in, stand above the final list, so they are seen without scrolling past the whole list
+// (owner answer of 2026-12-15). Watched cards (a player who was out) stay below it.
+function OwnResult(props: WideArenaProps & { readonly watching: boolean }): ReactElement | null {
+  const { live, view, followed, follow: choose, watching } = props;
+  const owner = view.owners[0];
+  if (owner === undefined) return null;
+  return (
+    <div className="arena-own">
+      <OwnerStatusFor result={live.view} view={view} owner={owner} />
+      {watching ? null : (
+        <CardsBox live={live} view={view} watching={false} followed={followed} choose={choose} />
+      )}
+    </div>
+  );
+}
+
 function Arena(props: WideArenaProps): ReactElement {
   const { live, view, ball, followed, follow: choose, away } = props;
   const result = live.view;
   const owner = view.owners[0];
   // A player out (after the round of their cut) or a spectator watches the top 4 (D24).
   const watching = owner === undefined || !inPlay(owner, view);
+  const ownFirst = view.finished && owner !== undefined;
   return (
     // data-seq: the server's event number this screen shows (the play-through compares it).
     // fit-window: during a round the arena fills the window below the top bar (shell.css).
@@ -136,23 +155,26 @@ function Arena(props: WideArenaProps): ReactElement {
       {/* Under the title on desktop, below the play area on a phone (arena.css). */}
       <p className="sbr-muted arena-rules">{rulesLine(live.match)}</p>
       <AwaySummary away={away} />
+      {ownFirst ? <OwnResult {...props} watching={watching} /> : null}
       <ArenaNotice live={live} view={view} />
       <div className="arena-grid">
         {/* Ball, drawn numbers, the newest lines and the whole card (or the watched cards)
             in view at once (arena.css). */}
         <section className="arena-play">
           <BallAndNumbers result={result} view={view} ball={ball} match={live.match} />
-          <CardsBox
-            live={live}
-            view={view}
-            watching={watching}
-            followed={followed}
-            choose={choose}
-          />
+          {ownFirst && !watching ? null : (
+            <CardsBox
+              live={live}
+              view={view}
+              watching={watching}
+              followed={followed}
+              choose={choose}
+            />
+          )}
         </section>
         {/* Where the window is short the column scrolls as a whole and says so. */}
         <ScrollBox as="aside" className="arena-side">
-          {owner !== undefined ? (
+          {owner !== undefined && !ownFirst ? (
             <OwnerStatusFor result={result} view={view} owner={owner} />
           ) : null}
           {result.gameType === 'royale' ? <PatternsPanel result={result} view={view} /> : null}
@@ -237,7 +259,10 @@ function ArenaHeader({
         </p>
       </div>
       <div className="sbr-row">
-        <HostLink match={live.match} />
+        {/* Its own box: on a phone it stands on a line under the title (./arena.css). */}
+        <span className="arena-head__host">
+          <HostLink match={live.match} />
+        </span>
         {live.match.status === 'running' ? (
           <span className="sk-badge-live">{runningBadge(live.match.mode)}</span>
         ) : null}

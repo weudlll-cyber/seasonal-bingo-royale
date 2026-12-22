@@ -58,6 +58,9 @@ export function createMatchRuntime(
     // The league's rules (the League settings; confirmed e-mail addresses, D59; default
     // today's): asked when a match's points are awarded, so a change applies at once.
     readonly league?: () => LeagueRules;
+    // Draws that repeat on a development server (../config/devSeed); random otherwise.
+    readonly randomSeed?: () => Uint8Array;
+    readonly randomId?: () => string;
   } = {},
 ): MatchRuntime {
   const clock = options.clock ?? SYSTEM_CLOCK;
@@ -77,9 +80,9 @@ export function createMatchRuntime(
     clock,
     maintenance,
     ...(onTapBatch === undefined ? {} : { onTapBatch }),
-    randomSeed: () => new Uint8Array(randomBytes(SEED_BYTES)),
+    randomSeed: options.randomSeed ?? (() => new Uint8Array(randomBytes(SEED_BYTES))),
     // The global one (tests pin it with a spy, test/roundRecap.integration.test).
-    randomId: () => crypto.randomUUID(),
+    randomId: options.randomId ?? (() => crypto.randomUUID()),
     randomCode: () =>
       Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join(''),
   });

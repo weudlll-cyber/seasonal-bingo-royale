@@ -4,7 +4,9 @@
  * @brief  A game server in website mode behind the kit's stand-in of the website (D37, kit K74).
  *
  * Responsibility: a database per worker (`sbr_e2e_website_w<n>`, so no other scheduler runs its
- *                 matches), made empty for the stack and thrown away at its close (K125);
+ *                 matches; `options.database` names another, as `pnpm review-pictures` does), made
+ *                 empty for the stack and thrown away at its close (K125); `options.port` fixes
+ *                 the stand-in's port, `options.seed` the server's drawn numbers (SBR_DEV_SEED);
  *                 the kit's `startWebsiteStandIn` as the website and its proxy
  *                 (/login, /embed/chat, the identity on /games/bingo/auth/website only, cookie
  *                 `se.sid`); the server in website mode under /games/bingo/, trusting only the
@@ -14,7 +16,7 @@
  * Depends on:     node:child_process, node:crypto, node:net, node:fs, node:os, @playwright/test,
  *                 @seasonal/kit/testing, ./devStack, ./testDatabase
  * Used by:        ./websiteLogin.spec, ./chatEmbed.spec, ./websiteIdle.spec, ./backToWebsite.spec,
- *                 ./acceptance/fitAudit.spec
+ *                 ./acceptance/fitAudit.spec, ./reviewPictures
  * Spec:           docs/spec/07-integration-architecture.md §2.3; docs/spec/12-testing-strategy.md §4
  */
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
@@ -39,7 +41,7 @@ const SERVER_DIR = path.join(REPO_ROOT, 'apps/server');
 const WEB_DIR = path.join(REPO_ROOT, 'apps/web');
 // One database per Playwright worker: specs in other workers run their own stack at the same
 // time, and a server must never see (and schedule) another stack's matches.
-const DB_NAME = `sbr_e2e_website_w${process.env['TEST_PARALLEL_INDEX'] ?? '0'}`;
+const DEFAULT_DB_NAME = `sbr_e2e_website_w${process.env['TEST_PARALLEL_INDEX'] ?? '0'}`;
 const SIGN_IN = '/games/bingo/auth/website';
 const SECRET = randomBytes(32).toString('hex');
 
@@ -159,8 +161,17 @@ function membersOf(standIn: WebsiteStandIn, members: Member[]) {
   };
 }
 
-export async function startWebsiteStack(): Promise<WebsiteStack> {
-  const db = freshDatabase(DB_NAME);
+export interface StackOptions {
+  // The stand-in's port (default: a free one), the database's name (must start `sbr_e2e`), the
+  // seed of the server's draws (64 hex characters; default: none, so every match draws anew).
+  readonly port?: number;
+  readonly database?: string;
+  readonly seed?: string;
+}
+
+export async function startWebsiteStack(options: StackOptions = {}): Promise<WebsiteStack> {
+  const dbName = options.database ?? DEFAULT_DB_NAME;
+  const db = freshDatabase(dbName);
   const webDir = buildClient();
   const members: Member[] = [];
   const port = await freePort();
@@ -168,6 +179,7 @@ export async function startWebsiteStack(): Promise<WebsiteStack> {
   const standIn = await startWebsiteStandIn({
     games: { bingo: { app: appOrigin, secretHeader: 'x-sbr-proxy-secret', secret: SECRET } },
     members,
+    ...(options.port === undefined ? {} : { port: options.port }),
     // Longer than any spec's pause between two requests: an idle connection is not closed just
     // as a poll reuses it.
     keepAliveMs: 60_000,
@@ -177,6 +189,7 @@ export async function startWebsiteStack(): Promise<WebsiteStack> {
     SBR_HOST: '127.0.0.1',
     SBR_PORT: String(port),
     SBR_DEV: '1',
+    ...(options.seed === undefined ? {} : { SBR_DEV_SEED: options.seed }),
     SBR_LOG_LEVEL: 'info',
     SBR_AUTH_MODE: 'website',
     SBR_BASE_PATH: '/games/bingo/',
@@ -200,7 +213,7 @@ export async function startWebsiteStack(): Promise<WebsiteStack> {
       const exited = new Promise((resolve) => server.once('exit', resolve));
       server.kill();
       await exited;
-      dropDatabase(DB_NAME);
+      dropDatabase(dbName);
     },
   };
 }

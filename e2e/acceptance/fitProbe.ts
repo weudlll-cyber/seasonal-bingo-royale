@@ -7,7 +7,8 @@
  *                 (own text nodes, form fields): size against 14 px times the user's font scale
  *                 (every card number too, the kit's floor, 2026-12-08), text cut by an
  *                 ancestor's overflow or an ellipsis, text or boxes beyond the window sides outside
- *                 a scrolling box, page scroll, text covering text or covered by an element. In
+ *                 a scrolling box, page scroll, text covering text or covered by an element. Text
+ *                 wholly under the kit's pinned own row is not in sight and is left out. In
  *                 the browser: `installProbe` puts their source in the page as one script (they
  *                 call each other by name, nothing from outside this file), `probe` calls it.
  * Depends on:     @playwright/test
@@ -15,32 +16,13 @@
  * Spec:           docs/concepts/fit-audit.md; docs/spec/01-game-design.md §13
  */
 import type { Page } from '@playwright/test';
+import type { Probe, TextHit } from './fitProbeTypes.js';
 
 interface Rect {
   top: number;
   left: number;
   bottom: number;
   right: number;
-}
-
-interface TextHit {
-  readonly sel: string;
-  readonly px: number;
-  readonly text: string;
-}
-
-export interface Probe {
-  readonly scale: number;
-  readonly view: { readonly width: number; readonly height: number };
-  readonly pageScroll: boolean;
-  readonly hScroll: boolean;
-  // The top bar's height as a share of the window (it takes room from every screen).
-  readonly headerShare: number;
-  readonly smallText: readonly TextHit[];
-  readonly smallCells: readonly TextHit[];
-  readonly cut: readonly { sel: string; by: string; text: string }[];
-  readonly outside: readonly { sel: string; left: number; right: number }[];
-  readonly overlaps: readonly { a: string; b: string }[];
 }
 
 // A short CSS path: the nearest test id above, the parent, then the element (tag and first
@@ -70,6 +52,17 @@ function intersect(a: Rect, b: Rect): Rect {
   };
 }
 
+// The kit's pinned own row lies over the list's row at the edge by design and is opaque: text
+// lying wholly under it is not in sight. A part still showing is judged as before.
+function underPin(el: Element, r: Rect): boolean {
+  return [...document.querySelectorAll('[data-sk-own-pin]')].some((pin) => {
+    if (pin.contains(el) || !pin.checkVisibility({ visibilityProperty: true })) return false;
+    const p = pin.getBoundingClientRect();
+    const level = r.top >= p.top - 1.5 && r.bottom <= p.bottom + 1.5;
+    return level && r.left >= p.left - 1 && r.right <= p.right + 1;
+  });
+}
+
 function isEmpty(r: Rect): boolean {
   return r.right - r.left < 1 || r.bottom - r.top < 1;
 }
@@ -87,7 +80,10 @@ function clipsOf(el: Element): { scroll: Rect; hard: Rect; by: string } {
     const x = cs.overflowX;
     const y = cs.overflowY;
     const scrolls = /auto|scroll/.test(x) || /auto|scroll/.test(y);
-    if (scrolls) scroll = intersect(scroll, box);
+    // A scrolling box paints its content inside its bottom border only (the kit's cut is one).
+    const bottom = box.bottom - parseFloat(cs.borderBottomWidth);
+    const inside = { top: box.top, left: box.left, right: box.right, bottom };
+    if (scrolls) scroll = intersect(scroll, inside);
     if (/hidden|clip/.test(x) || /hidden|clip/.test(y)) {
       hard = intersect(hard, box);
       if (by === '') by = describeEl(a);
@@ -258,8 +254,9 @@ function runProbe(): Probe {
     const c = cutText(el, frags);
     if (ellipsed(el)) result.cut.push({ sel: hit.sel, by: 'ellipsis', text: hit.text });
     else if (c.cut !== null) result.cut.push({ sel: hit.sel, by: c.cut, text: hit.text });
-    if (c.seen.length > 0) items.push({ el, seen: c.seen });
-    const cover = coveredBy(el, frags, c.seen, view);
+    const seen = c.seen.filter((r) => !underPin(el, r));
+    if (seen.length > 0) items.push({ el, seen });
+    const cover = coveredBy(el, frags, seen, view);
     if (cover !== null) result.overlaps.push({ a: hit.sel, b: `covered by ${cover}` });
   }
   result.overlaps.push(...overlapPairs(items));
@@ -269,6 +266,7 @@ function runProbe(): Probe {
 const PARTS = [
   describeEl,
   intersect,
+  underPin,
   isEmpty,
   clipsOf,
   readable,

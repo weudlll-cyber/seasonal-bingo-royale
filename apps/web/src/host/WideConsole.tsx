@@ -28,7 +28,7 @@ import { FinalPlacement } from '../components/FinalPlacement.js';
 import { MatchLogLink } from '../components/MatchLogLink.js';
 import { PrizeList } from '../components/Playback.js';
 import { Standings } from '../components/Standings.js';
-import { EndActions } from '../game/EndActions.js';
+import { ResultSide } from '../game/ResultSide.js';
 import { fitSignature } from '../game/fitSignature.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
 import { gameTypeName, progressText, rulesLine, statusName } from '../game/labels.js';
@@ -141,8 +141,9 @@ function Controls({ live, view }: Seen): ReactElement | null {
   );
 }
 
-function Prizes({ live, view }: Seen): ReactElement | null {
-  return live.view.gameType === 'royale' ? null : <PrizeList result={live.view} view={view} />;
+function Prizes({ live, view, least }: Seen & { readonly least?: number }): ReactElement | null {
+  if (live.view.gameType === 'royale') return null;
+  return <PrizeList result={live.view} view={view} least={least} />;
 }
 
 function Round({ live, view, ball }: Seen & { readonly ball: BallFeed }): ReactElement {
@@ -205,11 +206,13 @@ function Ended({ live, view }: Seen): ReactElement {
   return (
     <>
       <section className="wide-col wide-left host-end" data-sk-fit-fixed>
-        <FinalPlacement result={live.view} view={view} wide />
-        <EndActions host code={live.match.code} call />
+        <FinalPlacement result={live.view} view={view} wide ruleApart />
       </section>
       <section className="wide-col wide-mid" data-sk-fit-fixed>
-        <Prizes live={live} view={view} />
+        {/* One row at least: the rules line and the buttons under it must stay whole. */}
+        <Prizes live={live} view={view} least={1} />
+        {/* The console has no own card: the rules line and the buttons stand here (../game/ResultSide). */}
+        <ResultSide gameType={live.view.gameType} host code={live.match.code} />
         <MatchLogLink banners={view.banners} />
       </section>
     </>

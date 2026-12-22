@@ -5,7 +5,8 @@
  *
  * Responsibility: the host creates a match, goes to the lobby, returns via "Manage", fills it with
  *                 bots and starts it; opens the match screen and returns via "Host console";
- *                 as a player the window shows no "Manage" and no host link. The top bar never
+ *                 as a player the window shows no "Manage" and no host link; on a phone the host
+ *                 link stands under the match title (owner answer of 2026-12-15). The top bar never
  *                 covers a field at the top edge on a wide screen and scrolls away on a phone; on a
  *                 phone (360 and 390 px) it is one row with one Menu button for links and account (at
  *                 150 % font the kit's bar takes the rows it needs, a quarter of the window at
@@ -15,7 +16,7 @@
  * Depends on:     @playwright/test, ./realGame, ./screens
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/01-game-design.md §13
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { captureLook, DESKTOP, PHONE } from '@seasonal/kit/testing';
 
 import {
@@ -45,6 +46,38 @@ async function shootCreateForm(page: Page): Promise<void> {
 async function toLobby(page: Page): Promise<void> {
   await openMenu(page);
   await page.getByRole('link', { name: 'Play', exact: true }).click();
+}
+
+async function openConsoleFromMatchScreen(page: Page, code: string): Promise<void> {
+  // The match screen; Host console opens the console in a new tab (a first load: 20 s,
+  // like the suite's others) and the player screen stays (D25).
+  await page.goto(`/#/match/${code}`);
+  await expect(page.getByTestId('arena')).toBeVisible({ timeout: 20_000 });
+  const [consoleTab] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.getByTestId('open-host-console').click(),
+  ]);
+  await expect(consoleTab.getByTestId('host-console')).toBeVisible({ timeout: 20_000 });
+  await expect(consoleTab.getByTestId('host-draw-next')).toBeVisible();
+  await expect(page.getByTestId('arena')).toBeVisible();
+  await consoleTab.close();
+}
+
+// On a phone the host link stands on a line under the title, so the title keeps its room
+// (owner answer of 2026-12-15).
+async function expectHostLinkUnderTitle(browser: Browser, code: string): Promise<void> {
+  const phone = await (await browser.newContext({ viewport: PHONE })).newPage();
+  await signIn(phone, 'host');
+  await phone.goto(`/#/match/${code}`);
+  await expect(phone.getByTestId('arena')).toBeVisible({ timeout: 20_000 });
+  const boxes = await phone.evaluate(() => {
+    const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect();
+    return { title: box('.arena-head h1'), link: box('[data-testid="open-host-console"]') };
+  });
+  expect(boxes.link?.top ?? 0, 'the host link under the title').toBeGreaterThanOrEqual(
+    (boxes.title?.bottom ?? 1) - 1,
+  );
+  await phone.context().close();
 }
 
 // Contexts this spec opens are closed after every test (see closeContexts).
@@ -86,18 +119,8 @@ test('the host returns via Manage and Host console; a player sees no Manage', as
     await expect(page.getByTestId('host-console')).toBeVisible();
     await fillAndStart(page, 6);
 
-    // The match screen; Host console opens the console in a new tab (a first load: 20 s,
-    // like the suite's others) and the player screen stays (D25).
-    await page.goto(`/#/match/${code}`);
-    await expect(page.getByTestId('arena')).toBeVisible({ timeout: 20_000 });
-    const [consoleTab] = await Promise.all([
-      page.context().waitForEvent('page'),
-      page.getByTestId('open-host-console').click(),
-    ]);
-    await expect(consoleTab.getByTestId('host-console')).toBeVisible({ timeout: 20_000 });
-    await expect(consoleTab.getByTestId('host-draw-next')).toBeVisible();
-    await expect(page.getByTestId('arena')).toBeVisible();
-    await consoleTab.close();
+    await openConsoleFromMatchScreen(page, code);
+    await expectHostLinkUnderTitle(browser, code);
 
     // The same window signed in as a player: no Manage, no host link.
     await signIn(page, 'player-1');

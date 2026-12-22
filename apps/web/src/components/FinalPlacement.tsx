@@ -17,18 +17,19 @@
  *                 `dense`, K93; `frameless`, K144, so no card look); ./results.css styles Bingo's
  *                 content.
  *                 In the wide form (owner decisions of 2026-11-28 and 2026-11-30) the list
- *                 scrolls in a box of its own with a "More below" sign, and the line on how
+ *                 scrolls in a box of its own with a "More below" sign, the own row pinned at its
+ *                 foot while out of view (the kit's `data-sk-own-pin`), and the line on how
  *                 places are decided stands under it, always in view; its markup is Bingo's
  *                 own, in the frame's classes, so the kit's fit does not count the whole
  *                 list (`WidePlacement`, 2026-12-10).
- * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox), ./Podium, ./RankRow, ./Playback
+ * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox, useLeastRows), ./Podium, ./RankRow, ./Playback
  *                 (props), ../game/labels, ../playback, ../shell/session (useScreens), ../types,
  *                 ./results.css
  * Used by:        ./Playback, ../game/ArenaNotice, ../game/WideArena, ../host/HostConsole,
  *                 ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §3a.2, §7.5, §13
  */
-import { ResultFrame, ScrollBox } from '@seasonal/kit/react';
+import { ResultFrame, ScrollBox, useLeastRows } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import type { PlaybackProps } from './Playback.js';
@@ -46,9 +47,12 @@ export function FinalPlacement({
   view,
   profileHref,
   wide = false,
+  ruleApart = false,
 }: PlaybackProps & {
   readonly profileHref?: ProfileHref | undefined;
   readonly wide?: boolean;
+  // The wide list alone: its caller puts the rules line (`PlacementRule`) elsewhere.
+  readonly ruleApart?: boolean;
 }): ReactElement {
   const rows = useScreens().finalPlacementRows;
   const byId = new Map(view.standings.map((p) => [p.accountId, p]));
@@ -60,8 +64,18 @@ export function FinalPlacement({
   });
   const rule = <PlacementRule gameType={result.gameType} />;
   const placings = <RankRows shown={shown} result={result} byId={byId} row={row} />;
+  const own = shown.find((p) => p.isOwner);
   return wide ? (
-    <WidePlacement rule={rule}>{placings}</WidePlacement>
+    <WidePlacement
+      rule={ruleApart ? null : rule}
+      pin={
+        own === undefined ? null : (
+          <RankRows shown={shown} only={own} result={result} byId={byId} row={row} />
+        )
+      }
+    >
+      {placings}
+    </WidePlacement>
   ) : (
     <ResultFrame
       game="bingo"
@@ -79,6 +93,9 @@ export function FinalPlacement({
   );
 }
 
+// The first places a wide result keeps in sight (owner decision of 2026-11-24).
+const LEAST_PLACES = 7;
+
 // The wide screens: the list is Bingo's own markup in a scrolling box, in the frame's classes and
 // attributes (the same look; the sweep's floor of 7 places reads `.sk-result-first`). The kit's
 // `ResultFrame` marks its first part as a fixed part of the fit and the fit counts a fixed part
@@ -87,43 +104,51 @@ export function FinalPlacement({
 // it, and the rule and the buttons under it keep their place (./game/wideFloors.css).
 function WidePlacement({
   rule,
+  pin,
   children,
 }: {
-  readonly rule: ReactElement;
+  readonly rule: ReactElement | null;
+  // The viewer's row again, which the kit shows while the list has the row itself out of view.
+  readonly pin: ReactElement | null;
   readonly children: ReactElement;
 }): ReactElement {
+  const slot = useLeastRows<HTMLDivElement>(LEAST_PLACES);
   return (
     <>
-      <ScrollBox
-        className="final-list"
-        role="region"
-        aria-label="Final placement"
-        tabIndex={0}
-        wholeRows
-      >
-        <section
-          className="sk-result"
-          data-testid="result"
-          data-sk-layout="list"
-          data-sk-variant="panel"
-          data-sk-reveal="none"
-          data-sk-density="dense"
-          data-sk-frame="none"
+      {/* The slot holds the floor of places, so the box inside is free to be cut to whole rows. */}
+      <div ref={slot} className="final-slot">
+        <ScrollBox
+          className="final-list"
+          role="region"
+          aria-label="Final placement"
+          tabIndex={0}
+          wholeRows
         >
-          <div className="sk-result-first" data-testid="result-first">
-            <header className="sk-result-head">
-              <h3>Final placement</h3>
-            </header>
-            <div className="sk-result-places">{children}</div>
-          </div>
-        </section>
-      </ScrollBox>
+          <section
+            className="sk-result"
+            data-testid="result"
+            data-sk-layout="list"
+            data-sk-variant="panel"
+            data-sk-reveal="none"
+            data-sk-density="dense"
+            data-sk-frame="none"
+          >
+            <div className="sk-result-first" data-testid="result-first">
+              <header className="sk-result-head">
+                <h3>Final placement</h3>
+              </header>
+              <div className="sk-result-places">{children}</div>
+            </div>
+          </section>
+          {pin}
+        </ScrollBox>
+      </div>
       {rule}
     </>
   );
 }
 
-function PlacementRule({
+export function PlacementRule({
   gameType,
 }: {
   readonly gameType: QuickTestResult['gameType'];
@@ -140,6 +165,8 @@ interface RankRowsProps {
   readonly result: QuickTestResult;
   readonly byId: ReadonlyMap<string, PlayerView>;
   readonly row: (p: Placed) => ReturnType<typeof rowFacts> & { readonly href: string | null };
+  // The pinned copy: this row alone, in a list of the same columns.
+  readonly only?: Placed;
 }
 
 // A royale player's seasons (podium and rows alike); null where seasons do not exist.
@@ -153,11 +180,12 @@ function seasonsOf(
 
 // Every shown place as a ranked row, the first three with a medal; in a royale the players out
 // below a divider (D23).
-function RankRows({ shown, result, byId, row }: RankRowsProps): ReactElement {
+function RankRows({ shown, result, byId, row, only }: RankRowsProps): ReactElement {
   const firstOut = shown.findIndex((p) => byId.get(p.accountId)?.eliminated === true);
   return (
     <ol
       className="rank-list sk-dense-list"
+      data-sk-own-pin={only === undefined ? undefined : 'bottom'}
       // The points as wide as the highest, so the season marks stand in one column.
       style={
         result.gameType === 'royale'
@@ -165,7 +193,7 @@ function RankRows({ shown, result, byId, row }: RankRowsProps): ReactElement {
           : undefined
       }
     >
-      {shown.map((p, i) => [
+      {(only === undefined ? shown : [only]).map((p, i) => [
         i === firstOut && i > 0 ? (
           <GroupLabel key="out-divider" text="Out of the match" divider />
         ) : null,
@@ -177,6 +205,7 @@ function RankRows({ shown, result, byId, row }: RankRowsProps): ReactElement {
           own={p.isOwner}
           medal={p.place <= 3 ? p.place : undefined}
           {...row(p)}
+          {...(only === undefined ? {} : { attrs: { 'data-testid': 'final-own-pin' } })}
         />,
       ])}
     </ol>
@@ -221,7 +250,8 @@ function finalNote(
     if (cut === null) return <Points of={p.points} />;
     return (
       <>
-        {`out in cut ${String(cut)} · `}
+        {/* Where the note wraps, the dot ends the first line (a no-break space before it). */}
+        {`out in cut ${String(cut)}\u00a0· `}
         <Points of={player?.outPoints ?? p.points} />
       </>
     );

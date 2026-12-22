@@ -7,7 +7,8 @@
  *                 column colours are on its balls; decision of 2026-12-08) with season cells and
  *                 marks as the server reported them; used for bot cards when the owner plays without a card,
  *                 and for the cards a player out or a spectator watches (D24), with a heading of
- *                 their own and the cell size of the surrounding card look (--cell-size). A cell
+ *                 their own and the cell size of the surrounding card look (--cell-size). The free
+ *                 centre shows its star, or what the caller puts there (`centre`). A cell
  *                 carries its column's tone and its season (`data-tone`, `data-season`), which the
  *                 arena look shades as glossy balls (../game/glossBall.css).
  * Depends on:     react, ./BingoHeader, ./CellFace, ../types
@@ -28,6 +29,8 @@ interface CardGridProps {
   readonly heading?: ReactNode;
   // The B I N G O row above the numbers (default shown).
   readonly letters?: boolean;
+  // Shown in the free centre cell instead of its star.
+  readonly centre?: ReactNode;
 }
 
 export function CardGrid({
@@ -36,6 +39,7 @@ export function CardGrid({
   marks,
   heading,
   letters = true,
+  centre,
 }: CardGridProps): ReactElement {
   return (
     <div style={{ display: 'grid', gap: '0.25rem' }}>
@@ -48,7 +52,7 @@ export function CardGrid({
         }}
       >
         {letters ? <BingoHeader /> : null}
-        {card.cells.map((_cell, i) => (
+        {card.cells.map((cell, i) => (
           <div
             key={i}
             data-marked={marks[i] === true}
@@ -56,7 +60,11 @@ export function CardGrid({
             data-season={seasonOfCell(card, i) ?? undefined}
             style={cellBoxStyle(card, i, marks[i] ?? false)}
           >
-            <CellFace card={card} index={i} marked={marks[i] === true} badge />
+            {cell.kind === 'free' && centre !== undefined ? (
+              centre
+            ) : (
+              <CellFace card={card} index={i} marked={marks[i] === true} badge />
+            )}
           </div>
         ))}
       </div>

@@ -73,22 +73,22 @@ interface RankRowProps {
 const RISE_MS = 1_200;
 
 // Whether the row is sliding now, for the played match's frame sequences (kit K171): from the
-// moment it moved up, for the animation's length; never under reduced motion.
+// render that gives it the class `is-moved` (the slide starts with the class, so the mark must be
+// in the same commit, not one effect later), for the animation's length; never under reduced motion.
 function useRising(moved: boolean): boolean {
   const reduced = useReducedMotion();
-  const [rising, setRising] = useState(false);
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!moved || reduced) return undefined;
-    setRising(true);
     const done = window.setTimeout(() => {
-      setRising(false);
+      setSettled(true);
     }, RISE_MS);
     return () => {
       window.clearTimeout(done);
-      setRising(false);
+      setSettled(false);
     };
   }, [moved, reduced]);
-  return rising;
+  return moved && !reduced && !settled;
 }
 
 export function RankRow(props: RankRowProps): ReactElement {
@@ -97,7 +97,13 @@ export function RankRow(props: RankRowProps): ReactElement {
   const className = `rank-row${own ? ' is-own' : ''}${out ? ' is-out' : ''}${moved ? ' is-moved' : ''}`;
   const rising = useRising(moved);
   return (
-    <li className={className} {...props.attrs} data-sk-motion={rising ? '' : undefined}>
+    <li
+      className={className}
+      {...props.attrs}
+      // The viewer's row: the kit keeps it in sight or pins its copy.
+      data-sk-own={own ? '' : undefined}
+      data-sk-motion={rising ? '' : undefined}
+    >
       <span className="rank-num">#{rank}</span>
       {props.medal === undefined ? null : (
         <span className="rank-medal" data-medal={MEDALS[props.medal - 1]} aria-hidden="true" />

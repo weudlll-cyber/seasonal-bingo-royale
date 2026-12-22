@@ -27,6 +27,7 @@ const CI = process.env['CI'] !== undefined;
 // after every other spec of the browser.
 const TIMING = [
   'missedNumbers.spec.ts',
+  'speedWindowBar.spec.ts',
   'drawControl.spec.ts',
   'manual.spec.ts',
   'newRun.spec.ts',

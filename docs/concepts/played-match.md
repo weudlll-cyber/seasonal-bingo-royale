@@ -50,7 +50,7 @@ match" page.
 | "Pattern won" pill | its 2.4 s                         | `PatternWon.tsx`   |
 | Rain of a win      | while it falls                    | `BallRain.tsx`     |
 | Speed-window bar   | from the landing for the window   | `CurrentBall.tsx`  |
-| Watched cards      | while they glide to a new order   | `useGlide.ts`      |
+| Watched cards      | while they fade in at a new order | `useSettle.ts`     |
 | A standings row    | while it slides up, 1.2 s         | `RankRow.tsx`      |
 
 Under reduced motion the drum, the bar and a row are not marked, nothing glides and no rain is made. The endless

@@ -10,7 +10,7 @@
  *                 ("the database system is shutting down"). With a slow init script in the
  *                 compose file's own image, the compose file's own healthcheck command must
  *                 fail while the temporary server runs, and pass, with psql working, after.
- * Depends on:     vitest, testcontainers, ops/compose.yml
+ * Depends on:     vitest, testcontainers, ops/compose.yml, ./harness, ./startRetried
  * Spec:           docs/spec/09-deployment-architecture.md §3
  */
 import { readFileSync } from 'node:fs';
@@ -19,6 +19,7 @@ import { GenericContainer, type StartedTestContainer } from 'testcontainers';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
+import { startRetried } from './startRetried.js';
 
 const COMPOSE = readFileSync(new URL('../../../ops/compose.yml', import.meta.url), 'utf8');
 const IMAGE =
@@ -27,9 +28,10 @@ const HEALTH = /'(pg_isready[^']*)'/.exec(COMPOSE)?.[1] ?? 'missing healthcheck'
 // The init script marks that the temporary server runs, then holds it for a while.
 const SLOW_INIT = 'touch /tmp/initdb-running\nsleep 15\n';
 
-let db: StartedTestContainer;
+let db: StartedTestContainer | undefined;
 
 async function run(command: string): Promise<number> {
+  if (db === undefined) throw new Error('the database container did not start');
   return (await db.exec(['sh', '-c', command])).exitCode;
 }
 
@@ -42,16 +44,18 @@ async function until(command: string, seconds: number): Promise<boolean> {
 }
 
 beforeAll(async () => {
-  db = await new GenericContainer(IMAGE)
-    .withEnvironment({ POSTGRES_USER: 'sbr', POSTGRES_DB: 'sbr', POSTGRES_PASSWORD: 'health' })
-    .withCopyContentToContainer([
-      { content: SLOW_INIT, target: '/docker-entrypoint-initdb.d/slow.sh' },
-    ])
-    .start();
+  db = await startRetried(() =>
+    new GenericContainer(IMAGE)
+      .withEnvironment({ POSTGRES_USER: 'sbr', POSTGRES_DB: 'sbr', POSTGRES_PASSWORD: 'health' })
+      .withCopyContentToContainer([
+        { content: SLOW_INIT, target: '/docker-entrypoint-initdb.d/slow.sh' },
+      ])
+      .start(),
+  );
 }, SUITE_TIMEOUT_MS);
 
 afterAll(async () => {
-  await db.stop();
+  await db?.stop();
 });
 
 describe('the database healthcheck of ops/compose.yml', () => {

@@ -58,7 +58,7 @@ The column tones are the four season colours of the kit (B spring, I summer, N a
 - **Last numbers:** `LastNumbers` keeps every draw as a child of `draw-ticker` (older ones `hidden`), as the plain ticker does.
 - **Cards:** `TapGrid` and `CardGrid` mark each cell with its column's tone, its season and, in a live card, a drawn but unmarked cell (`data-drawn`); the look is CSS on those attributes and on the card's `--cell-*` values and the heads' `--letter-bg`.
 - **Patterns:** `PatternsPanel` shows "first: <name>" beside a pattern once someone was first (visible, 14 px, muted); the bonus in brackets and "still open" are for screen readers. `PatternWon` says "First <pattern>! +n" when the viewer was first, else "<pattern>! +n", with the points the server awarded (the playback fold keeps them per pattern, `award`).
-- **Standings:** `useRankMoves` compares the order of two draws; `RankRow` shows the golden "▲" ("moved up"); the row slides up 18 px with a golden glow of 1.2 s. The own row is not sticky: it has a glass background and, when it scrolls out of view, the kit's strip below the list shows it.
+- **Standings:** `useRankMoves` compares the order of two draws; `RankRow` shows the golden "▲" ("moved up"); the row slides up 18 px with a golden glow of 1.2 s, above the rows it passes and on an opaque background (`--look-slide`: the glow's amber mixed into the kit's surface) that stays whole for the slide and fades with the glow, so no row shows through another while one moves (owner answer of 2026-12-15; `arenaStatus.css`, `slideRows.test.ts`). The own row is not sticky: it has a glass background and, when it scrolls out of view, the kit's strip below the list shows it.
 - **Sweep:** the turning spokes and tumbling balls (2026-12-07), the draw, the landing ball, a mark dropping in and the four ideas below are declared as intended motion (owner decision of 2026-12-06) in `e2e/acceptance/arenaMotion.ts`; the current ball's text follows the ball (`TEXT_SIZES`).
 - **Files:** `ballMachine.css` (size and motion) with `ballMachineArt.css` (colours), `arenaLook.css` (tones, machine size, ball text, last numbers) with `arenaStatus.css` (patterns, pill, place, standings), `arenaTogo.css`, `arenaRain.css`; none over 300 lines.
 
@@ -124,7 +124,7 @@ Decisions of that evening, as facts:
 - **Host console and spectator.** (Since 2026-12-07 the host console's patterns are "Patterns reached", see below.) The columns that scroll show the kit's thin scrollbar rule (`thinScrollbars.css`: thin and transparent until the pointer is over the box or it has focus). A pointer that cannot hover (a touch screen, a pen) gets the thin bar too, always in the muted text colour, on those columns and on the standings list (owner finding of 2026-12-07: the host console standings showed the thick bar with arrows); the "More below" fade stays. "Top of the round" rows and the final placement's rows are plain rows with thin dividers, no grey box per row. A player's name is never broken inside (no hyphen break, no ellipsis): it moves to the next line as a whole. The own row in the strip below the standings stays on one line: the small "out" badge and the points; the long text ("out in cut 1 · 0 pts") is its tooltip and its text for screen readers.
 - **Check badge.** A marked cell's check is a white disc with a dark check and a thin dark rim, visible on the dark page as on the light one (2026-12-06, late evening: the dark disc vanished in the dark theme).
 - **Final result page.** No frame (since kit v0.54.0 the kit's `<ResultFrame frameless />`, K144; before, Bingo stripped the cards in `frameless.css`), one list with thin dividers; places 1 to 3 are normal rows with a small glossy gold, silver or bronze medal (the season colours and the text colours, no new fixed colour) before the name; the line "You finished #N of M" is gone (the big place stays in the player's status); "Back to the call" is a button in the row of "Back to the lobby" and "Verify this match" (2026-12-06, late evening; order and wrapping since 2026-12-07, below).
-- **The docked chat strip** is 150 px high at every desktop height (2026-12-06; the kit's `--sk-dock-strip-height`, K159, kit v0.58.0, 100 to 190 px; the final result sets 100 px for its own screen in `shell/dock.css`). Before v0.58.0 it was 150 px only under 760 px high (`--sk-dock-low-height`, K142).
+- **The docked chat strip** is 150 px high at every desktop height (2026-12-06; the kit's `--sk-dock-strip-height`, K159, kit v0.58.0, 100 to 190 px; the final result sets 100 px for its own screen in `shell/shell.css`). Before v0.58.0 it was 150 px only under 760 px high (`--sk-dock-low-height`, K142).
 
 ## The owner's test of 2026-12-07
 
@@ -135,13 +135,13 @@ Decisions of that day, as facts:
 - **The drum keeps turning** (owner finding of 2026-12-07: on the player's and spectator's screens it stopped while the big ball was shown, and stuttered). Cause: the drum's step clamped every frame to 1/30 s, and the screens had long frames after each draw (the whole event log folded again on every render, and the card glide measuring the layout on every render), so the drum lost most of its turn. Now a long frame is stepped in pieces up to a quarter second (`drumSim.ts`), the log is folded once per update, and the glide measures only when the order or the size changes.
 - **"Join the call"** in place of the kit's "Back to the call", only while a shared call is live (owner decision of 2026-12-07; kit wish in kit-adoption §22).
 - **Check badges** never cover a number (`e2e/seasonIcons.spec.ts` measures each marked cell's badge against its number). **Marked balls** on the small cards are round (1:1), never ovals.
-- **Watched cards** follow the standings order (#1 #2 on top, #3 #4 below) and glide to their new place in about 400 ms when two swap; no glide under reduced motion. Places are measured inside the cards' box, and nothing glides when the box changed its size: at a round's end the column takes a new shape in the same step as the ranks, and cards gliding from their old places flew over each other and over the final's announcement (played match of 2026-12-13, 1279×663).
+- **Watched cards** follow the standings order (#1 #2 on top, #3 #4 below) and fade in at their new place in about 400 ms when two swap; no fade under reduced motion. A card never travels: two that swap would cross, and a figure lay over the neighbour's name for part of the move (played match of 2026-12-22, 390x844; owner order of the same day). Places are measured inside the cards' box, and nothing settles when the box changed its size: at a round's end the column takes a new shape in the same step as the ranks (cards gliding from their old places once flew over each other and over the final's announcement, played match of 2026-12-13).
 - **Patterns this round** (player and spectator): an open pattern shows a small muted "+50 % first" beside its points; a taken one a small grey check and "first: <name>" with no bonus hint; the viewer's own won patterns keep the filled circle with the check. Screen readers hear the whole sentence.
 - **Patterns reached** (host console): one row per active pattern with its name and points; a reached one also "first: <name> · draw <n> (<ball>)" and "+N more" for the others who reached it; the open ones muted below; a newly reached row glows briefly (not under reduced motion). Long names wrap.
 - **Focus rings** show only for keyboard focus and only on the focused control: a click on an empty spot of the play area no longer draws a ring around it after a key press, and a clicked standings name has no ring.
 - **"Tap not accepted".** A cell already on its way to the server is not sent a second time (a held Space key or a double tap), and a refusal for a cell that is already marked reads "<ball> is already marked".
 - **Spring under a drawn, unmarked number** (light theme): the Spring icon is drawn in a darker shade of its own green, at least 3:1 against its ground. At the 24 px font the small cards' season badge may shrink to the 8 px colour dot.
-- **Final result page.** The chat strip is 100 px high there at every window height (a local override of the kit's `--sk-dock-height`; a per-screen height is a kit wish). The buttons keep their own width, 44 px high, in one row with a small gap, in the order Back to the lobby (primary), Join the call, Verify this match; the row wraps as a whole, never one full-width stack. Places #1 to #3 show whole without scrolling at the sizes above.
+- **Final result page.** The chat strip is 100 px high there at every window height (a local override of the kit's `--sk-dock-height`; a per-screen height is a kit wish). The buttons keep their own width, 44 px high, in a row with a small gap, in the order Back to the lobby (primary), Join the call, Verify this match; the row wraps as a row, never one full-width stack, and stands in the right column on a wide page (owner decision of 2026-12-16). Places #1 to #3 show whole without scrolling at the sizes above.
 - **The result card.** Its heading names whose card and which round it is: "Your card · final" for a finalist, "Your card · round N · out in cut C" for a player out, who sees the card as it was at the end of their last round (its own draws, not the final's). A small "Winner's card" button shows the winner's final card and back; a spectator sees the winner's card with its heading. The server sends the winner's card to every viewer once the match is over.
 
 ## The speed-window bar measured (2026-12-08)
@@ -270,7 +270,7 @@ A first answer the same evening, `useSpaceScale.ts` (a scale of the game's own f
 
 **A cell is never smaller than its number** (unchanged): the number's type is the cell's room less the ball's 2 px ring over its share (1.45 on a watched card, 2.2 on the own and the followed card), between the kit's text floor and its token; the cell is the largest of its room, the kit's 44 px target (no 42 px cells under the chat strip any more; K18's 42 px was a game rule) and the number's share plus the ring.
 
-**Phones.** The own card's cell is 2.2 of the kit's lead size, never under the kit's 44 px target, its number the cell over 2.4 (so the check badge in its corner never covers it), never under the kit's text floor (`apps/web/src/game/liveCard.css`); a followed card the same; two watched cards 1.75 rem with the body size. No window or box measure: up to a 24 px root font five cells fit a 360 px phone; above that the card may be wider than the phone (a kit wish: a fit by width).
+**Phones.** The own card's cell is 2.2 of the kit's lead size, never under the kit's 44 px target, its number the cell over 2.4, never under the kit's text floor; a followed card the same; the four watched cards two by two, 1.75 rem with the body size, the name on a line of its own. Where five cells are wider than the card (a 32 px root font on a 320 px phone) they share the card's width (`apps/web/src/game/liveCard.css`; sweep of 2026-12-16). No window or box measure.
 
 **The round's columns** (`apps/web/src/game/wideColumns.css`): no column has a size of the game's own; each is a share of the free room above a least width that comes from its content. The round: side, cards and standings share 0.8 / 1.6 / 1; the side and the standings are never narrower than their `min-content` (the standings' rows are one line: `minmax(max-content, 1fr)` on the arena); the cards' column is never narrower than its cards: `--own-card-w` (five cells, each at least the kit's 44 px target, plus padding and gaps), `--follow-card-w` (a followed card) or `--watch-pair-w` (two watched cards and the gap). The pause and the result keep a zero least width in the side column (the patterns line hides itself where it does not fit), except the result's three buttons, which stand in one row of their full width. An explicit calc for the cards, because `min-content` and `auto` see no content inside the contained `.arena-cards` and gave a 0 px column. The host's console keeps shares (`minmax(0, …)`). Result: the arena grows to the kit's ceiling of 1.5 (fit 1.265 at 1280x720, 1.438 at 1366x768, 1.5 from 1920x950; docs/MORNING.md "The fit, measured before and after").
 
@@ -316,10 +316,10 @@ A first answer the same evening, `useSpaceScale.ts` (a scale of the game's own f
 - `apps/web/src/shell/shell.css` `--sk-dock-strip-height: 150px` (and 100 px on the final result, `dock.css`): the kit's choice.
 - `apps/web/src/shell/dock.css` `.sk-docked[data-sk-view='phone']`: the kit's own phone view on its docked screen.
 - `apps/web/src/motion.css` and `apps/web/src/useReducedMotion.ts` (reduced motion), `apps/web/src/shell/shell.css` and `apps/web/src/thinScrollbars.css` (hover, fine pointer, forced colours): not a size.
-- `apps/web/src/game/useGlide.ts` (`ResizeObserver`): a moving row glides to its new place; it sets no size.
+- `apps/web/src/game/useSettle.ts` (`ResizeObserver`): a moved watched card fades in at its new place; it sets no size.
 - Tests that stub `matchMedia`, `innerWidth` and `innerHeight` to give the kit's hooks a window.
 
-Not in that list and kept, for the owner's word (docs/MORNING.md): container units used as lengths inside a box, never as a switch (`ballFlight.css`: the ball's room beside the drum and "Last numbers"; `wideCards.css`: a watched card's column, a fifth of the card at most; `arenaCards.css`: a season badge's room in its cell; `arenaRain.css`: the fall's path), and two content checks that choose words, not sizes (`PatternsLine.tsx`: the patterns line shows only where it fits; `FittedNames.tsx`: as many names as fit two lines).
+Not in that list and kept, for the owner's word (docs/MORNING.md): container units used as lengths inside a box, never as a switch (`ballFlight.css`: the ball's room beside the drum and "Last numbers"; `wideCards.css`: a watched card's column, a fifth of the card at most; `arenaCards.css`: a season badge's room in its cell; `arenaRain.css`: the fall's path), and one content check that chooses words, not sizes (`PatternsLine.tsx`: the patterns line shows only where it fits; the cut's names are the kit's `useWholeItems`, two lines, since 2026-12-17).
 
 ### Watched cards (decision of 2026-12-08, late evening)
 
@@ -385,11 +385,14 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
   across, two rows. The browser places them (auto-fit with the card's least width), not a width of Bingo's own; a column
   between three and four cards may show three and one. `--pause-news-w` (26 steps) is the news column's width, without own or followed
   card, so that the cards' column takes only what is left; the column is never under its content.
+- **The phone's result puts the own place and the own cards first** (owner answer of 2026-12-15; `MatchScreen.tsx` `OwnResult`, `.arena-own`): above the final placement stand the player's own place and, if they were still in at the end, their own cards; a player who was out sees their place there and the watched cards stay under the list. The "You're out… Watch" block stays as it is. The desktop columns are unchanged.
 - **Standings and the final placement end at a whole row** (the kit's `useWholeRows`); the host console's right column
   is as wide as its widest row too (`wideColumns.css`), so "out in cut 2 · 105 pts" is never cut.
 - **The recap's head is the title alone**; its buttons stand with the dots under the cards, and the lead of a
-  card (the cut's count, the climber's way up) stands in the card (`Interlude.tsx` `CompactRecap`), so the box
-  keeps the height of the tallest card and the longest title no longer wraps beside the buttons.
+  card (the cut's count) stands in the card (`Interlude.tsx` `CompactRecap`), so the longest title no longer wraps
+  beside the buttons. A card is as high as its own lines: only the current card stands in the layout, with no
+  fixed or least height, so the climber's card, one row with no sentence repeating it, has no empty bands (owner
+  answers of 2026-12-15).
 - **The own card's cell is never under the kit's 24 px pointer target** (`--sk-min-target`, which the fit
   keeps) instead of the 44 px of a button (`wideCards.css`, `wideColumns.css`): at the fit's floor the card then
   fits the box's height (it was 284 px in 262 at 1280x630 at 150 %). Buttons keep their 44 px.
@@ -446,10 +449,8 @@ no scroll; the five windows and 1024x600 clean (`ovone`).
 ## The watched cards' head and the declared lists (decision of 2026-12-11)
 
 **The head of a watched card** is the place and the name alone ("#1 bot-10"): the standings beside it show the
-points, so the head drops "pts" (`WatchCards.tsx`). "1 to go" is a badge on the card's first head line
-(`watch.css` `.watch-togo`: a pill of the kit's surface colour with a 1 px strong border ring, the text at the
-14 px floor, `title` with the pattern names; inside the card, over no number); the name stands on the line below
-(2026-12-14).
+points, so the head drops "pts" (`WatchCards.tsx`). "1 to go" was a badge on the card's first head line until
+2026-12-16; its place today: "The watched cards, rebuilt", below.
 
 Measured on 2026-12-11, with the head on one line, at 1024x600 (grid box 290 px, the four cards in two rows): the usual head (short names, no badge)
 277 px; 16-character names 277 px; 12-character names with a badge on all four 277 px; 20-character names
@@ -543,7 +544,7 @@ The final grep of `apps/web/src` for `@container`, `@media`, `matchMedia`, `inne
 `prefers-reduced-motion` (`motion.css`, `useReducedMotion.ts`), `hover`/`pointer` (`shell.css`,
 `thinScrollbars.css`) and `forced-colors` (`thinScrollbars.css`). Fixed px left in the CSS are hairlines
 (1 px borders and gaps, 2 to 4 px rules, 6 px offsets of a badge) and two kit tokens for the chat strip's height
-(`shell/dock.css:64` 100 px, `shell/shell.css:21` 150 px, the kit's `--sk-dock-strip-height`); none is a size
+(both in `shell/shell.css`, 100 px and 150 px, the kit's `--sk-dock-strip-height`); none is a size
 rule of a screen.
 
 ## The season mark on a watched ball and the draw's refits (owner decisions of 2026-12-12)
@@ -575,6 +576,34 @@ digits are not one width. What comes and cannot be given room beforehand is name
 pattern's first completion (its "first" line can wrap), and in the console whether the recap is there (the wait for
 the next round can stand before it).
 
+## The watched cards, rebuilt (owner decision of 2026-12-16)
+
+Every earlier repair and what followed it: docs/notes/watched-cards-history.md. The sections above that describe
+`--watch-card-least`, `--watch-pair-w`, the `auto-fit` grid and the two-line head are history.
+
+- **Four cards on every screen**, a phone too (the two-card phone view is gone). On a computer window all four stand
+  in sight without scrolling; on a phone the spectator's page may scroll to reach them (owner decision of 2026-12-16).
+- **Two pairs that wrap as units** (`WatchCards.tsx`, `watch.css` `.watch-grid`, `.watch-pair`): four across where
+  the column holds them, else two by two. No formula says a card's width: the card is as wide as its cells or its
+  head, whichever is more, and the column of the wide screens reads it (`wideColumns.css`,
+  `minmax(min-content, max-content)`; that one box does not contain its width). No container query, window
+  measure or fixed width.
+- **The head holds the place and the name** (owner decision of 2026-12-16), on one line where the column has the
+  room, and wraps only in a column too narrow for it, instead of widening its card past the screen; on a phone it
+  is two lines. The name keeps the room of the first ten characters of every shown name, so the four cards are one
+  size, and ends in an ellipsis past it (the whole name in its tooltip and its text).
+- **"1 to go" is a large "1" in the card's free centre cell** in place of its star, at every window (owner
+  decisions of 2026-12-16 and 2026-12-17; the words are wider than the cell). "1 to go" and the pattern names are
+  its hint and accessible name. A card with nothing to say, and every card once a round is over, shows the star.
+- **Between rounds the cards' column takes its width first** (owner decision of 2026-12-17, `wideColumns.css`): the
+  four stand two by two, the column as wide as two cards with one-line heads where the screen has the room, and
+  "Top of the round" takes the rest, never under ten characters of a name. Four across is the running round's.
+- **Cells** are square; rows and columns touch. On a wide page they are the watched room on the fit's scale; on a
+  phone they give way down to 1.45 times the text floor, two digits at the floor.
+- **The head of a watched card** leaves 0.07 of a cell free over the first row: the room a season mark stands
+  above its cell. Every row's mark is placed alike. Every place number keeps the width of "#4", so the four heads wrap
+  alike.
+
 ## Left for the owner
 
 Listed in docs/MORNING.md.
@@ -587,39 +616,42 @@ stops, big enough to read as itself or not shown. The kit's own parts (the fit 0
 values are not measured. Fixed sizes (the narrow machine, the phone's watched cells) do not shrink or grow and are not
 listed.
 
-| Part (`apps/web/src/`)                                          | Shrinks or grows                   | Stops at                                                                      |
-| --------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
-| Drum, `--g` (`game/arenaLook.css`)                              | by the pattern count and the fit   | 4.25 u (four patterns or fewer) down to 2.5 u                                 |
-| Ball beside the drum (`game/ballFlight.css`)                    | with the column's free room        | 2.5 u up to the drum's height less 0.75 u                                     |
-| Ball under the drum (`game/ballMachine.css`)                    | with the drum                      | never under the plain ball (`--ball-today`, 5.5 u on a wide page)             |
-| Flying ball (`game/ballFlight.css`, `--ball-from`)              | grows as it rolls                  | from 0.12 of the big ball (the drum ball's size) to the big ball              |
-| "Last numbers" balls (`--last-ball`)                            | with the column's width            | their own two lines of text up to 2.5 u                                       |
-| A column with the ball (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and 8.5 em (two lines of the waiting words)     |
-| A player's left column (`game/ballFlight.css`)                  | with the fit                       | never under the drum, the gap and five of the smallest "Last numbers" balls   |
-| A name in the wide standings (`--name-floor`, `widePanels.css`) | with the column                    | 0.6 em a letter of the longest name of all players; the name is never cut     |
-| The same names between rounds (`--name-room`)                   | with the window width              | shorter than the name below about 1150 px, then "…"; never under 11ch         |
-| The points of a ranked list (`--note-floor`, `results.css`)     | with the column                    | 0.65 em a digit of the highest points, and 2 em                               |
-| Own card's cells (`game/wideCards.css`, `liveCard.css`)         | with the fit                       | never under 44 px; the number never under the text floor                      |
-| Watched and followed cards' cells (`wideCards.css`)             | with the fit; widen with the card  | the number never under the text floor, the cell never narrower than it        |
-| Watched cards per row (`--watch-card-least`, `wideColumns.css`) | with the column's width            | a card never narrower than its cells at the text floor; the grid at most 80 u |
-| Columns of the wide screens (`wideColumns.css`)                 | shares of the width                | none under its content (`min-content`) or its cards' least width (two cards)  |
-| The pause's news column (`--pause-news-w`)                      | with the width                     | at least 26 u                                                                 |
-| Pattern rows (`wideBase.css`)                                   | the name's column                  | name, points and "+50 % first" never break; the tick is 1.125 u               |
-| "Patterns reached" columns (`host/hostPatterns.css`)            | with the console's left column     | none under its pattern's name and points, which never break                   |
-| The abort field (`wideBase.css`)                                | with the controls' column          | never under its hint, 12 em                                                   |
-| Prize rows (`wideBase.css`)                                     | columns by the width               | a column at least 18 u                                                        |
-| A phone's ranked row (`results.css`)                            | wraps under the name               | marks, points and "out" stay together on one line                             |
-| The result card's heading (`game/ResultCard.tsx`)               | two lines                          | "round N" and "out in cut N" never break; a winner's name has a line          |
-| Standings (`wideFloors.css`)                                    | takes the column's rest            | 3 rows, group line, "More below"; fewer only at the fit's floor; rows scroll  |
-| Final placement (`wideFloors.css`)                              | takes the column's rest            | 7 places whole, where there are 7; the fit counts it in a marked column       |
-| Classic result's prizes, player (`wideFloors.css`)              | gives way at the fit's floor       | 3 prizes; the fit counts all of them first, then the list scrolls in its box  |
-| Season icon in a cell (`arenaCards.css`, `liveCard.css`)        | with the cell                      | 0.875 rem to 1 rem (phone 0.5 rem to 0.8 rem)                                 |
-| Season badge on a small card's ball (`arenaCards.css`)          | with the cell                      | 0.32 of the cell (phone 0.28); no least size                                  |
-| Season name on the drawn ball (`arenaLook.css`)                 | the icon stands in on a small ball | the name from 88 px of ball, at the text floor                                |
-| "Away" summary (`wideBase.css`)                                 | scrolls in its box                 | at most 40 % of the screen                                                    |
-| Own cards, lobby cards (`liveCard.css`, `game.css`)             | columns by the width               | at least 19 rem and 20 rem (32 rem wide), never wider than the box            |
-| Start tiles and prize grid (`host/host.css`)                    | columns by the width               | at least 11 rem and 9 rem                                                     |
-| Own cell on a phone (`liveCard.css`)                            | with the lead font                 | never under 44 px                                                             |
+| Part (`apps/web/src/`)                                                             | Shrinks or grows                   | Stops at                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Drum, `--g` (`game/arenaLook.css`)                                                 | by the pattern count and the fit   | 4.25 u (four patterns or fewer) down to 2.5 u                                                                                                                                    |
+| Ball beside the drum (`game/ballFlight.css`)                                       | with the column's free room        | 2.5 u up to the drum's height less 0.75 u                                                                                                                                        |
+| Ball under the drum (`game/ballMachine.css`)                                       | with the drum                      | never under the plain ball (`--ball-today`, 5.5 u on a wide page)                                                                                                                |
+| Flying ball (`game/ballFlight.css`, `--ball-from`)                                 | grows as it rolls                  | from 0.12 of the big ball (the drum ball's size) to the big ball                                                                                                                 |
+| "Last numbers" balls (`--last-ball`)                                               | with the column's width            | their own two lines of text up to 2.5 u                                                                                                                                          |
+| A column with the ball (`game/ballFlight.css`)                                     | with the fit                       | never under the drum, the gap and 8.5 em (two lines of the waiting words)                                                                                                        |
+| A player's left column (`game/ballFlight.css`)                                     | with the fit                       | never under the drum, the gap and five of the smallest "Last numbers" balls                                                                                                      |
+| A name in the wide standings (`--name-floor`, `widePanels.css`)                    | with the column                    | 0.6 em a letter of the longest name of all players; the name is never cut                                                                                                        |
+| The same names between rounds (`--name-room`)                                      | with the window width              | shorter than the name below about 1150 px, then "…"; never under 11ch                                                                                                            |
+| The points of a ranked list (`--note-floor`, `results.css`)                        | with the column                    | 0.65 em a digit of the highest points, and 2 em                                                                                                                                  |
+| Own card's cells (`game/wideCards.css`, `liveCard.css`)                            | with the fit                       | never under 44 px; the number never under the text floor                                                                                                                         |
+| Watched and followed cards' cells (`wideCards.css`)                                | with the fit                       | the number never under the text floor, the cell never narrower than it; a followed card's columns 1.6 cells                                                                      |
+| Watched cards per row (`game/watch.css`, `.watch-pair`)                            | two pairs that wrap as units       | four across where the column holds both pairs, else two by two, never three and one; a card never narrower than its cells or its head (ten characters of the longest shown name) |
+| Columns of the wide screens (`wideColumns.css`)                                    | shares of the width                | none under its content (`min-content`) or its cards' least width (two cards)                                                                                                     |
+| The pause's news column (`--pause-news-w`)                                         | with the width                     | at least 26 u                                                                                                                                                                    |
+| Pattern rows (`wideBase.css`)                                                      | the name's column                  | name, points and "+50 % first" never break; the tick is 1.125 u                                                                                                                  |
+| "Patterns reached" columns (`host/hostPatterns.css`)                               | with the console's left column     | none under its pattern's name and points, which never break                                                                                                                      |
+| The abort field (`wideBase.css`)                                                   | with the controls' column          | never under its hint, 12 em                                                                                                                                                      |
+| Prize rows (`wideBase.css`)                                                        | columns by the width               | a column at least 18 u                                                                                                                                                           |
+| A phone's ranked row (`results.css`)                                               | wraps under the name               | marks, points and "out" stay together on one line                                                                                                                                |
+| The standings (`components/Standings.tsx`, the kit's least rows)                   | takes the column's rest            | never under 3 rows, the lines above them and the strip, at every window; the room comes from the status above (the large place stands beside it, `matchSide.css`)                |
+| The final placement's list (`components/FinalPlacement.tsx`, the kit's least rows) | takes the column's height          | never under 7 places (a result without an own card gives it the whole column)                                                                                                    |
+| The host result's prizes (`host/WideConsole.tsx`, the kit's least rows)            | take the column's rest             | one row of prizes in sight at the fit's floor; the rules line, the buttons and the log link stay whole                                                                           |
+| The result card's heading (`game/ResultCard.tsx`)                                  | two lines                          | "round N" and "out in cut N" never break; a winner's name has a line                                                                                                             |
+| Standings (the kit's least rows)                                                   | takes the column's rest            | 3 rows, group line, "More below"; fewer only at the fit's floor; rows scroll                                                                                                     |
+| Final placement (the kit's least rows)                                             | takes the column's rest            | 7 places whole, or all where there are fewer; the fit counts it                                                                                                                  |
+| Classic result's prizes, player (`game/WideArena.tsx`, the kit's least rows)       | gives way at the fit's floor       | 3 prizes; the fit counts all of them first, then the list scrolls in its box                                                                                                     |
+| Season icon in a cell (`arenaCards.css`, `liveCard.css`)                           | with the cell                      | 0.875 rem to 1 rem (phone 0.5 rem to 0.8 rem)                                                                                                                                    |
+| Season badge on a small card's ball (`arenaCards.css`)                             | with the cell                      | 0.32 of the cell (phone 0.28); no least size                                                                                                                                     |
+| Season name on the drawn ball (`arenaLook.css`)                                    | the icon stands in on a small ball | the name from 88 px of ball, at the text floor                                                                                                                                   |
+| "Away" summary (`wideBase.css`)                                                    | scrolls in its box                 | at most 40 % of the screen                                                                                                                                                       |
+| Own cards, lobby cards (`liveCard.css`, `game.css`)                                | columns by the width               | at least 19 rem and 20 rem (32 rem wide), never wider than the box                                                                                                               |
+| Start tiles and prize grid (`host/host.css`)                                       | columns by the width               | at least 11 rem and 9 rem                                                                                                                                                        |
+| Own cell on a phone (`liveCard.css`)                                               | with the lead font                 | never under 44 px                                                                                                                                                                |
 
 **Without a stop point today** (defects of their rules; docs/BACKLOG.md):
 

@@ -10,7 +10,10 @@
  *                 the SVG carries data-sk-motion (the played match, kit K171). Under reduced
  *                 motion the drum only turns slowly and the balls rest. The loop stops while the machine
  *                 is off screen or the tab is hidden, and where the browser has no animation
- *                 frames (tests).
+ *                 frames (tests). On a fitted screen (`afterFit`) it starts only once the kit has
+ *                 marked the fitted root `data-sk-fit-scale` (kit v0.64.1, K184), as the kit's
+ *                 `sk-after-fit` class does for the CSS animations: it never turns while the fit
+ *                 still restyles the screen.
  * Depends on:     react, ./drumSim
  * Used by:        ./BallMachine
  * Spec:           docs/spec/01-game-design.md §13
@@ -25,6 +28,8 @@ export interface DrumParts {
   readonly balls: RefObject<(SVGCircleElement | null)[]>;
   // Whether a draw is near, at the time given (performance.now()).
   readonly fast: RefObject<(now: number) => boolean>;
+  // The machine stands on a fitted screen: it turns only after the fit has settled.
+  readonly afterFit?: boolean;
 }
 
 // How long the drum spins fast before a timed draw, after any draw (the ball leaving the outlet),
@@ -68,14 +73,39 @@ function advance(drum: DrumState, seconds: number, reduced: boolean, fast: boole
   drum.angle = (drum.angle + REDUCED_OMEGA * seconds) % (2 * Math.PI);
 }
 
+// Runs `run` when `node` stands in a screen the kit has fitted (`data-sk-fit-scale`, set before the
+// screen's first paint and never removed); at once if it already does, or if the screen has no fit
+// (`needed` false). Returns the way to stop waiting.
+function whenFitted(node: Element, run: () => void, needed: boolean): () => void {
+  const mark = '[data-sk-fit-scale]';
+  if (!needed || node.closest(mark) !== null) {
+    run();
+    return () => undefined;
+  }
+  const watch = new MutationObserver(() => {
+    if (node.closest(mark) === null) return;
+    watch.disconnect();
+    run();
+  });
+  watch.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-sk-fit-scale'],
+    subtree: true,
+  });
+  return () => {
+    watch.disconnect();
+  };
+}
+
 export function useDrumMotion(parts: DrumParts, reduced: boolean): void {
-  const { svg, spokes, balls, fast } = parts;
+  const { svg, spokes, balls, fast, afterFit = false } = parts;
   useEffect(() => {
     const own = { svg, spokes, balls, fast };
     const node = svg.current;
     if (node === null || typeof window.requestAnimationFrame !== 'function') return undefined;
     const drum = createDrum();
     let onScreen = true;
+    let fitted = false;
     let frame = 0;
     let last = 0;
     const tick = (now: number): void => {
@@ -89,7 +119,7 @@ export function useDrumMotion(parts: DrumParts, reduced: boolean): void {
     };
     // Runs only while the machine is on screen and the tab is shown; a pause restarts the clock.
     function start(): void {
-      if (frame !== 0 || !onScreen || document.hidden) return;
+      if (frame !== 0 || !fitted || !onScreen || document.hidden) return;
       frame = window.requestAnimationFrame(tick);
     }
     function stop(): void {
@@ -113,11 +143,16 @@ export function useDrumMotion(parts: DrumParts, reduced: boolean): void {
         : null;
     seen?.observe(node);
     paint(drum, own);
-    start();
+    const begin = (): void => {
+      fitted = true;
+      start();
+    };
+    const unwait = whenFitted(node, begin, afterFit);
     return () => {
+      unwait();
       stop();
       seen?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [svg, spokes, balls, fast, reduced]);
+  }, [svg, spokes, balls, fast, afterFit, reduced]);
 }

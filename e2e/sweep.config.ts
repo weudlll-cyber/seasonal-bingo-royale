@@ -20,6 +20,9 @@ process.env['SBR_ACCEPTANCE'] = '1';
 process.env['SBR_E2E_BROWSER'] = 'chromium';
 // Tells the audit's last test to judge this run's log.
 process.env['SBR_SWEEP_RUN'] = '1';
+// The test server inherits it: every match draws the same numbers night after night, so a finding
+// comes back (apps/server/src/config/devSeed; owner answer of 2026-12-17). Not a secret.
+process.env['SBR_DEV_SEED'] = '5b'.repeat(32);
 const { default: main } = await import('./playwright.config.js');
 
 export default defineConfig({
