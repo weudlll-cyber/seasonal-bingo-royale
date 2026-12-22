@@ -26,7 +26,7 @@ export interface MatchKind {
 }
 
 // One write with the member's csrf token; over the server's limit it waits as long as it says.
-export async function write(req: APIRequestContext, path: string, data: unknown = {}) {
+async function write(req: APIRequestContext, path: string, data: unknown = {}) {
   const session = (await (await req.get(`${API}/session`)).json()) as { csrfToken: string };
   const response = await req.post(`${API}${path}`, {
     data,

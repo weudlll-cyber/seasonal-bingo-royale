@@ -23,10 +23,10 @@ import { pageScrolls, unwantedScroll } from './acceptance/noScroll.js';
 import { SITE_ORIGIN } from './ownPorts.mjs';
 
 export const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
-export const GAME = `${ORIGIN}/games/bingo/`;
+const GAME = `${ORIGIN}/games/bingo/`;
 export const API = `${GAME}api/v1`;
 
-export interface ViewWindow {
+interface ViewWindow {
   readonly width: number;
   readonly height: number;
   // True: the preview page with its bar at 150 %, as the owner sees the game on his PC.
@@ -35,11 +35,11 @@ export interface ViewWindow {
 
 // Maximised Chrome at 150 % on a 1920x1080 and a 1920x1200 screen (CSS px of the content area, as
 // the kit uses them), then the plain windows without the bar.
-export const OWNER_WINDOWS: readonly ViewWindow[] = [
+const OWNER_WINDOWS: readonly ViewWindow[] = [
   { width: 1280, height: 630, bar: true },
   { width: 1279, height: 663, bar: true },
 ];
-export const PLAIN_WINDOWS: readonly ViewWindow[] = [
+const PLAIN_WINDOWS: readonly ViewWindow[] = [
   { width: 1024, height: 600, bar: false },
   { width: 1280, height: 720, bar: false },
   { width: 1366, height: 768, bar: false },

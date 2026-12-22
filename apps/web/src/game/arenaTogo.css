@@ -13,7 +13,7 @@
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md
  */
 .arena-look .live-card button[data-togo='true'] {
-  outline: 2px solid var(--look-gold);
+  outline: 2px solid var(--look-hint);
   outline-offset: 2px;
   animation: look-breathe 2.8s ease-in-out infinite;
 }
@@ -21,10 +21,10 @@
 @keyframes look-breathe {
   0%,
   100% {
-    box-shadow: 0 0 0.2rem rgb(240 165 0 / 25%);
+    box-shadow: 0 0 0.2rem color-mix(in srgb, var(--sk-color-autumn) 25%, transparent);
   }
   50% {
-    box-shadow: 0 0 0.9rem rgb(240 165 0 / 80%);
+    box-shadow: 0 0 0.9rem color-mix(in srgb, var(--sk-color-autumn) 80%, transparent);
   }
 }
 
@@ -34,7 +34,7 @@
 
 @keyframes look-togo {
   from {
-    background-color: rgb(240 165 0 / 40%);
+    background-color: color-mix(in srgb, var(--sk-color-autumn) 40%, transparent);
   }
   to {
     background-color: transparent;

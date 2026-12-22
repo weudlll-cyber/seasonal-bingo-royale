@@ -45,7 +45,7 @@ export function FiguresProvider({
 }
 
 // The figure code of a shown name, when the screen has one.
-export function useFigure(name: string): string | undefined {
+function useFigure(name: string): string | undefined {
   return useContext(Figures).get(name);
 }
 

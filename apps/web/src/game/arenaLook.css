@@ -29,20 +29,17 @@
   /* The fifth column's tone (a strong violet, dark text 5.6:1), the soft fill of a plain cell,
      the golden hint colour of a drawn number (owner decision of 2026-12-06). */
   --look-lilac: #9a7fd1;
-  --look-soft: rgb(20 23 28 / 6%);
-  --look-hint: #9a6700;
+  --look-soft: var(--sk-color-active-bg);
+  --look-hint: color-mix(in srgb, var(--sk-color-autumn) 50%, var(--sk-color-text));
   --look-own: rgb(255 255 255 / 70%);
-  --look-gold: #9a6700;
   /* The row that slides up: the glow's amber mixed into the kit's surface, which is opaque in both
      themes, so no row shows through it while it moves (owner answer of 2026-12-15). */
-  --look-slide: color-mix(in srgb, rgb(240 165 0) 38%, var(--sk-color-surface));
+  --look-slide: color-mix(in srgb, var(--sk-color-autumn) 38%, var(--sk-color-surface));
 }
 
 :root[data-theme='dark'] .arena-look {
-  --look-soft: rgb(255 255 255 / 8%);
-  --look-hint: #ffc14d;
+  --look-hint: var(--sk-color-autumn);
   --look-own: rgb(255 255 255 / 12%);
-  --look-gold: #ffc14d;
 }
 
 /* A tone is a colour for a ball, a header disc or a mark; a season's own colour for its cell. It is
