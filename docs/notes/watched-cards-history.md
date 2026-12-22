@@ -77,3 +77,4 @@ watched card needs:
 - Between rounds the hidden "1 to go" badge wrapped into an empty line. It is not rendered once a round is over.
 - 2026-12-16 (owner decision): "1 to go" left the head for the card's free centre cell, at every window.
 - 2026-12-17 (owner decisions): the two-line "1 to go" in the centre cell became a large "1"; between rounds the cards' column takes its width first and the four stand two by two.
+- 2026-12-22 (owner order, played match 390x844, spectator, 207 s): a swap of two cards made both travel straight through each other, so one figure lay over the other's name while they moved. Cause: the travel itself (the repair of 8ffdaab covered only a changed box). The cards no longer travel: a moved card fades in at its new place (`useSettle`, opacity only), so no part of a card is ever over another.

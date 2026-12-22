@@ -16,12 +16,13 @@
  *                 the full name. While a pattern is one number away in a running round, a large "1",
  *                 named "1 to go", stands in the card's free centre cell instead of its star (owner
  *                 decisions of 2026-12-16 and 2026-12-17). The cards stand in the standings' order,
- *                 #1 #2 before #3 #4; when places swap, they glide calmly to their new slots in
- *                 400 ms (./useGlide; none under reduced motion; owner decision of 2026-12-07). A
+ *                 #1 #2 before #3 #4; when places swap, they fade in at their new slots in
+ *                 400 ms, never travelling across a neighbour (./useSettle; none under reduced motion;
+ *                 owner decisions of 2026-12-07 and 2026-12-22). A
  *                 followed player's card alone and larger with "Back to the top 4"; when that
  *                 player goes out, the top again with a line saying so.
  * Depends on:     react, ../components/CardGrid, ../components/PlayerFigure, ../useReducedMotion,
- *                 ./labels, ../playback, ../types, ./useGlide, ./watch.css
+ *                 ./labels, ../playback, ../types, ./useSettle, ./watch.css
  * Used by:        ./ArenaCards
  * Spec:           docs/spec/01-game-design.md §13 (D24); docs/notes/watched-cards-history.md
  */
@@ -33,11 +34,11 @@ import { useReducedMotion } from '../useReducedMotion.js';
 import { prizeName } from './labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { WatchView } from '../types.js';
-import { useGlide } from './useGlide.js';
+import { useSettle } from './useSettle.js';
 import './watch.css';
 
 // How long two cards take to swap their places.
-const GLIDE_MS = 400;
+const SETTLE_MS = 400;
 // The characters of a name that are always in sight (owner rule of 2026-12-14).
 const NAME_SHOWN = 10;
 
@@ -56,9 +57,9 @@ export function WatchCards({ watch, view, followed, onBack }: WatchCardsProps): 
   const target =
     followed === null ? undefined : view.standings.find((p) => p.accountId === followed);
   const following = target !== undefined && !target.eliminated;
-  // The standings' order: #1 #2 on top, #3 #4 below; a swap glides (none under reduced motion).
+  // The standings' order: #1 #2 on top, #3 #4 below; a swap fades in (none under reduced motion).
   const names = following ? [target.accountId] : watch.top;
-  const grid = useGlide<HTMLDivElement>(names.join(' '), GLIDE_MS, useReducedMotion());
+  const grid = useSettle<HTMLDivElement>(names.join(' '), SETTLE_MS, useReducedMotion());
   const shown = names
     .map((name) => view.standings.find((p) => p.accountId === name))
     .filter((p) => p !== undefined);
@@ -133,7 +134,7 @@ function WatchedCard({
     <div
       className="live-card watch-card"
       data-testid={`watch-card-${player.accountId}`}
-      data-glide={player.accountId}
+      data-settle={player.accountId}
     >
       <CardGrid
         accountId={player.accountId}

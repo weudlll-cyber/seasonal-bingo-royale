@@ -16,7 +16,7 @@ import { ArenaBall } from './ArenaBall.js';
 import { BallMachine } from './BallMachine.js';
 import { BallRain } from './BallRain.js';
 import { CurrentBall } from './CurrentBall.js';
-import { useGlide } from './useGlide.js';
+import { useSettle } from './useSettle.js';
 
 const marked = (node: Element | null): boolean => node?.hasAttribute('data-sk-motion') === true;
 
@@ -140,11 +140,11 @@ describe('the speed-window bar', () => {
 });
 
 function Box({ order }: { readonly order: readonly string[] }) {
-  const box = useGlide<HTMLDivElement>(order.join(' '), 400, false);
+  const box = useSettle<HTMLDivElement>(order.join(' '), 400, false);
   return (
     <div ref={box}>
       {order.map((name) => (
-        <span key={name} data-glide={name} />
+        <span key={name} data-settle={name} />
       ))}
     </div>
   );
@@ -156,7 +156,7 @@ function fakeLayout() {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement,
   ) {
-    if (this.dataset['glide'] === undefined) return { ...frame, top: 0, height: 100 } as DOMRect;
+    if (this.dataset['settle'] === undefined) return { ...frame, top: 0, height: 100 } as DOMRect;
     const at = [...(this.parentElement?.children ?? [])].indexOf(this);
     return { left: frame.left + at * 100, top: 0 } as DOMRect;
   });
@@ -174,18 +174,18 @@ function reorderAfter(change: { left: number; width: number }) {
   return animate;
 }
 
-describe('the watched cards that glide', () => {
+describe('the watched cards that settle', () => {
   afterEach(() => {
     Reflect.deleteProperty(HTMLElement.prototype, 'animate');
     vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
-  it('are marked while they glide to their new places', () => {
+  it('are marked while they settle at their new places', () => {
     vi.useFakeTimers();
     fakeLayout();
     const { rerender } = render(<Box order={['a', 'b']} />);
-    const a = () => document.querySelector('[data-glide="a"]');
+    const a = () => document.querySelector('[data-settle="a"]');
     expect(marked(a())).toBe(false);
     rerender(<Box order={['b', 'a']} />);
     expect(marked(a())).toBe(true);
@@ -195,12 +195,13 @@ describe('the watched cards that glide', () => {
     expect(marked(a())).toBe(false);
   });
 
-  it('glide from their old place inside the box when the box only moved', () => {
+  it('fade in at their new places and never travel across a neighbour (a swap crosses)', () => {
     const [frames] = reorderAfter({ left: 200, width: 600 }).mock.calls[0] as [Keyframe[]];
-    expect(frames[0]).toEqual({ transform: 'translate(100px, 0px)' });
+    expect(frames[0]).toEqual({ opacity: 0.2 });
+    for (const frame of frames) expect(frame).not.toHaveProperty('transform');
   });
 
-  it('do not glide when the box changed its size: a new layout is not a reorder', () => {
+  it('do not settle when the box changed its size: a new layout is not a reorder', () => {
     expect(reorderAfter({ left: 0, width: 400 })).not.toHaveBeenCalled();
   });
 });
