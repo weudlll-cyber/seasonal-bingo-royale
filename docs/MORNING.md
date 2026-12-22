@@ -1,5 +1,41 @@
 # Morning sheet
 
+## Unfreeze of 2026-12-22: titles, the swapping watched cards, the "More below" sign
+
+Branch `fix/owner-answers-2026-12-15`, draft PR #105, not merged. Pictures in `sbr-review\play-latest\pictures\`, prefix `pre2_`.
+
+**Fixed in Bingo's own code**
+
+- Long match titles "cut mid-word" (lobby "My matches", result header, `pre_review_lobby_a.png`, `pre_review_result_player_a.png`):
+  no CSS clipped them. Cause: the fixed data itself, `e2e/acceptance/hardestData.ts`, held titles sliced at 60 characters in the middle
+  of a word ("may car", "may ca", "kind ma"). Not a repair of a rule, so no earlier repair of a spot exists (git history of the
+  data file: made for the owner's decision of 2026-12-17). The six titles are now whole sentences of exactly 60 characters, and
+  `sweepData.test.ts` requires each to end in a full stop (failed first). The pictures show the title whole with a gap before
+  the next text, at 1280x630@1.5, 1279x663@1.5 and 390x844 (`pre2_review_lobby_*`, `pre2_review_result_player_*`, all six looked at
+  in full size: the lobby's rows and the result header show the title whole; on the phone the title wraps).
+- Watched cards (owner order, played match 390x844, spectator, qualification, 207 s, `coveredParts`: the figure of
+  `watch-card-Demo_Philomena_Quillfeld` over the name of `watch-card-Demo_Guinevere_Fernleigh`): both cards of a swap travelled straight through each other
+  (`useGlide`), so a figure had to lie over the neighbour for part of the move. History: the glide was repaired for a changed
+  box (28b0443, 575c851, 8ffdaab; docs/notes/watched-cards-history.md); this case is the travel itself, never repaired.
+  Rework at the cause: the hook is now `useSettle` (opacity only, no travel): a moved card fades in at its new place, marked
+  `data-sk-motion` while it does. Test `motionMarks.test.tsx` "fade in at their new places and never travel across a neighbour" failed first.
+  Checked in a real spectator page (a 30-bot royale in its own database, numbers drawn until the top four swapped four times) at
+  390x844, 1280x630@1.5 and 1279x663@1.5: every animation frame compared the four card boxes, 0 frames with two cards over each other
+  (62, 48 and 46 frames carried the motion mark); frames of the fade in `pre2_watch_<window>_0.png` and `_rest.png`, looked at in full size:
+  the card stands in its slot at a low opacity, nothing lies over a neighbour. The earlier travel is gone; a reorder is now a fade, which
+  the owner may reverse by decision (the glide of 2026-12-07 cannot keep the two cards apart in a swap).
+
+**Owner decisions of the same day (addendum)**
+
+- Overlaps of sliding standings rows: not a fault (the opaque sliding row, 2026-12-14). Small targets of 24 px: not a fault for this
+  release; the open item "larger tap targets for names on the phone" is in docs/BACKLOG.md.
+
+**Kit finding (rule B; nothing built around it)**
+
+- The "More below" sign changes the standings' height (`signJumps`, window 390x844, branch `fix/owner-answers-2026-12-15`, commit
+  `c237c6d` (kit v0.66.10); played match of the pre-test round): spectator, qualification, 80 s: `[standings] ol.sk-scroll-box.rank-list`
+  1123 px with the sign as it is, 1101 px with it flipped; player, elimination, 325 s: 1097 px against 1075 px. The sign is the kit's.
+
 ## Pre-test round of 2026-12-22 (kit v0.66.10, then frozen)
 
 Branch `fix/owner-answers-2026-12-15`, kit v0.66.10 from `c237c6d`, own fix in `1e91222`, draft PR #105, not merged. Pictures in
