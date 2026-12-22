@@ -10,7 +10,7 @@
  *                 clone of origin/master (the old kit) and in the working tree (the new kit)
  *                 and sets SK_COMPARE_OUT; without that the test skips itself.
  * Depends on:     ./playwright.config
- * Used by:        package.json (compare), docs/concepts/kit-adoption.md
+ * Used by:        package.json (compare)
  * Spec:           docs/spec/12-testing-strategy.md §4
  */
 import { defineConfig } from '@playwright/test';

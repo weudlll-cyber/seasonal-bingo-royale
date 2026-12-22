@@ -7,7 +7,7 @@
  *                 by ./play.config; the servers it starts inherit it. The browser suite keeps 3901.
  * Depends on:     ./ownPorts.mjs
  * Used by:        ./play.config.ts
- * Spec:           docs/HOW-TO-CHECK.md "The played match"
+ * Spec:           docs/HOW-TO-CHECK.md "The owner's view and the played match"
  */
 import { GAME_PORT } from './ownPorts.mjs';
 

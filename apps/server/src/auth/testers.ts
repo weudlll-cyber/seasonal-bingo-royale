@@ -11,7 +11,7 @@
  *                 `mayEnter` (while the game is "Coming soon" only those three enter).
  * Depends on:     @seasonal/kit/server, ./sessions (types)
  * Used by:        ../http/*, ../realtime/intents, ../leaderboard
- * Spec:           docs/concepts/kit-adoption.md §19; kit docs/HANDBOOK.md "Test rounds"
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { mayEnter, mayJoinTestRound } from '@seasonal/kit/server';
 

@@ -97,7 +97,7 @@
 
 /* A phone (the stacked arena is the kit's phone view only): the whole card must stay in view,
    so only the ball stands there, no drum and tube (until 2026-12-08 only on a phone 800 px high
-   or lower; K155 leaves no height step of the game's own: docs/MORNING.md, kit wishes). */
+   or lower; K155 leaves no height step of the game's own: kit wishes). */
 .arena-look:not(.wide) .arena-machine {
   width: auto;
   height: auto;

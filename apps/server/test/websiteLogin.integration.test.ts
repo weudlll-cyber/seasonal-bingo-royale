@@ -170,7 +170,7 @@ describe('Discord steps from the website (2026-11-04)', () => {
     );
     return r.rows[0]?.steps;
   };
-  // The contract's icon path, exactly (the kit's check, docs/concepts/kit-adoption.md B4).
+  // The contract's icon path, exactly (the kit's check).
   const golden = {
     ladder: 'holder',
     name: 'Golden',

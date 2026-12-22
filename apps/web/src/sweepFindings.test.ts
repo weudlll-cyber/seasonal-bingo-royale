@@ -9,7 +9,7 @@
  * Depends on:     ./game/liveCard.css, ./host/hostLobby.css, ./game/watch.css,
  *                 ./game/lobbyWide.css, ./components/results.css
  * Used by:        vitest
- * Spec:           docs/concepts/fit-audit.md; docs/MORNING.md (the cause table)
+ * Spec:           docs/concepts/fit-audit.md
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

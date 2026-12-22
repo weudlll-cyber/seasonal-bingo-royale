@@ -18,7 +18,7 @@
  *                 Everything else passes. The reading of the text is ./command-scan.mjs.
  * Depends on:     ./command-scan.mjs; node (no packages); Windows and Linux
  * Used by:        .claude/settings.json (hooks, PreToolUse); tested by apps/server/src/commandGuard.test.ts
- * Spec:           CLAUDE.md "Command guard"
+ * Spec:           CLAUDE.md "Working here"
  */
 import { scan } from './command-scan.mjs';
 

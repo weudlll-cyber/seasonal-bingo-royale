@@ -10,7 +10,7 @@
  *                 and gives this same shape.
  * Depends on:     nothing
  * Used by:        ../index, the views that carry steps
- * Spec:           docs/spec/07-integration-architecture.md §2.3; docs/concepts/kit-adoption.md §2 (B4)
+ * Spec:           docs/spec/07-integration-architecture.md §2.3
  */
 
 export interface Step {

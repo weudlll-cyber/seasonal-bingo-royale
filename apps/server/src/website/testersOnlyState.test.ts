@@ -7,7 +7,7 @@
  *                 after the sign-in beats it, a feed read before it does not; a feed never read
  *                 (`at` null) says nothing; standalone installs have no state at all.
  * Depends on:     vitest, ./testersOnlyState, ./testersOnlySetup, ../config/env
- * Spec:           docs/concepts/kit-adoption.md §19
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import type { TestersOnlyWatcher } from '@seasonal/kit/server';
 import { describe, expect, it } from 'vitest';

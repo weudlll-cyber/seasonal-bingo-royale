@@ -10,7 +10,7 @@ Owner decisions of 2026-12-05 ("A, calm": no frames, more motion, a draw machine
 | Buttons and fields (`components.css`), notice strips, `ScrollBox` with its "More below" strip and, since v0.53.0, its thin scrollbar (K141) | The card (round cells, balls that drop in, rings), the patterns list, the won pill, the large place |
 | Tokens (text, surface, accent, the four season colours, `--sk-color-on-season`), fonts, the motion switch-off under reduced motion          | The standings list and the golden "moved up" mark                                                   |
 
-No kit token is overridden; no kit file is touched. Text uses the kit's text tokens only. The game's own colours below are decoration, or a fill under the kit's dark `--sk-color-on-season` text; the sweep's contrast check judges them in light and dark. **The chat strip keeps the kit's height** (owner decision of 2026-12-06), except on the final result page, where Bingo sets the kit's `--sk-dock-height` to 100 px at every window height (owner decision of 2026-12-07, `shell/dock.css`); a per-screen height is a kit wish (docs/concepts/kit-adoption.md).
+No kit token is overridden; no kit file is touched. Text uses the kit's text tokens only. The game's own colours below are decoration, or a fill under the kit's dark `--sk-color-on-season` text; the sweep's contrast check judges them in light and dark. **The chat strip keeps the kit's height** (owner decision of 2026-12-06), except on the final result page, where Bingo sets the kit's `--sk-dock-height` to 100 px at every window height (owner decision of 2026-12-07, `shell/dock.css`); a per-screen height is a kit wish (git history).
 
 ## The draw machine
 
@@ -133,7 +133,7 @@ Decisions of that day, as facts:
 - **No scrollbar in the play columns.** On the player's, the player out's, the spectator's and the host's screens, in every stage, the left column (machine, ball, "Last numbers", speed window, patterns, the log's link) and the middle column (the card or the watched cards, the host's controls) never scroll and show no scrollbar, at 1280 × 720, 1278 × 629, 1366 × 768, 1920 × 950 and 1915 × 1008 with the docked chat, light and dark. The standings may scroll inside their own box with the thin bar and the kit's fade; the viewer's own row shows whole with its points. What made it fit, in the owner's order of preference: "Last numbers" beside the drum (above; in a column too narrow for the room of 204 px, a watcher's, the row stands under the machine across the column); "Patterns reached" moved to the host's left column, in two compact columns in a window under 800 px high; then smaller: the small balls 32 px at most in a window under 700 px high, and the drum's height budget counting the log's link (it is smaller only where the window's height sizes it, 1278 × 629 and lower). The host console, whose host does not tap, shows the speed-window bar but not its line of text in a window under 700 px high. `e2e/playColumns.spec.ts` measures it through a royale's three stages.
 - **The speed window opens at the landing** (owner decision of 2026-12-07, replacing the first polish where the bar ran only the rest of a window counted from the draw, about 0.8 s with the defaults): the server's window is [draw + landing, draw + landing + window], landing = `landingMs` (`packages/contracts/src/config/drawTiming.ts`, moved there from the web app so the server and the screens share it); a tap before the landing counts as one at the landing; the missed-number delay, the window's close and the next draw count from the landing too. On the screens the newest draw rides on the ball at once and reaches the cards (ring, glow, tap), "Last numbers", the standings and the screen reader at the landing (`useLanding`); the bar appears at the landing and runs the whole window. Finished matches keep their scores (the log holds each mark's points).
 - **The drum keeps turning** (owner finding of 2026-12-07: on the player's and spectator's screens it stopped while the big ball was shown, and stuttered). Cause: the drum's step clamped every frame to 1/30 s, and the screens had long frames after each draw (the whole event log folded again on every render, and the card glide measuring the layout on every render), so the drum lost most of its turn. Now a long frame is stepped in pieces up to a quarter second (`drumSim.ts`), the log is folded once per update, and the glide measures only when the order or the size changes.
-- **"Join the call"** in place of the kit's "Back to the call", only while a shared call is live (owner decision of 2026-12-07; kit wish in kit-adoption §22).
+- **"Join the call"** in place of the kit's "Back to the call", only while a shared call is live (owner decision of 2026-12-07; kit wish in git history).
 - **Check badges** never cover a number (`e2e/seasonIcons.spec.ts` measures each marked cell's badge against its number). **Marked balls** on the small cards are round (1:1), never ovals.
 - **Watched cards** follow the standings order (#1 #2 on top, #3 #4 below) and fade in at their new place in about 400 ms when two swap; no fade under reduced motion. A card never travels: two that swap would cross, and a figure lay over the neighbour's name for part of the move (played match of 2026-12-22, 390x844; owner order of the same day). Places are measured inside the cards' box, and nothing settles when the box changed its size: at a round's end the column takes a new shape in the same step as the ranks (cards gliding from their old places once flew over each other and over the final's announcement, played match of 2026-12-13).
 - **Patterns this round** (player and spectator): an open pattern shows a small muted "+50 % first" beside its points; a taken one a small grey check and "first: <name>" with no bonus hint; the viewer's own won patterns keep the filled circle with the check. Screen readers hear the whole sentence.
@@ -514,13 +514,13 @@ own. Each was checked on the tree before it was changed (K169 4).
   padding and the gaps): the browser places as many cards in a row as the column holds, the cards shrink to
   the column, and the kit's fit sees the arrangement at every scale it tries. Measured at 1280x630 at 150 %: four
   across, fit stable over the balls and the change of phase.
-- **`self: true` on the arena**: removed with v0.60.3 (kit-adoption §29) and **put back on 2026-12-12**: the
+- **`self: true` on the arena**: removed with v0.60.3 (git history) and **put back on 2026-12-12**: the
   Sweep 48934205020 found the standalone screens' standings column 29 px past the root's right edge at fit 1.5
   (the root is narrower than the box in the standalone game; the fit measured against the box saw room), and
   `playerFit` failed once on CI with a sideways scroll at 20 px. With `self` the narrowed sweep of six
   standalone screens at three sizes showed nothing but the ball machine's glow (below). Kit finding in
   docs/MORNING.md. Tried without it again on v0.63.0 (2026-12-14) and put back the same night: the watcher's
-  grown pattern list scrolled the page (kit-adoption §34).
+  grown pattern list scrolled the page (git history).
 
 ## What changed on 2026-12-12 (kit v0.60.4)
 
@@ -578,7 +578,7 @@ the next round can stand before it).
 
 ## The watched cards, rebuilt (owner decision of 2026-12-16)
 
-Every earlier repair and what followed it: docs/notes/watched-cards-history.md. The sections above that describe
+Every earlier repair and what followed it: git history. The sections above that describe
 `--watch-card-least`, `--watch-pair-w`, the `auto-fit` grid and the two-line head are history.
 
 - **Four cards on every screen**, a phone too (the two-card phone view is gone). On a computer window all four stand
@@ -721,7 +721,7 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
   content as their least, and **every grid between a column and its words reports them** (one rule in
   `wideColumns.css`): the stacks of `packages/ui` and the recap's and the result's grids say `minmax(0, 1fr)`, and a
   panel's `min-width: 0` in a column that is a grid hid it too. "Top of the round" ran into the standings, the final
-  placement's points were cut and "Start next round now" stood out of its button (docs/notes/repair-audit-2026-12-13.md
+  placement's points were cut and "Start next round now" stood out of its button (git history
   §1).
 - **A ranked row reports the width it takes** (`wideBase.css`): a browser leaves a `flex-basis` out of a row's
   smallest width, so the rank number has a least width too, and "N pts" never breaks at its space. A row had
@@ -755,7 +755,7 @@ never in the row (01 §6). Before, the number was in neither place for one fligh
   that is wider.
 - **A recap row stays one line, beside the watched cards too.** A wrap there (tried twice) let the recap shrink to
   its names, and the cards' column, whose maximum is four cards wide, took that room first: rows on two lines beside
-  three cards and an empty place (docs/notes/repair-audit-2026-12-13.md §2). Now the cards take what is left, two by
+  three cards and an empty place (git history). Now the cards take what is left, two by
   two, and where the three columns do not fit, the kit's fit scales down. A long name in the recap gives way instead:
   its row keeps at least 11 characters' width for it, then an ellipsis, with the whole name in `title`
   (`widePanels.css`; owner rule of 2026-12-14: never fewer than 10 characters in sight).

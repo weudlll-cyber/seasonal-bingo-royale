@@ -16,7 +16,7 @@
  *                 ./command-guard.mjs.
  * Depends on:     node (no packages)
  * Used by:        ./command-guard.mjs; tested through apps/server/src/commandGuard.test.ts
- * Spec:           CLAUDE.md "Command guard"
+ * Spec:           CLAUDE.md "Working here"
  */
 
 const UNBALANCED = 'The command has an open quote or heredoc, so it cannot be checked: fix the quoting and run one command.';

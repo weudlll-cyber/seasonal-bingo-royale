@@ -322,7 +322,7 @@ The development build badge ("Bingo · dev · <port>") and the menu entry "Test 
 
 ## Test rounds in production
 
-A test round is a match that counts nowhere (no board, league point, profile, badge or open-rounds entry) and that only testers, hosts and admins can enter or see. It carries the TEST badge. Owner decision of 2026-12-04 (K139); docs/concepts/kit-adoption.md §19.
+A test round is a match that counts nowhere (no board, league point, profile, badge or open-rounds entry) and that only testers, hosts and admins can enter or see. It carries the TEST badge. Owner decision of 2026-12-04 (K139); git history.
 
 - **Starting one:** a host or an admin turns on **Test round** in "Host a match" before starting. It is off by default, the choice is never changed afterwards, and a test round has no "Show on the Seasonal Entertainment website" box and is never listed on the website. The server accepts the switch only from a host or an admin.
 - **While the website shows Bingo as "Coming soon"** (the website's "Game testers" setting): every match started then is a test round, the switch is on and locked, and plain members and guests see the "Coming soon" notice instead of the game.

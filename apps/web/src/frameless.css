@@ -12,7 +12,7 @@
  *                 screen, create-form steps). What stays framed is the kit's own (StartCard, the
  *                 dock and its chat, the header and game bar), the controls (fields, segmented
  *                 switch, chips, start tiles), the alert strips and the floating popover; the list
- *                 is in docs/MORNING.md. This file keeps the focus rules: a region that scrolls
+ *                 is in git history. This file keeps the focus rules: a region that scrolls
  *                 rings thinly on keyboard focus only; a box that is no tab stop never rings; a
  *                 control rings only on keyboard focus (owner finding of 2026-12-07).
  * Used by:        ./main.tsx (import, after the kit's CSS and ./typeScale.css)

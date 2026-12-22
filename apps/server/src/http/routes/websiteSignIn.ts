@@ -17,7 +17,7 @@
  *                 ../../auth/rateLimit, ../../config/env (types), ../../db/pool (types)
  * Used by:        ../app
  * Spec:           docs/spec/07-integration-architecture.md §2.3; docs/spec/03-security-architecture.md §2.2;
- *                 docs/spec/05-api-design.md §2.1; docs/concepts/kit-adoption.md §2 (B4)
+ *                 docs/spec/05-api-design.md §2.1
  */
 import {
   IDENTITY_HEADERS,

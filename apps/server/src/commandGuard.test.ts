@@ -10,8 +10,8 @@
  *                 as a command line of its own (kit v0.53.0), and what it cannot read (open quotes).
  *                 Quoted separators, one heredoc and a chain of read-only commands pass.
  * Depends on:     node:child_process, vitest
- * Used by:        pnpm test (the server's unit project); CLAUDE.md "Command guard"
- * Spec:           CLAUDE.md "Command guard"
+ * Used by:        pnpm test (the server's unit project); CLAUDE.md "Working here"
+ * Spec:           CLAUDE.md "Working here"
  */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

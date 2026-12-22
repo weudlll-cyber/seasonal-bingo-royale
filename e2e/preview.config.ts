@@ -11,7 +11,7 @@
  *                 of the main config, CI or the nightly run.
  * Depends on:     @playwright/test
  * Used by:        package.json (e2e:preview)
- * Spec:           docs/concepts/kit-adoption.md §19; docs/spec/12-testing-strategy.md §4
+ * Spec:           docs/spec/12-testing-strategy.md §4
  */
 import { defineConfig, devices } from '@playwright/test';
 

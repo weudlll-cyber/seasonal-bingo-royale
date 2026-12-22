@@ -14,7 +14,7 @@
  *                 `endLive`. Uses the development quick sign-in, so standalone mode only.
  * Depends on:     @playwright/test, @seasonal/kit/testing (types), ../realGame
  * Used by:        ./compareScreens.spec
- * Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/kit-adoption.md (compare)
+ * Spec:           docs/spec/12-testing-strategy.md §4
  */
 import { expect, type Page } from '@playwright/test';
 import type { SweepScreen } from '@seasonal/kit/testing';

@@ -9,7 +9,7 @@
  *                 A case the nightly random match finds is added here; the set stays small. Checked
  *                 by apps/server/src/sweepData.test.ts.
  * Used by:        ./fitAudit.spec, ../reviewScreens.ts
- * Spec:           docs/HOW-TO-CHECK.md "Fixed and random data"
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"
  */
 export const TITLES = {
   audit: 'Fit audit: the longest title a match of this kind may carry.',

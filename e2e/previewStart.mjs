@@ -13,7 +13,7 @@
  *                 open. Stops both with Ctrl+C. The development database is never used.
  *                 Development only; no part of CI or of a production build.
  * Depends on:     node:child_process, ./previewConfig.mjs, ./previewGame.mjs, @seasonal/kit (sk-preview)
- * Spec:           CONTRIBUTING.md "Look at website mode locally"; docs/concepts/kit-adoption.md §19
+ * Spec:           CONTRIBUTING.md "Look at website mode locally"
  */
 import { spawn, spawnSync } from 'node:child_process';
 

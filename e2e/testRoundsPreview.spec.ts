@@ -11,7 +11,7 @@
  *                 Run with `pnpm e2e:preview` (./preview.config) against `pnpm preview`; it starts
  *                 nothing itself.
  * Depends on:     @playwright/test, ./ownPorts.mjs, ./preview.config
- * Spec:           docs/concepts/kit-adoption.md §19; docs/spec/12-testing-strategy.md §4
+ * Spec:           docs/spec/12-testing-strategy.md §4
  */
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 

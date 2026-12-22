@@ -7,7 +7,7 @@
  *                 round; a plain member and a guest may not. While the game is "Coming soon" the
  *                 same three enter, nobody else; while it is open everybody enters.
  * Depends on:     vitest, ./testers
- * Spec:           docs/concepts/kit-adoption.md §19
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { describe, expect, it } from 'vitest';
 

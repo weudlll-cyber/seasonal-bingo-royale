@@ -16,7 +16,7 @@
  * Depends on:     node:fs, node:path, @playwright/test, ./reviewKit, ./reviewScreens,
  *                 ./reviewScenes, ./reviewFixtures, ./websiteStack, ./acceptance/hardestData
  * Used by:        package.json (`review-pictures`)
- * Spec:           docs/HOW-TO-CHECK.md "Review pictures for the kit"
+ * Spec:           docs/HOW-TO-CHECK.md "Review pictures and compare"
  */
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';

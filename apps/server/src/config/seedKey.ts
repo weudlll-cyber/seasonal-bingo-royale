@@ -12,7 +12,7 @@
  * Depends on:     ./env
  * Used by:        ../http/app, ../http/signIn, ../cli
  * Spec:           docs/spec/03-security-architecture.md §9; docs/spec/04-database-design.md §3.3;
- *                 docs/concepts/kit-adoption.md §2 (B4)
+ *                 the kit's docs/DELIVERY.md
  */
 import { createHash } from 'node:crypto';
 

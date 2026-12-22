@@ -9,7 +9,7 @@
  *                 rounds only; a match that counts is never offered here. Display and two calls.
  * Depends on:     react, ../components/TestMark, ../game/labels (problemText), ../shell/http
  * Used by:        ./AdminOverview
- * Spec:           kit docs/HANDBOOK.md "Test rounds"; docs/concepts/kit-adoption.md §19
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { useState, type ReactElement } from 'react';
 

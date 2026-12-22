@@ -11,7 +11,7 @@
  *                 formula of their own. jsdom lays nothing out: the sweep is the proof of the
  *                 sizes, these keep the rules from being lost.
  * Depends on:     @testing-library/react, ./WatchCards, ../playback, ../test/quickTestFixture
- * Spec:           docs/spec/01-game-design.md §13; docs/notes/watched-cards-history.md
+ * Spec:           docs/spec/01-game-design.md §13
  */
 import { readFileSync } from 'node:fs';
 

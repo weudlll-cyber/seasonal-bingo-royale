@@ -121,7 +121,7 @@ async function settle(page: Page, target: Page | Frame): Promise<void> {
 
 // The window of a role at a size, as the owner has it: the game loaded again at that size (a resize
 // that grows the box left the kit's fit at scale 1 once, 1280x630 -> 1279x663; kit finding in
-// docs/MORNING.md), and settled.
+// git history of 2026-12-15), and settled.
 async function openWindow(
   role: Role,
   win: ViewWindow,
