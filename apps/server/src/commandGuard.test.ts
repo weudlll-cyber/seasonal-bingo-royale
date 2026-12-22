@@ -8,7 +8,7 @@
  *                 chained commands, git worktree, force-push and history rewrites, an agent with
  *                 worktree isolation, the EnterWorktree tool, the text of $(...) and backticks judged
  *                 as a command line of its own (kit v0.53.0), and what it cannot read (open quotes).
- *                 Quoted separators and one heredoc pass.
+ *                 Quoted separators, one heredoc and a chain of read-only commands pass.
  * Depends on:     node:child_process, vitest
  * Used by:        pnpm test (the server's unit project); CLAUDE.md "Command guard"
  * Spec:           CLAUDE.md "Command guard"
@@ -63,7 +63,8 @@ const ALLOWED = [
   'echo `date`',
 ];
 
-const CHAINED = [
+// Chains of read-only commands pass (owner decision of 2026-12-22).
+const READ_ONLY_CHAINS = [
   'git status && git log',
   'git status || git log',
   'git status; git log',
@@ -77,6 +78,26 @@ const CHAINED = [
   'echo $(git status; git log)',
   'echo "$(git log | head)"',
   'echo `git status && git log`',
+  'git diff --stat | wc -l',
+  'ls 2>&1 | rg x',
+  'git branch --list && git branch -a',
+];
+
+const CHAINED = [
+  'git status && git push',
+  'git status; rm x',
+  'git log | tee out.txt',
+  'ls > out.txt; ls',
+  'ls >> out.txt && ls',
+  'git diff --output=x; ls',
+  'git branch -D x && git status',
+  'echo a && git commit -m x',
+  'git status\nrm x',
+  'sh -c "git log | sh"',
+  'echo $(git status; git push origin x)',
+  'echo "$(git log | sh)"',
+  'echo `git status && rm x`',
+  'echo a && git worktree list',
 ];
 
 const GIT_RULES = [
@@ -113,6 +134,10 @@ describe('the command guard: what passes', { timeout: SLOW }, () => {
     expect(bash(command)).toEqual({ code: 0, reason: '' });
   });
 
+  it.each(READ_ONLY_CHAINS)('lets the read-only chain %j through', (command) => {
+    expect(bash(command)).toEqual({ code: 0, reason: '' });
+  });
+
   it('lets PowerShell quotes and a here-string through', () => {
     expect(powershell('Get-ChildItem -Path "a;b" -Filter \'x|y\'').code).toBe(0);
     expect(powershell("Write-Output @'\na; b | c && d\n'@").code).toBe(0);
@@ -135,7 +160,7 @@ describe('the command guard: what it refuses', { timeout: SLOW }, () => {
   });
 
   it('says what to do instead', () => {
-    expect(bash('a && b').reason).toContain('one command per tool call');
+    expect(bash('git status && git push').reason).toContain('one command per tool call');
     expect(bash('git worktree add x').reason).toContain('worktrees');
     expect(bash('git push -f').reason).toContain('Force-push');
     expect(bash('echo "abc').reason).toContain('open quote');
