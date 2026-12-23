@@ -29,14 +29,26 @@ that closes them; their history is in git.
 - Larger tap targets for names on the phone (owner decision of 2026-12-22): the name buttons and links of the standings and
   result rows are 24 px high; not a fault for this release, nothing built.
 
-### Findings of the fit and the played match, to look at again after the kit's v0.67.0
+### Findings of the fit and the played match
 
 - Parts without a stop point (K171; docs/concepts/arena-look.md "Where a part stops shrinking or growing"): the watched
   card's cut name, the final list, the two season badges.
-- Kit findings of 2026-12-22, named in docs/MORNING.md: the "More below" sign's jump at 390x844 (`signJumps`), the sliding
-  rows over each other (not a fault, owner decision), the 24 px targets (above).
-- Sweep: the nightly sweep on master was red from 2026-12-15 (run 50956552998: the standalone player screens at 390x844 and
-  320x568, 32 px); judged again on the first nightly after the merge of 2026-12-23.
+- Sweep of 2026-12-23 on master aa6efd8 with kit v0.67.0 (run 51306416945; 9 + 2 + 10 + 3 + 3 + 1 + 1 + 1 findings, all
+  at 16 px or 32 px roots, none at the owner's windows). The 24 px control findings and `signJumps` are gone.
+  Kit findings (a kit cause: screen, window, branch and commit named; nothing built around them):
+  - "content under the sign": the season badge's svg (`svg.season-shape`, absolute in its cell, inside the scrolled content)
+    of watched cards, in website-spectator-4 (1920x950 32 px, 1280x720 32 px, 320x568 16 px, 899x600 16 px, 1599x950 32 px),
+    standalone-interlude-spectator and website-interlude-spectator (1920x950 32 px). The probe takes every absolutely
+    positioned descendant as loose; this one lies in the box's flow and scrolls with it (`probeSign.ts` `loose`).
+  - "the sign's words outside their strip": the standings list (`ol.sk-scroll-box.rank-list`) in standalone and website
+    interlude and console screens at 1920x950 32 px and website-console-round 1024x600 16 px: the words' y lies inside the box;
+    the x extent the probe takes from the ::after is the likely miss (kit v0.67.1, K220, redraws the sign).
+  - axe "text covered" in standalone-console-round (1920x950 32 px, 1024x600 16 px): the row under the pinned copy of the own
+    row (`own-row-pinned` covers `standing-bot-18`, `standing-bot-13`); the kit's pin cover is meant to cover it.
+    Bingo findings, not fixed (each meets an owner decision; proposal in docs/MORNING.md): at 1024x600 16 px the host
+    console's grid is 969 px in a 952 px box (website-console-round, `.wide-grid--round`, wideColumns.css:45), and the result
+    screens cut the player's name in the right column (website-results-player, website-results-divider-player,
+    `.wide-grid--result`, wideColumns.css:136). Neither is a window the owner uses.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 
