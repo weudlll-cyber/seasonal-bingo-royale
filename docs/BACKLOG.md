@@ -28,7 +28,6 @@ that closes them; their history is in git.
 - "Verify this match" recomputed in the player's own browser: later.
 - Larger tap targets for names on the phone (owner decision of 2026-12-22): the name buttons and links of the standings and
   result rows are 24 px high; not a fault for this release, nothing built.
-- Row lines of the lobby card carry `data-sk-row` (kit v0.67.0, taken in the kit night of 2026-12-23).
 
 ### Findings of the fit and the played match, to look at again after the kit's v0.67.0
 
