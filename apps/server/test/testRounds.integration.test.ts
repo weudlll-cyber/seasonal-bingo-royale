@@ -14,7 +14,7 @@
  *                 `testRound: true`; it awards no league points and no badge and is not in the
  *                 profile; the admin deletes it (audited), a real round is out of that reach.
  * Depends on:     vitest, ../src/leaderboard/awards, ./harness, ./playToEnd, ./websiteHelpers
- * Spec:           docs/concepts/kit-adoption.md §19; kit docs/HANDBOOK.md "Test rounds (K139)"
+ * Spec:           kit docs/HANDBOOK.md "Test rounds (K139)"
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

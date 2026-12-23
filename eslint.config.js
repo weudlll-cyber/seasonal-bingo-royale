@@ -29,13 +29,11 @@ const ELEMENTS = [
   { type: 'ui', pattern: 'packages/ui' },
   { type: 'server', pattern: 'apps/server' },
   { type: 'web', pattern: 'apps/web' },
-  { type: 'admin', pattern: 'apps/admin' },
-  { type: 'embed-loader', pattern: 'apps/embed-loader' },
 ];
 
 /**
- * Which element may import which (02 §3). Anything not listed is disallowed, so domain,
- * contracts and embed-loader import nothing from other workspace projects.
+ * Which element may import which (02 §3). Anything not listed is disallowed, so domain
+ * and contracts import nothing from other workspace projects.
  * @param {string} from
  * @param {string[]} to
  */
@@ -48,7 +46,6 @@ const LAYER_POLICIES = [
   allow('ui', ['contracts']),
   allow('server', ['domain', 'application', 'contracts']),
   allow('web', ['contracts', 'ui']),
-  allow('admin', ['contracts', 'ui']),
 ];
 
 // Default exports are banned so every import names what it uses.

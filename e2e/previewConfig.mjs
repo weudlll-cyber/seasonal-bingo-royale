@@ -11,7 +11,7 @@
  *                 compose Postgres), never the development database. Development only.
  * Depends on:     node:os, node:path, ./ownPorts.mjs
  * Used by:        ./previewGame.mjs, ./previewStart.mjs
- * Spec:           CONTRIBUTING.md "Look at website mode locally"; docs/concepts/kit-adoption.md §19
+ * Spec:           CONTRIBUTING.md "Look at website mode locally"
  */
 import os from 'node:os';
 import path from 'node:path';

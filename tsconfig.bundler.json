@@ -5,7 +5,7 @@
  * Responsibility: keep every strict check from the base; switch to bundler resolution
  *                 and add the DOM library.
  * Depends on:     tsconfig.base.json
- * Used by:        apps/web, apps/admin, apps/embed-loader, packages/ui
+ * Used by:        apps/web, packages/ui
  * Spec:           docs/spec/02-software-architecture.md §9
  */
 {

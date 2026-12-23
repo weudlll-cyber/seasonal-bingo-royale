@@ -24,7 +24,7 @@
  * Depends on:     react, ../components/CardGrid, ../components/PlayerFigure, ../useReducedMotion,
  *                 ./labels, ../playback, ../types, ./useSettle, ./watch.css
  * Used by:        ./ArenaCards
- * Spec:           docs/spec/01-game-design.md §13 (D24); docs/notes/watched-cards-history.md
+ * Spec:           docs/spec/01-game-design.md §13 (D24)
  */
 import type { ReactElement } from 'react';
 

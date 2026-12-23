@@ -12,7 +12,7 @@
  *                 window measure says its size (owner decision of 2026-12-16; a wide page sets
  *                 the cells, ./wide.css). Colours and spacing from @sbr/ui tokens.
  * Used by:        ./WatchCards
- * Spec:           docs/spec/01-game-design.md §13 (D24); docs/notes/watched-cards-history.md
+ * Spec:           docs/spec/01-game-design.md §13 (D24)
  */
 
 .watch-cards {

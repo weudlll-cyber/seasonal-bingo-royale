@@ -13,7 +13,7 @@
  *                 restart the state is unknown, hence closed, until a sign-in or a feed read.
  * Depends on:     @seasonal/kit/server (types)
  * Used by:        ../http/routes/websiteSignIn, ../http/routes/matches, ../http/app, ../main
- * Spec:           docs/concepts/kit-adoption.md §19; kit docs/HANDBOOK.md "Test rounds"
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import type { TestersOnlyWatcher } from '@seasonal/kit/server';
 

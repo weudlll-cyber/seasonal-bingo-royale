@@ -14,7 +14,7 @@
  *                 (`socketMayEnter`). While the game is open the hook does nothing.
  * Depends on:     fastify, ../auth/testers, ../auth/sessions (types), ../website/testersOnlyState
  * Used by:        ./app, ./routes/auth (the session answer), ../realtime/gateway
- * Spec:           docs/concepts/kit-adoption.md §19; kit docs/HANDBOOK.md "Test rounds"
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import type { FastifyInstance } from 'fastify';
 

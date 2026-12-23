@@ -86,7 +86,7 @@ export function WideArena(props: WideArenaProps): ReactElement {
   // Fitted again whenever what stands on the screen may have changed; it grows up to the kit's
   // ceiling like every screen (K158), the columns following the content (./wideBase.css). The fit
   // measures the arena itself (`self`): against the docked box it does not see a column's content
-  // past the column, and a grown pattern list scrolled the page (docs/concepts/kit-adoption.md §34).
+  // past the column, and a grown pattern list scrolled the page (the kit's docs/DELIVERY.md).
   const fitted = useFitScale<HTMLDivElement>(
     'bingo',
     fitSignature(view, `${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`),
@@ -226,7 +226,7 @@ function Cards({ live, view, watching, followed, follow }: Seen): ReactElement {
 // no fixed part of the kit's fit itself (its list scrolls by design, and the fit counts what a
 // scrolling box inside a part hides as the part's own height), so a gauge as wide as the column
 // and no higher than a line stands in for it: where the standings push the column out of the
-// window, the fit sees the width and settles smaller (kit finding in docs/concepts/kit-adoption.md §26).
+// window, the fit sees the width and settles smaller (kit finding in the kit's docs/DELIVERY.md).
 function Right(seen: Seen & { readonly status: boolean; readonly call: boolean }): ReactElement {
   const { live, view, owner, watching, follow, status, call } = seen;
   return (

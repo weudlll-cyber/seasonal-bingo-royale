@@ -11,7 +11,7 @@
  *                 local preview) has no feed reader: the kit's reader reads over https only.
  * Depends on:     @seasonal/kit/server, ../config/env (types), ./testersOnlyState
  * Used by:        ../http/app
- * Spec:           docs/concepts/kit-adoption.md §19; kit docs/HANDBOOK.md "Test rounds"
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { guardedFetch, seasonFeedReader, testersOnlyWatcher } from '@seasonal/kit/server';
 

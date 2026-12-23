@@ -10,7 +10,7 @@
  *                 the run before anything starts.
  * Depends on:     node:path, ./acceptance/hardestData, ./ownPorts.mjs
  * Used by:        ./reviewPictures, ./reviewFixtures, ../apps/server/src/reviewScreens.test.ts
- * Spec:           docs/HOW-TO-CHECK.md "Review pictures for the kit"
+ * Spec:           docs/HOW-TO-CHECK.md "Review pictures and compare"
  */
 import path from 'node:path';
 

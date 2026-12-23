@@ -7,14 +7,16 @@
  *                 here-strings and heredocs read as data, comments skipped. It stops at the first
  *                 thing that chains commands (&&, ||, ;, |, a lone &, a second command line) or
  *                 that it cannot read reliably (an open quote, a heredoc without its end) and says
- *                 which, as one line that tells what to do instead. The text of every command
+ *                 which, as one line that tells what to do instead. In split mode (`scan(cmd, ps,
+ *                 true)`) a chain is not a problem: its commands come back as `commands`, one list of
+ *                 words each, for the guard to judge (read-only chains pass). The text of every command
  *                 substitution, `$(...)` (outside single quotes, inside double quotes too) and a pair
  *                 of backticks (Bash only), is returned as `subs` for the guard to judge as command
  *                 lines of their own (kit v0.53.0). No decision about what the words mean: that is
  *                 ./command-guard.mjs.
  * Depends on:     node (no packages)
  * Used by:        ./command-guard.mjs; tested through apps/server/src/commandGuard.test.ts
- * Spec:           CLAUDE.md "Command guard"
+ * Spec:           CLAUDE.md "Working here"
  */
 
 const UNBALANCED = 'The command has an open quote or heredoc, so it cannot be checked: fix the quoting and run one command.';
@@ -177,12 +179,24 @@ function readDocs(s) {
   return null;
 }
 
-// A newline outside quotes ends the command line: only a heredoc's text and blanks may follow.
+// The end of one command of a chain (split mode): its words are kept, the next command starts empty.
+function endCommand(s) {
+  flush(s);
+  if (s.words.length > 0) s.commands.push(s.words);
+  s.words = [];
+}
+
+// A newline outside quotes ends the command line: only a heredoc's text and blanks may follow
+// (in split mode the next line is the next command).
 function newline(s) {
   flush(s);
   s.i += 1;
   const problem = s.docs.length > 0 ? readDocs(s) : null;
   if (problem) return problem;
+  if (s.split) {
+    endCommand(s);
+    return null;
+  }
   if (/\S/.test(s.cmd.slice(s.i))) return MULTILINE;
   s.i = s.cmd.length;
   return null;
@@ -205,8 +219,19 @@ function ampersand(s) {
   return chain('&');
 }
 
-// A separator that chains commands: ; | || && (a lone & through ampersand).
+// A lone & that is not a separator: part of a redirection, or PowerShell's call operator at the start.
+const keepsAmpersand = (s, c) =>
+  c === '&' &&
+  (s.cmd[s.i - 1] === '>' || s.cmd[s.i - 1] === '<' || s.cmd[s.i + 1] === '>' || (s.ps && s.words.length === 0 && s.word === null));
+
+// A separator that chains commands: ; | || && (a lone & through ampersand). In split mode it ends
+// the command and the next one starts.
 function operator(s, c) {
+  if (s.split && !keepsAmpersand(s, c)) {
+    endCommand(s);
+    s.i += c !== ';' && s.cmd[s.i + 1] === c ? 2 : 1;
+    return null;
+  }
   if (c === ';') return chain(';');
   if (c === '|') return chain(s.cmd[s.i + 1] === '|' ? '||' : '|');
   return ampersand(s);
@@ -246,12 +271,13 @@ function stepText(s, c) {
 }
 
 // The words of the command, quotes removed, or the reason it cannot go on.
-export function scan(cmd, ps) {
-  const s = { cmd, ps, i: 0, words: [], word: null, docs: [], subs: [] };
+export function scan(cmd, ps, split = false) {
+  const s = { cmd, ps, split, i: 0, words: [], word: null, docs: [], subs: [], commands: [] };
   while (s.i < cmd.length) {
     const problem = step(s);
-    if (problem) return { problem, words: [], subs: [] };
+    if (problem) return { problem, words: [], commands: [], subs: [] };
   }
-  flush(s);
-  return { problem: null, words: s.words, subs: s.subs };
+  endCommand(s);
+  const words = s.commands[0] ?? [];
+  return { problem: null, words, commands: s.commands, subs: s.subs };
 }

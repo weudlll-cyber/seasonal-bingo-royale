@@ -8,7 +8,7 @@
  *                 nothing else is measured (owner decision of 2026-12-14). The kit's sk-play and
  *                 sk-compare check it themselves; this is for a measurement by hand. Development only.
  * Depends on:     node:child_process, node:url, ./ownPorts.mjs
- * Used by:        docs/HOW-TO-CHECK.md "The build badge"
+ * Used by:        docs/HOW-TO-CHECK.md "The preview (the production frame)"
  */
 import { execFileSync } from 'node:child_process';
 import { URL } from 'node:url';

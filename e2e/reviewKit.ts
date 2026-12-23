@@ -11,7 +11,7 @@
  *                 that every checkout shares. Meant for a fresh clone.
  * Depends on:     node:child_process, node:fs, node:os, node:path, ./devStack
  * Used by:        ./reviewPictures
- * Spec:           docs/HOW-TO-CHECK.md "Review pictures for the kit"
+ * Spec:           docs/HOW-TO-CHECK.md "Review pictures and compare"
  */
 import { spawnSync } from 'node:child_process';
 import {

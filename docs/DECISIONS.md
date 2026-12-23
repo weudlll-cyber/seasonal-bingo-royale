@@ -1,0 +1,22 @@
+# Decisions
+
+The owner's decisions that are still in force, newest first. Settled ones move to `docs/archive/`. Earlier numbered decisions
+(D1 to D70) are in the specification (`docs/spec/`) and in git history.
+
+## 2026-12-22
+
+- Rules: only rules that apply to all projects and make sense stay. The kit HANDBOOK is the one shared rule page; Bingo keeps a
+  pointer to it (`CLAUDE.md`) and its own rules only.
+- Every project gets smaller: code (without tests) and docs lines are counted before and after a task; Bingo ends smaller in both.
+- All working states are merged to master now and regularly. A branch lives as long as one task and is merged when finished and
+  checked. The server changes only when the owner runs his update; he tests master.
+- A played match is needed only where the change can have altered what the match shows.
+- Read-only commands may be chained (git status/log/diff/show, ls, cat, rg, wc and the like); anything that changes state stays
+  one command per call. The command guard allows the read-only chains.
+- Decisions stay in this one file; settled ones move to `docs/archive/`; `CLAUDE.md` says where.
+- Bingo stays installable standalone with its own login (rule of 2026-11-02). Embedded in the website, only the website's login
+  is reachable. The own login is not removed after the release; the earlier proposal to remove it is rejected.
+- Lists (kit v0.67.0): a list's minimum rows show whole, a half row under the "More below" sign is allowed, and headings are
+  never cut.
+- Sliding rows that overlap while they move are not a fault. Name targets of 24 px on the phone are not a fault for this release;
+  larger ones are an open item in the backlog.

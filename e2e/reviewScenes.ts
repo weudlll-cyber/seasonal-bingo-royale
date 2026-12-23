@@ -9,7 +9,7 @@
  *                 the phone's window. `togo`: the watcher's page, to draw on until the "1" disc shows.
  * Depends on:     @playwright/test, ./reviewScreens
  * Used by:        ./reviewPictures
- * Spec:           docs/HOW-TO-CHECK.md "Review pictures for the kit"
+ * Spec:           docs/HOW-TO-CHECK.md "Review pictures and compare"
  */
 import { setTimeout as sleep } from 'node:timers/promises';
 

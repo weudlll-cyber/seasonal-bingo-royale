@@ -34,9 +34,6 @@ allowBuilds:
 
 # Forced versions for transitive dependencies. Remove an entry once its parent ships the fix.
 overrides:
-  # eslint-plugin-boundaries 7.2.0 pins handlebars 4.7.9 (GHSA-8r5x-fm3f-whwj, GHSA-p8wg-vrv2-v86f,
-  # GHSA-xw65-4hp5-5hc7); 4.7.10 is the patch release that fixes them.
-  handlebars@4.7.9: 4.7.10
   # fastify 5.12.7 (through ajv and fast-json-stringify) pins fast-uri 3.1.8 and 4.2.2
   # (GHSA-w74x-v6f9-j3xg, GHSA-xhq7-xmqj-769h, GHSA-333x-w4r6-6crp and one more, moderate/low);
   # 3.1.9 and 4.2.3 are the patch releases that fix them.
@@ -45,3 +42,5 @@ overrides:
   # socket.io-adapter 2.5.8 and engine.io-client 6.6.7 (socket.io 4.8.4) pin ws ~8.21.0
   # (GHSA-37g9-w4hg-h9qr, high); 8.23.0 is the lowest 8.x release that fixes it.
   ws@8.21.3: 8.23.1
+  # semver 7.8.5 (fastify, the lint chain; GHSA-rfgr-cjwv-66j6, moderate, a runtime path); 7.8.6 fixes it.
+  semver@7.8.5: 7.8.6

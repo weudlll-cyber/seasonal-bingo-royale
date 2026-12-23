@@ -9,7 +9,7 @@
  *                 colours in turn) and cut (the screen settles in). The win glow
  *                 (`sk-anim-win`) and the rule that switches every animation off under
  *                 prefers-reduced-motion come from @seasonal/kit/motion.css.
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/kit-adoption.md §2 (B1)
+ * Spec:           docs/spec/01-game-design.md §13
  */
 
 @keyframes sbr-ball-in {

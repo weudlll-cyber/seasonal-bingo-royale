@@ -72,8 +72,7 @@
     minmax(min-content, 1fr);
 }
 
-/* Every grid between a column and its words reports them to the column's least (one rule for all,
-   docs/notes/repair-audit-2026-12-13.md §1): a `minmax(0, 1fr)` anywhere on the way (the stacks of
+/* Every grid between a column and its words reports them to the column's least (one rule for all): a `minmax(0, 1fr)` anywhere on the way (the stacks of
    `packages/ui`, the recap, the kit's result), or a panel's `min-width: 0` in a column that is a
    grid, hid them, and words ran out of their button, their box or their column. */
 .wide-col.host-controls,
@@ -99,7 +98,7 @@
    content; the standings take what their rows need, and the cards what is left, two or four side by
    side. A fixed maximum for the cards' column was filled first and left the recap two lines a row
    beside an empty card's place, and a min-width on the news column let its content run under the
-   cards (docs/notes/repair-audit-2026-12-13.md §2). Where the rows do not fit, the recap's names
+   cards (the repair of 2026-12-13, git history). Where the rows do not fit, the recap's names
    end in "…" (./widePanels.css). */
 .wide-grid--pause {
   grid-template-columns:

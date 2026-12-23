@@ -15,7 +15,7 @@
  * Depends on:     @playwright/test, ./websiteStack, ./acceptance/hardestData,
  *                 ./acceptance/websiteSweep, ./reviewScreens
  * Used by:        ./reviewPictures
- * Spec:           docs/HOW-TO-CHECK.md "Review pictures for the kit"
+ * Spec:           docs/HOW-TO-CHECK.md "Review pictures and compare"
  */
 import { setTimeout as sleep } from 'node:timers/promises';
 

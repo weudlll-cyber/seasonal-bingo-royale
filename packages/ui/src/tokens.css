@@ -11,7 +11,7 @@
  *                 window; the kit's own parts read `--sk-gutter`, which a game does not set).
  *                 Components use these custom properties and never hard-code colours.
  * Spec:           docs/spec/01-game-design.md §13; assets/brand/colors.md;
- *                 docs/concepts/kit-adoption.md §2 (B1)
+ *                 the kit's docs/DELIVERY.md
  */
 
 :root {

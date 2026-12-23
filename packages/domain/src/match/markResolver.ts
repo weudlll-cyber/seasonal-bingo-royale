@@ -67,7 +67,7 @@ export function buildMarkEvents(state: MatchState, input: MarkInput): readonly D
   if (activation !== null) events.push(activation.event);
   const nextEffects = activation === null ? effects : activation.nextEffects;
   const projected = withMarked(marks.marks, input.cellIndex);
-  const prizeEvents = prizeEventsFor(ctx, projected, nextEffects, marks.scoredPrizes);
+  const prizeEvents = prizeEventsFor(ctx, projected, marks.scoredPrizes);
   events.push(...prizeEvents);
   const sc = seasonCompleteFor(ctx, player.seasonCompleteFired, nextEffects.seasonsActivated);
   if (sc !== null) events.push(sc);
@@ -171,7 +171,6 @@ function withMarked(marks: readonly boolean[], index: number): readonly boolean[
 function prizeEventsFor(
   ctx: Context,
   projected: readonly boolean[],
-  effects: EffectState,
   alreadyScored: readonly string[],
 ): readonly (PatternScored | ClassicPrizeAwarded)[] {
   const completed = completedPrizeKeys(projected);

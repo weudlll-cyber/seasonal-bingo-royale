@@ -8,6 +8,7 @@
         "e2e/**/global{Setup,Teardown,-setup,-teardown}.ts",
         "e2e/testServer.ts",
         "e2e/previewMatches.ts",
+        "e2e/reviewPictures.ts",
         "ops/test/playwright.real-site.config.ts"
       ],
       "project": ["**/*.{ts,tsx,mjs}"],

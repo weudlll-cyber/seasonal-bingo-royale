@@ -36,7 +36,7 @@ import type { MatchSummary } from './liveTypes.js';
 import { useDrawArrival } from './useDrawArrival.js';
 
 // How the newest draw reaches the ball.
-export interface Arrival {
+interface Arrival {
   // The draw came while the screen was open: the window's bar waits for its landing.
   readonly fresh: boolean;
   // The draw was already there when the screen first had the match (a reload, a late join): its

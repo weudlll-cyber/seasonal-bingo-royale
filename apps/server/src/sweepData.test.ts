@@ -5,7 +5,7 @@
  * Responsibility: every match title of the sweep is as long as a title may be, every website member's
  *                 name as long as a display name may be.
  * Depends on:     vitest, @sbr/contracts, e2e/acceptance/hardestData.ts
- * Spec:           docs/HOW-TO-CHECK.md "Fixed and random data"
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"
  */
 import { LIMITS } from '@sbr/contracts';
 import { describe, expect, it } from 'vitest';

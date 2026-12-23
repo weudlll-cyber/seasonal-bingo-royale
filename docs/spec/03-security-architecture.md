@@ -242,7 +242,7 @@ Account lockout is **soft** (delay), never a hard lock that an attacker could us
 
 ### 18.1 Status of the controls (go-live check, 2026-11-04)
 
-Checked against a production image running locally in Docker (no development routes), with the OWASP ZAP baseline scan (passive) of the player client and the API, `pnpm audit`, Trivy and a read-only code audit (reports/audit-3-2026-11-04.md).
+Checked against a production image running locally in Docker (no development routes), with the OWASP ZAP baseline scan (passive) of the player client and the API, `pnpm audit`, Trivy and a read-only code audit git history.
 
 | Control | Status |
 |---|---|

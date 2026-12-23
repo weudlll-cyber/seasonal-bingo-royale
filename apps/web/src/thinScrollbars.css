@@ -10,7 +10,7 @@
  *                 2026-12-06, evening). Here they get the same rule, with the kit's colours and the
  *                 same conditions (a fine pointer that can hover), so a column that scrolls only when it must shows a bar only when it
  *                 is used. The scrollbar keeps its gutter either way. A kit wish is collected
- *                 (docs/kit-adoption.md: one class for any scrolling box).
+ *                 (the kit's docs/DELIVERY.md: one class for any scrolling box).
  *                 A pointer that cannot hover (a touch screen, a pen; owner finding of 2026-12-07:
  *                 the host console standings showed a thick bar with arrows) gets the thin bar too,
  *                 always in colour, through a zero-specificity rule the hover rules override.

@@ -13,7 +13,7 @@
  *                 code. Every deletion goes to the audit log (../../admin/audit).
  * Depends on:     fastify, @sbr/application (types), ../../admin/audit, ../../db/pool, ./matches
  * Used by:        ../gameRoutes
- * Spec:           kit docs/HANDBOOK.md "Test rounds"; docs/concepts/kit-adoption.md §19
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import type { MatchEngine } from '@sbr/application';
 import type { FastifyInstance } from 'fastify';

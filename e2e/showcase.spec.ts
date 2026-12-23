@@ -10,7 +10,7 @@
  *                 multiplier changed every card and royale score; showcase-2 replaced
  *                 showcase-4 when the qualification began to cut after the stage (01 §7.1).
  * Depends on:     @playwright/test, ./devStack, ./quickTest
- * Spec:           docs/spec/15-implementation-plan.md WP-08; reports/run-2026-10-20-day.md
+ * Spec:           docs/spec/15-implementation-plan.md WP-08
  */
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 

@@ -6,7 +6,7 @@
  *                 before anything starts, and never on the owner's own preview or game port), keeps
  *                 the screens in the table's order, and names every screen the kit's check relies on.
  * Depends on:     vitest, e2e/reviewScreens.ts
- * Spec:           docs/HOW-TO-CHECK.md "Review pictures for the kit"
+ * Spec:           docs/HOW-TO-CHECK.md "Review pictures and compare"
  */
 import path from 'node:path';
 

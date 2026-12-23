@@ -10,7 +10,7 @@
  * Used by:        ../game/Lobby, ../game/MatchCancelled, ../game/MatchHead, ../game/MatchScreen,
  *                 ../game/MyMatches, ../game/WaitingRoom, ../host/HostConsole, ../host/YourMatches,
  *                 ../admin/AdminOverview
- * Spec:           kit docs/HANDBOOK.md "Test rounds"; docs/concepts/kit-adoption.md §19
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { TestBadge } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';

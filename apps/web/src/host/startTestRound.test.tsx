@@ -10,7 +10,7 @@
  *                 the switch is on and locked. The host console of a test round has no website
  *                 box. The server decides everything else (the client computes nothing).
  * Depends on:     @testing-library/react, ../test/matchFixture, ./StartMatch, ./startForm, ./HostConsole
- * Spec:           docs/concepts/kit-adoption.md §19; kit docs/HANDBOOK.md "Test rounds"
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

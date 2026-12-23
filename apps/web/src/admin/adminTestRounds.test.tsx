@@ -10,7 +10,7 @@
  *                 more before it sends the DELETE, and "Delete all test rounds" likewise.
  * Depends on:     @testing-library/react, ../components/TestMark, ../shell/AppShell,
  *                 ../shell/session, ./AdminTestRounds
- * Spec:           docs/concepts/kit-adoption.md §19; kit docs/HANDBOOK.md "Test rounds"
+ * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

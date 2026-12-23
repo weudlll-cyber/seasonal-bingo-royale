@@ -211,7 +211,7 @@
    would cut it at the strip's edge (fault of 2026-12-14). */
 .arena-look .rank-moved {
   flex: none;
-  color: var(--look-gold);
+  color: var(--look-hint);
 }
 
 @keyframes look-rise {
@@ -235,11 +235,11 @@
 
 @keyframes look-glow {
   from {
-    background-color: rgb(240 165 0 / 38%);
-    box-shadow: 0 0 0.9rem rgb(240 165 0 / 55%);
+    background-color: color-mix(in srgb, var(--sk-color-autumn) 38%, transparent);
+    box-shadow: 0 0 0.9rem color-mix(in srgb, var(--sk-color-autumn) 55%, transparent);
   }
   to {
     background-color: transparent;
-    box-shadow: 0 0 0 rgb(240 165 0 / 0%);
+    box-shadow: 0 0 0 color-mix(in srgb, var(--sk-color-autumn) 0%, transparent);
   }
 }

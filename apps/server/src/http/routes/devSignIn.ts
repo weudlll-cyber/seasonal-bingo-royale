@@ -15,7 +15,7 @@
  *                 ../../db/pool, ./auth (openSession)
  * Used by:        ../app
  * Spec:           docs/spec/15-implementation-plan.md WP-09 (draft), docs/spec/12-testing-strategy.md §8;
- *                 docs/concepts/kit-adoption.md §2 (B6)
+ *                 the kit's docs/DELIVERY.md
  */
 import { devSignInAccount } from '@seasonal/kit/devtools';
 import type { SessionCookie, SessionEnds } from '@seasonal/kit/server';

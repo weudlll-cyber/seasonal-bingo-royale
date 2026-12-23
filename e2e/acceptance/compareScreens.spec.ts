@@ -17,7 +17,7 @@
  *                 SBR_ACCEPTANCE=1, Chromium: `pnpm compare` (./../compare.config) sets both.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ../quickTest, ../realGame,
  *                 ../websiteStack, ./compareLive, ./websiteSweep
- * Used by:        `pnpm compare`, `sk-compare --run "pnpm compare"` (docs/concepts/kit-adoption.md)
+ * Used by:        `pnpm compare`, `sk-compare --run "pnpm compare"` (the kit's docs/DELIVERY.md)
  * Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
  */
 import { expect, test, type Page } from '@playwright/test';

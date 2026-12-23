@@ -9,7 +9,7 @@
  *                 session, redirects to `next` (a foreign `next` goes to the base path); a later
  *                 sign-in follows a new name and roles; a duplicate name gets a suffix; a suspended
  *                 account is refused. Forged headers sign nobody in (untrusted peer, other route,
- *                 local mode). Registration, password and dev sign-in answer 404. Cookie lifetime =
+ *                 local mode). Registration, password sign-in, password reset, 2FA, dev sign-in and the local accounts list answer 404. Cookie lifetime =
  *                 session: 7 days in website mode, 30 standalone.
  * Depends on:     vitest, ../src/index (types), ./harness, ./websiteHelpers
  * Spec:           docs/spec/07-integration-architecture.md §2.1, §2.3; docs/spec/03-security-architecture.md §2.2
@@ -129,17 +129,34 @@ describe('forged identity headers (D37)', () => {
 });
 
 describe('what website mode switches off (D37)', () => {
-  it('answers 404 for registration, password sign-in and the dev sign-in', async () => {
-    const post = (url: string, payload: object) =>
-      harness.built.fastify.inject({ method: 'POST', url: `${BASE}api/v1/${url}`, payload });
-    const register = await post('auth/register', {
-      email: 'a@b.cd',
-      displayName: 'abc',
-      password: 'x',
+  // Embedded in the website only the website's login is reachable: none of the game's own
+  // login routes exists (owner decision of 2026-12-22; standalone keeps them, 2026-11-02).
+  const POSTS = [
+    ['auth/register', { email: 'a@b.cd', displayName: 'abc', password: 'x' }],
+    ['auth/login', { email: 'a@b.cd', password: 'x' }],
+    ['auth/password-reset', { email: 'a@b.cd' }],
+    ['auth/password-reset/complete', { token: 'x'.repeat(30), password: 'x' }],
+    ['auth/2fa/enrol', {}],
+    ['auth/2fa/confirm', { code: '000000' }],
+    ['auth/2fa/verify', { code: '000000' }],
+    ['dev/sign-in', { as: 'host' }],
+  ] as const;
+
+  it.each(POSTS)('answers 404 for POST %s', async (url, payload) => {
+    const r = await harness.built.fastify.inject({
+      method: 'POST',
+      url: `${BASE}api/v1/${url}`,
+      payload,
     });
-    const login = await post('auth/login', { email: 'a@b.cd', password: 'x' });
-    const dev = await post('dev/sign-in', { as: 'host' });
-    expect([register.statusCode, login.statusCode, dev.statusCode]).toEqual([404, 404, 404]);
+    expect(r.statusCode).toBe(404);
+  });
+
+  it('answers 404 for the local accounts list of the admin area', async () => {
+    const r = await harness.built.fastify.inject({
+      method: 'GET',
+      url: `${BASE}api/v1/admin/accounts`,
+    });
+    expect(r.statusCode).toBe(404);
   });
 });
 
@@ -153,7 +170,7 @@ describe('Discord steps from the website (2026-11-04)', () => {
     );
     return r.rows[0]?.steps;
   };
-  // The contract's icon path, exactly (the kit's check, docs/concepts/kit-adoption.md B4).
+  // The contract's icon path, exactly (the kit's check).
   const golden = {
     ladder: 'holder',
     name: 'Golden',

@@ -14,7 +14,7 @@
  * Depends on:     node:fs, node:url, ../package.json
  * Used by:        ./buildCommit.mjs, ./ownerViewPages.ts, ./playPorts.ts, ./previewConfig.mjs,
  *                 ./previewMatches.ts, ./testRoundsPreview.spec.ts
- * Spec:           docs/HOW-TO-CHECK.md "The played match"
+ * Spec:           docs/HOW-TO-CHECK.md "The owner's view and the played match"
  */
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
