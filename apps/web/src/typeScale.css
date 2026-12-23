@@ -19,7 +19,6 @@
      heading 18 px, body 16 px, secondary text 15 px; the caption is the kit's (below). */
   --sbr-fs-title: calc(1.4 * var(--sk-font-size-lead));
   --sbr-fs-section: 1.125rem;
-  --sbr-fs-body: 1rem;
   --sbr-fs-secondary: 0.9375rem;
 
   /* Line spacing: body about 1.4, headings tight; rows 2-6 px apart, sections 12-20 px. */
@@ -27,9 +26,6 @@
   --sbr-lh-head: 1.2;
   --sbr-gap-row: 0.25rem;
   --sbr-gap-section: 1rem;
-
-  /* The thin line between list rows and entries: the kit's border at low strength. */
-  --sbr-divider: color-mix(in srgb, var(--sk-color-border) 60%, transparent);
 
   /* The line between "My matches" rows and the finished entries, slightly thicker and one step
      darker than the divider (owner decision of 2026-12-06, evening): the border colour pulled a
