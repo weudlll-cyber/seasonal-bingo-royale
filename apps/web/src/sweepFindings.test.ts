@@ -26,7 +26,9 @@ describe('sweep findings of 2026-12-16', () => {
   it('lets the own card’s five cells share the card’s width', () => {
     const sheet = css('./game/liveCard.css');
     expect(body(sheet, '.own-cards .live-card > div')).toContain('minmax(0, var(--cell-size))');
-    expect(body(sheet, '.own-cards .live-card [data-marked]')).toContain('width: 100% !important');
+    expect(body(sheet, '.own-cards .live-card [data-marked]')).toContain('width: 100%');
+    // The card's own layout is classes (../components/cardGrid.css), so no rule needs `!important`.
+    expect(sheet).not.toContain('!important');
   });
 
   it('lets the abort row wrap instead of holding two columns', () => {

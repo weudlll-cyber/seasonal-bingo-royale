@@ -47,8 +47,7 @@
 }
 
 /* The players' column: the notice, the start rule and the heading stand close, so the list below
-   keeps one row of pills and the sign's strip at the console's smallest height (the strip is the
-   box's own border since kit v0.60.4). */
+   keeps one row of pills and the sign under it at the console's smallest height. */
 :root[data-sk-view='desktop'] .host-lobby .host-lobby__info {
   gap: 0;
 }
@@ -62,6 +61,6 @@
    where both fit, else the button under the field (two columns that could not wrap put them over one
    another at 320 px and a 32 px font; sweep of 2026-12-16). The field's least width is its row's. */
 .host-lobby__controls form .sk-input {
-  flex-basis: 8rem !important;
+  flex-basis: 8rem;
   min-width: 0;
 }

@@ -14,13 +14,14 @@
  *                 match a drawn, unmarked cell says so (`drawn`, ../game/arenaLook.css).
  * Depends on:     react, ./BingoHeader, ./CellFace, ../manualMarking, ../useReducedMotion, ../types,
  *                 ../game/arena.css
- * Used by:        ./OwnerArea; TapGrid also by the live card (../game/LiveCard)
+ * Used by:        ./OwnerArea; TapGrid also by the live card (../game/LiveCard); layout in ./cardGrid.css
  * Spec:           docs/spec/01-game-design.md §6, §13; docs/spec/15-implementation-plan.md WP-08
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 
 import { BingoHeader } from './BingoHeader.js';
 import { CellFace, cellBoxStyle, isUndealt, seasonOfCell } from './CellFace.js';
+import './cardGrid.css';
 import {
   autoMarkMissed,
   feedbackText,
@@ -185,13 +186,7 @@ export function TapGrid({
     onTap(index);
   };
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(5, var(--cell-size, 2.6rem))',
-        gap: '2px',
-      }}
-    >
+    <div className="card-grid-body">
       <BingoHeader />
       {card.cells.map((cell, i) => {
         const marked = marks[i] === true;
@@ -214,7 +209,7 @@ export function TapGrid({
             {...cellHints(cell, i, marked, { drawn, toGo })}
             data-tone={columnTone(i)}
             data-season={seasonOfCell(card, i) ?? undefined}
-            className={animate ? 'sbr-anim-mark' : undefined}
+            className={animate ? 'card-cell sbr-anim-mark' : 'card-cell'}
             style={cellBoxStyle(card, i, marked)}
           >
             <CellFace card={card} index={i} marked={marked} />

@@ -52,7 +52,7 @@
 }
 
 .live-card > div {
-  gap: 6px !important;
+  gap: 6px;
 }
 
 /* The player's five cells share the card's own width: a cell has its usual size where five of
@@ -69,14 +69,14 @@
 }
 
 .arena:not(.wide) .own-cards .live-card > div {
-  grid-template-columns: repeat(5, minmax(0, var(--cell-size))) !important;
+  grid-template-columns: repeat(5, minmax(0, var(--cell-size)));
   justify-content: center;
   max-width: 100%;
 }
 
 .arena:not(.wide) .own-cards .live-card [data-marked] {
-  width: 100% !important;
-  height: auto !important;
+  width: 100%;
+  height: auto;
   aspect-ratio: 1;
 }
 

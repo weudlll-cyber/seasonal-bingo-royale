@@ -78,7 +78,6 @@ export function FinalPlacement({
     </WidePlacement>
   ) : (
     <ResultFrame
-      game="bingo"
       panel={{ level: 3 }}
       // One card of small padding, the headline on one row with its lines (K93); no frame around
       // the parts (kit v0.54.0, K144).
@@ -117,13 +116,7 @@ function WidePlacement({
     <>
       {/* The slot holds the floor of places, so the box inside is free to be cut to whole rows. */}
       <div ref={slot} className="final-slot">
-        <ScrollBox
-          className="final-list"
-          role="region"
-          aria-label="Final placement"
-          tabIndex={0}
-          wholeRows
-        >
+        <ScrollBox className="final-list" role="region" aria-label="Final placement" tabIndex={0}>
           <section
             className="sk-result"
             data-testid="result"

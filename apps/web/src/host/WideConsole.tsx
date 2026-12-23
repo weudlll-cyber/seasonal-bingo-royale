@@ -74,9 +74,7 @@ export function WideConsole({
   // the page's padding and kept 1.5 (played match of 2026-12-13: "Patterns reached" made the page
   // scroll). Kit v0.60.2 settles a fit whose result changes its own box.
   // The signature follows the landed view, not the server's seq (../game/fitSignature).
-  const fitted = useFitScale<HTMLDivElement>('bingo', fitSignature(view, shown), true, {
-    afterFonts: true,
-  });
+  const fitted = useFitScale<HTMLDivElement>(fitSignature(view, shown), true);
   return (
     <div
       ref={fitted}

@@ -90,7 +90,6 @@ export function Standings(props: StandingsProps): ReactElement {
         data-testid="standings"
         aria-label="Standings rows"
         tabIndex={0}
-        wholeRows
       >
         {royale && firstOut !== 0 ? (
           <GroupLabel key="in" text={final ? 'In the final' : 'Still in'} />
