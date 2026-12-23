@@ -23,7 +23,7 @@
 }
 
 /* The list stands in a slot that takes the column's room and holds the floor; the box inside is as
-   high as its rows allow and shows a half row under "More below" (kit v0.67.0). */
+   high as its rows allow and shows a half row under "More below" (kit v0.67.1). */
 .wide-col > .final-slot {
   display: flex;
   flex: 1 1 0;
