@@ -24,17 +24,14 @@ the own login is unreachable embedded, locked by `websiteLogin.integration.test.
 
 ## Open, with a proposal
 
-1. 1024x600 16 px (not an owner window): the host console's grid is 969 px in a 952 px box (`.wide-grid--round`), and the
-   result screens cut the player's name in the right column (`.wide-grid--result`). Proposal: end the name in "…" there and
-   take one step of width from the host console's standings; needs your word because names never break (2026-12-06).
+1. 1024x600: done on 2026-12-23 (names end in "…" after 10 characters; the host console's standings give way like the pause's).
 2. Phone standings (390x844): the pinned own row shows its first line above the sign, its figures line is under the sign.
    Proposal: a kit finding if the copy should stand whole above the sign; nothing built around it.
 3. Three sign findings come from the kit's probe (absolute badges inside scrolled content). Proposal: run the sweep once on
    master with v0.67.1 (K220) and judge them again.
 4. e2e `playerFit.spec.ts:514` failed once on v0.67.1 (1280x720 16 px: the pinned own row covered `standing-bot-10`) and passed
    on the re-run of the same commit. Proposal: watch the next runs; if it returns it is a kit finding (sign, K220).
-5. The held states of the preview: `pnpm preview-matches` holds only two matches between rounds. Proposal: extend it to the
-   other states (waiting room, finished watched, finished played, host's result), or accept the played-match tool for those.
+5. The preview tool now holds all seven screens (done on 2026-12-23).
 
 ## Part B
 

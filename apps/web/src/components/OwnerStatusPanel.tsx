@@ -94,7 +94,7 @@ export function OwnerStatusPanel(props: OwnerStatusPanelProps): ReactElement {
         <p className="owner-status-head">
           {/* Points and rank move under the name together: no dot is left hanging at a line's
               end (matchSide.css). */}
-          <strong>{accountId}</strong>{' '}
+          <strong title={accountId}>{accountId}</strong>{' '}
           <span>
             <CountUp value={points} /> pts · rank #{String(rank)}
           </span>

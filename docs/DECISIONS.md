@@ -5,6 +5,13 @@ The owner's decisions that are still in force, newest first. Settled ones move t
 
 ## 2026-12-23
 
+- The preview tool holds every screen the owner tests, on the fixed hardest data (`pnpm preview-matches`: waiting room, the round
+  with the "1", between rounds as player and watcher, finished watched and played, the host's result, the pinned own row, the
+  running host console).
+- A name that does not fit ends in "…" after at least its first 10 characters (kit K177); the host console's standings take one
+  width step so its grid fits its box (1024x600).
+- Code-scanning alerts #11 and #12 are not dismissed by the session; the owner decides after seeing them.
+- The owner's test waits for kit v0.67.2.
 - The owner tests after the complete audit, not before (decision of 2026-12-22).
 - Half rows under "More below" apply to lists only. A game board or the play area is always shown whole.
 - `gh api` is allowed on this repository's own paths (`repos/weudlll-cyber/seasonal-bingo-royale/*`) so the audit runs

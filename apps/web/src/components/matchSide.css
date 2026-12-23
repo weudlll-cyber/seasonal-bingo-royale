@@ -55,6 +55,18 @@
   margin-right: 0.3em;
 }
 
+/* On the wide screens the name ends in "…" where the column is narrow, after at least its first 10
+   characters (kit K177; the whole name is its title). */
+.wide .owner-status-head > strong {
+  display: inline-block;
+  max-width: 100%;
+  min-width: min(11ch, 100%);
+  overflow-x: clip;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
 .owner-status-head > span {
   white-space: nowrap;
 }
