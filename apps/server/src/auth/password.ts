@@ -11,6 +11,8 @@
  * Used by:        ./accounts, ../http/routes/auth, ../cli
  * Spec:           docs/spec/03-security-architecture.md §2.1
  */
+import { randomUUID } from 'node:crypto';
+
 import { hash, verify } from '@node-rs/argon2';
 import { LIMITS } from '@sbr/contracts';
 
@@ -61,6 +63,6 @@ export async function verifyPassword(encoded: string, password: string): Promise
 // so the answer takes as long as for a known account (no enumeration, 03 §2.1).
 let dummyHash: Promise<string> | null = null;
 export function dummyPasswordHash(): Promise<string> {
-  dummyHash ??= hashPassword(`dummy-${String(Math.random())}-password`);
+  dummyHash ??= hashPassword(`dummy-${randomUUID()}-password`);
   return dummyHash;
 }

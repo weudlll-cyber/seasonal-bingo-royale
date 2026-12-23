@@ -133,7 +133,9 @@ export function encryptSeed(seed: Uint8Array, key: Buffer, matchId: string | nul
 }
 
 export function decryptSeed(sealed: Buffer, key: Buffer, matchId: string | null): Uint8Array {
-  const decipher = createDecipheriv('aes-256-gcm', key, sealed.subarray(0, 12));
+  const decipher = createDecipheriv('aes-256-gcm', key, sealed.subarray(0, 12), {
+    authTagLength: 16,
+  });
   if (matchId !== null) decipher.setAAD(Buffer.from(matchId, 'utf8'));
   decipher.setAuthTag(sealed.subarray(12, 28));
   return new Uint8Array(Buffer.concat([decipher.update(sealed.subarray(28)), decipher.final()]));
