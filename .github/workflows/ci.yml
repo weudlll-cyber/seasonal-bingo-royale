@@ -74,6 +74,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       # The same script developers run locally: format check, lint, typecheck, tests.
       - run: pnpm verify
@@ -86,6 +88,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       # The server code the integration tests reach, per file and in total (12 §2); a report
       # in the job log, no threshold yet. Beside verify, so it adds no waiting time.
@@ -96,6 +100,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # gitleaks scans the full history, not just the last commit.
           fetch-depth: 0
       - uses: ./.github/actions/setup
@@ -140,6 +145,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # A docs-only change skips verify, so its files' format is checked here.
       - if: needs.changes.outputs.docs_only == 'true'
         uses: ./.github/actions/setup
@@ -190,6 +197,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: ./.github/actions/setup
       - name: The specs of what changed
@@ -228,6 +236,8 @@ jobs:
       MAX_IMAGE_BYTES: 250000000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: docker build --build-arg SBR_REGISTRY -t "$IMAGE" .
       - name: Size budget
         run: |
