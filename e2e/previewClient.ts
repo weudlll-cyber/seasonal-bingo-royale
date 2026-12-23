@@ -18,7 +18,7 @@ import type { QuickTestResult } from '@sbr/contracts';
 
 import { SITE_ORIGIN } from './ownPorts.mjs';
 
-export const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
+const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
 export const BASE = `${ORIGIN}/games/bingo`;
 // A royale ends long before this; past it something is wrong.
 const MOST_STEPS = 600;
@@ -83,7 +83,7 @@ export async function stateOf(code: string): Promise<State> {
 }
 
 // The round now running (its draws so far and the member's cards), or null between rounds.
-export function openRound({ me, view }: State) {
+function openRound({ me, view }: State) {
   const from = view.events.findLastIndex((e) => e.type === 'roundStarted');
   const round = view.events[from];
   if (round?.type !== 'roundStarted') return null;
