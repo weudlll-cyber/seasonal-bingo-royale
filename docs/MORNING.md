@@ -2,12 +2,12 @@
 
 ## Merged
 
-| Part                           | PR   | Merge commit                       | CI                                   |
-| ------------------------------ | ---- | ---------------------------------- | ------------------------------------ |
-| 1 Owner answers + kit v0.66.11 | #105 | `e4694dc`                          | master run 51199582329 green         |
-| 1 Renovate minor/patch         | #104 | `611a45d`                          | master run 51216031839 green         |
-| 2 Simplification               | #110 | `6487d4d`                          | master run 51210640440 green         |
-| 3 Kit v0.67.0                  | #111 | see git log (merge commit of #111) | green on the branch before the merge |
+| Part                           | PR   | Merge commit | CI                           |
+| ------------------------------ | ---- | ------------ | ---------------------------- |
+| 1 Owner answers + kit v0.66.11 | #105 | `e4694dc`    | master run 51199582329 green |
+| 1 Renovate minor/patch         | #104 | `611a45d`    | master run 51216031839 green |
+| 2 Simplification               | #110 | `6487d4d`    | master run 51210640440 green |
+| 3 Kit v0.67.0                  | #111 | `61c6025`    | master run 51256412980 green |
 
 Branches `fix/owner-answers-2026-12-15`, `audit/2026-12-23` and `chore/simplify-2026-12-23` are deleted. #107 is closed.
 **#98 (TypeScript 7, `verify` red) stays open.**
