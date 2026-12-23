@@ -7,6 +7,8 @@ The owner's decisions that are still in force, newest first. Settled ones move t
 
 - The owner tests after the complete audit, not before (decision of 2026-12-22).
 - Half rows under "More below" apply to lists only. A game board or the play area is always shown whole.
+- `gh api` is allowed on this repository's own paths (`repos/weudlll-cyber/seasonal-bingo-royale/*`) so the audit runs
+  unattended; GraphQL, any DELETE and any call that does not start with a path stay denied. Scan tools run as `docker run --rm`.
 
 ## 2026-12-22
 
