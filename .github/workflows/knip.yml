@@ -11,7 +11,10 @@
 #                 `pull_request` trigger: knip is never a check of a change (owner decision of
 #                 2026-12-06), only the nightly report. A finding is fixed in a change of its own,
 #                 or knip.json learns why it is not one.
-# Bingo's own:    the cron minute (03:37, after the sweep's 02:41).
+# Bingo's own:    the cron minute (03:37, after the sweep's 02:41). The `audit` job beside it runs the
+#                 other static tools of the audit the same way (reported, never failing, never per
+#                 PR): jscpd, actionlint, zizmor, gitleaks and osv-scanner, as pinned containers
+#                 where they have one, mounted read-only.
 name: knip
 
 on:
@@ -42,3 +45,35 @@ jobs:
         run: |
           pnpm exec knip --no-progress --no-exit-code --reporter markdown >> "$GITHUB_STEP_SUMMARY"
           pnpm exec knip --no-progress --no-exit-code
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks reads the whole history
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # Each step reports and never fails the run; the log is the report.
+      - name: jscpd (copies of 12 lines or more, code only)
+        continue-on-error: true
+        run: >
+          npx --yes jscpd@4 --min-lines 12 --min-tokens 90 --reporters console
+          --ignore "**/node_modules/**,**/*.test.*,**/*.spec.*,**/test/**,**/*.css,**/*.md,docs/**"
+          apps packages e2e
+      - name: actionlint
+        continue-on-error: true
+        run: docker run --rm -v "$PWD:/src:ro" -w /src rhysd/actionlint:1.7.12
+      - name: zizmor
+        continue-on-error: true
+        run: docker run --rm -v "$PWD:/src:ro" -w /src ghcr.io/zizmorcore/zizmor:1.33.1 --offline .github
+      - name: gitleaks (the full history, redacted)
+        continue-on-error: true
+        run: docker run --rm -v "$PWD:/src:ro" -w /src zricethezav/gitleaks:v8.30.1 git --redact --no-banner /src
+      - name: osv-scanner
+        continue-on-error: true
+        run: docker run --rm -v "$PWD:/src:ro" -w /src ghcr.io/google/osv-scanner:v2.7.1 scan source -r /src
