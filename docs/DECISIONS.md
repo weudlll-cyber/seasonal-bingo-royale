@@ -3,6 +3,11 @@
 The owner's decisions that are still in force, newest first. Settled ones move to `docs/archive/`. Earlier numbered decisions
 (D1 to D70) are in the specification (`docs/spec/`) and in git history.
 
+## 2026-12-23
+
+- The owner tests after the complete audit, not before (decision of 2026-12-22).
+- Half rows under "More below" apply to lists only. A game board or the play area is always shown whole.
+
 ## 2026-12-22
 
 - Rules: only rules that apply to all projects and make sense stay. The kit HANDBOOK is the one shared rule page; Bingo keeps a

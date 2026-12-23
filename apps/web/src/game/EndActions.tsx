@@ -19,6 +19,8 @@ import type { ReactElement } from 'react';
 import { hrefOf } from '../shell/router.js';
 import { ResultCallLink } from '../shell/sharedCall.js';
 
+import '../components/prizeRows.css';
+
 export function EndActions({
   host,
   code,

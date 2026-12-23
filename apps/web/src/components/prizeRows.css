@@ -1,0 +1,78 @@
+/**
+ * @file   apps/web/src/components/prizeRows.css
+ * @module web
+ * @brief  Prize rows, the owner's "out" line and the buttons after a match.
+ *
+ * Responsibility: the prize list of the playback, `.status-out` of the owner's panel and
+ *                 `.end-actions` (../game/EndActions); split from ./results.css to keep it under
+ *                 the file limit.
+ *                 Colours, spacing and radii from @sbr/ui tokens only.
+ * Spec:           docs/spec/01-game-design.md §7.4, §7.5, §13
+ */
+
+/* Prize rows */
+.prize-rows {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prize-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem var(--sk-space-1);
+  padding: 0.35rem var(--sk-space-1);
+  border-radius: 8px;
+  background: var(--sk-color-surface-2);
+}
+
+.prize-rows li.is-won {
+  box-shadow: inset 3px 0 0 var(--sk-color-autumn);
+}
+
+/* "draw 36 (B 11)" stays one piece, apart from the winners by its small grey text alone: a dot
+   started its line where it wrapped. */
+.prize-decided {
+  margin-left: 0.3em;
+  white-space: nowrap;
+}
+
+.prize-name {
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.prize-open {
+  color: var(--sk-color-text-muted);
+}
+
+.status-out {
+  margin: 0.3rem 0 0;
+  color: var(--sk-color-text-muted);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+/* The buttons after a match (../game/EndActions): each at its own width (its words and padding),
+   side by side in one row with a small gap, 44 px high; where the box is too narrow the row wraps
+   as a row, never a stack of full-width buttons (owner decision of 2026-12-07). */
+.end-actions {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--sk-space-1);
+}
+
+.end-actions > .sk-btn {
+  flex: none;
+  min-height: var(--sk-hit-target);
+  /* 0.75 rem a side: the three buttons are one row in the result's left column at 1280x720
+     (with 1 rem "Verify this match" stood alone on a second line, 2026-12-07). */
+  padding-inline: 0.75rem;
+  text-align: center;
+  /* Never wider than the row: at 320 px and the 32 px font a button's words wrap inside it
+     (the sweep saw "Back to the lobby" reach past the window, 2026-12-07). */
+  max-width: 100%;
+}
