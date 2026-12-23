@@ -20,7 +20,7 @@ the own login is unreachable embedded, locked by `websiteLogin.integration.test.
   body no longer fills the screen: worse). The rest are Bingo's own rules for kit parts, each an owner decision. Removed:
   three custom properties nothing reads. No test was dropped.
 - Final check at the three windows: 31 pictures viewed at full size, no new fault.
-- Lines: code (no tests) 47,243 → CODE_AFTER; docs 6,952 → DOCS_AFTER.
+- Lines: code (no tests) 47,243 → 47,235; docs 6,952 → 6,938.
 
 ## Open, with a proposal
 
