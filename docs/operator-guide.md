@@ -228,12 +228,16 @@ For looking at the match screens on your own PC, never on a server (it needs the
 pnpm preview-matches
 ```
 
-It takes a few minutes and creates two matches with 19 bots, each held between two rounds, and prints their addresses:
+It takes about fifteen minutes and creates seven matches on the fixed hardest data (titles of 60 letters, 30 players), and prints their addresses. Each is held, so every screen of the owner's test stays for as long as it is looked at:
 
-- **Preview: you play** — you are still in (your numbers are tapped for you in the first round). If your card has no luck and you are cut, that match is aborted and another played.
-- **Preview: you watch** — you are cut and watch; it waits one round after your cut, so you see the others' cards.
+- **waiting room, not started**: you are in, the match has not begun.
+- **round 1 running**: six numbers drawn, you never tap, so your own row is pinned in the standings; its host console is the running console.
+- **the watcher sees the "1" disc**: you only host, so the match screen is the watcher's, drawn on until a card is one number short.
+- **you play, between rounds**: you are still in (your numbers are tapped for you). If your card has no luck and you are cut, that match is aborted and another played.
+- **you watch, between rounds**: you are cut and watch; it waits one round after your cut, so you see the others' cards.
+- **finished, watched** and **finished, played** (you never tap, or your numbers are tapped): the match screen is the final result, the host address the host's result.
 
-The match screen is the player's view, the host address the same match's console: **Start next round** shows the round, **Draw next** draws its numbers, and after the round the match waits again. Running the command again makes two new matches; abort the old ones in their consoles. The address of the preview can be changed with `SBR_PREVIEW_ORIGIN`.
+The match screen is the player's view, the host address the same match's console: **Start next round** shows the round, **Draw next** draws its numbers, and after the round the match waits again. Running the command again makes seven new matches; abort the old ones in their consoles. The address of the preview can be changed with `SBR_PREVIEW_ORIGIN`.
 
 ## 9. Good to know
 
