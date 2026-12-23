@@ -105,9 +105,8 @@
   white-space: nowrap;
 }
 
-/* Names that can be tapped, a profile's link or the button that picks the card to follow, take
-   the kit's dense list (`.sk-dense-list`, K112, K117; owner decisions of 2026-11-27). The kit
-   sizes the links; a button's size is the game's. */
+/* Tappable names (a profile's link, the button that picks the card to follow) sit in the kit's dense
+   list (`.sk-dense-list`, K112, K117): the kit sizes the links, a button's size is the game's. */
 .rank-name-btn {
   display: inline-flex;
   align-items: center;
@@ -183,8 +182,7 @@
 .count-up-final {
   opacity: 0;
 
-  /* Unseen, so never hit either: it lay over the rolling digits for every look at what covers
-     them (sweep of 2026-12-16). */
+  /* Unseen, so never hit either: it lay over the rolling digits (sweep of 2026-12-16). */
   pointer-events: none;
 }
 
@@ -258,8 +256,7 @@
   box-shadow: inset 3px 0 0 var(--sk-color-autumn);
 }
 
-/* "draw 36 (B 11)" stays one piece, apart from the winners by its small grey text alone: a dot
-   started its line where it wrapped. */
+/* "draw 36 (B 11)" stays one piece, set apart by its small grey text: a dot started its line. */
 .prize-decided {
   margin-left: 0.3em;
   white-space: nowrap;

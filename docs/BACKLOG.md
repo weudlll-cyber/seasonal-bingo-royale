@@ -29,14 +29,20 @@ that closes them; their history is in git.
 - Larger tap targets for names on the phone (owner decision of 2026-12-22): the name buttons and links of the standings and
   result rows are 24 px high; not a fault for this release, nothing built.
 
-### Findings of the fit and the played match, to look at again after the kit's v0.67.0
+### Findings of the fit and the played match
 
 - Parts without a stop point (K171; docs/concepts/arena-look.md "Where a part stops shrinking or growing"): the watched
   card's cut name, the final list, the two season badges.
-- Kit findings of 2026-12-22, named in docs/MORNING.md: the "More below" sign's jump at 390x844 (`signJumps`), the sliding
-  rows over each other (not a fault, owner decision), the 24 px targets (above).
-- Sweep: the nightly sweep on master was red from 2026-12-15 (run 50956552998: the standalone player screens at 390x844 and
-  320x568, 32 px); judged again on the first nightly after the merge of 2026-12-23.
+- Sweep of 2026-12-23, master aa6efd8, kit v0.67.0 (run 51306416945; none at the owner's windows; the 24 px controls and
+  `signJumps` are gone). Kit findings, nothing built around them:
+  - "content under the sign": `svg.season-shape` (an absolute badge inside the scrolled cell) of watched cards: website-spectator-4
+    (1920x950 32 px, 1280x720 32 px, 320x568, 899x600, 1599x950 32 px), the interlude spectators (1920x950 32 px).
+  - "the sign's words outside their strip": the standings list in the interlude and console screens (1920x950 32 px,
+    website-console-round 1024x600); kit v0.67.1 (K220) redraws the sign.
+  - axe "text covered": the pinned own row over `standing-bot-18` / `-13` (standalone-console-round, 1920x950 32 px, 1024x600).
+    Bingo findings, open (owner decision of 2026-12-06, names never break; proposal in docs/MORNING.md): at 1024x600 the host
+    console grid is 969 px in 952 px (`.wide-grid--round`, wideColumns.css:45) and the result screens cut the player's name
+    (`.wide-grid--result`, wideColumns.css:136).
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 
