@@ -189,11 +189,12 @@
   min-width: var(--note-floor, 0);
 }
 
-/* Between rounds the three columns can lack room with the fit at its floor (1024x663, long names:
+/* Between rounds, and on the host console during a round, the three columns can lack room with the fit at its floor (1024x663, long names:
    the standings stood past the window). There a standings name gives way like the recap's: it
    keeps at least its first 10 characters, and grows with the window to its full length, which it
    has from about 1150 px on (the whole name is its title). */
-.wide-grid--pause .wide-col .standings-panel .rank-name {
+.wide-grid--pause .wide-col .standings-panel .rank-name,
+.wide-console--round .wide-col .standings-panel .rank-name {
   --name-room: max(11ch, calc(50vw - 390px));
 
   min-width: min(var(--name-floor, 0px), var(--name-room));
@@ -204,7 +205,8 @@
 
 /* A watcher's names are buttons: a flex box's text takes no "…", a block's does, at the same
    height. */
-.wide-grid--pause .wide-col .standings-panel button.rank-name {
+.wide-grid--pause .wide-col .standings-panel button.rank-name,
+.wide-console--round .wide-col .standings-panel button.rank-name {
   display: block;
   line-height: var(--sk-min-target);
 }

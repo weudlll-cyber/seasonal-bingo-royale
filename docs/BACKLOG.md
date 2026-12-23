@@ -40,9 +40,6 @@ that closes them; their history is in git.
   - "the sign's words outside their strip": the standings list in the interlude and console screens (1920x950 32 px,
     website-console-round 1024x600); kit v0.67.1 (K220) redraws the sign.
   - axe "text covered": the pinned own row over `standing-bot-18` / `-13` (standalone-console-round, 1920x950 32 px, 1024x600).
-    Bingo findings, open (owner decision of 2026-12-06, names never break; proposal in docs/MORNING.md): at 1024x600 the host
-    console grid is 969 px in 952 px (`.wide-grid--round`, wideColumns.css:45) and the result screens cut the player's name
-    (`.wide-grid--result`, wideColumns.css:136).
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 
