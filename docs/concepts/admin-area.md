@@ -1,6 +1,6 @@
 # The game's admin area — concept
 
-Status: concept, decided by the owner on 2026-11-20 (§8; D58, D63 in [docs/spec/README.md](../spec/README.md)). The admin area is built before the move to the VPS. The values it is built on are listed in [admin-values.md](admin-values.md); the mockups are in [admin-mockups/](admin-mockups/).
+Status: concept, decided by the owner on 2026-11-20 (§8; D58, D63 in [docs/spec/README.md](../spec/README.md)). The admin area is built before the move to the VPS. The values it is built on are listed in [admin-values.md](admin-values.md).
 
 ## 1. Goal
 
@@ -38,7 +38,7 @@ Website mode has no `super_admin` (D41); the **Technical** section is shown ther
 
 ## 3. The Organizer's path: start a match
 
-The most important page, built for someone who starts a match once a week. Three steps on one page, top to bottom, with the start button always visible ([mockup](admin-mockups/organizer-start.html)):
+The most important page, built for someone who starts a match once a week. Three steps on one page, top to bottom, with the start button always visible:
 
 1. **Game type** — three large tiles: _Royale_ (stages and cuts down to a final), _Classic with seasons_, _Classic_. One line under each says what it is.
 2. **Preset** — the cards the Admin published for that game type, e.g. "Evening royale · about 45 min · up to 100 players", "Quick royale · about 20 min". Each card shows the estimated length, the size range and one line of what is special. The first is preselected; with one preset the step is shown as a single line.
@@ -56,7 +56,7 @@ What changes from today's host form (`apps/web/src/host/CreateMatch.tsx`): draw 
 
 ## 4. The Admin's sections
 
-Few sections, each one page with groups on it ([overview mockup](admin-mockups/admin-overview.html), [section mockup](admin-mockups/admin-section.html)). Every value row shows: its name, the current value with unit, a one-sentence description of what changing it does, min and max (marked "technical limit" where the code, schema or database sets it), the default, and a warning where one is needed. Changing a value shows "applies to matches created from now on" or "applies at once".
+Few sections, each one page with groups on it. Every value row shows: its name, the current value with unit, a one-sentence description of what changing it does, min and max (marked "technical limit" where the code, schema or database sets it), the default, and a warning where one is needed. Changing a value shows "applies to matches created from now on" or "applies at once".
 
 | #   | Section                                    | What is in it (groups of [admin-values.md](admin-values.md))                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -66,7 +66,7 @@ Few sections, each one page with groups on it ([overview mockup](admin-mockups/a
 | 4   | **Players and accounts** (standalone only) | Accounts: search, give/remove Organizer and Admin, lock/unlock, reset 2FA (today `sbr admin reset-2fa`), end sessions. In website mode this section shows only a note: accounts and roles come from the website.                                                                                                                                                                                                                            |
 | 5   | **Screens and texts**                      | What players see that is not a rule: lists and page sizes, recap name counts, banner and notice durations, the client timers of the inventory's client groups.                                                                                                                                                                                                                                                                              |
 | 6   | **Technical**                              | Session lengths, sign-in and reset-link lifetimes, rate limits, socket caps, mail sender. A separate section with a warning at the top, hard min/max on every value; the owner (`super_admin`) in standalone installs, website admins in website installs (§8 (e)).                                                                                                                                                                         |
-| 7   | **History**                                | Every change of every section: date, who, what (old → new), comment; "Undo this change" ([mockup](admin-mockups/admin-history.html)).                                                                                                                                                                                                                                                                                                       |
+| 7   | **History**                                | Every change of every section: date, who, what (old → new), comment; "Undo this change".                                                                                                                                                                                                                                                                                                                                                    |
 
 Values the inventory marks **server only** (ports, database, secrets, domain, resource limits) never appear here (§5). Values marked **stays fixed** never become settings (§8 (l)); they stay listed in admin-values.md.
 
