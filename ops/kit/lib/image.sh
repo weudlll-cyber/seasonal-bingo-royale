@@ -31,7 +31,7 @@ SK_IMAGE_KIT_SIGNER='^https://github\.com/weudlll-cyber/seasonal-kit/\.github/wo
 
 # The cosign `sk_cosign_install` installs, with the SHA-256 of cosign-linux-<arch> from that
 # release's cosign_checksums.txt.
-SK_COSIGN_VERSION=3.1.6
+SK_COSIGN_VERSION=3.1.7
 SK_COSIGN_SHA256_AMD64=318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
 SK_COSIGN_SHA256_ARM64=bbb2ebc765f483cf9fac42da8763dddc2b55b350ee12ea0c44a520a6d6d52334
 
