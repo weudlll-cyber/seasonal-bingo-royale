@@ -46,8 +46,6 @@ import {
   type Season,
 } from '../types.js';
 
-import './prizeRows.css';
-
 // The ruleset facts the sentences name (from the server's view).
 type StatusRules = Pick<
   QuickTestResult,

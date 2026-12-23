@@ -31,7 +31,6 @@ import { Standings } from './Standings.js';
 import { gameTypeName, prizeName } from '../game/labels.js';
 import type { PlaybackView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
-import './prizeRows.css';
 import './results.css';
 
 export interface PlaybackProps {
