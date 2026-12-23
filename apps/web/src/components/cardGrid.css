@@ -1,0 +1,28 @@
+/**
+ * @file   apps/web/src/components/cardGrid.css
+ * @module web
+ * @brief  The layout of a 5×5 card: the grid, its rows and the size of a cell.
+ *
+ * Responsibility: the card's own layout as classes, so the arena's rules (../game/liveCard.css,
+ *                 watch.css, wideCards.css) override it by their selector alone, with no
+ *                 `!important` against an inline style. A cell's size is the surrounding look's
+ *                 `--cell-size`; the colours and marks of a cell stay inline (./CellFace).
+ * Depends on:     nothing
+ * Used by:        ./CardGrid, ./OwnerCard
+ * Spec:           docs/spec/01-game-design.md §4, §13
+ */
+.card-grid {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.card-grid-body {
+  display: grid;
+  grid-template-columns: repeat(5, var(--cell-size, 2.6rem));
+  gap: 2px;
+}
+
+.card-cell {
+  width: var(--cell-size, 2.6rem);
+  height: var(--cell-size, 2.6rem);
+}

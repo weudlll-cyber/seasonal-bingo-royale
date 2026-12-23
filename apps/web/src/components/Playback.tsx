@@ -10,14 +10,14 @@
  *                 (./RecentEvents), draw ticker, the owner's cards and status, standings,
  *                 final placement. State lives in ../quicktest/Simulation,
  *                 the view-model in ../playback.ts.
- * Depends on:     react, @seasonal/kit/react (useScrollHint, useWholeRows), ./CutScreen, ../game/Interlude, ../game/interludePlan (types),
+ * Depends on:     react, @seasonal/kit/react (useScrollHint), ./CutScreen, ../game/Interlude, ../game/interludePlan (types),
  *                 ./DrawTicker, ./FinalPlacement, ./OwnerArea, ./RecentEvents, ./Standings,
  *                 ../game/labels, ../playback, ../types, ./results.css
  * Used by:        ../quicktest/Simulation, ./FinalPlacement; PrizeList also by the live screens
  *                 ../game/MatchScreen and ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §3a, §7, §13; docs/spec/15-implementation-plan.md WP-08
  */
-import { useLeastRows, useScrollHint, useWholeRows } from '@seasonal/kit/react';
+import { useLeastRows, useScrollHint } from '@seasonal/kit/react';
 import { useRef, type ReactElement } from 'react';
 
 import { CutScreen } from './CutScreen.js';
@@ -111,7 +111,6 @@ export function PrizeList({
 }: PlaybackProps & { readonly least?: number | undefined }): ReactElement {
   const rows = useRef<HTMLUListElement>(null);
   useScrollHint(rows);
-  useWholeRows(rows);
   const panel = useLeastRows(least);
   return (
     <section ref={panel} className="sk-panel sk-panel--bare prizes-panel">

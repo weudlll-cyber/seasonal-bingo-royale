@@ -88,10 +88,8 @@ export function WideArena(props: WideArenaProps): ReactElement {
   // measures the arena itself (`self`): against the docked box it does not see a column's content
   // past the column, and a grown pattern list scrolled the page (the kit's docs/DELIVERY.md).
   const fitted = useFitScale<HTMLDivElement>(
-    'bingo',
     fitSignature(view, `${moment} ${props.followed ?? ''} ${String(props.away[0] === null)}`),
     true,
-    { afterFonts: true },
   );
   return (
     // data-seq: the server's event number this screen shows (the play-through compares it).

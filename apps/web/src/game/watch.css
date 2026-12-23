@@ -167,16 +167,13 @@
 }
 
 :root[data-sk-view='phone'] .watch-cards:not(.is-following) .watch-card > div > div {
-  grid-template-columns: repeat(
-    5,
-    minmax(calc(1.45 * var(--sk-floor-text)), var(--cell-size))
-  ) !important;
+  grid-template-columns: repeat(5, minmax(calc(1.45 * var(--sk-floor-text)), var(--cell-size)));
   justify-content: center;
 }
 
 :root[data-sk-view='phone'] .watch-card [data-marked] {
-  width: 100% !important;
-  height: auto !important;
+  width: 100%;
+  height: auto;
   aspect-ratio: 1;
 }
 
@@ -206,7 +203,7 @@
 }
 
 :root[data-sk-view='phone'] .watch-cards.is-following .watch-card > div > div {
-  grid-template-columns: repeat(5, minmax(0, var(--cell-size))) !important;
+  grid-template-columns: repeat(5, minmax(0, var(--cell-size)));
   justify-content: center;
   max-width: 100%;
 }

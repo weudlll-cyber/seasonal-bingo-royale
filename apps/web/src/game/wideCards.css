@@ -71,7 +71,7 @@
 }
 
 .wide .own-cards .live-card > div {
-  gap: 0 calc(0.375 * var(--u)) !important;
+  gap: 0 calc(0.375 * var(--u));
 }
 
 .wide .own-cards .live-card-feedback {
@@ -102,7 +102,7 @@
 
 .wide .watch-card > div,
 .wide .watch-card > div > div {
-  gap: 0 !important;
+  gap: 0;
   justify-content: center;
 }
 
@@ -113,12 +113,12 @@
 
 /* A followed card stands alone: the own card's cells, in columns 1.6 cells wide. */
 .wide .watch-cards.is-following .watch-card > div > div {
-  grid-template-columns: repeat(5, calc(1.6 * var(--cell-size))) !important;
+  grid-template-columns: repeat(5, calc(1.6 * var(--cell-size)));
 }
 
 .wide .watch-cards.is-following .watch-card > div > div > div {
   justify-self: center;
-  width: var(--cell-size) !important;
+  width: var(--cell-size);
 }
 
 .wide .watch-cards.is-following .watch-card.live-card {

@@ -170,16 +170,17 @@ function LobbyItem(props: LobbyItemProps): ReactElement {
   const { match: m, wide = false } = props;
   const done = m.status === 'finished' || m.status === 'aborted';
   const actions = (
-    <div className="sbr-row lobby-item-actions">
+    <div className="sbr-row lobby-item-actions" data-sk-row>
       <LobbyAction {...props} />
       <a className="sk-btn" href={`#/match/${m.code}`}>
         {done ? 'View' : 'Watch'}
       </a>
     </div>
   );
+  // A card is a block of lines: each line is a row to the kit's least rows (`data-sk-row`).
   return (
     <li className="sk-panel sk-panel--bare lobby-item" data-testid={`lobby-match-${m.code}`}>
-      <div className="lobby-item-head">
+      <div className="lobby-item-head" data-sk-row>
         <h2>{m.title}</h2>
         <TestMark round={m.testRound} />
         {m.status === 'running' ? (
@@ -187,7 +188,7 @@ function LobbyItem(props: LobbyItemProps): ReactElement {
         ) : null}
         {wide ? actions : null}
       </div>
-      <p className="sbr-row">
+      <p className="sbr-row" data-sk-row>
         <span className="sk-chip">{gameTypeName(m.gameType)}</span>
         <span className="sk-chip">
           {m.players} / {m.maxPlayers} players
@@ -197,9 +198,11 @@ function LobbyItem(props: LobbyItemProps): ReactElement {
           Code {m.code}
         </span>
       </p>
-      <p className="sbr-muted lobby-item-rules">{rulesLine(m)}</p>
+      <p className="sbr-muted lobby-item-rules" data-sk-row>
+        {rulesLine(m)}
+      </p>
       {m.status === 'lobby' ? (
-        <p>
+        <p data-sk-row>
           <RegistrationStatus match={m} testId={`registration-${m.code}`} />
         </p>
       ) : null}

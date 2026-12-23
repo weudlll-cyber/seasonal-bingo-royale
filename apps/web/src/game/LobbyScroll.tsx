@@ -5,7 +5,7 @@
  *
  * Responsibility: on a desktop the lobby is one window high: its heading stands above, and
  *                 "My matches" and the match cards below scroll in this box with the kit's "More
- *                 below" sign, ending at a whole row (the kit's ScrollBox, wholeRows), two matches
+ *                 below" sign, a half row under it allowed (the kit's ScrollBox), two matches
  *                 whole at least (leastRows, owner decision of 2026-12-06). The box is a tab
  *                 stop with a name, so a keyboard can scroll it (WCAG 2.1.1). On a phone the page
  *                 scrolls as before and the cards are not boxed.
@@ -34,7 +34,6 @@ export function LobbyScroll({
       data-testid="lobby-scroll"
       aria-label="Matches"
       tabIndex={0}
-      wholeRows
       leastRows={2}
     >
       {children}

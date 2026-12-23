@@ -99,8 +99,6 @@ export function cellBoxStyle(card: Card, index: number, marked: boolean): CSSPro
     : 'var(--cell-bg, var(--sk-color-surface-2))';
   const background = base;
   return {
-    width: 'var(--cell-size, 2.6rem)',
-    height: 'var(--cell-size, 2.6rem)',
     display: 'grid',
     placeItems: 'center',
     fontSize: 'var(--cell-font, 1rem)',

@@ -35,7 +35,7 @@ vi.mock('@seasonal/kit/react', async (original) => {
   return {
     ...kit,
     useFitScale: (...args: Parameters<typeof kit.useFitScale>) => {
-      fitted.push(args[1]);
+      fitted.push(args[0]);
       return kit.useFitScale(...args);
     },
   };

@@ -11,7 +11,7 @@
  *                 centre shows its star, or what the caller puts there (`centre`). A cell
  *                 carries its column's tone and its season (`data-tone`, `data-season`), which the
  *                 arena look shades as glossy balls (../game/glossBall.css).
- * Depends on:     react, ./BingoHeader, ./CellFace, ../types
+ * Depends on:     react, ./BingoHeader, ./CellFace, ./cardGrid.css, ../types
  * Used by:        ./OwnerArea, ../game/WatchCards
  * Spec:           docs/spec/15-implementation-plan.md WP-08, docs/spec/01-game-design.md §4, §3a
  */
@@ -20,6 +20,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { BingoHeader } from './BingoHeader.js';
 import { CellFace, cellBoxStyle, seasonOfCell } from './CellFace.js';
 import { columnTone, type Card } from '../types.js';
+import './cardGrid.css';
 
 interface CardGridProps {
   readonly accountId: string;
@@ -42,19 +43,14 @@ export function CardGrid({
   centre,
 }: CardGridProps): ReactElement {
   return (
-    <div style={{ display: 'grid', gap: '0.25rem' }}>
+    <div className="card-grid">
       {heading ?? <strong>{accountId}</strong>}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(5, var(--cell-size, 2.6rem))',
-          gap: '2px',
-        }}
-      >
+      <div className="card-grid-body">
         {letters ? <BingoHeader /> : null}
         {card.cells.map((cell, i) => (
           <div
             key={i}
+            className="card-cell"
             data-marked={marks[i] === true}
             data-tone={columnTone(i)}
             data-season={seasonOfCell(card, i) ?? undefined}
