@@ -2,7 +2,7 @@
 
 Full list: [BACKLOG.md](BACKLOG.md). Decisions: [DECISIONS.md](DECISIONS.md). Rules: [CLAUDE.md](../CLAUDE.md) and the kit's HANDBOOK.
 
-- **On master:** everything built so far, kit v0.67.3 (the nightlies run on it), the game's own admin area, the real game
+- **On master:** everything built so far, kit v0.67.4 (the nightlies run on it), the game's own admin area, the real game
   (accounts, live and asynchronous matches, host console, leaderboards, profiles), the install and the `sbr` CLI.
 - **On the VPS:** v1.2.0 (since 2026-12-05). The server changes only when the owner runs his update; he tests master.
 - **Not started:** WP-16 to WP-26 and WP-28 to WP-30; the remainders of WP-09 to WP-15 and WP-27 are in the backlog.
