@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   dry:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@aa595382f7fa081e27036ab09784f720c125a746 # v0.67.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@99cb1ca0d21260559e90a50038dda12d17586b90 # v0.67.5
     # The same permissions as a release: the called job asks for them; nothing is used in a dry run.
     permissions:
       contents: read
