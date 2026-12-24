@@ -40,13 +40,13 @@ that closes them; their history is in git.
   - "the sign's words outside their strip": the standings list in the interlude and console screens (1920x950 32 px,
     website-console-round 1024x600); kit v0.67.1 (K220) redraws the sign.
   - axe "text covered": the pinned own row over `standing-bot-18` / `-13` (standalone-console-round, 1920x950 32 px, 1024x600).
-- Sweep of 2026-12-24, master b3ff498, kit v0.67.4 (run 51493970237; part 3 hung): kit findings, nothing built around them:
-  "too few in sight" (the pinned own row over the list) on website-console-round, website-results-divider-player and
-  website-player-royale at 1280x720, 1024x600, 1278x629 (16 px); axe "text covered" by the pinned own row on
-  website-player-royale and website-results-divider-player (1920x950 32 px, 1280x630 16 px); "small control" 356x39 on the
-  final-list name links (cause not found); "clipped fitted root" on the own status name's K177 ellipsis (the kit's `clippedFits`
-  does not accept an ellipsis at the root's edge; the owner decides: kit change or a wrapped name); `fitAudit.spec.ts:434`
-  (every match screen in website mode) failed, cause not examined.
+- Sweep of 2026-12-24, master b3ff498, kit v0.67.4 (run 51493970237): kit findings, nothing built around them: "too few in
+  sight" (the pinned own row over the list) on website-console-round, website-results-divider-player and website-player-royale
+  at 1280x720, 1024x600, 1278x629 (16 px); axe "text covered" by the pinned own row and a "small control" 356x39 on the pair
+  final-row-5 / final-own-pin (the same player twice, the pin standing over its row): both gone on kit v0.67.5 in a local sweep
+  of website-results-divider-player at 1920x950 32 px (master f2c8038). Still there on v0.67.5: "clipped fitted root" on the
+  own status name's K177 ellipsis (screen website-results-divider-player, 1920x950 32 px, master f2c8038): the kit's
+  `clippedFits` does not accept an ellipsis at the root's edge; the owner decides: kit change or a wrapped name.
 - Kit v0.67.5 fade (K245/K246), seen at the final check: phone standings 390x844 the pinned own row's second line almost faded
   out; result as player 1280x630 a blank band above the pinned own row. The owner decides if it stays.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
