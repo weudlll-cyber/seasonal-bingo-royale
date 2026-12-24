@@ -49,7 +49,6 @@ that closes them; their history is in git.
   (every match screen in website mode) failed, cause not examined.
 - Kit v0.67.5 fade (K245/K246), seen at the final check: phone standings 390x844 the pinned own row's second line almost faded
   out; result as player 1280x630 a blank band above the pinned own row. The owner decides if it stays.
-- Flake: `backToWebsite.spec.ts` (lines 103, 132, 169) failed once on each of three master runs, green on re-run; own task.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 

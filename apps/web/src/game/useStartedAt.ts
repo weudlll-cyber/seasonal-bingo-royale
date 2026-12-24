@@ -10,7 +10,10 @@
  *                 where they should already be, so the ball lands and the bar starts `landingMs`
  *                 after the draw arrived, as the server's window opens (01 §6; measured on
  *                 2026-12-08: renders up to a second late on a busy page). Animations that were
- *                 already running are left alone. No-op without the Web Animations API (tests).
+ *                 already running are left alone, and so are animations on another timeline: a
+ *                 scroll-driven one (the kit's fade of rows under "More below") has no absolute start
+ *                 time, and setting one throws, which took the whole page down (2026-12-24).
+ *                 No-op without the Web Animations API (tests).
  * Depends on:     react
  * Used by:        ./ArenaBall, ./CurrentBall
  * Spec:           docs/spec/01-game-design.md §6, §13
@@ -28,8 +31,11 @@ export function useStartedAt(
     const el = ref.current;
     if (at === undefined || el === null || typeof el.getAnimations !== 'function') return;
     for (const a of el.getAnimations({ subtree: true })) {
-      // Only what this draw started and has not begun: never an animation already running.
-      if (a.pending && a.startTime === null) a.startTime = at;
+      // Only what this draw started and has not begun, on the document's clock: never an animation
+      // already running, never a scroll-driven one (its timeline has no absolute times).
+      if (a.pending && a.startTime === null && a.timeline === el.ownerDocument.timeline) {
+        a.startTime = at;
+      }
     }
   }, [ref, key, at]);
 }
