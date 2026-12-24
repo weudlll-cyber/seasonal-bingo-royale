@@ -1,4 +1,4 @@
-# Morning sheet — 2026-12-24 (parts A, B, C and D)
+# Morning sheet — 2026-12-24 (parts A to E)
 
 The night of 2026-12-22/23 is in git history (merges `e4694dc`, `611a45d`, `6487d4d`, `61c6025`, `aa6efd8`; #98 stays open;
 the own login is unreachable embedded, locked by `websiteLogin.integration.test.ts`).
@@ -138,3 +138,19 @@ the own login is unreachable embedded, locked by `websiteLogin.integration.test.
 - Questions, each with a proposal: (1) the K177 ellipsis versus wrapping the name (kit accepts it); (2) the two faded rows of
   v0.67.5 (keep as the kit decided, or a kit finding); (3) the hung sweep part 3 (cancel it in the morning; the schedule
   decides the next run); (4) the `backToWebsite.spec.ts` flake (own task).
+
+## Part E
+
+- The flake of `backToWebsite.spec.ts` was not runner load. The traces of the failed runs (`412edcd`, `a51b72e`, the first run of
+  #125) each hold the same page error: "Failed to set the 'startTime' property on 'Animation': Invalid startTime ... progress
+  based animations". `useStartedAt` set a start time on every pending animation under the ball, also the kit's scroll-driven
+  fade; Chromium throws, the layout effect failed and React unmounted the page (a blank page in the last frame, the back link
+  not found; in `:132` the test then waited 10 minutes). Fixed in #127 (`de7b875`): only animations on the document timeline
+  are touched; a unit test holds it. This replaces the "runner load" guess of part D.
+- `fitAudit.spec.ts:434` (sweep of 12-24): the host console's draw button was not found for 30 s in the first attempt; the second
+  attempt and a local run on v0.67.5 pass. The trace of the first attempt was overwritten by the second, so the page error
+  is not proven there, but it is the same symptom and the same code (the console's ball); the next sweep shows it.
+- The 356x39 "small control": the report names `final-row-5` and `final-own-pin`, the same player twice, the pin standing over
+  its row (also "text covered" between them). Both findings are gone on v0.67.5 (local sweep, 1920x950 at 32 px). Not a Bingo cause.
+  The "clipped fitted root" remains and is a kit finding (BACKLOG).
+- Code scanning alerts #11 and #12 are shown in the report with rule, line, code and reason.
