@@ -10,6 +10,9 @@ The owner's decisions that are still in force, newest first. Settled ones move t
   reusable workflows are pinned by the tag's full commit SHA with the tag in a comment; the copies (`e2e/websiteApi.ts`,
   `royaleShared.ts`) and the type-only import cycles are removed; `load` has a licence field.
 - Code-scanning alerts #11 and #12 are dismissed as "used in tests" with the reasons of the morning sheet.
+- Under "More below" only the part of an item that lies under the "More below" may fade. No item vanishes whole and no blank
+  band appears. The viewer's pinned own row never fades and always stands whole.
+- The owner tests once kit v0.67.6 is adopted and checked.
 
 ## 2026-12-23
 
