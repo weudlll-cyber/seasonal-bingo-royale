@@ -22,7 +22,7 @@ import type { FastifyInstance } from 'fastify';
 import type { z } from 'zod';
 
 import type { createBody } from './matchInput.js';
-import { requirePermission } from './matches.js';
+import { requirePermission } from './routeAccess.js';
 
 interface SourcePreset {
   readonly id: string;

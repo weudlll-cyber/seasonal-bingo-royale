@@ -11,18 +11,18 @@
  *                 both widths and themes as reports/screens/latest/back-*.jpg; the standalone dev
  *                 server's lobby has none. A guest's bar folds at 940 px, unfolded without Menu at
  *                 1280 px. Matches finished or aborted, accounts removed. Chromium only.
- * Depends on:     @playwright/test, ./websiteStack, ./screens, ./devStack
+ * Depends on:     @playwright/test, ./websiteStack, ./websiteApi, ./screens, ./devStack
  * Spec:           docs/spec/07-integration-architecture.md §6b; the website's GAME-INTEGRATION.md §8
  */
 import path from 'node:path';
 
-import { expect, request, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { captureLook, DESKTOP, PHONE } from '@seasonal/kit/testing';
 
 import { CLIENT_URL } from './devStack.js';
 import { captureRunningLook, SHOTS_DIR } from './screens.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
-import { FROM_THIS_SITE } from './fromThisSite.js';
+import { apiPost as post, memberApi } from './websiteApi.js';
 
 const BASE = '/games/bingo';
 // The kit's BackLink: the arrow is drawn, not read, so the link is named by its words.
@@ -56,30 +56,7 @@ async function signIn(page: Page, id: number, hash: string): Promise<void> {
 }
 
 // The same member as an API client, for the host's steps.
-async function apiOf(id: number): Promise<APIRequestContext> {
-  // The website's cookie in the context's jar, beside the game's own once it signs in.
-  const { name, value } = stack.cookieOf(id);
-  const cookie = { name, value, domain: '127.0.0.1', path: '/', expires: -1 };
-  const ctx = await request.newContext({
-    baseURL: stack.origin,
-    storageState: {
-      cookies: [{ ...cookie, httpOnly: false, secure: false, sameSite: 'Lax' as const }],
-      origins: [],
-    },
-  });
-  expect((await ctx.get(`${BASE}/auth/website`)).ok()).toBe(true);
-  return ctx;
-}
-
-async function post(ctx: APIRequestContext, url: string, data: unknown) {
-  const { csrfToken } = (await (await ctx.get(`${BASE}/api/v1/session`)).json()) as {
-    csrfToken: string;
-  };
-  return ctx.post(`${BASE}/api/v1${url}`, {
-    data,
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': csrfToken },
-  });
-}
+const apiOf = (id: number): Promise<APIRequestContext> => memberApi(stack, id);
 
 async function newMatch(
   host: APIRequestContext,

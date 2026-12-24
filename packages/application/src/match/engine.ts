@@ -27,9 +27,8 @@ import {
   resumeMatch,
   runAction,
   startNextRound,
-  stopMatch,
-  type FlowDeps,
 } from './flow.js';
+import { stopMatch, type FlowDeps } from './flowCore.js';
 import { modeAllowed, prizesFor, toNewMatch, type CreateMatchInput } from './create.js';
 import type {
   Clock,

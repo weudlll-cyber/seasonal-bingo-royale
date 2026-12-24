@@ -23,7 +23,7 @@ import { z } from 'zod';
 import { PRESET_PREFIX, type Presets } from '../../admin/presets.js';
 import type { SettingsStore } from '../../admin/settings.js';
 import type { DbPool } from '../../db/pool.js';
-import { requirePermission } from './matches.js';
+import { requirePermission } from './routeAccess.js';
 
 export interface AdminSettingsDeps {
   readonly pool: DbPool;

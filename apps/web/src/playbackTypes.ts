@@ -12,7 +12,7 @@
  * Used by:        ./playback, ./playbackScoring, ./standingsOrder
  * Spec:           docs/spec/01-game-design.md §3a, §7, §13; docs/spec/15-implementation-plan.md WP-08
  */
-import type { Card, OwnerStatus, Season } from './types.js';
+import type { Card, OwnerStatus, QuickTestResult, Season } from './types.js';
 
 export interface Banner {
   readonly key: string;
@@ -109,4 +109,10 @@ export interface PlaybackView {
   // The current round has ended: its last number is still shown, but taps are closed.
   readonly roundOver: boolean;
   readonly finished: boolean;
+}
+
+// What the screens of a played-through match take: the result and the view of it.
+export interface PlaybackProps {
+  readonly result: QuickTestResult;
+  readonly view: PlaybackView;
 }

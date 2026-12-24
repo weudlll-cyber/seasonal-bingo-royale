@@ -14,76 +14,25 @@
  *                 in development). Engine errors become 4xx with their code.
  * Depends on:     fastify, zod, @sbr/application, ../../match/*, ../../db/pool,
  *                 ../../config/maintenance, ./awaySummary, ./matchHost, ./matchInput, ./matchViews,
- *                 ./myMatches,
+ *                 ./myMatches, ./matchRouteDeps (types), ./routeAccess,
  *                 ../../view/liveViews (types), ../../view/watchView
- * Used by:        ../app, ./matchHost, ./awaySummary, ./timeTravel
+ * Used by:        ../app
  * Spec:           docs/spec/05-api-design.md §2.3, §3; docs/spec/11-admin-panel.md §3.2; docs/spec/01-game-design.md §5, §6
  */
 import { matchIdByCode } from '../../match/records.js';
-import type { MaintenanceCheck } from '../../config/maintenance.js';
-import type { LiveMetrics } from './metrics.js';
-import type { MatchEngine } from '@sbr/application';
-import { SCREEN_DEFAULTS, type ScreenSettings } from '@sbr/contracts';
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { SCREEN_DEFAULTS } from '@sbr/contracts';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 
 import { maySetTestRound, mayTest } from '../../auth/testers.js';
-import type { DbPool } from '../../db/pool.js';
-import type { TestersOnlyState } from '../../website/testersOnlyState.js';
-import type { PgMatchStore } from '../../match/pgMatchStore.js';
 import { registerAwaySummary } from './awaySummary.js';
 import { registerHostRoutes } from './matchHost.js';
 import { myMatches } from './myMatches.js';
-import type { LiveViews } from '../../view/liveViews.js';
 import type { WatchQuery } from '../../view/watchView.js';
 import { createBody, sendEngineError, toCreateInput } from './matchInput.js';
 import { liveView, matchSummary } from './matchViews.js';
-import { mayGoWithoutPreset, presetInput, type PresetSource } from './startPresets.js';
-
-export interface MatchRouteDeps {
-  readonly pool: DbPool;
-  readonly engine: MatchEngine;
-  readonly store: PgMatchStore;
-  readonly dev: boolean;
-  // `sbr maintenance on`: no new match is created (../../config/maintenance); the engine
-  // holds every start (D22).
-  readonly maintenance: MaintenanceCheck;
-  // What building the state answers costs (./metrics, 12 §5); none in tests that do not measure.
-  readonly live?: LiveMetrics;
-  // The server's one replay per live match (../../view/liveViews).
-  readonly views: LiveViews;
-  // Website mode: matches may be shown on the website (D50); standalone never.
-  readonly website: boolean;
-  // The published preset a match without a chosen ruleset plays (admin-area §8 (b)); none:
-  // the built-in ruleset.
-  readonly presets?: PresetSource;
-  // List sizes of "Screens and texts" (admin-area §4), read on every request; today's if none.
-  readonly screens?: () => ScreenSettings;
-  // Website mode: "Coming soon" now; a match started then is a test round (K139).
-  readonly testersOnly?: TestersOnlyState | null | undefined;
-}
-
-// The operator's load-check host (role load_check, made only by the CLI) creates and starts
-// its match also while maintenance is on (12 §5); every other account is refused.
-export function maintenanceExempt(request: FastifyRequest): boolean {
-  return request.session?.permissions.includes('match.loadcheck') === true;
-}
-
-export function requirePermission(
-  request: FastifyRequest,
-  reply: FastifyReply,
-  permission: string,
-): string | null {
-  const s = request.session;
-  if (s?.accountId == null) {
-    void reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
-    return null;
-  }
-  if (!s.permissions.includes(permission)) {
-    void reply.status(403).send({ code: 'FORBIDDEN' });
-    return null;
-  }
-  return s.accountId;
-}
+import { mayGoWithoutPreset, presetInput } from './startPresets.js';
+import type { MatchRouteDeps } from './matchRouteDeps.js';
+import { maintenanceExempt, requirePermission } from './routeAccess.js';
 
 // Open and running matches, and those finished in the last day, newest first.
 function registerMatchList(app: FastifyInstance, deps: MatchRouteDeps): void {

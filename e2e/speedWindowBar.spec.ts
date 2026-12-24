@@ -16,14 +16,14 @@
  *                 times are written to the report. After the last draw a reload shows no bar for the
  *                 number that was already there (owner answer of 2026-12-15). Match aborted,
  *                 accounts removed. Chromium only.
- * Depends on:     @playwright/test, @sbr/contracts, ./websiteStack, ./acceptance/websiteSweep
+ * Depends on:     @playwright/test, @sbr/contracts, ./websiteApi, ./acceptance/websiteSweep
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { DRAW_ANIMATION_MAX_MS } from '@sbr/contracts';
 
-import { BASE, signInMember, webPost } from './acceptance/websiteSweep.js';
-import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
+import { BASE, webPost } from './acceptance/websiteSweep.js';
+import { websiteStackHooks } from './websiteApi.js';
 
 const HOST = 9151;
 const PLAYER = 9152;
@@ -34,27 +34,11 @@ const LATE_MS = 500;
 // Consecutive draws measured; a full card needs at least 24.
 const DRAWS = 20;
 
-let stack: WebsiteStack;
-
-test.beforeAll(async ({ browserName }) => {
-  test.skip(browserName !== 'chromium', 'one browser measures the timing');
-  test.setTimeout(4 * 60_000);
-  stack = await startWebsiteStack();
-  stack.addMember({ id: HOST, name: 'Bar_Host', role: 'member', canHost: true });
-  stack.addMember({ id: PLAYER, name: 'Bar_Player', role: 'member', canHost: false });
-});
-
-test.afterAll(async ({ browserName }) => {
-  if (browserName !== 'chromium') return;
-  await stack.removeAccounts();
-  await stack.close();
-});
-
-async function memberPage(browser: Browser, id: number): Promise<Page> {
-  const page = await (await browser.newContext({ bypassCSP: true })).newPage();
-  await signInMember(page, stack, id);
-  return page;
-}
+const site = websiteStackHooks('one browser measures the timing', [
+  { id: HOST, name: 'Bar_Host', canHost: true },
+  { id: PLAYER, name: 'Bar_Player', canHost: false },
+]);
+const memberPage = (browser: Browser, id: number): Promise<Page> => site.memberPage(browser, id);
 
 interface BarTimes {
   readonly item: number;
@@ -139,7 +123,7 @@ const barLog = (page: Page): Promise<BarTimes[]> =>
 // The host's draw through the API, retried while the last number's window is still open.
 async function draw(host: Page, code: string): Promise<void> {
   for (let i = 0; i < 40; i += 1) {
-    const r = await webPost(host, stack, `/matches/${code}/draw-next`, {});
+    const r = await webPost(host, site.stack, `/matches/${code}/draw-next`, {});
     if (r.ok()) return;
     await host.waitForTimeout((await r.text()).includes('RATE_LIMITED') ? 5_000 : 500);
   }
@@ -167,7 +151,7 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
   // 20 host draws, each unlocked 5.5 s after the one before (D12, D13).
   test.setTimeout(6 * 60_000);
   const host = await memberPage(browser, HOST);
-  const created = await webPost(host, stack, '/matches', {
+  const created = await webPost(host, site.stack, '/matches', {
     title: 'Speed window bar',
     gameType: 'classic',
     prizes: ['fullCard'],
@@ -181,9 +165,9 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
   const { code } = (await created.json()) as { code: string };
   try {
     const player = await memberPage(browser, PLAYER);
-    expect((await webPost(player, stack, `/matches/${code}/join`, {})).status()).toBe(204);
-    expect((await webPost(host, stack, `/matches/${code}/bots`, { upTo: 6 })).ok()).toBe(true);
-    await host.goto(`${stack.origin}${BASE}/#/host/${code}`);
+    expect((await webPost(player, site.stack, `/matches/${code}/join`, {})).status()).toBe(204);
+    expect((await webPost(host, site.stack, `/matches/${code}/bots`, { upTo: 6 })).ok()).toBe(true);
+    await host.goto(`${site.stack.origin}${BASE}/#/host/${code}`);
     await expect(host.getByTestId('host-players').locator('li')).toHaveCount(6, {
       timeout: 30_000,
     });
@@ -192,7 +176,7 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
       timeout: 30_000,
     });
     await player.addInitScript(recordStepFrames);
-    await player.goto(`${stack.origin}${BASE}/#/match/${code}`);
+    await player.goto(`${site.stack.origin}${BASE}/#/match/${code}`);
     // A new hash alone loads no page: the reload runs the frame recorder before the game.
     await player.reload();
     await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
@@ -215,9 +199,9 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
     await expect(player.getByTestId('current-ball')).toBeVisible();
     await expect(player.locator('.window-bar')).toHaveCount(0);
   } finally {
-    const match = await host.request.get(`${stack.origin}${BASE}/api/v1/matches/${code}`);
+    const match = await host.request.get(`${site.stack.origin}${BASE}/api/v1/matches/${code}`);
     const { status } = (await match.json()) as { status: string };
     if (status === 'lobby' || status === 'running')
-      await webPost(host, stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
+      await webPost(host, site.stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
   }
 });

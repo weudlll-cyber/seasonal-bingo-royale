@@ -2,6 +2,7 @@
   "name": "@sbr/load",
   "version": "0.0.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "description": "Load check of the realtime match: against the local test server (drawLatency.mjs) and, bundled into the app image, sbr loadcheck on an install (loadcheck.mjs).",
   "type": "module",
   "scripts": {

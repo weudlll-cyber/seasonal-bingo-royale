@@ -8,6 +8,7 @@
     "docker:pinDigests"
   ],
   "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
   "rangeStrategy": "pin",
   "packageRules": [
     {
@@ -43,7 +44,7 @@
       "enabled": false
     },
     {
-      "description": "The kit moves in one pull request, never automerged, never with other updates: the package.json pins (@seasonal/kit) and every workflow that names a kit version (weudlll-cyber/seasonal-kit/...@vX.Y.Z: ci.yml, play.yml, release.yml, release-dry.yml) go to the same tag together (owner rule of 2026-12-15: the nightly runs use the kit version master uses). The tag stays readable (no digest pin) so a grep shows the version. A kit tag carries no release date for Renovate, so the 3-day wait would hold it for ever: none for the kit; any day, not only the weekly window. The move itself is still a task with migration lines (kit ADOPTION.md, K1).",
+      "description": "The kit moves in one pull request, never automerged, never with other updates: the package.json pins (@seasonal/kit) and every workflow that names a kit version (weudlll-cyber/seasonal-kit/...@vX.Y.Z: ci.yml, play.yml, release.yml, release-dry.yml) go to the same tag together (owner rule of 2026-12-15: the nightly runs use the kit version master uses). The workflows name the tag's full commit SHA with the tag in a comment (@<sha> # vX.Y.Z; the SHA is the tag's commit, git ls-remote ... refs/tags/vX.Y.Z^{}), so a grep still shows the version. A kit tag carries no release date for Renovate, so the 3-day wait would hold it for ever: none for the kit; any day, not only the weekly window. The move itself is still a task with migration lines (kit ADOPTION.md, K1).",
       "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
       "groupName": "seasonal kit",
       "automerge": false,

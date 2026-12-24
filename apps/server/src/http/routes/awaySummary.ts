@@ -22,7 +22,7 @@ import type { FastifyInstance } from 'fastify';
 
 import type { DbPool } from '../../db/pool.js';
 import { EventLogCache } from '../../view/eventLog.js';
-import { type MatchRouteDeps } from './matches.js';
+import type { MatchRouteDeps } from './matchRouteDeps.js';
 
 // The player's last seen seq; null when the account is not a player of the match.
 async function lastSeen(pool: DbPool, matchId: string, accountId: string): Promise<number | null> {

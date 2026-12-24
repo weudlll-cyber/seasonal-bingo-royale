@@ -25,16 +25,10 @@ import type { LiveViews } from '../view/liveViews.js';
 import type { SeenLive } from './seenLive.js';
 import { leaveOutUnchanged, ownFrame, roomFrame, type RoomSent } from '../view/stepFrames.js';
 import { buildWatchView, NO_WATCH_QUERY } from '../view/watchView.js';
-import type { SocketData } from './gateway.js';
+import type { SocketData, SocketLive } from './gatewayTypes.js';
 
 // Events closer together than this go out as one step.
 const STEP_WINDOW_MS = 40;
-
-// What one socket got of one match: its timeline's length, the player it follows (D24).
-export interface SocketLive {
-  status: number;
-  follow: string | null;
-}
 
 interface LiveStepsDeps {
   readonly play: Namespace;

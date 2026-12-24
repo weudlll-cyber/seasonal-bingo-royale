@@ -22,7 +22,7 @@
  *                 places are decided stands under it, always in view; its markup is Bingo's
  *                 own, in the frame's classes, so the kit's fit does not count the whole
  *                 list (`WidePlacement`, 2026-12-10).
- * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox, useLeastRows), ./Podium, ./RankRow, ./Playback
+ * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox, useLeastRows), ./Podium, ./RankRow, ../playbackTypes
  *                 (props), ../game/labels, ../playback, ../shell/session (useScreens), ../types,
  *                 ./results.css
  * Used by:        ./Playback, ../game/ArenaNotice, ../game/WideArena, ../host/HostConsole,
@@ -32,7 +32,7 @@
 import { ResultFrame, ScrollBox, useLeastRows } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
-import type { PlaybackProps } from './Playback.js';
+import type { PlaybackProps } from '../playbackTypes.js';
 import { GroupLabel, noteFloor, RankRow, type ProfileHref } from './RankRow.js';
 import { prizeName } from '../game/labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';

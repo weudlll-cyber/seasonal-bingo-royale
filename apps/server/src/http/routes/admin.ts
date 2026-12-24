@@ -26,7 +26,7 @@ import type { Switches } from '../../config/features.js';
 import { setMaintenance, type MaintenanceCheck } from '../../config/maintenance.js';
 import type { DbPool } from '../../db/pool.js';
 import { matchIdByCode } from '../../match/records.js';
-import { requirePermission } from './matches.js';
+import { requirePermission } from './routeAccess.js';
 import { sendEngineError } from './matchInput.js';
 
 export interface AdminDeps {

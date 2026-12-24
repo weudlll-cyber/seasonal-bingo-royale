@@ -11,7 +11,7 @@
  *                 starts by itself: held, checked every 5 s (D22). An asynchronous lobby is open
  *                 until its announced start, else the ruleset's window (24 h); then it starts with
  *                 enough players or is cancelled naming that window (D31, D33, admin-area §8 (n)).
- * Depends on:     @sbr/contracts, ./flow (stopMatch), ./ports
+ * Depends on:     @sbr/contracts, ./flowCore (stopMatch), ./ports
  * Used by:        ./engine, ./flow, apps/server (summary), ../index
  * Spec:           docs/spec/01-game-design.md §7.6 (D16, D22, D31, D33); docs/spec/05-api-design.md §2.3
  */
@@ -22,7 +22,7 @@ import {
   type Ruleset,
 } from '@sbr/contracts';
 
-import { stopMatch, type FlowDeps } from './flow.js';
+import { stopMatch, type FlowDeps } from './flowCore.js';
 import type { ActionKind, LoadedMatch, StartRule } from './ports.js';
 
 // A set start time must leave room for the countdown and lie within a week.

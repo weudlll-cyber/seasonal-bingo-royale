@@ -25,7 +25,7 @@ import { z } from 'zod';
 
 import { PRESET_PREFIX, type Preset, type Presets } from '../../admin/presets.js';
 import type { SettingsStore } from '../../admin/settings.js';
-import { requirePermission } from './matches.js';
+import { requirePermission } from './routeAccess.js';
 
 export interface AdminPresetsDeps {
   readonly settings: SettingsStore;

@@ -15,6 +15,11 @@ packages:
 engineStrict: true
 # "pnpm add" pins exact versions; upgrades arrive as Renovate PRs (docs/spec/08-devops-architecture.md §7).
 saveExact: true
+# A version is installed only when it has been published for 3 days (minutes); the kit is a git
+# dependency and moves by its own rule (renovate.json), so it is exempt.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - '@seasonal/kit'
 
 # Dependency install scripts run only when listed here as true.
 allowBuilds:

@@ -11,13 +11,13 @@
  *                 headers sign nobody in: on another route, on the sign-in route without a session,
  *                 and sent directly without the proxy secret. The match finishes or is aborted;
  *                 accounts removed (DELETE /me by name, D42). Chromium only.
- * Depends on:     @playwright/test, ./websiteStack
+ * Depends on:     @playwright/test, ./websiteStack, ./websiteApi
  * Spec:           docs/spec/07-integration-architecture.md §2.3; docs/spec/01-game-design.md §10
  */
 import { expect, request, test, type APIRequestContext, type Page } from '@playwright/test';
 
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
-import { FROM_THIS_SITE } from './fromThisSite.js';
+import { apiPost as post, memberApi } from './websiteApi.js';
 
 const BASE = '/games/bingo';
 const FORGED = {
@@ -47,28 +47,7 @@ test.afterAll(async ({ browserName }) => {
 });
 
 // A website user signed in to the game (through the proxy), as an API client.
-async function signedIn(id: number): Promise<APIRequestContext> {
-  // The website's cookie in the context's jar, beside the game's own once it signs in.
-  const { name, value } = stack.cookieOf(id);
-  const cookie = { name, value, domain: '127.0.0.1', path: '/', expires: -1 };
-  const ctx = await request.newContext({
-    baseURL: stack.origin,
-    storageState: {
-      cookies: [{ ...cookie, httpOnly: false, secure: false, sameSite: 'Lax' as const }],
-      origins: [],
-    },
-  });
-  expect((await ctx.get(`${BASE}/auth/website`)).ok()).toBe(true);
-  return ctx;
-}
-
-async function post(ctx: APIRequestContext, url: string, data: unknown) {
-  const session = (await (await ctx.get(`${BASE}/api/v1/session`)).json()) as { csrfToken: string };
-  return ctx.post(`${BASE}/api/v1${url}`, {
-    data,
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': session.csrfToken },
-  });
-}
+const signedIn = (id: number): Promise<APIRequestContext> => memberApi(stack, id);
 
 // The browser player: "Sign in" on the leaderboard goes to the website's login, which signs
 // in 9002 and sends back to the sign-in route and on to the leaderboard (D43).
