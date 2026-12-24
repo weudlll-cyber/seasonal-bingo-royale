@@ -21,7 +21,8 @@ and game 3903 (database `sbr_preview`); pictures `C:\Users\<you>\sbr-review\play
 Notes: eslint takes no Markdown. Integration tests start their own PostgreSQL container (never the development database).
 After a branch switch the next `pnpm exec` reinstalls the branch's kit pin by itself.
 
-Kit tag: change the pins (`package.json`, `apps/server`, `apps/web`, `load`, and the `@v…` tags in `.github/workflows/`), then
+Kit tag: change the pins (`package.json`, `apps/server`, `apps/web`, `load`, and the `@<sha> # v…` pins in `.github/workflows/`: the SHA is the tag's commit, from
+`git ls-remote --tags https://github.com/weudlll-cyber/seasonal-kit "refs/tags/vX.Y.Z^{}"`), then
 
     pnpm install --no-frozen-lockfile > reports/logs/install.log 2>&1
     git ls-remote --tags https://github.com/weudlll-cyber/seasonal-kit "refs/tags/v0.67.0"

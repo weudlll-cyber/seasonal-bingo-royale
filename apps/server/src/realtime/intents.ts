@@ -23,7 +23,7 @@ import type { Socket } from 'socket.io';
 import { z } from 'zod';
 
 import { refreshSession } from '../auth/sessions.js';
-import type { GatewayDeps, SocketData } from './gateway.js';
+import type { GatewayDeps, SocketData } from './gatewayTypes.js';
 import { liveOf } from './liveSteps.js';
 import { mayTest } from '../auth/testers.js';
 import type { MatchCodes } from './matchCodes.js';

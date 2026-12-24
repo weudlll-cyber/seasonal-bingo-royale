@@ -19,7 +19,7 @@ import { z } from 'zod';
 
 import { travel, type DevClock } from '../../dev/devClock.js';
 import type { PgScheduler } from '../../match/pgScheduler.js';
-import { type MatchRouteDeps } from './matches.js';
+import type { MatchRouteDeps } from './matchRouteDeps.js';
 
 const body = z.object({
   code: z.string().min(1).max(16),

@@ -20,7 +20,7 @@ import type { FastifyInstance } from 'fastify';
 
 import { recordAudit } from '../../admin/audit.js';
 import type { DbPool } from '../../db/pool.js';
-import { requirePermission } from './matches.js';
+import { requirePermission } from './routeAccess.js';
 
 export interface AdminTestRoundDeps {
   readonly pool: DbPool;

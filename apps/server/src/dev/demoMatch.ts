@@ -30,7 +30,7 @@ import type { FastifyInstance } from 'fastify';
 import { ensureDevAccount } from '../auth/accounts.js';
 import type { DbPool } from '../db/pool.js';
 import { sendEngineError } from '../http/routes/matchInput.js';
-import { requirePermission } from '../http/routes/matches.js';
+import { requirePermission } from '../http/routes/routeAccess.js';
 
 // Every seat of the demo match.
 export const DEMO_SEATS = 30;

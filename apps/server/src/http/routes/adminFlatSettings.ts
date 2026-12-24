@@ -21,7 +21,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
 import type { SettingsStore } from '../../admin/settings.js';
-import { requirePermission } from './matches.js';
+import { requirePermission } from './routeAccess.js';
 
 export interface FlatPage<T extends Record<string, unknown>> {
   readonly path: string;

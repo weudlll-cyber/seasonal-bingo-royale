@@ -29,14 +29,8 @@ import { OwnerArea } from './OwnerArea.js';
 import { RecentEvents } from './RecentEvents.js';
 import { Standings } from './Standings.js';
 import { gameTypeName, prizeName } from '../game/labels.js';
-import type { PlaybackView } from '../playback.js';
-import type { QuickTestResult } from '../types.js';
+import type { PlaybackProps } from '../playbackTypes.js';
 import './results.css';
-
-export interface PlaybackProps {
-  readonly result: QuickTestResult;
-  readonly view: PlaybackView;
-}
 
 // The Test a match's pause after a royale round: the next draw's interval, or until the
 // owner presses Draw next (host draws).

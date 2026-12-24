@@ -31,7 +31,7 @@ import {
 import type { SessionEnds } from '@seasonal/kit/server';
 import type { DbPool } from '../../db/pool.js';
 import { recentSecondStep } from './adminTechnical.js';
-import { requirePermission } from './matches.js';
+import { requirePermission } from './routeAccess.js';
 
 export interface AdminAccountsDeps {
   readonly pool: DbPool;

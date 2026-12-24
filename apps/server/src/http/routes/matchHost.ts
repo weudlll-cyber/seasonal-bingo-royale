@@ -22,7 +22,8 @@ import { MatchNotFound } from '@sbr/application';
 import { ASYNC_DRAW_INTERVAL_MS, LIMITS, START_COUNTDOWN_MS } from '@sbr/contracts';
 import { z } from 'zod';
 
-import { maintenanceExempt, requirePermission, type MatchRouteDeps } from './matches.js';
+import type { MatchRouteDeps } from './matchRouteDeps.js';
+import { maintenanceExempt, requirePermission } from './routeAccess.js';
 import { sendEngineError } from './matchInput.js';
 
 type CodeRequest = FastifyRequest<{ Params: { code: string } }>;

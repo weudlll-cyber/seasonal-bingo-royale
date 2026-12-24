@@ -17,8 +17,8 @@
  * Spec:           docs/spec/01-game-design.md §3a, §5, §6, §7.3, §7.4, §8.3, §11, §13
  */
 import { ballLabel, secondsText as seconds, type GameType } from '../types.js';
-import type { PlaybackView } from '../playback.js';
-import type { LiveState, MatchSummary } from './useLiveMatch.js';
+import type { PlaybackView } from '../playbackTypes.js';
+import type { LiveState, MatchSummary } from './liveTypes.js';
 
 // The game types in the order every form offers them.
 export const GAME_TYPES: readonly GameType[] = ['royale', 'classicSeasons', 'classic'];

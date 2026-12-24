@@ -12,9 +12,9 @@
  *                 (resumeMatch) continues a match after a crash (02 §5.3). Host draws take the
  *                 same path (D8, D10); the host starts the next round after a host pause (D14)
  *                 or ends a timed pause early (D21).
- * Depends on:     @sbr/contracts, @sbr/domain, ./asyncCadence, ./ports, ./runner, ./startRules,
- *                 ./timing
- * Used by:        ./engine, ../index, ./startRules
+ * Depends on:     @sbr/contracts, @sbr/domain, ./asyncCadence, ./flowCore, ./ports, ./runner,
+ *                 ./startRules, ./timing
+ * Used by:        ./engine, ../index
  * Spec:           docs/spec/01-game-design.md §5, §6, §7 (D14, D21);
  *                 docs/spec/02-software-architecture.md §5.3; docs/spec/06-realtime-architecture.md §5, §6
  */
@@ -22,27 +22,10 @@ import { ASYNC_CATCH_UP } from '@sbr/contracts';
 import { nextStep } from '@sbr/domain';
 
 import { cadenceOf, firstAsyncDraw, nextAsyncDraw, quietUntil } from './asyncCadence.js';
-import type {
-  Clock,
-  LoadedMatch,
-  MaintenanceReader,
-  MatchRecord,
-  MatchStore,
-  ScheduledAction,
-  Scheduler,
-} from './ports.js';
-import type { MatchRunner } from './runner.js';
+import type { LoadedMatch, MatchRecord, ScheduledAction } from './ports.js';
+import type { FlowDeps } from './flowCore.js';
 import { autoStart, closeLobby } from './startRules.js';
 import { landingOf } from './timing.js';
-
-export interface FlowDeps {
-  readonly runner: MatchRunner;
-  readonly store: MatchStore;
-  readonly scheduler: Scheduler;
-  readonly clock: Clock;
-  // Holds the automatic starts while maintenance is on (./startRules, D22).
-  readonly maintenance: MaintenanceReader;
-}
 
 export async function runAction(deps: FlowDeps, action: ScheduledAction): Promise<void> {
   switch (action.kind) {
@@ -76,21 +59,6 @@ async function startMatch(deps: FlowDeps, matchId: string): Promise<void> {
   await deps.store.setStatus(matchId, 'running');
   deps.runner.update(matchId, (m) => ({ ...m, record: { ...m.record, status: 'running' } }));
   await advance(deps, matchId, false);
-}
-
-// Ends the match without a result, with a reason and who ended it (D17).
-export async function stopMatch(
-  deps: FlowDeps,
-  matchId: string,
-  reason: string,
-  by: 'host' | 'system',
-): Promise<void> {
-  // A match that has already ended keeps its status (the domain produces nothing).
-  const produced = await deps.runner.apply(matchId, [{ type: 'abortMatch', reason, by }]);
-  if (produced.length === 0) return;
-  await deps.store.setStatus(matchId, 'aborted');
-  deps.runner.update(matchId, (x) => ({ ...x, record: { ...x.record, status: 'aborted' } }));
-  await deps.scheduler.cancel(matchId);
 }
 
 // After the match started or a round (and its cut) is over: next round, stage or finish.

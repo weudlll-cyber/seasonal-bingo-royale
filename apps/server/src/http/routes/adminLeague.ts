@@ -31,7 +31,7 @@ import type { SettingsStore } from '../../admin/settings.js';
 import type { DbPool } from '../../db/pool.js';
 import { addCorrection, recentCorrections } from '../../leaderboard/corrections.js';
 import { flatFields, registerFlatSave, type FlatPage } from './adminFlatSettings.js';
-import { requirePermission } from './matches.js';
+import { requirePermission } from './routeAccess.js';
 
 export interface AdminLeagueDeps {
   readonly pool: DbPool;

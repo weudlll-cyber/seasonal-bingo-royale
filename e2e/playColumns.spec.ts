@@ -20,19 +20,19 @@
  *                 Owner decisions of 2026-12-07 (no scrollbar in the play columns; the result's
  *                 first places) and the picture review of 2026-12-08. Matches aborted, accounts
  *                 removed. Chromium only.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./websiteStack, ./layoutChecks, ./screens,
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./websiteApi, ./layoutChecks, ./screens,
  *                 ./sharedCallStandIn, ./roundCells, ./acceptance/websiteSweep
  * Spec:           docs/concepts/arena-look.md; docs/spec/01-game-design.md §13
  */
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { BASE, signInMember, webPost } from './acceptance/websiteSweep.js';
+import { BASE, webPost } from './acceptance/websiteSweep.js';
 import { settled } from './layoutChecks.js';
 import { withoutMotion } from './screens.js';
 import { roundCellFaults } from './roundCells.js';
 import { callSays } from './sharedCallStandIn.js';
-import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
+import { websiteStackHooks } from './websiteApi.js';
 
 const SIZES = [
   [1280, 720],
@@ -47,28 +47,12 @@ const HOST = 9141;
 const PLAYER = 9142;
 const WATCHER = 9143;
 
-let stack: WebsiteStack;
-
-test.beforeAll(async ({ browserName }) => {
-  test.skip(browserName !== 'chromium', 'one browser measures the layout');
-  test.setTimeout(4 * 60_000);
-  stack = await startWebsiteStack();
-  stack.addMember({ id: HOST, name: 'Columns_Host', role: 'member', canHost: true });
-  stack.addMember({ id: PLAYER, name: 'Columns_Player', role: 'member', canHost: false });
-  stack.addMember({ id: WATCHER, name: 'Columns_Watcher', role: 'member', canHost: false });
-});
-
-test.afterAll(async ({ browserName }) => {
-  if (browserName !== 'chromium') return;
-  await stack.removeAccounts();
-  await stack.close();
-});
-
-async function memberPage(browser: Browser, id: number): Promise<Page> {
-  const page = await (await browser.newContext({ bypassCSP: true })).newPage();
-  await signInMember(page, stack, id);
-  return page;
-}
+const site = websiteStackHooks('one browser measures the layout', [
+  { id: HOST, name: 'Columns_Host', canHost: true },
+  { id: PLAYER, name: 'Columns_Player', canHost: false },
+  { id: WATCHER, name: 'Columns_Watcher', canHost: false },
+]);
+const memberPage = (browser: Browser, id: number): Promise<Page> => site.memberPage(browser, id);
 
 // In the play columns: every box that scrolls or clips (any overflow but visible) whose content is
 // higher than the box (screen-reader text, a 1 px clip, excepted).
@@ -222,7 +206,7 @@ async function roundOver(host: Page): Promise<boolean> {
 // treating every refusal as the round's end spent it, and the next round stayed RATE_LIMITED).
 async function draw(host: Page, code: string): Promise<boolean> {
   for (let i = 0; i < 60; i += 1) {
-    const r = await webPost(host, stack, `/matches/${code}/draw-next`, {});
+    const r = await webPost(host, site.stack, `/matches/${code}/draw-next`, {});
     if (r.ok()) return true;
     const answer = await r.text();
     if (answer.includes('DRAW_NOT_ALLOWED') && (await roundOver(host))) return false;
@@ -234,7 +218,7 @@ async function draw(host: Page, code: string): Promise<boolean> {
 // Starts the next round once the console offers it (waits out a rate limit).
 async function nextRound(host: Page, code: string): Promise<void> {
   for (let i = 0; i < 30; i += 1) {
-    const r = await webPost(host, stack, `/matches/${code}/next-round`, {});
+    const r = await webPost(host, site.stack, `/matches/${code}/next-round`, {});
     if (r.ok()) return;
     const limited = (await r.text()).includes('RATE_LIMITED');
     await host.waitForTimeout(limited ? 5_000 : 1_000);
@@ -309,7 +293,7 @@ test('the play columns never scroll, and the result shows its first places', asy
 }) => {
   test.setTimeout(30 * 60_000);
   const host = await memberPage(browser, HOST);
-  const created = await webPost(host, stack, '/matches', {
+  const created = await webPost(host, site.stack, '/matches', {
     title: 'Play columns',
     gameType: 'royale',
     drawMode: 'host',
@@ -324,9 +308,11 @@ test('the play columns never scroll, and the result shows its first places', asy
   const { code } = (await created.json()) as { code: string };
   try {
     const player = await memberPage(browser, PLAYER);
-    expect((await webPost(player, stack, `/matches/${code}/join`, {})).status()).toBe(204);
-    expect((await webPost(host, stack, `/matches/${code}/bots`, { upTo: 20 })).ok()).toBe(true);
-    await host.goto(`${stack.origin}${BASE}/#/host/${code}`);
+    expect((await webPost(player, site.stack, `/matches/${code}/join`, {})).status()).toBe(204);
+    expect((await webPost(host, site.stack, `/matches/${code}/bots`, { upTo: 20 })).ok()).toBe(
+      true,
+    );
+    await host.goto(`${site.stack.origin}${BASE}/#/host/${code}`);
     // Each bot joins on its own; the start waits for all of them.
     await expect(host.getByTestId('host-players').locator('li')).toHaveCount(20, {
       timeout: 30_000,
@@ -336,8 +322,8 @@ test('the play columns never scroll, and the result shows its first places', asy
       timeout: 30_000,
     });
     const watcher = await memberPage(browser, WATCHER);
-    await player.goto(`${stack.origin}${BASE}/#/match/${code}`);
-    await watcher.goto(`${stack.origin}${BASE}/#/match/${code}`);
+    await player.goto(`${site.stack.origin}${BASE}/#/match/${code}`);
+    await watcher.goto(`${site.stack.origin}${BASE}/#/match/${code}`);
     for (const stage of STAGES) {
       await reachStage(host, code, stage);
       await checkScreen(player, `player, ${stage}`);
@@ -348,9 +334,9 @@ test('the play columns never scroll, and the result shows its first places', asy
     await firstPlacesWhole(player, 'player result');
     await firstPlacesWhole(watcher, 'spectator result');
   } finally {
-    const match = await host.request.get(`${stack.origin}${BASE}/api/v1/matches/${code}`);
+    const match = await host.request.get(`${site.stack.origin}${BASE}/api/v1/matches/${code}`);
     const { status } = (await match.json()) as { status: string };
     if (status === 'lobby' || status === 'running')
-      await webPost(host, stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
+      await webPost(host, site.stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
   }
 });

@@ -43,23 +43,11 @@ that closes them; their history is in git.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 
-### Findings of the audit of 2026-12-23 (master 73dd713; fixed ones are in the commit log)
+### Findings of the audit of 2026-12-23 (open ones)
 
-- Copies (jscpd, 12 lines): `e2e/playColumns.spec.ts` / `e2e/speedWindowBar.spec.ts` (15), `e2e/backToWebsite.spec.ts` /
-  `e2e/websiteLogin.spec.ts` (16), `packages/contracts/src/config/defaults/royaleAsync.ts` / `royaleRealtime.ts` (40; defaults
-  stay unless asked). Proposal: lift the two e2e copies into one helper each; leave the defaults.
-- Import cycles, type-only so erased at run time (dependency-cruiser): `playback.ts` and `game/labels.ts`, `game/matchRoom.ts`
-  and `useLiveMatch.ts`, `components/FinalPlacement.tsx` and `Playback.tsx`. Proposal: move the shared types to a small file.
-- Workflows: the kit's reusable workflows are pinned by tag, not SHA (zizmor `unpinned-uses`: ci.yml:67, ci.yml:260, play.yml:26,
-  release-dry.yml:28, release.yml:50); that is kit policy, so a question for the kit. `./.github/actions/setup` style hints: ignore.
-- Supply chain (Semgrep): no minimum release age in `.npmrc`, `pnpm-workspace.yaml:8` and `renovate.json:18-38`. Proposal:
-  `minimumReleaseAge` of 3 days in both; it delays updates, so the owner decides.
 - Accepted: Semgrep `spawn-shell-true` in `e2e/previewStart.mjs` and `previewGame.mjs` (developer tools, fixed commands, Windows
   needs the shell for pnpm); `quicktest.ts:52` (a development route); `accountText.ts:34` (the server's own limits);
   `presetFields.ts:65` (paths from constants); `ops/examples/nginx.conf:32` and `ops/lib/config.sh:53` (examples).
-- The workspace packages (`@sbr/*`) have no `license` field. Proposal: `AGPL-3.0-or-later` in each package.json.
-- Code scanning alerts #11, #12 are test code (the probe sent to the page, a template with one `:code`): dismiss as "used in
-  tests" in the web settings; #2 was fixed (password.ts, a random UUID in the dummy hash).
 
 ### Needed from the website repository
 

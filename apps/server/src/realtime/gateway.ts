@@ -15,69 +15,23 @@
  *                 (types), ./intents, ./inOrder, ./liveSteps, ./seenLive (types), @sbr/application,
  *                 @seasonal/kit/server (SessionEnds), ../db/pool, ../http/routes/matchViews,
  *                 ../http/routes/metrics (types), ./matchCodes
- * Used by:        ../http/app, ./intents
+ * Used by:        ../http/app, ./gatewayTypes (its shapes)
  * Spec:           docs/spec/06-realtime-architecture.md §1–§5, §8
  */
 import type { IncomingMessage, Server as HttpServer } from 'node:http';
 
 import proxyaddr from '@fastify/proxy-addr';
 
-import type { MatchEngine } from '@sbr/application';
 import { Server, type Socket } from 'socket.io';
 
-import { findSession, type Session, type SessionLengths } from '../auth/sessions.js';
-import type { DbPool } from '../db/pool.js';
-import type { LocalEventBus } from '../match/eventBus.js';
+import { findSession, type Session } from '../auth/sessions.js';
 import { matchSummary } from '../http/routes/matchViews.js';
 import { socketMayEnter } from '../http/testersGate.js';
-import type { TestersOnlyState } from '../website/testersOnlyState.js';
-import type { LiveMetrics, TapMetrics } from '../http/routes/metrics.js';
-import type { LiveViews } from '../view/liveViews.js';
-import type { SessionEnds } from '@seasonal/kit/server';
 import { inOrder } from './inOrder.js';
-import { LiveSteps, type SocketLive } from './liveSteps.js';
-import type { SeenLive } from './seenLive.js';
+import { LiveSteps } from './liveSteps.js';
 import { MatchCodes } from './matchCodes.js';
-import type { SocketLimits } from './socketLimits.js';
+import type { GatewayDeps, SocketData } from './gatewayTypes.js';
 import { handleIntent, SESSION_ENDED, type Answer, type IntentContext } from './intents.js';
-
-export interface GatewayDeps {
-  readonly pool: DbPool;
-  readonly engine: MatchEngine;
-  readonly bus: LocalEventBus;
-  readonly cookieName: string;
-  readonly allowedOrigins: readonly string[];
-  // "/ws" standalone, "/games/bingo/ws" behind the website (09 §1).
-  readonly path: string;
-  // Ended sessions (logout, account deletion, rotation): their sockets are closed.
-  readonly sessionEnds: SessionEnds;
-  // The tap breakdown and the live updates' cost (12 §5); none in tests that do not measure.
-  readonly taps?: TapMetrics;
-  readonly live?: LiveMetrics;
-  // The server's one replay per live match, shared with the state fetches.
-  readonly views: LiveViews;
-  // Live steps an asynchronous match's players were sent count as seen (./seenLive, D54).
-  readonly seen?: SeenLive;
-  // The socket caps (./socketLimits) and the proxies whose X-Forwarded-For names the client
-  // (the same list Fastify trusts, SBR_TRUSTED_PROXIES).
-  readonly limits: SocketLimits;
-  readonly trustedProxies: readonly string[];
-  // The Technical section's session lengths, read when a socket's session is checked.
-  readonly sessionLengths?: () => SessionLengths;
-  // Website mode: "Coming soon" now; a socket of someone who may not test is refused (K139).
-  readonly testersOnly?: TestersOnlyState | null | undefined;
-}
-
-export interface SocketData {
-  session: Session;
-  lastSeq: number;
-  rooms: Set<string>;
-  // Per watched match: what this socket got of the live frames (./liveSteps).
-  live: Map<string, SocketLive>;
-  // The client address it counts against, and whether it is counted per address (S4).
-  address: string;
-  perAddressExempt: boolean;
-}
 
 // The Socket.IO server, and the live steps (tests wait until a match's events went out).
 export function attachGateway(

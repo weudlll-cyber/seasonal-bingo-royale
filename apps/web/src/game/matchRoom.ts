@@ -13,7 +13,7 @@
  *                 whose next steps then carry that player's cards (06 §4, §5, §8). A step
  *                 carries when its room frame reached the page (`receivedAt`, 2026-12-08) and, with
  *                 a draw, when that draw lands on the server's clock (`landsAt`).
- * Depends on:     @sbr/contracts (applyStep), ../types, ./socket, ./useLiveMatch (types)
+ * Depends on:     @sbr/contracts (applyStep), ../types, ./socket, ./liveTypes
  * Used by:        ./useLiveMatch
  * Spec:           docs/spec/06-realtime-architecture.md §1, §4, §5, §8
  */
@@ -21,7 +21,7 @@ import { applyStep } from '@sbr/contracts';
 
 import type { LiveOwnFrame, LiveStepFrame } from '../types.js';
 import { gameSocket, intent } from './socket.js';
-import type { LiveState, MatchSummary } from './useLiveMatch.js';
+import type { LiveState, MatchSummary } from './liveTypes.js';
 
 interface RoomArgs {
   readonly code: string;

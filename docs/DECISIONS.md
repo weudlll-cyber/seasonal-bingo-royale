@@ -3,6 +3,14 @@
 The owner's decisions that are still in force, newest first. Settled ones move to `docs/archive/`. Earlier numbered decisions
 (D1 to D70) are in the specification (`docs/spec/`) and in git history.
 
+## 2026-12-24
+
+- The open audit findings are fixed now (K182): a minimum release age of 3 days for npm (`.npmrc`), pnpm
+  (`pnpm-workspace.yaml`, the kit exempt) and Renovate (`internalChecksFilter: strict`, so a young version waits); the kit's
+  reusable workflows are pinned by the tag's full commit SHA with the tag in a comment; the copies (`e2e/websiteApi.ts`,
+  `royaleShared.ts`) and the type-only import cycles are removed; `load` has a licence field.
+- Code-scanning alerts #11 and #12 are dismissed as "used in tests" with the reasons of the morning sheet.
+
 ## 2026-12-23
 
 - The preview tool holds every screen the owner tests, on the fixed hardest data (`pnpm preview-matches`: waiting room, the round
