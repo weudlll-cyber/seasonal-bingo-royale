@@ -12,7 +12,12 @@ The owner's decisions that are still in force, newest first. Settled ones move t
 - Code-scanning alerts #11 and #12 are dismissed as "used in tests" with the reasons of the morning sheet.
 - Under "More below" only the part of an item that lies under the "More below" may fade. No item vanishes whole and no blank
   band appears. The viewer's pinned own row never fades and always stands whole.
-- The owner tests once kit v0.67.6 is adopted and checked.
+- The owner tests after the kit's steps 1 to 4 are adopted: the list and fit rebuild, the two test tools, the header and bars by
+  container queries, and the CSS cleanup. This replaces the earlier entry that he tests once kit v0.67.6 is adopted.
+- The nightly run covers both modes, game mode and website mode; other tests and checks need not run in both. Bingo's nightly
+  run gets website mode when the nightly workflow is next touched, at the latest with the kit's step 2.
+- Until the kit's rebuild: no layout work on signs, fades, "More below" or pinned copies, and no picture runs on the old state.
+  Only red CI, security and dependency updates and real game faults are fixed. No new work on Bingo's own account code.
 
 ## 2026-12-23
 
