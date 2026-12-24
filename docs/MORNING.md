@@ -1,4 +1,4 @@
-# Morning sheet — 2026-12-24 (parts A, B and C)
+# Morning sheet — 2026-12-24 (parts A, B, C and D)
 
 The night of 2026-12-22/23 is in git history (merges `e4694dc`, `611a45d`, `6487d4d`, `61c6025`, `aa6efd8`; #98 stays open;
 the own login is unreachable embedded, locked by `websiteLogin.integration.test.ts`).
@@ -76,7 +76,7 @@ the own login is unreachable embedded, locked by `websiteLogin.integration.test.
 - e2e flakes seen again: `playerFit.spec.ts:514` (pinned row covers `standing-bot-10`; also the red master run above) and
   `startScreens.spec.ts:123` (the "Starting in" countdown) failed once on #120 and passed on the re-run. Proposal: if the first returns it is a kit finding
   (screen player round standings, 1280x720 at 16 px, test `playerFit.spec.ts:514`); the second is a timing flake, watch it.
-- Preview (production frame, database `sbr_preview1224`): badge `bingo f85e623a5a16` equals master. Sign in with the switch on
+- Preview of part C (stale, replaced in part D; database `sbr_preview1224`): badge `bingo f85e623a5a16` equals master. Sign in with the switch on
   `http://127.0.0.1:4491/preview/`. Player screen `http://127.0.0.1:4491/games/bingo/` + the hash, host console the same:
   1. Waiting room: `#/match/YTBXCE`, `#/host/YTBXCE`
   2. Round 1 running, own row pinned, running host console: `#/match/VBWBZS`, `#/host/VBWBZS`
@@ -86,3 +86,55 @@ the own login is unreachable embedded, locked by `websiteLogin.integration.test.
   6. Finished, watched (the host console is the host result): `#/match/SCGPTE`, `#/host/SCGPTE`
   7. Finished, played: `#/match/YQHJBP`, `#/host/YQHJBP`
      This sheet's own merge adds a docs-only commit, so the badge will then differ from master by that commit.
+
+## Part D
+
+- Merges, in order (CI green on each PR): #121 `f85e623` (kit v0.67.3), #122 `f046a82` (part C), #123 `b3ff498` (kit v0.67.4),
+  #124 `412edcd` (audit fixes), #125 `a51b72e` (kit v0.67.5, the newest tag; v0.67.5 appeared before 07:00, so no fallback to
+  v0.67.4). The DELIVERY sections of v0.67.3 to v0.67.5 (K233 to K246) require nothing of Bingo.
+- Master CI: `f85e623`, `f046a82`, `b3ff498` green. `412edcd` failed once (e2e `backToWebsite.spec.ts:103`), green on re-run.
+  `a51b72e`: first run failed in e2e `backToWebsite.spec.ts:132` (test timeout 10 min, then `ECONNREFUSED` when the stack closed);
+  see the flake item below for the final state. CodeQL green.
+- Audit findings fixed in #124: minimum release age (`.npmrc` `min-release-age=3`, `pnpm-workspace.yaml`
+  `minimumReleaseAge: 4320` with the kit excluded, Renovate `internalChecksFilter: strict` next to its existing 3 days); kit
+  reusable workflows pinned by full SHA with a `# vX.Y.Z` comment (every adoption now replaces tag and SHA); three copies removed
+  (`e2e/websiteApi.ts`, `royaleShared.ts`; parsed defaults compared byte-identical before and after); four type-only import
+  cycles removed (madge: none left); licence field in `load/package.json`. BACKLOG keeps only the accepted Semgrep items.
+- Code scanning alerts #11 and #12 are dismissed ("used in tests") with the reasons of part C: #11 test-only Playwright
+  injection of the probe's own functions; #12 test URL builder over the test's own route table (only `/*` has a `*`).
+- Final check at 1280x630@1.5, 1279x663@1.5, 390x844 on v0.67.5, viewed at full size: the own name `Sweep_Player_Maximiliane` is
+  whole at all three windows; the between-rounds half row (#6) at 1279x663 is gone (kit v0.67.4/v0.67.5). Two visible kit
+  changes to look at: (1) phone standings 390x844, the pinned own row's second line (rings, "0 pts") is almost faded out
+  (K246); (2) result as player at 1280x630, a blank band with a faint avatar above the pinned own row under "OUT OF THE MATCH"
+  (K245). Proposal: kit finding for each if you do not want it (screen, window, branch master, commit `a51b72e`); nothing built.
+- Nightly sweep of 12-24 (run 51493970237, master `b3ff498`, kit v0.67.4): parts 1 and 2 failed, part 3 was still running after
+  more than five hours at "The sweep, part 3/3" (it looks hung; not mine, not cancelled). Findings, all kit probes on current master:
+  - `website-console-round` 1920x950 at 32 px: sign words outside their strip; "too few in sight" (0 of the first 3 rows) at 1280x720,
+    1024x600, 1278x629 (16 px light) and 1280x720 dark.
+  - `website-results-divider-player` 1920x950 at 32 px: a small control 356x39 on the name links of `final-row-5` and
+    `final-own-pin` (cause not found: Bingo or kit), a clipped fitted root (`owner-status-Sweep_Player_Maximiliane`), text covered
+    (`final-row-5` by `final-own-pin`); "too few in sight" (0 of 7) at 1280x720 16 px.
+  - Part 2: `website-player-royale` 1920x950 32 px text covered (`standing-bot-07` by `own-row-pinned`), "too few in sight" at three
+    windows; `website-results-divider-player` 1280x630 16 px text covered (`final-row-9` by `final-own-pin`).
+  - `fitAudit.spec.ts:434` (every match screen in website mode) failed in part 1; cause not examined.
+    The "clipped fitted root" is my own K177 ellipsis (`.wide .owner-status-head > strong`, `matchSide.css`): the kit's `clippedFits`
+    only reaches `auto|scroll` ancestors and measures unclipped text, so an ellipsis at the root's edge is flagged. Proposal:
+    a kit finding (accept the K177 ellipsis in `clippedFits`); the alternative is to wrap the name there, your decision.
+    The "too few in sight" and "covered" lines come from the pinned own row over the list; all of it is entered in BACKLOG.
+- Flake: `backToWebsite.spec.ts` failed at line 103 on `412edcd`, at 169 on the first run of #125 and at 132 on the first run of
+  `a51b72e` (different steps, each green on re-run; the PR runs of #123 to #125 passed). It looks like load on the CI runner and the
+  stand-in stack, not one step. Proposal: a task of its own to read the trace and give the steps a clearer failure message.
+  Earlier: the master run of #114 (`da7cc76`, `playerFit.spec.ts:514`) stays red; every later merge is green.
+- Preview (production frame, database `sbr_preview1225`, port 4491): badge `bingo a51b72e205ba` equals master (this sheet's own
+  merge adds a docs-only commit, so master will be one commit ahead). Sign in with the switch on `http://127.0.0.1:4491/preview/`
+  (Preview Admin, Preview Tester, Preview Member). Player screen `http://127.0.0.1:4491/games/bingo/` + the hash, host console the same:
+  1. Waiting room: `#/match/SMUHFW`, `#/host/SMUHFW`
+  2. Round 1 running, own row pinned, running host console: `#/match/N7DNW7`, `#/host/N7DNW7`
+  3. The watcher sees the "1" disc: `#/match/QQ78MS`, `#/host/QQ78MS`
+  4. You play, between rounds: `#/match/GN9EPV`, `#/host/GN9EPV`
+  5. You watch, between rounds: `#/match/CQMRZN`, `#/host/CQMRZN`
+  6. Finished, watched (the host console is the host result): `#/match/D5JFQQ`, `#/host/D5JFQQ`
+  7. Finished, played: `#/match/B7TQH3`, `#/host/B7TQH3`
+- Questions, each with a proposal: (1) the K177 ellipsis versus wrapping the name (kit accepts it); (2) the two faded rows of
+  v0.67.5 (keep as the kit decided, or a kit finding); (3) the hung sweep part 3 (cancel it in the morning; the schedule
+  decides the next run); (4) the `backToWebsite.spec.ts` flake (own task).
