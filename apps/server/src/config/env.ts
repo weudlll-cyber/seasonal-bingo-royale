@@ -10,7 +10,8 @@
  *                 sign-in mode with the website's identity header names (D37; website mode
  *                 needs the public address and the trusted proxies).
  *                 Fail closed: NODE_ENV defaults to production and development features
- *                 need SBR_DEV=1, which is refused for a public (non-localhost) address.
+ *                 need SBR_DEV=1, which is refused for a public (non-localhost) address;
+ *                 without SBR_DEV=1 the public address SBR_PUBLIC_URL is required.
  * Depends on:     zod
  * Used by:        ../main.ts, ../http/app.ts, ../cli, ./features, ./seedKey, ../index,
  *                 ../http/routes/websiteSignIn
@@ -201,6 +202,17 @@ function checkDevSafe(env: Env): Env {
   return env;
 }
 
+// Outside development the public address is required: the link a reset mail carries and the
+// WebSocket origin come from it, never from a request's Host header. The installer writes it.
+function checkPublicUrl(env: Env): Env {
+  if (!env.SBR_DEV && env.SBR_PUBLIC_URL === undefined) {
+    throw new Error(
+      'SBR_PUBLIC_URL is required unless SBR_DEV=1: the address players use, e.g. https://bingo.example.org/ (the installer writes it)',
+    );
+  }
+  return env;
+}
+
 // Website mode needs the public address (its origin is the identity issuer), the proxy
 // whose headers it believes and the secret that proxy sends (07 §2.3).
 function checkWebsiteMode(env: Env): Env {
@@ -219,7 +231,7 @@ function checkWebsiteMode(env: Env): Env {
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const parsed = envSchema.safeParse(source);
-  if (parsed.success) return checkWebsiteMode(checkDevSafe(parsed.data));
+  if (parsed.success) return checkPublicUrl(checkWebsiteMode(checkDevSafe(parsed.data)));
   // Keep the message compact — users running `pnpm dev` without a .env file need the hint,
   // not a wall of zod issues.
   const issues = parsed.error.issues

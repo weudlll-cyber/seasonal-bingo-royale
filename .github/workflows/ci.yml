@@ -271,6 +271,7 @@ jobs:
           -e POSTGRES_PASSWORD="$db" mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
         for i in $(seq 1 60); do docker exec sbr-scan-db pg_isready -h 127.0.0.1 -U sbr -d sbr && break; sleep 1; done
         settings=(-e DATABASE_URL="postgres://sbr:$db@127.0.0.1:5432/sbr" -e SBR_PORT=3000
+          -e SBR_PUBLIC_URL=http://localhost:3000/
           -e SBR_SEED_KEY="$(openssl rand -hex 32)" -e SBR_RECOVERY_KEY="$(openssl rand -hex 32)")
         docker run --rm --network host "${settings[@]}" "$IMAGE" node dist/cli.js migrate
         docker run -d --name sk-scan-app --network host "${settings[@]}" "$IMAGE"

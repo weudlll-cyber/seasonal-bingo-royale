@@ -30,7 +30,8 @@ interface PasswordResetDeps {
   readonly pool: DbPool;
   readonly mailer: Mailer | null;
   readonly sessionEnds: SessionEnds;
-  // The game's public address for the link; null in development (the request's own).
+  // The game's public address for the link; null only in development (the request's own),
+  // because ../../config/env requires SBR_PUBLIC_URL otherwise.
   readonly publicUrl: string | null;
   readonly basePath: string;
   // The Technical section: the link's lifetime and the request limits, read on every use.

@@ -39,7 +39,12 @@ afterAll(async () => {
 }, SUITE_TIMEOUT_MS);
 
 // The seed key comes from the harness (one key per database).
-const PRODUCTION = { NODE_ENV: 'production', SBR_DEV: '0' };
+const PRODUCTION = {
+  NODE_ENV: 'production',
+  SBR_DEV: '0',
+  // Required outside SBR_DEV (audit 02-04): the installer always writes it.
+  SBR_PUBLIC_URL: 'https://site.example/',
+};
 const ORGANIZER = { email: 'organizer@example.com', password: 'correct horse battery staple' };
 
 // Signs the organizer in with the password; the session cookie and CSRF token.
