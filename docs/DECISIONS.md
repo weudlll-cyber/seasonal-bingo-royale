@@ -5,6 +5,15 @@ The owner's decisions that are still in force, newest first. Settled ones move t
 
 ## 2026-12-25
 
+- Three admin settings are removed because their features were never built (`chore/remove-unused-settings`): the jackpot's
+  `rollover`, the seasons' `announce` switch and the season effect type `revealNext` (with `revealTickets` of the effect state).
+  Stored rulesets that still carry `rollover` or `announce` keep loading: the ruleset schema is a plain object and drops
+  unknown keys (`ruleset.test.ts`). No migration for `revealNext`, because nothing ever stored it: the defaults
+  (`defaults/common.ts`, `defaults/royaleShared.ts`) and the dev data (`dev/demoMatch.ts`) never held it (`git log -S` finds only
+  its type name in two client files); the preset editor offers no effect type (`presetFields.ts:9-10`, no `effect.type` entry in
+  `presetCatalogue.ts`), an edit is accepted only for a path the editor offers (`adminPresets.ts:109`) and a `count` can only be
+  edited where the effect already has one; no other route writes a preset document (`adminSettings.ts` only restores earlier
+  versions). A stored match snapshot may still carry `revealTickets: 0`; it is ignored.
 - Owner decision of 2026-12-25: the role rows `security_admin` and `moderator` are removed (migration 0029), only where no
   account holds them; this replaces the rule of docs/concepts/admin-area.md (f) that the rows stay.
 - Dead schema removed by migration 0029 (`chore/drop-dead-schema`): `matches.visibility`, `matches.aborted_reason`, the entry

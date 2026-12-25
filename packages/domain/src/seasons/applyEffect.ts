@@ -8,7 +8,7 @@
  *                 of instant points to credit (addPoints, harvest). Non-stacking: a
  *                 second multiplier/growth replaces the first and refreshes the
  *                 duration; a second shield refills the charges to the effect's count
- *                 (never adds). revealNext bumps a ticket counter the UI will consume.
+ *                 (never adds).
  * Depends on:     ./effectCatalog, ./effectState
  * Used by:        future match engine, ../index, ../match/evolveScoring, ../match/markResolver
  * Spec:           docs/spec/01-game-design.md §8.2
@@ -65,11 +65,6 @@ export function applyEffect(
       // Refresh, never stack: a second Winter refills the shield to its charges (01 §8.2).
       return {
         state: { ...state, shieldCharges: Math.max(state.shieldCharges, effect.charges) },
-        instantPoints: 0,
-      };
-    case 'revealNext':
-      return {
-        state: { ...state, revealTickets: state.revealTickets + effect.count },
         instantPoints: 0,
       };
   }

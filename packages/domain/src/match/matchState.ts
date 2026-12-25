@@ -131,7 +131,6 @@ export function initialPlayerState(
       growth: null,
       shieldCharges: 0,
       seasonsActivated: 0,
-      revealTickets: 0,
     },
     seasonCompleteFired: false,
     seasonCompleteRound: null,

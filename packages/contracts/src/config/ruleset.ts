@@ -109,13 +109,11 @@ const EffectSchema = z.discriminatedUnion('type', [
     rankMargin: z.number().int().min(0).max(50),
     charges: z.number().int().min(1).max(10),
   }),
-  z.object({ type: z.literal('revealNext'), count: z.number().int().min(1).max(50) }),
 ]);
 export type Effect = z.infer<typeof EffectSchema>;
 
 const SeasonSchema = z.object({
   effect: EffectSchema,
-  announce: z.boolean(),
 });
 const SeasonsSchema = z.object({
   spring: SeasonSchema,
@@ -168,7 +166,6 @@ const ScoringSchema = z.object({
 const JackpotSchema = z.object({
   base: z.number().int().min(0).max(100_000),
   growthPerRound: z.number().int().min(0).max(100_000),
-  rollover: z.boolean(),
 });
 
 const SeasonCompleteSchema = z.object({

@@ -22,7 +22,6 @@ export type Effect =
       readonly scope: 'row' | 'column' | 'card';
       readonly pointsPerMarked: number;
     }
-  | { readonly type: 'shield'; readonly rankMargin: number; readonly charges: number }
-  | { readonly type: 'revealNext'; readonly count: number };
+  | { readonly type: 'shield'; readonly rankMargin: number; readonly charges: number };
 
 export type EffectType = Effect['type'];
