@@ -247,8 +247,8 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   return { fastify, metrics, match, feed, live };
 }
 
-// The WebSocket gateway on the same server, closed with it.
-// The settings' part: origins, path, the meters, the socket caps and the trusted proxies.
+// The WebSocket gateway on the same server, closed with it; here the settings' part (origins,
+// path, the meters, the socket caps, the trusted proxies).
 function registerGateway(
   fastify: FastifyInstance,
   env: Env,
@@ -270,11 +270,11 @@ function registerGateway(
     metrics.socketsRefused.inc({ reason });
     if (log) fastify.log.warn({ reason, address }, 'game socket refused');
   });
-  const seen = new SeenLive(deps.pool, (message) => {
-    fastify.log.warn(message);
-  });
+  const warn = fastify.log.warn.bind(fastify.log);
+  const seen = new SeenLive(deps.pool, warn);
   const { io, steps } = attachGateway(fastify.server, {
     ...deps,
+    warn,
     sessionLengths: () => sessionLengthsOf(deps.technical()),
     allowedOrigins: allowedOrigins(env),
     path: `${env.SBR_BASE_PATH}ws`,

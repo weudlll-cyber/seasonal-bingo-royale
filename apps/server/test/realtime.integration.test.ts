@@ -43,6 +43,12 @@ describe('handshake (06 §2)', () => {
     expect(await kit.connected(kit.open(kit.player.cookie, 'https://evil.example'))).not.toBe('ok');
     expect(await kit.connected(kit.open(kit.player.cookie))).toBe('ok');
   });
+
+  it('takes a malformed cookie for no cookie and tells the client no more than a code (03-03)', async () => {
+    const name = kit.player.cookie.split('=')[0] ?? '';
+    // "%E0%A4%A" is a broken escape: decodeURIComponent threw "URI malformed" to the client.
+    expect(await kit.connected(kit.open(`${name}=%E0%A4%A`))).toBe('UNAUTHORIZED');
+  });
 });
 
 // player-1's card cell holding the latest drawn number, or -1.

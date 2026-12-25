@@ -48,6 +48,8 @@ export interface GatewayDeps {
   // The match store's per-match marks, let go with the rest when a match is released
   // (./matchRelease); none in tests that do not need it.
   readonly store?: { release(matchId: string): void };
+  // Where a handshake fault other than the four codes is logged (./gateway); none in tests.
+  readonly warn?: (message: string) => void;
   // Live steps an asynchronous match's players were sent count as seen (./seenLive, D54).
   readonly seen?: SeenLive;
   // The socket caps (./socketLimits) and the proxies whose X-Forwarded-For names the client
