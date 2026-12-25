@@ -8,12 +8,13 @@
  *                 once. GET /api/v1/admin/history?before=<id> (`admin.view`): every admin-area
  *                 change, newest first, 50 at a time, with who (`bySystem` when no account made
  *                 it), old and new values and comment.
- *                 POST …/history/:id/undo (`settings.edit`): undoes that settings change as a new
+ *                 POST …/history/:id/undo (`settings.edit`, and for the technical settings the rule
+ *                 of saving them: ./adminTechnical): undoes that settings change as a new
  *                 version (admin-area §6, §8 (k)); 404 for no such change, 409 when nothing is left
  *                 to undo or it would leave a preset invalid or a kind unpublished. Permissions
  *                 checked on the server; zod input; session limit and CSRF apply; audited.
  * Depends on:     fastify, zod, ../../admin/presets, ../../admin/settings, ../../db/pool,
- *                 ./matches (requirePermission)
+ *                 ./adminTechnical, ./routeAccess (requirePermission)
  * Used by:        ../app
  * Spec:           docs/concepts/admin-area.md §4 (Overview, History), §6, §8 (k), (p), §9 piece 2
  */
@@ -23,10 +24,13 @@ import { z } from 'zod';
 import { PRESET_PREFIX, type Presets } from '../../admin/presets.js';
 import type { SettingsStore } from '../../admin/settings.js';
 import type { DbPool } from '../../db/pool.js';
+import { authorizeTechnicalEdit, TECHNICAL_DOCUMENT } from './adminTechnical.js';
 import { requirePermission } from './routeAccess.js';
 
 export interface AdminSettingsDeps {
   readonly pool: DbPool;
+  // Website mode: the technical document's undo follows that mode's rule (./adminTechnical).
+  readonly website: boolean;
   readonly settings: SettingsStore;
   readonly presets: Presets;
   // Per document, what the environment gives the values a version leaves out (§8 (p)), so
@@ -135,6 +139,12 @@ async function undoChange(
   const target = row.rows[0] === undefined ? null : settingsTarget(row.rows[0]);
   if (target === null) return reply.status(404).send({ code: 'NOT_FOUND' });
   const { documentId } = target;
+  // A version is restored under the rule of saving that document (security finding 1, 2026-12-25).
+  if (
+    documentId === TECHNICAL_DOCUMENT &&
+    authorizeTechnicalEdit(request, reply, deps.website) === null
+  )
+    return reply;
   const version = await deps.settings.undo({
     documentId,
     undone: target.version,

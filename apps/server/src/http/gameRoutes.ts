@@ -151,6 +151,7 @@ function registerAdminArea(fastify: FastifyInstance, deps: GameRouteDeps): void 
     pool: deps.pool,
     settings: deps.settings,
     presets: deps.presets,
+    website: deps.env.SBR_AUTH_MODE === 'website',
     defaults: {
       features: {
         guests: deps.env.SBR_FEATURE_GUESTS,
