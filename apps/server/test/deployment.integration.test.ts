@@ -84,7 +84,7 @@ describe('the production build (09 §1)', () => {
       const answer = await prod.fastify.inject({
         method: method as 'GET' | 'POST' | 'DELETE',
         url: (url ?? '').replace(/:\w+/g, 'x'),
-        payload: method === 'GET' ? undefined : {},
+        ...(method === 'GET' ? {} : { payload: {} }),
       });
       expect([route, status(answer)]).toEqual([route, 404]);
     }
