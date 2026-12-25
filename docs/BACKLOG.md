@@ -78,9 +78,13 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
 - magic-numbers (23): 01-12, 01-18, 01-23, 02-26, 03-15, 04-10, 05-17, 06-03, 06-11, 07-18, 08-07, 11-01, 12-04, 13-09, 13-10,
   13-13, 14-09, 15-01, 15-10, 16-11, 16-12, 16-17, 17-12.
 - other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
-- security (7 open): 02-23, 02-24, 11-24, 13-15, 14-13, 15-14, 17-19.
+- security (6 open): 02-23, 02-24, 11-24, 13-15, 15-14, 17-19.
   Fixed on `chore/night-1226-security`: 03-13 (the account feed reads through the kit's `guardedFetch`, `localOrigins` = the
-  configured feed origin).
+  configured feed origin), 14-13 (the test database URL goes to the child in its environment).
+  Waiting for the owner: 02-23 (a socket-peer check instead of the X-Forwarded-For rule would change the documented rule of
+  spec 05 and 09), 02-24 (audit first would write entries for changes that then fail), 13-15 (a random preview secret would
+  break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 is information only; 17-19 has no
+  finding.
 - special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
   07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
 - stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
