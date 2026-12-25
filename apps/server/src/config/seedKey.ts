@@ -7,8 +7,8 @@
  *                 `SBR_RECOVERY_KEY` is what recovery codes are stored under (HMAC, K20; a key
  *                 of its own, so losing the seed key leaves the codes working). Both are 64 hex
  *                 characters and required — the server refuses to start without them; only
- *                 development (SBR_DEV=1) and the test suites derive fixed keys that protect
- *                 throw-away data.
+ *                 SBR_DEV=1 (development; the test suites set it) derives fixed keys that
+ *                 protect throw-away data. NODE_ENV=test alone does not.
  * Depends on:     ./env
  * Used by:        ../http/app, ../http/signIn, ../cli
  * Spec:           docs/spec/03-security-architecture.md §9; docs/spec/04-database-design.md §3.3;
@@ -18,12 +18,12 @@ import { createHash } from 'node:crypto';
 
 import type { Env } from './env.js';
 
-// The key from the env file, or the fixed one of development (SBR_DEV=1) and the test suites.
+// The key from the env file, or the fixed one of development (SBR_DEV=1; the test suites set it).
 function keyFrom(env: Env, name: 'SBR_SEED_KEY' | 'SBR_RECOVERY_KEY', fixed: string): Buffer {
   const value = env[name];
   if (value !== undefined) return Buffer.from(value, 'hex');
-  if (!env.SBR_DEV && env.NODE_ENV !== 'test') {
-    throw new Error(`${name} is required (only SBR_DEV=1 or tests use a fixed key)`);
+  if (!env.SBR_DEV) {
+    throw new Error(`${name} is required (only SBR_DEV=1 uses a fixed key)`);
   }
   return createHash('sha256').update(fixed).digest();
 }

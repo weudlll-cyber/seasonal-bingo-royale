@@ -4,8 +4,9 @@
  * @brief  Fail closed: production by default, development features only with SBR_DEV=1 on localhost.
  *
  * Responsibility: without NODE_ENV and SBR_DEV the settings say production and no
- *                 development features; SBR_DEV=1 is refused for a public address and
- *                 accepted for localhost; the seed key is required unless SBR_DEV=1 or tests;
+ *                 development features; SBR_DEV=1 is refused for a public address or a host
+ *                 beyond this machine and accepted for localhost; the seed key is required
+ *                 unless SBR_DEV=1 (NODE_ENV=test alone does not count);
  *                 the sign-in mode is local unless set, website mode needs its settings (D37);
  *                 empty mail settings (the installer's lines without mail) and a standalone
  *                 install's empty website lines count as unset (D60).
@@ -52,6 +53,15 @@ describe('the settings (audit S1)', () => {
     expect(seedKeyFrom(local)).toHaveLength(32);
     expect(recoveryKeyFrom(local)).toHaveLength(32);
     expect(recoveryKeyFrom(local).equals(seedKeyFrom(local))).toBe(false);
+  });
+
+  it('refuse SBR_DEV=1 beyond this machine; NODE_ENV=test alone has no fixed key (audit 01-21)', () => {
+    const open = { ...DB, SBR_DEV: '1', SBR_HOST: '0.0.0.0' };
+    expect(() => loadEnv(open)).toThrow(/SBR_DEV=1 is refused for SBR_HOST=0.0.0.0/);
+    expect(loadEnv({ ...DB, SBR_DEV: '1', SBR_HOST: '::1' }).SBR_DEV).toBe(true);
+    const test = loadEnv({ ...SITE, NODE_ENV: 'test' });
+    expect(() => seedKeyFrom(test)).toThrow(/SBR_SEED_KEY is required/);
+    expect(() => recoveryKeyFrom(test)).toThrow(/SBR_RECOVERY_KEY is required/);
   });
 });
 

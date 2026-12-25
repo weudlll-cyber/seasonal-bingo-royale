@@ -10,7 +10,8 @@
  *                 sign-in mode with the website's identity header names (D37; website mode
  *                 needs the public address and the trusted proxies).
  *                 Fail closed: NODE_ENV defaults to production and development features
- *                 need SBR_DEV=1, which is refused for a public (non-localhost) address;
+ *                 need SBR_DEV=1, which is refused for a public (non-localhost) address and for
+ *                 a SBR_HOST beyond this machine;
  *                 without SBR_DEV=1 the public address SBR_PUBLIC_URL is required.
  * Depends on:     zod
  * Used by:        ../main.ts, ../http/app.ts, ../cli, ./features, ./seedKey, ../index,
@@ -183,13 +184,19 @@ export function allowedOrigins(env: Env): readonly string[] {
   return DEV_ORIGINS;
 }
 
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
 // Development features on a public address would be an open door: refuse to start.
 function checkDevSafe(env: Env): Env {
   // A known seed makes every draw known in advance: development servers only.
   if (env.SBR_DEV_SEED !== undefined && !env.SBR_DEV) {
     throw new Error('SBR_DEV_SEED is a development setting: it needs SBR_DEV=1');
+  }
+  // The server must not listen beyond this machine while the development features are on.
+  if (env.SBR_DEV && !LOCAL_HOSTS.has(env.SBR_HOST)) {
+    throw new Error(
+      `SBR_DEV=1 is refused for SBR_HOST=${env.SBR_HOST}: development features listen on localhost only`,
+    );
   }
   if (env.SBR_DEV && env.SBR_PUBLIC_URL !== undefined) {
     const host = new URL(env.SBR_PUBLIC_URL).hostname;
