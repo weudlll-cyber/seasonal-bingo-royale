@@ -87,6 +87,41 @@ describe('the Technical section (admin-area §8 (c), (f))', () => {
     expect((await owner.post(PATH, { values: { loginIp: 1 } })).statusCode).toBe(400);
     expect((await owner.post(PATH, { values: { adminIdleMinutes: 1_000 } })).statusCode).toBe(400);
   });
+});
+
+describe('the History’s undo of a technical version (finding 1, 2026-12-25)', () => {
+  it('follows the rule of saving it: technical.edit and a recent second step', async () => {
+    expect((await owner.post(PATH, { values: { loginIp: 12 } })).statusCode).toBe(200);
+    const last = await h.pool.query<{ id: string }>(
+      "SELECT id FROM sbr.audit_log WHERE target_id LIKE 'technical@%' ORDER BY id DESC LIMIT 1",
+    );
+    const undo = `/api/v1/admin/history/${String(last.rows[0]?.id)}/undo`;
+    const loginIp = async () =>
+      (await owner.get(PATH))
+        .json<{ fields: { path: string; value: number }[] }>()
+        .fields.find((f) => f.path === 'loginIp')?.value;
+    // An Admin holds settings.edit, but not technical.edit: refused, nothing restored.
+    const refused = await admin.post(undo, {});
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json()).toEqual({ code: 'FORBIDDEN' });
+    expect(await loginIp()).toBe(12);
+    // The owner without a recent second step: refused as a save is.
+    await h.pool.query(
+      `UPDATE sbr.sessions SET last_2fa_at = now() - interval '11 minutes'
+        WHERE account_id = (SELECT id FROM sbr.accounts WHERE display_name = 'dev-owner')`,
+    );
+    const stale = await owner.post(undo, {});
+    expect(stale.statusCode).toBe(403);
+    expect(stale.json()).toEqual({ code: 'STEP_UP_REQUIRED' });
+    expect(await loginIp()).toBe(12);
+    // With a recent step the owner restores it.
+    await h.pool.query(
+      `UPDATE sbr.sessions SET last_2fa_at = now()
+        WHERE account_id = (SELECT id FROM sbr.accounts WHERE display_name = 'dev-owner')`,
+    );
+    expect((await owner.post(undo, {})).statusCode).toBe(200);
+    expect(await loginIp()).not.toBe(12);
+  });
 
   it('asks for the second step again after 10 minutes, and refuses a wrong code', async () => {
     await h.pool.query(

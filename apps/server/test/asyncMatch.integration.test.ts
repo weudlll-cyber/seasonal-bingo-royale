@@ -89,6 +89,16 @@ describe('creating an asynchronous match', () => {
   });
 });
 
+// The player's acknowledged seq in the match.
+async function seenSeqOf(matchId: string): Promise<number> {
+  const seen = await harness.pool.query<{ seq: string }>(
+    `SELECT last_seen_event_seq AS seq FROM sbr.match_entries
+      WHERE match_id = $1 AND account_id IS NOT NULL`,
+    [matchId],
+  );
+  return Number(seen.rows[0]?.seq);
+}
+
 describe('a day away (journey 2)', () => {
   it('summarises the draws and marks since the player last looked, once', async () => {
     const created = await host.post('/api/v1/matches', { ...asyncMatch, quietHours: null });
@@ -108,16 +118,31 @@ describe('a day away (journey 2)', () => {
     // 15-minute draws, the pause between rounds aside: about 96 in a day.
     expect(draws).toBeGreaterThan(90);
     const away = await player.get(`/api/v1/matches/${code}/away-summary`);
-    const summary = away.json<{ summary: Summary | null }>().summary;
+    const { summary, seq } = away.json<{ summary: Summary | null; seq: number }>();
     expect(summary?.draws).toBe(draws);
     expect(summary?.marks).toBeGreaterThan(0);
     expect(summary?.toSeq).toBe(log.length);
-    const seen = await harness.pool.query<{ seq: string }>(
-      `SELECT last_seen_event_seq AS seq FROM sbr.match_entries
-        WHERE match_id = $1 AND account_id IS NOT NULL`,
-      [id],
-    );
-    expect(Number(seen.rows[0]?.seq)).toBe(log.length);
+    const seenSeq = (): Promise<number> => seenSeqOf(id);
+    // Security finding 4 (2026-12-25): reading changes nothing, and the same read repeats.
+    expect(await seenSeq()).toBeLessThan(log.length);
+    const repeat = await player.get(`/api/v1/matches/${code}/away-summary`);
+    expect(repeat.json<{ summary: Summary | null }>().summary?.draws).toBe(draws);
+    // The acknowledgement is a POST with the CSRF check: without the token it is refused.
+    const url = `/api/v1/matches/${code}/away-summary/seen`;
+    const noToken = await harness.built.fastify.inject({
+      method: 'POST',
+      url,
+      payload: { seq },
+      headers: { cookie: player.cookie },
+    });
+    expect(noToken.statusCode).toBe(403);
+    expect(await seenSeq()).toBeLessThan(log.length);
+    expect((await player.post(url, { seq })).statusCode).toBe(204);
+    expect(await seenSeq()).toBe(log.length);
+    // Never past the match's current seq, never down.
+    expect((await player.post(url, { seq: log.length + 1000 })).statusCode).toBe(204);
+    expect((await player.post(url, { seq: 0 })).statusCode).toBe(204);
+    expect(await seenSeq()).toBe(log.length);
     const again = await player.get(`/api/v1/matches/${code}/away-summary`);
     expect(again.json<{ summary: Summary | null }>().summary).toBeNull();
     // The host plays not: no summary. A guest has to sign in.

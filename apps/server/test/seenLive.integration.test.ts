@@ -54,7 +54,12 @@ describe('steps watched live count as seen (D54)', () => {
     await engine.fillWithBots(id, 10);
     await engine.start(id, 0);
     // Opening the match: the away summary, then the live room.
-    expect((await kit.player.get(`/api/v1/matches/${code}/away-summary`)).statusCode).toBe(200);
+    const first = await kit.player.get(`/api/v1/matches/${code}/away-summary`);
+    expect(first.statusCode).toBe(200);
+    const seen0 = await kit.player.post(`/api/v1/matches/${code}/away-summary/seen`, {
+      seq: first.json<{ seq: number }>().seq,
+    });
+    expect(seen0.statusCode).toBe(204);
     const socket = kit.open(kit.player.cookie);
     expect(await kit.connected(socket)).toBe('ok');
     expect((await kit.send(socket, 'match.watch', { code })).ok).toBe(true);
@@ -67,7 +72,14 @@ describe('steps watched live count as seen (D54)', () => {
     await travel(code);
     expect(await newsOf(code)).toBe(true);
     const away = await kit.player.get(`/api/v1/matches/${code}/away-summary`);
-    expect(away.json<{ summary: { draws: number } | null }>().summary?.draws).toBeGreaterThan(0);
+    const body = away.json<{ summary: { draws: number } | null; seq: number }>();
+    expect(body.summary?.draws).toBeGreaterThan(0);
+    // The read changes nothing; the POST acknowledges.
+    expect(await newsOf(code)).toBe(true);
+    const seen = await kit.player.post(`/api/v1/matches/${code}/away-summary/seen`, {
+      seq: body.seq,
+    });
+    expect(seen.statusCode).toBe(204);
     expect(await newsOf(code)).toBe(false);
   }, 120_000);
 });

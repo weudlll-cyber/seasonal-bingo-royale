@@ -4,9 +4,9 @@
  * @brief  "While you were away" on top of an asynchronous match, with Dismiss (01 §11).
  *
  * Responsibility: fetch GET /matches/:code/away-summary when the screen opens and whenever
- *                 the page becomes visible again; when the page is hidden, fetch it once more
- *                 without showing it, which tells the server what the player has seen (the
- *                 fetch acknowledges, 05 §2.3). Show the server's summary in plain words —
+ *                 the page becomes visible again, then tell the server what the player has
+ *                 seen (POST …/away-summary/seen with the answer's seq, 05 §2.3); when the page
+ *                 is hidden, do the same once more without showing it. Show the server's summary in plain words —
  *                 numbers drawn, own marks, patterns, seasons, Season Complete, points, rank,
  *                 cuts survived or out, the end — until the player dismisses it. The server
  *                 computes every number; this file only words them.
@@ -68,12 +68,13 @@ export function useAwaySummary(code: string, wanted: boolean): AwayState {
   useEffect(() => {
     if (!wanted) return undefined;
     // Every answer that has a summary is shown, also one that arrives after a re-run of
-    // this effect (React's strict mode runs it twice): the fetch has acknowledged it, so
-    // the next fetch would have nothing.
+    // this effect (React's strict mode runs it twice): it is acknowledged at once (a POST,
+    // the read changes nothing), so the next fetch would have nothing.
     const look = (show: boolean): void => {
-      api<{ summary: Summary | null }>(`/matches/${code}/away-summary`)
-        .then((r) => {
+      api<{ summary: Summary | null; seq: number }>(`/matches/${code}/away-summary`)
+        .then(async (r) => {
           if (show && r.summary !== null) setSummary(r.summary);
+          await api(`/matches/${code}/away-summary/seen`, { method: 'POST', body: { seq: r.seq } });
         })
         .catch(() => undefined);
     };

@@ -6,7 +6,7 @@
 
 - **Socket.IO 4** over WebSocket only (`transports: ['websocket']`; long-polling fallback disabled to keep the security surface small — can be re-enabled by flag `realtime.allowPolling`).
 - One endpoint: `wss://<host>/ws`. Namespace `/play` for players/guests, `/admin` for the live admin dashboard.
-- Connection state recovery enabled (`maxDisconnectionDuration` 2 min): short drops replay missed packets automatically. Longer drops reload via `GET /matches/:code/state`.
+- Connection state recovery is off (2026-12-25): Socket.IO restores the old rooms and replays missed packets before the session middleware runs, so no room could be re-authorized first. Every reconnect is a new socket: the client watches again and reloads via `GET /matches/:code/state`.
 - Max payload 16 KiB per frame; ping interval 20 s, timeout 20 s.
 
 ## 2. Handshake and auth

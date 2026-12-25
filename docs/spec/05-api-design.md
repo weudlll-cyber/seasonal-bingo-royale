@@ -64,7 +64,8 @@ In `website` mode (D37) `/auth/register`, `/auth/login`, the password routes and
 | POST | `/matches/:code/join` | Join the lobby (no late join, D53) |
 | POST | `/matches/:code/leave` | Leave (before start: removed; after start: forfeit, stays placed by elimination order) |
 | GET | `/matches/:code/state` | Full state snapshot for the caller (own cards, standings top 50 + own row, current round, last draws, active effects). Used on load and after reconnect. |
-| GET | `/matches/:code/away-summary` | “While you were away” since the caller’s `last_seen_event_seq`; acknowledges on fetch |
+| GET | `/matches/:code/away-summary` | “While you were away” since the caller’s `last_seen_event_seq`; changes nothing |
+| POST | `/matches/:code/away-summary/seen` | `{ seq }`: acknowledges the events up to `seq` (at most the current one, never down); 204 |
 | GET | `/matches/:code/standings?cursor=` | Full standings |
 | GET | `/matches/:code/replay` | Event stream (public projection) of a finished match |
 | GET | `/matches/:code/verify` | Verification bundle (seed, ruleset document, card IDs, draw list) after finish |
@@ -83,7 +84,7 @@ The first draft serves these routes (base `/api/v1`, session cookie, `X-CSRF-Tok
 | GET | `/matches/:code` | — | anyone: the summary (`mode`, `youHost`, `minPlayers`, `tooFewAtStart`, `nextDrawAt`, `quietUntil` — when the quiet hours the match is in end, else null —, `lobbyClosesAt`, `settings.quietHours`, `settings.timeZone`, …) |
 | GET | `/matches/:code/state?since=` | — | anyone: the view the client folds; a viewer's own cards only; `since` gives a delta; during the pause after a royale round `view.recaps` holds that round's recap (D20, `RoundRecap` in `packages/contracts`), the same for every viewer ; since 2026-11-04 a screen fetches it only to load, after a (re)connect and on a gap: every step after that comes as live frames (06 §4, §8) |
 | POST | `/matches/:code/join` | `{}` | `match.join` |
-| GET | `/matches/:code/away-summary` | — | a player of the match: `{ summary }`, "While you were away" (`AwaySummary` in `packages/contracts`, 01 §11) over the events after the player's `last_seen_event_seq` (set to the join's seq on joining), then acknowledged: the seq moves up to the match's current one; `summary` is null for a realtime match, when nothing was drawn, cut or ended since, and for anyone not playing; a guest 401 |
+| GET | `/matches/:code/away-summary` | — | a player of the match: `{ summary }`, "While you were away" (`AwaySummary` in `packages/contracts`, 01 §11) over the events after the player's `last_seen_event_seq` (set to the join's seq on joining), and `seq`, the state's seq it covers; the read changes nothing, the player's seq moves only with `POST …/away-summary/seen { seq }` (204); `summary` is null for a realtime match, when nothing was drawn, cut or ended since, and for anyone not playing; a guest 401 |
 | POST | `/matches/:code/marks` | `{ cardIndex, cell }` | `match.join`: the tap without a socket |
 | POST | `/matches/:code/start` | `{}` | the match's host (`match.manage`, created it) |
 | POST | `/matches/:code/draw-next` | `{}` | the host |
