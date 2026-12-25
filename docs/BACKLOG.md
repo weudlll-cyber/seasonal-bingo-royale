@@ -86,10 +86,11 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
 - test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,
   16-21, 17-08, 17-09, 17-14.
-- two-mechanisms (27 open): 01-06, 01-11, 01-13, 01-26, 02-06, 02-10, 02-27, 02-32, 03-02, 03-04, 03-10, 03-17, 05-03,
-  05-05, 07-12, 08-10, 08-18, 09-15, 09-24, 10-04, 10-07, 12-06, 14-01, 15-08, 15-11, 15-13, 16-09.
+- two-mechanisms (26 open): 01-06, 01-11, 01-26, 02-06, 02-10, 02-27, 02-32, 03-02, 03-04, 03-10, 03-17, 05-03, 05-05,
+  07-12, 08-10, 08-18, 09-15, 09-24, 10-04, 10-07, 12-06, 14-01, 15-08, 15-11, 15-13, 16-09.
   Fixed on `chore/night-1226-two-mechanisms`: 01-10 (one `revokeAccountSessions` in auth/sessions.ts for the admin action,
-  the password reset, the website feed and the CLI reset).
+  the password reset, the website feed and the CLI reset); 01-13 (register, login and guest are marked by route config like
+  the other session starters; the path set is gone).
 - For the kit (14): 01-25, 03-21, 03-26, 04-07, 07-10, 08-09, 10-06, 10-18, 12-05, 12-12, 13-16, 14-08, 14-10, and the note
   "Known K10 confirmed (Bingo side)" of part 05 (it carries no number).
 - Live server runs v1.2.0 with the route-file gap (11-24, forged tester headers). Closed by the next regular release plus sbr

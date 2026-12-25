@@ -88,6 +88,9 @@ const loginBody = z.object({
 
 const LOGIN_FAILED = { code: 'LOGIN_FAILED', message: 'Invalid e-mail or password.' };
 
+// The routes that start a session: no CSRF token exists yet (../../auth/sessionPlugin).
+const STARTS_SESSION = { config: { sessionStarter: true } };
+
 export function registerAuthRoutes(app: FastifyInstance, deps: AuthDeps): void {
   const live = liveLimits(deps.technical);
   const limits = {
@@ -107,7 +110,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthDeps): void {
     return reply.status(204).send();
   });
   app.delete('/api/v1/me', async (request, reply) => deleteMe(request, reply, deps));
-  app.post('/api/v1/auth/guest', async (request, reply) => {
+  app.post('/api/v1/auth/guest', STARTS_SESSION, async (request, reply) => {
     if (!deps.features().guests) return reply.status(404).send({ code: 'NOT_FOUND' });
     if (!limits.guest.take(request.ip).allowed) return tooMany(reply);
     // Website mode: as long as a member's session from the website sign-in (the same lengths in
@@ -132,11 +135,11 @@ function registerLocalSignIn(
     readonly loginAccountIp: FailureBrake;
   },
 ): void {
-  app.post('/api/v1/auth/register', async (request, reply) => {
+  app.post('/api/v1/auth/register', STARTS_SESSION, async (request, reply) => {
     if (!limits.register.take(request.ip).allowed) return tooMany(reply);
     return register(request, reply, deps);
   });
-  app.post('/api/v1/auth/login', async (request, reply) => {
+  app.post('/api/v1/auth/login', STARTS_SESSION, async (request, reply) => {
     const parsed = loginBody.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send(LOGIN_FAILED);
     // The address, and the account at that address: each braked by wrong passwords only (K46).

@@ -23,7 +23,7 @@ async function server(): Promise<FastifyInstance> {
     { name: 'sbr_session', secure: false, path: '/' },
     { trustedProxies: ['127.0.0.1'] },
   );
-  app.post('/api/v1/auth/login', () => ({ ok: true }));
+  app.post('/api/v1/auth/login', { config: { sessionStarter: true } }, () => ({ ok: true }));
   app.get('/api/v1/thing', () => ({ ok: true }));
   return app;
 }
