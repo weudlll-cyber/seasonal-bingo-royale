@@ -91,10 +91,8 @@ describe('database bootstrap', () => {
       'game_admin',
       'guest',
       'load_check',
-      'moderator',
       'organizer',
       'player',
-      'security_admin',
       'super_admin',
     ]);
   });

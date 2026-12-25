@@ -78,10 +78,10 @@ Rules (enforced with `jose`):
 | `guest` | Watch, read chat. |
 | `player` | Play, chat, own profile. |
 | `organizer` | Create and run matches from published rulesets; moderate chat in own matches. |
-| `moderator` | Chat moderation everywhere, handle reports, mute/temp-mute; ban players from chat. |
 | `game_admin` | Edit rulesets, patterns, season effects, leaderboards, branding, notifications, feature flags. |
-| `security_admin` | Security settings, rate limits, integrations (OIDC/JWT issuers, embed allowlist), view audit log, account suspension. |
 | `super_admin` | Role assignment, 2FA policy, break-glass. Should be 1–2 people. |
+
+`security_admin` (folded into `super_admin`) and `moderator` (the game has no chat of its own, D55) are no longer roles of the catalogue: migration 0029 removed their rows unless an account held one; a role someone holds stays and still counts as an admin role for the session lengths (`auth/sessions.ts`).
 
 ### 5.2 Permissions
 
