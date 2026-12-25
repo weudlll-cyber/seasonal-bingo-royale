@@ -17,8 +17,8 @@
  *                 ../game/MatchScreen and ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §3a, §7, §13; docs/spec/15-implementation-plan.md WP-08
  */
-import { useLeastRows, useScrollHint } from '@seasonal/kit/react';
-import { useRef, type ReactElement } from 'react';
+import { useLeastRows } from '@seasonal/kit/react';
+import type { ReactElement } from 'react';
 
 import { CutScreen } from './CutScreen.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
@@ -103,15 +103,12 @@ export function PrizeList({
   view,
   least,
 }: PlaybackProps & { readonly least?: number | undefined }): ReactElement {
-  const rows = useRef<HTMLUListElement>(null);
-  useScrollHint(rows);
   const panel = useLeastRows(least);
   return (
     <section ref={panel} className="sk-panel sk-panel--bare prizes-panel">
       <h3>Prizes</h3>
       {/* It scrolls where the column is short: a named tab stop (WCAG 2.1.1). */}
       <ul
-        ref={rows}
         className="prize-rows sk-scroll-box"
         aria-label="Prizes"
         tabIndex={0}

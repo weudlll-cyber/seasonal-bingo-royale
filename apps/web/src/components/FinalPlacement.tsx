@@ -116,6 +116,10 @@ function WidePlacement({
     <>
       {/* The slot holds the floor of places, so the box inside is free to be cut to whole rows. */}
       <div ref={slot} className="final-slot">
+        {/* The heading stands above the list: it does not scroll with the rows. */}
+        <header className="sk-result-head">
+          <h3>Final placement</h3>
+        </header>
         <ScrollBox className="final-list" role="region" aria-label="Final placement" tabIndex={0}>
           <section
             className="sk-result"
@@ -127,9 +131,6 @@ function WidePlacement({
             data-sk-frame="none"
           >
             <div className="sk-result-first" data-testid="result-first">
-              <header className="sk-result-head">
-                <h3>Final placement</h3>
-              </header>
               <div className="sk-result-places">{children}</div>
             </div>
           </section>

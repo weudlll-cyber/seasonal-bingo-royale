@@ -12,8 +12,8 @@
  * Used by:        ../game/WaitingRoom, ../host/HostLobby
  * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
-import { useLeastRows, useScrollHint } from '@seasonal/kit/react';
-import { useCallback, useRef, type ReactElement, type ReactNode } from 'react';
+import { useLeastRows } from '@seasonal/kit/react';
+import type { ReactElement, ReactNode } from 'react';
 
 import './playerPills.css';
 
@@ -24,20 +24,7 @@ export function PlayerPills({
   readonly testId: string;
   readonly children: ReactNode;
 }): ReactElement {
-  const list = useRef<HTMLUListElement>(null);
-  useScrollHint(list);
   const floor = useLeastRows<HTMLUListElement>(1);
-  const attach = useCallback(
-    (el: HTMLUListElement) => {
-      list.current = el;
-      const unfloor = floor(el);
-      return () => {
-        unfloor?.();
-        list.current = null;
-      };
-    },
-    [floor],
-  );
   // A tab stop and a name, so a keyboard can scroll it (WCAG 2.1.1).
   return (
     <ul
@@ -45,7 +32,7 @@ export function PlayerPills({
       data-testid={testId}
       aria-label="Players"
       tabIndex={0}
-      ref={attach}
+      ref={floor}
     >
       {children}
     </ul>

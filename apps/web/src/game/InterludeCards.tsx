@@ -21,7 +21,6 @@
  * Spec:           docs/spec/01-game-design.md §7 (D20), §13
  */
 import type { RoundRecap } from '@sbr/contracts';
-import { useWholeItems } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { Podium } from '../components/Podium.js';
@@ -143,11 +142,9 @@ function CutNames({
   readonly me: string | null;
   readonly fitted: boolean;
 }): ReactElement {
-  const twoLines = useWholeItems<HTMLUListElement>({ lines: 2 });
   const more = cut.outCount - cut.out.length;
   return (
     <ul
-      ref={fitted ? twoLines : undefined}
       className="interlude-names"
       data-testid="recap-out"
       data-sk-more-rest={fitted ? more : undefined}
