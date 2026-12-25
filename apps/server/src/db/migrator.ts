@@ -4,7 +4,8 @@
  * @brief  SQL migration runner. Reads .sql files from migrations/, applies in order.
  *
  * Responsibility: apply pending migrations under a single transaction each, record the
- *                 result in sbr.schema_migrations (name + sha256 + applied_at). Reject a
+ *                 result in sbr.schema_migrations (name + sha256 + applied_at), all under one
+ *                 pg advisory lock so two runners never apply a file at once. Reject a
  *                 migration whose checksum no longer matches the recorded one — a published
  *                 migration file is immutable (10 §2, 04 §6). `unappliedMigrations` lists what
  *                 is not applied (or changed) for a server that may not migrate itself: in
@@ -28,7 +29,29 @@ interface MigrationFile {
   readonly sql: string;
 }
 
+// One fixed key ("SBRMIGRT" in ASCII) for the session lock below; no other code takes it.
+const MIGRATION_LOCK_KEY = '5999448145506292308';
+
+// Migrates under an advisory lock, so two servers (or `cli migrate` beside a starting server)
+// never apply the same file at once; the second waits and then finds nothing left to do. The
+// lock belongs to one connection, which is held until the work is done and the lock released.
 export async function migrate(pool: DbPool): Promise<readonly string[]> {
+  const holder = await pool.connect();
+  try {
+    await holder.query('SELECT pg_advisory_lock($1::bigint)', [MIGRATION_LOCK_KEY]);
+    return await migrateLocked(pool);
+  } finally {
+    try {
+      await holder.query('SELECT pg_advisory_unlock($1::bigint)', [MIGRATION_LOCK_KEY]);
+      holder.release();
+    } catch (error) {
+      // The connection ends with the error, and a lock never outlives its session.
+      holder.release(error instanceof Error ? error : new Error('advisory unlock failed'));
+    }
+  }
+}
+
+async function migrateLocked(pool: DbPool): Promise<readonly string[]> {
   await ensureMigrationsTable(pool);
   const files = listMigrations();
   const applied = await loadApplied(pool);
