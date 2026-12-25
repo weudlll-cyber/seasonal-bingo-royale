@@ -50,7 +50,7 @@ export function ForgotPassword(): ReactElement {
   const [email, setEmail] = useState('');
   const { done, error, busy, submit } = useSend(async () => {
     await api('/auth/password-reset', { method: 'POST', body: { email: email.trim() } });
-    return 'If an account uses this e-mail address, a link to choose a new password is on its way. It works for one hour.';
+    return 'If an account uses this e-mail address, a link to choose a new password is on its way. The e-mail says how long it works.';
   });
   return (
     <form className={ACCOUNT_FORM} onSubmit={submit} data-testid="forgot-form">
