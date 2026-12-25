@@ -39,7 +39,13 @@ export class SocketLimits {
   refuse(reason: Refusal, address: string): void {
     const last = this.logged.get(address) ?? 0;
     const log = Date.now() - last >= LOG_EVERY_MS;
-    if (log) this.logged.set(address, Date.now());
+    if (log) {
+      this.logged.set(address, Date.now());
+      // An address not logged for a minute would be logged again anyway: forget it.
+      for (const [other, at] of this.logged) {
+        if (Date.now() - at >= LOG_EVERY_MS) this.logged.delete(other);
+      }
+    }
     this.refused(reason, address, log);
   }
 

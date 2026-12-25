@@ -37,6 +37,18 @@ describe('plain-English labels', () => {
     expect(problemText('SOME_NEW_CODE')).toBe('Something went wrong — please try again.');
   });
 
+  it('has a plain sentence for every code the game paths send', () => {
+    for (const code of [
+      'PRESET_UNAVAILABLE',
+      'NOT_FOUND',
+      'TOO_MANY_ROOMS',
+      'NOT_WATCHING',
+      'TESTERS_ONLY',
+    ]) {
+      expect(problemText(code)).not.toBe('Something went wrong — please try again.');
+    }
+  });
+
   it("says why a start is refused under maintenance, with the operator's reason (D22)", () => {
     expect(problemText('MAINTENANCE', 'Update at 22:00')).toBe(
       'Maintenance is on — matches cannot start now. Update at 22:00',

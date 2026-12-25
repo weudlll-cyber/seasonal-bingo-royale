@@ -240,6 +240,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     cookieName: cookie.name,
     sessionEnds,
     views,
+    store: match.store,
     technical: loaded.technical,
     testersOnly,
   });
@@ -252,7 +253,10 @@ function registerGateway(
   fastify: FastifyInstance,
   env: Env,
   metrics: MetricsHandle,
-  deps: Pick<GatewayDeps, 'pool' | 'engine' | 'bus' | 'cookieName' | 'sessionEnds' | 'views'> & {
+  deps: Pick<
+    GatewayDeps,
+    'pool' | 'engine' | 'bus' | 'cookieName' | 'sessionEnds' | 'views' | 'store'
+  > & {
     readonly technical: LiveTechnical;
     readonly testersOnly: TestersOnlyState | null;
   },

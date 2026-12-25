@@ -20,9 +20,10 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { api } from '../shell/http.js';
+import { api, ApiError } from '../shell/http.js';
 import { mergeAnswer, type LiveAnswer } from '@sbr/contracts';
 
+import { problemText } from './labels.js';
 import { watchParams } from './liveView.js';
 import type { LiveState, MatchSummary } from './liveTypes.js';
 import { followInRoom, watchRoom } from './matchRoom.js';
@@ -60,7 +61,8 @@ export function useLiveMatch(code: string): {
           setLive(next);
           setError(null);
         } catch (e) {
-          setError(e instanceof Error ? e.message : 'Could not load the match');
+          // The plain sentence for the server's code, never "404 NOT_FOUND".
+          setError(e instanceof ApiError ? problemText(e.code) : 'Could not load the match');
         }
       });
     },

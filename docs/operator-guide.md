@@ -91,7 +91,7 @@ It asks for e-mail, display name (3–24 letters or digits) and a password of at
 ### Admin two-factor sign-in and password reset (standalone)
 
 - Every admin account signs in with a second step: the first sign-in shows a QR code for an authenticator app (any TOTP app) and then ten recovery codes, shown once; keep them safe. Later sign-ins ask for the app's code or one recovery code. An admin who lost both: `sudo sbr admin reset-2fa <display name>` (they set it up again at the next sign-in).
-- "Forgot password?" on the sign-in page sends a link by e-mail, valid one hour, through the SMTP settings the installer asked for. Without them the link is hidden and `sudo sbr status` says so; run the installer again with `--smtp-host …` to add them.
+- "Forgot password?" on the sign-in page sends a link by e-mail, valid for the time of the Technical setting (60 minutes unless changed), through the SMTP settings the installer asked for. Without them the link is hidden and `sudo sbr status` says so; run the installer again with `--smtp-host …` to add them.
 - League points no longer need a confirmed e-mail address (D59); `SBR_FEATURE_EMAIL_VERIFICATION=true` in `/etc/sbr/<env>.env` brings the requirement back.
 
 ## 5. Backups to your Windows PC
