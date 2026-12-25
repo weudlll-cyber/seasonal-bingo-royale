@@ -79,7 +79,9 @@ describe('password reset by e-mail (D60)', () => {
     expect([known.statusCode, unknown.statusCode]).toEqual([202, 202]);
     expect(known.body).toBe(unknown.body);
     // The mail goes out after the answer (audit 01-14): wait for it, then for a possible stray.
-    await vi.waitFor(() => expect(sent.filter((m) => m.to === email)).toHaveLength(1));
+    await vi.waitFor(() => {
+      expect(sent.filter((m) => m.to === email)).toHaveLength(1);
+    });
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(sent.filter((m) => m.to === email)).toHaveLength(1);
     expect(sent.filter((m) => m.to === 'nobody@example.com')).toHaveLength(0);
@@ -92,7 +94,9 @@ describe('password reset by e-mail (D60)', () => {
     expect((await signedIn(withMail, before)).signedIn).toBe(true);
     await post(withMail, '/auth/password-reset', { email });
     await post(withMail, '/auth/password-reset', { email });
-    await vi.waitFor(() => expect(sent.filter((m) => m.to === email)).toHaveLength(2));
+    await vi.waitFor(() => {
+      expect(sent.filter((m) => m.to === email)).toHaveLength(2);
+    });
     const [first, second] = sent.filter((m) => m.to === email).map((m) => tokenIn(m.text));
     const weak = await post(withMail, '/auth/password-reset/complete', {
       token: first,
@@ -112,8 +116,10 @@ describe('password reset by e-mail (D60)', () => {
     expect((await post(withMail, '/auth/login', { email, password: OLD })).statusCode).toBe(401);
     expect((await post(withMail, '/auth/login', { email, password: NEW })).statusCode).toBe(200);
   });
+});
 
-  it('answers before the mail is sent, whatever the mail server takes (audit 01-14)', async () => {
+describe('the answer comes first (audit 01-14)', () => {
+  it('answers before the mail is sent, whatever the mail server takes', async () => {
     const email = await account('patient');
     let release = (): void => undefined;
     const gate = new Promise<void>((resolve) => {
@@ -132,13 +138,17 @@ describe('password reset by e-mail (D60)', () => {
       expect(answer.statusCode).toBe(202);
       expect(late).toEqual([]);
       release();
-      await vi.waitFor(() => expect(late).toEqual([email]));
+      await vi.waitFor(() => {
+        expect(late).toEqual([email]);
+      });
     } finally {
       release();
       await app.fastify.close();
     }
   });
+});
 
+describe('the limits on password reset requests (D60)', () => {
   it('limits the requests per e-mail address', async () => {
     const email = await account('hammering');
     const codes: number[] = [];
