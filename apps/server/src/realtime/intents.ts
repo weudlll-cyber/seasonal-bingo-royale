@@ -8,9 +8,10 @@
  *                 10 intents a second, marks 4, draw.next 2 (03 §13). `INTENT_TYPES`: match.watch /
  *                 match.unwatch (at most 3 rooms), match.follow (a watcher picks the player its
  *                 frames follow, D24), mark, draw.next, round.next (D14, D21), draw.setMode
- *                 (creator with match.manage, D8); other `t` answers UNKNOWN_INTENT. Host intents
- *                 re-read the session (refreshSession): expired or revoked answers UNAUTHORIZED
- *                 (./gateway then closes the socket), a lost match.manage FORBIDDEN.
+ *                 (creator with match.manage, D8); other `t` answers UNKNOWN_INTENT. Every intent
+ *                 re-reads the session (refreshSession): expired or revoked answers UNAUTHORIZED
+ *                 (./gateway then closes the socket, so it leaves its rooms and gets no more
+ *                 frames), a lost permission FORBIDDEN.
  * Depends on:     zod, socket.io (types), @sbr/application, @seasonal/kit/server (RateLimiter),
  *                 ../auth/sessions,
  *                 ./gateway (types), ./matchCodes (types)
@@ -114,7 +115,21 @@ export async function handleIntent(ctx: IntentContext, raw: unknown): Promise<An
   }
 }
 
+// Every intent re-reads the session first (03 §3): one that expired or was revoked since the
+// connect answers UNAUTHORIZED (the gateway then closes the socket, which leaves its rooms);
+// a lost role or permission counts at once.
+async function renewSession(ctx: IntentContext): Promise<void> {
+  const session = await refreshSession(
+    ctx.deps.pool,
+    ctx.data.session.id,
+    ctx.deps.sessionLengths?.(),
+  );
+  if (session === null) throw new MatchError(SESSION_ENDED);
+  ctx.data.session = session;
+}
+
 async function dispatch(ctx: IntentContext, t: IntentType, data: unknown): Promise<Answer> {
+  await renewSession(ctx);
   switch (t) {
     case 'match.watch':
       return watch(ctx, codeData.parse(data).code);
@@ -195,17 +210,8 @@ async function mark(ctx: IntentContext, body: z.infer<typeof markData>): Promise
   return ok ? { ok: true } : { ok: false, code: 'MARK_REJECTED' };
 }
 
-// A host intent re-reads the session first (03 §3): one that expired or was revoked since
-// the connect answers UNAUTHORIZED (the gateway then closes the socket); a lost role or
-// permission counts at once.
+// The match a host intent acts on: the session was renewed with the intent (renewSession).
 async function hostedMatch(ctx: IntentContext, code: string): Promise<string> {
-  const session = await refreshSession(
-    ctx.deps.pool,
-    ctx.data.session.id,
-    ctx.deps.sessionLengths?.(),
-  );
-  if (session === null) throw new MatchError(SESSION_ENDED);
-  ctx.data.session = session;
   allowed(ctx, 'match.manage');
   const id = await matchId(ctx, code);
   const m = await ctx.deps.engine.runner.current(id);

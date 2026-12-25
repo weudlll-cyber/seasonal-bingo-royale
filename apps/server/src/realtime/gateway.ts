@@ -5,12 +5,13 @@
  *
  * Responsibility: `/ws` (base path), namespace `/play`, WebSocket only (06 §1). The handshake
  *                 checks Origin (audit-3 S4); the namespace needs a live cookie session (06 §2),
- *                 also on recovery, within the caps per address and session (./socketLimits).
+ *                 within the caps per address and session (./socketLimits).
  *                 Sockets join `session:<id>` and close when it ends (kit SessionEnds). Committed
  *                 events go out per step (./liveSteps): one `events` frame to room `match:<id>`
  *                 (public: no seed, no cards or draw order) and one `own` frame per socket; record
  *                 changes as `match`. `intent` goes to ./intents; a host intent on an ended session
- *                 is answered, then closed. Payloads max 16 KiB; recovery 2 min, then HTTP resync.
+ *                 is answered, then closed. Payloads max 16 KiB; no state recovery: a reconnect watches again and
+ *                 resyncs over HTTP.
  * Depends on:     socket.io, ../auth/sessions, ../match/eventBus (types), ../view/liveViews
  *                 (types), ./intents, ./inOrder, ./liveSteps, ./seenLive (types), @sbr/application,
  *                 @seasonal/kit/server (SessionEnds), ../db/pool, ../http/routes/matchViews,
@@ -55,8 +56,8 @@ export function attachGateway(
     maxHttpBufferSize: 16 * 1024,
     pingInterval: 20_000,
     pingTimeout: 20_000,
-    // A recovered connection runs the session check again (audit S4).
-    connectionStateRecovery: { maxDisconnectionDuration: 2 * 60_000, skipMiddlewares: false },
+    // No connection state recovery (2026-12-25): it restores rooms and replays packets before
+    // the session middleware runs. A reconnect watches again and loads over HTTP (06 §1).
   });
   const play = io.of('/play');
   // Every socket sits in the room of its session; an ended session closes them (06 §2.3).
