@@ -242,7 +242,7 @@ export const cutOutLine = (count: number): string =>
   `${String(count)} ${count === 1 ? 'player is' : 'players are'} out`;
 
 // The line's words with `{n}` for the count, as the kit's whole-items part writes them.
-export const MORE_LINE = 'and {n} more';
+const MORE_LINE = 'and {n} more';
 export const moreLine = (count: number): string => MORE_LINE.replace('{n}', String(count));
 
 // A counted unit for n: "1 day", "2 days", "1 try", "1 match"; abbreviations ("s", "min",

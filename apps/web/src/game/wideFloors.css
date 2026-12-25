@@ -6,7 +6,8 @@
  * Responsibility: how the wide screens' scrolling lists take their room. Their row floors are the
  *                 kit's least rows (kit v0.65.0): 3 of the standings (../components/Standings), 7
  *                 of a result's places (../components/FinalPlacement), the prizes of a classic
- *                 result (../components/Playback). The fit counts them: a column shrinks the screen
+ *                 result (../components/Playback), 2 lines of the recap's cut names (./InterludeCards).
+ *                 The fit counts them: a column shrinks the screen
  *                 before it hides a row of a floor, and never grows it over one.
  * Depends on:     ./wideBase.css (the columns), the kit's fit
  * Used by:        ./wide.css
@@ -54,4 +55,26 @@
   align-content: start;
   min-width: min-content;
   overflow-y: auto;
+}
+
+/* The recap beside the watched cards takes the column's room and gives it back: where the cut's names
+   are more than the room holds, their box scrolls (two lines of them kept, ../game/InterludeCards) and
+   the dots and buttons under the card stay in sight, as the fit shrinks the screen before it hides a
+   line of the floor. Every part on the way down is a column that may be shorter than its content. */
+.wide-col > .interlude--compact {
+  flex: 0 1 auto;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.interlude--compact .interlude-cards {
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.interlude--compact .interlude-card[data-current='true'],
+.interlude--compact .interlude-card[data-current='true'] .sbr-stack {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }

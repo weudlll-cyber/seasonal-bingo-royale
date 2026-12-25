@@ -10,7 +10,7 @@
  *                 (./RecentEvents), draw ticker, the owner's cards and status, standings,
  *                 final placement. State lives in ../quicktest/Simulation,
  *                 the view-model in ../playback.ts.
- * Depends on:     react, @seasonal/kit/react (useScrollHint), ./CutScreen, ../game/Interlude, ../game/interludePlan (types),
+ * Depends on:     react, @seasonal/kit/react (useLeastRows), ./CutScreen, ../game/Interlude, ../game/interludePlan (types),
  *                 ./DrawTicker, ./FinalPlacement, ./OwnerArea, ./RecentEvents, ./Standings,
  *                 ../game/labels, ../playback, ../types, ./results.css
  * Used by:        ../quicktest/Simulation, ./FinalPlacement; PrizeList also by the live screens

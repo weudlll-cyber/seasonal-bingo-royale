@@ -8,7 +8,7 @@
  *                 more than fits it scrolls with the kit's "More below" sign, a half row of pills under
  *                 it allowed, never under one row of them (useLeastRows). A ranked
  *                 list in the scroll rule of 2026-12-10: the only thing on these screens that may scroll.
- * Depends on:     react, @seasonal/kit/react (useLeastRows, useScrollHint)
+ * Depends on:     react, @seasonal/kit/react (useLeastRows)
  * Used by:        ../game/WaitingRoom, ../host/HostLobby
  * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
