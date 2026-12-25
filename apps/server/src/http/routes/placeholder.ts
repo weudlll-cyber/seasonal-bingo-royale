@@ -4,7 +4,8 @@
  * @brief  Placeholder lobby HTML page served while the real client bundles are empty.
  *
  * Responsibility: answer GET / with a minimal page the owner can open in the browser
- *                 after `pnpm dev`. In development the dev badge "Bingo · dev · <port>"
+ *                 after `pnpm dev`. It is served only when SBR_WEB_DIR is unset; the image
+ *                 always sets it, so production never shows this page. In development the dev badge "Bingo · dev · <port>"
  *                 is embedded (08 §1.1); in production the badge is left out.
  * Depends on:     fastify
  * Used by:        ../app.ts
@@ -49,7 +50,7 @@ function renderPage(options: PlaceholderOptions): string {
   <main>
     <section class="card">
       <h1>Seasonal Bingo Royale</h1>
-      <p>Server is up. The player client (WP-08) is not wired in yet.</p>
+      <p>Server is up. It serves no built client here: in development the client runs on its own address (Vite).</p>
       <p><a style="color:#04aaf7" href="/healthz">/healthz</a> &middot;
          <a style="color:#04aaf7" href="/readyz">/readyz</a> &middot;
          <a style="color:#04aaf7" href="/metrics">/metrics</a></p>
