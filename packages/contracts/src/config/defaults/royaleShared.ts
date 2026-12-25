@@ -55,6 +55,6 @@ export const ROYALE_STAGES = Object.freeze([
   },
 ]);
 
-export const ROYALE_JACKPOT = Object.freeze({ base: 1_000, growthPerRound: 250, rollover: false });
+export const ROYALE_JACKPOT = Object.freeze({ base: 1_000, growthPerRound: 250 });
 
 export const ROYALE_SEASON_COMPLETE = Object.freeze({ points: 300, effect: { type: 'none' } });

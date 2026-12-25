@@ -28,7 +28,7 @@ export type MissedNumbers =
 // Season order: spring, summer, autumn, winter (classicSeasons symbols 101–104, 04 §3.4).
 export const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'] as const;
 export type Season = (typeof SEASON_NAMES)[number];
-export type EffectKind = 'multiplier' | 'growth' | 'harvest' | 'shield' | 'revealNext';
+export type EffectKind = 'multiplier' | 'growth' | 'harvest' | 'shield';
 
 export type Cell =
   | { readonly kind: 'number'; readonly value: number }

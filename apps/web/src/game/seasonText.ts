@@ -30,7 +30,6 @@ const EFFECT_WORD: Readonly<Record<Effect['type'], string>> = {
   growth: 'growth',
   harvest: 'harvest',
   shield: 'shield',
-  revealNext: 'preview',
 };
 
 function effectTitle(season: Season, effect: Effect): string {
@@ -98,7 +97,7 @@ export const seasonCompleteNote = (points: number): string =>
 
 // What a season does once collected, before the match starts (the waiting room's overview): the
 // status panel's words for the effect (the shared parts above) with the effect's whole length or its
-// charges from the match's frozen ruleset, and no "left". Harvest, bonus and preview have no status
+// charges from the match's frozen ruleset, and no "left". Harvest and bonus have no status
 // sentence, so they get their own here, in the same words.
 export function seasonOverviewLine(season: Season, effect: Effect): string {
   switch (effect.type) {
@@ -112,8 +111,6 @@ export function seasonOverviewLine(season: Season, effect: Effect): string {
       return `${effectTitle(season, effect)}: +${String(effect.pointsPerMarked)} points for each marked cell in your ${effect.scope}`;
     case 'addPoints':
       return `${effectTitle(season, effect)}: +${String(effect.points)} points`;
-    case 'revealNext':
-      return `${effectTitle(season, effect)}: shows you the next ${String(effect.count)} ${effect.count === 1 ? 'number' : 'numbers'}`;
     case 'none':
       return `${seasonName(season)}: no effect of its own, it counts towards Season Complete`;
   }

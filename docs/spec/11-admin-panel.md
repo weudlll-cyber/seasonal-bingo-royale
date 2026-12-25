@@ -44,8 +44,8 @@ Live tiles: players online, running matches (realtime/async), draws/min, error r
   - *Stages*: visual stage editor — add/remove/reorder stages, per stage: kind, rounds, round-end condition, cut rule, score carry, stage multiplier. Live preview of field sizes for 20/50/100/200 starters.
   - *Scoring*: base points table, first-to-pattern bonus.
   - *Patterns*: choose active patterns per stage from the pattern library.
-  - *Seasons*: four cards (Spring/Summer/Autumn/Winter) with icon, colour, effect type dropdown (catalog from [01-game-design.md](01-game-design.md) §8.2) and its parameter fields; announcement on/off.
-  - *Season Complete & Jackpot*: points, optional effect, jackpot base/growth/rollover.
+  - *Seasons*: four cards (Spring/Summer/Autumn/Winter) with icon, colour, effect type dropdown (catalog from [01-game-design.md](01-game-design.md) §8.2) and its parameter fields.
+  - *Season Complete & Jackpot*: points, optional effect, jackpot base/growth.
 - **Validate** checks cross-field rules (e.g. at least one stage of kind `final`; final win condition reachable; speed window shorter than draw interval).
 - **Simulator** runs the selected draft against bots and shows the KPI panel from [05-api-design.md](05-api-design.md) §3.1 side by side with the currently published version.
 - **Publish** makes the version available for new matches; running matches are unaffected (stated in the dialog).

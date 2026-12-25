@@ -72,7 +72,7 @@ Planned message set; the first draft sends the committed events as `events` fram
 | `draw.modeChanged` | match | `{ mode, intervalMs? }` after `draw.setMode`; `auto` resumes with the next draw due one interval after the change |
 | `mark.confirmed` | player | `{ cardId, cell, points, speedBonus }` |
 | `score.update` | player | own score, rank, effects |
-| `season.activated` | player (+ match announcement if configured) | season, effect summary |
+| `season.activated` | player | season, effect summary |
 | `season.complete` | match | display name, points (announcement) |
 | `pattern.completed` | player; first-in-round goes to match | pattern id, points |
 | `standings.delta` | match | changed ranks only (top 50 + changed rows), max 2 per second |

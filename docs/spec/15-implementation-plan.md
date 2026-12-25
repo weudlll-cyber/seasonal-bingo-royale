@@ -40,7 +40,7 @@ Spec: 01 §3a, §4–§5, §9. DRBG (HMAC-SHA256 counter), card generation per g
 Accept: property invariants 1–3, 11, 13–14 (12 §3). Owner sees: —
 
 **WP-06 Domain: scoring and seasons**
-Spec: 01 §6, §8.1–§8.3. Base points, speed bonus, pattern scoring, effect catalog (`addPoints`, `multiplier`, `growth`, `harvest`, `shield`, `revealNext`), Season Complete.
+Spec: 01 §6, §8.1–§8.3. Base points, speed bonus, pattern scoring, effect catalog (`addPoints`, `multiplier`, `growth`, `harvest`, `shield`), Season Complete.
 Accept: invariants 4–6, 9; table tests for each effect. Owner sees: —
 
 **WP-07 Domain: royale structure and classic round flow**

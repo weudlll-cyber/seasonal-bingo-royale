@@ -48,7 +48,7 @@ export function demoRuleset(): { readonly name: string; readonly ruleset: Rulese
     ...royaleRealtimeDefault,
     seasons: {
       ...royaleRealtimeDefault.seasons,
-      winter: { effect: { type: 'shield', rankMargin: 30, charges: 1 }, announce: true },
+      winter: { effect: { type: 'shield', rankMargin: 30, charges: 1 } },
     },
     stages: [
       {

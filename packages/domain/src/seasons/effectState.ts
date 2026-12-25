@@ -35,8 +35,6 @@ export interface EffectState {
   readonly growth: GrowthState | null;
   readonly shieldCharges: number;
   readonly seasonsActivated: SeasonsBitmask;
-  // Count of pending "reveal next" tickets a UI will consume to show not-on-card numbers.
-  readonly revealTickets: number;
 }
 
 export const INITIAL_EFFECT_STATE: EffectState = Object.freeze({
@@ -44,7 +42,6 @@ export const INITIAL_EFFECT_STATE: EffectState = Object.freeze({
   growth: null,
   shieldCharges: 0,
   seasonsActivated: 0,
-  revealTickets: 0,
 });
 
 const SEASON_BIT: Readonly<Record<SeasonName, number>> = Object.freeze({

@@ -21,22 +21,10 @@ export const DEFAULT_SCORING = Object.freeze({
 });
 
 export const DEFAULT_SEASONS = Object.freeze({
-  spring: {
-    effect: { type: 'growth', pointsPerMark: 2, durationDraws: 10 } satisfies Effect,
-    announce: true,
-  },
-  summer: {
-    effect: { type: 'multiplier', factor: 1.5, durationDraws: 8 } satisfies Effect,
-    announce: true,
-  },
-  autumn: {
-    effect: { type: 'harvest', scope: 'row', pointsPerMarked: 15 } satisfies Effect,
-    announce: true,
-  },
-  winter: {
-    effect: { type: 'shield', rankMargin: 3, charges: 1 } satisfies Effect,
-    announce: true,
-  },
+  spring: { effect: { type: 'growth', pointsPerMark: 2, durationDraws: 10 } satisfies Effect },
+  summer: { effect: { type: 'multiplier', factor: 1.5, durationDraws: 8 } satisfies Effect },
+  autumn: { effect: { type: 'harvest', scope: 'row', pointsPerMarked: 15 } satisfies Effect },
+  winter: { effect: { type: 'shield', rankMargin: 3, charges: 1 } satisfies Effect },
 });
 
 export const DEFAULT_GENERAL = Object.freeze({
