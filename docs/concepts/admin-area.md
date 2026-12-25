@@ -117,7 +117,7 @@ Values the inventory marks **server only** (ports, database, secrets, domain, re
 - **(c) Technical values** (session length, rate limits, socket caps): in the admin area, a separate Technical section with a warning and hard min/max.
 - **(d) When building starts:** before the move to the VPS.
 - **(e) Technical section in website mode,** where nobody is `super_admin` (D41): shown to website admins, with the same warning.
-- **(f) `security_admin` and `moderator`:** `security_admin` is folded into `super_admin`; `moderator` stays dormant (no chat, D55). Migration 0029 removed both role rows unless an account held one.
+- **(f) `security_admin` and `moderator`:** `security_admin` is folded into `super_admin`; `moderator` stays dormant (no chat, D55). Owner decision of 2026-12-25 (replacing the earlier rule that the rows stay): migration 0029 removes both role rows, only where no account holds one.
 - **(g) Presets for the Organizer:** the Organizer picks a preset and adjusts only title, start, size, speed (and "More").
 - **(h) Speed in words:** relaxed / normal / quick, three intervals the preset defines.
 - **(i) Client screen values** (banner durations, refresh intervals, list sizes): in "Screens and texts", applied at the players' next page load.

@@ -5,6 +5,8 @@ The owner's decisions that are still in force, newest first. Settled ones move t
 
 ## 2026-12-25
 
+- Owner decision of 2026-12-25: the role rows `security_admin` and `moderator` are removed (migration 0029), only where no
+  account holds them; this replaces the rule of docs/concepts/admin-area.md (f) that the rows stay.
 - Dead schema removed by migration 0029 (`chore/drop-dead-schema`): `matches.visibility`, `matches.aborted_reason`, the entry
   states `left` and `kicked` (rows in them become `eliminated`) and the role rows `security_admin` and `moderator`, each only
   while no account holds it (`ADMIN_ROLES` in `auth/sessions.ts` stays for a holder). No account is touched. The settings
