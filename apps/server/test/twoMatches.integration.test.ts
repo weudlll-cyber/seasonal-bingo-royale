@@ -168,8 +168,7 @@ describe('one player in an asynchronous and a realtime match at once (D39)', () 
     ).filter((e) => e.event.type === 'drawMade').length;
     expect(missed).toBeGreaterThan(50);
     const away = await kit.player.get(`/api/v1/matches/${slow.code}/away-summary`);
-    expect(away.json<{ summary: { draws: number } | null }>().summary?.draws).toBe(missed);
-    // The realtime match goes on: another tap is accepted there.
+    expect(away.json<{ summary: { draws: number } | null }>().summary?.draws).toBe(missed); // The realtime match goes on: another tap is accepted there.
     expect(await tapNextOwnNumber(liveTab.socket, live.code, live.id)).toBe(true);
   }, 180_000);
 });

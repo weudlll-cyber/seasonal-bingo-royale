@@ -170,6 +170,13 @@ const ROUTES: readonly RouteCase[] = [
   // The Organizer's presets (admin-area §3): whoever may start a match.
   START_PRESETS,
   { method: 'POST', path: '/api/v1/matches/:code/join', body: {}, allow: ACCOUNTS },
+  // A player's own acknowledgement; for any other account it changes nothing.
+  {
+    method: 'POST',
+    path: '/api/v1/matches/:code/away-summary/seen',
+    body: { seq: 0 },
+    allow: ACCOUNTS,
+  },
   {
     method: 'POST',
     path: '/api/v1/matches/:code/marks',

@@ -118,7 +118,7 @@ export function serveMatch(
   const answer = (url: string): unknown => {
     if (url.endsWith('/session')) return sessionAt();
     if (url.endsWith('/matches')) return { matches: [match], mine };
-    if (url.endsWith('/away-summary')) return { summary: away };
+    if (url.endsWith('/away-summary')) return { summary: away, seq: 0 };
     if (url.endsWith('/presets')) return { presets: START_PRESETS };
     return { match, seq: 0, since: 0, me: 'owner-01', view };
   };

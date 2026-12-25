@@ -181,13 +181,20 @@ describe('the "new" marker in my matches (D54)', () => {
     const engine = harness.built.match.engine;
     await engine.fillWithBots(slow.id, 10);
     await engine.start(slow.id, 0);
-    // Opening the match fetches the away summary, which acknowledges what is there.
-    expect((await player.get(`/api/v1/matches/${slow.code}/away-summary`)).statusCode).toBe(200);
+    // Opening the match fetches the away summary and acknowledges what is there (a POST).
+    const seeAll = async (): Promise<void> => {
+      const look = await player.get(`/api/v1/matches/${slow.code}/away-summary`);
+      expect(look.statusCode).toBe(200);
+      const { seq } = look.json<{ seq: number }>();
+      const seen = await player.post(`/api/v1/matches/${slow.code}/away-summary/seen`, { seq });
+      expect(seen.statusCode).toBe(204);
+    };
+    await seeAll();
     expect(await newsOf(slow.code)).toBe(false);
     const travel = await host.post('/api/v1/dev/time-travel', { code: slow.code, ms: DAY });
     expect(travel.statusCode).toBe(200);
     expect(await newsOf(slow.code)).toBe(true);
-    expect((await player.get(`/api/v1/matches/${slow.code}/away-summary`)).statusCode).toBe(200);
+    await seeAll();
     expect(await newsOf(slow.code)).toBe(false);
     // A realtime match never carries the marker.
     expect(await newsOf(live.code)).toBe(false);

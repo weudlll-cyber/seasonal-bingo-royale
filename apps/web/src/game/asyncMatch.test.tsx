@@ -171,14 +171,19 @@ describe('the away summary in words', () => {
 });
 
 describe('the away summary under strict mode', () => {
-  it('shows the first answer although the effect ran twice (the fetch acknowledges)', async () => {
+  it('shows the first answer although the effect ran twice (a POST acknowledges)', async () => {
     let calls = 0;
+    const acknowledged: unknown[] = [];
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => {
+      vi.fn((url: string, init?: RequestInit) => {
+        if (url.endsWith('/away-summary/seen')) {
+          acknowledged.push(JSON.parse((init?.body ?? 'null') as string));
+          return Promise.resolve(new Response(null, { status: 204 }));
+        }
         calls += 1;
         const summary = calls === 1 ? away : null;
-        return Promise.resolve(new Response(JSON.stringify({ summary })));
+        return Promise.resolve(new Response(JSON.stringify({ summary, seq: 7 })));
       }),
     );
     render(
@@ -190,6 +195,7 @@ describe('the away summary under strict mode', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(calls).toBe(2);
+    expect(acknowledged).toEqual([{ seq: 7 }, { seq: 7 }]);
     expect(screen.getByTestId('away-summary').getAttribute('data-draws')).toBe('61');
   });
 });
