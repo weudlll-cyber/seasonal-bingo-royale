@@ -9,7 +9,7 @@
 #                 the group sbr-backup. rsync writes each file under a temporary name and
 #                 renames it when complete, so a cut-off copy never counts; no backup on the
 #                 server yet is a plain message. The files stay age-encrypted; only the
-#                 operator's age key opens them. Windows: ops/pull-backups.ps1.
+#                 operator's age key opens them. Windows: ops/kit/pull-backups.ps1.
 # Spec:           docs/spec/09-deployment-architecture.md §6, §9; docs/operator-guide.md
 #
 # Usage: ops/pull-backups.sh <user@server> [prod|staging] [target folder]
