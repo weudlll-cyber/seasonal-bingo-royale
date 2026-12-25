@@ -161,8 +161,8 @@
   font-size: var(--sk-fit-font-size-small);
 }
 
-/* The pinned copy of the own place stands beside the result, not in it, and is as high as the rows. */
-.wide :is(.sk-result, [data-sk-own-pin]) .rank-row {
+/* The result's rows are as high as the list's rows. */
+.wide .sk-result .rank-row {
   min-height: max(var(--sk-floor-row), var(--sk-space-3));
   padding-block: 0;
 }

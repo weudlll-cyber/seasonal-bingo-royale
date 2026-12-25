@@ -42,7 +42,6 @@ describe('ranked rows', () => {
       'standing-bot-03',
       'Out of the match',
       'standing-owner-01',
-      'own-row-pinned',
     ]);
     const out = screen.getByTestId('standing-owner-01');
     expect(out.className).toContain('is-out');
@@ -50,13 +49,12 @@ describe('ranked rows', () => {
     expect(within(out).getAllByRole('img')).toHaveLength(4);
   });
 
-  it('pins a copy of the own place under the wide final list', () => {
+  it('marks the own place once in the wide final list, which the kit holds, and builds no copy', () => {
     const result = royaleFixture();
     const view = playbackAt(result, result.events.length);
     render(<FinalPlacement result={result} view={view} wide />);
-    const pin = screen.getByTestId('final-own-pin').closest('[data-sk-own-pin="bottom"]');
-    expect(pin?.parentElement?.className).toContain('final-list');
-    expect(document.querySelectorAll('.final-list [data-sk-own]').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.final-list [data-sk-own]')).toHaveLength(1);
+    expect(document.querySelector('[data-sk-own-pin]')).toBeNull();
   });
 
   it('lists every place as a row, a medal before places 1–3, no repeated own-place line', () => {

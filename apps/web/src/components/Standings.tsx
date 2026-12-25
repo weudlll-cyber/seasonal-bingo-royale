@@ -5,8 +5,8 @@
  *
  * Responsibility: the current ranking (players still in first, ./standingsOrder) as rows: rank,
  *                 name, season icons (royale), points; the owner's row highlighted and, while the
- *                 scrolling list has it out of view, pinned at the list's foot (a copy the kit's
- *                 scroll box shows, `data-sk-own-pin`); eliminated dimmed
+ *                 scrolling list has it out of view, held at the list's edge (the kit holds the row
+ *                 itself, `data-sk-own`; no copy of it); eliminated dimmed
  *                 with "out". Royale groups: "Still in" and "Out of the match"; in the final "In
  *                 the final" and "Out of the match", each out row with the cut and points then
  *                 (from the server); order and rule as 01 §7.5. The list scrolls on its own: a
@@ -59,18 +59,16 @@ export function Standings(props: StandingsProps): ReactElement {
   const rows = useScreens().standingsRows;
   const shown = view.standings.filter((p, i) => i < rows || p.isOwner);
   const firstOut = shown.findIndex((p) => p.eliminated);
-  const own = shown.find((p) => p.isOwner);
   const panel = useLeastRows(LEAST_ROWS);
-  const row = (player: PlayerView, pin = false) => (
+  const row = (player: PlayerView) => (
     <PlayerRow
-      key={pin ? 'pin' : player.accountId}
+      key={player.accountId}
       rank={view.standings.indexOf(player) + 1}
       player={player}
       showSeasons={royale}
       outNote={final}
       onFollow={onFollow}
       href={profileHref?.(player.accountId) ?? null}
-      pinned={pin}
       moved={showMoves ? moved.has(player.accountId) : undefined}
     />
   );
@@ -98,9 +96,6 @@ export function Standings(props: StandingsProps): ReactElement {
           i === firstOut ? <GroupLabel key="out" text="Out of the match" divider /> : null,
           row(player),
         ])}
-        {/* The viewer's row again, which the kit pins at the foot only while the list has the row
-            itself out of view. */}
-        {own === undefined ? null : row(own, true)}
       </ScrollBox>
     </section>
   );
@@ -127,31 +122,17 @@ interface RowProps {
   readonly outNote: boolean;
   readonly onFollow: StandingsProps['onFollow'];
   readonly href: string | null;
-  // The copy of the viewer's row, pinned at the list's foot.
-  readonly pinned: boolean;
   readonly moved: boolean | undefined;
 }
 
 // The row's note and whether it already says "out": in the final an out row names its cut and
-// points; in the pinned copy that stays on one line (the small "out" badge and the points,
-// the long text as the row's tooltip and for screen readers; owner decision of 2026-12-06, evening).
+// points.
 function rowNote(
   player: PlayerView,
   noted: boolean,
-  pinned: boolean,
 ): { readonly note: ReactNode; readonly outNoted: boolean } {
   const points = player.outPoints ?? player.points;
   const long = `out in cut ${String(player.eliminatedCut)} · ${String(points)} pts`;
-  if (noted && pinned) {
-    return {
-      note: (
-        <span title={long}>
-          {String(points)} pts<span className="sbr-visually-hidden">, {long}</span>
-        </span>
-      ),
-      outNoted: false,
-    };
-  }
   if (noted) return { note: long, outNoted: true };
   return {
     note: (
@@ -165,11 +146,7 @@ function rowNote(
 
 function PlayerRow(props: RowProps): ReactElement {
   const { rank, player, showSeasons, outNote, onFollow } = props;
-  const { note, outNoted } = rowNote(
-    player,
-    outNote && player.eliminatedCut !== null,
-    props.pinned,
-  );
+  const { note, outNoted } = rowNote(player, outNote && player.eliminatedCut !== null);
   return (
     <RankRow
       rank={rank}
@@ -189,8 +166,7 @@ function PlayerRow(props: RowProps): ReactElement {
             }
       }
       attrs={{
-        'data-testid': props.pinned ? 'own-row-pinned' : `standing-${player.accountId}`,
-        ...(props.pinned ? { 'data-sk-own-pin': 'bottom' } : {}),
+        'data-testid': `standing-${player.accountId}`,
         'data-points': player.points,
         'data-seasons': player.seasonsActivated,
         'data-eliminated': player.eliminated ? 'true' : 'false',

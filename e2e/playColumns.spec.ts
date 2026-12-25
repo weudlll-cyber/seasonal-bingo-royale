@@ -13,7 +13,7 @@
  *                 text excepted; a box with visible overflow neither scrolls nor cuts), no
  *                 scrollbar anywhere is wider than
  *                 the thin one, the viewer's own standings row shows whole with its points, and
- *                 every standings row (the own one and its pinned copy too) is one line, and the
+ *                 every standings row (the own one too) is one line, and the
  *                 watched cards' cells are round, no smaller than their numbers (./roundCells).
  *                 At the end, with a live call (three buttons), the result's places #1 to #3 are
  *                 whole in the window and its end buttons stand in one row at the same sizes.
@@ -98,18 +98,12 @@ const wideBars = (page: Page) =>
       ),
   );
 
-// The viewer's own standings row, with its points, whole: the copy pinned at the list's foot while
-// that shows, else the row in its list (none for a spectator).
+// The viewer's own standings row, with its points, whole: the row in its list, which the kit holds at the
+// list's edge (none for a spectator).
 const ownRowCut = (page: Page) =>
   page.evaluate(() => {
-    const pick = () => {
-      const pinned = document.querySelector('[data-testid="own-row-pinned"]');
-      if (pinned?.checkVisibility() === true)
-        return [pinned, pinned.closest('.sk-scroll-box')] as const;
-      const row = document.querySelector('.standings-panel .rank-row.is-own');
-      return [row, row?.closest('.rank-list, .sk-scroll-box') ?? null] as const;
-    };
-    const [own, box] = pick();
+    const own = document.querySelector('.standings-panel .rank-row.is-own');
+    const box = own?.closest('.rank-list, .sk-scroll-box') ?? null;
     if (own === null || box === null) return [];
     const r = own.getBoundingClientRect();
     const b = box.getBoundingClientRect();
@@ -119,11 +113,11 @@ const ownRowCut = (page: Page) =>
     return whole && points ? [] : [`own standings row not whole: ${own.textContent}`];
   });
 
-// Every standings row on one line, the own row and its pinned copy included: its points stand
+// Every standings row on one line, the own row included: its points stand
 // level with its rank (picture review of 2026-12-08: "35 pts" under the own row with "▲").
 const rowsOnTwoLines = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll('.standings-panel .rank-row, [data-testid="own-row-pinned"]')]
+    [...document.querySelectorAll('.standings-panel .rank-row')]
       .filter((row) => row.checkVisibility())
       .flatMap((row) => {
         const middle = (el: Element | null) => {
