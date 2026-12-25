@@ -10,11 +10,11 @@
  *                 events go out per step (./liveSteps): one `events` frame to room `match:<id>`
  *                 (public: no seed, no cards or draw order) and one `own` frame per socket; record
  *                 changes as `match`. `intent` goes to ./intents; a host intent on an ended session
- *                 is answered, then closed. Payloads max 16 KiB; no state recovery: a reconnect watches again and
- *                 resyncs over HTTP.
+ *                 is answered, then closed. Payloads max 16 KiB; no state recovery: a reconnect
+ *                 watches again and resyncs over HTTP.
  * Depends on:     socket.io, ../auth/sessions, ../match/eventBus (types), ../view/liveViews
- *                 (types), ./intents, ./inOrder, ./liveSteps, ./matchRelease, ./seenLive (types), @sbr/application,
- *                 @seasonal/kit/server (SessionEnds), ../db/pool, ../http/routes/matchViews,
+ *                 (types), ./intents, ./inOrder, ./liveSteps, ./matchRelease, ./seenLive (types),
+ *                 @sbr/application, @seasonal/kit/server (SessionEnds), ../db/pool, ../http/routes/matchViews,
  *                 ../http/routes/metrics (types), ./matchCodes
  * Used by:        ../http/app, ./gatewayTypes (its shapes)
  * Spec:           docs/spec/06-realtime-architecture.md §1–§5, §8

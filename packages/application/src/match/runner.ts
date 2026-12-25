@@ -43,10 +43,10 @@ export class MatchRunner {
   private readonly queues = new Map<string, Promise<unknown>>();
   // A load under way per match, shared by the callers that miss the cache meanwhile.
   private readonly loading = new Map<string, Promise<LoadedMatch | null>>();
-  // When each cached match was last asked for by a command, a screen or the flow (not by the
-  // lobby list, `peek`), in the clock's milliseconds; what `sweepIdle` goes by.
   // Commands queued or running per match (a match with one is not dropped).
   private readonly busy = new Map<string, number>();
+  // When each cached match was last asked for by a command, a screen or the flow (not by the
+  // lobby list, `peek`), in the clock's milliseconds; what `sweepIdle` goes by.
   private readonly usedAt = new Map<string, number>();
   private readonly released: Array<(matchId: string) => void> = [];
 
