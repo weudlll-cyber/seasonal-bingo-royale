@@ -294,7 +294,6 @@ A season activates the moment its season cell is marked. Each season is bound to
 | `growth` | `pointsPerMark`, `durationDraws` | Each further mark in the next N draws earns an extra, increasing amount (+1×, +2×, +3× …). |
 | `harvest` | `scope` (row/column/card), `pointsPerMarked` | Instantly scores every already-marked cell in the scope. |
 | `shield` | `rankMargin`, `charges` | At the next cut, if the player would be eliminated but is within `rankMargin` places of the cut line, the player survives instead. Consumes one charge. |
-| `revealNext` | `count` | Shows the player the next N numbers that will **not** be on their card (pure information; never reveals numbers that are). |
 
 Defaults (matching the theme in the brief):
 
@@ -335,7 +334,7 @@ The cut, the final placement and the standings in the round recap (D20) all use 
 A **points** jackpot (never money):
 - Starts at `jackpot.base` (default 1000) per match and grows by `jackpot.growthPerRound` (default 250) each round in which nobody claims it.
 - Claimed by the first player who completes **Season Complete together with a full house in the same round**.
-- Unclaimed jackpot at match end is dropped (no rollover between matches by default; `jackpot.rollover` can enable it per match series).
+- Unclaimed jackpot at match end is dropped (no rollover between matches; owner decision of 2026-12-25: the setting was never built and is removed).
 
 ## 9. Fairness and verifiability
 

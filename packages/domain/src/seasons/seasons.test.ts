@@ -65,12 +65,6 @@ describe('applyEffect', () => {
     expect(applyEffect({ ...once.state, shieldCharges: 0 }, shield).state.shieldCharges).toBe(1);
     expect(applyEffect({ ...once.state, shieldCharges: 2 }, shield).state.shieldCharges).toBe(2);
   });
-
-  it('revealNext accumulates tickets', () => {
-    const first = applyEffect(INITIAL_EFFECT_STATE, { type: 'revealNext', count: 2 });
-    const second = applyEffect(first.state, { type: 'revealNext', count: 3 });
-    expect(second.state.revealTickets).toBe(5);
-  });
 });
 
 describe('tickEffects', () => {

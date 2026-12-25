@@ -5,6 +5,22 @@ The owner's decisions that are still in force, newest first. Settled ones move t
 
 ## 2026-12-25
 
+- Three admin settings are removed because their features were never built (`chore/remove-unused-settings`): the jackpot's
+  `rollover`, the seasons' `announce` switch and the season effect type `revealNext` (with `revealTickets` of the effect state).
+  Stored rulesets that still carry `rollover` or `announce` keep loading: the ruleset schema is a plain object and drops
+  unknown keys (`ruleset.test.ts`). No migration for `revealNext`, because nothing ever stored it: the defaults
+  (`defaults/common.ts`, `defaults/royaleShared.ts`) and the dev data (`dev/demoMatch.ts`) never held it (`git log -S` finds only
+  its type name in two client files); the preset editor offers no effect type (`presetFields.ts:9-10`, no `effect.type` entry in
+  `presetCatalogue.ts`), an edit is accepted only for a path the editor offers (`adminPresets.ts:109`) and a `count` can only be
+  edited where the effect already has one; no other route writes a preset document (`adminSettings.ts` only restores earlier
+  versions). A stored match snapshot may still carry `revealTickets: 0`; it is ignored.
+- Owner decision of 2026-12-25: the role rows `security_admin` and `moderator` are removed (migration 0029), only where no
+  account holds them; this replaces the rule of docs/concepts/admin-area.md (f) that the rows stay.
+- Dead schema removed by migration 0029 (`chore/drop-dead-schema`): `matches.visibility`, `matches.aborted_reason`, the entry
+  states `left` and `kicked` (rows in them become `eliminated`) and the role rows `security_admin` and `moderator`, each only
+  while no account holds it (`ADMIN_ROLES` in `auth/sessions.ts` stays for a holder). No account is touched. The settings
+  documents `security`, `rate_limits`, `branding`, `theme`, `notifications`, `chat`, `matchmaking` and `integrations` stay: their
+  version rows are append-only (0021) and cannot be removed without lifting that protection.
 - Security fixes are taken at once, also under the hold rule. Copilot's security review of 2026-12-25 (master c61bf26), all four
   findings confirmed on the code and fixed on `fix/security-1225`:
   1. The History's undo of a technical-settings version follows the rule of saving it: `technical.edit` and the recent second
@@ -17,6 +33,12 @@ The owner's decisions that are still in force, newest first. Settled ones move t
      the match over HTTP, as the client already did.
   4. "While you were away" is read with GET (changes nothing, answers `seq`) and acknowledged with
      `POST /matches/:code/away-summary/seen { seq }` under the origin and CSRF checks; the web client posts after each read.
+- What the server keeps per match no longer grows until a restart (`fix/server-memory-per-match`). A match that is not running
+  (lobby, finished, aborted), was not asked for within 5 minutes and has no screen in its room leaves the runner's cache
+  (`MatchRunner.sweepIdle`, every minute from `realtime/matchRelease.ts`); the same release drops its live frame counts
+  (`LiveSteps`), its shared replay (`LiveViews`) and its snapshot mark (`PgMatchStore`). A running match is never dropped. The
+  lobby list reads with `peek`, which does not count as asking. `SocketLimits` forgets an address's log time after a minute.
+  The earlier "restored rooms are not counted against the 3-room cap" does not arise: connection state recovery is off (above).
 
 ## 2026-12-24
 

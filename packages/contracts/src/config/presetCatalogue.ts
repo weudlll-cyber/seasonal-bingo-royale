@@ -101,10 +101,6 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
     label: 'Counts for the league',
     description: 'Whether a new match counts for the league unless the organizer changes it.',
   },
-  'seasons.*.announce': {
-    label: 'Announce',
-    description: 'Whether players see a notice when the season’s effect starts.',
-  },
   'seasons.*.effect.points': {
     label: 'Points',
     description: 'Points the season’s effect adds.',
@@ -143,11 +139,6 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
     label: 'Uses',
     description: 'How many cuts the shield can save a player from.',
     unit: 'times',
-  },
-  'seasons.*.effect.count': {
-    label: 'Shows',
-    description: 'How many coming numbers the effect reveals.',
-    unit: 'numbers',
   },
   'seasonComplete.points': {
     label: 'Season Complete points',
@@ -204,10 +195,6 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
     label: 'Jackpot growth',
     description: 'How much the jackpot grows each round nobody wins it.',
     unit: 'points',
-  },
-  'jackpot.rollover': {
-    label: 'Jackpot rolls over',
-    description: 'Whether a jackpot nobody won carries into the next round.',
   },
   'lobby.minPlayers': {
     label: 'Fewest players to start',

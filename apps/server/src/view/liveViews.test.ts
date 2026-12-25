@@ -126,6 +126,21 @@ describe('shared live replay', () => {
   });
 });
 
+describe('release of a match that left the runner cache', () => {
+  it('drops the replay at once and its queue entry once the update under way is done', async () => {
+    const live = views();
+    const queues = (live as unknown as { queues: Map<string, unknown> }).queues;
+    const first = await live.entryFor(match(stored.length));
+    const updating = live.entryFor(match(stored.length));
+    live.release('m1');
+    expect(queues.size).toBe(1);
+    await updating;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(queues.size).toBe(0);
+    expect(await live.entryFor(match(stored.length))).not.toBe(first);
+  });
+});
+
 describe('names in the shared live replay (audit S10)', () => {
   it('names a deleted account as such after 30 s, or at once after a deletion here', async () => {
     vi.useFakeTimers();

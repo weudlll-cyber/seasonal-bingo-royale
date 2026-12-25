@@ -88,6 +88,21 @@ describe('RulesetSchema — defaults', () => {
   });
 });
 
+describe('RulesetSchema — settings removed on 2026-12-25', () => {
+  it('a stored ruleset that still carries rollover and announce loads without them', () => {
+    const stored = JSON.parse(JSON.stringify(royaleRealtimeDefault)) as {
+      jackpot: Record<string, unknown>;
+      seasons: Record<string, Record<string, unknown>>;
+    };
+    stored.jackpot['rollover'] = false;
+    for (const season of Object.values(stored.seasons)) season['announce'] = true;
+    const parsed = RulesetSchema.parse(stored);
+    expect(parsed).toEqual(royaleRealtimeDefault);
+    expect(parsed.jackpot).not.toHaveProperty('rollover');
+    expect(parsed.seasons).not.toHaveProperty('spring.announce');
+  });
+});
+
 describe('shortestDrawIntervalMs (D12, 2026-12-08)', () => {
   it('is the landing + the longest tap time + 0.3 s', () => {
     expect(shortestDrawIntervalMs(3_000, null)).toBe(DRAW_ANIMATION_MAX_MS + 3_300);
