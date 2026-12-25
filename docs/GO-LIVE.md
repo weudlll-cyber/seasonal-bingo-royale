@@ -12,7 +12,7 @@ The first real move was made on 2026-12-01 (VPS, website in nginx mode, Bingo v1
 
 `<…>` means: put in your value. Type everything else exactly as shown.
 
-**Install v1.2.0 (or a later release), never v1.0.0.** The image of v1.0.0 contains `engine.io` 6.6.11 (GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process). v1.0.1 has `engine.io` 6.6.13 and `ws` 8.23.0 (GHSA-37g9-w4hg-h9qr, high). A published tag is never moved, so v1.0.0 stays as it is. v1.2.0 (2026-12-05) is the version to install; it has the same fixes as v1.0.1, the kit v0.52.1 and test rounds ("Test rounds in production" at the end of this guide). The newest release is in docs/TAGS.md.
+**Never install v1.0.0, and do not go live on v1.2.0.** v1.2.0 lacks the route-file clearing of the tester headers (kit K154, the ten identity headers), so the next release plus `sudo sbr route` is required before go-live. The image of v1.0.0 contains `engine.io` 6.6.11 (GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process). v1.0.1 has `engine.io` 6.6.13 and `ws` 8.23.0 (GHSA-37g9-w4hg-h9qr, high). A published tag is never moved, so v1.0.0 stays as it is. v1.2.0 (2026-12-05) has the same fixes as v1.0.1, the kit v0.52.1 and test rounds ("Test rounds in production" at the end of this guide); it is the version that runs now. The newest release is in docs/TAGS.md.
 
 2026-12-07: master carries the arena look and kit v0.56.0 (PR #94 and #93); not yet released, so the server stays on v1.2.0 until a release is made and installed with the owner.
 
@@ -105,9 +105,11 @@ Expected: the website's containers run and are healthy; `BINGO=yes`. On 2026-12-
 **Where: server window.** Two commands, one at a time:
 
 ```
-git clone --branch v1.2.0 https://github.com/weudlll-cyber/seasonal-bingo-royale.git sbr
-sudo bash sbr/ops/install.sh --type website --ref v1.2.0 --image-source release
+git clone --branch <next release> https://github.com/weudlll-cyber/seasonal-bingo-royale.git sbr
+sudo bash sbr/ops/install.sh --type website --ref <next release> --image-source release
 ```
+
+`<next release>` stands for the release made after v1.2.0 (see docs/TAGS.md); no number is fixed here. Use it for every `<next release>` below.
 
 Do not join them with `&&`: if the installer stops (below), the clone stays, and the same one-line command then fails with `destination path 'sbr' already exists`.
 
@@ -143,7 +145,7 @@ git -C sbr status --short
 ls -d /opt/sbr /etc/sbr
 ```
 
-Expected: the commit is the tag you want (v1.2.0: `397664f`), `status --short` prints nothing, and `ls` says `No such file or directory` for both. Then run only the install command (the second one). If the clone shows another commit or changes, or `/opt/sbr` exists, do not go on: that is not a first install; read the installer's last lines and section "If a step fails".
+Expected: the commit is the tag you want (the one listed for `<next release>` in docs/TAGS.md), `status --short` prints nothing, and `ls` says `No such file or directory` for both. Then run only the install command (the second one). If the clone shows another commit or changes, or `/opt/sbr` exists, do not go on: that is not a first install; read the installer's last lines and section "If a step fails".
 
 ### Expected output
 
@@ -156,8 +158,8 @@ Checking the server
 host: website mode: the website's installer owns this server's security; nothing changed
   website: nginx mode, domain <website domain>, the app trusts 172.30.249.0/24
 Preparing the app
-  image source: the signed release of v1.2.0 (checked before it is pulled)
-  taking the release image of v1.2.0 (its signature is checked first)
+  image source: the signed release of <next release> (checked before it is pulled)
+  taking the release image of <next release> (its signature is checked first)
 ghcr.io/weudlll-cyber/seasonal-bingo-royale@sha256:<digest>
   wrote /etc/sbr/prod.env
   …
@@ -174,7 +176,7 @@ Done (<n> change(s)). Next steps:
   Status: sudo sbr status
 ```
 
-The important line is **`checked through the website's proxy: … work`**. The digest for v1.2.0 is `sha256:338e118433e07c49a6f680cf90a688d54b12e09d336854b41cd3f6605613a90c`: compare it with docs/TAGS.md. With the website's own Caddy, the `website:` line says `caddy mode` and the route file is `deploy/site/routes/bingo.caddy` in the website's folder.
+The important line is **`checked through the website's proxy: … work`**. The digest of the release you install is in docs/TAGS.md: compare it with that line. With the website's own Caddy, the `website:` line says `caddy mode` and the route file is `deploy/site/routes/bingo.caddy` in the website's folder.
 
 ### The clone in your home
 
@@ -199,7 +201,7 @@ Expected (the `proxy:` line differs with the website's nginx):
 ```
 type:        website (environment prod)
 address:     https://<website domain>/games/bingo/
-image:       sbr-app:<id> (ref v1.2.0)
+image:       sbr-app:<id> (ref <next release>)
 SERVICE    STATUS
 app        Up 2 minutes (healthy)
 postgres   Up 3 minutes (healthy)
@@ -304,19 +306,20 @@ Register-ScheduledTask -TaskName 'Bingo backups' -Action $action -Trigger $trigg
 
 See the last result with `Get-ScheduledTaskInfo -TaskName "Bingo backups"`: `LastTaskResult` 0 is success. If it is 1, read the end of the log: `Get-Content $HOME\SeasonalBackups\bingo\download.log -Tail 20`. On a new PC repeat this step (the script is copied again, the SSH alias must be in `~/.ssh/config`). Details: operator guide §5 step 2.
 
-## Updating the running server to a later release (v1.2.0)
+## Updating the running server to a later release (<next release>)
 
-A server that runs an earlier release is updated to v1.2.0 with one command. (The server ran v1.1.0 before the update of 2026-12-05, which was done with the owner.) Do it together with the owner, at a quiet time: the game is away for a few seconds and running matches continue.
+A server that runs an earlier release (today v1.2.0) is updated to `<next release>` with one command, followed by `sudo sbr route`. (The server ran v1.1.0 before the update of 2026-12-05, which was done with the owner.) Do it together with the owner, at a quiet time: the game is away for a few seconds and running matches continue.
 
 **Where you type it:** in the server window (the SSH session of step 1), as the admin user, not on your PC.
 
 ```
-sudo sbr update v1.2.0
+sudo sbr update <next release>
+sudo sbr route
 ```
 
-**What to expect:** the command says it takes the signed release image of v1.2.0 and checks its signature first (if that fails it stops with one sentence and the running game stays as it is); then it takes a backup and a plain database dump for a rollback, installs the new stack files and starts the new version. It ends with the status and asks you to confirm.
+**What to expect:** the command says it takes the signed release image of `<next release>` and checks its signature first (if that fails it stops with one sentence and the running game stays as it is); then it takes a backup and a plain database dump for a rollback, installs the new stack files and starts the new version. It ends with the status and asks you to confirm.
 
-**After it:** run `sudo sbr status`: the version line says v1.2.0, the game is healthy, and the website's own `--status` still passes. Open the game in the browser and look at the lobby and "Host a match" (the **Test round** switch is on and locked while the website shows Bingo as "Coming soon"), then `sudo sbr confirm`. If something is wrong, `sudo sbr rollback` before the confirm returns to the version that ran before the update (step "If a step fails").
+**After it:** run `sudo sbr status`: the version line says `<next release>`, the game is healthy, and the website's own `--status` still passes. Open the game in the browser and look at the lobby and "Host a match" (the **Test round** switch is on and locked while the website shows Bingo as "Coming soon"), then `sudo sbr confirm`. If something is wrong, `sudo sbr rollback` before the confirm returns to the version that ran before the update (step "If a step fails").
 
 The development build badge ("Bingo · dev · <port>") and the menu entry "Test a match" exist only in development and never show on the server. The version of the running game is read from `sudo sbr status`.
 
@@ -328,7 +331,7 @@ A test round is a match that counts nowhere (no board, league point, profile, ba
 - **While the website shows Bingo as "Coming soon"** (the website's "Game testers" setting): every match started then is a test round, the switch is on and locked, and plain members and guests see the "Coming soon" notice instead of the game.
 - **Who sees a test round:** testers (the website's **May test** for a person), hosts and admins. Nobody else, and it is missing from every list they see.
 - **Deleting test rounds:** an admin opens the Overview, finds the panel "Test rounds" and presses **Delete** on a round. The deletion is audited and the round is hidden, not erased, because the event log is append-only.
-- **What it needs from the website:** "May test" for other people and "Coming soon" need the website's version with Game testers (website PR #105). The website on the server already runs it (`171caf0`, updated by the owner on 2026-12-04), so both work as soon as Bingo v1.2.0 is installed; no website update is needed first. The game **fails closed**: after a restart it stays closed to plain members and guests until the website has told it a value (at the next sign-in or from the season feed).
+- **What it needs from the website:** "May test" for other people and "Coming soon" need the website's version with Game testers (website PR #105). The website on the server already runs it (`171caf0`, updated by the owner on 2026-12-04), so both work as soon as Bingo `<next release>` is installed; no website update is needed first. The game **fails closed**: after a restart it stays closed to plain members and guests until the website has told it a value (at the next sign-in or from the season feed).
 
 ## A reboot is due
 

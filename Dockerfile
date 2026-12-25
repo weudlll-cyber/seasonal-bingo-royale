@@ -1,6 +1,6 @@
 # @file   Dockerfile
 # @module repo
-# @brief  Multi-stage image of the app: deps -> build -> runtime (server, player client, admin placeholder).
+# @brief  Multi-stage image of the app: deps -> build -> runtime (server, player client, admin area).
 #
 # Responsibility: fetch dependencies from the lockfile only; build the player client (Vite,
 #                 relative paths, so one image serves at "/" or under any SBR_BASE_PATH)

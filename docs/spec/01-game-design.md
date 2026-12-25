@@ -285,7 +285,7 @@ A pattern scores once per card per round.
 
 ### 8.2 Season effects
 
-A season activates the moment its season cell is marked. Each season is bound to one **effect type** from a fixed catalog; the admin chooses the type and its parameters per ruleset. New effect *types* require code; everything else is configuration.
+A season activates the moment its season cell is marked. Each season is bound to one **effect type** from a fixed catalog; a season's type is set in the ruleset's defaults (`packages/contracts/src/config/defaults/`); the admin's editor offers only its parameters, never the type. New effect *types* require code; everything else is configuration.
 
 | Effect type | Parameters | Meaning |
 |---|---|---|

@@ -4,11 +4,12 @@
  * @brief  Placeholder lobby HTML page served while the real client bundles are empty.
  *
  * Responsibility: answer GET / with a minimal page the owner can open in the browser
- *                 after `pnpm dev`. In development the dev badge "Bingo · dev · <port>"
+ *                 after `pnpm dev`. It is served only when SBR_WEB_DIR is unset; the image
+ *                 always sets it, so production never shows this page. In development the dev badge "Bingo · dev · <port>"
  *                 is embedded (08 §1.1); in production the badge is left out.
  * Depends on:     fastify
  * Used by:        ../app.ts
- * Spec:           docs/spec/08-devops-architecture.md §1.1, docs/spec/15-implementation-plan.md WP-03
+ * Spec:           docs/spec/08-devops-architecture.md §1.1
  */
 import type { FastifyInstance } from 'fastify';
 
@@ -27,7 +28,8 @@ export function registerPlaceholder(app: FastifyInstance, options: PlaceholderOp
 function renderPage(options: PlaceholderOptions): string {
   const badge = options.dev ? renderBadge(options.port) : '';
   // Styles stay inline so the CSP's style-src can keep 'unsafe-inline' without a
-  // separate stylesheet route. Content is intentionally minimal: real UI arrives in WP-08.
+  // separate stylesheet route. Content is intentionally minimal: the player client is served
+  // by ./webClient where it is built.
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -48,7 +50,7 @@ function renderPage(options: PlaceholderOptions): string {
   <main>
     <section class="card">
       <h1>Seasonal Bingo Royale</h1>
-      <p>Server is up. The player client (WP-08) is not wired in yet.</p>
+      <p>Server is up. It serves no built client here: in development the client runs on its own address (Vite).</p>
       <p><a style="color:#04aaf7" href="/healthz">/healthz</a> &middot;
          <a style="color:#04aaf7" href="/readyz">/readyz</a> &middot;
          <a style="color:#04aaf7" href="/metrics">/metrics</a></p>

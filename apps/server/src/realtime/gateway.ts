@@ -5,7 +5,10 @@
  *
  * Responsibility: `/ws` (base path), namespace `/play`, WebSocket only (06 §1). The handshake
  *                 checks Origin (audit-3 S4); the namespace needs a live cookie session (06 §2),
- *                 within the caps per address and session (./socketLimits).
+ *                 within the caps per address and session (./socketLimits). A refused handshake
+ *                 tells the client one of four codes (ORIGIN_NOT_ALLOWED, UNAUTHORIZED,
+ *                 TESTERS_ONLY, TOO_MANY_SOCKETS); any other fault is UNAUTHORIZED to it and
+ *                 logged with its message; a malformed cookie counts as no cookie.
  *                 Sockets join `session:<id>` and close when it ends (kit SessionEnds). Committed
  *                 events go out per step (./liveSteps): one `events` frame to room `match:<id>`
  *                 (public: no seed, no cards or draw order) and one `own` frame per socket; record
@@ -14,8 +17,8 @@
  *                 watches again and resyncs over HTTP.
  * Depends on:     socket.io, ../auth/sessions, ../match/eventBus (types), ../view/liveViews
  *                 (types), ./intents, ./inOrder, ./liveSteps, ./matchRelease, ./seenLive (types),
- *                 @sbr/application, @seasonal/kit/server (SessionEnds), ../db/pool, ../http/routes/matchViews,
- *                 ../http/routes/metrics (types), ./matchCodes
+ *                 @sbr/application, @seasonal/kit/server (SessionEnds), ../db/pool,
+ *                 ../http/routes/matchViews, ../http/routes/metrics (types), ./matchCodes
  * Used by:        ../http/app, ./gatewayTypes (its shapes)
  * Spec:           docs/spec/06-realtime-architecture.md §1–§5, §8
  */
@@ -102,13 +105,29 @@ function serveSockets(
         next();
       },
       (error: unknown) => {
-        next(error instanceof Error ? error : new Error('UNAUTHORIZED'));
+        next(new Error(handshakeCode(error, deps)));
       },
     );
   });
   play.on('connection', (socket) => {
     onConnection(socket, deps, codes);
   });
+}
+
+// The only reasons a handshake tells the client; anything else (a database fault, a bad
+// cookie) is "UNAUTHORIZED" to the client and the original goes to the server's log.
+const HANDSHAKE_CODES: ReadonlySet<string> = new Set([
+  'ORIGIN_NOT_ALLOWED',
+  'UNAUTHORIZED',
+  'TESTERS_ONLY',
+  'TOO_MANY_SOCKETS',
+]);
+
+function handshakeCode(error: unknown, deps: GatewayDeps): string {
+  const message = error instanceof Error ? error.message : String(error);
+  if (HANDSHAKE_CODES.has(message)) return message;
+  deps.warn?.(`socket handshake failed: ${message}`);
+  return 'UNAUTHORIZED';
 }
 
 // A socket joins its session's room and takes intents one at a time, in arrival order
@@ -163,7 +182,13 @@ async function authenticate(socket: Socket, deps: GatewayDeps): Promise<Session>
 function cookieValue(header: string | undefined, name: string): string | null {
   for (const part of (header ?? '').split(';')) {
     const [key, ...rest] = part.trim().split('=');
-    if (key === name) return decodeURIComponent(rest.join('='));
+    if (key !== name) continue;
+    try {
+      return decodeURIComponent(rest.join('='));
+    } catch {
+      // A malformed escape counts as no cookie.
+      return null;
+    }
   }
   return null;
 }

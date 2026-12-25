@@ -6,14 +6,17 @@
  * Responsibility: a reason (at least 3 characters, shown to players) and the button; the
  *                 server ends the match and every screen shows the cancelled-match page
  *                 (D17). The server refuses anyone but the host; the admin area's Overview
- *                 uses it with its own route, which only Admins may call.
- * Depends on:     react, ../shell/http
+ *                 uses it with its own route, which only Admins may call. A refused abort
+ *                 shows the server's refusal as a plain sentence (../game/labels problemText),
+ *                 like the other host actions.
+ * Depends on:     react, ../shell/http, ../game/labels
  * Used by:        ./HostConsole, ./HostLobby, ../admin/AdminOverview
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/01-game-design.md §13
  */
 import { useState, type ReactElement } from 'react';
 
-import { api } from '../shell/http.js';
+import { problemText } from '../game/labels.js';
+import { api, ApiError } from '../shell/http.js';
 
 interface AbortMatchProps {
   readonly code: string;
@@ -25,14 +28,20 @@ interface AbortMatchProps {
 
 export function AbortMatch({ code, path, onDone }: AbortMatchProps): ReactElement {
   const [reason, setReason] = useState('');
+  const [note, setNote] = useState<string | null>(null);
   return (
     <form
       className="sbr-row"
       onSubmit={(e) => {
         e.preventDefault();
-        void api(path ?? `/matches/${code}/abort`, { method: 'POST', body: { reason } }).then(
-          onDone,
-        );
+        api(path ?? `/matches/${code}/abort`, { method: 'POST', body: { reason } })
+          .then(() => {
+            setNote(null);
+            onDone?.();
+          })
+          .catch((err: unknown) => {
+            setNote(err instanceof ApiError ? problemText(err.code, err.reason) : problemText(''));
+          });
       }}
     >
       <input
@@ -50,6 +59,7 @@ export function AbortMatch({ code, path, onDone }: AbortMatchProps): ReactElemen
       <button type="submit" className="sk-btn sk-btn--danger" data-testid="abort-match">
         Abort match
       </button>
+      {note !== null ? <p className="lobby-error">{note}</p> : null}
     </form>
   );
 }

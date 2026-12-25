@@ -3,16 +3,17 @@
  * @module server/test
  * @brief  The production build: no development routes; health, client and WebSocket under a base path.
  *
- * Responsibility: a production app has none of the development features (quick sign-in,
- *                 load-account clean-up, Test a match, demo league, fast rules, bot fill, system
- *                 abort, time travel: 404); an organizer signs in with a password and names a
- *                 published preset (403 PRESET_REQUIRED without; the development marker is
- *                 refused). Under /games/bingo/ the app answers /healthz, /readyz, index.html and
+ * Responsibility: a production app has none of the development features (every /dev/ route
+ *                 the development build registers, taken from its route list: quick sign-in,
+ *                 load-account clean-up, Test a match, demo league and match, time travel; fast
+ *                 rules, bot fill, system abort: 404); an organizer signs in with a password and
+ *                 names a published preset (403 PRESET_REQUIRED without; the development marker
+ *                 is refused). Under /games/bingo/ the app answers /healthz, /readyz, index.html and
  *                 the WebSocket. With the maintenance flag file no match is created or started (503
  *                 with the reason), start-when-full is held until the flag goes (D22), a running
  *                 match plays on, and GET /maintenance tells every client.
- * Depends on:     socket.io-client, ./harness, ../src/auth/accounts, ../src/index, ./session,
- *                 fastify
+ * Depends on:     socket.io-client, ./harness, ../src/auth/accounts, ../src/index,
+ *                 ./registeredRoutes, ./session, fastify
  * Spec:           docs/spec/09-deployment-architecture.md §1, §4; docs/spec/08-devops-architecture.md §4;
  *                 docs/spec/01-game-design.md §7.6 (D22)
  */
@@ -27,6 +28,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from '../src/index.js';
 import { registerAccount } from '../src/auth/accounts.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { registeredRoutes } from './registeredRoutes.js';
 import { signIn } from './session.js';
 
 let harness: Harness;
@@ -39,7 +41,12 @@ afterAll(async () => {
 }, SUITE_TIMEOUT_MS);
 
 // The seed key comes from the harness (one key per database).
-const PRODUCTION = { NODE_ENV: 'production', SBR_DEV: '0' };
+const PRODUCTION = {
+  NODE_ENV: 'production',
+  SBR_DEV: '0',
+  // Required outside SBR_DEV (audit 02-04): the installer always writes it.
+  SBR_PUBLIC_URL: 'https://site.example/',
+};
 const ORGANIZER = { email: 'organizer@example.com', password: 'correct horse battery staple' };
 
 // Signs the organizer in with the password; the session cookie and CSRF token.
@@ -69,11 +76,18 @@ describe('the production build (09 §1)', () => {
     const call = (method: 'GET' | 'POST' | 'DELETE', url: string, payload?: object, headers = {}) =>
       prod.fastify.inject({ method, url, headers, ...(payload === undefined ? {} : { payload }) });
     const status = (r: LightMyRequestResponse) => r.statusCode;
-    expect(status(await call('POST', '/api/v1/dev/sign-in', { as: 'host' }))).toBe(404);
-    expect(status(await call('DELETE', '/api/v1/dev/load-accounts'))).toBe(404);
-    expect(status(await call('POST', '/dev/quicktest', { gameType: 'royale' }))).toBe(404);
-    expect(status(await call('POST', '/api/v1/dev/demo-league'))).toBe(404);
-    expect(status(await call('DELETE', '/api/v1/dev/demo-league'))).toBe(404);
+    // Every /dev/ route the development build registers (the authz matrix's list) is a 404 here.
+    const devRoutes = registeredRoutes(harness.built.fastify).filter((r) => r.includes('/dev/'));
+    expect(devRoutes).toContain('POST /api/v1/dev/demo-match');
+    for (const route of devRoutes) {
+      const [method, url] = route.split(' ');
+      const answer = await prod.fastify.inject({
+        method: method as 'GET' | 'POST' | 'DELETE',
+        url: (url ?? '').replace(/:\w+/g, 'x'),
+        ...(method === 'GET' ? {} : { payload: {} }),
+      });
+      expect([route, status(answer)]).toEqual([route, 404]);
+    }
     const headers = await signInOrganizer(prod);
     const match = {
       title: 'p',
@@ -102,8 +116,6 @@ describe('the production build (09 §1)', () => {
     expect(
       status(await call('POST', `/api/v1/matches/${code}/dev-system-abort`, abort, headers)),
     ).toBe(404);
-    const ahead = { code, ms: 60_000 };
-    expect(status(await call('POST', '/api/v1/dev/time-travel', ahead, headers))).toBe(404);
     expect(status(await call('POST', `/api/v1/matches/${code}/abort`, abort, headers))).toBe(200);
     await prod.fastify.close();
   }, 60_000);
@@ -130,7 +142,9 @@ describe('under a base path (website installs, 09 §1)', () => {
     expect(csp).toContain("base-uri 'none'");
     expect(csp).toContain("font-src 'self'");
     expect(csp).not.toContain('https:');
-    expect((await get('/games/bingo/admin')).body).not.toContain('style=');
+    // /admin goes to the admin screen of the client, on the same base path.
+    const admin = await get('/games/bingo/admin');
+    expect([admin.statusCode, admin.headers.location]).toEqual([302, './#/admin']);
     // Routes outside /api are limited per address like anonymous API calls (03 §13).
     for (const url of ['/games/bingo/readyz', '/games/bingo/']) {
       let limited = 0;

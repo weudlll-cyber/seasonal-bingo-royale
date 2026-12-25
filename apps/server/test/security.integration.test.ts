@@ -136,6 +136,7 @@ describe('the session cookie (S5)', () => {
     const app = await buildOn(kit.harness.pool, kit.harness.container.getConnectionUri(), {
       NODE_ENV: 'production',
       SBR_DEV: '0',
+      SBR_PUBLIC_URL: 'https://site.example/games/bingo/',
       SBR_BASE_PATH: '/games/bingo/',
     });
     const login = await app.fastify.inject({

@@ -273,6 +273,22 @@ describe('Discord steps on the board and the profile (2026-11-04)', () => {
   });
 });
 
+describe('league corrections on the profile and in the export (audit 03-25)', () => {
+  it('lists the newest 50 on the profile and every one in the export', async () => {
+    await harness.pool.query(
+      `INSERT INTO sbr.league_corrections (account_id, season_period_id, delta, reason, created_by)
+       SELECT $1, (SELECT id FROM sbr.leaderboard_periods LIMIT 1), 1, 'a test correction', $1
+         FROM generate_series(1, 52)`,
+      [players[0]],
+    );
+    const me = await clientOf(players[0] ?? '');
+    const profile = (await me.get('/api/v1/players/league1')).json<{ corrections?: unknown[] }>();
+    expect(profile.corrections).toHaveLength(50);
+    const data = (await me.get('/api/v1/me/export')).json<{ leagueCorrections: unknown[] }>();
+    expect(data.leagueCorrections).toHaveLength(52);
+  });
+});
+
 describe('badges and account deletion (01 §8.3, 05 §2.2)', () => {
   it('gives a Season Complete badge once per player and match, counted or not', async () => {
     const who = players[1] ?? '';

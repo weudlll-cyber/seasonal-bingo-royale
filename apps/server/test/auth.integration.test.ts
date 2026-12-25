@@ -271,6 +271,7 @@ describe('development accounts', () => {
     const prod = await buildOn(harness.pool, harness.container.getConnectionUri(), {
       NODE_ENV: 'production',
       SBR_DEV: '0',
+      SBR_PUBLIC_URL: 'https://site.example/',
     });
     const r = await prod.fastify.inject({
       method: 'POST',

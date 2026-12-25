@@ -192,7 +192,7 @@ next_steps() {
     info "  3. Players sign in only with their website account (D37)."
     [[ $SBR_DRY_RUN == 1 ]] || final_checks "$SBR_ENV" || warn "the install is done, but the checks above failed: see docs/operator-guide.md, \"Website by hand\""
   fi
-  info "  Backups run every night at 03:30 into $SBR_BACKUPS/$SBR_ENV/; pull them to your PC with ops/pull-backups.ps1."
+  info "  Backups run every night at 03:30 into $SBR_BACKUPS/$SBR_ENV/; pull them to your PC with ops\\kit\\pull-backups.ps1."
   info "  Status: sudo sbr status"
 }
 

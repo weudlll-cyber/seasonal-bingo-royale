@@ -12,7 +12,8 @@
  *                 group is refused without the CSRF token or with another session's. The accounts
  *                 and guest sessions it creates are removed at the end.
  * Depends on:     fastify (inject), ../src/auth/*, ../src/http/app (types),
- *                 ../src/realtime/intents, ./harness, ./socketKit, ./websiteHelpers
+ *                 ../src/realtime/intents, ./harness, ./registeredRoutes, ./socketKit,
+ *                 ./websiteHelpers
  * Spec:           docs/spec/03-security-architecture.md §3, §8; docs/spec/12-testing-strategy.md §7;
  *                 docs/spec/05-api-design.md §2.3a; docs/spec/06-realtime-architecture.md §4.1
  */
@@ -34,6 +35,7 @@ import {
   stopOpenMatches,
   SUITE_TIMEOUT_MS,
 } from './harness.js';
+import { registeredRoutes } from './registeredRoutes.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 import {
   BASE,
@@ -301,35 +303,6 @@ async function call(
 const refused = (status: number, answer: unknown) =>
   (status === 401 || status === 403) && REFUSALS.has(String(answer));
 
-// "METHOD /path" for every route Fastify registered (HEAD is Fastify's own copy of GET).
-function registeredRoutes(app: FastifyInstance): string[] {
-  const out: string[] = [];
-  const stack: { depth: number; path: string }[] = [];
-  for (const line of app.printRoutes({ commonPrefix: false }).split('\n')) {
-    const node = treeNode(line);
-    if (node === null) continue;
-    while ((stack.at(-1)?.depth ?? -1) >= node.depth) stack.pop();
-    const path = joinPath(stack.at(-1)?.path ?? '', node.segment);
-    stack.push({ depth: node.depth, path });
-    for (const method of node.methods) out.push(`${method} ${path}`);
-  }
-  return out.sort();
-}
-
-// One line of the tree: its indent, its path segment and its methods.
-function treeNode(line: string): { depth: number; segment: string; methods: string[] } | null {
-  const m = /^([\s│├└─]*)(\S+?)(?: \(([A-Z, ]+)\))?$/u.exec(line);
-  if (m === null) return null;
-  const methods = (m[3] ?? '').split(', ').filter((x) => x !== '' && x !== 'HEAD');
-  return { depth: (m[1] ?? '').length, segment: m[2] ?? '', methods };
-}
-
-// Children of the root carry no leading slash; deeper ones do.
-function joinPath(parent: string, segment: string): string {
-  if (parent === '') return segment;
-  return parent === '/' ? `/${segment}` : `${parent}${segment}`;
-}
-
 describe('the authorization matrix: HTTP routes', () => {
   it('lists every registered route, and only those', () => {
     const listed = ROUTES.filter((r) => r.web !== true).map((r) => `${r.method} ${r.path}`);
@@ -345,7 +318,11 @@ describe('the authorization matrix: HTTP routes', () => {
     const listed = ROUTES.map((r) => `${r.method} ${r.path}`);
     expect(registeredRoutes(app.fastify)).toEqual(listed.sort());
     for (const route of ROUTES.filter((r) => r.web === true)) {
-      for (const role of ROLES) expect((await call(role, route, app.fastify)).status).toBe(200);
+      // GET /admin is the one redirect (to the client's admin screen); the rest is served.
+      const expected = route.path === '/admin' ? 302 : 200;
+      for (const role of ROLES) {
+        expect((await call(role, route, app.fastify)).status).toBe(expected);
+      }
     }
     await app.fastify.close();
     rmSync(web, { recursive: true, force: true });
