@@ -130,7 +130,9 @@ describe('under a base path (website installs, 09 §1)', () => {
     expect(csp).toContain("base-uri 'none'");
     expect(csp).toContain("font-src 'self'");
     expect(csp).not.toContain('https:');
-    expect((await get('/games/bingo/admin')).body).not.toContain('style=');
+    // /admin goes to the admin screen of the client, on the same base path.
+    const admin = await get('/games/bingo/admin');
+    expect([admin.statusCode, admin.headers.location]).toEqual([302, './#/admin']);
     // Routes outside /api are limited per address like anonymous API calls (03 §13).
     for (const url of ['/games/bingo/readyz', '/games/bingo/']) {
       let limited = 0;

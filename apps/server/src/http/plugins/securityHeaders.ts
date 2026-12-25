@@ -34,8 +34,8 @@ export async function registerSecurityHeaders(
   const set = securityHeaderSet({ mode, inlineStyles: devPage, blobImages: true, secure });
   await app.register(helmet, {
     // frame-ancestors stays 'self' until the embed allowlist exists (07 §3.4); a website install
-    // is on the website's own origin. The admin app (apps/admin) will raise its own stricter CSP
-    // (the kit's `admin` set) when its routes are wired (WP-19).
+    // is on the website's own origin. The admin area is a part of the player client (#/admin), so
+    // it is served under this same policy.
     contentSecurityPolicy: {
       directives: Object.fromEntries(
         Object.entries(set.directives).map(([name, sources]) => [name, [...sources]]),

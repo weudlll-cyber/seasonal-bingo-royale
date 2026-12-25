@@ -1,14 +1,14 @@
 /**
  * @file   apps/server/src/http/routes/webClient.ts
  * @module server/http
- * @brief  Serves the built player client and the admin placeholder (one image, 09 §1).
+ * @brief  Serves the built player client, and sends /admin to its admin screen (one image, 09 §1).
  *
  * Responsibility: GET / answers the client's index.html; any other GET outside /api,
  *                 /ws and the health and metrics routes answers the file of that name from
  *                 SBR_WEB_DIR (assets with a content hash are cached for a year, the rest
  *                 revalidated); a path that leaves the directory or names no file is a 404.
  *                 The client routes with the URL hash, so no other path needs index.html.
- *                 /admin answers a placeholder until the admin app exists (WP-19). Every
+ *                 GET /admin redirects to ./#/admin, the admin area inside the client. Every
  *                 route is limited per address (03 §13).
  * Depends on:     fastify, ../../auth/rateLimit
  * Used by:        ../app.ts (only when SBR_WEB_DIR is set, i.e. in the image)
@@ -34,18 +34,13 @@ const TYPES: Readonly<Record<string, string>> = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const ADMIN_PLACEHOLDER = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Seasonal Bingo Royale — admin</title></head>
-<body>
-<h1>Admin</h1><p>The admin app is not part of this version yet. Hosts run their matches from the game itself.</p>
-</body></html>`;
-
 export function registerWebClient(app: FastifyInstance, webDir: string): void {
   const root = path.resolve(webDir);
+  // The admin area is a screen of the client (the hash route #/admin). The address is relative,
+  // so it also holds under a base path (/games/bingo/admin -> /games/bingo/#/admin).
   // Limited per address (03 §13), like anonymous API calls.
   app.get('/admin', { config: openRouteLimit() }, (_request, reply) =>
-    reply.header('content-type', 'text/html; charset=utf-8').send(ADMIN_PLACEHOLDER),
+    reply.redirect('./#/admin', 302),
   );
   app.get('/', { config: openRouteLimit() }, (_request, reply) =>
     sendFile(reply, root, 'index.html'),

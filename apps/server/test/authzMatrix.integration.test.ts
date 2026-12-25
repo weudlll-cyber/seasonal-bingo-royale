@@ -345,7 +345,11 @@ describe('the authorization matrix: HTTP routes', () => {
     const listed = ROUTES.map((r) => `${r.method} ${r.path}`);
     expect(registeredRoutes(app.fastify)).toEqual(listed.sort());
     for (const route of ROUTES.filter((r) => r.web === true)) {
-      for (const role of ROLES) expect((await call(role, route, app.fastify)).status).toBe(200);
+      // GET /admin is the one redirect (to the client's admin screen); the rest is served.
+      const expected = route.path === '/admin' ? 302 : 200;
+      for (const role of ROLES) {
+        expect((await call(role, route, app.fastify)).status).toBe(expected);
+      }
     }
     await app.fastify.close();
     rmSync(web, { recursive: true, force: true });
