@@ -17,6 +17,12 @@ The owner's decisions that are still in force, newest first. Settled ones move t
      the match over HTTP, as the client already did.
   4. "While you were away" is read with GET (changes nothing, answers `seq`) and acknowledged with
      `POST /matches/:code/away-summary/seen { seq }` under the origin and CSRF checks; the web client posts after each read.
+- What the server keeps per match no longer grows until a restart (`fix/server-memory-per-match`). A match that is not running
+  (lobby, finished, aborted), was not asked for within 5 minutes and has no screen in its room leaves the runner's cache
+  (`MatchRunner.sweepIdle`, every minute from `realtime/matchRelease.ts`); the same release drops its live frame counts
+  (`LiveSteps`), its shared replay (`LiveViews`) and its snapshot mark (`PgMatchStore`). A running match is never dropped. The
+  lobby list reads with `peek`, which does not count as asking. `SocketLimits` forgets an address's log time after a minute.
+  The earlier "restored rooms are not counted against the 3-room cap" does not arise: connection state recovery is off (above).
 
 ## 2026-12-24
 
