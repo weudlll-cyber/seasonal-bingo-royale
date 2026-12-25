@@ -9,8 +9,8 @@
  *                 commands are decided one after another on the evolving state, the events appended
  *                 in one transaction (the store's version check is the safety net: on a conflict
  *                 the cache is dropped and the error rises), then published on the event bus. Keeps
- *                 the draw times of the current round. A caller may ask how long deciding,
- *                 appending and publishing took (`timing`, the tap breakdown of 12 §5).
+ *                 the draw times of the current round; reports `timing` on request (12 §5). A match
+ *                 not running and idle leaves the cache (`sweepIdle`; `onRelease` tells the rest).
  * Depends on:     @sbr/domain, ./ports
  * Used by:        ./engine, ../index, ./flow
  * Spec:           docs/spec/02-software-architecture.md §5.2, §5.4
@@ -43,6 +43,12 @@ export class MatchRunner {
   private readonly queues = new Map<string, Promise<unknown>>();
   // A load under way per match, shared by the callers that miss the cache meanwhile.
   private readonly loading = new Map<string, Promise<LoadedMatch | null>>();
+  // Commands queued or running per match (a match with one is not dropped).
+  private readonly busy = new Map<string, number>();
+  // When each cached match was last asked for by a command, a screen or the flow (not by the
+  // lobby list, `peek`), in the clock's milliseconds; what `sweepIdle` goes by.
+  private readonly usedAt = new Map<string, number>();
+  private readonly released: Array<(matchId: string) => void> = [];
 
   constructor(
     private readonly store: MatchStore,
@@ -54,10 +60,17 @@ export class MatchRunner {
   serial<T>(matchId: string, task: () => Promise<T>): Promise<T> {
     const previous = this.queues.get(matchId) ?? Promise.resolve();
     const next = previous.then(task, task);
-    this.queues.set(
-      matchId,
-      next.catch(() => undefined),
+    this.busy.set(matchId, (this.busy.get(matchId) ?? 0) + 1);
+    const done = next.then(
+      () => undefined,
+      () => undefined,
     );
+    this.queues.set(matchId, done);
+    void done.then(() => {
+      const left = (this.busy.get(matchId) ?? 1) - 1;
+      if (left <= 0) this.busy.delete(matchId);
+      else this.busy.set(matchId, left);
+    });
     return next;
   }
 
@@ -65,6 +78,12 @@ export class MatchRunner {
   // command was stored never replaces that newer match (a lobby poll during `create` did, and
   // the next join met a version conflict).
   async current(matchId: string): Promise<LoadedMatch> {
+    this.usedAt.set(matchId, this.clock.now(matchId));
+    return this.peek(matchId);
+  }
+
+  // The same, for a reader that must not keep a match alive (the lobby list).
+  async peek(matchId: string): Promise<LoadedMatch> {
     const cached = this.cache.get(matchId);
     if (cached !== undefined) return cached;
     let pending = this.loading.get(matchId);
@@ -77,7 +96,34 @@ export class MatchRunner {
     const newer = this.cache.get(matchId);
     if (newer !== undefined && newer.seq >= loaded.seq) return newer;
     this.cache.set(matchId, loaded);
+    if (!this.usedAt.has(matchId)) this.usedAt.set(matchId, this.clock.now(matchId));
     return loaded;
+  }
+
+  // Tells `listener` whenever a match leaves the cache, so whatever else is kept per match
+  // elsewhere (live frames, replays, snapshot marks) goes with it: the one release point.
+  onRelease(listener: (matchId: string) => void): void {
+    this.released.push(listener);
+  }
+
+  // Drops the matches that are not running and were not asked for within `idleMs`, unless
+  // `inUse` names them (a screen still in the match's room). A running match is never dropped;
+  // a match with a command or a load under way is left for the next sweep. A dropped match is
+  // loaded again from the store when it is next asked for.
+  sweepIdle(idleMs: number, inUse: (matchId: string) => boolean): readonly string[] {
+    const dropped: string[] = [];
+    for (const [matchId, m] of this.cache) {
+      const status = m.record.status;
+      if (status === 'running' || this.loading.has(matchId) || inUse(matchId)) continue;
+      const last = this.usedAt.get(matchId) ?? Number.NEGATIVE_INFINITY;
+      if (this.clock.now(matchId) - last < idleMs || this.busy.has(matchId)) continue;
+      this.cache.delete(matchId);
+      this.usedAt.delete(matchId);
+      this.queues.delete(matchId);
+      dropped.push(matchId);
+      for (const listener of this.released) listener(matchId);
+    }
+    return dropped;
   }
 
   // Changes the cached record and tells the bus (status, start time, draw control).

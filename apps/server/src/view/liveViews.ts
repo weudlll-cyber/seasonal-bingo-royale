@@ -123,6 +123,17 @@ export class LiveViews {
     return entry;
   }
 
+  // The match left the runner's cache: its replay goes; the next look builds it again from the
+  // log. An update under way finishes first (its entry is dropped after it).
+  release(matchId: string): void {
+    this.entries.delete(matchId);
+    const tail = this.queues.get(matchId);
+    if (tail === undefined) return;
+    void tail.then(() => {
+      if (this.queues.get(matchId) === tail) this.queues.delete(matchId);
+    });
+  }
+
   // An account deleted in this server: the replays naming it are built again with fresh names.
   accountGone(accountId: string): void {
     this.deletions += 1;

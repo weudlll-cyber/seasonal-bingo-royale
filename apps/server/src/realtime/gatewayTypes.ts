@@ -45,6 +45,9 @@ export interface GatewayDeps {
   readonly live?: LiveMetrics;
   // The server's one replay per live match, shared with the state fetches.
   readonly views: LiveViews;
+  // The match store's per-match marks, let go with the rest when a match is released
+  // (./matchRelease); none in tests that do not need it.
+  readonly store?: { release(matchId: string): void };
   // Live steps an asynchronous match's players were sent count as seen (./seenLive, D54).
   readonly seen?: SeenLive;
   // The socket caps (./socketLimits) and the proxies whose X-Forwarded-For names the client

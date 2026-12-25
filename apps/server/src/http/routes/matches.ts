@@ -46,7 +46,8 @@ function registerMatchList(app: FastifyInstance, deps: MatchRouteDeps): void {
        ORDER BY created_at DESC LIMIT $1`,
       [deps.screens?.().matchList ?? SCREEN_DEFAULTS.matchList, mayTest(request.session)],
     );
-    const matches = await Promise.all(rows.rows.map((r) => deps.engine.runner.current(r.id)));
+    // `peek`: listing a match does not keep it in memory (it leaves the cache when idle).
+    const matches = await Promise.all(rows.rows.map((r) => deps.engine.runner.peek(r.id)));
     const viewer = request.session?.accountId ?? null;
     const summaries = matches.map((m) => matchSummary(m, viewer, deps.engine.clockFacts(m)));
     // The caller's own matches in the same answer, so the lobby never shows two states (D39).

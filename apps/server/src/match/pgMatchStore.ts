@@ -76,6 +76,11 @@ export class PgMatchStore implements MatchStore {
     private readonly league: () => LeagueRules = () => DEFAULT_LEAGUE_RULES,
   ) {}
 
+  // The match left the runner's cache: the next load sets its snapshot mark again.
+  release(matchId: string): void {
+    this.snapshotAt.delete(matchId);
+  }
+
   // At startup: the key must open what is stored (the newest sealed seed), so a wrong key
   // stops the server at once instead of failing on the first match it loads. No secret is
   // named in the error.
