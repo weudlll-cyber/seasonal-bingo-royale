@@ -5,7 +5,7 @@ Two ways to install, chosen by the installer's first question:
 - **Standalone** — the game on its own domain (e.g. `bingo.example.org`) with its own HTTPS.
 - **Website** — the game inside the Seasonal Entertainment website on the same server, at `https://<website domain>/games/bingo/`, behind the website's own proxy.
 
-The game's image comes from one of two places (§6b): a version (`v1.2.3`) is the **signed release image** its release published; anything else (a branch such as `master`, a commit) is **built on the server** from the source code (a few minutes). The first release is v1.0.0 (2026-12-01); install **v1.2.0** (2026-12-05) or later, because v1.0.0 has a known vulnerability (docs/TAGS.md). The commands below fetch `master`, which is built; for a release add `--ref v1.2.0 --image-source release` (docs/GO-LIVE.md step 4). Commands in grey boxes are typed exactly as shown; `<…>` is replaced by your value.
+The game's image comes from one of two places (§6b): a version (`v1.2.3`) is the **signed release image** its release published; anything else (a branch such as `master`, a commit) is **built on the server** from the source code (a few minutes). The first release is v1.0.0 (2026-12-01); never install v1.0.0, which has a known vulnerability (docs/TAGS.md). v1.2.0 (2026-12-05) lacks the route-file clearing of the tester headers (kit K154, the ten identity headers), so the next release plus `sudo sbr route` is required before go-live. The commands below fetch `master`, which is built; for a release add `--ref <release> --image-source release` (docs/GO-LIVE.md step 4). Commands in grey boxes are typed exactly as shown; `<…>` is replaced by your value.
 
 ## 1. What to prepare (both types)
 
