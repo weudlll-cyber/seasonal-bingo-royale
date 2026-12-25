@@ -8,8 +8,9 @@
  *                 entries of that season and of the all-time board (an entry made when the
  *                 player has none yet, with no match counted), and its audit entry. A
  *                 correction is never changed or removed: a wrong one is undone by one the other
- *                 way. `correctionsOf` lists a player's corrections for their profile, newest
- *                 first; `recentCorrections` the latest for the admin area's League page.
+ *                 way. `correctionsOf` lists a player's corrections, newest first: the newest 50
+ *                 for their profile, all of them for their export; `recentCorrections` the
+ *                 latest for the admin area's League page.
  * Depends on:     pg (types), @sbr/contracts (types), ../admin/audit, ../db/pool (types),
  *                 ./awards (periodsFor)
  * Used by:        ../http/routes/adminLeague, ./profiles, ./accountExport
@@ -102,10 +103,16 @@ export const publicCorrection = (c: CorrectionRow): ProfileCorrection => ({
   at: new Date(c.at).toISOString(),
 });
 
-export async function correctionsOf(pool: DbPool, accountId: string): Promise<CorrectionRow[]> {
+// The newest `limit` of a player's corrections (the profile shows 50); `null` lists them all
+// (the account export holds all of a player's own data).
+export async function correctionsOf(
+  pool: DbPool,
+  accountId: string,
+  limit: number | null = 50,
+): Promise<CorrectionRow[]> {
   const r = await pool.query<Parameters<typeof rowOf>[0]>(
-    `${LIST} WHERE c.account_id = $1 ORDER BY c.id DESC LIMIT 50`,
-    [accountId],
+    `${LIST} WHERE c.account_id = $1 ORDER BY c.id DESC LIMIT $2`,
+    [accountId, limit],
   );
   return r.rows.map(rowOf);
 }
