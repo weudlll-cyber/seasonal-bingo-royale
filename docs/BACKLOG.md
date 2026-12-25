@@ -58,6 +58,44 @@ that closes them; their history is in git.
   needs the shell for pnpm); `quicktest.ts:52` (a development route); `accountText.ts:34` (the server's own limits);
   `presetFields.ts:65` (paths from constants); `ops/examples/nginx.conf:32` and `ops/lib/config.sh:53` (examples).
 
+### Audit of 2026-12-25 (block plan)
+
+Report: branch `audit/simpler-2026-12-25`, commit `2e421e33`, `docs/audit/SIMPLER-2026-12-25.md` (348 findings in 967 files; the
+ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11, 02-20, 02-04, 01-14, 02-05, 02-28, 03-03,
+03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
+docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:3800/...`, which `guardedFetch` with
+`allowedHosts` refuses; it needs the kit's `localOrigins` for that one origin). What is left, per theme (no ids fixed above):
+
+- copies-of-code (63): 01-01, 01-03, 01-05, 01-09, 01-17, 01-19, 02-08, 02-11, 02-12, 02-14, 02-16, 02-29, 03-06, 03-07, 03-14,
+  03-23, 03-29, 04-01, 04-02, 04-03, 04-04, 04-05, 04-06, 05-01, 05-02, 05-08, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09,
+  07-11, 07-13, 07-16, 08-13, 09-09, 09-22, 09-23, 10-05, 10-10, 10-11, 10-17, 10-19, 12-02, 12-03, 12-07, 12-08, 12-09, 12-14,
+  13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 16-10, 16-19, 16-20, 17-03, 17-18.
+- dead-code (15): 01-15, 01-22, 01-27, 02-09, 02-22, 06-04, 08-06, 08-08, 11-02, 15-03, 16-04, 16-06, 17-02, 17-07, 17-17.
+- docs-stale (27): 01-07, 01-08, 02-21, 04-11, 11-03, 11-04, 11-05, 11-06, 11-07, 11-08, 11-09, 11-13, 11-14, 11-15, 11-16,
+  11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23, 11-25, 11-26, 12-16, 12-17, 14-06 (the old script).
+- duplicate-structure (21): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15, 11-10,
+  12-01, 13-08, 14-11, 15-05, 15-09, 16-02, 17-04.
+- game-does-kit-work (2): 09-10, 10-16.
+- magic-numbers (23): 01-12, 01-18, 01-23, 02-26, 03-15, 04-10, 05-17, 06-03, 06-11, 07-18, 08-07, 11-01, 12-04, 13-09, 13-10,
+  13-13, 14-09, 15-01, 15-10, 16-11, 16-12, 16-17, 17-12.
+- other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
+- security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
+- special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
+  07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
+- stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
+  12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
+- test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,
+  16-21, 17-08, 17-09, 17-14.
+- two-mechanisms (28): 01-06, 01-10, 01-11, 01-13, 01-26, 02-06, 02-10, 02-27, 02-32, 03-02, 03-04, 03-10, 03-17, 05-03, 05-05,
+  07-12, 08-10, 08-18, 09-15, 09-24, 10-04, 10-07, 12-06, 14-01, 15-08, 15-11, 15-13, 16-09.
+- For the kit (14): 01-25, 03-21, 03-26, 04-07, 07-10, 08-09, 10-06, 10-18, 12-05, 12-12, 13-16, 14-08, 14-10, and the note
+  "Known K10 confirmed (Bingo side)" of part 05 (it carries no number).
+- Live server runs v1.2.0 with the route-file gap (11-24, forged tester headers). Closed by the next regular release plus sbr
+  route; must be done before go-live.
+- Password check (01-25, ten-entry list in password.ts:26): owner decided a real breached-password list, built in the shared
+  account module for all games (block plan step 5).
+- K1-K10 and every layout finding stay with the kit steps of the Umbau-Plan.
+
 ### Needed from the website repository
 
 Delivered by the website (PR #42, 2026-11-04): the authorize endpoint, the nginx include and Caddy routes mount, the login
