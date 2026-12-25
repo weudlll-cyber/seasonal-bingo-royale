@@ -8,12 +8,13 @@
  *                 nothing with the same answer; the link sets a new password once (a weak one
  *                 refused), ends every session of the account and makes the other open links
  *                 invalid; the old password stops working, the new one signs in; requests per
- *                 e-mail are limited. Without SMTP settings and in website mode the routes do not
+ *                 e-mail are limited; the 202 comes before the mail is sent (a slow mail server
+ *                 does not hold the answer). Without SMTP settings and in website mode the routes do not
  *                 exist and the session says so. Its accounts are removed.
  * Depends on:     vitest, ../src/auth/accounts, ../src/auth/mailer (types), ./harness, ./websiteHelpers
  * Spec:           docs/spec/03-security-architecture.md §1, §13
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import type { Mailer } from '../src/auth/mailer.js';
@@ -77,6 +78,9 @@ describe('password reset by e-mail (D60)', () => {
     const unknown = await post(withMail, '/auth/password-reset', { email: 'nobody@example.com' });
     expect([known.statusCode, unknown.statusCode]).toEqual([202, 202]);
     expect(known.body).toBe(unknown.body);
+    // The mail goes out after the answer (audit 01-14): wait for it, then for a possible stray.
+    await vi.waitFor(() => expect(sent.filter((m) => m.to === email)).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     expect(sent.filter((m) => m.to === email)).toHaveLength(1);
     expect(sent.filter((m) => m.to === 'nobody@example.com')).toHaveLength(0);
     expect(sent.at(-1)?.text).toMatch(/#\/reset-password\?token=[\w-]{40,}/);
@@ -88,6 +92,7 @@ describe('password reset by e-mail (D60)', () => {
     expect((await signedIn(withMail, before)).signedIn).toBe(true);
     await post(withMail, '/auth/password-reset', { email });
     await post(withMail, '/auth/password-reset', { email });
+    await vi.waitFor(() => expect(sent.filter((m) => m.to === email)).toHaveLength(2));
     const [first, second] = sent.filter((m) => m.to === email).map((m) => tokenIn(m.text));
     const weak = await post(withMail, '/auth/password-reset/complete', {
       token: first,
@@ -106,6 +111,32 @@ describe('password reset by e-mail (D60)', () => {
     }
     expect((await post(withMail, '/auth/login', { email, password: OLD })).statusCode).toBe(401);
     expect((await post(withMail, '/auth/login', { email, password: NEW })).statusCode).toBe(200);
+  });
+
+  it('answers before the mail is sent, whatever the mail server takes (audit 01-14)', async () => {
+    const email = await account('patient');
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const late: string[] = [];
+    const slow: Mailer = {
+      send: async (to) => {
+        await gate;
+        late.push(to);
+      },
+    };
+    const app = await buildOn(harness.pool, harness.container.getConnectionUri(), {}, slow);
+    try {
+      const answer = await post(app, '/auth/password-reset', { email });
+      expect(answer.statusCode).toBe(202);
+      expect(late).toEqual([]);
+      release();
+      await vi.waitFor(() => expect(late).toEqual([email]));
+    } finally {
+      release();
+      await app.fastify.close();
+    }
   });
 
   it('limits the requests per e-mail address', async () => {

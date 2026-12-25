@@ -5,11 +5,13 @@
  *
  * Responsibility: standalone installs with SMTP settings only (else the routes do not exist,
  *                 404). The request answers 202 whether or not the e-mail belongs to an account
- *                 (no enumeration), limited per address and per e-mail; a failing mail server is
- *                 logged, never shown. The completion takes the token from the link and a new
- *                 password: 204, every session of the account ended (sockets closed); 400
- *                 RESET_INVALID for an unknown, used or expired token; 400 PASSWORD_WEAK. Both
- *                 start no session and take JSON only (no CSRF token exists yet, 03 §8).
+ *                 (no enumeration), limited per address and per e-mail; the input check and both
+ *                 limits come before the answer, the lookup, token and mail after it (so the
+ *                 answer's timing tells nothing); a failing mail server is logged, never shown.
+ *                 The completion takes the token from the link and a new password: 204, every
+ *                 session of the account ended (sockets closed); 400 RESET_INVALID for an
+ *                 unknown, used or expired token; 400 PASSWORD_WEAK. Both start no session and
+ *                 take JSON only (no CSRF token exists yet, 03 §8).
  * Depends on:     fastify, zod, ../../auth/passwordReset, ../../auth/mailer (types),
  *                 ../../auth/rateLimit (liveRule), @seasonal/kit/server (RateLimiter, SessionEnds),
  *                 ../../db/pool (types)
@@ -60,12 +62,15 @@ export function registerPasswordReset(app: FastifyInstance, deps: PasswordResetD
     }
     const pageUrl = deps.publicUrl ?? `${request.protocol}://${request.host}${deps.basePath}`;
     const validMinutes = deps.technical().resetLinkMinutes;
+    // The answer goes first, the lookup, the token and the mail come after it: how long the
+    // answer takes then says nothing about whether the address has an account.
+    void reply.status(202).send({ sent: true });
     await requestReset({ pool: deps.pool, mailer, pageUrl, validMinutes }, email).catch(
       (error: unknown) => {
         request.log.warn({ err: error }, 'password reset mail failed');
       },
     );
-    return reply.status(202).send({ sent: true });
+    return reply;
   });
   app.post('/api/v1/auth/password-reset/complete', { config }, async (request, reply) => {
     const parsed = completeBody.safeParse(request.body);
