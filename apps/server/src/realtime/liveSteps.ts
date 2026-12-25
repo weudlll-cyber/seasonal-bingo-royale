@@ -78,6 +78,19 @@ export class LiveSteps {
     }
   }
 
+  // The match left the runner's cache (no screen in its room): what is kept for it goes. The
+  // next event starts the counts afresh. A step waiting or running keeps its entries: they go
+  // once the queue is quiet, unless another event came meanwhile.
+  release(matchId: string): void {
+    const tail = this.queues.get(matchId);
+    void (tail ?? Promise.resolve()).then(() => {
+      if (this.waiting.has(matchId) || this.queues.get(matchId) !== tail) return;
+      this.sent.delete(matchId);
+      this.roomSent.delete(matchId);
+      this.queues.delete(matchId);
+    });
+  }
+
   private async step(matchId: string): Promise<void> {
     const held = this.waiting.get(matchId) ?? [];
     this.waiting.delete(matchId);

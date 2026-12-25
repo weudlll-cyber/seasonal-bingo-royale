@@ -13,7 +13,7 @@
  *                 is answered, then closed. Payloads max 16 KiB; no state recovery: a reconnect watches again and
  *                 resyncs over HTTP.
  * Depends on:     socket.io, ../auth/sessions, ../match/eventBus (types), ../view/liveViews
- *                 (types), ./intents, ./inOrder, ./liveSteps, ./seenLive (types), @sbr/application,
+ *                 (types), ./intents, ./inOrder, ./liveSteps, ./matchRelease, ./seenLive (types), @sbr/application,
  *                 @seasonal/kit/server (SessionEnds), ../db/pool, ../http/routes/matchViews,
  *                 ../http/routes/metrics (types), ./matchCodes
  * Used by:        ../http/app, ./gatewayTypes (its shapes)
@@ -23,7 +23,7 @@ import type { IncomingMessage, Server as HttpServer } from 'node:http';
 
 import proxyaddr from '@fastify/proxy-addr';
 
-import { Server, type Socket } from 'socket.io';
+import { Server, type Namespace, type Socket } from 'socket.io';
 
 import { findSession, type Session } from '../auth/sessions.js';
 import { matchSummary } from '../http/routes/matchViews.js';
@@ -31,6 +31,7 @@ import { socketMayEnter } from '../http/testersGate.js';
 import { inOrder } from './inOrder.js';
 import { LiveSteps } from './liveSteps.js';
 import { MatchCodes } from './matchCodes.js';
+import { releaseIdleMatches } from './matchRelease.js';
 import type { GatewayDeps, SocketData } from './gatewayTypes.js';
 import { handleIntent, SESSION_ENDED, type Answer, type IntentContext } from './intents.js';
 
@@ -60,7 +61,38 @@ export function attachGateway(
     // the session middleware runs. A reconnect watches again and loads over HTTP (06 §1).
   });
   const play = io.of('/play');
-  // Every socket sits in the room of its session; an ended session closes them (06 §2.3).
+  serveSockets(play, deps, codes, addressOf);
+  // One step per burst of events: the room's frame once, then each socket's own.
+  const steps = new LiveSteps({
+    play,
+    engine: deps.engine,
+    views: deps.views,
+    live: deps.live,
+    seen: deps.seen,
+  });
+  if (deps.store !== undefined) {
+    const stop = releaseIdleMatches({ ...deps, store: deps.store, play, steps });
+    server.once('close', stop);
+  }
+  deps.bus.subscribe((matchId, events) => {
+    steps.published(matchId, events);
+  });
+  deps.bus.onChanged((record) => {
+    void deps.engine.runner.current(record.id).then((m) => {
+      play.to(`match:${record.id}`).emit('match', matchSummary(m, null, deps.engine.clockFacts(m)));
+    });
+  });
+  return { io, steps };
+}
+
+// The namespace's sockets: those of an ended session close (06 §2.3), the rest are admitted
+// (./socketLimits) and served.
+function serveSockets(
+  play: Namespace,
+  deps: GatewayDeps,
+  codes: MatchCodes,
+  addressOf: (request: IncomingMessage) => string,
+): void {
   deps.sessionEnds.onEnd((ids) => {
     for (const id of ids) play.in(`session:${id}`).disconnectSockets(true);
   });
@@ -77,23 +109,6 @@ export function attachGateway(
   play.on('connection', (socket) => {
     onConnection(socket, deps, codes);
   });
-  // One step per burst of events: the room's frame once, then each socket's own.
-  const steps = new LiveSteps({
-    play,
-    engine: deps.engine,
-    views: deps.views,
-    live: deps.live,
-    seen: deps.seen,
-  });
-  deps.bus.subscribe((matchId, events) => {
-    steps.published(matchId, events);
-  });
-  deps.bus.onChanged((record) => {
-    void deps.engine.runner.current(record.id).then((m) => {
-      play.to(`match:${record.id}`).emit('match', matchSummary(m, null, deps.engine.clockFacts(m)));
-    });
-  });
-  return { io, steps };
 }
 
 // A socket joins its session's room and takes intents one at a time, in arrival order
