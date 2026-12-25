@@ -3,6 +3,21 @@
 The owner's decisions that are still in force, newest first. Settled ones move to `docs/archive/`. Earlier numbered decisions
 (D1 to D70) are in the specification (`docs/spec/`) and in git history.
 
+## 2026-12-25
+
+- Security fixes are taken at once, also under the hold rule. Copilot's security review of 2026-12-25 (master c61bf26), all four
+  findings confirmed on the code and fixed on `fix/security-1225`:
+  1. The History's undo of a technical-settings version follows the rule of saving it: `technical.edit` and the recent second
+     step standalone, `settings.edit` in website mode (`authorizeTechnicalEdit`, `adminTechnical.ts`, used by `adminSettings.ts`).
+     Before, `settings.edit` alone was enough.
+  2. Every socket intent (watch, follow, mark, host intents) re-reads the session (`renewSession`, `intents.ts`); an ended
+     session is answered `UNAUTHORIZED` and the socket closes, leaving its rooms. Before, only host intents did.
+  3. Socket.IO connection state recovery is off. It restores the old rooms and replays missed packets while it builds the
+     socket, before the session middleware runs, so no room could be re-authorized first. Every reconnect watches again and loads
+     the match over HTTP, as the client already did.
+  4. "While you were away" is read with GET (changes nothing, answers `seq`) and acknowledged with
+     `POST /matches/:code/away-summary/seen { seq }` under the origin and CSRF checks; the web client posts after each read.
+
 ## 2026-12-24
 
 - The open audit findings are fixed now (K182): a minimum release age of 3 days for npm (`.npmrc`), pnpm
