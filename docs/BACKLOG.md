@@ -63,8 +63,7 @@ that closes them; their history is in git.
 Report: branch `audit/simpler-2026-12-25`, commit `2e421e33`, `docs/audit/SIMPLER-2026-12-25.md` (348 findings in 967 files; the
 ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11, 02-20, 02-04, 01-14, 02-05, 02-28, 03-03,
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
-docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:3800/...`, which `guardedFetch` with
-`allowedHosts` refuses; it needs the kit's `localOrigins` for that one origin). What is left, per theme (no ids fixed above):
+docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
 - copies-of-code (63): 01-01, 01-03, 01-05, 01-09, 01-17, 01-19, 02-08, 02-11, 02-12, 02-14, 02-16, 02-29, 03-06, 03-07, 03-14,
   03-23, 03-29, 04-01, 04-02, 04-03, 04-04, 04-05, 04-06, 05-01, 05-02, 05-08, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09,
@@ -79,7 +78,13 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
 - magic-numbers (23): 01-12, 01-18, 01-23, 02-26, 03-15, 04-10, 05-17, 06-03, 06-11, 07-18, 08-07, 11-01, 12-04, 13-09, 13-10,
   13-13, 14-09, 15-01, 15-10, 16-11, 16-12, 16-17, 17-12.
 - other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
-- security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
+- security (6 open): 02-23, 02-24, 11-24, 13-15, 15-14, 17-19.
+  Fixed on `chore/night-1226-security`: 03-13 (the account feed reads through the kit's `guardedFetch`, `localOrigins` = the
+  configured feed origin), 14-13 (the test database URL goes to the child in its environment).
+  Waiting for the owner: 02-23 (a socket-peer check instead of the X-Forwarded-For rule would change the documented rule of
+  spec 05 and 09), 02-24 (audit first would write entries for changes that then fail), 13-15 (a random preview secret would
+  break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 is information only; 17-19 has no
+  finding.
 - special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
   07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
 - stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
