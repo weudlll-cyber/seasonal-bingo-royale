@@ -102,12 +102,17 @@ interface Clock {
   readonly windowMs: number;
 }
 
+// Loop bounds far above any real match (a handful of stages; a round has at most one draw per
+// ball of the pool), so a rule that never ends a match or a round stops the simulation.
+const MAX_STAGE_STEPS = 1_000;
+const MAX_ROUND_DRAWS = 2_000;
+
 // Rounds and stages in the order the live engine plays them (./flow).
 function runStages(d: Driver, clock: Clock): void {
-  for (let safety = 0; safety < 1_000; safety += 1) {
-    const step = nextStep(d.state);
-    if (step === 'finish') return;
-    if (step === 'startStage') d.apply({ type: 'startStage' });
+  for (let step = 0; step < MAX_STAGE_STEPS; step += 1) {
+    const next = nextStep(d.state);
+    if (next === 'finish') return;
+    if (next === 'startStage') d.apply({ type: 'startStage' });
     else runOneRound(d, clock);
   }
 }
@@ -118,7 +123,7 @@ function runStages(d: Driver, clock: Clock): void {
 function runOneRound(d: Driver, clock: Clock): void {
   d.apply({ type: 'startRound' });
   let pending = 0; // first draw whose missed-number auto-mark has not been issued
-  for (let safety = 0; safety < 2_000; safety += 1) {
+  for (let draw = 0; draw < MAX_ROUND_DRAWS; draw += 1) {
     const n = d.state.currentRound?.draws.length ?? 0;
     pending = issueDueAutoMarks(d, pending, n * clock.intervalMs, clock);
     if (d.apply({ type: 'drawNext' }).length === 0) break;

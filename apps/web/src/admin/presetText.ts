@@ -10,7 +10,7 @@
  *                 line. Names come from @sbr/contracts presetPathName, the same catalogue the
  *                 server builds the fields from.
  * Depends on:     @sbr/contracts (presetPathName), ../game/labels (gameTypeName, unitFor)
- * Used by:        ./changeText, ./AdminPresets, ./PresetEditor
+ * Used by:        ./changeText, ./AdminPresets, ./PresetEditor, ./ValueField
  * Spec:           docs/concepts/admin-area.md §4 (Presets, History), §6, §9 piece 3
  */
 import { presetPathName } from '@sbr/contracts';
@@ -26,12 +26,16 @@ export const STATUS_NAMES: Readonly<Record<string, string>> = {
 export const kindOf = (p: { readonly gameType: string; readonly mode: string }): string =>
   `${gameTypeName(p.gameType as Parameters<typeof gameTypeName>[0])}${p.mode === 'async' ? ' · asynchronous' : ''}`;
 
+// A stored number in the unit the page shows (three decimals), and back.
+export const toShown = (v: number, scale: number): number => Number((v / scale).toFixed(3));
+export const fromShown = (x: number, scale: number): number => Math.round(x * scale * 1000) / 1000;
+
 // "3 s", "on", "manual": a stored value in the unit the page shows.
 export function shownValue(v: unknown, unit = '', scale = 1): string {
   if (typeof v === 'boolean') return v ? 'on' : 'off';
   if (typeof v === 'string') return v;
   if (typeof v !== 'number') return v === undefined ? '—' : JSON.stringify(v);
-  const n = Number((v / scale).toFixed(3));
+  const n = toShown(v, scale);
   return unit === '' ? String(n) : `${String(n)} ${unitFor(n, unit)}`;
 }
 
