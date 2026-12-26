@@ -71,8 +71,27 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   07-11, 07-13, 07-16, 08-13, 09-09, 09-22, 09-23, 10-05, 10-10, 10-11, 10-17, 10-19, 12-02, 12-03, 12-07, 12-08, 12-09, 12-14,
   13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 16-10, 16-19, 16-20, 17-03, 17-18.
 - dead-code (15): 01-15, 01-22, 01-27, 02-09, 02-22, 06-04, 08-06, 08-08, 11-02, 15-03, 16-04, 16-06, 17-02, 17-07, 17-17.
-- docs-stale (27): 01-07, 01-08, 02-21, 04-11, 11-03, 11-04, 11-05, 11-06, 11-07, 11-08, 11-09, 11-13, 11-14, 11-15, 11-16,
-  11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23, 11-25, 11-26, 12-16, 12-17, 14-06 (the old script).
+- docs-stale (27 open): 01-07, 01-08, 02-21, 04-11, 11-03, 11-04, 11-05, 11-06, 11-07, 11-08, 11-09, 11-13, 11-14, 11-15,
+  11-16, 11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23, 11-25, 11-26, 12-16, 12-17, 14-06.
+  Waiting for the owner: 01-07 (not reached tonight (documents are rewritten with the owner in the loop)); 01-08 (not
+  reached tonight (documents are rewritten with the owner in the loop)); 02-21 (not reached tonight (documents are rewritten
+  with the owner in the loop)); 04-11 (not reached tonight (documents are rewritten with the owner in the loop)); 11-03 (not
+  reached tonight (documents are rewritten with the owner in the loop)); 11-04 (not reached tonight (documents are rewritten
+  with the owner in the loop)); 11-05 (not reached tonight (documents are rewritten with the owner in the loop)); 11-06 (not
+  reached tonight (documents are rewritten with the owner in the loop)); 11-07 (not reached tonight (documents are rewritten
+  with the owner in the loop)); 11-08 (not reached tonight (documents are rewritten with the owner in the loop)); 11-09 (not
+  reached tonight (documents are rewritten with the owner in the loop)); 11-13 (not reached tonight (documents are rewritten
+  with the owner in the loop)); 11-14 (not reached tonight (documents are rewritten with the owner in the loop)); 11-15 (not
+  reached tonight (documents are rewritten with the owner in the loop)); 11-16 (not reached tonight (documents are rewritten
+  with the owner in the loop)); 11-17 (not reached tonight (documents are rewritten with the owner in the loop)); 11-18 (not
+  reached tonight (documents are rewritten with the owner in the loop)); 11-19 (not reached tonight (documents are rewritten
+  with the owner in the loop)); 11-20 (not reached tonight (documents are rewritten with the owner in the loop)); 11-21 (not
+  reached tonight (documents are rewritten with the owner in the loop)); 11-22 (not reached tonight (documents are rewritten
+  with the owner in the loop)); 11-23 (not reached tonight (documents are rewritten with the owner in the loop)); 11-25 (not
+  reached tonight (documents are rewritten with the owner in the loop)); 11-26 (not reached tonight (documents are rewritten
+  with the owner in the loop)); 12-16 (not reached tonight (documents are rewritten with the owner in the loop)); 12-17 (not
+  reached tonight (documents are rewritten with the owner in the loop)); 14-06 (not reached tonight (documents are rewritten
+  with the owner in the loop)).
 - duplicate-structure (21): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15, 11-10,
   12-01, 13-08, 14-11, 15-05, 15-09, 16-02, 17-04.
 - game-does-kit-work (2): 09-10, 10-16.
@@ -82,8 +101,21 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
 - security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
 - special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
   07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
-- stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
-  12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
+- stale-comment (26 open): 01-20, 02-07, 02-15, 02-31, 04-08, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08, 12-13, 12-18,
+  13-11, 14-02, 14-04, 14-12, 15-04, 15-12, 16-07, 16-13, 16-14, 16-15, 17-11, 17-16.
+  Fixed on `chore/night-1226-docs`: 03-11 (the stale first comment above `periodsFor` is gone); 05-13 (the comment sits on
+  its own line above the tap it describes); 05-14 (the SettingsValues header names AdminTechnical as its third user); 15-02
+  (the ports comment points to `./create lobbyClosesAt`); 16-03 (the two headers no longer name apps/admin); 17-05 (five
+  "Used by: future match engine" lines are gone).
+  Waiting for the owner: 01-20 (not reached: the finding drops two allowed origins (a config change), not only the comment);
+  02-07 (not reached); 02-15 (not reached); 02-31 (not reached); 04-08 (not reached: integration tests, run in CI only);
+  06-08 (not reached); 09-16 (not reached); 10-08 (not reached); 12-13 (not reached: e2e files cannot be run tonight); 12-18
+  (not reached: e2e files cannot be run tonight); 13-11 (not reached: e2e files cannot be run tonight); 14-02 (not reached:
+  e2e files cannot be run tonight); 14-04 (not reached: ops/.env.dev.example is an env file template, not touched tonight);
+  14-12 (not reached: ops shell library, goes with the config/ops theme); 15-04 (not reached); 15-12 (not reached); 16-07
+  (not reached); 16-13 (not reached); 16-14 (not reached); 16-15 (not reached); 17-11 (not reached); 17-16 (not reached).
+  Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
+  waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
 - test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,
   16-21, 17-08, 17-09, 17-14.
 - two-mechanisms (28): 01-06, 01-10, 01-11, 01-13, 01-26, 02-06, 02-10, 02-27, 02-32, 03-02, 03-04, 03-10, 03-17, 05-03, 05-05,
