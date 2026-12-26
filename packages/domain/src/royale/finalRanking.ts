@@ -48,14 +48,11 @@ export function finalRanking(
   return sorted.map((player, i) => ({ accountId: player.accountId, place: i + 1 }));
 }
 
+// Finalists before the eliminated, the later elimination first, then the tie-break chain.
 function compare(a: RankedPlayer, b: RankedPlayer): number {
-  if ((a.eliminatedAtRound === null) !== (b.eliminatedAtRound === null)) {
-    return a.eliminatedAtRound === null ? -1 : 1;
-  }
-  if (a.eliminatedAtRound !== null && b.eliminatedAtRound !== null) {
-    if (a.eliminatedAtRound !== b.eliminatedAtRound) {
-      return b.eliminatedAtRound - a.eliminatedAtRound;
-    }
-  }
-  return byTieBreak(a, b);
+  const outA = a.eliminatedAtRound;
+  const outB = b.eliminatedAtRound;
+  if (outA === outB) return byTieBreak(a, b);
+  if (outA === null || outB === null) return outA === null ? -1 : 1;
+  return outB - outA;
 }
