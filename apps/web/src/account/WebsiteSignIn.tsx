@@ -22,11 +22,17 @@ import { useSession } from '../shell/session.js';
 import { Register } from './Register.js';
 import { SignIn } from './SignIn.js';
 
+// The page the sign-in route sends the visitor back to (the game's base path and the current hash),
+// as the `next` value of the link.
+function backHere(signInPath: string, hash: string): string {
+  const base = signInPath.replace(/auth\/website$/, '');
+  return encodeURIComponent(`${base}${hash === '' ? '#/' : hash}`);
+}
+
 // "/games/bingo/auth/website/login?next=%2Fgames%2Fbingo%2F%23%2Fmatch%2FX": the website's
 // login, then through the sign-in route back to this page (D43).
 export function websiteSignInHref(signInPath: string, hash: string): string {
-  const base = signInPath.replace(/auth\/website$/, '');
-  return `${signInPath}/login?next=${encodeURIComponent(`${base}${hash === '' ? '#/' : hash}`)}`;
+  return `${signInPath}/login?next=${backHere(signInPath, hash)}`;
 }
 
 // Leaving the page (a seam for the tests: jsdom does not navigate).
@@ -47,9 +53,7 @@ export function useWebsiteResign(): void {
   useEffect(() => {
     if (path === undefined) return undefined;
     return onSessionLost(() => {
-      const base = path.replace(/auth\/website$/, '');
-      const hash = window.location.hash === '' ? '#/' : window.location.hash;
-      leavePage.to(`${path}?next=${encodeURIComponent(`${base}${hash}`)}`);
+      leavePage.to(`${path}?next=${backHere(path, window.location.hash)}`);
     });
   }, [path]);
 }
