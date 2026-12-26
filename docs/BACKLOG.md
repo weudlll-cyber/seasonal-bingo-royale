@@ -88,14 +88,17 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   unreachable; throwing would change what a broken rule shows)); 03-15 (in part: `DAY_MS` in retention.ts and
   `SNAPSHOTS_KEPT` (passed as a query parameter) in appendBatch.ts; the placeholder `3000` for noAutoMark in pgMatchStore.ts
   is a stored value (left), the socket limits in intents.ts and gateway.ts are not reached).
-  Waiting for the owner: 01-23 (not reached: Dockerfile, goes with the config/ops theme); 14-09 (not reached: ops digests,
-  goes with the config/ops theme); 15-01 (not reached: ops rehearsal scripts, goes with the config/ops theme); 01-12 (not
-  reached); 02-26 (not reached: a configurable limit would change a documented setting); 06-11 (not reached); 12-04 (not
-  reached: e2e specs cannot be run tonight); 13-09 (not reached: e2e helpers cannot be run tonight); 13-10 (not reached: e2e
-  helpers cannot be run tonight); 13-13 (not reached: e2e helpers cannot be run tonight); 15-10 (not reached); 16-12 (not
-  reached); 16-17 (not reached).
   Left: 05-17 (CSS/layout, waits for the kit rebuild); 07-18 (layout, waits for the kit rebuild); 08-07 (CSS/layout, waits
-  for the kit rebuild).
+  for the kit rebuild); 16-17 (left: a change to `generateCard` could change the cards a seed produces, and with it the
+  replay of stored matches; needs the owner's word); 16-12 (needs the owner's word: the admin descriptions are visible text
+  and would change); 06-11 (not reached: the Test a match form's labels are visible text and JSX (needs pictures)); 15-10
+  (not reached: throwing at the loop bound and a discriminated `ScheduledAction` change behaviour of the engine's flow;
+  integration-tested only); 01-12 (not reached: the login brake defaults sit in five auth files, covered by integration
+  tests only); 02-26 (needs the owner's word: a configurable limit would change a documented setting); 01-23 (left:
+  Dockerfile/ops, listed in #146 for review); 14-09 (left: ops digests, listed in #146 for review); 15-01 (left: rehearsal
+  scripts (ops), listed in #146 for review); 12-04 (not reached: e2e helper; specs run only in CI); 13-09 (not reached: e2e
+  helper; specs run only in CI); 13-10 (not reached: e2e helper; specs run only in CI); 13-13 (not reached: e2e helper;
+  specs run only in CI).
 - other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
 - security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
 - special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
