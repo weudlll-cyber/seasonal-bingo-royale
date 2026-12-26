@@ -6,12 +6,16 @@
  * Responsibility: the match summary the server sends (05 §2.3) and the held live state. Kept
  *                 apart from ./useLiveMatch (which re-exports them) without its browser code.
  * Depends on:     @sbr/contracts (LiveHeld), ../types
- * Used by:        ./useLiveMatch, ./liveView
+ * Used by:        ./useLiveMatch, ./liveView, ./interludePlan, ./Interlude, ../components/Playback,
+ *                 ../quicktest/Simulation (`RoundPause`)
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/06-realtime-architecture.md §8
  */
 import type { LiveHeld } from '@sbr/contracts';
 
 import type { QuickTestResult } from '../types.js';
+
+// The pause between royale rounds (D14): a set time, or until the host starts the next round.
+export type RoundPause = { readonly kind: 'wait'; readonly ms: number } | { readonly kind: 'host' };
 
 export interface MatchSummary {
   readonly id: string;
@@ -37,8 +41,7 @@ export interface MatchSummary {
     readonly missedNumbers: QuickTestResult['missedNumbers'];
     readonly drawMode: 'auto' | 'host';
     readonly drawIntervalMs: number;
-    // The pause between royale rounds (D14).
-    readonly roundPause: { readonly kind: 'wait'; readonly ms: number } | { readonly kind: 'host' };
+    readonly roundPause: RoundPause;
     // How the match starts (01 §7.6); a set time is announced, `auto` starts it then (D16).
     readonly startRule:
       | { readonly kind: 'host' }
