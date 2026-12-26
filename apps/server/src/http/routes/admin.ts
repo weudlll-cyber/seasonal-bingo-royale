@@ -23,7 +23,7 @@ import { z } from 'zod';
 
 import { recordAudit } from '../../admin/audit.js';
 import type { Switches } from '../../config/features.js';
-import { setMaintenance, type MaintenanceCheck } from '../../config/maintenance.js';
+import type { MaintenanceCheck } from '../../config/maintenance.js';
 import type { DbPool } from '../../db/pool.js';
 import { matchIdByCode } from '../../match/records.js';
 import { requirePermission } from './routeAccess.js';
@@ -33,7 +33,6 @@ export interface AdminDeps {
   readonly pool: DbPool;
   readonly engine: MatchEngine;
   readonly maintenance: MaintenanceCheck;
-  readonly dataDir: string;
   // The installed version (SBR_VERSION, set when the image is built), and when the server began.
   readonly version: string;
   readonly startedAt: number;
@@ -158,7 +157,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps): void
     if (!body.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
     const before = deps.maintenance();
     const reason = body.data.on ? (body.data.reason ?? '') : null;
-    setMaintenance(deps.dataDir, reason);
+    deps.maintenance.set(reason);
     await recordAudit(deps.pool, {
       actorAccountId: actor,
       action: body.data.on ? 'maintenance.on' : 'maintenance.off',
