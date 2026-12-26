@@ -84,11 +84,11 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   one guard in `speedBonus` (same result for every input); the per-millisecond step table stays (an analytic version risks
   the rounding at step edges; not reached)); 08-15 (in part: the header's Depends-on line names the files labels.ts imports;
   splitting the admin, league and host strings out of the file moves strings across areas and stays (not reached)).
-  Waiting for the owner: 03-08 (not reached: medium, moves view builders between layers); 03-24 (not reached: the board
-  query is SQL and is checked by integration tests only); 03-27 (not reached: needs a migration (or documentation only));
-  03-28 (not reached: the counted client feeds statements typed as PoolClient, covered by integration tests only).
   Left: 12-15 (no finding (a note that the known K items are not in this package)); 13-04 (no finding (a note that the known
-  K items are not in this package)).
+  K items are not in this package)); 03-08 (not reached: medium; moves the view builders between layers (server `view/` and
+  `http/routes`)); 03-24 (not reached: medium; SQL ranking of a whole period, checked by integration tests only); 03-27 (not
+  reached: needs a migration (no migration tonight) or a documentation-only change); 03-28 (not reached: the counted client
+  feeds statements typed as `PoolClient`; integration tests only).
 - security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
 - special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
   07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
