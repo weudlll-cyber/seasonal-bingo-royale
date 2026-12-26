@@ -89,7 +89,7 @@ async function pauseBeforeRound(deps: FlowDeps, m: LoadedMatch): Promise<void> {
   const matchId = m.record.id;
   const pause = m.record.settings.roundPause;
   if (pause.kind === 'host') {
-    deps.runner.update(matchId, (x) => x);
+    deps.runner.touch(matchId);
     return;
   }
   const dueAt = deps.clock.now(matchId) + pause.ms;
@@ -128,7 +128,7 @@ export async function startNextRound(deps: FlowDeps, matchId: string): Promise<b
   // The timed start is replaced, not doubled. Dropped after the round started: if the
   // server stops in between, the old start finds the round running and does nothing.
   await deps.scheduler.cancel(matchId, 'start_round');
-  deps.runner.update(matchId, (x) => x);
+  deps.runner.touch(matchId);
   return true;
 }
 

@@ -135,6 +135,13 @@ export class MatchRunner {
     this.bus.changed(next.record);
   }
 
+  // Tells the bus that something about the match changed that is not in the record (a notice,
+  // a pending host step): the screens read the match again.
+  touch(matchId: string): void {
+    const cached = this.cache.get(matchId);
+    if (cached !== undefined) this.bus.changed(cached.record);
+  }
+
   // Decides the commands in order on the evolving state; persists and publishes the
   // events. Commands the domain ignores (empty result) leave the match untouched.
   async apply(
