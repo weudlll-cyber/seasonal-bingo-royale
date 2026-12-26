@@ -12,7 +12,7 @@
  *                 events after the last), reporting its round trips; set the status, draw control
  *                 and start rule (D16) on the row.
  * Depends on:     pg, @sbr/domain, @sbr/application (ports), ./codec, ./appendBatch, ./records,
- *                 ../db/pool
+ *                 ./sealedSeedCheck (the wrong-key message), ../db/pool
  * Used by:        ../http/routes/matches, ../http/routes/matchVerify, ./runtime
  * Spec:           docs/spec/02-software-architecture.md §5.2; docs/spec/04-database-design.md §3.3
  */
@@ -46,6 +46,7 @@ import {
 import { DEFAULT_LEAGUE_RULES, type LeagueRules } from '../leaderboard/awards.js';
 import { appendBatch } from './appendBatch.js';
 import { recordFrom, type MatchRow } from './records.js';
+import { WRONG_SEED_KEY } from './sealedSeedCheck.js';
 
 // A snapshot of the whole state with a draw, at least 25 events after the last one: at most
 // one per draw. Every 25 events wrote three or four sealed snapshots per draw when 200 players
@@ -93,7 +94,7 @@ export class PgMatchStore implements MatchStore {
     try {
       openSeedColumn(newest, this.seedKey);
     } catch {
-      throw new Error('SBR_SEED_KEY does not open the stored match secrets (wrong key?)');
+      throw new Error(WRONG_SEED_KEY);
     }
   }
 
