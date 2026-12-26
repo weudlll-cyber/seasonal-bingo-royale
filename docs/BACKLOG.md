@@ -93,15 +93,19 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   navigating); 17-08 (in part: `replay` and the ticked prize list of the classic test matches live in test/replay.ts, used
   by match.test and match.properties.test (a new file, so builders.ts and drive.ts, changed on other branches, stay
   untouched); the inline list in royale.properties.test.ts and the player-count clamps stay (not reached)).
-  Waiting for the owner: 03-20 (not reached: production classes and the gateway's return value, integration-tested); 03-22
-  (not reached: medium, tests reaching into e2e files); 06-01 (not reached: medium, nine test files share one helper); 08-17
-  (not reached: medium, a shared socket mock for sixteen files); 09-20 (not reached: medium, a shared socket mock for
-  twenty-seven files); 10-12 (not reached: medium, a shared matchMedia stub for thirteen files); 16-16 (not reached); 16-21
-  (not reached); 17-09 (not reached: medium); 13-14 (not reached: e2e spec cannot be run tonight).
   Left: 07-14 (tests that read CSS and source text belong with the layout work that waits for the kit rebuild); 08-16 (tests
   that read CSS text belong with the layout work that waits for the kit rebuild); 09-21 (tests that read CSS text belong
   with the layout work that waits for the kit rebuild); 10-13 (tests that read CSS text belong with the layout work that
-  waits for the kit rebuild).
+  waits for the kit rebuild); 06-01 (not reached: medium; nine admin test files share a stub that would move to one helper
+  module, each file's `vi.mock` stays; not taken in this pass); 08-17 (checked: `vi.mock` is hoisted per file, so the
+  identical socket mock cannot move into a helper function; a shared mock needs a vitest setup file (a config change);
+  left); 09-20 (checked: the same reason as 08-17 (hoisted `vi.mock` in 27 files); left); 16-16 (left: removing one of two
+  copies of a property check would weaken a test that guards a rule (the card and the draw)); 17-09 (not reached: medium;
+  hand-built state fixtures in the lifecycle tests); 03-20 (not reached: the test-only methods return values the integration
+  tests wait on; CI-only); 03-22 (not reached: medium; tests reaching into e2e files); 13-14 (not reached: e2e spec of 557
+  lines (K8 own-row-pinned cover in it); layout, not touched); 10-12 (not reached: medium; the `matchMedia` stub is written
+  in 13 web test files; not taken in this pass); 16-21 (not reached: not taken in this pass (casts and seed searches in two
+  domain tests)).
 - two-mechanisms (28): 01-06, 01-10, 01-11, 01-13, 01-26, 02-06, 02-10, 02-27, 02-32, 03-02, 03-04, 03-10, 03-17, 05-03, 05-05,
   07-12, 08-10, 08-18, 09-15, 09-24, 10-04, 10-07, 12-06, 14-01, 15-08, 15-11, 15-13, 16-09.
 - For the kit (14): 01-25, 03-21, 03-26, 04-07, 07-10, 08-09, 10-06, 10-18, 12-05, 12-12, 13-16, 14-08, 14-10, and the note
