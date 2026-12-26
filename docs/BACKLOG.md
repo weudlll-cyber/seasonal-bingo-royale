@@ -84,8 +84,22 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
 - stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
   12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
-- test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,
-  16-21, 17-08, 17-09, 17-14.
+- test-weight (16 open): 03-20, 03-22, 05-16, 06-01, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21,
+  17-08, 17-09.
+  Fixed on `chore/night-1226-tests`: 06-12 (the dev badge test asserts `Bingo · dev` and no longer pins the port; the test
+  stays in its file); 15-07 (engine.test and tapRace.test take the next-draw time from `shortestDrawIntervalMs`; timing.test
+  and startRules.test pin concrete values on purpose and are left); 17-14 (the oracle comment names tieBreak.ts and says it
+  must change with the production chain; the oracle stays).
+  Waiting for the owner: 03-20 (not reached: production classes and the gateway's return value, integration-tested); 03-22
+  (not reached: medium, tests reaching into e2e files); 05-16 (not reached); 06-01 (not reached: medium, nine test files
+  share one helper); 08-17 (not reached: medium, a shared socket mock for sixteen files); 09-20 (not reached: medium, a
+  shared socket mock for twenty-seven files); 10-12 (not reached: medium, a shared matchMedia stub for thirteen files);
+  16-16 (not reached); 16-21 (not reached); 17-08 (not reached); 17-09 (not reached: medium); 13-14 (not reached: e2e spec
+  cannot be run tonight).
+  Left: 07-14 (tests that read CSS and source text belong with the layout work that waits for the kit rebuild); 08-16 (tests
+  that read CSS text belong with the layout work that waits for the kit rebuild); 09-21 (tests that read CSS text belong
+  with the layout work that waits for the kit rebuild); 10-13 (tests that read CSS text belong with the layout work that
+  waits for the kit rebuild).
 - two-mechanisms (28): 01-06, 01-10, 01-11, 01-13, 01-26, 02-06, 02-10, 02-27, 02-32, 03-02, 03-04, 03-10, 03-17, 05-03, 05-05,
   07-12, 08-10, 08-18, 09-15, 09-24, 10-04, 10-07, 12-06, 14-01, 15-08, 15-11, 15-13, 16-09.
 - For the kit (14): 01-25, 03-21, 03-26, 04-07, 07-10, 08-09, 10-06, 10-18, 12-05, 12-12, 13-16, 14-08, 14-10, and the note
