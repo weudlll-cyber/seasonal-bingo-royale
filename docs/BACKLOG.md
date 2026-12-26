@@ -77,6 +77,23 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   fold; the all-seasons mask is derived, not 15); 16-20 (the nested season ternary is gone (`markSeasonActivated`); the
   `applyEffect` lines of `onSeasonComplete` are left); 05-02 (one `failure()` in admin/failure.ts for the eleven admin
   screens; the host and game screens that read the reason too are left).
+  Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 01-09 (not reached tonight);
+  01-17 (not reached tonight); 02-08 (not reached tonight); 02-11 (not reached tonight); 02-12 (not reached tonight); 02-14
+  (not reached tonight); 02-16 (the two copies differ (3000 ms vs 0 for noAutoMark); unifying would change the auto-mark
+  delay); 02-29 (not reached tonight); 03-06 (not reached tonight); 03-07 (not reached tonight); 03-14 (not reached
+  tonight); 03-23 (not reached tonight); 03-29 (not reached tonight); 04-01 (not reached tonight); 04-02 (not reached
+  tonight); 04-03 (not reached tonight); 04-04 (not reached tonight); 04-05 (not reached tonight); 04-06 (not reached
+  tonight); 05-01 (not reached tonight); 05-08 (not reached tonight); 05-10 (not reached tonight); 05-11 (not reached
+  tonight); 05-12 (not reached tonight); 06-02 (not reached tonight); 06-10 (not reached tonight); 07-02 (not reached
+  tonight); 07-09 (the wording of the two lists would change); 07-11 (not reached tonight); 09-09 (not reached tonight);
+  09-22 (not reached tonight); 09-23 (not reached tonight); 10-11 (not reached tonight); 10-17 (not reached tonight); 10-19
+  (not reached tonight); 12-02 (not reached tonight); 12-03 (not reached tonight); 12-07 (not reached tonight); 12-08 (not
+  reached tonight); 12-09 (not reached tonight); 12-14 (not reached tonight); 13-05 (not reached tonight); 13-06 (not
+  reached tonight); 13-07 (not reached tonight); 14-03 (not reached tonight); 14-14 (not reached tonight); 14-15 (workflow
+  change, goes with the config/ops theme (not reached)); 16-01 (not reached tonight); 16-10 (not reached tonight); 16-19
+  (not reached tonight); 17-18 (not reached tonight).
+  Left: 01-01 (command guard, not to be touched tonight); 01-03 (command guard, not to be touched tonight); 07-13
+  (CSS/layout, waits for the kit rebuild); 10-05 (CSS/layout, waits for the kit rebuild).
 - dead-code (15): 01-15, 01-22, 01-27, 02-09, 02-22, 06-04, 08-06, 08-08, 11-02, 15-03, 16-04, 16-06, 17-02, 17-07, 17-17.
 - docs-stale (27): 01-07, 01-08, 02-21, 04-11, 11-03, 11-04, 11-05, 11-06, 11-07, 11-08, 11-09, 11-13, 11-14, 11-15, 11-16,
   11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23, 11-25, 11-26, 12-16, 12-17, 14-06 (the old script).
@@ -84,6 +101,14 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   11-10, 12-01, 13-08, 14-11, 15-05, 15-09, 16-02.
   Fixed on `chore/night-1226-copies`: 17-04 (`CutRule` is defined once (royale/cut.ts); the ruleset types use it and the
   `RulesetCutRule` alias is gone).
+  Waiting for the owner: 01-16 (not reached tonight); 01-24 (workflow change, goes with the config/ops theme (not reached));
+  03-05 (not reached tonight); 03-09 (not reached tonight); 05-04 (not reached tonight); 06-09 (not reached tonight); 07-08
+  (not reached tonight); 08-12 (not reached tonight); 09-17 (the short and the long wording would change); 10-09 (not
+  reached tonight); 11-10 (not reached tonight); 12-01 (not reached tonight); 13-08 (not reached tonight); 14-11 (workflow
+  change, goes with the config/ops theme (not reached)); 15-05 (not reached tonight); 15-09 (not reached tonight); 16-02
+  (not reached tonight).
+  Left: 01-02 (command guard, not to be touched tonight); 09-14 (CSS/layout, waits for the kit rebuild); 10-15 (CSS/layout,
+  waits for the kit rebuild).
 - game-does-kit-work (2): 09-10, 10-16.
 - magic-numbers (23): 01-12, 01-18, 01-23, 02-26, 03-15, 04-10, 05-17, 06-03, 06-11, 07-18, 08-07, 11-01, 12-04, 13-09, 13-10,
   13-13, 14-09, 15-01, 15-10, 16-11, 16-12, 16-17, 17-12.
