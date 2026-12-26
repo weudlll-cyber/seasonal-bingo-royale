@@ -11,7 +11,7 @@
  *                 edit permission): only the document's own keys, the whole document must pass its
  *                 schema, a new version with its audit entry (../../admin/settings). Input through
  *                 zod; the session plugin's limit and CSRF apply.
- * Depends on:     fastify, zod, @sbr/contracts (settingsFields, types), ../../admin/settings
+ * Depends on:     fastify, zod, @sbr/contracts (settingsFields, types), ../../admin/comment, ../../admin/settings
  *                 (types), ./matches (requirePermission)
  * Used by:        ./adminLeague, ./adminTechnical, ../gameRoutes (Screens and texts)
  * Spec:           docs/concepts/admin-area.md §4, §6, §9 pieces 5 to 7
@@ -20,6 +20,7 @@ import { settingsFields, type CatalogueEntry } from '@sbr/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
+import { commentField, commentOrNull } from '../../admin/comment.js';
 import type { SettingsStore } from '../../admin/settings.js';
 import { requirePermission } from './routeAccess.js';
 
@@ -39,7 +40,7 @@ export interface FlatPage<T extends Record<string, unknown>> {
 
 const valuesBody = z.strictObject({
   values: z.record(z.string().max(40), z.union([z.number(), z.boolean(), z.string().max(200)])),
-  comment: z.string().trim().max(200).optional(),
+  comment: commentField,
 });
 
 export function flatFields<T extends Record<string, unknown>>(page: FlatPage<T>, current: T) {
@@ -72,7 +73,7 @@ export function registerFlatSave<T extends Record<string, unknown>>(
       documentId: page.documentId,
       next: next.data,
       actorAccountId: actor,
-      comment: comment === undefined || comment === '' ? null : comment,
+      comment: commentOrNull(comment),
       requestId: request.id,
     });
     return { version, values: next.data };
