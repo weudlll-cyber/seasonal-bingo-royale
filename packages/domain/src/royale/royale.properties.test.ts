@@ -37,7 +37,8 @@ const candidateArb: fc.Arbitrary<Candidate> = fc.record({
 });
 
 // The ranking of 01 §8.4: points, patterns, seasons activated, earlier last scoring draw
-// (never scored = last), earlier join. Written from the spec, independent of cut.ts.
+// (never scored = last), earlier join. Written from the spec, independent of tieBreak.ts: an
+// oracle that has to change together with the production chain.
 function byTieBreakChain(a: Candidate, b: Candidate): number {
   const lastA = a.lastScoringDraw ?? Number.POSITIVE_INFINITY;
   const lastB = b.lastScoringDraw ?? Number.POSITIVE_INFINITY;
