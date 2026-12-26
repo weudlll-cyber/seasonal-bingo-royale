@@ -106,7 +106,6 @@ export type {
   MarkingMode,
   MissedNumbers,
   RoundEnd,
-  CutRule as RulesetCutRule,
   ScoreCarry,
   StagePlanEntry,
   StageKind,
