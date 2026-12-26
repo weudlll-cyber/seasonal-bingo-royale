@@ -108,7 +108,10 @@ export async function appendBatch(pool: DbPool, input: BatchInput): Promise<numb
   }
 }
 
-// The snapshot of the state after the batch; the newest 3 of the match are kept.
+// How many snapshots of a match are kept.
+const SNAPSHOTS_KEPT = 3;
+
+// The snapshot of the state after the batch; the newest `SNAPSHOTS_KEPT` of the match are kept.
 async function snapshot(client: PoolClient, input: BatchInput): Promise<void> {
   const seq = input.expectedSeq + input.events.length;
   await client.query(
@@ -117,7 +120,7 @@ async function snapshot(client: PoolClient, input: BatchInput): Promise<void> {
   );
   await client.query(
     `DELETE FROM sbr.match_snapshots WHERE match_id = $1 AND seq NOT IN
-       (SELECT seq FROM sbr.match_snapshots WHERE match_id = $1 ORDER BY seq DESC LIMIT 3)`,
-    [input.matchId],
+       (SELECT seq FROM sbr.match_snapshots WHERE match_id = $1 ORDER BY seq DESC LIMIT $2)`,
+    [input.matchId, SNAPSHOTS_KEPT],
   );
 }
