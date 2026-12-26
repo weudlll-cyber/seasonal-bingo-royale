@@ -8,15 +8,16 @@
  *                 (POST /admin/league/corrections) and the page reloads. The latest
  *                 corrections below, newest first: when, who, +/− points, the reason. A wrong
  *                 correction is undone by one the other way (the server never changes one).
- * Depends on:     react, ../game/labels, ../shell/http, ./changeText (when)
+ * Depends on:     react, ../game/labels, ../shell/http, ./changeText (when), ./failure
  * Used by:        ./AdminLeague
  * Spec:           docs/concepts/admin-area.md §4 (League), §9 piece 5
  */
 import { useState, type ReactElement } from 'react';
 
-import { pointsDelta, problemText } from '../game/labels.js';
-import { api, ApiError } from '../shell/http.js';
+import { pointsDelta } from '../game/labels.js';
+import { api } from '../shell/http.js';
 import { when } from './changeText.js';
+import { failure } from './failure.js';
 
 export interface CorrectionView {
   readonly id: number;
@@ -43,7 +44,7 @@ export function LeagueCorrections(props: {
     })
       .then(props.onAdded)
       .catch((e: unknown) => {
-        setError(e instanceof ApiError ? problemText(e.code) : problemText(''));
+        setError(failure(e));
       });
   };
   return (

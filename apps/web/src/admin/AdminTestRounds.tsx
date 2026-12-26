@@ -7,15 +7,15 @@
  *                 "Delete" for one and "Delete all test rounds", each asking once more before it
  *                 acts. Only test rounds are in the list and the server's delete reaches test
  *                 rounds only; a match that counts is never offered here. Display and two calls.
- * Depends on:     react, ../components/TestMark, ../game/labels (problemText), ../shell/http
+ * Depends on:     react, ../components/TestMark, ../shell/http, ./failure
  * Used by:        ./AdminOverview
  * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { useState, type ReactElement } from 'react';
 
 import { TestMark } from '../components/TestMark.js';
-import { problemText } from '../game/labels.js';
-import { api, ApiError } from '../shell/http.js';
+import { api } from '../shell/http.js';
+import { failure } from './failure.js';
 
 export interface TestRoundRow {
   readonly code: string;
@@ -87,7 +87,7 @@ export function AdminTestRounds({ rounds, onChanged }: Props): ReactElement {
     api(path, { method: 'DELETE' })
       .then(onChanged)
       .catch((e: unknown) => {
-        setError(e instanceof ApiError ? problemText(e.code) : problemText(''));
+        setError(failure(e));
       });
   };
   return (

@@ -11,15 +11,15 @@
  *                 for the code from the authenticator app or a recovery code, sends it (POST
  *                 /auth/2fa/step-up) and saves again. The server decides who may see and change
  *                 the section (the owner; website admins in website mode).
- * Depends on:     react, ../game/labels, ../shell/http, ./AdminNav, ./PresetEditor (Draft),
+ * Depends on:     react, ../shell/http, ./failure, ./AdminNav, ./PresetEditor (Draft),
  *                 ./SettingsValues, ./StepUp, ./ValueField (types), ./useAdminLoad, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (Technical), §7, §8 (c), (e), §9 piece 7
  */
 import { useCallback, useState, type ReactElement } from 'react';
 
-import { problemText } from '../game/labels.js';
 import { api, ApiError } from '../shell/http.js';
+import { failure } from './failure.js';
 import { AdminNav } from './AdminNav.js';
 import type { Draft } from './PresetEditor.js';
 import { SettingsValues } from './SettingsValues.js';
@@ -27,9 +27,6 @@ import { StepUp } from './StepUp.js';
 import { useAdminLoad } from './useAdminLoad.js';
 import type { ValueFieldView } from './ValueField.js';
 import './admin.css';
-
-const failure = (e: unknown): string =>
-  e instanceof ApiError ? problemText(e.code) : problemText('');
 
 interface Change {
   readonly values: Draft;

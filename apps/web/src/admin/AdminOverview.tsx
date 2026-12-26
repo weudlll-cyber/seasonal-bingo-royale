@@ -15,18 +15,19 @@
  *                 writes the audit log.
  * Depends on:     react, ../components/TestMark, ../game/labels, ../host/AbortMatch,
  *                 ../shell/http, ../types, ./AdminNav, ./AdminSwitches, ./AdminTestRounds,
- *                 ./admin.css
+ *                 ./failure, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (Overview), §9 piece 1
  */
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { TestMark } from '../components/TestMark.js';
-import { gameTypeName, problemText } from '../game/labels.js';
+import { gameTypeName } from '../game/labels.js';
 import { AbortMatch } from '../host/AbortMatch.js';
 import { api, ApiError } from '../shell/http.js';
 import type { GameType } from '../types.js';
 import { AdminNav } from './AdminNav.js';
+import { failure } from './failure.js';
 import { AdminTestRounds, type TestRoundRow } from './AdminTestRounds.js';
 import { AdminSwitches, type Switches } from './AdminSwitches.js';
 import './admin.css';
@@ -153,7 +154,7 @@ function MaintenancePanel({ value }: { readonly value: Maintenance }): ReactElem
     api<Maintenance>('/admin/maintenance', { method: 'POST', body })
       .then(setState)
       .catch((e: unknown) => {
-        setError(e instanceof ApiError ? problemText(e.code) : problemText(''));
+        setError(failure(e));
       });
   };
   return (
