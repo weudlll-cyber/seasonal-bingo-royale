@@ -66,9 +66,10 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:3800/...`, which `guardedFetch` with
 `allowedHosts` refuses; it needs the kit's `localOrigins` for that one origin). What is left, per theme (no ids fixed above):
 
-- copies-of-code (45 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 02-16, 03-06, 03-07, 03-14, 03-23, 03-29,
+- copies-of-code (59 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 02-16, 03-06, 03-07, 03-14, 03-23, 03-29,
   04-01, 04-02, 04-03, 04-05, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09, 07-11, 07-13, 09-22, 09-23,
-  10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01.
+  10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
+  06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 01-16, 03-05, 03-09, 05-04, 15-05.
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
   sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
   the interlude and the playback); 10-10 (the demo match choice uses the router's `navigate`); 07-16 (the lobby's Watch link
@@ -92,20 +93,45 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   is gone (both tests import `BUILTIN_PRIZE_CATALOGUE_ORDER`); all 187 domain tests pass); 12-03 (in part:
   `testPageScreens.spec` imports `tapCurrent` from `screenPlay` instead of its character-for-character copy; the
   `shoot`/`shot` helpers and size lists stay (they differ in folder and naming; not reached)).
-  Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 01-09 (not reached tonight);
-  01-17 (not reached tonight); 02-12 (not reached tonight); 02-14 (not reached tonight); 02-16 (the two copies differ (3000
-  ms vs 0 for noAutoMark); unifying would change the auto-mark delay); 03-06 (not reached tonight); 03-07 (not reached
-  tonight); 03-14 (not reached tonight); 03-23 (not reached tonight); 03-29 (not reached tonight); 04-01 (not reached
-  tonight); 04-02 (not reached tonight); 04-03 (not reached tonight); 04-05 (not reached tonight); 04-06 (not reached
-  tonight); 05-01 (not reached tonight); 05-10 (not reached tonight); 05-11 (not reached tonight); 05-12 (not reached
-  tonight); 06-02 (not reached tonight); 06-10 (not reached tonight); 07-02 (not reached tonight); 07-09 (the wording of the
-  two lists would change); 07-11 (not reached tonight); 09-22 (not reached tonight); 09-23 (not reached tonight); 10-11 (not
-  reached tonight); 10-19 (not reached tonight); 12-02 (not reached tonight); 12-07 (not reached tonight); 12-08 (not
-  reached tonight); 12-09 (not reached tonight); 12-14 (not reached tonight); 13-05 (not reached tonight); 13-06 (not
-  reached tonight); 13-07 (not reached tonight); 14-03 (not reached tonight); 14-14 (not reached tonight); 14-15 (workflow
-  change, goes with the config/ops theme (not reached)); 16-01 (not reached tonight).
+  Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 02-16 (the two copies differ
+  (3000 ms vs 0 for noAutoMark); unifying would change the auto-mark delay); 07-09 (the wording of the two lists would
+  change); 14-15 (workflow change, goes with the config/ops theme (not reached)).
   Left: 01-01 (command guard, not to be touched tonight); 01-03 (command guard, not to be touched tonight); 07-13
-  (CSS/layout, waits for the kit rebuild); 10-05 (CSS/layout, waits for the kit rebuild).
+  (CSS/layout, waits for the kit rebuild); 10-05 (CSS/layout, waits for the kit rebuild); 03-06 (checked: the three keyed
+  queues are also read for settling and clean-up (liveSteps.ts:75-90, liveViews.ts:130-133), so one shared queue is a medium
+  change; not reached); 14-14 (not reached: e2e stack file; the stand-in's cookie value cannot be compared with the id
+  without a CI run); 15-09 (left: the classic defaults are configuration (`packages/contracts/src/config/defaults/`),
+  changed only when the owner asks; a test pins the two documents); 11-10 (left: the arena-look.md stop-point rows and
+  BACKLOG line 34 disagree on whether the final list has a stop point; only the CSS settles it (layout, not touched)); 06-09
+  (not reached: medium; merges two render forms of OwnerStatusPanel, which changes JSX markup (needs pictures)); 07-08 (not
+  reached: medium; changes the JSX of the interlude (needs pictures)); 07-02 (not reached: the notice's JSX would change
+  (needs pictures)); 07-11 (not reached: the ball label's JSX would change (needs pictures)); 09-23 (not reached: the host's
+  website box is JSX in two components (needs pictures)); 08-12 (not reached: medium; moves the match summary type across
+  the wire contract); 10-09 (not reached: medium; the router's route table); 10-11 (not reached: medium; a session type in
+  contracts); 16-01 (not reached: medium; the shared vocabulary of two leaf packages); 16-02 (not reached: medium; the event
+  union and its two folds); 01-09 (not reached: medium; one transaction helper for nine server files, integration-tested
+  only); 12-01 (not reached: large; two acceptance harnesses (e2e)); 13-08 (not reached: large; three e2e drivers); 01-16
+  (not reached: not taken in this pass (settings store, integration-tested only)); 01-17 (not reached: not taken in this
+  pass (auth, integration-tested only)); 02-12 (not reached: not taken in this pass (eight route copies, integration-tested
+  only)); 02-14 (not reached: not taken in this pass (dev ruleset builders)); 03-05 (not reached: not taken in this pass
+  (socket watch state)); 03-07 (not reached: not taken in this pass (view ranking, integration-tested)); 03-09 (not reached:
+  not taken in this pass (name and figure queries, integration-tested)); 03-14 (not reached: not taken in this pass
+  (scheduler SQL, integration-tested)); 03-23 (not reached: not taken in this pass (socket limiters)); 03-29 (not reached:
+  not taken in this pass (SQL string and its code twin)); 05-04 (not reached: not taken in this pass); 06-02 (not reached:
+  not taken in this pass (web api)); 06-10 (not reached: not taken in this pass (season names in components)); 09-22 (not
+  reached: not taken in this pass (host console window rule)); 10-19 (not reached: not taken in this pass (PlayerView copies
+  in web)); 15-05 (not reached: not taken in this pass (application flow)); 04-01 (not reached: integration-test helper
+  copies; each change needs its own CI cycle); 04-02 (not reached: medium; the create body in 27 integration test files);
+  04-03 (not reached: integration-test helper copies; each change needs its own CI cycle); 04-05 (not reached:
+  integration-test helper copies; each change needs its own CI cycle); 04-06 (not reached: integration-test helper copies;
+  each change needs its own CI cycle); 05-01 (not reached: integration-test helper copies; each change needs its own CI
+  cycle); 05-10 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-11 (not reached:
+  integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
+  each change needs its own CI cycle); 12-02 (not reached: e2e acceptance helpers; specs run only in CI); 12-07 (not
+  reached: medium; e2e acceptance helpers); 12-08 (not reached: e2e acceptance lists; specs run only in CI); 12-09 (not
+  reached: e2e specs; run only in CI); 12-14 (not reached: e2e acceptance fold; specs run only in CI); 13-05 (not reached:
+  medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
+  e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
 - dead-code (15): 01-15, 01-22, 01-27, 02-09, 02-22, 06-04, 08-06, 08-08, 11-02, 15-03, 16-04, 16-06, 17-02, 17-07, 17-17.
 - docs-stale (27): 01-07, 01-08, 02-21, 04-11, 11-03, 11-04, 11-05, 11-06, 11-07, 11-08, 11-09, 11-13, 11-14, 11-15, 11-16,
   11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23, 11-25, 11-26, 12-16, 12-17, 14-06 (the old script).
