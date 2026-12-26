@@ -11,7 +11,8 @@
  *                 profile matches, the open sign-ups for the website, at most the 20 the website
  *                 takes); their bounds (admin-values.md parts C and D), names, effects, defaults
  *                 (today's values) and `screenSettingsOf`, the stored document over the defaults.
- * Depends on:     zod, ../http/openRounds (MAX_OPEN_ROUNDS), ./presetCatalogue (types)
+ * Depends on:     zod, ../http/openRounds (MAX_OPEN_ROUNDS), ./presetCatalogue (types),
+ *                 ./settingsDocument
  * Used by:        ../index; apps/server (session answer, lists, admin Screens), apps/web
  * Spec:           docs/concepts/admin-area.md §4, §8 (i), §9 piece 6; admin-values.md C, D
  */
@@ -19,6 +20,7 @@ import { z } from 'zod';
 
 import { MAX_OPEN_ROUNDS } from '../http/openRounds.js';
 import type { Entry } from './presetCatalogue.js';
+import { documentOver } from './settingsDocument.js';
 
 const count = (min: number, max: number) => z.number().int().min(min).max(max);
 
@@ -66,8 +68,7 @@ export const CLIENT_SCREEN_KEYS = [
 export type ClientScreens = Pick<ScreenSettings, (typeof CLIENT_SCREEN_KEYS)[number]>;
 
 export function screenSettingsOf(document: Readonly<Record<string, unknown>>): ScreenSettings {
-  const p = ScreenSettingsSchema.safeParse({ ...SCREEN_DEFAULTS, ...document });
-  return p.success ? p.data : SCREEN_DEFAULTS;
+  return documentOver(ScreenSettingsSchema, SCREEN_DEFAULTS, document);
 }
 
 export const clientScreensOf = (s: ScreenSettings): ClientScreens =>
