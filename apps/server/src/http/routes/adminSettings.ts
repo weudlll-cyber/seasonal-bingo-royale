@@ -13,14 +13,15 @@
  *                 version (admin-area §6, §8 (k)); 404 for no such change, 409 when nothing is left
  *                 to undo or it would leave a preset invalid or a kind unpublished. Permissions
  *                 checked on the server; zod input; session limit and CSRF apply; audited.
- * Depends on:     fastify, zod, ../../admin/presets, ../../admin/settings, ../../db/pool,
- *                 ./adminTechnical, ./routeAccess (requirePermission)
+ * Depends on:     fastify, zod, ../../admin/comment, ../../admin/presets, ../../admin/settings,
+ *                 ../../db/pool, ./adminTechnical, ./routeAccess (requirePermission)
  * Used by:        ../app
  * Spec:           docs/concepts/admin-area.md §4 (Overview, History), §6, §8 (k), (p), §9 piece 2
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
+import { commentField, commentOrNull } from '../../admin/comment.js';
 import { PRESET_PREFIX, type Presets } from '../../admin/presets.js';
 import type { SettingsStore } from '../../admin/settings.js';
 import type { DbPool } from '../../db/pool.js';
@@ -41,7 +42,7 @@ export interface AdminSettingsDeps {
 const switchesBody = z.strictObject({
   guests: z.boolean(),
   emailVerification: z.boolean(),
-  comment: z.string().trim().max(200).optional(),
+  comment: commentField,
 });
 const historyQuery = z.object({ before: z.coerce.number().int().positive().optional() });
 const undoParams = z.object({ id: z.coerce.number().int().positive() });
@@ -90,7 +91,7 @@ export function registerAdminSettingsRoutes(app: FastifyInstance, deps: AdminSet
       documentId: 'features',
       next,
       actorAccountId: actor,
-      comment: comment === undefined || comment === '' ? null : comment,
+      comment: commentOrNull(comment),
       requestId: request.id,
     });
     return { version, switches: next };

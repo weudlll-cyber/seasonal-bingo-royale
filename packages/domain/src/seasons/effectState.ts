@@ -5,7 +5,8 @@
  *
  * Responsibility: track the state the match engine updates after each draw or season
  *                 activation. One multiplier, one growth window, a per-match shield
- *                 counter, and a bit flag per season for Season Complete. "Effects of
+ *                 counter, and a bit flag per season for Season Complete (`seasonBit`, the one
+ *                 mapping; `markSeasonActivated` sets it). "Effects of
  *                 the same type do not stack" is enforced by overwriting the existing
  *                 entry on refresh.
  * Depends on:     ../draw/pool (SeasonName)
@@ -51,10 +52,17 @@ const SEASON_BIT: Readonly<Record<SeasonName, number>> = Object.freeze({
   winter: 8,
 });
 
+// The bit of one season in `seasonsActivated`.
+export function seasonBit(season: SeasonName): number {
+  return SEASON_BIT[season];
+}
+
+const ALL_SEASONS_MASK = Object.values(SEASON_BIT).reduce((mask, bit) => mask | bit, 0);
+
 export function markSeasonActivated(state: EffectState, season: SeasonName): EffectState {
-  return { ...state, seasonsActivated: state.seasonsActivated | SEASON_BIT[season] };
+  return { ...state, seasonsActivated: state.seasonsActivated | seasonBit(season) };
 }
 
 export function hasActivatedAllSeasons(state: EffectState): boolean {
-  return state.seasonsActivated === 15;
+  return state.seasonsActivated === ALL_SEASONS_MASK;
 }

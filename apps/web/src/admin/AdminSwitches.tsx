@@ -7,15 +7,15 @@
  *                 (admin-area §4); a comment for the History and Save, which posts both
  *                 switches (POST /admin/switches) and shows what the server stored. A change
  *                 applies at once; the History lists it with "Undo this change".
- * Depends on:     react, ../game/labels, ../shell/http, ./changeText
+ * Depends on:     react, ../shell/http, ./failure, ./changeText
  * Used by:        ./AdminOverview
  * Spec:           docs/concepts/admin-area.md §4 (Overview), §8 (p), §9 piece 2
  */
 import { useState, type ReactElement } from 'react';
 
-import { problemText } from '../game/labels.js';
-import { api, ApiError } from '../shell/http.js';
+import { api } from '../shell/http.js';
 import { SWITCH_NAMES } from './changeText.js';
+import { failure } from './failure.js';
 
 export interface Switches {
   readonly guests: boolean;
@@ -47,7 +47,7 @@ export function AdminSwitches({ value }: { readonly value: Switches }): ReactEle
         setMessage('Saved. It applies at once.');
       })
       .catch((e: unknown) => {
-        setMessage(e instanceof ApiError ? problemText(e.code) : problemText(''));
+        setMessage(failure(e));
       });
   };
   const changed =
