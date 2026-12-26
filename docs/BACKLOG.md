@@ -78,7 +78,15 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
 - game-does-kit-work (2): 09-10, 10-16.
 - magic-numbers (23): 01-12, 01-18, 01-23, 02-26, 03-15, 04-10, 05-17, 06-03, 06-11, 07-18, 08-07, 11-01, 12-04, 13-09, 13-10,
   13-13, 14-09, 15-01, 15-10, 16-11, 16-12, 16-17, 17-12.
-- other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
+- other (8 open): 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
+  Fixed on `chore/night-1226-config-ops`: 02-25 (`recentSecondStep` and its 10-minute constant moved to routeAccess.ts;
+  accounts no longer import from the Technical route; the stale comment line in adminTechnical.ts is gone).
+  Waiting for the owner: 03-08 (not reached: medium, moves view builders between layers); 03-24 (not reached: the board
+  query is SQL and is checked by integration tests only); 03-27 (not reached: needs a migration (or documentation only));
+  03-28 (not reached: the counted client feeds statements typed as PoolClient, covered by integration tests only); 08-15
+  (not reached: splitting labels.ts moves strings across areas); 17-15 (not reached).
+  Left: 12-15 (no finding (a note that the known K items are not in this package)); 13-04 (no finding (a note that the known
+  K items are not in this package)).
 - security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
 - special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
   07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
