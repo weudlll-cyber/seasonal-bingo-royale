@@ -66,10 +66,10 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:3800/...`, which `guardedFetch` with
 `allowedHosts` refuses; it needs the kit's `localOrigins` for that one origin). What is left, per theme (no ids fixed above):
 
-- copies-of-code (49 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 02-16, 03-06, 03-07, 03-14, 03-23, 03-29,
-  04-01, 04-02, 04-03, 04-04, 04-05, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09, 07-11, 07-13, 09-09,
-  09-22, 09-23, 10-05, 10-11, 10-19, 12-02, 12-03, 12-07, 12-08, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15,
-  16-01, 17-18.
+- copies-of-code (48 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 02-16, 03-06, 03-07, 03-14, 03-23, 03-29,
+  04-01, 04-02, 04-03, 04-05, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09, 07-11, 07-13, 09-09, 09-22,
+  09-23, 10-05, 10-11, 10-19, 12-02, 12-03, 12-07, 12-08, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01,
+  17-18.
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
   sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
   the interlude and the playback); 10-10 (the demo match choice uses the router's `navigate`); 07-16 (the lobby's Watch link
@@ -86,20 +86,21 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   and Technical settings; the silent fall back to the defaults is kept as it was (a change of it would be a behaviour
   change)); 05-08 (one `backHere` builds the `next` value for the sign-in link and the re-sign after an idle session); 10-17
   (one `openDrawn` list of the open, drawn cells feeds `autoMarkMissed` and `nextAutoMark`; `AutoMarkInput` is `TapInput`
-  without the index).
+  without the index); 04-04 (`sessionHash` lives in test/session.ts beside `Client`; both realtime tests import it
+  (integration tests: CI)).
   Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 01-09 (not reached tonight);
   01-17 (not reached tonight); 02-12 (not reached tonight); 02-14 (not reached tonight); 02-16 (the two copies differ (3000
   ms vs 0 for noAutoMark); unifying would change the auto-mark delay); 03-06 (not reached tonight); 03-07 (not reached
   tonight); 03-14 (not reached tonight); 03-23 (not reached tonight); 03-29 (not reached tonight); 04-01 (not reached
-  tonight); 04-02 (not reached tonight); 04-03 (not reached tonight); 04-04 (not reached tonight); 04-05 (not reached
-  tonight); 04-06 (not reached tonight); 05-01 (not reached tonight); 05-10 (not reached tonight); 05-11 (not reached
-  tonight); 05-12 (not reached tonight); 06-02 (not reached tonight); 06-10 (not reached tonight); 07-02 (not reached
-  tonight); 07-09 (the wording of the two lists would change); 07-11 (not reached tonight); 09-09 (not reached tonight);
-  09-22 (not reached tonight); 09-23 (not reached tonight); 10-11 (not reached tonight); 10-19 (not reached tonight); 12-02
-  (not reached tonight); 12-03 (not reached tonight); 12-07 (not reached tonight); 12-08 (not reached tonight); 12-09 (not
-  reached tonight); 12-14 (not reached tonight); 13-05 (not reached tonight); 13-06 (not reached tonight); 13-07 (not
-  reached tonight); 14-03 (not reached tonight); 14-14 (not reached tonight); 14-15 (workflow change, goes with the
-  config/ops theme (not reached)); 16-01 (not reached tonight); 17-18 (not reached tonight).
+  tonight); 04-02 (not reached tonight); 04-03 (not reached tonight); 04-05 (not reached tonight); 04-06 (not reached
+  tonight); 05-01 (not reached tonight); 05-10 (not reached tonight); 05-11 (not reached tonight); 05-12 (not reached
+  tonight); 06-02 (not reached tonight); 06-10 (not reached tonight); 07-02 (not reached tonight); 07-09 (the wording of the
+  two lists would change); 07-11 (not reached tonight); 09-09 (not reached tonight); 09-22 (not reached tonight); 09-23 (not
+  reached tonight); 10-11 (not reached tonight); 10-19 (not reached tonight); 12-02 (not reached tonight); 12-03 (not
+  reached tonight); 12-07 (not reached tonight); 12-08 (not reached tonight); 12-09 (not reached tonight); 12-14 (not
+  reached tonight); 13-05 (not reached tonight); 13-06 (not reached tonight); 13-07 (not reached tonight); 14-03 (not
+  reached tonight); 14-14 (not reached tonight); 14-15 (workflow change, goes with the config/ops theme (not reached));
+  16-01 (not reached tonight); 17-18 (not reached tonight).
   Left: 01-01 (command guard, not to be touched tonight); 01-03 (command guard, not to be touched tonight); 07-13
   (CSS/layout, waits for the kit rebuild); 10-05 (CSS/layout, waits for the kit rebuild).
 - dead-code (15): 01-15, 01-22, 01-27, 02-09, 02-22, 06-04, 08-06, 08-08, 11-02, 15-03, 16-04, 16-06, 17-02, 17-07, 17-17.
