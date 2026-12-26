@@ -14,17 +14,10 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 
-import { createInitialMatchState, evolve, simulateMatch, type DomainEvent } from '../index.js';
+import { simulateMatch, type DomainEvent } from '../index.js';
 import { numRuns, playerCountArb, seedArb, matchIdArb } from '../../test/arbitraries.js';
 import { classicRuleset, royaleRuleset } from '../../test/builders.js';
-
-function replay(events: readonly DomainEvent[]) {
-  let state = createInitialMatchState();
-  for (const ev of events) state = evolve(state, ev);
-  return state;
-}
-
-const TICKED = ['rows-1', 'rows-2', 'fourCorners', 'oneDiagonal', 'fullCard'];
+import { replay, TICKED_PRIZES } from '../../test/replay.js';
 
 // The points an event gives its player (01 §8): marks, season activations, patterns,
 // Season Complete and the jackpot.
@@ -78,7 +71,7 @@ describe('match lifecycle invariant 4 (score = sum of scoring events)', FULL_MAT
             gameType: gt,
             ruleset: gt === 'royale' ? keepEverything() : classicRuleset(),
             playerCount: Math.max(2, Math.min(count, 20)),
-            tickedPrizes: gt === 'royale' ? [] : TICKED,
+            tickedPrizes: gt === 'royale' ? [] : TICKED_PRIZES,
           });
           const sums = pointsFromEvents(r.events);
           for (const [id, p] of Object.entries(r.state.players)) {
@@ -123,7 +116,7 @@ describe('match lifecycle invariant 4 (replay = live)', FULL_MATCH_BUDGET, () =>
             gameType: gt,
             ruleset: classicRuleset(),
             playerCount: Math.max(2, Math.min(count, 20)),
-            tickedPrizes: TICKED,
+            tickedPrizes: TICKED_PRIZES,
           });
           expect(replay(r.events).finalPlacement).toEqual(r.state.finalPlacement);
         },
@@ -148,13 +141,13 @@ describe('classic invariant 12', FULL_MATCH_BUDGET, () => {
             gameType: gt,
             ruleset: classicRuleset(),
             playerCount: Math.max(2, Math.min(count, 20)),
-            tickedPrizes: TICKED,
+            tickedPrizes: TICKED_PRIZES,
           });
           const awardedKeys = new Set(
             r.events.flatMap((e) => (e.type === 'classicPrizeAwarded' ? [e.prizeKey] : [])),
           );
           // An exhausted pool has drawn every number, which completes every card.
-          for (const key of TICKED) expect(awardedKeys.has(key), key).toBe(true);
+          for (const key of TICKED_PRIZES) expect(awardedKeys.has(key), key).toBe(true);
         },
       ),
       { numRuns: Math.min(numRuns, 50) },

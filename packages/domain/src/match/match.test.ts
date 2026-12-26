@@ -10,27 +10,14 @@
  *                 classic rounds (invariant 12); (iv) the jackpot is claimed at most
  *                 once in royale (invariant 10); (v) seeds that decide fullCard early
  *                 and seeds that run to the last item of the pool, asserted.
- * Depends on:     ../index, ../../test/builders
+ * Depends on:     ../index, ../../test/builders, ../../test/replay
  * Spec:           docs/spec/15-implementation-plan.md WP-07 Accept, 12 §3 inv. 4, 8, 10, 12
  */
 import { describe, expect, it } from 'vitest';
 
-import {
-  createInitialMatchState,
-  decide,
-  evolve,
-  simulateMatch,
-  type DomainEvent,
-} from '../index.js';
+import { decide, evolve, simulateMatch } from '../index.js';
 import { classicRuleset, royaleRuleset, seed } from '../../test/builders.js';
-
-const TICKED = ['rows-1', 'rows-2', 'fourCorners', 'oneDiagonal', 'fullCard'] as const;
-
-function replay(events: readonly DomainEvent[]) {
-  let state = createInitialMatchState();
-  for (const ev of events) state = evolve(state, ev);
-  return state;
-}
+import { replay, TICKED_PRIZES } from '../../test/replay.js';
 
 // Full matches of up to 200 players: under a busy parallel test run they can pass
 // Vitest's 5 s default, so these suites get an explicit budget (as the property tests).
@@ -94,12 +81,12 @@ describe('simulateMatch — classic, all ticked prizes', FULL_MATCH_BUDGET, () =
       gameType,
       ruleset: classicRuleset(),
       playerCount: count,
-      tickedPrizes: [...TICKED],
+      tickedPrizes: [...TICKED_PRIZES],
     });
     const awardedKeys = new Set(
       r.events.flatMap((e) => (e.type === 'classicPrizeAwarded' ? [e.prizeKey] : [])),
     );
-    for (const key of TICKED) expect(awardedKeys.has(key)).toBe(true);
+    for (const key of TICKED_PRIZES) expect(awardedKeys.has(key)).toBe(true);
     expect(r.state.phase).toBe('finished');
     expect(r.state.finalPlacement).toHaveLength(count);
     // Replay = live.
@@ -123,7 +110,7 @@ describe(
         gameType,
         ruleset: classicRuleset(),
         playerCount: 100,
-        tickedPrizes: [...TICKED],
+        tickedPrizes: [...TICKED_PRIZES],
       });
       const fullCard = r.events.find(
         (e) => e.type === 'classicPrizeAwarded' && e.prizeKey === 'fullCard',
