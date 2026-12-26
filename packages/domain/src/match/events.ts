@@ -6,13 +6,14 @@
  * Responsibility: typed union of every event the aggregate ever appends to its log.
  *                 Replay (evolve folded over the full event list) must reproduce the
  *                 live state (invariant 4). Events are plain data; no behaviour.
- * Depends on:     ../card/cardTypes, ../gameType, ./lifecycleTypes
+ * Depends on:     ../card/cardTypes, ../draw/pool (type), ../gameType, ./lifecycleTypes
  * Used by:        ./decide, ./evolve, ../index, ./decideAutoMark, ./evolveLifecycle,
  *                 ./evolveScoring, ./markResolver, ./roundEnd, ./simulate, ../verifyMatch;
  *                 apps/server (event log, through ../index)
  * Spec:           docs/spec/02-software-architecture.md §5.1–§5.2
  */
 import type { Card } from '../card/cardTypes.js';
+import type { SeasonName } from '../draw/pool.js';
 import type { GameType } from '../gameType.js';
 import type { MatchRuleset, StagePlanEntry } from './lifecycleTypes.js';
 
@@ -67,7 +68,7 @@ export interface CellMarked {
 export interface SeasonActivated {
   readonly type: 'seasonActivated';
   readonly accountId: string;
-  readonly season: 'spring' | 'summer' | 'autumn' | 'winter';
+  readonly season: SeasonName;
   readonly instantPoints: number;
 }
 export interface PatternScored {

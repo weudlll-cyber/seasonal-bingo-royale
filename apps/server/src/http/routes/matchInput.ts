@@ -108,7 +108,6 @@ const CONFLICT = new Set([
 // START_TIME_INVALID (a set time too soon or more than a week ahead) answers 422.
 
 export function sendEngineError(reply: FastifyReply, error: unknown): FastifyReply {
-  if (error instanceof z.ZodError) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
   if (error instanceof MatchNotFound) return reply.status(404).send({ code: 'NOT_FOUND' });
   if (error instanceof MatchError) {
     // `sbr maintenance on`: try again later; the operator's reason is shown (D22).
