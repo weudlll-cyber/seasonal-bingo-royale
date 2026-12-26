@@ -19,21 +19,19 @@ import { mayTest } from '../../auth/testers.js';
 import { matchIdByCode } from '../../match/records.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { MatchNotFound } from '@sbr/application';
-import { ASYNC_DRAW_INTERVAL_MS, LIMITS, START_COUNTDOWN_MS } from '@sbr/contracts';
+import { LIMITS, START_COUNTDOWN_MS } from '@sbr/contracts';
 import { z } from 'zod';
 
 import type { MatchRouteDeps } from './matchRouteDeps.js';
 import { maintenanceExempt, requirePermission } from './routeAccess.js';
-import { sendEngineError } from './matchInput.js';
+import { abortBody, drawIntervalMsField, sendEngineError } from './matchInput.js';
 
 type CodeRequest = FastifyRequest<{ Params: { code: string } }>;
 
 const drawModeBody = z.object({
   mode: z.enum(['auto', 'host']),
-  // Up to a day (async); the engine keeps it in the mode's range (01 §5, D12).
-  intervalMs: z.number().int().min(1).max(ASYNC_DRAW_INTERVAL_MS.max).optional(),
+  intervalMs: drawIntervalMsField,
 });
-const abortBody = z.object({ reason: z.string().trim().min(3).max(200) });
 const autoStartBody = z.object({ auto: z.boolean() });
 const websiteBody = z.object({ show: z.boolean() });
 const botsBody = z.object({
