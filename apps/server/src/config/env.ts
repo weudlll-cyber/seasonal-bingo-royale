@@ -32,6 +32,9 @@ const headerName = (fallback: string) =>
 const unsetIfEmpty = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema);
 
+// A 256-bit key as 64 hex characters (the seed key, the recovery key, the development seed).
+const hexKey = () => z.string().regex(/^[0-9a-f]{64}$/i);
+
 // The port range stays open so test runs can bind to an ephemeral port (0 → kernel picks).
 // Local dev uses the fixed project port 3900 (08 §1.1).
 const envSchema = z.object({
@@ -64,25 +67,14 @@ const envSchema = z.object({
     ),
   // AES-256 key (64 hex characters) that seals match seeds at rest (04 §3.3 seed_enc);
   // required in production, a fixed development key otherwise (./seedKey).
-  SBR_SEED_KEY: z
-    .string()
-    .regex(/^[0-9a-f]{64}$/i)
-    .optional(),
+  SBR_SEED_KEY: hexKey().optional(),
   // Development only: every match takes this seed (64 hex characters) and a counted id, so the
   // sweep's draws repeat night after night (./devSeed).
-  SBR_DEV_SEED: unsetIfEmpty(
-    z
-      .string()
-      .regex(/^[0-9a-f]{64}$/i)
-      .optional(),
-  ),
+  SBR_DEV_SEED: unsetIfEmpty(hexKey().optional()),
   // HMAC key (64 hex characters) that recovery codes are stored under (K20; never the seed
   // key, which seals the TOTP secrets); required in production, a fixed development key
   // otherwise (./seedKey recoveryKeyFrom).
-  SBR_RECOVERY_KEY: z
-    .string()
-    .regex(/^[0-9a-f]{64}$/i)
-    .optional(),
+  SBR_RECOVERY_KEY: hexKey().optional(),
   // Where the app is reachable: "/" standalone, "/games/bingo/" inside the website (09 §1).
   SBR_BASE_PATH: z
     .string()
@@ -146,6 +138,7 @@ const envSchema = z.object({
   // and the token the installer copies from /etc/seasonal/games-sync-token; without the token
   // the feed job stays idle. Polled every 2 minutes.
   SBR_WEBSITE_FEED_URL: z.url().default('http://site:3800/api/games/bingo/account-changes'),
+  // Lower case only: stricter than the keys above, which accept either case.
   SBR_WEBSITE_SYNC_TOKEN: unsetIfEmpty(
     z
       .string()

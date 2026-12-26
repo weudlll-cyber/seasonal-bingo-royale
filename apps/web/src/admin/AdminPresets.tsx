@@ -9,7 +9,7 @@
  *                 action posts to the server, which checks the permission and the rules and
  *                 refuses to retire the last published preset of a kind; the page shows the
  *                 preset the server answered, or the refusal as a sentence.
- * Depends on:     react, ../game/labels, ../shell/http, ./AdminNav, ./PresetEditor,
+ * Depends on:     react, ../shell/http, ./failure, ./AdminNav, ./PresetEditor,
  *                 ./presetText, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (Presets), §6, §8 (b), §9 piece 3
@@ -17,8 +17,8 @@
 import type { PresetTab } from '@sbr/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
-import { problemText } from '../game/labels.js';
-import { api, ApiError } from '../shell/http.js';
+import { api } from '../shell/http.js';
+import { failure } from './failure.js';
 import { AdminNav } from './AdminNav.js';
 import { PresetEditor, type Draft, type PresetFieldView } from './PresetEditor.js';
 import { kindOf, STATUS_NAMES } from './presetText.js';
@@ -32,9 +32,6 @@ interface PresetView {
   readonly status: string;
   readonly fields: readonly PresetFieldView[];
 }
-
-const failure = (e: unknown): string =>
-  e instanceof ApiError ? problemText(e.code) : problemText('');
 
 // The list, the chosen preset, and each action with its answer or refusal.
 function usePresets() {

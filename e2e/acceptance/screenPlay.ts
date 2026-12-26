@@ -94,6 +94,7 @@ export async function nextRound(t: Tabs): Promise<void> {
   await button.click();
 }
 
+// The owner taps the current number when it is on their card and still open.
 export async function tapCurrent(owner: Page): Promise<void> {
   const s = await liveSnap(owner);
   const cell = s.cells.find((x) => x.value === s.item && !x.marked);

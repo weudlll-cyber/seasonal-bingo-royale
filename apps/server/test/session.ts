@@ -5,10 +5,12 @@
  *
  * Responsibility: sign in through POST /api/v1/dev/sign-in, read the CSRF token from GET
  *                 /api/v1/session, and send both with every request, as a browser does.
- * Depends on:     fastify (inject)
+ * Depends on:     fastify (inject), node:crypto
  * Used by:        ./firstRound, ./socketKit, the integration tests in this folder
  * Spec:           docs/spec/03-security-architecture.md §3, §8
  */
+import { createHash } from 'node:crypto';
+
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 
 export interface Client {
@@ -17,6 +19,12 @@ export interface Client {
   post(url: string, body: unknown): Promise<LightMyRequestResponse>;
   put(url: string, body: unknown): Promise<LightMyRequestResponse>;
   get(url: string): Promise<LightMyRequestResponse>;
+}
+
+// The session row behind a test client's cookie (the database keeps only the SHA-256).
+export function sessionHash(client: Client): Buffer {
+  const token = decodeURIComponent(client.cookie.split('=').slice(1).join('='));
+  return createHash('sha256').update(token).digest();
 }
 
 // A test is a development tool: its new matches without a preset say so (the server lets an

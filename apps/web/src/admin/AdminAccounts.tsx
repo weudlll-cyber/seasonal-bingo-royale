@@ -11,23 +11,20 @@
  *                 STEP_UP_REQUIRED waits for "Confirm it is you" (./StepUp), then reruns; the list
  *                 reloads after each. The server checks every permission and refuses one's own
  *                 account and an owner's for an Admin.
- * Depends on:     react, ../game/labels, ../shell/http, ../shell/session, ./AccountCard,
+ * Depends on:     react, ../shell/http, ./failure, ../shell/session, ./AccountCard,
  *                 ./AdminNav, ./StepUp, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §2, §4 (Players and accounts), §7, §9 piece 8
  */
 import { useCallback, useState, type ReactElement } from 'react';
 
-import { problemText } from '../game/labels.js';
 import { api, ApiError } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
+import { failure } from './failure.js';
 import { AccountCard, type AccountView, type Action } from './AccountCard.js';
 import { AdminNav } from './AdminNav.js';
 import { StepUp } from './StepUp.js';
 import './admin.css';
-
-const failure = (e: unknown): string =>
-  e instanceof ApiError ? problemText(e.code) : problemText('');
 
 // The search, its answer, and an action waiting for the second step.
 function useAccounts() {

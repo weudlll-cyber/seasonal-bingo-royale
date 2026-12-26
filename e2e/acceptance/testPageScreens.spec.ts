@@ -11,7 +11,7 @@
  *                 royale; the console's Start match during maintenance. Saves test-match-*,
  *                 seed-check-*, console-maintenance-start-* at both sizes in both themes. Matches
  *                 aborted if not ended. SBR_ACCEPTANCE=1 only.
- * Depends on:     @playwright/test, ../devStack, ../realGame, ../screens, ./liveSnap
+ * Depends on:     @playwright/test, ../devStack, ../realGame, ../screens, ./screenPlay
  * Spec:           docs/spec/01-game-design.md §7 (D20, D21), §7.6 (D16, D22), §13
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -23,7 +23,7 @@ import { captureLook, DESKTOP } from '@seasonal/kit/testing';
 import { MAINTENANCE_FLAG } from '../devStack.js';
 import { closeContexts, drawNext, hostMatch, signIn, stopMatch } from '../realGame.js';
 import { SHOTS_DIR } from '../screens.js';
-import { liveSnap } from './liveSnap.js';
+import { tapCurrent } from './screenPlay.js';
 
 // What the server says about maintenance (it reads the flag at most every 2 s).
 async function maintenanceOn(page: Page): Promise<boolean> {
@@ -64,13 +64,6 @@ async function createTestMatch(
   await expect(page.getByTestId('waiting-room')).toBeVisible({ timeout: 20_000 });
   await expect(consolePage.getByTestId('host-console')).toBeVisible({ timeout: 20_000 });
   return { code: page.url().split('/').pop() ?? '', consolePage };
-}
-
-// The owner taps the current number when it is on their card and still open.
-async function tapCurrent(owner: Page): Promise<void> {
-  const s = await liveSnap(owner);
-  const cell = s.cells.find((x) => x.value === s.item && !x.marked);
-  if (cell !== undefined) await owner.getByTestId(cell.testId).click();
 }
 
 // The console runs the royale to its end: draws, taps on the owner's card, and each pause

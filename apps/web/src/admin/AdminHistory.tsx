@@ -9,14 +9,14 @@
  *                 server to undo it as a new version (admin-area §6, §8 (k)) and reloads the
  *                 list. The server checks every permission and refuses an undo with nothing
  *                 left to undo, which the page says.
- * Depends on:     react, ../game/labels, ../shell/http, ./AdminNav, ./changeText, ./admin.css
+ * Depends on:     react, ../shell/http, ./failure, ./AdminNav, ./changeText, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (History), §6, §8 (k), §9 piece 2
  */
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
-import { problemText } from '../game/labels.js';
-import { api, ApiError } from '../shell/http.js';
+import { api } from '../shell/http.js';
+import { failure } from './failure.js';
 import { AdminNav } from './AdminNav.js';
 import { changeLines, commentOf, when, type Defaults, type HistoryEntry } from './changeText.js';
 import './admin.css';
@@ -26,9 +26,6 @@ interface HistoryPage {
   readonly more: boolean;
   readonly defaults: Defaults;
 }
-
-const failure = (e: unknown): string =>
-  e instanceof ApiError ? problemText(e.code) : problemText('');
 
 // The pages loaded so far, "Show older" and undo; an error as a sentence.
 function useHistory() {

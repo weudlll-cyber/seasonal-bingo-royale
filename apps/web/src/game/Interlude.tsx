@@ -18,6 +18,7 @@
  *                 shows what the server sent and changes nothing.
  * Depends on:     react, @sbr/contracts (types), ../playback (types), ../shell/session
  *                 (useScreens, the card time), ./interludePlan, ./InterludeCards, ./labels,
+ *                 ./liveTypes (RoundPause),
  *                 ./interlude.css
  * Used by:        ./ArenaNotice, ./WideArena, ../host/HostConsole, ../host/WideConsole, ../components/Playback (Test a match)
  * Spec:           docs/spec/01-game-design.md §7 (D14, D20), §13
@@ -26,7 +27,8 @@ import type { RoundRecap } from '@sbr/contracts';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 
 import type { PlaybackView } from '../playback.js';
-import { planInterlude, type InterludePlan, type Pause } from './interludePlan.js';
+import { planInterlude, type InterludePlan } from './interludePlan.js';
+import type { RoundPause } from './liveTypes.js';
 import { RecapCardBody } from './InterludeCards.js';
 import { cutOutLine, nextRoundLine, RECAP_TITLE, recapStep, type RecapCard } from './labels.js';
 import './interlude.css';
@@ -44,7 +46,7 @@ export function currentRecap(
 
 interface InterludeProps {
   readonly recap: RoundRecap;
-  readonly pause: Pause;
+  readonly pause: RoundPause;
   // When the next round starts (timed pause); null when the host starts it.
   readonly nextRoundAt: number | null;
   readonly me: string | null;

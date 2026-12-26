@@ -11,13 +11,14 @@
  *                 their hard bounds (admin-values.md part C), names, effects with a warning on
  *                 every value, defaults and `technicalSettingsOf`, the stored document over the
  *                 defaults (the socket caps' first default is the environment).
- * Depends on:     zod, ./presetCatalogue (types)
+ * Depends on:     zod, ./presetCatalogue (types), ./settingsDocument
  * Used by:        ../index; apps/server (sessions, rate limits, sockets, admin Technical)
  * Spec:           docs/concepts/admin-area.md §4, §8 (c), (e), (p), §9 piece 7
  */
 import { z } from 'zod';
 
 import type { Entry } from './presetCatalogue.js';
+import { documentOver } from './settingsDocument.js';
 
 const whole = (min: number, max: number) => z.number().int().min(min).max(max);
 
@@ -63,8 +64,7 @@ export function technicalSettingsOf(
   document: Readonly<Record<string, unknown>>,
   defaults: TechnicalSettings = TECHNICAL_DEFAULTS,
 ): TechnicalSettings {
-  const p = TechnicalSettingsSchema.safeParse({ ...defaults, ...document });
-  return p.success ? p.data : defaults;
+  return documentOver(TechnicalSettingsSchema, defaults, document);
 }
 
 const NOW = ' Applies at once, without a restart.';

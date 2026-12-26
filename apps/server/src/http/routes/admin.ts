@@ -27,7 +27,7 @@ import { setMaintenance, type MaintenanceCheck } from '../../config/maintenance.
 import type { DbPool } from '../../db/pool.js';
 import { matchIdByCode } from '../../match/records.js';
 import { requirePermission } from './routeAccess.js';
-import { sendEngineError } from './matchInput.js';
+import { abortBody, sendEngineError } from './matchInput.js';
 
 export interface AdminDeps {
   readonly pool: DbPool;
@@ -41,7 +41,6 @@ export interface AdminDeps {
   readonly switches: () => Switches;
 }
 
-const abortBody = z.object({ reason: z.string().trim().min(3).max(200) });
 const maintenanceBody = z.object({
   on: z.boolean(),
   reason: z.string().trim().max(200).optional(),

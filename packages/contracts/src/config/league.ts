@@ -11,7 +11,8 @@
  *                 names and what changing each does, the defaults (today's
  *                 LEADERBOARD_DEFAULTS) and `leagueConfigOf`, the table the award code reads.
  *                 A correction's delta and reason (`CorrectionSchema`) are limited here too.
- * Depends on:     zod, ./defaults/leaderboard, ./limits, ./presetCatalogue (types)
+ * Depends on:     zod, ./defaults/leaderboard, ./limits, ./presetCatalogue (types),
+ *                 ./settingsDocument
  * Used by:        ../index; apps/server (awards, admin League), apps/web (admin League)
  * Spec:           docs/concepts/admin-area.md §4 (League), §9 piece 5; docs/spec/01-game-design.md §10
  */
@@ -20,6 +21,7 @@ import { z } from 'zod';
 import { LEADERBOARD_DEFAULTS, type LeaderboardConfig } from './defaults/leaderboard.js';
 import { LIMITS } from './limits.js';
 import type { Entry } from './presetCatalogue.js';
+import { documentOver } from './settingsDocument.js';
 
 const points = z.number().int().min(0).max(1_000);
 
@@ -62,8 +64,7 @@ export const LEAGUE_DEFAULTS: LeagueSettings = {
 // The stored document over the defaults (a value it leaves out is the default); the
 // defaults when it does not parse.
 export function leagueSettingsOf(document: Readonly<Record<string, unknown>>): LeagueSettings {
-  const p = LeagueSettingsSchema.safeParse({ ...LEAGUE_DEFAULTS, ...document });
-  return p.success ? p.data : LEAGUE_DEFAULTS;
+  return documentOver(LeagueSettingsSchema, LEAGUE_DEFAULTS, document);
 }
 
 export function leagueConfigOf(s: LeagueSettings): LeaderboardConfig {

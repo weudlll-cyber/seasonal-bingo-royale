@@ -66,15 +66,87 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:3800/...`, which `guardedFetch` with
 `allowedHosts` refuses; it needs the kit's `localOrigins` for that one origin). What is left, per theme (no ids fixed above):
 
-- copies-of-code (63): 01-01, 01-03, 01-05, 01-09, 01-17, 01-19, 02-08, 02-11, 02-12, 02-14, 02-16, 02-29, 03-06, 03-07, 03-14,
-  03-23, 03-29, 04-01, 04-02, 04-03, 04-04, 04-05, 04-06, 05-01, 05-02, 05-08, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09,
-  07-11, 07-13, 07-16, 08-13, 09-09, 09-22, 09-23, 10-05, 10-10, 10-11, 10-17, 10-19, 12-02, 12-03, 12-07, 12-08, 12-09, 12-14,
-  13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 16-10, 16-19, 16-20, 17-03, 17-18.
+- copies-of-code (59 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 02-16, 03-06, 03-07, 03-14, 03-23, 03-29,
+  04-01, 04-02, 04-03, 04-05, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09, 07-11, 07-13, 09-22, 09-23,
+  10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
+  06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 01-16, 03-05, 03-09, 05-04, 15-05.
+  Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
+  sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
+  the interlude and the playback); 10-10 (the demo match choice uses the router's `navigate`); 07-16 (the lobby's Watch link
+  uses `hrefOf` like My matches); 17-03 (one `seasonBit` mapping in effectState.ts for the mark resolver and the scoring
+  fold; the all-seasons mask is derived, not 15); 16-20 (the nested season ternary is gone (`markSeasonActivated`); the
+  `applyEffect` lines of `onSeasonComplete` are left); 05-02 (one `failure()` in admin/failure.ts for the eleven admin
+  screens; the host and game screens that read the reason too are left); 02-29 (one UUID pattern in db/uuid.ts for the
+  leaderboard route and the projections SQL (z.uuid() is stricter than the pattern, so it stays out)); 02-11 (in part: the
+  abort reason body and the draw interval field are defined once in matchInput.ts (host and admin routes import them); the
+  other bodies the finding names are not byte-identical and stay); 02-08 (one comment field and one `commentOrNull` in
+  admin/comment.ts for the switches, flat-settings and preset routes); 16-19 (`activeAccountIds` is used by flow.ts and
+  awaySummary.ts too (exported from the domain); the two inline filters in evolveLifecycle.ts map over players and stay);
+  16-10 (`documentOver` (config/settingsDocument.ts) is the one "stored document over the defaults" for the League, Screens
+  and Technical settings; the silent fall back to the defaults is kept as it was (a change of it would be a behaviour
+  change)); 05-08 (one `backHere` builds the `next` value for the sign-in link and the re-sign after an idle session); 10-17
+  (one `openDrawn` list of the open, drawn cells feeds `autoMarkMissed` and `nextAutoMark`; `AutoMarkInput` is `TapInput`
+  without the index); 04-04 (`sessionHash` lives in test/session.ts beside `Client`; both realtime tests import it
+  (integration tests: CI)); 09-09 (in part: the host's minutes check reads its range (1 to 1440 minutes) from
+  `ASYNC_DRAW_INTERVAL_MS`; the text "then 0.3 seconds" in TimingFields.tsx is visible text and stays (needs the owner's
+  eye), the unit helper is not reached); 17-18 (the two test rulesets share `sharedRules()`; the `BUILTIN_CATALOGUE` alias
+  is gone (both tests import `BUILTIN_PRIZE_CATALOGUE_ORDER`); all 187 domain tests pass); 12-03 (in part:
+  `testPageScreens.spec` imports `tapCurrent` from `screenPlay` instead of its character-for-character copy; the
+  `shoot`/`shot` helpers and size lists stay (they differ in folder and naming; not reached)).
+  Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 02-16 (the two copies differ
+  (3000 ms vs 0 for noAutoMark); unifying would change the auto-mark delay); 07-09 (the wording of the two lists would
+  change); 14-15 (workflow change, goes with the config/ops theme (not reached)).
+  Left: 01-01 (command guard, not to be touched tonight); 01-03 (command guard, not to be touched tonight); 07-13
+  (CSS/layout, waits for the kit rebuild); 10-05 (CSS/layout, waits for the kit rebuild); 03-06 (checked: the three keyed
+  queues are also read for settling and clean-up (liveSteps.ts:75-90, liveViews.ts:130-133), so one shared queue is a medium
+  change; not reached); 14-14 (not reached: e2e stack file; the stand-in's cookie value cannot be compared with the id
+  without a CI run); 15-09 (left: the classic defaults are configuration (`packages/contracts/src/config/defaults/`),
+  changed only when the owner asks; a test pins the two documents); 11-10 (left: the arena-look.md stop-point rows and
+  BACKLOG line 34 disagree on whether the final list has a stop point; only the CSS settles it (layout, not touched)); 06-09
+  (not reached: medium; merges two render forms of OwnerStatusPanel, which changes JSX markup (needs pictures)); 07-08 (not
+  reached: medium; changes the JSX of the interlude (needs pictures)); 07-02 (not reached: the notice's JSX would change
+  (needs pictures)); 07-11 (not reached: the ball label's JSX would change (needs pictures)); 09-23 (not reached: the host's
+  website box is JSX in two components (needs pictures)); 08-12 (not reached: medium; moves the match summary type across
+  the wire contract); 10-09 (not reached: medium; the router's route table); 10-11 (not reached: medium; a session type in
+  contracts); 16-01 (not reached: medium; the shared vocabulary of two leaf packages); 16-02 (not reached: medium; the event
+  union and its two folds); 01-09 (not reached: medium; one transaction helper for nine server files, integration-tested
+  only); 12-01 (not reached: large; two acceptance harnesses (e2e)); 13-08 (not reached: large; three e2e drivers); 01-16
+  (not reached: not taken in this pass (settings store, integration-tested only)); 01-17 (not reached: not taken in this
+  pass (auth, integration-tested only)); 02-12 (not reached: not taken in this pass (eight route copies, integration-tested
+  only)); 02-14 (not reached: not taken in this pass (dev ruleset builders)); 03-05 (not reached: not taken in this pass
+  (socket watch state)); 03-07 (not reached: not taken in this pass (view ranking, integration-tested)); 03-09 (not reached:
+  not taken in this pass (name and figure queries, integration-tested)); 03-14 (not reached: not taken in this pass
+  (scheduler SQL, integration-tested)); 03-23 (not reached: not taken in this pass (socket limiters)); 03-29 (not reached:
+  not taken in this pass (SQL string and its code twin)); 05-04 (not reached: not taken in this pass); 06-02 (not reached:
+  not taken in this pass (web api)); 06-10 (not reached: not taken in this pass (season names in components)); 09-22 (not
+  reached: not taken in this pass (host console window rule)); 10-19 (not reached: not taken in this pass (PlayerView copies
+  in web)); 15-05 (not reached: not taken in this pass (application flow)); 04-01 (not reached: integration-test helper
+  copies; each change needs its own CI cycle); 04-02 (not reached: medium; the create body in 27 integration test files);
+  04-03 (not reached: integration-test helper copies; each change needs its own CI cycle); 04-05 (not reached:
+  integration-test helper copies; each change needs its own CI cycle); 04-06 (not reached: integration-test helper copies;
+  each change needs its own CI cycle); 05-01 (not reached: integration-test helper copies; each change needs its own CI
+  cycle); 05-10 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-11 (not reached:
+  integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
+  each change needs its own CI cycle); 12-02 (not reached: e2e acceptance helpers; specs run only in CI); 12-07 (not
+  reached: medium; e2e acceptance helpers); 12-08 (not reached: e2e acceptance lists; specs run only in CI); 12-09 (not
+  reached: e2e specs; run only in CI); 12-14 (not reached: e2e acceptance fold; specs run only in CI); 13-05 (not reached:
+  medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
+  e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
 - dead-code (15): 01-15, 01-22, 01-27, 02-09, 02-22, 06-04, 08-06, 08-08, 11-02, 15-03, 16-04, 16-06, 17-02, 17-07, 17-17.
 - docs-stale (27): 01-07, 01-08, 02-21, 04-11, 11-03, 11-04, 11-05, 11-06, 11-07, 11-08, 11-09, 11-13, 11-14, 11-15, 11-16,
   11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23, 11-25, 11-26, 12-16, 12-17, 14-06 (the old script).
-- duplicate-structure (21): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15, 11-10,
-  12-01, 13-08, 14-11, 15-05, 15-09, 16-02, 17-04.
+- duplicate-structure (20 open): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15,
+  11-10, 12-01, 13-08, 14-11, 15-05, 15-09, 16-02.
+  Fixed on `chore/night-1226-copies`: 17-04 (`CutRule` is defined once (royale/cut.ts); the ruleset types use it and the
+  `RulesetCutRule` alias is gone).
+  Waiting for the owner: 01-16 (not reached tonight); 01-24 (workflow change, goes with the config/ops theme (not reached));
+  03-05 (not reached tonight); 03-09 (not reached tonight); 05-04 (not reached tonight); 06-09 (not reached tonight); 07-08
+  (not reached tonight); 08-12 (not reached tonight); 09-17 (the short and the long wording would change); 10-09 (not
+  reached tonight); 11-10 (not reached tonight); 12-01 (not reached tonight); 13-08 (not reached tonight); 14-11 (workflow
+  change, goes with the config/ops theme (not reached)); 15-05 (not reached tonight); 15-09 (not reached tonight); 16-02
+  (not reached tonight).
+  Left: 01-02 (command guard, not to be touched tonight); 09-14 (CSS/layout, waits for the kit rebuild); 10-15 (CSS/layout,
+  waits for the kit rebuild).
 - game-does-kit-work (2): 09-10, 10-16.
 - magic-numbers (23): 01-12, 01-18, 01-23, 02-26, 03-15, 04-10, 05-17, 06-03, 06-11, 07-18, 08-07, 11-01, 12-04, 13-09, 13-10,
   13-13, 14-09, 15-01, 15-10, 16-11, 16-12, 16-17, 17-12.

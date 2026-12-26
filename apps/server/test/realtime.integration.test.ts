@@ -15,7 +15,6 @@
  *                 ./playToEnd, ./session, ./socketKit
  * Spec:           docs/spec/06-realtime-architecture.md §1–§5, §8; docs/spec/03-security-architecture.md §3, §8, §13
  */
-import { createHash } from 'node:crypto';
 
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -24,7 +23,7 @@ import { deleteAccount } from '../src/auth/accounts.js';
 import type { App } from '../src/index.js';
 import { buildOn, stopOpenMatches, SUITE_TIMEOUT_MS } from './harness.js';
 import { playToEnd } from './playToEnd.js';
-import { signIn, type Client } from './session.js';
+import { sessionHash, signIn } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
@@ -248,12 +247,6 @@ describe('display names in frames come from the match entries (audit S10)', () =
     }
   }, 120_000);
 });
-
-// The session row behind a test client's cookie (the database keeps only the SHA-256).
-function sessionHash(client: Client): Buffer {
-  const token = decodeURIComponent(client.cookie.split('=').slice(1).join('='));
-  return createHash('sha256').update(token).digest();
-}
 
 describe('host intents re-check the session (03 §3, 06 §2.3)', () => {
   it('refuses a host intent once the session has expired, and closes the socket', async () => {

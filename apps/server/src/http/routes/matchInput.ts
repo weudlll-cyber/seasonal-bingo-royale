@@ -11,7 +11,7 @@
  *                 CreateMatchInput (the preset's rules: ./startPresets), and the status code for each MatchError (404 unknown
  *                 match, 409 wrong phase or quiet hours, 503 maintenance, 422 the rest).
  * Depends on:     fastify, zod, @sbr/application, @sbr/contracts, ../../dev/fastRulesets
- * Used by:        ./matches, ./matchHost
+ * Used by:        ./matches, ./matchHost, ./admin
  * Spec:           docs/spec/05-api-design.md §2.3, §5; docs/spec/11-admin-panel.md §3.2
  */
 import { isTimeZone, MatchError, MatchNotFound, type CreateMatchInput } from '@sbr/application';
@@ -28,6 +28,16 @@ import { z } from 'zod';
 
 import { fastRuleset } from '../../dev/fastRulesets.js';
 
+// Up to a day (async); the engine keeps it in the mode's range (01 §5, D12).
+export const drawIntervalMsField = z
+  .number()
+  .int()
+  .min(1)
+  .max(ASYNC_DRAW_INTERVAL_MS.max)
+  .optional();
+// The reason of an abort, by the host or by an admin.
+export const abortBody = z.object({ reason: z.string().trim().min(3).max(200) });
+
 export const createBody = z.object({
   title: z.string().trim().min(1).max(LIMITS.titleMaxLength),
   gameType: z.enum(['royale', 'classicSeasons', 'classic']),
@@ -39,8 +49,7 @@ export const createBody = z.object({
   // Each key and the list are capped (@sbr/contracts PrizeKeySchema, MAX_PRIZES).
   prizes: z.array(PrizeKeySchema).max(MAX_PRIZES).optional(),
   drawMode: z.enum(['auto', 'host']),
-  // Up to a day (async); the engine keeps it in the mode's range (01 §5, D12).
-  drawIntervalMs: z.number().int().min(1).max(ASYNC_DRAW_INTERVAL_MS.max).optional(),
+  drawIntervalMs: drawIntervalMsField,
   missedNumbers: z.discriminatedUnion('kind', [
     z.object({
       kind: z.literal('autoMarkAfter'),

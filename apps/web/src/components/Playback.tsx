@@ -10,7 +10,7 @@
  *                 (./RecentEvents), draw ticker, the owner's cards and status, standings,
  *                 final placement. State lives in ../quicktest/Simulation,
  *                 the view-model in ../playback.ts.
- * Depends on:     react, @seasonal/kit/react (useScrollHint), ./CutScreen, ../game/Interlude, ../game/interludePlan (types),
+ * Depends on:     react, @seasonal/kit/react (useScrollHint), ./CutScreen, ../game/Interlude, ../game/liveTypes (types),
  *                 ./DrawTicker, ./FinalPlacement, ./OwnerArea, ./RecentEvents, ./Standings,
  *                 ../game/labels, ../playback, ../types, ./results.css
  * Used by:        ../quicktest/Simulation, ./FinalPlacement; PrizeList also by the live screens
@@ -22,7 +22,7 @@ import { useRef, type ReactElement } from 'react';
 
 import { CutScreen } from './CutScreen.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
-import type { Pause } from '../game/interludePlan.js';
+import type { RoundPause } from '../game/liveTypes.js';
 import { DrawTicker } from './DrawTicker.js';
 import { FinalPlacement } from './FinalPlacement.js';
 import { OwnerArea } from './OwnerArea.js';
@@ -38,7 +38,7 @@ export function Playback({
   result,
   view,
   pause = { kind: 'host' },
-}: PlaybackProps & { readonly pause?: Pause }): ReactElement {
+}: PlaybackProps & { readonly pause?: RoundPause }): ReactElement {
   const allOut = view.owners.length > 0 && view.owners.every((o) => o.eliminated);
   const recap = currentRecap(result.recaps, view);
   return (

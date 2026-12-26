@@ -11,12 +11,7 @@
  * Used by:        the domain tests (test helper)
  * Spec:           docs/spec/12-testing-strategy.md §7
  */
-import {
-  BUILTIN_PRIZE_CATALOGUE_ORDER,
-  SEED_BYTES,
-  type MatchRuleset,
-  type StagePlanEntry,
-} from '../src/index.js';
+import { SEED_BYTES, type MatchRuleset, type StagePlanEntry } from '../src/index.js';
 
 const BUILTIN_PRIZE_POINTS: Readonly<Record<string, number>> = Object.freeze({
   'rows-1': 100,
@@ -75,7 +70,8 @@ const ROYALE_STAGES: readonly StagePlanEntry[] = [
   },
 ];
 
-export function royaleRuleset(): MatchRuleset {
+// What a royale and a classic ruleset share; a fresh object on every call.
+function sharedRules(): Omit<MatchRuleset, 'jackpot' | 'stages'> {
   return {
     mode: 'realtime',
     markingMode: 'auto',
@@ -87,6 +83,12 @@ export function royaleRuleset(): MatchRuleset {
     pointsByPrizeKey: BUILTIN_PRIZE_POINTS,
     seasons: DEFAULT_SEASONS,
     seasonComplete: { points: 300, effect: { type: 'none' } },
+  };
+}
+
+export function royaleRuleset(): MatchRuleset {
+  return {
+    ...sharedRules(),
     jackpot: { base: 1_000, growthPerRound: 250 },
     stages: ROYALE_STAGES,
   };
@@ -107,19 +109,8 @@ const CLASSIC_PLACEHOLDER_STAGES: readonly StagePlanEntry[] = [
 
 export function classicRuleset(): MatchRuleset {
   return {
-    mode: 'realtime',
-    markingMode: 'auto',
-    missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
-    cardsPerPlayer: 1,
-    freeCenter: true,
-    pointsPerMark: 10,
-    firstToPatternBonusPercent: 50,
-    pointsByPrizeKey: BUILTIN_PRIZE_POINTS,
-    seasons: DEFAULT_SEASONS,
-    seasonComplete: { points: 300, effect: { type: 'none' } },
+    ...sharedRules(),
     jackpot: { base: 0, growthPerRound: 0 },
     stages: CLASSIC_PLACEHOLDER_STAGES,
   };
 }
-
-export const BUILTIN_CATALOGUE = BUILTIN_PRIZE_CATALOGUE_ORDER;

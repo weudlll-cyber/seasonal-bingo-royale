@@ -9,7 +9,7 @@
  *                 unknown or malformed period id is 404 NOT_FOUND, a malformed cursor 400
  *                 VALIDATION_FAILED. Reads only: league entries are written by the match
  *                 projection alone (03 §11).
- * Depends on:     fastify, @sbr/contracts (types), ../../db/pool, ../../leaderboard/boards
+ * Depends on:     fastify, @sbr/contracts (types), ../../db/pool, ../../db/uuid, ../../leaderboard/boards
  * Used by:        ../app
  * Spec:           docs/spec/05-api-design.md §1, §2.4; docs/spec/03-security-architecture.md §11
  */
@@ -22,9 +22,8 @@ import type {
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
 import type { DbPool } from '../../db/pool.js';
+import { UUID } from '../../db/uuid.js';
 import { boardAround, boardPage, findPeriod, listPeriods } from '../../leaderboard/boards.js';
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type PeriodRequest = FastifyRequest<{
   Params: { periodId: string };

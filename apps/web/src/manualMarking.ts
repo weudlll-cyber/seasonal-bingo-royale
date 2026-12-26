@@ -79,12 +79,19 @@ export function tapCell({ state, cells, index, drawTimes, now, rules }: TapInput
   };
 }
 
-interface AutoMarkInput {
-  readonly state: ManualState;
-  readonly cells: readonly Cell[];
-  readonly drawTimes: DrawTimes;
-  readonly now: number;
-  readonly rules: ManualRules;
+type AutoMarkInput = Omit<TapInput, 'index'>;
+
+// The open cells whose number has been drawn, with the time of the draw.
+function openDrawn(
+  marks: readonly boolean[],
+  cells: readonly Cell[],
+  drawTimes: DrawTimes,
+): { readonly index: number; readonly drawnAt: number }[] {
+  return cells.flatMap((cell, index) => {
+    if (cell.kind === 'free' || marks[index] === true) return [];
+    const drawnAt = drawTimes.get(cell.value);
+    return drawnAt === undefined ? [] : [{ index, drawnAt }];
+  });
 }
 
 // autoMarkAfter: mark every drawn, open cell whose delay has passed, without bonus.
@@ -98,17 +105,16 @@ export function autoMarkMissed({
 }: AutoMarkInput): ManualState {
   const rule = rules.missedNumbers;
   if (rule.kind !== 'autoMarkAfter') return state;
-  let marks = state.marks;
-  let count = 0;
-  cells.forEach((cell, i) => {
-    if (cell.kind === 'free' || marks[i] === true) return;
-    const drawnAt = drawTimes.get(cell.value);
-    if (drawnAt === undefined || now - drawnAt < rule.delayMs) return;
-    marks = withMark(marks, i);
-    count += 1;
-  });
-  if (count === 0) return state;
-  return { ...state, marks, feedback: { kind: 'autoMarked', count, delayMs: rule.delayMs } };
+  const due = openDrawn(state.marks, cells, drawTimes).filter(
+    (c) => now - c.drawnAt >= rule.delayMs,
+  );
+  if (due.length === 0) return state;
+  const marks = due.reduce((all, c) => withMark(all, c.index), state.marks);
+  return {
+    ...state,
+    marks,
+    feedback: { kind: 'autoMarked', count: due.length, delayMs: rule.delayMs },
+  };
 }
 
 // Earliest moment an open cell is due to be marked for the owner, so the caller can
@@ -122,15 +128,8 @@ export function nextAutoMark(
 ): number | null {
   const rule = rules.missedNumbers;
   if (rule.kind !== 'autoMarkAfter' || rules.roundOver === true) return null;
-  let next: number | null = null;
-  cells.forEach((cell, i) => {
-    if (cell.kind === 'free' || state.marks[i] === true) return;
-    const drawnAt = drawTimes.get(cell.value);
-    if (drawnAt === undefined) return;
-    const dueAt = drawnAt + rule.delayMs;
-    if (next === null || dueAt < next) next = dueAt;
-  });
-  return next;
+  const open = openDrawn(state.marks, cells, drawTimes);
+  return open.length === 0 ? null : Math.min(...open.map((c) => c.drawnAt + rule.delayMs));
 }
 
 export function feedbackText(feedback: Feedback | null): string {
