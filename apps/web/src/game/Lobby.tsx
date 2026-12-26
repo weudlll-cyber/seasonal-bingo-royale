@@ -172,7 +172,7 @@ function LobbyItem(props: LobbyItemProps): ReactElement {
   const actions = (
     <div className="sbr-row lobby-item-actions" data-sk-row>
       <LobbyAction {...props} />
-      <a className="sk-btn" href={`#/match/${m.code}`}>
+      <a className="sk-btn" href={hrefOf({ name: 'match', code: m.code })}>
         {done ? 'View' : 'Watch'}
       </a>
     </div>

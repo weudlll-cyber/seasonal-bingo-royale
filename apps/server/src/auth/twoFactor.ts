@@ -28,7 +28,7 @@ import QRCode from 'qrcode';
 
 import type { DbPool } from '../db/pool.js';
 import { decryptSeed, encryptSeed } from '../match/codec.js';
-import { accountSessionIds, revokeSession } from './sessions.js';
+import { revokeAccountSessions } from './sessions.js';
 
 const ISSUER = 'Seasonal Bingo Royale';
 
@@ -173,6 +173,6 @@ export async function resetTwoFactor(pool: DbPool, displayName: string): Promise
   if (id === undefined) return false;
   await pool.query('DELETE FROM sbr.totp_factors WHERE account_id = $1', [id]);
   await pool.query('DELETE FROM sbr.recovery_codes WHERE account_id = $1', [id]);
-  for (const session of await accountSessionIds(pool, id)) await revokeSession(pool, session);
+  await revokeAccountSessions(pool, id);
   return true;
 }

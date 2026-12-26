@@ -7,8 +7,9 @@
  *                 `request.session` on every /api request; on state-changing ones require that
  *                 the browser names this site as their origin (the kit's `writeCheck`) and
  *                 `X-CSRF-Token` equal to the session's token (constant-time), except the
- *                 routes that start a session (register, login, guest, and the dev sign-in,
- *                 marked by its route config), which accept JSON only, and unmatched routes
+ *                 routes that start a session (register, login, guest, the dev sign-in and the
+ *                 password reset, all marked by their route config), which accept JSON only, and
+ *                 unmatched routes
  *                 (404); limit a session to 120 API calls a minute, requests without one to
  *                 600 per address. The cookie's name, path and flags are the kit's
  *                 `sessionCookie` of `SESSION_COOKIE` (03 §3); it lasts as long as a player's or
@@ -35,8 +36,8 @@ declare module 'fastify' {
     session: Session | null;
   }
   interface FastifyContextConfig {
-    // The route starts a session, like the ones in SESSION_STARTERS (the development quick
-    // sign-in marks itself, so its path stays out of the production bundle).
+    // The route starts a session (register, login, guest, the sign-ins, the password reset): no
+    // CSRF token exists yet, so it accepts JSON only.
     sessionStarter?: boolean;
     // A development route outside any session (the load check's clean-up): no CSRF token.
     noCsrf?: boolean;
@@ -48,12 +49,6 @@ declare module 'fastify' {
 // `__Host-` prefix requires Path=/), nothing in plain-http development (03 §3).
 export const SESSION_COOKIE = 'sbr_session';
 
-// Routes that start a session: no CSRF token exists yet (03 §8, SameSite=Lax + JSON only).
-const SESSION_STARTERS = new Set([
-  '/api/v1/auth/register',
-  '/api/v1/auth/login',
-  '/api/v1/auth/guest',
-]);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 interface SessionOptions {
@@ -101,9 +96,9 @@ async function checkCsrf(
   fromThisSite: ReturnType<typeof writeCheck>,
 ): Promise<void> {
   if (needsNoCheck(request)) return;
-  const path = request.url.split('?')[0] ?? '';
   if (await foreignWrite(request, reply, fromThisSite)) return;
-  if (startsSession(request, path)) {
+  // A route that starts a session has no token yet (03 §8, SameSite=Lax + JSON only).
+  if (request.routeOptions.config.sessionStarter === true) {
     if (!(request.headers['content-type'] ?? '').startsWith('application/json')) {
       await reply.status(415).send({ code: 'JSON_REQUIRED' });
     }
@@ -138,10 +133,6 @@ async function foreignWrite(
   request.log.warn({ why: decision.reason }, 'write refused: not from this site');
   await reply.status(403).send({ code: 'CSRF_INVALID' });
   return true;
-}
-
-function startsSession(request: FastifyRequest, path: string): boolean {
-  return SESSION_STARTERS.has(path) || request.routeOptions.config.sessionStarter === true;
 }
 
 function sameToken(a: string, b: string): boolean {

@@ -7,10 +7,11 @@
  *                 round of the current stage while rounds remain, unless an elimination
  *                 stage finds the field already at final size (01 §7.4); otherwise start
  *                 the next stage, or finish the match after the last one. Pure.
- * Depends on:     ./matchState
+ * Depends on:     ./decideRanking, ./matchState
  * Used by:        ./simulate, packages/application (match engine), ../index
  * Spec:           docs/spec/01-game-design.md §7.1, §7.4
  */
+import { activeAccountIds } from './decideRanking.js';
 import type { MatchState } from './matchState.js';
 
 export type NextStep = 'startRound' | 'startStage' | 'finish';
@@ -28,8 +29,5 @@ export function nextStep(state: MatchState): NextStep {
 function fieldAtFinalSize(state: MatchState): boolean {
   const finalStage = state.stagePlan[state.stagePlan.length - 1];
   if (finalStage === undefined || finalStage.kind !== 'final') return false;
-  const active = state.playerOrder.filter(
-    (id) => state.players[id]?.eliminatedAtRound === null,
-  ).length;
-  return active <= (finalStage.cut?.minSurvivors ?? 2);
+  return activeAccountIds(state).length <= (finalStage.cut?.minSurvivors ?? 2);
 }

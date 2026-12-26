@@ -24,14 +24,20 @@ import { accountError } from './accountText.js';
 import { ACCOUNT_FORM, AccountField, FormError } from './formParts.js';
 import './account.css';
 
-// Runs the request; null while idle, the sentence once answered.
-function useSend(action: () => Promise<string>) {
+// Runs the request; null while idle, the sentence once answered. `check` names a problem with the
+// form before anything is sent.
+function useSend(action: () => Promise<string>, check: () => string | null = () => null) {
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const limits = useLimits();
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
+    const problem = check();
+    if (problem !== null) {
+      setError(problem);
+      return;
+    }
     setBusy(true);
     setError(null);
     action()
@@ -96,18 +102,16 @@ const tokenFromHash = (): string =>
 export function ResetPassword(): ReactElement {
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
-  const { done, error, busy, submit } = useSend(async () => {
-    if (password !== again) throw new Error('mismatch');
-    await api('/auth/password-reset/complete', {
-      method: 'POST',
-      body: { token: tokenFromHash(), password },
-    });
-    return 'Your new password is set. Every device was signed out; sign in again with it.';
-  });
-  const shown =
-    error === 'Something went wrong — please try again.' && password !== again
-      ? 'The two passwords differ.'
-      : error;
+  const { done, error, busy, submit } = useSend(
+    async () => {
+      await api('/auth/password-reset/complete', {
+        method: 'POST',
+        body: { token: tokenFromHash(), password },
+      });
+      return 'Your new password is set. Every device was signed out; sign in again with it.';
+    },
+    () => (password === again ? null : 'The two passwords differ.'),
+  );
   return (
     <form className={ACCOUNT_FORM} onSubmit={submit} data-testid="reset-form">
       <h1>Choose a new password</h1>
@@ -129,7 +133,7 @@ export function ResetPassword(): ReactElement {
             testId="reset-again"
             onChange={setAgain}
           />
-          <FormError text={shown} testId="reset-error" />
+          <FormError text={error} testId="reset-error" />
           <button
             type="submit"
             className="sk-btn sk-btn--primary"
