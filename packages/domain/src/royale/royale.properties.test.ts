@@ -22,11 +22,17 @@ import {
   type Candidate,
   type RankedPlayer,
 } from '../index.js';
-import { numRuns, playerCountArb, seedArb, matchIdArb } from '../../test/arbitraries.js';
+import {
+  accountIdArb,
+  numRuns,
+  playerCountArb,
+  seedArb,
+  matchIdArb,
+} from '../../test/arbitraries.js';
 import { classicRuleset, royaleRuleset } from '../../test/builders.js';
 
 const candidateArb: fc.Arbitrary<Candidate> = fc.record({
-  accountId: fc.stringMatching(/^[a-z0-9]{1,8}$/).filter((s) => s.length > 0),
+  accountId: accountIdArb,
   points: fc.integer({ min: 0, max: 100_000 }),
   patterns: fc.integer({ min: 0, max: 20 }),
   seasonsActivated: fc.integer({ min: 0, max: 4 }),
@@ -143,7 +149,7 @@ describe('finalRanking invariant 8', () => {
   it('produces a total order 1..N for every input', () => {
     const rankedArb: fc.Arbitrary<readonly RankedPlayer[]> = fc.uniqueArray(
       fc.record({
-        accountId: fc.stringMatching(/^[a-z0-9]{1,8}$/).filter((s) => s.length > 0),
+        accountId: accountIdArb,
         joinedAt: fc.integer({ min: 0, max: 1000 }),
         points: fc.integer({ min: 0, max: 10_000 }),
         patterns: fc.integer({ min: 0, max: 20 }),

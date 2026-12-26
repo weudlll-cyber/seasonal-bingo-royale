@@ -55,7 +55,7 @@ function anyTapAccepted(state: MatchState): boolean {
         inSpeedWindow: true,
         speedBonus: 0,
       };
-      return decide(state, tap, { now: 0 }).length > 0;
+      return decide(state, tap).length > 0;
     }),
   );
 }
@@ -66,7 +66,7 @@ function checkReplay(events: readonly DomainEvent[]): void {
     state = evolve(state, event);
     // Right after a draw its window is still open: the round cannot end (D10).
     if (event.type === 'drawMade') {
-      expect(decide(state, { type: 'endRound' }, { now: 0 })).toEqual([]);
+      expect(decide(state, { type: 'endRound' })).toEqual([]);
     }
     if (event.type === 'roundEnded') expect(anyTapAccepted(state)).toBe(false);
   }

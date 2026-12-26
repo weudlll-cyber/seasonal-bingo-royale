@@ -58,7 +58,7 @@ describe('the final winner is 1st (01 §7.5)', () => {
       ...state,
       players: { ...state.players, [rich]: { ...richPlayer, points: winnerPoints + 500 } },
     };
-    const [finished] = decide(richer, { type: 'finishMatch' }, { now: 0 });
+    const [finished] = decide(richer, { type: 'finishMatch' });
     if (finished?.type !== 'matchFinished') throw new Error('no finish');
     const order = finished.placement.map((p) => p.accountId);
     expect(order.slice(0, 2)).toEqual([winner, rich]);

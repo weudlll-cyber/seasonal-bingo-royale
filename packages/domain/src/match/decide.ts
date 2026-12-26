@@ -1,14 +1,13 @@
 /**
  * @file   packages/domain/src/match/decide.ts
  * @module domain/match
- * @brief  Decide function: command + state (+ ctx) → events (02 §5.1).
+ * @brief  Decide function: command + state → events (02 §5.1).
  *
  * Responsibility: pure dispatcher. One helper per command tag; the non-trivial ones
  *                 (startRound, drawNext, autoMarkMissed, applyCut, finishMatch) live
  *                 in sibling files to stay under the 300-line limit. The dispatch map
- *                 keeps complexity at 1. All randomness comes from state.seed; ctx
- *                 carries only the clock, which the realtime engine uses for speed
- *                 bonuses outside this pure function.
+ *                 keeps complexity at 1. All randomness comes from state.seed; the clock
+ *                 is not an input (a command that needs a time carries it).
  * Depends on:     ../draw/drawSequence, ../royale/cut, ../royale/finalRanking, ./markResolver,
  *                 ./evolve, ./matchState, ./commands, ./events, ./stagePlan, ./roundEnd,
  *                 ./decideCards, ./decideAutoMark, ./decideRanking
@@ -53,17 +52,12 @@ import type {
   StageStarted,
 } from './events.js';
 
-export interface DecideCtx {
-  readonly now: number;
-}
-
 // A dispatch map keeps `decide` at complexity 1 and lets every handler stay typed to
 // its command variant. The caller passes a Command value; the map looks up the handler
 // by its `type` tag.
 type Handler<K extends Command['type']> = (
   state: MatchState,
   command: Extract<Command, { type: K }>,
-  ctx: DecideCtx,
 ) => readonly DomainEvent[];
 type Dispatch = { readonly [K in Command['type']]: Handler<K> };
 
@@ -88,17 +82,9 @@ const dispatch: Dispatch = {
   abortMatch: (s, c) => (s.phase === 'finished' || s.phase === 'aborted' ? [] : onAbort(c)),
 };
 
-export function decide(
-  state: MatchState,
-  command: Command,
-  ctx: DecideCtx,
-): readonly DomainEvent[] {
-  const handler = dispatch[command.type] as (
-    s: MatchState,
-    c: Command,
-    ctx: DecideCtx,
-  ) => readonly DomainEvent[];
-  return handler(state, command, ctx);
+export function decide(state: MatchState, command: Command): readonly DomainEvent[] {
+  const handler = dispatch[command.type] as (s: MatchState, c: Command) => readonly DomainEvent[];
+  return handler(state, command);
 }
 
 function onOpenLobby(cmd: OpenLobby): readonly DomainEvent[] {

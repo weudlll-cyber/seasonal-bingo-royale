@@ -148,7 +148,7 @@ export class MatchRunner {
     let state = loaded.state;
     const produced: DomainEvent[] = [];
     for (const command of commands) {
-      for (const event of decide(state, command, { now })) {
+      for (const event of decide(state, command)) {
         state = evolve(state, event);
         produced.push(event);
       }

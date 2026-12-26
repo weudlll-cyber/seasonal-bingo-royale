@@ -70,7 +70,21 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   03-23, 03-29, 04-01, 04-02, 04-03, 04-04, 04-05, 04-06, 05-01, 05-02, 05-08, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09,
   07-11, 07-13, 07-16, 08-13, 09-09, 09-22, 09-23, 10-05, 10-10, 10-11, 10-17, 10-19, 12-02, 12-03, 12-07, 12-08, 12-09, 12-14,
   13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 16-10, 16-19, 16-20, 17-03, 17-18.
-- dead-code (15): 01-15, 01-22, 01-27, 02-09, 02-22, 06-04, 08-06, 08-08, 11-02, 15-03, 16-04, 16-06, 17-02, 17-07, 17-17.
+- dead-code (9 open): 01-15, 01-22, 01-27, 06-04, 08-06, 08-08, 11-02, 16-04, 17-07.
+  Fixed on `chore/night-1226-dead-code`: 02-09 (`allowed` in admin.ts is gone; the routes call `requirePermission`
+  directly); 02-22 (the dangling comment in profiles.ts is deleted); 16-06 (`DecideCtx` and the third parameter of `decide`
+  are gone (the clock was never read); spec 02 §5.1 says so); 15-03 (`buildAwaySummary` and its barrel export are gone; the
+  tests call `summaryBetween` with a small replay helper); 17-02 (the mark resolver calls `jackpotValue` instead of its own
+  copy of the sum); 17-17 (the royale property test uses `accountIdArb`; `gameTypeArb` and `roundIndexArb` are in use, so
+  nothing else was unused).
+  Waiting for the owner: 01-15 (needs the owner's word: whether his install is updated past D12; removing it ends the
+  one-time raise (a History entry the owner may still expect)); 01-22 (needs the owner's word: a workflow change, only safe
+  once no branch rule requires the nightly job name); 01-27 (not reached: removing the seeded rows needs a migration (none
+  tonight)); 06-04 (needs the owner's word: read-only watched cards would lose the pointer cursor); 11-02 (needs the owner's
+  word: the traced season sources and the logo are the owner's assets); 16-04 (not reached: drops four schema fields and the
+  spec text of §8 (r); stored rulesets and integration tests would need a CI run first); 17-07 (not reached: the package is
+  a vitest project and a workspace member; its stub and test go with a config change).
+  Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
 - docs-stale (27): 01-07, 01-08, 02-21, 04-11, 11-03, 11-04, 11-05, 11-06, 11-07, 11-08, 11-09, 11-13, 11-14, 11-15, 11-16,
   11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23, 11-25, 11-26, 12-16, 12-17, 14-06 (the old script).
 - duplicate-structure (21): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15, 11-10,
