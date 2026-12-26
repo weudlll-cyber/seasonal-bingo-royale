@@ -3,7 +3,8 @@
  * @module application/match
  * @brief  Builds "While you were away" from a match's event log (01 §11, 06 §6).
  *
- * Responsibility: replay the events with the domain's evolve and, for the events after the
+ * Responsibility: from the match before the first unseen event, the match now and the events
+ *                 between (the caller replays them with the domain's evolve), for the events after the
  *                 player's last seen seq, count the draws, the player's own marks, patterns,
  *                 season activations and Season Complete, the cuts the player survived or
  *                 went out in, and the end of the match; the rank among
@@ -14,21 +15,7 @@
  * Spec:           docs/spec/01-game-design.md §11; docs/spec/06-realtime-architecture.md §6
  */
 import type { AwaySummary, Season } from '@sbr/contracts';
-import {
-  byTieBreak,
-  candidateOf,
-  createInitialMatchState,
-  evolve,
-  type DomainEvent,
-  type MatchState,
-} from '@sbr/domain';
-
-interface AwayInput {
-  // The match's events in seq order, from the first.
-  readonly events: readonly { readonly seq: number; readonly event: DomainEvent }[];
-  readonly lastSeenSeq: number;
-  readonly playerId: string;
-}
+import { byTieBreak, candidateOf, type DomainEvent, type MatchState } from '@sbr/domain';
 
 interface Tally {
   draws: number;
@@ -123,17 +110,4 @@ export function summaryBetween(input: BetweenInput): AwaySummary | null {
     rankNow: rankOf(after, playerId),
     playersIn: playersIn(after).length,
   };
-}
-
-// The summary from the whole log, replayed here.
-export function buildAwaySummary({ events, lastSeenSeq, playerId }: AwayInput): AwaySummary | null {
-  let state = createInitialMatchState();
-  let before: MatchState | null = null;
-  for (const { seq, event } of events) {
-    if (seq > lastSeenSeq) before ??= state;
-    state = evolve(state, event);
-  }
-  if (before === null) return null;
-  const tail = events.filter((e) => e.seq > lastSeenSeq);
-  return summaryBetween({ before, after: state, tail, lastSeenSeq, playerId });
 }

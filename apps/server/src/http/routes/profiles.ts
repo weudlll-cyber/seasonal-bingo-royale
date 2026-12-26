@@ -20,8 +20,6 @@ import type { DbPool } from '../../db/pool.js';
 import { accountExport } from '../../leaderboard/accountExport.js';
 import { playerProfile } from '../../leaderboard/profiles.js';
 
-// A display name as registration allows it (./auth registerBody).
-
 export function registerProfileRoutes(
   app: FastifyInstance,
   deps: { readonly pool: DbPool; readonly screens: () => ScreenSettings },

@@ -10,12 +10,13 @@
  *                 `seasonCompleteFired` when all four seasons are now active, and
  *                 `jackpotClaimed` when a full house + Season Complete land in the same
  *                 royale round. Points are multiplied by the stage multiplier. Pure.
- * Depends on:     ../card/patterns, ../scoring/*, ../seasons/*, ../draw/pool, ./matchState,
- *                 ./events
+ * Depends on:     ../card/patterns, ../royale/jackpot, ../scoring/*, ../seasons/*, ../draw/pool,
+ *                 ./matchState, ./events
  * Used by:        ./decide, ../index, ./decideAutoMark
  * Spec:           docs/spec/01-game-design.md §8.1–§8.5
  */
 import { completedPrizeKeys } from '../card/patterns.js';
+import { jackpotValue } from '../royale/jackpot.js';
 import { scoreMark } from '../scoring/basePoints.js';
 import { scorePattern } from '../scoring/patternScoring.js';
 import { applyEffect } from '../seasons/applyEffect.js';
@@ -270,9 +271,7 @@ function jackpotFor(
     seasonCompleteThisMark ||
     (player.seasonCompleteFired && player.seasonCompleteRound === ctx.round.roundIndex);
   if (!(fullHouseInThisRound && scInThisRound)) return null;
-  const value =
-    ctx.state.ruleset.jackpot.base +
-    ctx.state.ruleset.jackpot.growthPerRound * ctx.state.jackpot.unclaimedRounds;
+  const value = jackpotValue(ctx.state.ruleset.jackpot, ctx.state.jackpot.unclaimedRounds);
   return {
     type: 'jackpotClaimed',
     accountId: ctx.input.accountId,
