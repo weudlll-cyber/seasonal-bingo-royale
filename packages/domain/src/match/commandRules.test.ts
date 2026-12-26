@@ -11,8 +11,13 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { createInitialMatchState, type Command, type MatchState } from '../index.js';
-import { BUILTIN_CATALOGUE, classicRuleset, seed } from '../../test/builders.js';
+import {
+  BUILTIN_PRIZE_CATALOGUE_ORDER,
+  createInitialMatchState,
+  type Command,
+  type MatchState,
+} from '../index.js';
+import { classicRuleset, seed } from '../../test/builders.js';
 import { drawAndClose, play } from '../../test/drive.js';
 
 // A classic match where the person `h` taps; first round started, nothing drawn yet.
@@ -29,7 +34,7 @@ function started(): MatchState {
       gameType: 'classic',
       ruleset,
       seed: seed(41),
-      tickedPrizes: [...BUILTIN_CATALOGUE],
+      tickedPrizes: [...BUILTIN_PRIZE_CATALOGUE_ORDER],
     },
     { type: 'joinMatch', accountId: 'h', joinedAt: 0, human: true },
     { type: 'joinMatch', accountId: 'b', joinedAt: 1 },

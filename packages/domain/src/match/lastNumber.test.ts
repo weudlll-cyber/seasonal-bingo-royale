@@ -14,13 +14,14 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  BUILTIN_PRIZE_CATALOGUE_ORDER,
   createInitialMatchState,
   type Command,
   type DomainEvent,
   type GameType,
   type MatchState,
 } from '../index.js';
-import { BUILTIN_CATALOGUE, classicRuleset, royaleRuleset, seed } from '../../test/builders.js';
+import { classicRuleset, royaleRuleset, seed } from '../../test/builders.js';
 import { drawAndClose, play } from '../../test/drive.js';
 
 // A manual match with the person `h` and the bot `b`, first round started.
@@ -38,7 +39,7 @@ function setup(gameType: GameType, seedByte: number): MatchState {
       gameType,
       ruleset,
       seed: seed(seedByte),
-      tickedPrizes: [...BUILTIN_CATALOGUE],
+      tickedPrizes: [...BUILTIN_PRIZE_CATALOGUE_ORDER],
     },
     { type: 'joinMatch', accountId: 'h', joinedAt: 0, human: true },
     { type: 'joinMatch', accountId: 'b', joinedAt: 1 },
