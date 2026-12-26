@@ -82,7 +82,9 @@ export async function layoutReport(
           return [name, el === undefined ? null : rect(el)];
         }),
       ),
-      rows: rows('[data-testid="standings-panel"] .rank-row'),
+      // Without the viewer's own row: the kit holds it at the list's edge, over the rows that scroll
+      // under it, by design (K261); its place is checked whole (`ownRows`, `ownWhole`).
+      rows: rows('[data-testid="standings-panel"] .rank-row:not(.is-own)'),
       listRows: rows('[data-testid="standings"] .rank-row'),
       ownRows: rows('[data-testid="standings-panel"] .rank-row.is-own'),
       ball:
@@ -170,8 +172,8 @@ export function expectBoxesInWindow(report: LayoutReport, what: string): void {
   }
 }
 
-// No two standings rows cover each other where they are seen: the viewer's own row never
-// sits over another row.
+// No two standings rows cover each other where they are seen (the viewer's own row, which the
+// kit holds over the rows that scroll under it, is left out: see `layoutReport`).
 export function expectRowsApartIn(report: LayoutReport, what: string): void {
   expect(report.rowsOverlapping, `${what}: standings rows that cover each other`).toEqual([]);
 }
