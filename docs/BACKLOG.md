@@ -97,15 +97,21 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   Waiting for the owner: 05-06 (needs the owner's word: one wording for "too many tries" would change a player's text);
   07-07 (needs the owner's word: making the two layout rules one may change when the cut notice appears); 07-17 (needs the
   owner's word: names with those characters would come out differently on the result card); 08-11 (needs the owner's word:
-  the seed check's card would look like the arena's); 02-30 (not reached: the time-travel permission is a rule, not only a
-  clock read); 14-05 (not reached: config file (eslint.config.js), goes with the config/ops theme); 14-07 (not reached:
-  ops/docs upgrade paths, goes with the config/ops theme and needs the owner's word); 03-30 (not reached: tied to 14-07
-  (ops/lib/db-roles.sql)); 12-10 (not reached: e2e specs cannot be run tonight); 13-12 (not reached: e2e specs cannot be run
-  tonight); 02-13 (not reached); 02-17 (not reached); 02-18 (not reached); 03-12 (not reached); 03-16 (not reached: touches
-  stored encodings of old rows); 03-19 (not reached); 10-14 (not reached); 16-05 (not reached); 16-08 (not reached: a new
-  rule for classic rulesets would change what validates); 17-10 (not reached).
+  the seed check's card would look like the arena's).
   Left: 01-04 (the command guard and `.claude/settings.json` are not to be touched tonight); 07-19 (CSS/layout, waits for
-  the kit rebuild); 09-12 (CSS/layout, waits for the kit rebuild); 09-13 (CSS/layout, waits for the kit rebuild).
+  the kit rebuild); 09-12 (CSS/layout, waits for the kit rebuild); 09-13 (CSS/layout, waits for the kit rebuild); 03-12
+  (checked: the unknown-kind log (once per kind) is behaviour the operator sees; dropping `known()` removes it; not taken);
+  02-13 (not reached: touches the optional `technical` deps of four auth files, tested by integration tests only); 02-18
+  (not reached: one auth-mode word across eight server files, integration-tested only); 02-17 (not reached: medium; the
+  create path and the wire body (`testProfile`/`devTools`) change together); 03-19 (not reached: medium; `buildClientView`
+  split, covered by integration tests); 10-14 (not reached: the development page's select and field are JSX (needs
+  pictures)); 16-05 (not reached: medium; zod internals in presetFields, a zod upgrade question); 17-10 (not reached:
+  medium; the shield margin sits in player state, so replay of old logs is involved); 16-08 (needs the owner's word: a new
+  rule for classic rulesets would change what validates); 02-30 (needs the owner's word: the time-travel permission is a
+  rule, not only a clock read); 03-16 (not reached: touches the stored encodings of old rows (needs a migration or a read
+  path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
+  (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
+  for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
 - stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
   12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
 - test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,
