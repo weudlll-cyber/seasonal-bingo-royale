@@ -55,9 +55,12 @@ export function ballLabel(item: number): string {
   return `${columnLetter(item)} ${String(item)}`;
 }
 
+// The column of a drawn number (0 = B): the numbers go 15 to a column (01 §5).
+const columnOf = (item: number): number => Math.floor((item - 1) / 15);
+
 // The column letter of a drawn number ("G" for 52); "?" for anything outside 1–75 (a symbol).
 function columnLetter(item: number): string {
-  return BINGO_LETTERS[Math.floor((item - 1) / 15)] ?? '?';
+  return BINGO_LETTERS[columnOf(item)] ?? '?';
 }
 
 // The tone of each column on the match screens' balls and cards (owner decision of 2026-12-05):
@@ -72,7 +75,7 @@ export function columnTone(column: number): Tone {
 
 // The tone of a drawn item: its column's for a number, its own season's for a season symbol.
 export function itemTone(item: number): Tone {
-  return seasonOfSymbol(item) ?? columnTone(Math.floor((item - 1) / 15));
+  return seasonOfSymbol(item) ?? columnTone(columnOf(item));
 }
 
 // A season's colour: the design token shared with the Seasonal Entertainment website

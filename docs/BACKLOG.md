@@ -76,8 +76,29 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
 - duplicate-structure (21): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15, 11-10,
   12-01, 13-08, 14-11, 15-05, 15-09, 16-02, 17-04.
 - game-does-kit-work (2): 09-10, 10-16.
-- magic-numbers (23): 01-12, 01-18, 01-23, 02-26, 03-15, 04-10, 05-17, 06-03, 06-11, 07-18, 08-07, 11-01, 12-04, 13-09, 13-10,
-  13-13, 14-09, 15-01, 15-10, 16-11, 16-12, 16-17, 17-12.
+- magic-numbers (16 open): 01-12, 01-23, 02-26, 05-17, 06-11, 07-18, 08-07, 12-04, 13-09, 13-10, 13-13, 14-09, 15-01, 15-10,
+  16-12, 16-17.
+  Fixed on `chore/night-1226-magic-numbers`: 01-18 (`freeName` reads `LIMITS.displayName.max` instead of 24; the migration
+  (append-only) and the one-by-one suffix queries are left); 06-03 (`toShown` and `fromShown` in presetText.ts carry the
+  three-decimal rounding once); 11-01 (`columnOf` in types.ts is the one 15-per-column rule); 04-10 (the step test reads
+  `DRAW_ANIMATION_MAX_MS` from contracts; `drawTiming.test.ts` still pins the value 2200 (integration test: CI)); 16-11 (in
+  part: the player bounds 2 and 200 are `PLAYERS` in ruleset.ts, read by the three ruleset fields and by `LIMITS.players`;
+  the organizer start value 20 stays (not reached)); 17-12 (in part: the two loop caps are named (`MAX_STAGE_STEPS`,
+  `MAX_ROUND_DRAWS`) and say why; the loops still end silently and the endRound fallback stays (no test proves it
+  unreachable; throwing would change what a broken rule shows)); 03-15 (in part: `DAY_MS` in retention.ts and
+  `SNAPSHOTS_KEPT` (passed as a query parameter) in appendBatch.ts; the placeholder `3000` for noAutoMark in pgMatchStore.ts
+  is a stored value (left), the socket limits in intents.ts and gateway.ts are not reached).
+  Left: 05-17 (CSS/layout, waits for the kit rebuild); 07-18 (layout, waits for the kit rebuild); 08-07 (CSS/layout, waits
+  for the kit rebuild); 16-17 (left: a change to `generateCard` could change the cards a seed produces, and with it the
+  replay of stored matches; needs the owner's word); 16-12 (needs the owner's word: the admin descriptions are visible text
+  and would change); 06-11 (not reached: the Test a match form's labels are visible text and JSX (needs pictures)); 15-10
+  (not reached: throwing at the loop bound and a discriminated `ScheduledAction` change behaviour of the engine's flow;
+  integration-tested only); 01-12 (not reached: the login brake defaults sit in five auth files, covered by integration
+  tests only); 02-26 (needs the owner's word: a configurable limit would change a documented setting); 01-23 (left:
+  Dockerfile/ops, listed in #146 for review); 14-09 (left: ops digests, listed in #146 for review); 15-01 (left: rehearsal
+  scripts (ops), listed in #146 for review); 12-04 (not reached: e2e helper; specs run only in CI); 13-09 (not reached: e2e
+  helper; specs run only in CI); 13-10 (not reached: e2e helper; specs run only in CI); 13-13 (not reached: e2e helper;
+  specs run only in CI).
 - other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
 - security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
 - special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,

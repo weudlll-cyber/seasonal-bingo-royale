@@ -17,6 +17,7 @@
 import { waitingForHost, type MatchEngine } from '@sbr/application';
 import {
   applyStep,
+  DRAW_ANIMATION_MAX_MS,
   mergeAnswer,
   type LiveAnswer,
   type LiveHeld,
@@ -266,8 +267,8 @@ describe('live frames equal full fetches (06 §8)', () => {
     expect(draws.length).toBeGreaterThan(0);
     for (const f of draws) {
       const at = f.events.filter((e) => e.event.type === 'drawMade').at(-1)?.at;
-      // Host draws land after the longest animation, 2.2 s (@sbr/contracts drawTiming).
-      expect(f.drawn).toEqual({ at, landsAt: (at ?? 0) + 2_200 });
+      // Host draws land after the longest animation (@sbr/contracts drawTiming).
+      expect(f.drawn).toEqual({ at, landsAt: (at ?? 0) + DRAW_ANIMATION_MAX_MS });
     }
     const others = roomFrames.filter((f) => !f.events.some((e) => e.event.type === 'drawMade'));
     expect(others.every((f) => f.drawn === undefined)).toBe(true);
