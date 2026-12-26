@@ -28,7 +28,7 @@ import { callSays } from './sharedCallStandIn.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 import { FROM_THIS_SITE } from './fromThisSite.js';
 
-const BASE = '/games/bingo';
+import { BASE } from './acceptance/websiteSweep.js';
 const WIDE = { width: 1440, height: 900 };
 let stack: WebsiteStack;
 

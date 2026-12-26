@@ -17,7 +17,7 @@
  */
 import { deleteAccount } from '../auth/accounts.js';
 import type { SessionEnds } from '@seasonal/kit/server';
-import { accountSessionIds, revokeSession } from '../auth/sessions.js';
+import { revokeAccountSessions } from '../auth/sessions.js';
 import type { DbPool } from '../db/pool.js';
 
 export const KINDS = ['deleted', 'locked', 'unlocked', 'rights'] as const;
@@ -48,8 +48,7 @@ export async function applyChange(
   const subject = String(change.id);
   const accountId = await linkedAccount(deps, subject);
   if (accountId === null) return;
-  const sessions = await accountSessionIds(deps.pool, accountId);
-  for (const id of sessions) await revokeSession(deps.pool, id);
+  const sessions = await revokeAccountSessions(deps.pool, accountId);
   if (change.kind === 'deleted') {
     await deps.pool.query(
       `INSERT INTO sbr.website_deleted (issuer, subject) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
