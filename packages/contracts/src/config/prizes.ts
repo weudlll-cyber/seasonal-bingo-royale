@@ -39,8 +39,8 @@ type BuiltinPrizeKey = (typeof BUILTIN_PRIZE_KEYS)[number];
 
 export const BuiltinPrizeKeySchema = z.enum(BUILTIN_PRIZE_KEYS);
 
-// Point values from the table in 01 §3a.1. Catalogue values stay as data so later
-// WPs (admin editor WP-21, scoring WP-06) can read them without re-encoding.
+// Point values from the table in 01 §3a.1. Catalogue values stay as data so the admin editor
+// and the scoring read them without re-encoding.
 export const BUILTIN_PRIZE_POINTS: Readonly<Record<BuiltinPrizeKey, number>> = Object.freeze({
   'rows-1': 100,
   'columns-1': 100,

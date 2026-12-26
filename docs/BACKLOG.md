@@ -113,19 +113,22 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
 - security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
 - special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
   07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
-- stale-comment (26 open): 01-20, 02-07, 02-15, 02-31, 04-08, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08, 12-13, 12-18,
-  13-11, 14-02, 14-04, 14-12, 15-04, 15-12, 16-07, 16-13, 16-14, 16-15, 17-11, 17-16.
+- stale-comment (25 open): 01-20, 02-07, 02-15, 02-31, 04-08, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08, 12-13, 12-18,
+  13-11, 14-02, 14-04, 14-12, 15-04, 15-12, 16-07, 16-13, 16-15, 17-11, 17-16.
   Fixed on `chore/night-1226-docs`: 03-11 (the stale first comment above `periodsFor` is gone); 05-13 (the comment sits on
   its own line above the tap it describes); 05-14 (the SettingsValues header names AdminTechnical as its third user); 15-02
   (the ports comment points to `./create lobbyClosesAt`); 16-03 (the two headers no longer name apps/admin); 17-05 (five
-  "Used by: future match engine" lines are gone).
+  "Used by: future match engine" lines are gone); 16-14 (in part: the headers and comments of the two index files,
+  patterns.ts, commands.ts, prizes.ts, ruleset.ts and ruleset.test.ts say what the code is (no work-package or future
+  wording; the command comment names `cellMarked`; the header names `scheduleNextRound`); exporting
+  `ScheduleNextRound`/`NextRoundScheduled` stays out (knip would flag unused exports)).
   Waiting for the owner: 01-20 (not reached: the finding drops two allowed origins (a config change), not only the comment);
   02-07 (not reached); 02-15 (not reached); 02-31 (not reached); 04-08 (not reached: integration tests, run in CI only);
   06-08 (not reached); 09-16 (not reached); 10-08 (not reached); 12-13 (not reached: e2e files cannot be run tonight); 12-18
   (not reached: e2e files cannot be run tonight); 13-11 (not reached: e2e files cannot be run tonight); 14-02 (not reached:
   e2e files cannot be run tonight); 14-04 (not reached: ops/.env.dev.example is an env file template, not touched tonight);
   14-12 (not reached: ops shell library, goes with the config/ops theme); 15-04 (not reached); 15-12 (not reached); 16-07
-  (not reached); 16-13 (not reached); 16-14 (not reached); 16-15 (not reached); 17-11 (not reached); 17-16 (not reached).
+  (not reached); 16-13 (not reached); 16-15 (not reached); 17-11 (not reached); 17-16 (not reached).
   Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
   waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
 - test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,
