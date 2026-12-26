@@ -63,19 +63,19 @@ export interface ServerLanding {
   readonly offsetMs: number | null;
 }
 
-// How much later the ball lands on this page (`arrivedAt` + `landingMs`, performance.now())
+// How much later the ball lands on this page (`arrivedAt` + `windowMs`, performance.now())
 // than the server's landing (`landsAt`, server ms since the epoch, moved to this page's clock
 // with the offset); `now` pairs both clocks at one moment. Never below 0: a bar is never
 // longer than the window.
 export function lateBehindServer(
   arrivedAt: number,
-  landingMs: number,
+  windowMs: number,
   server: ServerLanding,
   now = { perf: performance.now(), epoch: Date.now() },
 ): number {
   if (server.landsAt === undefined || server.offsetMs === null) return 0;
   const serverLandsAtPerf = now.perf - (now.epoch + server.offsetMs - server.landsAt);
-  return Math.max(0, Math.round(arrivedAt + landingMs - serverLandsAtPerf));
+  return Math.max(0, Math.round(arrivedAt + windowMs - serverLandsAtPerf));
 }
 
 export interface BallFeed {
@@ -183,14 +183,14 @@ export function useLiveLanding(
 function useArrivedAt(
   target: number,
   receivedAt: number | undefined,
-  landingMs: number,
+  windowMs: number,
   server: ServerLanding,
 ): { readonly at: number; readonly lateMs: number } {
   const seen = useRef({ target, at: performance.now(), lateMs: 0 });
   if (seen.current.target !== target) {
     const now = performance.now();
     const at = Math.min(now, receivedAt ?? now);
-    seen.current = { target, at, lateMs: lateBehindServer(at, landingMs, server) };
+    seen.current = { target, at, lateMs: lateBehindServer(at, windowMs, server) };
   }
   return seen.current;
 }

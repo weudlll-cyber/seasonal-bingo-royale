@@ -10,7 +10,7 @@
  *                 complete rows, so the set is a function of the set of complete rows,
  *                 columns and diagonals — matching the catalogue of 01 §3a.1.
  * Depends on:     ./cardTypes
- * Used by:        ../match/* (future), tests, ../index
+ * Used by:        ../match/*, tests, ../index
  * Spec:           docs/spec/01-game-design.md §3a.1, docs/spec/04-database-design.md §3.2
  */
 import { CARD_SIZE, CELL_COUNT } from './cardTypes.js';
@@ -42,7 +42,7 @@ export function completedPrizes(marks: MarkMask): CompletedPrizes {
 }
 
 // Translate the row/column/diagonal/corners/full numbers into the catalogue keys of
-// 01 §3a.1 so WP-07 can award prizes without replicating the mapping. The list is
+// 01 §3a.1 so the match can award prizes without replicating the mapping. The list is
 // returned in catalogue order (lowest-to-highest), ready for placement tie-breaks.
 export function completedPrizeKeys(marks: MarkMask): readonly string[] {
   const prizes = completedPrizes(marks);

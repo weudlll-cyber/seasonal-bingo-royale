@@ -9,8 +9,7 @@
  *                 (Test a match and live match), the "While you were away" summary, the
  *                 async catch-up defaults, the leaderboard, profile and export
  *                 answers and the player's own matches (D39), the limits the server enforces on
- *                 forms and sends with the session (admin-area §8 (m)); later WPs add WS
- *                 envelopes and other config documents.
+ *                 forms and sends with the session (admin-area §8 (m)).
  * Depends on:     ./config/*, ./config/defaults/*, ./view/*, ./http/*
  * Used by:        apps/server, apps/web, packages/application, e2e/quickTest
  * Spec:           docs/spec/02-software-architecture.md §3, docs/spec/01-game-design.md §3a, §4–§9

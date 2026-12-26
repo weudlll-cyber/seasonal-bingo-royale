@@ -6,9 +6,9 @@
  * Responsibility: the values the server sent (./ValueField each: name, what it does, unit,
  *                 built-in value, technical limit), what the person typed kept apart from them,
  *                 a comment and Save, which hands over only the changed values; used by the
- *                 League and "Screens and texts" (admin-area §4).
+ *                 League, "Screens and texts" and Technical (admin-area §4).
  * Depends on:     react, ./PresetEditor (Draft), ./ValueField
- * Used by:        ./AdminLeague, ./AdminScreens
+ * Used by:        ./AdminLeague, ./AdminScreens, ./AdminTechnical
  * Spec:           docs/concepts/admin-area.md §4, §9 pieces 5 and 6
  */
 import { useState, type ReactElement } from 'react';

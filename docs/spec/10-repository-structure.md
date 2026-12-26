@@ -78,9 +78,6 @@ seasonal-bingo-royale/
 │  │           motion.css
 │  │           league/ (leaderboard and profile pages, profile links)
 │  │           chat/  embed/  strings.ts  (planned)
-│  ├─ admin/                    Admin client (empty shell until WP-19)
-│  │  └─ src/  routes/  features/(rulesets, matches, settings, integrations, moderation, accounts, audit)  (planned)
-│  └─ embed-loader/             embed.js (tiny, no deps; empty shell until WP-25)
 ├─ e2e/                         Playwright specs + fixtures
 ├─ load/                        drawRun.mjs (one royale under load), drawLatency.mjs (the 200-player check on the test server), loadcheck.mjs (`sbr loadcheck` on an install, bundled into the image), spectatorStream.mjs (spectator bytes per draw), common.mjs; k6 scenarios (planned)
 ├─ reports/                     Run, audit and review reports (dated); screens/ (screenshots)

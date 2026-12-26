@@ -71,8 +71,39 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   07-11, 07-13, 07-16, 08-13, 09-09, 09-22, 09-23, 10-05, 10-10, 10-11, 10-17, 10-19, 12-02, 12-03, 12-07, 12-08, 12-09, 12-14,
   13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 16-10, 16-19, 16-20, 17-03, 17-18.
 - dead-code (15): 01-15, 01-22, 01-27, 02-09, 02-22, 06-04, 08-06, 08-08, 11-02, 15-03, 16-04, 16-06, 17-02, 17-07, 17-17.
-- docs-stale (27): 01-07, 01-08, 02-21, 04-11, 11-03, 11-04, 11-05, 11-06, 11-07, 11-08, 11-09, 11-13, 11-14, 11-15, 11-16,
-  11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23, 11-25, 11-26, 12-16, 12-17, 14-06 (the old script).
+- docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,
+  11-22, 11-23, 11-25, 11-26, 12-17, 14-06.
+  Fixed on `chore/night-1226-docs`: 01-07 (CONTRIBUTING.md points to the kit's HANDBOOK and docs/HOW-TO-CHECK.md, says what
+  a pull request runs (changed specs in Chromium; three browsers nightly) and names the Node version as `.nvmrc` pins it);
+  01-08 (the README status paragraph is one line with links to TAGS, DECISIONS and OPEN; no dated list); 02-21 (in part:
+  `db/pool.ts` no longer names `./roles` (the file `appRole.ts` does not use the pool); the migrations stay as they are
+  (checksum rule); the note on TRUNCATE is not reached); 11-05 (in part: NIGHT-RUN.md uses `reports/logs/` and points to the
+  HANDBOOK instead of CLAUDE.md "Testing"; shrinking the page or dropping it is the owner's call); 11-06 (in part: OPEN.md
+  carries no master hash and no state date; the hold rule stays in OPEN.md, DECISIONS.md and BACKLOG.md until the owner says
+  where it lives); 11-15 (in part: the sentence about an admin area "with a later version" is gone from operator-guide.md;
+  the legacy upgrade paths and the version text stay (the owner's call)); 12-16 (in part: the pointers into CLAUDE.md in
+  spec 12, the D70 row and fitFixPlay.spec now name the kit's HANDBOOK; spec 10's two empty-shell folders (`apps/admin`,
+  `apps/embed-loader`) are gone from the tree (spec text changed: please read); the port statements and the `Test a match`
+  wording stay (owner)).
+  Left: 04-11 (needs the owner's word: which dev port is current (3900 in env.ts, 3903 in CLAUDE.md) is a configuration
+  question; no config changed); 14-06 (left: ops (`ops/install.sh`, `ops/pull-backups.sh`), listed in #146 for review);
+  11-03 (needs the owner's word: GO-LIVE.md is the release procedure; which dated notes go is his call); 11-04 (needs the
+  owner's word: deleting MORNING.md (a session log) removes a document); 11-07 (needs the owner's word: admin-area.md is the
+  owner's concept; which statement is right (estimated length, WP-19) is his decision); 11-08 (needs the owner's word:
+  moving prod-readiness.md to docs/archive/ or deleting it); 11-09 (needs the owner's word: arena-look.md is the owner's
+  look document; cutting 770 to 250 lines is his decision); 11-13 (needs the owner's word: archiving or deleting
+  fit-audit.md); 11-14 (needs the owner's word: admin-values.md holds the owner's decisions of 2026-11-20; dropping its
+  tables is his call); 11-16 (needs the owner's word: spec 01 contradicts itself on the draw interval, floors and widths;
+  the spec governs, so the owner says which number is right); 11-17 (needs the owner's word: spec 01 section 13 and
+  arena-look.md carry the same rules; which holds them is his call); 11-18 (needs the owner's word: spec 02 describes the
+  planned stack; reducing it to what is built is a spec change); 11-19 (needs the owner's word: spec 03 is the security
+  spec; its unbuilt sections and status table change only with his word); 11-20 (needs the owner's word: spec 04 (tables
+  that do not exist, DB roles) is a spec change); 11-21 (needs the owner's word: spec 05 (the API listed twice, unbuilt
+  endpoints) is a spec change); 11-22 (needs the owner's word: spec 06 (planned versus built realtime) is a spec change);
+  11-23 (needs the owner's word: spec 07 (admin rights, embedding) is a spec change); 11-25 (needs the owner's word: spec 08
+  (plans and the e-mail statement) is a spec change); 11-26 (needs the owner's word: spec 09 (install and layout) is a spec
+  change); 12-17 (needs the owner's word: a status column for specs 13 to 15 marks which threats and work packages still
+  apply).
 - duplicate-structure (21): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15, 11-10,
   12-01, 13-08, 14-11, 15-05, 15-09, 16-02, 17-04.
 - game-does-kit-work (2): 09-10, 10-16.
@@ -82,8 +113,31 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
 - security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
 - special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
   07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
-- stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
-  12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
+- stale-comment (21 open): 01-20, 02-07, 02-15, 02-31, 04-08, 06-08, 07-15, 08-14, 09-18, 09-19, 10-08, 12-13, 12-18, 13-11,
+  14-02, 14-04, 14-12, 15-04, 15-12, 16-07, 16-15.
+  Fixed on `chore/night-1226-docs`: 03-11 (the stale first comment above `periodsFor` is gone); 05-13 (the comment sits on
+  its own line above the tap it describes); 05-14 (the SettingsValues header names AdminTechnical as its third user); 15-02
+  (the ports comment points to `./create lobbyClosesAt`); 16-03 (the two headers no longer name apps/admin); 17-05 (five
+  "Used by: future match engine" lines are gone); 16-14 (in part: the headers and comments of the two index files,
+  patterns.ts, commands.ts, prizes.ts, ruleset.ts and ruleset.test.ts say what the code is (no work-package or future
+  wording; the command comment names `cellMarked`; the header names `scheduleNextRound`); exporting
+  `ScheduleNextRound`/`NextRoundScheduled` stays out (knip would flag unused exports)); 16-13 (the three comments name the
+  Screens settings `leaderboardAround` and `profileRecentMatches` and `START_COUNTDOWN_MS` instead of stating defaults as
+  facts); 17-11 (roundEnd.ts header names its conditions; poolExhausted helper); 17-16 (tickEffects.ts header true; one
+  generic decay); 09-16 (the parameter of lateBehindServer and useArrivedAt is windowMs; landingMs is only the imported
+  function).
+  Waiting for the owner: 01-20 (not reached: the finding drops two allowed origins (a config change), not only the comment);
+  04-08 (not reached: integration tests, run in CI only); 12-13 (not reached: e2e files cannot be run tonight); 12-18 (not
+  reached: e2e files cannot be run tonight); 13-11 (not reached: e2e files cannot be run tonight); 14-02 (not reached: e2e
+  files cannot be run tonight); 14-04 (not reached: ops/.env.dev.example is an env file template, not touched tonight);
+  14-12 (not reached: ops shell library, goes with the config/ops theme); 02-07 (not reached: many headers across the
+  server, a medium row outside tonight's time); 02-15 (not reached: not taken in this pass); 02-31 (not reached: kit version
+  pins in comments, the kit release owns them); 06-08 (not reached: not taken in this pass); 10-08 (not reached: not taken
+  in this pass); 15-04 (not reached: not taken in this pass); 15-12 (not reached: not taken in this pass); 16-07 (not
+  reached: decide.ts is also changed on dead-code and special-cases, taking it here would conflict at merge); 16-15 (not
+  reached: not taken in this pass).
+  Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
+  waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
 - test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,
   16-21, 17-08, 17-09, 17-14.
 - two-mechanisms (28): 01-06, 01-10, 01-11, 01-13, 01-26, 02-06, 02-10, 02-27, 02-32, 03-02, 03-04, 03-10, 03-17, 05-03, 05-05,

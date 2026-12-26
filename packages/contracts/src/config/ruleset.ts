@@ -8,7 +8,7 @@
  *                 royale-vs-classic shape (classic forbids stages/cuts/jackpot and
  *                 requires `defaultPrizes`; royale forbids `defaultPrizes`).
  * Depends on:     zod, ./drawTiming, ./gameType, ./prizes
- * Used by:        apps/server (match creation, validation), apps/admin (editor),
+ * Used by:        apps/server (match creation, validation),
  *                 defaults in ./defaults/*, future packages that persist the document, ../index
  * Spec:           docs/spec/01-game-design.md §3a, §4–§9; docs/spec/11-admin-panel.md §4
  */
@@ -84,8 +84,8 @@ const MarkingSchema = z.object({
   speedWindowMs: z.number().int().min(500).max(10_000),
 });
 
-// Keep every effect-type parameter block in one union; refine() enforces that the
-// catalogue entries' parameters match the chosen type at the season level below.
+// Keep every effect-type parameter block in one union; the discriminated union rejects
+// parameters that do not match the chosen type.
 const EffectSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('none') }),
   z.object({ type: z.literal('addPoints'), points: z.number().int().min(0).max(10_000) }),

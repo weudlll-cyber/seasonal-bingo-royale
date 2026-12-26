@@ -7,7 +7,8 @@
  *                 lifecycle action listed in 02 §5.1 (openLobby, joinMatch, startMatch,
  *                 startRound, drawNext, markCell, autoMarkMissed, closeSpeedWindow,
  *                 endRound, applyCut,
- *                 startStage, finishMatch, abortMatch). Pure data; no behaviour.
+ *                 startStage, finishMatch, abortMatch) and scheduleNextRound (the application
+ *                 records when the next round starts). Pure data; no behaviour.
  * Depends on:     ./lifecycleTypes, ../gameType
  * Used by:        ./decide, ./simulate, ../index, packages/application (match engine)
  * Spec:           docs/spec/02-software-architecture.md §5.1, docs/spec/01-game-design.md §3
@@ -46,7 +47,7 @@ export interface DrawNext {
   readonly type: 'drawNext';
 }
 // The mark command models a manual tap on one cell. The server validates that the item
-// has actually been drawn in the current round; the result is a MarkRecorded event with
+// has actually been drawn in the current round; the result is a cellMarked event with
 // `inSpeedWindow` set by the caller based on the clock vs. the draw timestamp.
 export interface MarkCell {
   readonly type: 'markCell';
