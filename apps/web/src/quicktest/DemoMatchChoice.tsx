@@ -13,7 +13,7 @@
 import { useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
-import { hrefOf } from '../shell/router.js';
+import { navigate } from '../shell/router.js';
 
 export function DemoMatchChoice(): ReactElement {
   const [state, setState] = useState<'idle' | 'starting' | 'refused'>('idle');
@@ -21,7 +21,7 @@ export function DemoMatchChoice(): ReactElement {
     setState('starting');
     try {
       const { code } = await api<{ code: string }>('/dev/demo-match', { method: 'POST' });
-      window.location.hash = hrefOf({ name: 'match', code });
+      navigate({ name: 'match', code });
     } catch {
       setState('refused');
     }
