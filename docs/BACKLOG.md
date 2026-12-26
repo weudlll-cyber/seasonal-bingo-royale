@@ -76,20 +76,22 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
 - duplicate-structure (21): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15, 11-10,
   12-01, 13-08, 14-11, 15-05, 15-09, 16-02, 17-04.
 - game-does-kit-work (2): 09-10, 10-16.
-- magic-numbers (18 open): 01-12, 01-23, 02-26, 03-15, 05-17, 06-11, 07-18, 08-07, 12-04, 13-09, 13-10, 13-13, 14-09, 15-01,
-  15-10, 16-12, 16-17, 17-12.
+- magic-numbers (17 open): 01-12, 01-23, 02-26, 03-15, 05-17, 06-11, 07-18, 08-07, 12-04, 13-09, 13-10, 13-13, 14-09, 15-01,
+  15-10, 16-12, 16-17.
   Fixed on `chore/night-1226-magic-numbers`: 01-18 (`freeName` reads `LIMITS.displayName.max` instead of 24; the migration
   (append-only) and the one-by-one suffix queries are left); 06-03 (`toShown` and `fromShown` in presetText.ts carry the
   three-decimal rounding once); 11-01 (`columnOf` in types.ts is the one 15-per-column rule); 04-10 (the step test reads
   `DRAW_ANIMATION_MAX_MS` from contracts; `drawTiming.test.ts` still pins the value 2200 (integration test: CI)); 16-11 (in
   part: the player bounds 2 and 200 are `PLAYERS` in ruleset.ts, read by the three ruleset fields and by `LIMITS.players`;
-  the organizer start value 20 stays (not reached)).
+  the organizer start value 20 stays (not reached)); 17-12 (in part: the two loop caps are named (`MAX_STAGE_STEPS`,
+  `MAX_ROUND_DRAWS`) and say why; the loops still end silently and the endRound fallback stays (no test proves it
+  unreachable; throwing would change what a broken rule shows)).
   Waiting for the owner: 01-23 (not reached: Dockerfile, goes with the config/ops theme); 14-09 (not reached: ops digests,
   goes with the config/ops theme); 15-01 (not reached: ops rehearsal scripts, goes with the config/ops theme); 01-12 (not
   reached); 02-26 (not reached: a configurable limit would change a documented setting); 03-15 (not reached); 06-11 (not
   reached); 12-04 (not reached: e2e specs cannot be run tonight); 13-09 (not reached: e2e helpers cannot be run tonight);
   13-10 (not reached: e2e helpers cannot be run tonight); 13-13 (not reached: e2e helpers cannot be run tonight); 15-10 (not
-  reached); 16-12 (not reached); 16-17 (not reached); 17-12 (not reached).
+  reached); 16-12 (not reached); 16-17 (not reached).
   Left: 05-17 (CSS/layout, waits for the kit rebuild); 07-18 (layout, waits for the kit rebuild); 08-07 (CSS/layout, waits
   for the kit rebuild).
 - other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
