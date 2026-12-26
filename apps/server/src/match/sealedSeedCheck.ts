@@ -10,13 +10,17 @@
  *                 as "none", not as a failure. The backup drill runs it on the restored copy
  *                 with the backup's key (`node dist/cli.js check-seed-key`).
  * Depends on:     ../db/pool, ./codec
- * Used by:        ../cli
+ * Used by:        ../cli, ./pgMatchStore (the message)
  * Spec:           docs/spec/09-deployment-architecture.md §6; docs/spec/03-security-architecture.md §9
  */
 import type { DbPool } from '../db/pool.js';
 import { decodeStored } from './codec.js';
 
 type SealedSeedCheck = 'opened' | 'none';
+
+// What both proofs that the key opens the stored secrets say when it does not (here, and
+// ./pgMatchStore `checkKey` at the server's start). It names no secret.
+export const WRONG_SEED_KEY = 'SBR_SEED_KEY does not open the stored match secrets (wrong key?)';
 
 export async function openOneSealedSeed(pool: DbPool, key: Buffer): Promise<SealedSeedCheck> {
   const r = await pool.query<{ match_id: string; payload: unknown }>(
@@ -30,7 +34,7 @@ export async function openOneSealedSeed(pool: DbPool, key: Buffer): Promise<Seal
   try {
     seed = (decodeStored(row.payload, key, row.match_id) as { seed?: unknown }).seed;
   } catch {
-    throw new Error('SBR_SEED_KEY does not open the stored match secrets (wrong key?)');
+    throw new Error(WRONG_SEED_KEY);
   }
   // A sealed lobbyOpened without a seed would be refused by the codec already;
   // an empty one would prove nothing.

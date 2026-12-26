@@ -7,7 +7,7 @@
  *                 plus growthPerRound times the number of rounds in which nobody has
  *                 claimed it yet (invariant 10 of 12 §3).
  * Depends on:     nothing
- * Used by:        ../index
+ * Used by:        ../match/markResolver, ../index
  * Spec:           docs/spec/01-game-design.md §8.5, docs/spec/12-testing-strategy.md §3 inv. 10
  */
 

@@ -16,7 +16,7 @@ export function play(
   state: MatchState,
   command: Command,
 ): { state: MatchState; events: DomainEvent[] } {
-  const events = [...decide(state, command, { now: 0 })];
+  const events = [...decide(state, command)];
   return { state: events.reduce(evolve, state), events };
 }
 

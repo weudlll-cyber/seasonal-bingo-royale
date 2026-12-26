@@ -63,8 +63,7 @@ that closes them; their history is in git.
 Report: branch `audit/simpler-2026-12-25`, commit `2e421e33`, `docs/audit/SIMPLER-2026-12-25.md` (348 findings in 967 files; the
 ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11, 02-20, 02-04, 01-14, 02-05, 02-28, 03-03,
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
-docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:3800/...`, which `guardedFetch` with
-`allowedHosts` refuses; it needs the kit's `localOrigins` for that one origin). What is left, per theme (no ids fixed above):
+docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
 - copies-of-code (59 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 02-16, 03-06, 03-07, 03-14, 03-23, 03-29,
   04-01, 04-02, 04-03, 04-05, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09, 07-11, 07-13, 09-22, 09-23,
@@ -132,7 +131,21 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   reached: e2e specs; run only in CI); 12-14 (not reached: e2e acceptance fold; specs run only in CI); 13-05 (not reached:
   medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
   e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
-- dead-code (15): 01-15, 01-22, 01-27, 02-09, 02-22, 06-04, 08-06, 08-08, 11-02, 15-03, 16-04, 16-06, 17-02, 17-07, 17-17.
+- dead-code (9 open): 01-15, 01-22, 01-27, 06-04, 08-06, 08-08, 11-02, 16-04, 17-07.
+  Fixed on `chore/night-1226-dead-code`: 02-09 (`allowed` in admin.ts is gone; the routes call `requirePermission`
+  directly); 02-22 (the dangling comment in profiles.ts is deleted); 16-06 (`DecideCtx` and the third parameter of `decide`
+  are gone (the clock was never read); spec 02 §5.1 says so); 15-03 (`buildAwaySummary` and its barrel export are gone; the
+  tests call `summaryBetween` with a small replay helper); 17-02 (the mark resolver calls `jackpotValue` instead of its own
+  copy of the sum); 17-17 (the royale property test uses `accountIdArb`; `gameTypeArb` and `roundIndexArb` are in use, so
+  nothing else was unused).
+  Waiting for the owner: 01-15 (needs the owner's word: whether his install is updated past D12; removing it ends the
+  one-time raise (a History entry the owner may still expect)); 01-22 (needs the owner's word: a workflow change, only safe
+  once no branch rule requires the nightly job name); 01-27 (not reached: removing the seeded rows needs a migration (none
+  tonight)); 06-04 (needs the owner's word: read-only watched cards would lose the pointer cursor); 11-02 (needs the owner's
+  word: the traced season sources and the logo are the owner's assets); 16-04 (not reached: drops four schema fields and the
+  spec text of §8 (r); stored rulesets and integration tests would need a CI run first); 17-07 (not reached: the package is
+  a vitest project and a workspace member; its stub and test go with a config change).
+  Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
 - docs-stale (27): 01-07, 01-08, 02-21, 04-11, 11-03, 11-04, 11-05, 11-06, 11-07, 11-08, 11-09, 11-13, 11-14, 11-15, 11-16,
   11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23, 11-25, 11-26, 12-16, 12-17, 14-06 (the old script).
 - duplicate-structure (20 open): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15,
@@ -151,15 +164,82 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
 - magic-numbers (23): 01-12, 01-18, 01-23, 02-26, 03-15, 04-10, 05-17, 06-03, 06-11, 07-18, 08-07, 11-01, 12-04, 13-09, 13-10,
   13-13, 14-09, 15-01, 15-10, 16-11, 16-12, 16-17, 17-12.
 - other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
-- security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
-- special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
-  07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
+- security (6 open): 02-23, 02-24, 11-24, 13-15, 15-14, 17-19.
+  Fixed on `chore/night-1226-security`: 03-13 (the account feed reads through the kit's `guardedFetch`, `localOrigins` = the
+  configured feed origin), 14-13 (the test database URL goes to the child in its environment).
+  Waiting for the owner: 02-23 (a socket-peer check instead of the X-Forwarded-For rule would change the documented rule of
+  spec 05 and 09), 02-24 (audit first would write entries for changes that then fail), 13-15 (a random preview secret would
+  break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 is information only; 17-19 has no
+  finding.
+- special-cases (24 open): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-19, 03-30, 05-06, 07-07, 07-17, 07-19, 08-11,
+  09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 16-05, 16-08, 17-10.
+  Fixed on `chore/night-1226-special-cases`: 15-06 (`runner.touch(matchId)` names the "tell the screens" ping; the three
+  identity `update` calls use it); 17-06 (the stagePlan header and comment now say what the code does (same reference;
+  `classicEndReason` ends a classic round); the placeholder stage stays); 17-13 (`compare` in finalRanking.ts is three lines
+  of rules instead of nested ifs; same order); 03-18 (in part: the two one-line renaming wrappers are gone
+  (`LiveReplay.extend` calls `renameEvent` once per event, one `display` function); the literal empty card in clientView.ts
+  stays (not reached)); 16-18 (in part: `scheduleNextRound` has its named handler `onScheduleNextRound`;
+  `SeasonActivated.season` is `SeasonName`; the command interface stays unexported (knip would flag an export nothing
+  imports)); 05-15 (the account actions are objects with an `offered` flag and one `.filter`, no tuples or casts; same
+  buttons in the same order); 05-09 (the two length sentences are built directly (`tooShortText`/`tooLongText`), no
+  'tooShort' string round trip; the no-limits wording is kept for the server's refusal); 05-07 (`useSend` takes a `check`
+  that refuses before sending, so the password mismatch is no thrown Error rewritten at render time; the sentence is the
+  same).
+  Waiting for the owner: 05-06 (needs the owner's word: one wording for "too many tries" would change a player's text);
+  07-07 (needs the owner's word: making the two layout rules one may change when the cut notice appears); 07-17 (needs the
+  owner's word: names with those characters would come out differently on the result card); 08-11 (needs the owner's word:
+  the seed check's card would look like the arena's).
+  Left: 01-04 (the command guard and `.claude/settings.json` are not to be touched tonight); 07-19 (CSS/layout, waits for
+  the kit rebuild); 09-12 (CSS/layout, waits for the kit rebuild); 09-13 (CSS/layout, waits for the kit rebuild); 03-12
+  (checked: the unknown-kind log (once per kind) is behaviour the operator sees; dropping `known()` removes it; not taken);
+  02-13 (not reached: touches the optional `technical` deps of four auth files, tested by integration tests only); 02-18
+  (not reached: one auth-mode word across eight server files, integration-tested only); 02-17 (not reached: medium; the
+  create path and the wire body (`testProfile`/`devTools`) change together); 03-19 (not reached: medium; `buildClientView`
+  split, covered by integration tests); 10-14 (not reached: the development page's select and field are JSX (needs
+  pictures)); 16-05 (not reached: medium; zod internals in presetFields, a zod upgrade question); 17-10 (not reached:
+  medium; the shield margin sits in player state, so replay of old logs is involved); 16-08 (needs the owner's word: a new
+  rule for classic rulesets would change what validates); 02-30 (needs the owner's word: the time-travel permission is a
+  rule, not only a clock read); 03-16 (not reached: touches the stored encodings of old rows (needs a migration or a read
+  path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
+  (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
+  for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
 - stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
   12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
 - test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,
   16-21, 17-08, 17-09, 17-14.
-- two-mechanisms (28): 01-06, 01-10, 01-11, 01-13, 01-26, 02-06, 02-10, 02-27, 02-32, 03-02, 03-04, 03-10, 03-17, 05-03, 05-05,
-  07-12, 08-10, 08-18, 09-15, 09-24, 10-04, 10-07, 12-06, 14-01, 15-08, 15-11, 15-13, 16-09.
+- two-mechanisms (20 open): 01-06, 01-11, 02-06, 02-27, 02-32, 03-02, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18, 09-15,
+  09-24, 10-04, 10-07, 12-06, 15-08, 15-13, 16-09.
+  Fixed on `chore/night-1226-two-mechanisms`: 01-10 (one `revokeAccountSessions` in auth/sessions.ts for the admin action,
+  the password reset, the website feed and the CLI reset); 01-13 (register, login and guest are marked by route config like
+  the other session starters; the path set is gone); 03-04 (the Origin is checked once, in allowRequest; the unreachable
+  second check and its code are gone); 03-17 (the wrong-key message is one constant (`WRONG_SEED_KEY`); the two reads stay,
+  one reads the matches column, the other the lobbyOpened event); 15-11 (one map of lanes, each with its queue tail and its
+  pending count, created and dropped together); 01-26 (the flag is one object: the check carries its own `set`, the admin
+  switch calls it; the global map of forget callbacks and `setMaintenance` are gone, the 2 s is `REFRESH_MS`); 02-10 (the
+  host routes validate their body in one place (400 VALIDATION_FAILED after the host check); `sendEngineError` no longer
+  owns the ZodError case. The about 30 other literal 400 answers stay: each is an own route with its own order of checks);
+  14-01 (in part: the four website specs import `BASE` from `acceptance/websiteSweep`; their hooks stay as written, because
+  `websiteStackHooks` makes every member a plain member (websiteIdle needs an admin, websiteLogin an unverified address),
+  and the CSRF write in websiteIdle stays with it. CI runs the specs).
+  Waiting for the owner: 01-06 (a pipeline change: which scanner runs in which workflow); 01-11 (the operator's reset would
+  add an entry to the admin History); 02-06 (dropping helmet changes the set of response headers); 02-27 (dev matches would
+  become test rounds, which testers and the admin Test rounds panel see); 03-02 (taps would learn of a revoked session a few
+  seconds later); 05-03 (admin pages would reload differently, and the maintenance panel would follow a reload); 05-05 (the
+  two-factor buttons would be disabled while a call runs).
+  Left: 03-10 (needs a migration (not reached)); 08-10 (CSS and layout); 10-04 (CSS and layout); 12-06 (a layout acceptance
+  spec; waits for the kit's sweep); 07-12 (not reached: needs a browser check of the ball's animation); 15-13 (no longer
+  true as stated: `LEAGUE_DEFAULTS` is built from `LEADERBOARD_DEFAULTS` and `league.test.ts` locks
+  `leagueConfigOf(LEAGUE_DEFAULTS)` to it, so a changed default reaches both paths; deriving `DEFAULT_LEAGUE_RULES` through
+  the converter would change nothing); 16-09 (checked: moving `shortestDrawIntervalMs` into `drawTiming.ts` would not remove
+  the second encoding of the rule (it moves `REALTIME_DRAW_INTERVAL_MS` and five importers); `ruleset.test.ts` keeps both in
+  step); 15-08 (checked: a medium change (the domain would get the prize order through the ruleset it is handed);
+  `prizeOrder.test.ts` keeps the two lists equal; not reached); 02-32 (not reached: medium; the summary set is SQL, covered
+  by integration tests only (CI), no local run); 09-15 (not reached: medium; merges two hooks that decide when a ball
+  animates, needs a browser check); 09-24 (not reached: medium; the Test-a-match page would build its body from the start
+  form's values, which changes that page's markup (needs pictures)); 10-07 (checked: the `dev` prop is how the shell tests
+  switch dev on and off; one flag for both needs the tests rebuilt around a mocked module; not reached); 08-18 (checked: the
+  field belongs to `QuickTestResult`, which the simulation also reads and the fixtures of five web tests fill; removing the
+  live copy needs its own view type; not reached).
 - For the kit (14): 01-25, 03-21, 03-26, 04-07, 07-10, 08-09, 10-06, 10-18, 12-05, 12-12, 13-16, 14-08, 14-10, and the note
   "Known K10 confirmed (Bingo side)" of part 05 (it carries no number).
 - Live server runs v1.2.0 with the route-file gap (11-24, forged tester headers). Closed by the next regular release plus sbr

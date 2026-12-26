@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/src/auth/sessions.ts
  * @module server/auth
- * @brief  Session rows: create, look up by cookie token, touch, revoke (03 §3).
+ * @brief  Session rows: create, look up by cookie token, touch, revoke one or all of an account (03 §3).
  *
  * Responsibility: a session id is 32 random bytes sent in the cookie; the database keeps only its
  *                 SHA-256. Each session carries a synchronizer CSRF token (03 §8). Lookup (by
@@ -188,6 +188,19 @@ async function liveSession(
 
 export async function revokeSession(pool: DbPool, sessionId: string): Promise<void> {
   await pool.query('UPDATE sbr.sessions SET revoked_at = now() WHERE id = $1', [sessionId]);
+}
+
+// Ends every live session of an account in one statement (a pool, or a client inside a transaction)
+// and answers the ids it ended, for the sockets to close. Sessions already revoked keep their time.
+export async function revokeAccountSessions(
+  db: Pick<DbPool, 'query'>,
+  accountId: string,
+): Promise<string[]> {
+  const r = await db.query<{ id: string }>(
+    'UPDATE sbr.sessions SET revoked_at = now() WHERE account_id = $1 AND revoked_at IS NULL RETURNING id',
+    [accountId],
+  );
+  return r.rows.map((row) => row.id);
 }
 
 // The ids of an account's sessions (their sockets close when the account is deleted).

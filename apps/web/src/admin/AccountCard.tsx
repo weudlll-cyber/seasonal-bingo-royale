@@ -46,42 +46,59 @@ const ROLE_NAMES: Readonly<Record<string, string>> = {
   super_admin: 'Owner',
 };
 
+interface Offer {
+  readonly label: string;
+  readonly path: string;
+  readonly body: object;
+  // The words after the action.
+  readonly done: string;
+  readonly offered: boolean;
+}
+
 // The actions this account offers: words on the button, the route, the body, the words after.
-function actionsOf(x: AccountView, may: OwnerPowers): [string, string, object, string][] {
+function actionsOf(x: AccountView, may: OwnerPowers): Offer[] {
   const has = (role: string) => x.roles.includes(role);
   const organizer = has('organizer');
   const admin = has('game_admin');
   const locked = x.status === 'suspended';
-  return [
-    [
-      organizer ? 'Remove Organizer' : 'Make Organizer',
-      'role',
-      { role: 'organizer', on: !organizer },
-      organizer ? 'Organizer removed' : 'Organizer given',
-    ],
-    ...(may.admins
-      ? [
-          [
-            admin ? 'Remove Admin' : 'Make Admin',
-            'role',
-            { role: 'game_admin', on: !admin },
-            admin ? 'Admin removed' : 'Admin given',
-          ] as [string, string, object, string],
-        ]
-      : []),
-    [locked ? 'Unlock' : 'Lock', 'lock', { locked: !locked }, locked ? 'unlocked' : 'locked'],
-    ...(may.resetSecondStep && x.secondStep
-      ? [
-          ['Reset second step', 'reset-2fa', {}, 'second step reset'] as [
-            string,
-            string,
-            object,
-            string,
-          ],
-        ]
-      : []),
-    ['End sessions', 'end-sessions', {}, 'sessions ended'],
+  const offers: Offer[] = [
+    {
+      label: organizer ? 'Remove Organizer' : 'Make Organizer',
+      path: 'role',
+      body: { role: 'organizer', on: !organizer },
+      done: organizer ? 'Organizer removed' : 'Organizer given',
+      offered: true,
+    },
+    {
+      label: admin ? 'Remove Admin' : 'Make Admin',
+      path: 'role',
+      body: { role: 'game_admin', on: !admin },
+      done: admin ? 'Admin removed' : 'Admin given',
+      offered: may.admins,
+    },
+    {
+      label: locked ? 'Unlock' : 'Lock',
+      path: 'lock',
+      body: { locked: !locked },
+      done: locked ? 'unlocked' : 'locked',
+      offered: true,
+    },
+    {
+      label: 'Reset second step',
+      path: 'reset-2fa',
+      body: {},
+      done: 'second step reset',
+      offered: may.resetSecondStep && x.secondStep,
+    },
+    {
+      label: 'End sessions',
+      path: 'end-sessions',
+      body: {},
+      done: 'sessions ended',
+      offered: true,
+    },
   ];
+  return offers.filter((o) => o.offered);
 }
 
 export function AccountCard(props: {
@@ -104,7 +121,7 @@ export function AccountCard(props: {
         {x.lastLoginAt === null ? 'never signed in' : `last sign-in ${when(x.lastLoginAt)}`}
       </p>
       <div className="admin-actions">
-        {actionsOf(x, props.may).map(([label, path, body, done]) => (
+        {actionsOf(x, props.may).map(({ label, path, body, done }) => (
           <button
             key={label}
             type="button"

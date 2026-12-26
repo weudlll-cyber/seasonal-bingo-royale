@@ -18,12 +18,12 @@
  * Spec:           docs/concepts/admin-area.md §4 (Overview), §9 piece 1; docs/spec/09-deployment-architecture.md §4
  */
 import type { MatchEngine } from '@sbr/application';
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
 import { recordAudit } from '../../admin/audit.js';
 import type { Switches } from '../../config/features.js';
-import { setMaintenance, type MaintenanceCheck } from '../../config/maintenance.js';
+import type { MaintenanceCheck } from '../../config/maintenance.js';
 import type { DbPool } from '../../db/pool.js';
 import { matchIdByCode } from '../../match/records.js';
 import { requirePermission } from './routeAccess.js';
@@ -33,7 +33,6 @@ export interface AdminDeps {
   readonly pool: DbPool;
   readonly engine: MatchEngine;
   readonly maintenance: MaintenanceCheck;
-  readonly dataDir: string;
   // The installed version (SBR_VERSION, set when the image is built), and when the server began.
   readonly version: string;
   readonly startedAt: number;
@@ -114,20 +113,16 @@ async function overview(deps: AdminDeps) {
   };
 }
 
-// The caller's account when it holds the permission; otherwise the refusal is sent.
-const allowed = (request: FastifyRequest, reply: FastifyReply, permission: string) =>
-  requirePermission(request, reply, permission);
-
 export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps): void {
   app.get('/api/v1/admin/overview', async (request, reply) => {
-    if (allowed(request, reply, 'admin.view') === null) return reply;
+    if (requirePermission(request, reply, 'admin.view') === null) return reply;
     return overview(deps);
   });
 
   app.post<{ Params: { code: string } }>(
     '/api/v1/admin/matches/:code/abort',
     async (request, reply) => {
-      const actor = allowed(request, reply, 'match.abort');
+      const actor = requirePermission(request, reply, 'match.abort');
       if (actor === null) return reply;
       const body = abortBody.safeParse(request.body);
       if (!body.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
@@ -151,13 +146,13 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps): void
   );
 
   app.post('/api/v1/admin/maintenance', async (request, reply) => {
-    const actor = allowed(request, reply, 'maintenance.manage');
+    const actor = requirePermission(request, reply, 'maintenance.manage');
     if (actor === null) return reply;
     const body = maintenanceBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
     const before = deps.maintenance();
     const reason = body.data.on ? (body.data.reason ?? '') : null;
-    setMaintenance(deps.dataDir, reason);
+    deps.maintenance.set(reason);
     await recordAudit(deps.pool, {
       actorAccountId: actor,
       action: body.data.on ? 'maintenance.on' : 'maintenance.off',
