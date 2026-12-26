@@ -11,17 +11,17 @@
  *                 name is highlighted. Texts come from ./labels; nothing is computed here. The
  *                 recap's top three carry no seasons (the recap has points only), so its podium
  *                 shows none. In the wide form (owner decision of 2026-11-28) the top three
- *                 are dense standings rows, the cut names as many as fit in two lines
- *                 (the kit's useWholeItems), and the cut's count leads its card (./Interlude); the climber's
+ *                 are dense standings rows, the cut names stand in a box of their own
+ *                 (the kit's ScrollBox, two lines at least), and the cut's count leads its card (./Interlude); the climber's
  *                 row alone says the name and the places (owner answer of 2026-12-15).
  * Depends on:     react, @sbr/contracts (types), ../components/Podium, ../components/RankRow,
  *                 ../components/SeasonIcon, ../components/SeasonSet, ../types, ./labels,
- *                 @seasonal/kit/react (useWholeItems)
+ *                 @seasonal/kit/react (ScrollBox)
  * Used by:        ./Interlude
  * Spec:           docs/spec/01-game-design.md §7 (D20), §13
  */
 import type { RoundRecap } from '@sbr/contracts';
-import { useWholeItems } from '@seasonal/kit/react';
+import { ScrollBox } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { Podium } from '../components/Podium.js';
@@ -34,7 +34,6 @@ import {
   cutOutLine,
   factsLine,
   fastestLine,
-  MORE_LINE,
   moreLine,
   nameList,
   seasonCompleteLine,
@@ -131,9 +130,9 @@ function CutCard({ recap, me, compact }: CardProps): ReactElement | null {
   );
 }
 
-// The names the server sent (up to eight) and how many more are out. `fitted`: as many as two
-// lines hold, the viewer's own among them; the kit counts the others into the line, with those
-// the server did not name (`data-sk-more-rest`).
+// The names the server sent (up to eight) and how many more are out. `fitted`: they stand in a box of
+// their own that keeps two lines of them in sight and scrolls the rest (the viewer's own name is
+// outlined, not held at an edge: a chip is no row).
 function CutNames({
   cut,
   me,
@@ -143,30 +142,28 @@ function CutNames({
   readonly me: string | null;
   readonly fitted: boolean;
 }): ReactElement {
-  const twoLines = useWholeItems<HTMLUListElement>({ lines: 2 });
   const more = cut.outCount - cut.out.length;
-  return (
-    <ul
-      ref={fitted ? twoLines : undefined}
-      className="interlude-names"
-      data-testid="recap-out"
-      data-sk-more-rest={fitted ? more : undefined}
-    >
+  const names = (
+    <ul className="interlude-names" data-testid="recap-out">
       {cut.out.map((name) => (
-        <li
-          key={name}
-          className={name === me ? 'is-own' : undefined}
-          data-sk-own={name === me ? '' : undefined}
-        >
+        <li key={name} className={name === me ? 'is-own' : undefined}>
           {name}
         </li>
       ))}
-      {fitted ? (
-        <li className="sbr-muted" data-sk-more-line={MORE_LINE} />
-      ) : more > 0 ? (
-        <li className="sbr-muted">{moreLine(more)}</li>
-      ) : null}
+      {more > 0 ? <li className="sbr-muted">{moreLine(more)}</li> : null}
     </ul>
+  );
+  if (!fitted) return names;
+  return (
+    <ScrollBox
+      className="interlude-names-box"
+      aria-label="Players out"
+      role="region"
+      tabIndex={0}
+      leastRows={2}
+    >
+      {names}
+    </ScrollBox>
   );
 }
 

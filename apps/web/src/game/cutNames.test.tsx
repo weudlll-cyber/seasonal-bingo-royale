@@ -2,57 +2,46 @@
 /**
  * @file   apps/web/src/game/cutNames.test.tsx
  * @module web/game
- * @brief  The cut's names stand in two lines, then "and N more" (the kit's useWholeItems).
+ * @brief  The cut's names in the wide recap stand in a box of their own, then "and N more".
  *
- * Responsibility: as many names as two lines hold, the viewer's own among them; the players the
- *                 server does not name count into "and N more" (data-sk-more-rest).
+ * Responsibility: the compact card puts every name the server sent, the unnamed players counted into
+ *                 "and N more", in the kit's scroll box that keeps two lines in sight; the card of the
+ *                 narrow screens is a plain list. The viewer's own name is outlined in both.
  * Depends on:     @testing-library/react, ./InterludeCards
  * Spec:           docs/spec/01-game-design.md §7 (D20)
  */
 import type { RoundRecap } from '@sbr/contracts';
 import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { RecapCardBody } from './InterludeCards.js';
 
 const NAMES = ['Ada', 'Bo', 'Cy', 'Dee', 'Eve', 'Fin', 'Gus', 'Hal'];
 const recap = { cut: { outCount: 12, out: NAMES, saved: [] } } as unknown as RoundRecap;
 
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
+afterEach(cleanup);
 
 const items = (): string[] =>
-  [...document.querySelectorAll<HTMLElement>('.interlude-names li')]
-    .filter((li) => li.style.display !== 'none')
-    .map((li) => li.textContent);
-
-// Three entries to a line of 22 px, counted over the shown ones.
-function measuredLines(): void {
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    const shown = [...(this.parentElement?.children ?? [])].filter(
-      (c) => (c as HTMLElement).style.display !== 'none',
-    );
-    return new DOMRect(0, Math.floor(shown.indexOf(this) / 3) * 22, 40, 20);
-  });
-}
+  [...document.querySelectorAll('.interlude-names li')].map((li) => li.textContent);
 
 describe("the cut's names", () => {
-  it('stand in two lines, the unnamed players counted in', () => {
-    measuredLines();
+  it('stand in a scroll box that keeps two lines, the unnamed players counted in', () => {
     render(<RecapCardBody card="cut" recap={recap} me={null} compact />);
-    expect(items()).toEqual(['Ada', 'Bo', 'Cy', 'Dee', 'Eve', 'and 7 more']);
+    const box = document.querySelector('.interlude-names-box');
+    expect(box?.classList.contains('sk-scroll-box')).toBe(true);
+    expect(box?.getAttribute('data-sk-least-rows')).toBe('2');
+    expect(box?.getAttribute('tabindex')).toBe('0');
+    expect(items()).toEqual([...NAMES, 'and 4 more']);
   });
 
-  it("keep the viewer's own name among those shown", () => {
-    measuredLines();
+  it("outline the viewer's own name", () => {
     render(<RecapCardBody card="cut" recap={recap} me="Hal" compact />);
-    expect(items()).toEqual(['Ada', 'Bo', 'Cy', 'Dee', 'Hal', 'and 7 more']);
+    expect(document.querySelector('.interlude-names li.is-own')?.textContent).toBe('Hal');
   });
 
-  it('all show where nothing can be measured', () => {
-    render(<RecapCardBody card="cut" recap={recap} me={null} compact />);
+  it('are a plain list on the narrow screens', () => {
+    render(<RecapCardBody card="cut" recap={recap} me={null} />);
+    expect(document.querySelector('.interlude-names-box')).toBeNull();
     expect(items()).toEqual([...NAMES, 'and 4 more']);
   });
 });

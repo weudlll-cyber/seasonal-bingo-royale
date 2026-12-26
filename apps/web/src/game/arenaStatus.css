@@ -180,7 +180,8 @@
 }
 
 .arena-look .standings-panel .rank-row.is-own {
-  background: var(--look-own);
+  /* An image: the kit holds the own row opaque on the list's ground and leaves the tint to the game. */
+  background-image: linear-gradient(var(--look-own), var(--look-own));
   box-shadow: none;
 }
 

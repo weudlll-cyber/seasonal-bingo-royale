@@ -149,8 +149,9 @@
 
 /* The final placement: its heading in body bold, the own place in lead bold, places one line
    high, so at least 7 are whole above the chat strip at 1280×720 (owner decision of
-   2026-11-24). */
-.wide .sk-result .sk-result-head > h3:first-child {
+   2026-11-24). The heading of a placement stands above its list, outside the result
+   (../components/FinalPlacement): the same size there. */
+.wide :is(.sk-result .sk-result-head, .final-slot > .sk-result-head) > h3:first-child {
   font-size: var(--sk-fit-font-size-body);
   font-weight: var(--sk-font-weight-strong);
 }
@@ -160,8 +161,8 @@
   font-size: var(--sk-fit-font-size-small);
 }
 
-/* The pinned copy of the own place stands beside the result, not in it, and is as high as the rows. */
-.wide :is(.sk-result, [data-sk-own-pin]) .rank-row {
+/* The result's rows are as high as the list's rows. */
+.wide .sk-result .rank-row {
   min-height: max(var(--sk-floor-row), var(--sk-space-3));
   padding-block: 0;
 }

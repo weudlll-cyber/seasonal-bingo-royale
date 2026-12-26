@@ -29,7 +29,6 @@ dependency updates and real game faults are fixed; no new work on Bingo's own ac
 When the rebuild is released, Bingo changes:
 
 - drops `useScrollHint` (Playback, PlayerPills) and `useWholeItems` (InterludeCards, the cut's two-line "and N more");
-- removes the `data-sk-own-pin` copies with their tests and CSS (the in-list row carries `data-sk-own`);
 - the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one);
 - then one final picture run, viewing every picture.
 

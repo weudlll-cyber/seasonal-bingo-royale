@@ -63,7 +63,7 @@ export async function layoutReport(
       return { top: r.top, left: r.left, bottom: r.bottom, right: r.right };
     };
     const rows = (sel: string): RowBox[] =>
-      // Shown rows only: the pinned copy is in the list and hidden while the row itself shows.
+      // Shown rows only.
       [...document.querySelectorAll(sel)]
         .filter((row) => row.checkVisibility())
         .map((row) => ({
@@ -82,10 +82,10 @@ export async function layoutReport(
           return [name, el === undefined ? null : rect(el)];
         }),
       ),
-      // The pinned copy lies over a row by design (the kit's `data-sk-own-pin`), so the rows that
-      // must not cover each other are those without it.
-      rows: rows('[data-testid="standings-panel"] .rank-row:not([data-sk-own-pin])'),
-      listRows: rows('[data-testid="standings"] .rank-row:not([data-sk-own-pin])'),
+      // Without the viewer's own row: the kit holds it at the list's edge, over the rows that scroll
+      // under it, by design (K261); its place is checked whole (`ownRows`, `ownWhole`).
+      rows: rows('[data-testid="standings-panel"] .rank-row:not(.is-own)'),
+      listRows: rows('[data-testid="standings"] .rank-row'),
       ownRows: rows('[data-testid="standings-panel"] .rank-row.is-own'),
       ball:
         ball === null
@@ -172,8 +172,8 @@ export function expectBoxesInWindow(report: LayoutReport, what: string): void {
   }
 }
 
-// No two standings rows cover each other where they are seen: the viewer's own row never
-// sits over another row.
+// No two standings rows cover each other where they are seen (the viewer's own row, which the
+// kit holds over the rows that scroll under it, is left out: see `layoutReport`).
 export function expectRowsApartIn(report: LayoutReport, what: string): void {
   expect(report.rowsOverlapping, `${what}: standings rows that cover each other`).toEqual([]);
 }
