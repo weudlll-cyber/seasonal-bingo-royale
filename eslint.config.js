@@ -93,7 +93,7 @@ export default defineConfig(
       'max-params': ['error', 4],
       // Underscore-prefix is the TS convention for a deliberately unused parameter;
       // dispatch maps whose handler type requires an argument the specific handler
-      // doesn't consume rely on it (see packages/domain/src/match/decide.ts).
+      // doesn't consume rely on it (see the dispatch map in packages/domain/src/match/decide.ts).
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },

@@ -155,7 +155,7 @@ export type {
   MatchFinished,
   MatchAborted,
 } from './match/events.js';
-export { decide, type DecideCtx } from './match/decide.js';
+export { decide } from './match/decide.js';
 export { evolve, createInitialMatchState } from './match/evolve.js';
 export { candidateOf, countBits } from './match/decideRanking.js';
 export { type MarkInput } from './match/markResolver.js';

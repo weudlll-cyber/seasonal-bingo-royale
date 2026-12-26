@@ -78,7 +78,7 @@ openLobby, joinMatch, leaveMatch, startMatch, startRound, drawNext,
 markCell(manual), autoMarkMissed, closeSpeedWindow, endRound, applyCut, startStage, finishMatch, abortMatch
 ```
 
-- The domain function signature pattern is `decide(state, command, ctx) -> events[]` and `evolve(state, event) -> state` (functional core). `autoMarkMissed` is issued by the scheduler when the missed-number delay after a draw has passed (01 §6); `closeSpeedWindow` when the speed window of the latest draw closes, after which `endRound` may end the round (01 §5, §6). `ctx` contains the injected clock value and the DRBG for that match.
+- The domain function signature pattern is `decide(state, command) -> events[]` and `evolve(state, event) -> state` (functional core). `autoMarkMissed` is issued by the scheduler when the missed-number delay after a draw has passed (01 §6); `closeSpeedWindow` when the speed window of the latest draw closes, after which `endRound` may end the round (01 §5, §6). The clock is not an input of `decide`; a command that needs a time carries it, and all randomness comes from the seed in the state.
 
 ### 5.2 Persistence: event log + snapshot
 

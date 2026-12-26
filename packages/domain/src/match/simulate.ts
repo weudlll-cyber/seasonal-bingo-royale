@@ -60,7 +60,7 @@ function makeDriver(): Driver {
     events: [],
     state: createInitialMatchState(),
     apply(command: Command): readonly DomainEvent[] {
-      const produced = decide(d.state, command, { now: 0 });
+      const produced = decide(d.state, command);
       for (const ev of produced) {
         d.events.push(ev);
         d.state = evolve(d.state, ev);
