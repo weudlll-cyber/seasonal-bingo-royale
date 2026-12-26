@@ -31,6 +31,23 @@ afterEach(() => {
 
 const SIGN_IN = '/games/bingo/auth/website';
 
+// What both servers send alike: the CSRF token, the switches, the mode and its sign-in route.
+const sessionOf = (mode: 'local' | 'website') => ({
+  csrfToken: 'x',
+  features: { guests: true },
+  authMode: mode,
+  ...(mode === 'website' ? { signInPath: SIGN_IN } : {}),
+});
+
+// No motion query matches: the shell renders as on a plain screen.
+function stubMatchMedia(): void {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+}
+
 // A server in that mode for a visitor without a session; the requests the client sent.
 function serve(mode: 'local' | 'website'): string[] {
   const session = {
@@ -38,10 +55,7 @@ function serve(mode: 'local' | 'website'): string[] {
     kind: null,
     account: null,
     permissions: [],
-    csrfToken: 'x',
-    features: { guests: true },
-    authMode: mode,
-    ...(mode === 'website' ? { signInPath: SIGN_IN } : {}),
+    ...sessionOf(mode),
   };
   const sent: string[] = [];
   vi.stubGlobal(
@@ -53,11 +67,7 @@ function serve(mode: 'local' | 'website'): string[] {
       );
     }),
   );
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
   return sent;
 }
 
@@ -138,10 +148,7 @@ function serveEnded(mode: 'local' | 'website'): void {
     kind: 'admin',
     account: { id: 'a1', displayName: 'Idle_Admin' },
     permissions: ['match.create'],
-    csrfToken: 'x',
-    features: { guests: true },
-    authMode: mode,
-    ...(mode === 'website' ? { signInPath: SIGN_IN } : {}),
+    ...sessionOf(mode),
   };
   vi.stubGlobal(
     'fetch',
@@ -152,11 +159,7 @@ function serveEnded(mode: 'local' | 'website'): void {
       return Promise.resolve(new Response(JSON.stringify({ code }), { status: post ? 403 : 401 }));
     }),
   );
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
 }
 
 describe('a game session that ended while the website still knows the player', () => {

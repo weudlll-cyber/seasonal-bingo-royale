@@ -84,18 +84,19 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
 - stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
   12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
-- test-weight (16 open): 03-20, 03-22, 05-16, 06-01, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21,
-  17-08, 17-09.
+- test-weight (15 open): 03-20, 03-22, 06-01, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21, 17-08,
+  17-09.
   Fixed on `chore/night-1226-tests`: 06-12 (the dev badge test asserts `Bingo · dev` and no longer pins the port; the test
   stays in its file); 15-07 (engine.test and tapRace.test take the next-draw time from `shortestDrawIntervalMs`; timing.test
   and startRules.test pin concrete values on purpose and are left); 17-14 (the oracle comment names tieBreak.ts and says it
-  must change with the production chain; the oracle stays).
+  must change with the production chain; the oracle stays); 05-16 (in part: the matchMedia stub and the session fields both
+  servers send are written once in websiteSignIn.test.tsx (same 8 tests); `leavePage` stays, it is how jsdom is kept from
+  navigating).
   Waiting for the owner: 03-20 (not reached: production classes and the gateway's return value, integration-tested); 03-22
-  (not reached: medium, tests reaching into e2e files); 05-16 (not reached); 06-01 (not reached: medium, nine test files
-  share one helper); 08-17 (not reached: medium, a shared socket mock for sixteen files); 09-20 (not reached: medium, a
-  shared socket mock for twenty-seven files); 10-12 (not reached: medium, a shared matchMedia stub for thirteen files);
-  16-16 (not reached); 16-21 (not reached); 17-08 (not reached); 17-09 (not reached: medium); 13-14 (not reached: e2e spec
-  cannot be run tonight).
+  (not reached: medium, tests reaching into e2e files); 06-01 (not reached: medium, nine test files share one helper); 08-17
+  (not reached: medium, a shared socket mock for sixteen files); 09-20 (not reached: medium, a shared socket mock for
+  twenty-seven files); 10-12 (not reached: medium, a shared matchMedia stub for thirteen files); 16-16 (not reached); 16-21
+  (not reached); 17-08 (not reached); 17-09 (not reached: medium); 13-14 (not reached: e2e spec cannot be run tonight).
   Left: 07-14 (tests that read CSS and source text belong with the layout work that waits for the kit rebuild); 08-16 (tests
   that read CSS text belong with the layout work that waits for the kit rebuild); 09-21 (tests that read CSS text belong
   with the layout work that waits for the kit rebuild); 10-13 (tests that read CSS text belong with the layout work that
