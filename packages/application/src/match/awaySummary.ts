@@ -15,6 +15,7 @@
  */
 import type { AwaySummary, Season } from '@sbr/contracts';
 import {
+  activeAccountIds,
   byTieBreak,
   candidateOf,
   createInitialMatchState,
@@ -54,15 +55,11 @@ const emptyTally = (): Tally => ({
   finalPlace: null,
 });
 
-function playersIn(state: MatchState): readonly string[] {
-  return state.playerOrder.filter((id) => state.players[id]?.eliminatedAtRound === null);
-}
-
 // Place among the players still in (1-based); null when out or before the first round.
 function rankOf(state: MatchState, me: string): number | null {
   const p = state.players[me];
   if (p === undefined || p.eliminatedAtRound !== null || state.currentRound === null) return null;
-  const ranked = [...playersIn(state)].sort((a, b) =>
+  const ranked = [...activeAccountIds(state)].sort((a, b) =>
     byTieBreak(candidateOf(state, a), candidateOf(state, b)),
   );
   return ranked.indexOf(me) + 1;
@@ -121,7 +118,7 @@ export function summaryBetween(input: BetweenInput): AwaySummary | null {
     pointsNow: me.points,
     rankBefore: rankOf(before, playerId),
     rankNow: rankOf(after, playerId),
-    playersIn: playersIn(after).length,
+    playersIn: activeAccountIds(after).length,
   };
 }
 
