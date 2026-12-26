@@ -11,7 +11,7 @@
  * Depends on:     vitest, @sbr/contracts, @sbr/domain (types), ./fakes, ./engine (types)
  * Spec:           docs/spec/12-testing-strategy.md §5; docs/spec/01-game-design.md §6
  */
-import { DRAW_ANIMATION_MAX_MS } from '@sbr/contracts';
+import { DRAW_ANIMATION_MAX_MS, shortestDrawIntervalMs } from '@sbr/contracts';
 import type { DomainEvent } from '@sbr/domain';
 import { describe, expect, it } from 'vitest';
 
@@ -21,7 +21,7 @@ import { fakeEngine } from './fakes.js';
 const PEOPLE = ['p1', 'p2', 'p3'];
 // A host draw's window closes once its ball has landed and the 3 s window ran (01 §6); the
 // next draw unlocks at the default interval, 0.3 s later (D12, D13, 2026-12-08).
-const NEXT_DRAW_MS = DRAW_ANIMATION_MAX_MS + 3_000 + 300;
+const NEXT_DRAW_MS = shortestDrawIntervalMs(3_000, null);
 
 // A host-drawn classic match with three people and bots, running. Every append records its
 // event types in `batches`; after `hold()` appends wait until `open()`, and `started` resolves
