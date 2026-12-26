@@ -48,7 +48,7 @@ export interface SimulateMatchResult {
 }
 
 // A tiny closure the driver reuses to funnel commands into state + event log. decide is
-// pure (no clock dependency on realtime drawing); the simulator sets ctx.now to zero.
+// pure and takes no clock; the simulator keeps time itself in its own Clock below.
 interface Driver {
   readonly events: DomainEvent[];
   state: MatchState;
