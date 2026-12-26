@@ -16,7 +16,7 @@ import type { SettingField } from '@sbr/contracts';
 import type { ReactElement } from 'react';
 
 import { unitFor } from '../game/labels.js';
-import { placeOf, shownValue } from './presetText.js';
+import { fromShown, placeOf, shownValue, toShown } from './presetText.js';
 
 export interface ValueFieldView extends SettingField {
   readonly value: unknown;
@@ -104,7 +104,7 @@ function FieldInput(props: {
         ))}
       </select>
     );
-  const shown = typeof props.value === 'number' ? Number((props.value / f.scale).toFixed(3)) : '';
+  const shown = typeof props.value === 'number' ? toShown(props.value, f.scale) : '';
   return (
     <input
       id={props.id}
@@ -115,7 +115,7 @@ function FieldInput(props: {
       max={f.max === undefined ? undefined : f.max / f.scale}
       value={shown}
       onChange={(e) => {
-        props.onChange(Math.round(Number(e.target.value) * f.scale * 1000) / 1000);
+        props.onChange(fromShown(Number(e.target.value), f.scale));
       }}
     />
   );
