@@ -8,7 +8,7 @@
  *                 royale-vs-classic shape (classic forbids stages/cuts/jackpot and
  *                 requires `defaultPrizes`; royale forbids `defaultPrizes`).
  * Depends on:     zod, ./drawTiming, ./gameType, ./prizes
- * Used by:        apps/server (match creation, validation), apps/admin (editor),
+ * Used by:        apps/server (match creation, validation),
  *                 defaults in ./defaults/*, future packages that persist the document, ../index
  * Spec:           docs/spec/01-game-design.md §3a, §4–§9; docs/spec/11-admin-panel.md §4
  */
