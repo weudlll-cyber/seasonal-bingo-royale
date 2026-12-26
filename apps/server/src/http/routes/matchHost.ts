@@ -28,6 +28,8 @@ import { sendEngineError } from './matchInput.js';
 
 type CodeRequest = FastifyRequest<{ Params: { code: string } }>;
 
+// The routes that take no body: whatever arrives is not read.
+const NO_BODY = z.unknown();
 const drawModeBody = z.object({
   mode: z.enum(['auto', 'host']),
   // Up to a day (async); the engine keeps it in the mode's range (01 §5, D12).
@@ -65,52 +67,63 @@ async function hostedMatch(
   return id;
 }
 
-export function registerHostRoutes(app: FastifyInstance, deps: MatchRouteDeps): void {
-  const host = (path: string, run: (id: string, request: CodeRequest) => Promise<unknown>) => {
+// One place validates the body (400 VALIDATION_FAILED) after the host check; routes without a
+// body take NO_BODY.
+function hostRoute(app: FastifyInstance, deps: MatchRouteDeps) {
+  return <S extends z.ZodType>(
+    path: string,
+    schema: S,
+    run: (id: string, body: z.infer<S>, request: CodeRequest) => Promise<unknown>,
+  ) => {
     app.post<{ Params: { code: string } }>(path, async (request, reply) => {
       const id = await hostedMatch(deps, request, reply);
       if (id === null) return reply;
+      const input = schema.safeParse(request.body);
+      if (!input.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
       try {
-        const body = await run(id, request);
+        const body = await run(id, input.data, request);
         return await reply.status(200).send(body ?? {});
       } catch (error) {
         return sendEngineError(reply, error);
       }
     });
   };
+}
+
+export function registerHostRoutes(app: FastifyInstance, deps: MatchRouteDeps): void {
+  const host = hostRoute(app, deps);
   // Refused while maintenance is on (D22) or while the countdown runs (MATCH_STARTING).
-  host('/api/v1/matches/:code/start', async (id, request) => ({
+  host('/api/v1/matches/:code/start', NO_BODY, async (id, _body, request) => ({
     startsAt: await deps.engine.start(id, START_COUNTDOWN_MS, maintenanceExempt(request)),
   }));
-  host('/api/v1/matches/:code/draw-next', (id) => deps.engine.drawNext(id));
-  host('/api/v1/matches/:code/next-round', (id) => deps.engine.startNextRound(id));
-  host('/api/v1/matches/:code/draw-mode', async (id, request) => {
-    const body = drawModeBody.parse(request.body);
+  host('/api/v1/matches/:code/draw-next', NO_BODY, (id) => deps.engine.drawNext(id));
+  host('/api/v1/matches/:code/next-round', NO_BODY, (id) => deps.engine.startNextRound(id));
+  host('/api/v1/matches/:code/draw-mode', drawModeBody, async (id, body) => {
     const record = await deps.engine.setDrawControl(id, body.mode, body.intervalMs);
     return { settings: record.settings };
   });
   // "Start automatically at the start time" on or off, until the match starts (D16).
-  host('/api/v1/matches/:code/auto-start', async (id, request) => {
-    const record = await deps.engine.setAutoStart(id, autoStartBody.parse(request.body).auto);
+  host('/api/v1/matches/:code/auto-start', autoStartBody, async (id, body) => {
+    const record = await deps.engine.setAutoStart(id, body.auto);
     return { settings: record.settings };
   });
   // "Show on the Seasonal Entertainment website" while the sign-up is open (D50, website mode).
-  host('/api/v1/matches/:code/website', async (id, request) => {
+  host('/api/v1/matches/:code/website', websiteBody, async (id, body) => {
     if (!deps.website) throw new MatchNotFound(id);
-    const record = await deps.engine.setShowOnWebsite(id, websiteBody.parse(request.body).show);
+    const record = await deps.engine.setShowOnWebsite(id, body.show);
     return { showOnWebsite: record.showOnWebsite };
   });
-  host('/api/v1/matches/:code/abort', (id, request) =>
-    deps.engine.abort(id, abortBody.parse(request.body).reason, 'host'),
+  host('/api/v1/matches/:code/abort', abortBody, (id, body) =>
+    deps.engine.abort(id, body.reason, 'host'),
   );
   // Development only: fill the lobby with bots so the host can try a match alone, and end
   // a match as the system would, so its end page can be seen (D17).
   if (deps.dev) {
-    host('/api/v1/matches/:code/dev-system-abort', (id, request) =>
-      deps.engine.abort(id, abortBody.parse(request.body).reason, 'system'),
+    host('/api/v1/matches/:code/dev-system-abort', abortBody, (id, body) =>
+      deps.engine.abort(id, body.reason, 'system'),
     );
-    host('/api/v1/matches/:code/bots', (id, request) =>
-      deps.engine.fillWithBots(id, botsBody.parse(request.body).upTo),
+    host('/api/v1/matches/:code/bots', botsBody, (id, body) =>
+      deps.engine.fillWithBots(id, body.upTo),
     );
   }
   app.post<{ Params: { code: string } }>('/api/v1/matches/:code/marks', async (request, reply) => {

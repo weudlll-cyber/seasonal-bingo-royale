@@ -86,15 +86,17 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
 - test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,
   16-21, 17-08, 17-09, 17-14.
-- two-mechanisms (22 open): 01-06, 01-11, 02-06, 02-10, 02-27, 02-32, 03-02, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18,
-  09-15, 09-24, 10-04, 10-07, 12-06, 14-01, 15-08, 15-13, 16-09.
+- two-mechanisms (21 open): 01-06, 01-11, 02-06, 02-27, 02-32, 03-02, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18, 09-15,
+  09-24, 10-04, 10-07, 12-06, 14-01, 15-08, 15-13, 16-09.
   Fixed on `chore/night-1226-two-mechanisms`: 01-10 (one `revokeAccountSessions` in auth/sessions.ts for the admin action,
   the password reset, the website feed and the CLI reset); 01-13 (register, login and guest are marked by route config like
   the other session starters; the path set is gone); 03-04 (the Origin is checked once, in allowRequest; the unreachable
   second check and its code are gone); 03-17 (the wrong-key message is one constant (`WRONG_SEED_KEY`); the two reads stay,
   one reads the matches column, the other the lobbyOpened event); 15-11 (one map of lanes, each with its queue tail and its
   pending count, created and dropped together); 01-26 (the flag is one object: the check carries its own `set`, the admin
-  switch calls it; the global map of forget callbacks and `setMaintenance` are gone, the 2 s is `REFRESH_MS`).
+  switch calls it; the global map of forget callbacks and `setMaintenance` are gone, the 2 s is `REFRESH_MS`); 02-10 (the
+  host routes validate their body in one place (400 VALIDATION_FAILED after the host check); `sendEngineError` no longer
+  owns the ZodError case. The about 30 other literal 400 answers stay: each is an own route with its own order of checks).
   Waiting for the owner: 01-06 (a pipeline change: which scanner runs in which workflow); 01-11 (the operator's reset would
   add an entry to the admin History); 02-06 (dropping helmet changes the set of response headers); 02-27 (dev matches would
   become test rounds, which testers and the admin Test rounds panel see); 03-02 (taps would learn of a revoked session a few
@@ -103,9 +105,9 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   Left: 03-10 (needs a migration (not reached)); 08-10 (CSS and layout); 10-04 (CSS and layout); 12-06 (a layout acceptance
   spec; waits for the kit's sweep); 16-09 (not reached: moves REALTIME_DRAW_INTERVAL_MS and five importers); 08-18 (not
   reached: the view's field is read by the fixtures of five web tests); 10-07 (not reached: the `dev` prop is how the shell
-  tests switch dev on and off); 02-10 (not reached); 02-32 (not reached); 07-12 (not reached: needs a browser check of the
-  ball's animation); 09-15 (not reached); 09-24 (not reached); 14-01 (not reached: the website specs run only in CI); 15-08
-  (not reached); 15-13 (not reached).
+  tests switch dev on and off); 02-32 (not reached); 07-12 (not reached: needs a browser check of the ball's animation);
+  09-15 (not reached); 09-24 (not reached); 14-01 (not reached: the website specs run only in CI); 15-08 (not reached);
+  15-13 (not reached).
 - For the kit (14): 01-25, 03-21, 03-26, 04-07, 07-10, 08-09, 10-06, 10-18, 12-05, 12-12, 13-16, 14-08, 14-10, and the note
   "Known K10 confirmed (Bingo side)" of part 05 (it carries no number).
 - Live server runs v1.2.0 with the route-file gap (11-24, forged tester headers). Closed by the next regular release plus sbr
