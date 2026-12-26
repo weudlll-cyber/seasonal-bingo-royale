@@ -94,6 +94,17 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   second check and its code are gone); 03-17 (the wrong-key message is one constant (`WRONG_SEED_KEY`); the two reads stay,
   one reads the matches column, the other the lobbyOpened event); 15-11 (one map of lanes, each with its queue tail and its
   pending count, created and dropped together).
+  Waiting for the owner: 01-06 (a pipeline change: which scanner runs in which workflow); 01-11 (the operator's reset would
+  add an entry to the admin History); 02-06 (dropping helmet changes the set of response headers); 02-27 (dev matches would
+  become test rounds, which testers and the admin Test rounds panel see); 03-02 (taps would learn of a revoked session a few
+  seconds later); 05-03 (admin pages would reload differently, and the maintenance panel would follow a reload); 05-05 (the
+  two-factor buttons would be disabled while a call runs).
+  Left: 03-10 (needs a migration (not reached)); 08-10 (CSS and layout); 10-04 (CSS and layout); 12-06 (a layout acceptance
+  spec; waits for the kit's sweep); 16-09 (not reached: moves REALTIME_DRAW_INTERVAL_MS and five importers); 08-18 (not
+  reached: the view's field is read by the fixtures of five web tests); 10-07 (not reached: the `dev` prop is how the shell
+  tests switch dev on and off); 01-26 (not reached); 02-10 (not reached); 02-32 (not reached); 07-12 (not reached: needs a
+  browser check of the ball's animation); 09-15 (not reached); 09-24 (not reached); 14-01 (not reached: the website specs
+  run only in CI); 15-08 (not reached); 15-13 (not reached).
 - For the kit (14): 01-25, 03-21, 03-26, 04-07, 07-10, 08-09, 10-06, 10-18, 12-05, 12-12, 13-16, 14-08, 14-10, and the note
   "Known K10 confirmed (Bingo side)" of part 05 (it carries no number).
 - Live server runs v1.2.0 with the route-file gap (11-24, forged tester headers). Closed by the next regular release plus sbr
