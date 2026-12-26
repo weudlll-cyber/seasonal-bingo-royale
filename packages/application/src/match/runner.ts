@@ -40,11 +40,11 @@ interface ApplyOptions {
 
 export class MatchRunner {
   private readonly cache = new Map<string, LoadedMatch>();
-  private readonly queues = new Map<string, Promise<unknown>>();
+  // Per match: the tail of its queue, and the commands queued or running (a match with one is
+  // not dropped).
+  private readonly lanes = new Map<string, { tail: Promise<void>; pending: number }>();
   // A load under way per match, shared by the callers that miss the cache meanwhile.
   private readonly loading = new Map<string, Promise<LoadedMatch | null>>();
-  // Commands queued or running per match (a match with one is not dropped).
-  private readonly busy = new Map<string, number>();
   // When each cached match was last asked for by a command, a screen or the flow (not by the
   // lobby list, `peek`), in the clock's milliseconds; what `sweepIdle` goes by.
   private readonly usedAt = new Map<string, number>();
@@ -58,18 +58,16 @@ export class MatchRunner {
 
   // Runs `task` after every earlier task of the same match has finished.
   serial<T>(matchId: string, task: () => Promise<T>): Promise<T> {
-    const previous = this.queues.get(matchId) ?? Promise.resolve();
-    const next = previous.then(task, task);
-    this.busy.set(matchId, (this.busy.get(matchId) ?? 0) + 1);
-    const done = next.then(
+    const lane = this.lanes.get(matchId) ?? { tail: Promise.resolve(), pending: 0 };
+    const next = lane.tail.then(task, task);
+    lane.pending += 1;
+    lane.tail = next.then(
       () => undefined,
       () => undefined,
     );
-    this.queues.set(matchId, done);
-    void done.then(() => {
-      const left = (this.busy.get(matchId) ?? 1) - 1;
-      if (left <= 0) this.busy.delete(matchId);
-      else this.busy.set(matchId, left);
+    this.lanes.set(matchId, lane);
+    void lane.tail.then(() => {
+      lane.pending -= 1;
     });
     return next;
   }
@@ -116,10 +114,11 @@ export class MatchRunner {
       const status = m.record.status;
       if (status === 'running' || this.loading.has(matchId) || inUse(matchId)) continue;
       const last = this.usedAt.get(matchId) ?? Number.NEGATIVE_INFINITY;
-      if (this.clock.now(matchId) - last < idleMs || this.busy.has(matchId)) continue;
+      const pending = this.lanes.get(matchId)?.pending ?? 0;
+      if (this.clock.now(matchId) - last < idleMs || pending > 0) continue;
       this.cache.delete(matchId);
       this.usedAt.delete(matchId);
-      this.queues.delete(matchId);
+      this.lanes.delete(matchId);
       dropped.push(matchId);
       for (const listener of this.released) listener(matchId);
     }

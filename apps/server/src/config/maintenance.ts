@@ -8,7 +8,7 @@
  *                 running matches go on to their end (09 §4). The file's text, if
  *                 any, is the reason shown to players (at most 200 characters). The file is
  *                 checked at most every 2 seconds, so the flag needs no restart; the admin
- *                 area's switch (`setMaintenance`) writes or removes it and is seen at once.
+ *                 area's switch (`set` of the check) writes or removes it and is seen at once.
  * Depends on:     nothing
  * Used by:        ../http/routes/matches, ../http/routes/maintenance, ../http/routes/admin,
  *                 ../http/app
@@ -22,41 +22,38 @@ interface Maintenance {
   readonly reason: string | null;
 }
 
-// Null while maintenance is off.
-export type MaintenanceCheck = () => Maintenance | null;
+// Null while maintenance is off. `set` is the admin area's switch (admin-area §4): it writes the
+// flag file with the reason (an empty file without one) or removes it with null, and this
+// check reads the file again at once.
+export interface MaintenanceCheck {
+  (): Maintenance | null;
+  set(reason: string | null): void;
+}
 
 const MAX_REASON = 200;
-
-// The checks of each flag file, so a switch from the admin area is seen at once.
-const forgets = new Map<string, () => void>();
+const REFRESH_MS = 2_000;
 
 export function maintenanceFlag(dataDir: string, now: () => number = Date.now): MaintenanceCheck {
   const file = path.join(dataDir, 'maintenance');
   let checkedAt = -Infinity;
   let state: Maintenance | null = null;
-  forgets.set(file, () => {
-    checkedAt = -Infinity;
-  });
-  return () => {
-    if (now() - checkedAt >= 2_000) {
+  const check = (): Maintenance | null => {
+    if (now() - checkedAt >= REFRESH_MS) {
       state = read(file);
       checkedAt = now();
     }
     return state;
   };
-}
-
-// The admin area's switch (admin-area §4): writes the flag file with the reason (an empty
-// file without one), or removes it with null; the check reads it again at once.
-export function setMaintenance(dataDir: string, reason: string | null): void {
-  const file = path.join(dataDir, 'maintenance');
-  if (reason === null) rmSync(file, { force: true });
-  else {
-    // A fresh install's data directory may not be there before its first flag.
-    mkdirSync(dataDir, { recursive: true });
-    writeFileSync(file, reason.slice(0, MAX_REASON));
-  }
-  forgets.get(file)?.();
+  check.set = (reason: string | null): void => {
+    if (reason === null) rmSync(file, { force: true });
+    else {
+      // A fresh install's data directory may not be there before its first flag.
+      mkdirSync(dataDir, { recursive: true });
+      writeFileSync(file, reason.slice(0, MAX_REASON));
+    }
+    checkedAt = -Infinity;
+  };
+  return check;
 }
 
 function read(file: string): Maintenance | null {

@@ -19,7 +19,7 @@ import { expect, request, test, type APIRequestContext, type Page } from '@playw
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 import { apiPost as post, memberApi } from './websiteApi.js';
 
-const BASE = '/games/bingo';
+import { BASE } from './acceptance/websiteSweep.js';
 const FORGED = {
   'x-acting-user-id': '9001',
   'x-acting-user': 'Web Player 01',

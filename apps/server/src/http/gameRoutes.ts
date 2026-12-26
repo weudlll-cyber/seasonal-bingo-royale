@@ -140,7 +140,6 @@ function registerAdminArea(fastify: FastifyInstance, deps: GameRouteDeps): void 
     pool: deps.pool,
     engine: deps.match.engine,
     maintenance: deps.maintenance,
-    dataDir: deps.env.SBR_DATA_DIR,
     version: deps.env.SBR_VERSION,
     startedAt: Date.now(),
     switches: deps.switches,

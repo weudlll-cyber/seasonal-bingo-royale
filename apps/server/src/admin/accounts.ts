@@ -11,12 +11,13 @@
  *                 step, D60), `setLocked` (suspended, sessions ended) or unlock, `resetSecondStep`
  *                 (factor and recovery codes gone, as `sbr admin reset-2fa`), `endSessions`. Ended
  *                 session ids are returned so the caller closes their sockets.
- * Depends on:     pg (types), ../db/pool (types), ./audit
+ * Depends on:     pg (types), ../db/pool (types), ../auth/sessions, ./audit
  * Used by:        ../http/routes/adminAccounts
  * Spec:           docs/concepts/admin-area.md §2, §4 (Players and accounts), §6, §9 piece 8
  */
 import type pg from 'pg';
 
+import { revokeAccountSessions } from '../auth/sessions.js';
 import type { DbPool } from '../db/pool.js';
 import { appendAudit } from './audit.js';
 
@@ -86,13 +87,7 @@ async function changed(
   try {
     await client.query('BEGIN');
     const endSessions = await change(client);
-    const ended = endSessions
-      ? await client.query<{ id: string }>(
-          `UPDATE sbr.sessions SET revoked_at = now()
-            WHERE account_id = $1 AND revoked_at IS NULL RETURNING id`,
-          [c.accountId],
-        )
-      : { rows: [] };
+    const ended = endSessions ? await revokeAccountSessions(client, c.accountId) : [];
     await appendAudit(client, {
       actorAccountId: c.actorAccountId,
       action: entry.action,
@@ -102,7 +97,7 @@ async function changed(
       requestId: c.requestId,
     });
     await client.query('COMMIT');
-    return ended.rows.map((r) => r.id);
+    return ended;
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
