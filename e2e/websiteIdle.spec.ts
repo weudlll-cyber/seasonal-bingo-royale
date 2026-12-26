@@ -19,7 +19,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 import { FROM_THIS_SITE } from './fromThisSite.js';
 
-const BASE = '/games/bingo';
+import { BASE } from './acceptance/websiteSweep.js';
 let stack: WebsiteStack;
 
 test.beforeAll(async ({ browserName }) => {

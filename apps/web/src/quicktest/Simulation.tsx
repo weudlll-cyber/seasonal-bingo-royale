@@ -11,7 +11,7 @@
  *                 pace and landing of a live match (../useDrawTicker, ../drawControl, 2026-12-08)
  *                 through ../components/Playback, remounted for every run so no
  *                 per-run state carries over (fresh-state rule).
- * Depends on:     react, ../api, ../components/*, ../drawControl, ../game/interludePlan (types),
+ * Depends on:     react, ../api, ../components/*, ../drawControl, ../game/liveTypes (types),
  *                 ../game/labels, ../playback, ../types, ../useDrawTicker, ./quicktest.css
  * Used by:        ../App
  * Spec:           docs/spec/15-implementation-plan.md WP-08; docs/spec/01-game-design.md §3, §5, §13
@@ -23,7 +23,7 @@ import { DrawControls } from '../components/DrawControls.js';
 import { Playback } from '../components/Playback.js';
 import { StartForm } from '../components/StartForm.js';
 import { autoIntervalMs, INITIAL_CONTROL, type DrawControl } from '../drawControl.js';
-import type { Pause } from '../game/interludePlan.js';
+import type { RoundPause } from '../game/liveTypes.js';
 import { gameTypeName } from '../game/labels.js';
 import { playbackAt } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
@@ -145,7 +145,7 @@ function RunLine({
 
 // The pause after a royale round, for the round recap (D20): one draw interval with timed
 // draws, until Draw next with host draws.
-function pauseOf(control: DrawControl, result: QuickTestResult): Pause {
+function pauseOf(control: DrawControl, result: QuickTestResult): RoundPause {
   return control.mode === 'host'
     ? { kind: 'host' }
     : { kind: 'wait', ms: autoIntervalMs(control, result) };

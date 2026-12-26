@@ -12,7 +12,8 @@
  *                 (../../admin/presets `problem`), are new audited versions, and apply to matches
  *                 created afterwards (§8 (b)). Input through zod; session limit and CSRF apply.
  * Depends on:     node:crypto, fastify, zod, @sbr/application, @sbr/contracts,
- *                 ../../admin/presets, ../../admin/settings (types), ./matches (requirePermission)
+ *                 ../../admin/comment, ../../admin/presets, ../../admin/settings (types),
+ *                 ./matches (requirePermission)
  * Used by:        ../gameRoutes
  * Spec:           docs/concepts/admin-area.md §4 (Presets), §6, §8 (b), (r), §9 piece 3
  */
@@ -23,6 +24,7 @@ import { organizerDefaults, presetFields, readPath, writePath } from '@sbr/contr
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
+import { commentField, commentOrNull } from '../../admin/comment.js';
 import { PRESET_PREFIX, type Preset, type Presets } from '../../admin/presets.js';
 import type { SettingsStore } from '../../admin/settings.js';
 import { requirePermission } from './routeAccess.js';
@@ -33,13 +35,18 @@ export interface AdminPresetsDeps {
 }
 
 const idParams = z.object({ id: z.string().regex(/^[a-zA-Z0-9-]{1,80}$/) });
-const comment = z.string().trim().max(200).optional();
 const valuesBody = z.strictObject({
   values: z.record(z.string().max(80), z.union([z.number(), z.boolean(), z.string().max(120)])),
-  comment,
+  comment: commentField,
 });
-const duplicateBody = z.strictObject({ name: z.string().trim().min(3).max(60), comment });
-const statusBody = z.strictObject({ status: z.enum(['published', 'retired']), comment });
+const duplicateBody = z.strictObject({
+  name: z.string().trim().min(3).max(60),
+  comment: commentField,
+});
+const statusBody = z.strictObject({
+  status: z.enum(['published', 'retired']),
+  comment: commentField,
+});
 
 // A preset as the page shows it: its facts and its values as form fields.
 function presetView(id: string, p: Preset) {
@@ -96,7 +103,7 @@ async function changePreset<B>(
     documentId,
     next,
     actorAccountId: actor,
-    comment: text === undefined || text === '' ? null : text,
+    comment: commentOrNull(text),
     requestId: request.id,
   });
   return { preset: presetView(params.data.id, next) };
@@ -157,8 +164,7 @@ export function registerAdminPresetRoutes(app: FastifyInstance, deps: AdminPrese
       documentId: `${PRESET_PREFIX}${id}`,
       next: copy,
       actorAccountId: actor,
-      comment:
-        body.data.comment === undefined || body.data.comment === '' ? null : body.data.comment,
+      comment: commentOrNull(body.data.comment),
       requestId: request.id,
     });
     return reply.status(201).send({ preset: presetView(id, copy) });

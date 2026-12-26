@@ -18,7 +18,7 @@ import { z } from 'zod';
 
 import { MIN_ROUND_PAUSE_MS } from './defaults/roundPause.js';
 import { royaleRealtimeDefault } from './defaults/royaleRealtime.js';
-import { START_COUNTDOWN_MS } from './ruleset.js';
+import { PLAYERS, START_COUNTDOWN_MS } from './ruleset.js';
 
 const RangeSchema = z.object({ min: z.number().int(), max: z.number().int() });
 
@@ -42,7 +42,7 @@ export type ClientLimits = z.infer<typeof ClientLimitsSchema>;
 
 export const LIMITS: ClientLimits = Object.freeze({
   titleMaxLength: 60,
-  players: { min: 2, max: 200 },
+  players: PLAYERS,
   displayName: { min: 3, max: 24 },
   password: { min: 12, max: 128 },
   missedDelayMs: { min: 0, max: 60_000 },

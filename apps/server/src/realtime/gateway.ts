@@ -4,11 +4,12 @@
  * @brief  Socket.IO gateway: authenticated sockets, match rooms, events out, intents in (06).
  *
  * Responsibility: `/ws` (base path), namespace `/play`, WebSocket only (06 §1). The handshake
- *                 checks Origin (audit-3 S4); the namespace needs a live cookie session (06 §2),
- *                 within the caps per address and session (./socketLimits). A refused handshake
- *                 tells the client one of four codes (ORIGIN_NOT_ALLOWED, UNAUTHORIZED,
- *                 TESTERS_ONLY, TOO_MANY_SOCKETS); any other fault is UNAUTHORIZED to it and
- *                 logged with its message; a malformed cookie counts as no cookie.
+ *                 checks Origin once, at the Engine.IO handshake (`allowRequest`, audit-3 S4); the
+ *                 namespace needs a live cookie session (06 §2), within the caps per address and
+ *                 session (./socketLimits). A refused namespace connection tells the client one of
+ *                 three codes (UNAUTHORIZED, TESTERS_ONLY, TOO_MANY_SOCKETS); any other fault is
+ *                 UNAUTHORIZED to it and logged with its message; a malformed cookie counts as no
+ *                 cookie.
  *                 Sockets join `session:<id>` and close when it ends (kit SessionEnds). Committed
  *                 events go out per step (./liveSteps): one `events` frame to room `match:<id>`
  *                 (public: no seed, no cards or draw order) and one `own` frame per socket; record
@@ -117,7 +118,6 @@ function serveSockets(
 // The only reasons a handshake tells the client; anything else (a database fault, a bad
 // cookie) is "UNAUTHORIZED" to the client and the original goes to the server's log.
 const HANDSHAKE_CODES: ReadonlySet<string> = new Set([
-  'ORIGIN_NOT_ALLOWED',
   'UNAUTHORIZED',
   'TESTERS_ONLY',
   'TOO_MANY_SOCKETS',
@@ -166,9 +166,6 @@ async function admit(socket: Socket, deps: GatewayDeps, address: string): Promis
 }
 
 async function authenticate(socket: Socket, deps: GatewayDeps): Promise<Session> {
-  const origin = socket.handshake.headers.origin;
-  if (origin === undefined || !deps.allowedOrigins.includes(origin))
-    throw new Error('ORIGIN_NOT_ALLOWED');
   const token = cookieValue(socket.handshake.headers.cookie, deps.cookieName);
   const session =
     token === null ? null : await findSession(deps.pool, token, deps.sessionLengths?.());
