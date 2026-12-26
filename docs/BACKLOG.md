@@ -80,8 +80,38 @@ docs/spec/09 names it). Not done: 03-13 (the feed is plain http to `http://site:
   13-13, 14-09, 15-01, 15-10, 16-11, 16-12, 16-17, 17-12.
 - other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
 - security (8): 02-23, 02-24, 03-13, 11-24, 13-15, 14-13, 15-14, 17-19.
-- special-cases (32): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-18, 03-19, 03-30, 05-06, 05-07, 05-09, 05-15, 07-07,
-  07-17, 07-19, 08-11, 09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 15-06, 16-05, 16-08, 16-18, 17-06, 17-10, 17-13.
+- special-cases (24 open): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-19, 03-30, 05-06, 07-07, 07-17, 07-19, 08-11,
+  09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 16-05, 16-08, 17-10.
+  Fixed on `chore/night-1226-special-cases`: 15-06 (`runner.touch(matchId)` names the "tell the screens" ping; the three
+  identity `update` calls use it); 17-06 (the stagePlan header and comment now say what the code does (same reference;
+  `classicEndReason` ends a classic round); the placeholder stage stays); 17-13 (`compare` in finalRanking.ts is three lines
+  of rules instead of nested ifs; same order); 03-18 (in part: the two one-line renaming wrappers are gone
+  (`LiveReplay.extend` calls `renameEvent` once per event, one `display` function); the literal empty card in clientView.ts
+  stays (not reached)); 16-18 (in part: `scheduleNextRound` has its named handler `onScheduleNextRound`;
+  `SeasonActivated.season` is `SeasonName`; the command interface stays unexported (knip would flag an export nothing
+  imports)); 05-15 (the account actions are objects with an `offered` flag and one `.filter`, no tuples or casts; same
+  buttons in the same order); 05-09 (the two length sentences are built directly (`tooShortText`/`tooLongText`), no
+  'tooShort' string round trip; the no-limits wording is kept for the server's refusal); 05-07 (`useSend` takes a `check`
+  that refuses before sending, so the password mismatch is no thrown Error rewritten at render time; the sentence is the
+  same).
+  Waiting for the owner: 05-06 (needs the owner's word: one wording for "too many tries" would change a player's text);
+  07-07 (needs the owner's word: making the two layout rules one may change when the cut notice appears); 07-17 (needs the
+  owner's word: names with those characters would come out differently on the result card); 08-11 (needs the owner's word:
+  the seed check's card would look like the arena's).
+  Left: 01-04 (the command guard and `.claude/settings.json` are not to be touched tonight); 07-19 (CSS/layout, waits for
+  the kit rebuild); 09-12 (CSS/layout, waits for the kit rebuild); 09-13 (CSS/layout, waits for the kit rebuild); 03-12
+  (checked: the unknown-kind log (once per kind) is behaviour the operator sees; dropping `known()` removes it; not taken);
+  02-13 (not reached: touches the optional `technical` deps of four auth files, tested by integration tests only); 02-18
+  (not reached: one auth-mode word across eight server files, integration-tested only); 02-17 (not reached: medium; the
+  create path and the wire body (`testProfile`/`devTools`) change together); 03-19 (not reached: medium; `buildClientView`
+  split, covered by integration tests); 10-14 (not reached: the development page's select and field are JSX (needs
+  pictures)); 16-05 (not reached: medium; zod internals in presetFields, a zod upgrade question); 17-10 (not reached:
+  medium; the shield margin sits in player state, so replay of old logs is involved); 16-08 (needs the owner's word: a new
+  rule for classic rulesets would change what validates); 02-30 (needs the owner's word: the time-travel permission is a
+  rule, not only a clock read); 03-16 (not reached: touches the stored encodings of old rows (needs a migration or a read
+  path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
+  (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
+  for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
 - stale-comment (32): 01-20, 02-07, 02-15, 02-31, 03-11, 04-08, 05-13, 05-14, 06-08, 07-15, 08-14, 09-16, 09-18, 09-19, 10-08,
   12-13, 12-18, 13-11, 14-02, 14-04, 14-12, 15-02, 15-04, 15-12, 16-03, 16-07, 16-13, 16-14, 16-15, 17-05, 17-11, 17-16.
 - test-weight (19): 03-20, 03-22, 05-16, 06-01, 06-12, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 15-07, 16-16,

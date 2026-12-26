@@ -136,7 +136,7 @@ export async function autoStart(deps: FlowDeps, matchId: string): Promise<void> 
   if (await heldByMaintenance(deps, matchId)) return;
   if (m.state.playerOrder.length < minPlayersOf(m)) {
     // Nothing changes but the time: the screens hear of it and show the notice.
-    deps.runner.update(matchId, (x) => x);
+    deps.runner.touch(matchId);
     return;
   }
   await scheduleStart(deps, matchId, deps.clock.now(matchId) + START_COUNTDOWN_MS);

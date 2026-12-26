@@ -38,23 +38,27 @@ export function registerProblem(v: RegisterValues, limits: ClientLimits): string
   if (!EMAIL.test(v.email.trim())) return 'Please enter an e-mail address.';
   const { min: least, max: most } = limits.password;
   const length = v.password.length;
-  return passwordText(length < least ? 'tooShort' : length > most ? 'tooLong' : null, limits);
+  if (length < least) return tooShortText(least);
+  return length > most ? tooLongText(most) : null;
 }
 
 // "3 to 24": the display name's lengths as the server sends them.
 export const nameRange = (limits: ClientLimits): string =>
   `${String(limits.displayName.min)} to ${String(limits.displayName.max)}`;
 
+// The length sentences; without the server's limits (none loaded) they name no number.
+const tooShortText = (min: number | null): string =>
+  min === null
+    ? 'The password is too short.'
+    : `The password needs at least ${String(min)} characters.`;
+const tooLongText = (max: number | null): string =>
+  max === null
+    ? 'The password is too long.'
+    : `The password can have at most ${String(max)} characters.`;
+
 function passwordText(reason: string | null, limits: ClientLimits | null): string | null {
-  const { min, max } = limits?.password ?? { min: null, max: null };
-  if (reason === 'tooShort')
-    return min === null
-      ? 'The password is too short.'
-      : `The password needs at least ${String(min)} characters.`;
-  if (reason === 'tooLong')
-    return max === null
-      ? 'The password is too long.'
-      : `The password can have at most ${String(max)} characters.`;
+  if (reason === 'tooShort') return tooShortText(limits?.password.min ?? null);
+  if (reason === 'tooLong') return tooLongText(limits?.password.max ?? null);
   if (reason === 'tooCommon') return 'This password is too common. Please choose another.';
   return null;
 }

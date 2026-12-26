@@ -26,13 +26,6 @@ import {
 
 import { cutFactsOf } from './cutFacts.js';
 
-function renameAccounts(
-  events: readonly DomainEvent[],
-  idMap: ReadonlyMap<string, string>,
-): DomainEvent[] {
-  return mapAccounts(events, (id) => idMap.get(id) ?? id);
-}
-
 // What a live screen receives of an event (NIGHT-5): a round start without the round's
 // draw order (it would show the numbers still to come) and with the viewer's own cards
 // only — none for the host, spectators and room-wide frames (`viewer` null). Live screens
@@ -45,13 +38,6 @@ export function liveEvent(event: DomainEvent, viewer: string | null): DomainEven
     drawSequence: [],
     cardsByPlayer: viewer === null || own === undefined ? {} : { [viewer]: own },
   };
-}
-
-function mapAccounts(
-  events: readonly DomainEvent[],
-  rename: (id: string) => string,
-): DomainEvent[] {
-  return events.map((ev) => renameEvent(ev, rename));
 }
 
 function renameEvent(ev: DomainEvent, rename: (id: string) => string): DomainEvent {
@@ -124,10 +110,9 @@ export class LiveReplay {
   }
 
   extend(events: readonly DomainEvent[]): void {
+    const display = (id: string): string => this.idMap.get(id) ?? id;
     for (const ev of events) {
-      if (ev.type === 'cutApplied') {
-        this.cuts.push(cutFactsOf(this.state, ev, (id) => this.idMap.get(id) ?? id));
-      }
+      if (ev.type === 'cutApplied') this.cuts.push(cutFactsOf(this.state, ev, display));
       this.state = evolve(this.state, ev);
       this.steps += 1;
       if (ev.type === 'stageStarted') {
@@ -135,7 +120,7 @@ export class LiveReplay {
       }
       if (ev.type === 'roundStarted') this.noteCards(ev.cardsByPlayer);
       this.noteStatus();
-      this.renamed.push(...renameAccounts([ev], this.idMap));
+      this.renamed.push(renameEvent(ev, display));
     }
   }
 
