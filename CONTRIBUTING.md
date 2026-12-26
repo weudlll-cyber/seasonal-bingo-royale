@@ -4,7 +4,7 @@ Everything in this repository is English: code, comments, commit messages and do
 
 ## Setup
 
-Node 22 or newer (see `.nvmrc`) and pnpm (`corepack enable`, or `npm install -g pnpm`).
+Node 22 (the version in `.nvmrc`) and pnpm (`corepack enable`, or `npm install -g pnpm`).
 
 ```sh
 pnpm install   # also installs the git hooks (lefthook)
@@ -12,7 +12,7 @@ pnpm verify    # format check, lint, typecheck, tests
 pnpm verify:quiet   # the same; the tests print only their failures (dot reporter)
 ```
 
-Quiet runs (CLAUDE.md, "Working cheaply"): `pnpm test:quiet [files]` and `pnpm e2e:quiet [spec]` print failures in full and a dot per passing test; long logs go to `reports/logs/` (git-ignored).
+Quiet runs (the kit's HANDBOOK, "How we check"): `pnpm test:quiet [files]` and `pnpm e2e:quiet [spec]` print failures in full and a dot per passing test; long logs go to `reports/logs/` (git-ignored).
 
 ## Run the game locally
 
@@ -54,8 +54,8 @@ Test rounds (K139) are looked at in the same preview: while "Coming soon" is on,
 
 The pre-commit hook formats staged files with Prettier. Lint, typecheck and tests run in `pnpm verify` and CI.
 
-Testing (CLAUDE.md, "How we check"; the commands are in [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md)): before a push run lint, typecheck, `pnpm verify` when the change can affect it, and the e2e and unit specs that read what you changed, in Chromium (`SBR_E2E_BROWSER=chromium pnpm e2e:quiet <spec>`). The full e2e suite in all three browsers runs in CI on the pull request (Chromium on three runners); run a single spec locally only to reproduce a CI failure.
+Testing (the kit's HANDBOOK, "How we check"; the commands are in [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md)): before a push run lint, typecheck, `pnpm verify` when the change can affect it, and the e2e and unit specs that read what you changed, in Chromium (`SBR_E2E_BROWSER=chromium pnpm e2e:quiet <spec>`). A pull request runs in CI the browser specs of what changed, in Chromium; the whole suite in three browsers runs nightly (`browsers.yml`). Run a single spec locally only to reproduce a CI failure.
 
 ## Pull requests and review
 
-Every pull request goes through the [code review checklist](docs/code-review-checklist.md); the PR template links it. The full `verify` runs on GitHub for the pull request, not locally ([CLAUDE.md](CLAUDE.md) "How we check", [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md)): ask for review once its run is green.
+Every pull request goes through the [code review checklist](docs/code-review-checklist.md); the PR template links it. The full `verify` runs on GitHub for the pull request ([docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) says what to run locally before a push): ask for review once its run is green.

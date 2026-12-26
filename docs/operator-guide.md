@@ -86,7 +86,7 @@ Only for a standalone install; inside the website, website admins are game admin
 sudo sbr admin create-super
 ```
 
-It asks for e-mail, display name (3–24 letters or digits) and a password of at least 12 characters (not shown while you type). This account can host matches. (A proper admin area with two-factor login comes with a later version.)
+It asks for e-mail, display name (3–24 letters or digits) and a password of at least 12 characters (not shown while you type). This account can host matches.
 
 ### Admin two-factor sign-in and password reset (standalone)
 

@@ -1,11 +1,11 @@
 # Open — short view
 
-State of 2026-12-24. Full list: [BACKLOG.md](BACKLOG.md) part one. Decisions: [DECISIONS.md](DECISIONS.md), settled ones in
+Full list: [BACKLOG.md](BACKLOG.md) part one. Decisions: [DECISIONS.md](DECISIONS.md), settled ones in
 `docs/archive/`. Rules: [CLAUDE.md](../CLAUDE.md) and the kit's HANDBOOK.
 
 ## State
 
-- **Master:** `cb5e53e` (the commit before this page), CI on it green. Kit v0.67.6 adopted (the nightlies run on it). On master:
+- **Master:** CI on it green (the hash is in git, not here). Kit v0.67.6 adopted (the nightlies run on it). On master:
   the game's own admin area, the real game (accounts, live and asynchronous matches, host console, leaderboards, profiles), the
   install and the `sbr` CLI.
 - **VPS:** v1.2.0 (since 2026-12-05). The server changes only when the owner runs his update; he tests master.
