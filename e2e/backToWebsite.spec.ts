@@ -24,7 +24,7 @@ import { captureRunningLook, SHOTS_DIR } from './screens.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 import { apiPost as post, memberApi } from './websiteApi.js';
 
-const BASE = '/games/bingo';
+import { BASE } from './acceptance/websiteSweep.js';
 // The kit's BackLink: the arrow is drawn, not read, so the link is named by its words.
 const BACK = { name: 'Seasonal Entertainment', exact: true } as const;
 let stack: WebsiteStack;
