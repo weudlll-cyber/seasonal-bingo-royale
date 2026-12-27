@@ -3,7 +3,7 @@
  * @module server/auth
  * @brief  Bingo's live rules drive the kit's RateLimiter: a changed limit applies at once (03 §13).
  *
- * Responsibility: `liveRule` with the Technical limits gives the kit's limiter a rule it reads on
+ * Responsibility: `addressKey` counts a client by its address as the kit says (an IPv6 one by its /64). `liveRule` with the Technical limits gives the kit's limiter a rule it reads on
  *                 every request; without them it is the default rule itself. The buckets'
  *                 refill, retry delay and pruning are the kit's and tested there
  *                 (seasonal-kit src/server/rateRule.test.ts).
@@ -13,7 +13,23 @@
 import { RateLimiter } from '@seasonal/kit/server';
 import { describe, expect, it } from 'vitest';
 
-import { liveRule, RATE_RULES } from './rateLimit.js';
+import { addressKey, liveRule, openRouteLimit, RATE_RULES } from './rateLimit.js';
+
+describe('addressKey', () => {
+  it('counts an IPv4 address by itself and an IPv6 one by its /64', () => {
+    expect(addressKey('203.0.113.7')).toBe('203.0.113.7');
+    expect(addressKey('2001:db8:1:2:aaaa::1')).toBe(addressKey('2001:db8:1:2:bbbb::2'));
+    expect(addressKey('2001:db8:1:2::1')).not.toBe(addressKey('2001:db8:1:3::1'));
+    expect(addressKey('::ffff:203.0.113.7')).toBe('203.0.113.7');
+  });
+
+  it('gives text that is no address one shared key, also on the open routes', () => {
+    expect(addressKey('not an address')).toBe(addressKey(''));
+    expect(openRouteLimit().rateLimit.keyGenerator({ ip: '2001:db8:1:2::9' })).toBe(
+      addressKey('2001:db8:1:2::1'),
+    );
+  });
+});
 
 describe('liveRule', () => {
   it('is read on every request, so a changed limit applies at once (piece 7)', () => {

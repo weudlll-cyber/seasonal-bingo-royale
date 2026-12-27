@@ -12,14 +12,20 @@
  *                 `FailureBrake` with the same live rules: `behindBrakes` reserves a place for
  *                 each key before the check and ends it as failed or passed (K46, K92). A
  *                 Redis-backed adapter is the scale-out step (02 §8).
- * Depends on:     @seasonal/kit/server (types)
+ * Depends on:     @seasonal/kit/server (rateLimitKey, types)
  * Used by:        ./sessionPlugin, ../config/technical, ../http/routes/adminTechnical,
  *                 ../http/routes/auth, ../http/routes/health, ../http/routes/passwordReset,
  *                 ../http/routes/twoFactor, ../http/routes/webClient,
  *                 ../http/routes/websiteSignIn
  * Spec:           docs/spec/03-security-architecture.md §13
  */
-import type { Attempt, FailureBrake, RateRule, RateRuleSource } from '@seasonal/kit/server';
+import {
+  rateLimitKey,
+  type Attempt,
+  type FailureBrake,
+  type RateRule,
+  type RateRuleSource,
+} from '@seasonal/kit/server';
 
 // Defaults of 03 §13; the admin area's Technical section changes the limits (not the windows)
 // at runtime (`liveRule`).
@@ -38,14 +44,23 @@ export const RATE_RULES = {
   twoFactor: { limit: 5, windowMs: 15 * 60_000 },
 } as const satisfies Record<string, RateRule>;
 
+// What a limit counts a client by: an IPv4 address itself, an IPv6 one by its /64 (the kit's
+// `rateLimitKey`), so a client with many addresses in one network is one key. Text that is no
+// address (none arrives from the socket) shares one key.
+export const addressKey = (ip: string): string => rateLimitKey(ip) ?? 'no-address';
+
 // The routes outside /api (health, the client's files, the website login hop) get the
 // anonymous limit per address too, as @fastify/rate-limit route config (../http/app). A new
 // object per route: the plugin keeps its per-route state on the config it is given.
 export function openRouteLimit(): {
-  rateLimit: { max: number; timeWindow: number };
+  rateLimit: { max: number; timeWindow: number; keyGenerator: (request: { ip: string }) => string };
 } {
   return {
-    rateLimit: { max: RATE_RULES.anonymous.limit, timeWindow: RATE_RULES.anonymous.windowMs },
+    rateLimit: {
+      max: RATE_RULES.anonymous.limit,
+      timeWindow: RATE_RULES.anonymous.windowMs,
+      keyGenerator: (request) => addressKey(request.ip),
+    },
   };
 }
 

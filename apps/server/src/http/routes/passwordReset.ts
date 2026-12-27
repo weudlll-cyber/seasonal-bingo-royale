@@ -13,7 +13,7 @@
  *                 unknown, used or expired token; 400 PASSWORD_WEAK. Both start no session and
  *                 take JSON only (no CSRF token exists yet, 03 §8).
  * Depends on:     fastify, zod, ../../auth/passwordReset, ../../auth/mailer (types),
- *                 ../../auth/rateLimit (liveRule), @seasonal/kit/server (RateLimiter, SessionEnds),
+ *                 ../../auth/rateLimit (addressKey, liveRule), @seasonal/kit/server (RateLimiter, SessionEnds),
  *                 ../../db/pool (types)
  * Used by:        ../app
  * Spec:           docs/spec/03-security-architecture.md §1, §13; docs/spec/05-api-design.md §2.1
@@ -23,7 +23,7 @@ import { z } from 'zod';
 
 import type { Mailer } from '../../auth/mailer.js';
 import { completeReset, requestReset } from '../../auth/passwordReset.js';
-import { liveRule } from '../../auth/rateLimit.js';
+import { addressKey, liveRule } from '../../auth/rateLimit.js';
 import { RateLimiter, type SessionEnds } from '@seasonal/kit/server';
 import type { DbPool } from '../../db/pool.js';
 import { liveLimits, type LiveTechnical } from '../../config/technical.js';
@@ -57,7 +57,7 @@ export function registerPasswordReset(app: FastifyInstance, deps: PasswordResetD
     const parsed = requestBody.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
     const email = parsed.data.email.toLowerCase();
-    if (!byIp.take(request.ip).allowed || !byAccount.take(email).allowed) {
+    if (!byIp.take(addressKey(request.ip)).allowed || !byAccount.take(email).allowed) {
       return reply.status(429).send({ code: 'RATE_LIMITED' });
     }
     const pageUrl = deps.publicUrl ?? `${request.protocol}://${request.host}${deps.basePath}`;

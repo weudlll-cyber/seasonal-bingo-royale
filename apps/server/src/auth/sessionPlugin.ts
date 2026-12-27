@@ -28,7 +28,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
 import { liveLimits, sessionLengthsOf, type LiveTechnical } from '../config/technical.js';
 import type { DbPool } from '../db/pool.js';
-import { liveRule, RATE_RULES } from './rateLimit.js';
+import { addressKey, liveRule, RATE_RULES } from './rateLimit.js';
 import { findSession, type Session } from './sessions.js';
 
 declare module 'fastify' {
@@ -83,7 +83,7 @@ export async function registerSessions(
     // A session is limited by its id, a request without one by its address (audit S3).
     const allowed =
       request.session === null
-        ? anonymousLimit.take(request.ip).allowed
+        ? anonymousLimit.take(addressKey(request.ip)).allowed
         : apiLimit.take(request.session.id).allowed;
     if (!allowed) return reply.status(429).send({ code: 'RATE_LIMITED' });
     return checkCsrf(request, reply, fromThisSite);
