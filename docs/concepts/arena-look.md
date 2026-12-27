@@ -4,11 +4,11 @@ Owner decisions of 2026-12-05 ("A, calm": no frames, more motion, a draw machine
 
 ## What is the kit's, what is the game's
 
-| The kit's, unchanged                                                                                                                        | The game's own (owner decision of 2026-11-20: a game keeps its look on its field)                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Top bar, game bar, dock with chat strip and call slot, start card, `ResultFrame`                                                            | The draw machine, the glossy balls (current, last numbers, card heads), "Last numbers"              |
-| Buttons and fields (`components.css`), notice strips, `ScrollBox` with its "More below" strip and, since v0.53.0, its thin scrollbar (K141) | The card (round cells, balls that drop in, rings), the patterns list, the won pill, the large place |
-| Tokens (text, surface, accent, the four season colours, `--sk-color-on-season`), fonts, the motion switch-off under reduced motion          | The standings list and the golden "moved up" mark                                                   |
+| The kit's, unchanged                                                                                                                              | The game's own (owner decision of 2026-11-20: a game keeps its look on its field)                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Top bar, game bar, dock with chat strip and call slot, start card, `ResultFrame`                                                                  | The draw machine, the glossy balls (current, last numbers, card heads), "Last numbers"              |
+| Buttons and fields (`components.css`), notice strips, `ScrollBox` (the list scrolls in its box; the own row sticks) and its thin scrollbar (K141) | The card (round cells, balls that drop in, rings), the patterns list, the won pill, the large place |
+| Tokens (text, surface, accent, the four season colours, `--sk-color-on-season`), fonts, the motion switch-off under reduced motion                | The standings list and the golden "moved up" mark                                                   |
 
 No kit token is overridden; no kit file is touched. Text uses the kit's text tokens only. The game's own colours below are decoration, or a fill under the kit's dark `--sk-color-on-season` text; the sweep's contrast check judges them in light and dark. **The chat strip keeps the kit's height** (owner decision of 2026-12-06), except on the final result page, where Bingo sets the kit's `--sk-dock-height` to 100 px at every window height (owner decision of 2026-12-07, `shell/dock.css`); a per-screen height is a kit wish (git history).
 
@@ -118,10 +118,10 @@ Since 2026-12-07 "Last numbers" stand in that room too, under the ball (beside t
 Decisions of that evening, as facts:
 
 - **Lobby.** The lines between the "My matches" rows are 2 px and one step darker than the other dividers (`--sbr-rule`: the border colour a quarter toward the text colour, in both themes). The finished and cancelled entries have the same line between them; their heading is a section heading like "My matches" (same size, weight and colour) with a thin full-width line above it. The open and running cards have no line between them. The TEST and LIVE badges stand centred on the title's line and are the same size (2026-12-06, late evening: they sat high on the baseline like a superscript); in a "My matches" row the TEST badge stands apart from the title and no taller than the row; on the host's waiting page it stands beside the title.
-- **"More below" is a soft fade.** At the bottom edge of a scrolling box the kit's strip (a solid surface band with a border line) is replaced, by Bingo's own CSS (`scrollFade.css`, after the kit), with a fade from transparent to the page background, 2.5 rem high, with the text in its solid lower part. Since kit v0.54.0 (K143, 2026-12-07) the fade is the kit's own and Bingo's override is gone: clear at the top, the page colour (`--sk-scroll-fade`) from 45 % down, so nothing of the next row shows through the words; Bingo's scroll boxes stand on the page, so none sets `--sk-scroll-fade`.
+- **A box that scrolls has no sign.** At the bottom edge of a scrolling box the kit's box has no sign and no fade (kit v0.68.0): the list scrolls in its box, a half row at the edge is normal, and the viewer's own row sticks at the box's edge (`data-sk-own`).
 - **Balls.** The current ball and the "Last numbers" balls are the glossy ball in the column's tone with the number on the tone (no white disc; the white centre stays only on the B I N G O heads). "Last numbers" is always one row of five (a grid of five equal columns that shrinks with the column, 52 px at most), the oldest dropping out on the right; the column letter stands small above the number (on a phone, where every pixel counts, beside it). Its heading "Last numbers" shows only when a ball is listed under it (2026-12-06, late evening): at the first draw the current ball is the only one, so there is no heading, on the host console and the spectator screen alike.
 - **Season cells on the small read-only cards** (opponents, spectators, a bot's card): the ring encloses only the number; the season icon is a small badge (its own season colour, the dark silhouette at 78 % of it) on the ring's top edge, so no line crosses it, in both states; in the right-hand column (O) it stands left of the number, so it does not stick out past the card (2026-12-06, late evening). Since 2026-12-07 (owner finding: the badge covered the second digit, "3?", "4?") the badge stands against the number's own box, just beside its last digit, and is as wide as the room the number leaves in the cell (18 px at most, no least size): on a phone and at a large font it shrinks instead of reaching over a digit. Since 2026-12-09 (picture review: a mark over the neighbouring ball) it stays inside its own cell, beside the number, on the own and the watched cards alike: half of the cell's room less the number, never into the gap or the next cell. The own card's check badge keeps its corner, 4 px out, inside the 6 px gap. The player's own card keeps its icon under the number, 2 px below the number's box. `e2e/seasonIcons.spec.ts` measures, per season cell, that the icon's box does not intersect the number's text box, on the own and the watched cards at 1280x720, 1920x950, 390x844 and the 24 px font.
-- **Host console and spectator.** (Since 2026-12-07 the host console's patterns are "Patterns reached", see below.) The columns that scroll show the kit's thin scrollbar rule (`thinScrollbars.css`: thin and transparent until the pointer is over the box or it has focus). A pointer that cannot hover (a touch screen, a pen) gets the thin bar too, always in the muted text colour, on those columns and on the standings list (owner finding of 2026-12-07: the host console standings showed the thick bar with arrows); the "More below" fade stays. "Top of the round" rows and the final placement's rows are plain rows with thin dividers, no grey box per row. A player's name is never broken inside (no hyphen break, no ellipsis): it moves to the next line as a whole. The own row in the strip below the standings stays on one line: the small "out" badge and the points; the long text ("out in cut 1 · 0 pts") is its tooltip and its text for screen readers.
+- **Host console and spectator.** (Since 2026-12-07 the host console's patterns are "Patterns reached", see below.) The columns that scroll show the kit's thin scrollbar rule (`thinScrollbars.css`: thin and transparent until the pointer is over the box or it has focus). A pointer that cannot hover (a touch screen, a pen) gets the thin bar too, always in the muted text colour, on those columns and on the standings list (owner finding of 2026-12-07: the host console standings showed the thick bar with arrows); the box keeps scrolling. "Top of the round" rows and the final placement's rows are plain rows with thin dividers, no grey box per row. A player's name is never broken inside (no hyphen break, no ellipsis): it moves to the next line as a whole. The own row in the standings stays on one line: the note ("out in cut 1 · 0 pts") sits in the row itself.
 - **Check badge.** A marked cell's check is a white disc with a dark check and a thin dark rim, visible on the dark page as on the light one (2026-12-06, late evening: the dark disc vanished in the dark theme).
 - **Final result page.** No frame (since kit v0.54.0 the kit's `<ResultFrame frameless />`, K144; before, Bingo stripped the cards in `frameless.css`), one list with thin dividers; places 1 to 3 are normal rows with a small glossy gold, silver or bronze medal (the season colours and the text colours, no new fixed colour) before the name; the line "You finished #N of M" is gone (the big place stays in the player's status); "Back to the call" is a button in the row of "Back to the lobby" and "Verify this match" (2026-12-06, late evening; order and wrapping since 2026-12-07, below).
 - **The docked chat strip** is 150 px high at every desktop height (2026-12-06; the kit's `--sk-dock-strip-height`, K159, kit v0.58.0, 100 to 190 px; the final result sets 100 px for its own screen in `shell/shell.css`). Before v0.58.0 it was 150 px only under 760 px high (`--sk-dock-low-height`, K142).
@@ -176,7 +176,7 @@ The same matches measured the pace of timed draws (D12 of 2026-12-08: the set in
 
 Every player has the kit's figure (kit v0.57.0, K153; spec D69):
 
-- **Busts before names** in every dense row: the standings (live and the pinned own row), the final placement, the podium, the recap's "Top of the round", the watched cards' heads, the waiting room, the host lobby's list, the leaderboard and the profile. The bust is the row text's height (1.25em, pulled into the line with a negative margin), so no row grows; the no-scroll and top-3 checks stay as they were.
+- **Busts before names** in every dense row: the standings, the final placement, the podium, the recap's "Top of the round", the watched cards' heads, the waiting room, the host lobby's list, the leaderboard and the profile. The bust is the row text's height (1.25em, pulled into the line with a negative margin), so no row grows; the no-scroll and top-3 checks stay as they were.
 - **Full figures** beside the viewer's own place in the player status, and for the winner on the final result card, laughing (the kit's "laugh"). The winner's bust in the final placement and on the podium laughs too.
 - **Decorative** wherever the name stands beside it (every place today): a screen reader hears the name, not the figure. A figure alone would carry "<name>'s figure".
 - **No motion yet**; the kit draws an outline and a light rim, so a figure reads on light and dark grounds.
@@ -195,7 +195,7 @@ Three findings from the 96 review pictures (branch `fix/kit-0.57.1`), solved by 
   - On the wide screens a ranked row never wraps. The rank's column is 2.4 of its own type, and the gaps are the scale's.
   - The name keeps its whole width: never cut, ellipsised or broken.
   - Phones keep the wrap.
-  - Checked in `e2e/playColumns.spec.ts`: the points are level with the rank in every standings row and the pinned own row, for player, spectator and host, at every stage, in both themes.
+  - Checked in `e2e/playColumns.spec.ts`: the points are level with the rank in every standings row, own row included, for player, spectator and host, at every stage, in both themes.
 - **Round watched cells.**
   - At 1278x629 the watched cards' cells were flat ovals, and their balls were smaller than their numbers.
   - Every cell is as wide as high and never smaller than its number. Its number's type is a share of the cell, down to the card numbers' 16 px floor, and where the floor holds, the cell follows the number.
@@ -353,20 +353,19 @@ The sweep on `0ed559b` found four website screens that scrolled at 1024x600 and 
 Owner decision of 2026-12-10, after his test on a Windows display at 150 % (Chrome maximised, the preview's
 bar on top; 1280x630 and 1279x663): the spectator's column of four watched cards had a scrollbar of its own
 and its top line was cut, the host console's middle box scrolled and lost its first line, the standings'
-"Out of the match" lay half under the "More below" sign, and the small drum overlapped "Last numbers".
+"Out of the match" lay half under the "More below" sign (a sign the kit no longer draws), and the small drum overlapped "Last numbers".
 
-**The rule.** Only a ranked list may scroll inside its own box, with the kit's "More below": the standings,
+**The rule.** Only a ranked list may scroll inside its own box, in the kit's scroll box: the standings,
 the final placement, the match log, the open match's list of players and the lobby's list of matches. Nothing
 else scrolls and nothing is cut: not the watched cards, not a middle box, not a row of controls, not a text.
-A "More below" sign never covers a heading or half a row: the visible part of a list ends at a whole row
-(the kit's whole rows, `useWholeRows` or `<ScrollBox wholeRows>` of `@seasonal/kit/react`, kit v0.62.0: the
-box's bottom border widens by what is left of a row; a heading is never the last thing shown). The four watched cards stay in sight (decision of 2026-11-28). Room
+A list scrolls in its box and a half row at its edge is normal (kit v0.68.0, K262, owner rules of 2026-12-24); the
+list keeps three rows and the own row at least (the kit's `leastRows`, `usePlacingsFloor`). The four watched cards stay in sight (decision of 2026-11-28). Room
 is found by distributing it (columns from their content, the kit's fit, tokens), never by a scrolling box or a
 size rule of the game's own (K155), and never under the 14 px text floor or the 1.45 cell ratio.
 
 **How it is checked.** `e2e/acceptance/noScroll.ts` lists, on the page as it stands, every box that scrolls and
 is no declared ranked list, the page itself, every text or control that an ancestor clips (a font box may
-stand over a tight line box by 12 % of its height, a control by 1 px), a half row or a heading under the sign;
+stand over a tight line box by 12 % of its height, a control by 1 px), and the drum over "Last numbers";
 `e2e/ownerView.spec.ts` plays complete matches with bots and runs it in every phase, as player (in), player
 out, spectator and host, at the owner's view (the preview page with its bar, device pixel ratio 1.5, 1280x630
 and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHECK.md "The owner's view").
@@ -458,9 +457,8 @@ with a badge on all four 307 px, so a head of two lines (17 px more than the box
 the worst case, longer names wrap and are never cut). At the owner's view (bar, 150 %) the four stand in one
 row: 1280x630 usual 138 px, worst 153 px of 264 px; 1279x663 worst 153 px of 297 px.
 
-**Declared lists.** Two more lists may scroll inside their own box, with the "More below" sign ending at a
-whole row: the lobby's list of matches (`LobbyScroll.tsx`: "My matches" and the match cards under the heading;
-the cards and the open match's rows end whole) and the waiting room's / open match's list of players (`.waiting-players`). Both are
+**Declared lists.** Two more lists may scroll inside their own box, in the kit's scroll box: the lobby's list of matches (`LobbyScroll.tsx`: "My matches" and the match cards under the heading;
+the box scrolls) and the waiting room's / open match's list of players (`.waiting-players`). Both are
 declared in `e2e/acceptance/noScroll.ts` (`RANKED_LISTS`: `.lobby-scroll`, `.waiting-players`); on a phone
 the page scrolls as before. The box is `position: relative` so that the rows' visually hidden status texts
 scroll with it and do not add height to the window's own area.
@@ -485,9 +483,7 @@ round 2, 1024x600, fit 0.6).
   is 1.1 high; it fits 1280x630 at 150 % (the tightest window, fit 0.6, column 262 px) and the other five
   windows. On the final result the card's heading and the 44 px "Winner's card" button stand on one row (the
   heading wraps beside the button, `arenaCards.css` `.result-card-head`): a line above the button left the
-  column 7 px short at 1280x630 at 150 %. The whole-row cut (`useWholeRows`) now leaves a row out when a
-  heading would begin inside the fade's band under it (the final placement's "Out of the match" lay 2 px
-  under the sign at fit 0.88).
+  column 7 px short at 1280x630 at 150 %. A list scrolls in its box and a half row at its edge is normal.
 
 ## The kit's list of v0.60.3 and the container query (2026-12-11)
 
@@ -524,11 +520,9 @@ own. Each was checked on the tree before it was changed (K169 4).
 
 ## What changed on 2026-12-12 (kit v0.60.4)
 
-- **The sign is the box's own bottom border.** `useWholeRows` takes the box's whole height as the room
-  (`offsetHeight`) and cuts at the last row that stands whole above the strip; the rule about a heading
-  beginning under the sign is gone with the strip (nothing lies under it). The cut is written in the next
-  frame, so the ResizeObserver that sees the list's own size never loops. The rank pin (`Standings.tsx`) turns
-  itself off when the list scrolls only because the pin is on, so a resize sequence ends as a fresh load does.
+- **A list is the kit's scroll box.** It scrolls inside itself and the fit reads it at its least rows (three rows
+  and the own row, K262). The own row sticks at the box's edge (`data-sk-own`, a highlight by `background-image`
+  because the kit sets the sticky row's `background-color`); Bingo keeps no copy of it.
 - **A watched card's head is two lines** (2026-12-14): figure, place and the "1 to go" badge, then the name over
   the card's whole width, so at least 10 characters stand (owner rule of 2026-12-14); past that an ellipsis, the
   whole name in the head's `title` (`watch.css`). The card is never narrower than its cells at
@@ -612,7 +606,7 @@ Listed in docs/MORNING.md.
 
 Kit HANDBOOK "Where a part stops shrinking or growing": every rule that lets a part shrink or grow states where it
 stops, big enough to read as itself or not shown. The kit's own parts (the fit 0.6 to 1.5, scaled text, header, strips,
-"More below") are in the kit's table. `u` is one root-font step times the fit (`wideBase.css`). Read from the CSS; the
+the scrolling lists) are in the kit's table. `u` is one root-font step times the fit (`wideBase.css`). Read from the CSS; the
 values are not measured. Fixed sizes (the narrow machine, the phone's watched cells) do not shrink or grow and are not
 listed.
 
@@ -642,7 +636,7 @@ listed.
 | The final placement's list (`components/FinalPlacement.tsx`, the kit's least rows) | takes the column's height          | never under 7 places (a result without an own card gives it the whole column)                                                                                                    |
 | The host result's prizes (`host/WideConsole.tsx`, the kit's least rows)            | take the column's rest             | one row of prizes in sight at the fit's floor; the rules line, the buttons and the log link stay whole                                                                           |
 | The result card's heading (`game/ResultCard.tsx`)                                  | two lines                          | "round N" and "out in cut N" never break; a winner's name has a line                                                                                                             |
-| Standings (the kit's least rows)                                                   | takes the column's rest            | 3 rows, group line, "More below"; fewer only at the fit's floor; rows scroll                                                                                                     |
+| Standings (the kit's least rows)                                                   | takes the column's rest            | 3 rows, group line, own row; fewer only at the fit's floor; rows scroll                                                                                                          |
 | Final placement (the kit's least rows)                                             | takes the column's rest            | 7 places whole, or all where there are fewer; the fit counts it                                                                                                                  |
 | Classic result's prizes, player (`game/WideArena.tsx`, the kit's least rows)       | gives way at the fit's floor       | 3 prizes; the fit counts all of them first, then the list scrolls in its box                                                                                                     |
 | Season icon in a cell (`arenaCards.css`, `liveCard.css`)                           | with the cell                      | 0.875 rem to 1 rem (phone 0.5 rem to 0.8 rem)                                                                                                                                    |

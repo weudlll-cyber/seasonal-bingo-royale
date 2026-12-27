@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LobbyScroll } from './LobbyScroll.js';
 
-// The kit's ScrollBox owns the hooks of the box (the "More below" sign and the least rows); a
+// The kit's ScrollBox owns the hooks of the box (the scroll box and the least rows); a
 // stand-in shows what it is given. The box mounts when the desktop view is known, after the first
 // render: hooks of the lobby that ran before it held no box and never watched it (owner answer of
 // 2026-12-15: half-cut cards and no sign).

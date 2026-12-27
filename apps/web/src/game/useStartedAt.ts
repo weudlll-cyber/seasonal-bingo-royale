@@ -11,7 +11,7 @@
  *                 after the draw arrived, as the server's window opens (01 §6; measured on
  *                 2026-12-08: renders up to a second late on a busy page). Animations that were
  *                 already running are left alone, and so are animations on another timeline: a
- *                 scroll-driven one (the kit's fade of rows under "More below") has no absolute start
+ *                 scroll-driven one (a kit animation tied to a box's scroll) has no absolute start
  *                 time, and setting one throws, which took the whole page down (2026-12-24).
  *                 No-op without the Web Animations API (tests).
  * Depends on:     react

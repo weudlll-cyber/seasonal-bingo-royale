@@ -137,7 +137,7 @@ describe('a wide page between rounds', () => {
 // (docked at 1280x630, 2026-12-15).
 describe('what the fit of a wide page counts', () => {
   // The fit measures from the first fixed part: with only the columns marked, the head's 56 px were
-  // not counted, and a column that much too high was cut with "More below" (docked, 2026-12-15).
+  // not counted, and a column that much too high was cut (docked, 2026-12-15).
   it('counts the head in the fit, for the player and the host', async () => {
     for (const page of [<MatchScreen code="MATCH1" />, <HostConsole code="MATCH1" />]) {
       servePause();

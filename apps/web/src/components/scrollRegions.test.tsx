@@ -95,7 +95,7 @@ describe('regions that scroll on their own', () => {
 });
 
 describe('the prizes, a region that scrolls on its own', () => {
-  // The list is the scroll box, so the "More below" sign ends at a whole prize; the panel around
+  // The list is the scroll box (a half prize at its edge is normal); the panel around
   // it keeps its heading in place (fault of 2026-12-15: the classic result scrolled as a whole).
   it('the prizes of a classic match are a named list a keyboard can reach', () => {
     const result = { ...royaleFixture(), gameType: 'classic' as const, tickedPrizes: ['rows-1'] };

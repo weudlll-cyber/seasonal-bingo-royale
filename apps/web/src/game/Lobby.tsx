@@ -12,7 +12,7 @@
  *                 "View". Join calls POST /matches/:code/join and opens the match. A signed-in
  *                 player's unfinished matches come first, from the same answer (./MyMatches, D39).
  *                 Without a session it points to the sign-in buttons. On a phone the page scrolls
- *                 as a whole (the main's own scroller with the kit's "More below", owner decision
+ *                 as a whole (the main's own scroller, owner decision
  *                 of 2026-12-06); on a desktop the window holds the heading and "My matches" and
  *                 the cards scroll in their own box (./LobbyScroll, owner decision of 2026-12-11).
  *                 The entries are in ./lobbyOrder's order,

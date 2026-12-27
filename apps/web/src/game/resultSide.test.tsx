@@ -93,7 +93,7 @@ describe('the wide result of a player', () => {
   });
 
   // The floor of 7 places is the slot's (./wideFloors.css): a least height on the box itself held it
-  // over the kit's cut to whole rows, and a half row showed (kit v0.64.4).
+  // over the kit's fit, which reads the list at its least rows.
   it('stands the scrolling list in a slot of its own', async () => {
     await showResult(true);
     const list = screen.getByTestId('result').closest('.final-list');

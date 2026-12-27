@@ -18,7 +18,7 @@
  *                 (`.fit-window`, which never scrolls) no click puts a focus ring around the whole
  *                 play area (owner finding of 2026-12-07).
  * Depends on:     react, @seasonal/kit/react (DockedScreen, WebsiteChatFrame), ./router (types),
- *                 ./session, ./sharedCall; the page's size and the game area's "More below" are
+ *                 ./session, ./sharedCall; the page's size and the game area's scrolling are
  *                 the kit's
  * Used by:        ./AppShell
  * Spec:           docs/spec/07-integration-architecture.md §6; Seasonal Entertainment docs/EMBED.md

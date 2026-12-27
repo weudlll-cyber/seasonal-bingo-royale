@@ -7,8 +7,8 @@
  *                 may host has the chat in a strip under the game on lobby, host console and
  *                 match screen from the first paint, no button to press: at 1440×900 the strip
  *                 spans the page below the game, holds the frame of /embed/chat?room=bingo&theme=
- *                 <game theme> on the site's origin (the kit's WebsiteChatFrame), follows theme
- *                 switches and is there after a reload; at 390×844 the kit's bar sits at the bottom,
+ *                 <game theme> on the site's origin (the kit's WebsiteChatFrame), is told of theme
+ *                 switches by a message (it is not loaded again) and is there after a reload; at 390×844 the kit's bar sits at the bottom,
  *                 opens the chat as a sheet and closes it again. At 1280×720 the player's round
  *                 and the host console keep the kit's desktop view at 16 and 32 px (the side column
  *                 beside the play area, no heading or line wider than its box; K155 of
@@ -80,16 +80,22 @@ async function post(page: Page, url: string, data: unknown) {
 const frame = (page: Page) => page.frameLocator('[data-testid="chat-frame"]');
 
 // The kit's frame (WebsiteChatFrame): the site's own embed page, sandboxed (K17), with the
-// strict-origin referrer.
+// strict-origin referrer. Its address keeps the theme it was first loaded with; a switch reaches
+// the frame as a `theme` message (kit v0.68.0, K250), so the theme to look for is the stand-in's.
+const ROOM_ADDRESS = '/embed/chat?room=bingo&theme=';
+
 async function expectRoom(page: Page, theme: 'light' | 'dark'): Promise<void> {
   const element = page.getByTestId('chat-frame');
-  expect(await element.getAttribute('src')).toBe(`/embed/chat?room=bingo&theme=${theme}`);
+  expect(await element.getAttribute('src')).toMatch(
+    /^\/embed\/chat\?room=bingo&theme=(light|dark)$/,
+  );
   expect(await element.getAttribute('sandbox')).toBe(
     'allow-scripts allow-same-origin allow-forms allow-popups',
   );
   expect(await element.getAttribute('referrerpolicy')).toBe('strict-origin');
-  const loaded = page.frames().map((f) => f.url());
-  expect(loaded).toContain(`${stack.origin}/embed/chat?room=bingo&theme=${theme}`);
+  expect(page.frames().some((f) => f.url().startsWith(`${stack.origin}${ROOM_ADDRESS}`))).toBe(
+    true,
+  );
   // The kit's stand-in frame, which speaks the website's messages and shows its room and theme.
   await expect(frame(page).getByText('chat (stand-in)')).toBeVisible();
   await expect(frame(page).locator(`[data-sk-room="bingo"][data-sk-theme="${theme}"]`)).toHaveCount(

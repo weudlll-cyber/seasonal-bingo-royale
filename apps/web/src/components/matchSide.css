@@ -8,8 +8,8 @@
  *                 match, "Patterns this round", the newest 3 event lines (a separator naming a new
  *                 round, an earlier round's lines dimmed) with the whole log grouped by round in
  *                 a disclosure that scrolls inside itself, and the standings panel: it takes the
- *                 height it is given and scrolls its rows inside itself, the viewer's own row in
- *                 a strip below the list while the list has it out of view; group labels; names
+ *                 height it is given and scrolls its rows inside itself, the viewer's own row
+ *                 sticks at the list's edge while the list has it out of view; group labels; names
  *                 a watcher can select (D24). Colours and spacing from @sbr/ui tokens only.
  * Used by:        ./OwnerStatusPanel, ./PatternsPanel, ./RecentEvents, ./Standings
  * Spec:           docs/spec/01-game-design.md §8, §13 (D23, D24)

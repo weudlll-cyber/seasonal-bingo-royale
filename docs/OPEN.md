@@ -22,15 +22,11 @@ Plan: https://claude.ai/artifact/RqiEhKs4HYp6MNzcaz4gNt. Bingo adopts only relea
   and bars by container queries; step 4 kit CSS cleanup.
 - After the owner's test: accounts module and points, settings from one value list, one installer.
 
-## Hold until the kit's rebuild is released (DECISIONS 2026-12-24)
+## After the kit's rebuild (v0.68.0, adopted)
 
-No layout work on signs, fades, "More below" or pinned copies; no picture runs on the old state. Only red CI, security and
-dependency updates and real game faults are fixed; no new work on Bingo's own account code.
+Open:
 
-When the rebuild is released, Bingo changes:
-
-- the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one);
-- then one final picture run, viewing every picture.
+- the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one).
 
 ## Where things are
 
