@@ -37,13 +37,10 @@ that closes them; their history is in git.
   name's K177 ellipsis (screen website-results-divider-player, 1920x950 32 px): the kit's `clippedFits` does not accept an
   ellipsis at the root's edge; the owner decides: kit change or a wrapped name. The "More below" sign, the pinned own row
   and the fade of the older findings are gone with kit v0.68.0 (the own row sticks in the list's box).
-- Open on kit v0.68.0 (sweep 52145007294, owner view of the royale on the preview): the own status "225 pts · rank #4" beside the
-  large place runs 17 to 43 px past the right column and the window (standalone-results-player 1280x720, 1279x663, 1024x600;
-  the final result at 1280x720, 1366x768, 1920x950, "clipped by sk-docked-main"). The kit's fit reads a part's box, not what
-  runs out of it (kit `dist/fitMeasure.js:18-20`, K259); a wider column track and a `min-width` on the status body did not
-  move it and were taken out. The owner decides: let "pts · rank" wrap or ask the kit to count it.
-- Open on kit v0.68.0: axe "text covered" where the kit's held own row (`css/scroll-box.css:139-145`) lies over a list row
-  (final rows, standings, interlude), and the interlude at the fit's floor (1024x600, fit 0.6) scrolling as a whole.
+- Open on kit v0.68.0 (sweep 52165137866): the sweep sometimes reads a result at 1024x600 or 1279x663 while the kit's fit
+  is still laying it out again after the resize ("clipped fitted root" on `final-rule`, the game area 4 px over); the settled
+  screen fits (checked on the preview at both sizes, 20 samples over 4 s). The kit has no hook that says the fit has settled
+  (`css/fit.css:154-161`); reported as a kit finding in the report of PR #150.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 
