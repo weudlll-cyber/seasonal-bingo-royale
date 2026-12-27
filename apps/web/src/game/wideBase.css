@@ -42,12 +42,6 @@
   font-size: var(--sk-fit-font-size-body);
 }
 
-/* Above the chat strip the screen takes the game area's height. */
-.sk-docked-main > .wide.fit-window {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
 /* "While you were away" keeps its height above the columns and scrolls inside itself. */
 .wide > .away-summary {
   flex: none;

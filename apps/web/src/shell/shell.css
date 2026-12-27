@@ -78,6 +78,13 @@
   min-height: 0;
 }
 
+/* Above the chat strip the live screen (the arena, the open or running console, the waiting room)
+   takes the game area's height; the kit keeps a screen's content at its own height. */
+.sk-docked-main > .fit-window {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 /* Headings in the kit's sizes, never the browser's own (kit text sizes, 2026-11-28); a
    screen's own rules win over these. */
 :where(h1) {
