@@ -12,7 +12,7 @@
  *                 have no account; a member's figure code from their sign-in, K153) are a statement
  *                 before it (a CTE could not update rows a sibling inserts). Batched SQL with
  *                 unnest. Pure SQL building.
- * Depends on:     pg (PoolClient), @sbr/domain, @sbr/application (types)
+ * Depends on:     pg (PoolClient), @sbr/domain, @sbr/application (types), ../db/uuid
  * Used by:        ./appendBatch
  * Spec:           docs/spec/04-database-design.md §3.3, §3.4; docs/spec/02-software-architecture.md §5.2
  */
@@ -20,7 +20,8 @@ import { markKey, type MarkContext } from '@sbr/application';
 import type { DomainEvent, MatchState } from '@sbr/domain';
 import type { PoolClient } from 'pg';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { UUID } from '../db/uuid.js';
+
 // Events after which every player's row may have changed (cut, stage carry, finish).
 const ALL_PLAYERS = new Set(['cutApplied', 'stageStarted', 'matchFinished', 'roundEnded']);
 

@@ -14,9 +14,10 @@ import { purgeDeadSessions } from '../auth/sessions.js';
 import type { DbPool } from '../db/pool.js';
 
 const MARKS_RETENTION_DAYS = 90;
+const DAY_MS = 24 * 3600_000;
 
 export async function purgeOldMarks(pool: DbPool, now: Date = new Date()): Promise<number> {
-  const cutoff = new Date(now.getTime() - MARKS_RETENTION_DAYS * 24 * 3600_000);
+  const cutoff = new Date(now.getTime() - MARKS_RETENTION_DAYS * DAY_MS);
   const result = await pool.query('DELETE FROM sbr.marks WHERE received_at < $1', [cutoff]);
   return result.rowCount ?? 0;
 }
@@ -31,7 +32,7 @@ export function startRetention(pool: DbPool): () => void {
     });
   };
   run();
-  const timer = setInterval(run, 24 * 3600_000);
+  const timer = setInterval(run, DAY_MS);
   return () => {
     clearInterval(timer);
   };

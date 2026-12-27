@@ -8,24 +8,21 @@
  *                 fields (./SettingsValues); Save sends only the changed values (POST
  *                 /admin/screens). Screen values reach players at their next page load, list
  *                 sizes apply at once (admin-area §8 (i)). The server checks every value.
- * Depends on:     react, ../game/labels, ../shell/http, ./AdminNav, ./PresetEditor (Draft),
+ * Depends on:     react, ../shell/http, ./failure, ./AdminNav, ./PresetEditor (Draft),
  *                 ./SettingsValues, ./ValueField (types), ./useAdminLoad, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (Screens and texts), §8 (i), §9 piece 6
  */
 import { useCallback, useState, type ReactElement } from 'react';
 
-import { problemText } from '../game/labels.js';
-import { api, ApiError } from '../shell/http.js';
+import { api } from '../shell/http.js';
+import { failure } from './failure.js';
 import { AdminNav } from './AdminNav.js';
 import type { Draft } from './PresetEditor.js';
 import { SettingsValues } from './SettingsValues.js';
 import { useAdminLoad } from './useAdminLoad.js';
 import type { ValueFieldView } from './ValueField.js';
 import './admin.css';
-
-const failure = (e: unknown): string =>
-  e instanceof ApiError ? problemText(e.code) : problemText('');
 
 export function AdminScreens(): ReactElement {
   const [message, setMessage] = useState<string | null>(null);

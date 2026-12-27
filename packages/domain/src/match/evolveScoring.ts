@@ -7,11 +7,12 @@
  *                 `patternScored`, `classicPrizeAwarded`, `seasonCompleteFired`,
  *                 `jackpotClaimed`) into the match state. Kept here so evolve.ts stays
  *                 within the 300-line limit. Pure.
- * Depends on:     ../seasons/applyEffect, ./matchState, ./events
+ * Depends on:     ../seasons/applyEffect, ../seasons/effectState, ./matchState, ./events
  * Used by:        ./evolve
  * Spec:           docs/spec/01-game-design.md §8.1–§8.5
  */
 import { applyEffect } from '../seasons/applyEffect.js';
+import { markSeasonActivated } from '../seasons/effectState.js';
 import type { MatchState, PlayerState, RoundState } from './matchState.js';
 import type { DomainEvent } from './events.js';
 
@@ -58,9 +59,7 @@ export function onSeasonActivated(
   if (p === undefined) return state;
   const effect = state.ruleset.seasons[ev.season].effect;
   const applied = applyEffect(p.effects, effect, { markedCellsInScope: 0 });
-  const bit =
-    ev.season === 'spring' ? 1 : ev.season === 'summer' ? 2 : ev.season === 'autumn' ? 4 : 8;
-  const effects = { ...applied.state, seasonsActivated: applied.state.seasonsActivated | bit };
+  const effects = markSeasonActivated(applied.state, ev.season);
   const shieldRankMargin = effect.type === 'shield' ? effect.rankMargin : p.shieldRankMargin;
   const lastScoringDraw = ev.instantPoints > 0 ? matchDrawIndex(state) : p.lastScoringDraw;
   return {

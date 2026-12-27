@@ -10,7 +10,7 @@
  *                 never "auto" alone), a running match's badge ("LIVE", async "In progress"),
  *                 and every event line the banners and the match log show ("Round 1 over — all
  *                 40 numbers drawn", "Cut 1: 12 go on, 8 are out" …), never an internal id.
- * Depends on:     ../types, ./useLiveMatch (types), ../playback
+ * Depends on:     ../types, ../playbackTypes (types), ./liveTypes (types)
  * Used by:        ./Lobby, ./MatchScreen, ../host/*, ../playback, ../components/*, ./LiveCard,
  *                 ./WaitingRoom, ../playbackScoring, ./Interlude, ./InterludeCards, ./interludePlan,
  *                 ../quicktest/*

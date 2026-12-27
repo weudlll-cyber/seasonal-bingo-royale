@@ -8,13 +8,14 @@
  *                 Mirrors the structure of RulesetSchema in contracts/config but keeps
  *                 only what the engine needs. Both widen together: a new engine input
  *                 adds a key here and the application maps it from the contract.
- * Depends on:     ../seasons/effectCatalog (Effect union), ../draw/pool
+ * Depends on:     ../seasons/effectCatalog (Effect union), ../draw/pool, ../royale/cut (CutRule)
  * Used by:        ./matchState, ./evolve, apps/server application layer, ../index, ./commands,
  *                 ./events, ./evolveLifecycle, ./roundEnd, ./simulate, ./stagePlan
  * Spec:           docs/spec/01-game-design.md §3a, §4–§9 (§6 missed numbers)
  */
 import type { Effect } from '../seasons/effectCatalog.js';
 import type { SeasonName } from '../draw/pool.js';
+import type { CutRule } from '../royale/cut.js';
 
 export type MatchMode = 'realtime' | 'async';
 export type MarkingMode = 'auto' | 'manual';
@@ -30,11 +31,6 @@ export type RoundEnd =
   | { readonly kind: 'firstBingo'; readonly graceDraws: number }
   | { readonly kind: 'bingoQuota'; readonly quotaPercent: number }
   | { readonly kind: 'firstFullHouse' };
-
-export type CutRule =
-  | { readonly keep: 'percent'; readonly value: number; readonly minSurvivors: number }
-  | { readonly keep: 'count'; readonly value: number; readonly minSurvivors: number }
-  | { readonly keep: 'scoreThreshold'; readonly value: number; readonly minSurvivors: number };
 
 export type ScoreCarry =
   | { readonly kind: 'keep' }
