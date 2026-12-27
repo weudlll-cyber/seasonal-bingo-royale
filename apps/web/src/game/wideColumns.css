@@ -123,18 +123,16 @@
 }
 
 /* The result: the own card's column is as wide as the card. The left column holds
-   the placements list, whose widest row ("out in cut 2 · 120 pts") a scroll box's own width does not count into the track, so the share is the larger one (1.7fr, 2026-12-10).
-   The right column is never narrower than its content ("225 pts · rank #4" beside the large place):
-   the kit's fit reads the column's box, not what runs out of it (kit v0.68.0, K259). */
+   the placements list, whose widest row ("out in cut 2 · 120 pts") a scroll box's own width does not count into the track, so the share is the larger one (1.7fr, 2026-12-10). */
 .wide-grid--result {
   grid-template-columns:
     minmax(min-content, 1.7fr)
     minmax(var(--own-card-w), 1fr)
-    minmax(min-content, 1fr);
+    minmax(0, 1fr);
 }
 
 .wide-grid--result.is-cardless {
-  grid-template-columns: minmax(min-content, 1.3fr) minmax(min-content, 1.1fr);
+  grid-template-columns: minmax(min-content, 1.3fr) minmax(0, 1.1fr);
 }
 
 /* A result without an own card (a spectator, the host's console) has the rules line and the buttons

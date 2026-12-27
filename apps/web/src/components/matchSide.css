@@ -48,7 +48,6 @@
 
 .owner-status:has(> .place-big) > .owner-status-body {
   flex: 1 1 0;
-  min-width: min-content;
 }
 
 /* "107 pts" and "rank #26" never break inside. */
