@@ -130,13 +130,6 @@
   font-size: var(--sk-fit-font-size-body);
 }
 
-/* The final placement: only the list scrolls; its explanation and the buttons stay in view
-   under it. */
-.wide-grid--result > .wide-left,
-.wide-console--result > .wide-left {
-  overflow: hidden;
-}
-
 .final-list > * {
   margin-block: 0;
 }

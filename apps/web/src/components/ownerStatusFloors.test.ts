@@ -20,7 +20,14 @@ const side = readFileSync(new URL('./matchSide.css', import.meta.url), 'utf8');
 
 describe('the owner status and the standings', () => {
   it('stand the large place beside the status body', () => {
-    expect(side).toMatch(/\.owner-status:has\(> \.place-big\)\s*\{[^}]*display:\s*flex/);
+    expect(side).toMatch(
+      /\.owner-status:has\(> \.place-big\)\s*\{[^}]*grid-template-columns:\s*auto minmax\(min-content, 1fr\)/,
+    );
+  });
+
+  // The kit's fit reads a part's box, not what runs out of it (K259): the status body holds its content.
+  it('keep the status body as wide as its content', () => {
+    expect(side).toMatch(/\.owner-status-body\s*\{[^}]*min-width:\s*min-content/);
   });
 
   // The 3 rows are asked of the kit (../game/leastRows.test.tsx); no stylesheet floors them.

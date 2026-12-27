@@ -16,9 +16,11 @@
  */
 
 /* The owner's status */
+/* The status never gets narrower than its content ("225 pts · rank #4" does not wrap): the kit's fit reads a
+   box, not what runs out of it (K259), so the box holds its content. */
 .owner-status {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, 1fr);
   gap: 0.25rem;
 }
 
@@ -28,27 +30,18 @@
 
 .owner-status-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, 1fr);
   gap: 0.25rem;
-  min-width: 0;
+  min-width: min-content;
 }
 
 /* The wide screens' large place ("11th") stands beside the rest of the status, not above it: the
    status is as high as its lines (the place is about as high as the name line and the effect), so
    the standings below keep their 3 rows in a short column (owner answer of 2026-12-15). */
 .owner-status:has(> .place-big) {
-  display: flex;
-  align-items: flex-start;
+  grid-template-columns: auto minmax(min-content, 1fr);
+  align-items: start;
   column-gap: var(--sk-space-2);
-}
-
-.owner-status:has(> .place-big) > .place-big {
-  flex: none;
-}
-
-.owner-status:has(> .place-big) > .owner-status-body {
-  flex: 1 1 0;
-  min-width: min-content;
 }
 
 /* "107 pts" and "rank #26" never break inside. */
