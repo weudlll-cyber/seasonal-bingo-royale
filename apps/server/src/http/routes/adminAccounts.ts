@@ -7,12 +7,12 @@
  *                 prefix q (owner: by e-mail too, `accounts.email`, 2026-11-21). POST …/:id/role
  *                 (the Admin role needs the owner's `admins.manage`), …/lock, …/end-sessions,
  *                 …/reset-2fa (owner's `twofactor.reset`). Every change: second step within 10
- *                 minutes (./adminTechnical recentSecondStep, admin-area §7 row 10), never the
+ *                 minutes (./routeAccess recentSecondStep, admin-area §7 row 10), never the
  *                 caller's own account (409 OWN_ACCOUNT), never an owner's without being owner (403
  *                 FORBIDDEN), 404 for none; audited. Not registered in website mode: the website
  *                 decides accounts and roles (D41, D46).
  * Depends on:     fastify, zod, ../../admin/accounts, @seasonal/kit/server (SessionEnds, types),
- *                 ../../db/pool (types), ./adminTechnical (recentSecondStep), ./matches
+ *                 ../../db/pool (types), ./routeAccess (recentSecondStep), ./matches
  *                 (requirePermission)
  * Used by:        ../gameRoutes
  * Spec:           docs/concepts/admin-area.md §2, §4 (Players and accounts), §6, §7, §9 piece 8
@@ -30,8 +30,7 @@ import {
 } from '../../admin/accounts.js';
 import type { SessionEnds } from '@seasonal/kit/server';
 import type { DbPool } from '../../db/pool.js';
-import { recentSecondStep } from './adminTechnical.js';
-import { requirePermission } from './routeAccess.js';
+import { recentSecondStep, requirePermission } from './routeAccess.js';
 
 export interface AdminAccountsDeps {
   readonly pool: DbPool;

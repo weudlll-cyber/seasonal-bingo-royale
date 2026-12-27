@@ -31,7 +31,7 @@ import { verify, type TwoFactorKeys } from '../../auth/twoFactor.js';
 import { liveLimits, type LiveTechnical } from '../../config/technical.js';
 import type { DbPool } from '../../db/pool.js';
 import { registerFlatSettings } from './adminFlatSettings.js';
-import { requirePermission } from './routeAccess.js';
+import { recentSecondStep, requirePermission } from './routeAccess.js';
 
 export interface AdminTechnicalDeps {
   readonly pool: DbPool;
@@ -39,20 +39,8 @@ export interface AdminTechnicalDeps {
   readonly website: boolean;
   readonly defaults: ReturnType<LiveTechnical>;
   readonly technical: LiveTechnical;
-  // The install's secret key: the TOTP secret is sealed with it (standalone).
   // The install's keys for the step-up's code (../../auth/twoFactor).
   readonly keys: TwoFactorKeys;
-}
-
-// How long a passed second step counts for a change (admin-area §7 row 10).
-const STEP_UP_MS = 10 * 60_000;
-
-// True when the session passed its second step recently; else the 403 answer is sent.
-export function recentSecondStep(request: FastifyRequest, reply: FastifyReply): boolean {
-  const at = request.session?.secondStepAt ?? null;
-  if (at !== null && Date.now() - at < STEP_UP_MS) return true;
-  void reply.status(403).send({ code: 'STEP_UP_REQUIRED' });
-  return false;
 }
 
 // The document the Technical section writes; whoever restores a version of it (History undo)

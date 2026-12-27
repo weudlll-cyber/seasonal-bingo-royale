@@ -20,8 +20,7 @@ export interface SpeedBonusCfg {
 }
 
 export function speedBonus(cfg: SpeedBonusCfg, deltaMs: number): number {
-  if (deltaMs < 0 || deltaMs > cfg.windowMs) return 0;
-  if (cfg.windowMs <= 0) return 0;
+  if (cfg.windowMs <= 0 || deltaMs < 0 || deltaMs > cfg.windowMs) return 0;
   const factor = 1 - deltaMs / cfg.windowMs;
   return Math.round(cfg.maxBonus * factor);
 }

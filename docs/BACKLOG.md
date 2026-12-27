@@ -184,7 +184,17 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   scripts (ops), listed in #146 for review); 12-04 (not reached: e2e helper; specs run only in CI); 13-09 (not reached: e2e
   helper; specs run only in CI); 13-10 (not reached: e2e helper; specs run only in CI); 13-13 (not reached: e2e helper;
   specs run only in CI).
-- other (9): 02-25, 03-08, 03-24, 03-27, 03-28, 08-15, 12-15, 13-04, 17-15.
+- other (6 open): 03-08, 03-24, 03-27, 03-28, 12-15, 13-04.
+  Fixed on `chore/night-1226-config-ops`: 02-25 (`recentSecondStep` and its 10-minute constant moved to routeAccess.ts;
+  accounts no longer import from the Technical route; the stale comment line in adminTechnical.ts is gone); 17-15 (in part:
+  one guard in `speedBonus` (same result for every input); the per-millisecond step table stays (an analytic version risks
+  the rounding at step edges; not reached)); 08-15 (in part: the header's Depends-on line names the files labels.ts imports;
+  splitting the admin, league and host strings out of the file moves strings across areas and stays (not reached)).
+  Left: 12-15 (no finding (a note that the known K items are not in this package)); 13-04 (no finding (a note that the known
+  K items are not in this package)); 03-08 (not reached: medium; moves the view builders between layers (server `view/` and
+  `http/routes`)); 03-24 (not reached: medium; SQL ranking of a whole period, checked by integration tests only); 03-27 (not
+  reached: needs a migration (no migration tonight) or a documentation-only change); 03-28 (not reached: the counted client
+  feeds statements typed as `PoolClient`; integration tests only).
 - security (6 open): 02-23, 02-24, 11-24, 13-15, 15-14, 17-19.
   Fixed on `chore/night-1226-security`: 03-13 (the account feed reads through the kit's `guardedFetch`, `localOrigins` = the
   configured feed origin), 14-13 (the test database URL goes to the child in its environment).
