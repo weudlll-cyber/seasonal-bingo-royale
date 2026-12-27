@@ -10,16 +10,17 @@
  *                 `seasonCompleteFired` when all four seasons are now active, and
  *                 `jackpotClaimed` when a full house + Season Complete land in the same
  *                 royale round. Points are multiplied by the stage multiplier. Pure.
- * Depends on:     ../card/patterns, ../scoring/*, ../seasons/*, ../draw/pool, ./matchState,
- *                 ./events
+ * Depends on:     ../card/patterns, ../royale/jackpot, ../scoring/*, ../seasons/*, ../draw/pool,
+ *                 ./matchState, ./events
  * Used by:        ./decide, ../index, ./decideAutoMark
  * Spec:           docs/spec/01-game-design.md §8.1–§8.5
  */
 import { completedPrizeKeys } from '../card/patterns.js';
+import { jackpotValue } from '../royale/jackpot.js';
 import { scoreMark } from '../scoring/basePoints.js';
 import { scorePattern } from '../scoring/patternScoring.js';
 import { applyEffect } from '../seasons/applyEffect.js';
-import { markSeasonActivated, INITIAL_EFFECT_STATE } from '../seasons/effectState.js';
+import { markSeasonActivated, seasonBit, INITIAL_EFFECT_STATE } from '../seasons/effectState.js';
 import { onMarkInsideGrowth } from '../seasons/tickEffects.js';
 import type { EffectState } from '../seasons/effectState.js';
 import { checkSeasonComplete } from '../seasons/seasonComplete.js';
@@ -116,7 +117,7 @@ function buildActivation(
   if (ctx.state.gameType !== 'royale') return null;
   const season = seasonForCellIndex(ctx.input.cellIndex, seasonCells);
   if (season === null) return null;
-  if ((effects.seasonsActivated & bitFor(season)) !== 0) return null;
+  if ((effects.seasonsActivated & seasonBit(season)) !== 0) return null;
   const effect = ctx.state.ruleset.seasons[season].effect;
   // A harvest scores the cells already marked in its scope (01 §8.2; audit-3 G1: 0 before).
   const markedCellsInScope =
@@ -156,10 +157,6 @@ function seasonForCellIndex(
   if (seasonCells === null) return null;
   const idx = seasonCells.indexOf(cellIndex);
   return idx >= 0 ? (SEASON_NAMES[idx] ?? null) : null;
-}
-
-function bitFor(season: SeasonName): number {
-  return season === 'spring' ? 1 : season === 'summer' ? 2 : season === 'autumn' ? 4 : 8;
 }
 
 function withMarked(marks: readonly boolean[], index: number): readonly boolean[] {
@@ -270,9 +267,7 @@ function jackpotFor(
     seasonCompleteThisMark ||
     (player.seasonCompleteFired && player.seasonCompleteRound === ctx.round.roundIndex);
   if (!(fullHouseInThisRound && scInThisRound)) return null;
-  const value =
-    ctx.state.ruleset.jackpot.base +
-    ctx.state.ruleset.jackpot.growthPerRound * ctx.state.jackpot.unclaimedRounds;
+  const value = jackpotValue(ctx.state.ruleset.jackpot, ctx.state.jackpot.unclaimedRounds);
   return {
     type: 'jackpotClaimed',
     accountId: ctx.input.accountId,

@@ -12,13 +12,12 @@
  * Depends on:     socket.io-client, ./harness, ./session, ./socketKit
  * Spec:           docs/spec/03-security-architecture.md §3; docs/spec/06-realtime-architecture.md §1, §2.3
  */
-import { createHash } from 'node:crypto';
 
 import { io as connect } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
-import { signIn, type Client } from './session.js';
+import { sessionHash, signIn } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
@@ -29,11 +28,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await kit.close();
 }, SUITE_TIMEOUT_MS);
-
-function sessionHash(client: Client): Buffer {
-  const token = decodeURIComponent(client.cookie.split('=').slice(1).join('='));
-  return createHash('sha256').update(token).digest();
-}
 
 const INTENTS: readonly (readonly [string, (code: string) => unknown])[] = [
   ['match.watch', (code) => ({ code })],

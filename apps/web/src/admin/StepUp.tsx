@@ -7,17 +7,14 @@
  *                 10 minutes old, admin-area §7 row 10), the code from the authenticator app or
  *                 a recovery code, sent to POST /auth/2fa/step-up; on success the page repeats
  *                 the change it was making, on failure it says why.
- * Depends on:     react, ../game/labels, ../shell/http
+ * Depends on:     react, ../shell/http, ./failure
  * Used by:        ./AdminTechnical, ./AdminAccounts
  * Spec:           docs/concepts/admin-area.md §7, §9 pieces 7 and 8
  */
 import { useState, type ReactElement } from 'react';
 
-import { problemText } from '../game/labels.js';
-import { api, ApiError } from '../shell/http.js';
-
-const failure = (e: unknown): string =>
-  e instanceof ApiError ? problemText(e.code) : problemText('');
+import { api } from '../shell/http.js';
+import { failure } from './failure.js';
 
 // The second step again: a code from the authenticator app (or a recovery code).
 export function StepUp(props: {

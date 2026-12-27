@@ -54,6 +54,10 @@ export function shortestDrawIntervalMs(
   return Math.max(REALTIME_DRAW_INTERVAL_MS.min, landing + afterLanding);
 }
 
+// How many players a match may hold (the ruleset's own fields stay inside it; limits.ts sends it).
+// Here, not in limits.ts, which imports this file.
+export const PLAYERS = Object.freeze({ min: 2, max: 200 });
+
 // Start rules (01 §7.6): the countdown the players see before the first round, and how far
 // ahead a set start time may lie (at least a minute, at most a week; form and server alike).
 export const START_COUNTDOWN_MS = 10_000;
@@ -135,7 +139,7 @@ const RoundEndSchema = z.discriminatedUnion('kind', [
 const CutRuleSchema = z.object({
   keep: z.enum(['percent', 'count', 'scoreThreshold']),
   value: z.number().min(0),
-  minSurvivors: z.number().int().min(2).max(200),
+  minSurvivors: z.number().int().min(PLAYERS.min).max(PLAYERS.max),
 });
 
 const ScoreCarrySchema = z.discriminatedUnion('kind', [
@@ -174,8 +178,8 @@ const SeasonCompleteSchema = z.object({
 });
 
 const LobbySchema = z.object({
-  minPlayers: z.number().int().min(2).max(200),
-  maxPlayers: z.number().int().min(2).max(200),
+  minPlayers: z.number().int().min(PLAYERS.min).max(PLAYERS.max),
+  maxPlayers: z.number().int().min(PLAYERS.min).max(PLAYERS.max),
   openMsRealtime: z.number().int().min(60_000).max(86_400_000),
   openMsAsync: z.number().int().min(60_000).max(604_800_000),
   startRule: z.enum(['scheduled', 'whenFull', 'either']),

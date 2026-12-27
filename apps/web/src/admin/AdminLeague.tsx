@@ -9,7 +9,7 @@
  *                 and applies to matches whose points are awarded afterwards; below, the
  *                 corrections (./LeagueCorrections). The server checks every value and
  *                 permission; the page shows what it answered or why it refused.
- * Depends on:     react, ../game/labels, ../shell/http, ./AdminNav, ./LeagueCorrections,
+ * Depends on:     react, ../shell/http, ./failure, ./AdminNav, ./LeagueCorrections,
  *                 ./PresetEditor (Draft), ./SettingsValues, ./ValueField (types), ./useAdminLoad,
  *                 ./admin.css
  * Used by:        ./AdminArea
@@ -17,8 +17,8 @@
  */
 import { useCallback, useState, type ReactElement } from 'react';
 
-import { problemText } from '../game/labels.js';
-import { api, ApiError } from '../shell/http.js';
+import { api } from '../shell/http.js';
+import { failure } from './failure.js';
 import { AdminNav } from './AdminNav.js';
 import { LeagueCorrections, type CorrectionView } from './LeagueCorrections.js';
 import type { Draft } from './PresetEditor.js';
@@ -31,9 +31,6 @@ interface LeagueView {
   readonly fields: readonly ValueFieldView[];
   readonly corrections: readonly CorrectionView[];
 }
-
-const failure = (e: unknown): string =>
-  e instanceof ApiError ? problemText(e.code) : problemText('');
 
 export function AdminLeague(): ReactElement {
   const [message, setMessage] = useState<string | null>(null);

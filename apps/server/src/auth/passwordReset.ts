@@ -19,7 +19,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { DbPool } from '../db/pool.js';
 import type { Mailer } from './mailer.js';
 import { hashPassword, passwordProblem, type PasswordProblem } from './password.js';
-import { accountSessionIds, revokeSession } from './sessions.js';
+import { revokeAccountSessions } from './sessions.js';
 
 const hashOf = (token: string): Buffer => createHash('sha256').update(token).digest();
 
@@ -94,8 +94,7 @@ export async function completeReset(
   );
   const accountId = r.rows[0]?.account_id;
   if (accountId === undefined) return { ok: false, code: 'RESET_INVALID' };
-  // Every session of the account ends (the existing revoke, ./sessions).
-  const sessions = await accountSessionIds(pool, accountId);
-  for (const id of sessions) await revokeSession(pool, id);
+  // Every session of the account ends (./sessions).
+  const sessions = await revokeAccountSessions(pool, accountId);
   return { ok: true, accountId, sessions };
 }

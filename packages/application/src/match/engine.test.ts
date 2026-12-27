@@ -14,7 +14,7 @@
  * Depends on:     ./engine, ./fakes, @sbr/contracts, @sbr/domain, ./flow
  * Spec:           docs/spec/01-game-design.md §5–§7; docs/spec/06-realtime-architecture.md §4–§5
  */
-import { DRAW_ANIMATION_MAX_MS } from '@sbr/contracts';
+import { DRAW_ANIMATION_MAX_MS, shortestDrawIntervalMs } from '@sbr/contracts';
 import type { MissedNumbers } from '@sbr/domain';
 import { describe, expect, it } from 'vitest';
 
@@ -26,7 +26,7 @@ const setUp = fakeEngine;
 // A host draw's window closes once its ball has landed (2.2 s) and the 3 s window ran (01 §6);
 // the next draw unlocks at the default interval, 0.3 s later (D12, D13, 2026-12-08).
 const WINDOW_END_MS = DRAW_ANIMATION_MAX_MS + 3_000;
-const NEXT_DRAW_MS = WINDOW_END_MS + 300;
+const NEXT_DRAW_MS = shortestDrawIntervalMs(3_000, null);
 
 const base = {
   title: 't',
