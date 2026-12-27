@@ -4,7 +4,8 @@
  * @brief  Local accounts: register, find for login, ensure dev accounts (03 §2.1, WP-09).
  *
  * Responsibility: create an account with the `player` role (and any extra roles), look an
- *                 account up by e-mail for login, and create-or-reuse the development
+ *                 account up by e-mail for login, by display name (`accountIdByName`, also for
+ *                 the CLI's `reset-2fa`), and create-or-reuse the development
  *                 accounts behind the quick sign-in (also when several browsers sign in as
  *                 a new one at once). E-mail and display name are unique
  *                 case-insensitively; a clash is reported as one generic error so the
@@ -124,7 +125,7 @@ export async function ensureDevAccount(
   displayName: string,
   roles: readonly string[],
 ): Promise<string> {
-  const existing = await devAccountId(pool, displayName);
+  const existing = await accountIdByName(pool, displayName);
   if (existing !== undefined) return existing;
   const created = await registerAccount(pool, {
     email: `${displayName}@dev.invalid`,
@@ -136,12 +137,15 @@ export async function ensureDevAccount(
   if (created.ok) return created.id;
   // Several browsers signing in as a new dev account at once: one creates it, the others
   // find it here instead of failing.
-  const raced = await devAccountId(pool, displayName);
+  const raced = await accountIdByName(pool, displayName);
   if (raced === undefined) throw new Error(`could not create dev account ${displayName}`);
   return raced;
 }
 
-async function devAccountId(pool: DbPool, displayName: string): Promise<string | undefined> {
+export async function accountIdByName(
+  pool: DbPool,
+  displayName: string,
+): Promise<string | undefined> {
   const found = await pool.query<{ id: string }>(
     'SELECT id FROM sbr.accounts WHERE display_name_key = $1',
     [displayName],

@@ -9,10 +9,11 @@
  *                 with its audit entry (./audit) and ends the sessions it must: `setRole` (the
  *                 Admin role ends the account's sessions so the next sign-in asks for the second
  *                 step, D60), `setLocked` (suspended, sessions ended) or unlock, `resetSecondStep`
- *                 (factor and recovery codes gone, as `sbr admin reset-2fa`), `endSessions`. Ended
+ *                 (factor and recovery codes gone; also the CLI's `sbr admin reset-2fa`, with no actor
+ *                 and request id `cli`), `endSessions`. Ended
  *                 session ids are returned so the caller closes their sockets.
  * Depends on:     pg (types), ../db/pool (types), ../auth/sessions, ./audit
- * Used by:        ../http/routes/adminAccounts
+ * Used by:        ../http/routes/adminAccounts, ../cli
  * Spec:           docs/concepts/admin-area.md §2, §4 (Players and accounts), §6, §9 piece 8
  */
 import type pg from 'pg';
@@ -72,7 +73,8 @@ export async function findAccounts(
 
 export interface AccountChange {
   readonly accountId: string;
-  readonly actorAccountId: string;
+  // null: the operator's CLI (`sbr admin reset-2fa`), which has no account.
+  readonly actorAccountId: string | null;
   readonly requestId: string | null;
 }
 
