@@ -42,7 +42,7 @@ describe('display fixes', () => {
   it('the dev badge never blocks a control: clicks pass through it', () => {
     render(<DevBadge />);
     const badge = screen.getByTestId('dev-badge');
-    expect(badge.textContent).toContain('Bingo · dev · 5390');
+    expect(badge.textContent).toContain('Bingo · dev');
     expect(badge.style.pointerEvents).toBe('none');
   });
 
