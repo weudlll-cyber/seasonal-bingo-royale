@@ -23,10 +23,11 @@ interface Box {
   readonly right: number;
 }
 
-// A standings row with the list it scrolls in.
+// A standings row with the list it scrolls in; `own` is the viewer's row.
 interface RowBox extends Box {
   readonly name: string;
   readonly list: Box;
+  readonly own: boolean;
 }
 
 // What the page reports in one round trip; the checks below work it out in Node.
@@ -70,6 +71,7 @@ export async function layoutReport(
           ...rect(row),
           name: row.getAttribute('data-testid') ?? '',
           list: rect(row.closest('ol') ?? row),
+          own: row.hasAttribute('data-sk-own'),
         }));
     const ball = document.querySelector('[data-testid="current-ball"]:not(.ball--empty)');
     const side = document.querySelector('.arena-side');
@@ -118,14 +120,15 @@ function visible(r: RowBox, windowHeight: number): number {
   return s.bottom - s.top;
 }
 
-// Pairs of rows that cover each other where they are seen.
+// Pairs of rows that cover each other where they are seen, the held own row left out.
 function overlapping(rows: readonly RowBox[], windowHeight: number): string[] {
   const seen = rows
-    .map((r) => ({ name: r.name, ...seenSpan(r, windowHeight) }))
+    .map((r) => ({ name: r.name, own: r.own, ...seenSpan(r, windowHeight) }))
     .filter((r) => r.bottom - r.top > 1);
   return seen.flatMap((a, i) =>
     seen
       .slice(i + 1)
+      .filter((b) => !a.own && !b.own)
       .filter((b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
       .map((b) => `${a.name} × ${b.name}`),
   );
@@ -170,8 +173,8 @@ export function expectBoxesInWindow(report: LayoutReport, what: string): void {
   }
 }
 
-// No two standings rows cover each other where they are seen: the viewer's own row never
-// sits over another row.
+// No two standings rows cover each other where they are seen. The viewer's own row is the one
+// exception: the kit holds it at the list's edge over the rows that scroll under it (`data-sk-own`).
 export function expectRowsApartIn(report: LayoutReport, what: string): void {
   expect(report.rowsOverlapping, `${what}: standings rows that cover each other`).toEqual([]);
 }
@@ -188,9 +191,8 @@ export function expectOwnPlaceIn(report: LayoutReport, what: string): void {
   if (report.ownWhole !== null) expect(report.ownWhole, `${what}: the own row whole`).toBe(true);
 }
 
-// Checks over a fresh measurement, repeated for up to 10 s: after a resize the standings
-// move the own row into its strip a few frames later (an IntersectionObserver), and a
-// measurement taken at once saw the row below the window (CI, PR #8).
+// Checks over a fresh measurement, repeated for up to 10 s: after a resize the fit settles a few
+// frames later, and a measurement taken at once saw the row below the window (CI, PR #8).
 export async function settled(check: () => Promise<void>): Promise<void> {
   await expect(check).toPass({ timeout: 10_000, intervals: [250, 500, 1_000] });
 }
