@@ -14,12 +14,17 @@
  */
 
 /* The standings take the column's height under whatever stands above them; their rows scroll
-   inside (the kit's scroll box), the viewer's own row in sight. The panel clips nothing: a screen
-   that scrolls as a whole shows every row of its lists (kit fit). */
+   inside (the kit's scroll box), the viewer's own row in sight. The panel clips nothing. */
 .wide-col > .standings-panel {
   flex: 1 1 auto;
   min-height: 0;
   padding-inline: var(--sk-space-1);
+}
+
+/* A screen that scrolls as a whole shows every row of its lists (the kit's fit), so the panel is as
+   high as its rows and nothing lies over what stands under it. */
+[data-sk-fit='scroll'] .wide-col > .standings-panel {
+  flex: none;
 }
 
 /* The list stands in a slot that takes the column's room and holds the floor; the box inside (the
