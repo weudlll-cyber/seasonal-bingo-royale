@@ -10,12 +10,14 @@
  *                 never "auto" alone), a running match's badge ("LIVE", async "In progress"),
  *                 and every event line the banners and the match log show ("Round 1 over — all
  *                 40 numbers drawn", "Cut 1: 12 go on, 8 are out" …), never an internal id.
- * Depends on:     ../types, ../playbackTypes (types), ./liveTypes (types)
+ * Depends on:     ../account/accountText (the generic sentence), ../types, ../playbackTypes (types),
+ *                 ./liveTypes (types)
  * Used by:        ./Lobby, ./MatchScreen, ../host/*, ../playback, ../components/*, ./LiveCard,
  *                 ./WaitingRoom, ../playbackScoring, ./Interlude, ./InterludeCards, ./interludePlan,
  *                 ../quicktest/*
  * Spec:           docs/spec/01-game-design.md §3a, §5, §6, §7.3, §7.4, §8.3, §11, §13
  */
+import { GENERIC_ERROR } from '../account/accountText.js';
 import { ballLabel, secondsText as seconds, type GameType } from '../types.js';
 import type { PlaybackView } from '../playbackTypes.js';
 import type { LiveState, MatchSummary } from './liveTypes.js';
@@ -223,7 +225,7 @@ export function problemText(code: string, reason: string | null = null): string 
     TWO_FACTOR_FAILED: 'That code did not work. Try the newest code or a recovery code.',
     UNDO_REFUSED: 'This undo would leave the preset invalid or none of its kind published.',
   };
-  return texts[code] ?? 'Something went wrong — please try again.';
+  return texts[code] ?? GENERIC_ERROR;
 }
 
 /* The interlude between royale rounds (D20): titles and lines of the recap cards. */

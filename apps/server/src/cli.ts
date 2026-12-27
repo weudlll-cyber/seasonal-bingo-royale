@@ -3,7 +3,8 @@
  * @module server
  * @brief  Operator commands run inside the app image: migrate, create the first admin, check the keys.
  *
- * Responsibility: `reset-2fa --name` clears an admin's two-factor (D60). `create-super --email
+ * Responsibility: `reset-2fa --name` clears an admin's two-factor (D60) through the admin
+ *                 page's `resetSecondStep`, so it is audited. `create-super --email
  *                 --name` reads the password (no echo, else stdin), makes a super_admin+organizer
  *                 account, never prints it; standalone only, website installs refuse (D41).
  *                 `check-seed-key` opens a stored v2 sealed seed; `check-recovery-code --name`
@@ -11,7 +12,7 @@
  *                 `migrate` applies migrations as schema owner, grants the app role (the kit's, ./db/appRole);
  *                 non-zero exit blocks start. `loadcheck preflight|accounts|cleanup` serves
  *                 `sbr loadcheck` (12 §5).
- * Depends on:     ./config/env, ./config/seedKey, ./config/maintenance, ./db/pool,
+ * Depends on:     ./admin/accounts, ./config/env, ./config/seedKey, ./config/maintenance, ./db/pool,
  *                 ./db/migrator, ./db/appRole, ./auth/accounts, ./auth/password,
  *                 ./auth/sessionPlugin, ./loadcheck/accounts, ./match/runtime,
  *                 ./match/sealedSeedCheck
@@ -24,10 +25,11 @@ import { Writable } from 'node:stream';
 
 import { grantAppRole, sessionCookie } from '@seasonal/kit/server';
 
-import { registerAccount } from './auth/accounts.js';
+import { resetSecondStep } from './admin/accounts.js';
+import { accountIdByName, registerAccount } from './auth/accounts.js';
 import { passwordProblem } from './auth/password.js';
 import { SESSION_COOKIE } from './auth/sessionPlugin.js';
-import { recoveryCodeStored, resetTwoFactor } from './auth/twoFactor.js';
+import { recoveryCodeStored } from './auth/twoFactor.js';
 import { loadEnv } from './config/env.js';
 import { maintenanceFlag } from './config/maintenance.js';
 import { recoveryKeyFrom, seedKeyFrom } from './config/seedKey.js';
@@ -205,8 +207,9 @@ async function loadCheck(args: readonly string[]): Promise<number> {
 }
 
 // `reset-2fa --name <display name>`: an admin who lost the authenticator and the recovery
-// codes enrols again at the next sign-in (D60); the account's sessions end. No audit table
-// exists: the line printed here is the record (sbr's output, journal of the operator's shell).
+// codes enrols again at the next sign-in (D60); the account's sessions end. It is the admin
+// page's reset (one transaction, sessions ended, one audit entry) with no actor and the
+// request id `cli`; the line printed here repeats it for the operator's shell.
 async function resetTwoFactorCommand(args: readonly string[]): Promise<number> {
   const name = flag(args, '--name');
   if (name === null) {
@@ -215,10 +218,12 @@ async function resetTwoFactorCommand(args: readonly string[]): Promise<number> {
   }
   const pool = createPool(loadEnv().DATABASE_URL);
   try {
-    if (!(await resetTwoFactor(pool, name))) {
+    const accountId = await accountIdByName(pool, name);
+    if (accountId === undefined) {
       console.error(`No account named ${name}.`);
       return 1;
     }
+    await resetSecondStep(pool, { accountId, actorAccountId: null, requestId: 'cli' });
     console.log(
       `[sbr] ${new Date().toISOString()} two-factor sign-in reset for ${name}; it enrols again at the next sign-in.`,
     );

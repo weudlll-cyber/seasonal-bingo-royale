@@ -3,6 +3,18 @@
 The owner's decisions that are still in force, newest first. Settled ones move to `docs/archive/`. Earlier numbered decisions
 (D1 to D70) are in the specification (`docs/spec/`) and in git history.
 
+## 2026-12-26
+
+- The owner decided the 21 rows of the audit night of 2026-12-26 that waited for his word (docs/BACKLOG.md, audit section):
+  - Changed: 01-11 (the CLI's two-factor reset goes through the admin function `resetSecondStep`, so it has the same
+    transaction, session end and audit entry) and 05-06 (one sentence per account error, from one mapper; one "too many
+    tries" sentence).
+  - Kept as they are: 02-23, 02-24, 13-15, 02-06, 02-27, 03-02, 02-16, 07-09, 09-17, 01-15, 07-17, 11-02 (the owner's assets
+    stay).
+  - 08-11 stays: the seed check keeps its own design, per the owner decision of 2026-11-01.
+  - With the kit steps of the Umbau-Plan: 05-03, 05-05, 06-04, 07-07.
+  - With the GitHub ruleset and kit pipeline decision: 01-06, 01-22.
+
 ## 2026-12-25
 
 - Three admin settings are removed because their features were never built (`chore/remove-unused-settings`): the jackpot's

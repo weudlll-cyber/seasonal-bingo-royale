@@ -8,21 +8,17 @@
  *                 code to confirm, then the ten recovery codes shown once with "I have saved
  *                 them". Later sign-ins: the 6-digit code, or a recovery code instead. Wrong
  *                 answers and too many tries say so. The server decides; the page only sends.
- * Depends on:     react, ../shell/http, ../shell/session, ./formParts, ./account.css
+ * Depends on:     react, ../shell/http, ../shell/session, ./accountText, ./formParts, ./account.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/03-security-architecture.md §1
  */
 import { useEffect, useState, type ReactElement, type SyntheticEvent } from 'react';
 
-import { api, ApiError } from '../shell/http.js';
+import { api } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
+import { accountError } from './accountText.js';
 import { ACCOUNT_FORM, AccountField, FormError } from './formParts.js';
 import './account.css';
-
-const problem = (e: unknown): string =>
-  e instanceof ApiError && e.code === 'RATE_LIMITED'
-    ? 'Too many tries. Please wait a few minutes.'
-    : 'That did not match. Check the code and try again.';
 
 function Enrol({ done }: { readonly done: (codes: readonly string[]) => void }): ReactElement {
   const [qr, setQr] = useState<{ uri: string; qrSvg: string } | null>(null);
@@ -43,7 +39,7 @@ function Enrol({ done }: { readonly done: (codes: readonly string[]) => void }):
         done(r.recoveryCodes);
       })
       .catch((e: unknown) => {
-        setError(problem(e));
+        setError(accountError(e));
       });
   };
   const secret = qr === null ? '' : (new URL(qr.uri).searchParams.get('secret') ?? '');
@@ -123,7 +119,7 @@ function Verify({ onDone }: { readonly onDone: () => void }): ReactElement {
     api('/auth/2fa/verify', { method: 'POST', body })
       .then(onDone)
       .catch((e: unknown) => {
-        setError(problem(e));
+        setError(accountError(e));
       });
   };
   return (

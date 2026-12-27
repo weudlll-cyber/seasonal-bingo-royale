@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/src/auth/twoFactor.ts
  * @module server/auth
- * @brief  Admin two-factor sign-in (TOTP) of standalone installs (D60): enrol, confirm, verify, reset.
+ * @brief  Admin two-factor sign-in (TOTP) of standalone installs (D60): enrol, confirm, verify.
  *
  * Responsibility: `enrol`: a new secret, sealed with the install key bound to the account
  *                 (../match/codec). `confirm`: the first code makes the factor live and returns ten
@@ -9,10 +9,9 @@
  *                 stored, K20). `verify`: a code (never a step at or before the last used) or an
  *                 unused recovery code, stored keyed or as the old plain SHA-256 (K27: works until
  *                 used); success marks the session's second step done (sessions.last_2fa_at).
- *                 `recoveryCodeStored`: read-only. `resetTwoFactor`: removes factor and codes, ends
- *                 sessions (sbr admin reset-2fa).
- * Depends on:     qrcode, @seasonal/kit/server (TOTP, recovery codes), ../db/pool, ../match/codec,
- *                 ./sessions
+ *                 `recoveryCodeStored`: read-only. (The reset is `resetSecondStep` in
+ *                 ../admin/accounts, for the admin page and the CLI alike.)
+ * Depends on:     qrcode, @seasonal/kit/server (TOTP, recovery codes), ../db/pool, ../match/codec
  * Used by:        ../http/routes/twoFactor, ../http/routes/auth (status), ../cli
  * Spec:           docs/spec/03-security-architecture.md §1; docs/spec/04-database-design.md §3.1
  */
@@ -28,7 +27,6 @@ import QRCode from 'qrcode';
 
 import type { DbPool } from '../db/pool.js';
 import { decryptSeed, encryptSeed } from '../match/codec.js';
-import { revokeAccountSessions } from './sessions.js';
 
 const ISSUER = 'Seasonal Bingo Royale';
 
@@ -160,19 +158,4 @@ export async function recoveryCodeStored(
     [displayName, recoveryLookups(code, 'hex', recoveryKey)],
   );
   return (r.rowCount ?? 0) > 0;
-}
-
-// sbr admin reset-2fa: the factor and codes of the account gone, its sessions ended; false
-// for an unknown name.
-export async function resetTwoFactor(pool: DbPool, displayName: string): Promise<boolean> {
-  const r = await pool.query<{ id: string }>(
-    'SELECT id FROM sbr.accounts WHERE display_name_key = $1',
-    [displayName],
-  );
-  const id = r.rows[0]?.id;
-  if (id === undefined) return false;
-  await pool.query('DELETE FROM sbr.totp_factors WHERE account_id = $1', [id]);
-  await pool.query('DELETE FROM sbr.recovery_codes WHERE account_id = $1', [id]);
-  await revokeAccountSessions(pool, id);
-  return true;
 }

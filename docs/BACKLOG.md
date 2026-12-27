@@ -65,8 +65,8 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (59 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 02-16, 03-06, 03-07, 03-14, 03-23, 03-29,
-  04-01, 04-02, 04-03, 04-05, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-09, 07-11, 07-13, 09-22, 09-23,
+- copies-of-code (57 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
+  04-01, 04-02, 04-03, 04-05, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23,
   10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
   06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 01-16, 03-05, 03-09, 05-04, 15-05.
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
@@ -92,9 +92,10 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   is gone (both tests import `BUILTIN_PRIZE_CATALOGUE_ORDER`); all 187 domain tests pass); 12-03 (in part:
   `testPageScreens.spec` imports `tapCurrent` from `screenPlay` instead of its character-for-character copy; the
   `shoot`/`shot` helpers and size lists stay (they differ in folder and naming; not reached)).
-  Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 02-16 (the two copies differ
-  (3000 ms vs 0 for noAutoMark); unifying would change the auto-mark delay); 07-09 (the wording of the two lists would
-  change); 14-15 (workflow change, goes with the config/ops theme (not reached)).
+  Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 14-15 (workflow change,
+  goes with the config/ops theme (not reached)).
+  Decided 2026-12-26, kept as it is (left the list): 02-16 (the two copies differ (3000 ms vs 0 for noAutoMark); unifying
+  would change the auto-mark delay); 07-09 (the wording of the two lists would change).
   Left: 01-01 (command guard, not to be touched tonight); 01-03 (command guard, not to be touched tonight); 07-13
   (CSS/layout, waits for the kit rebuild); 10-05 (CSS/layout, waits for the kit rebuild); 03-06 (checked: the three keyed
   queues are also read for settling and clean-up (liveSteps.ts:75-90, liveViews.ts:130-133), so one shared queue is a medium
@@ -131,20 +132,21 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   reached: e2e specs; run only in CI); 12-14 (not reached: e2e acceptance fold; specs run only in CI); 13-05 (not reached:
   medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
   e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
-- dead-code (9 open): 01-15, 01-22, 01-27, 06-04, 08-06, 08-08, 11-02, 16-04, 17-07.
+- dead-code (7 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04, 17-07.
   Fixed on `chore/night-1226-dead-code`: 02-09 (`allowed` in admin.ts is gone; the routes call `requirePermission`
   directly); 02-22 (the dangling comment in profiles.ts is deleted); 16-06 (`DecideCtx` and the third parameter of `decide`
   are gone (the clock was never read); spec 02 §5.1 says so); 15-03 (`buildAwaySummary` and its barrel export are gone; the
   tests call `summaryBetween` with a small replay helper); 17-02 (the mark resolver calls `jackpotValue` instead of its own
   copy of the sum); 17-17 (the royale property test uses `accountIdArb`; `gameTypeArb` and `roundIndexArb` are in use, so
   nothing else was unused).
-  Waiting for the owner: 01-15 (needs the owner's word: whether his install is updated past D12; removing it ends the
-  one-time raise (a History entry the owner may still expect)); 01-22 (needs the owner's word: a workflow change, only safe
-  once no branch rule requires the nightly job name); 01-27 (not reached: removing the seeded rows needs a migration (none
-  tonight)); 06-04 (needs the owner's word: read-only watched cards would lose the pointer cursor); 11-02 (needs the owner's
-  word: the traced season sources and the logo are the owner's assets); 16-04 (not reached: drops four schema fields and the
-  spec text of §8 (r); stored rulesets and integration tests would need a CI run first); 17-07 (not reached: the package is
-  a vitest project and a workspace member; its stub and test go with a config change).
+  Decided 2026-12-26, kept as it is (left the list): 01-15 (whether his install is updated past D12; removing it ends the
+  one-time raise (a History entry the owner may still expect)); 11-02 (the traced season sources and the logo are the
+  owner's assets).
+  Decided 2026-12-26, still open: 01-22 (ruleset/pipeline: a workflow change, only safe once no branch rule requires the
+  nightly job name); 06-04 (kit step: read-only watched cards would lose the pointer cursor).
+  Not reached: 01-27 (removing the seeded rows needs a migration (none tonight)); 16-04 (drops four schema fields and the
+  spec text of §8 (r); stored rulesets and integration tests would need a CI run first); 17-07 (the package is a vitest
+  project and a workspace member; its stub and test go with a config change).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
 - docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,
   11-22, 11-23, 11-25, 11-26, 12-17, 14-06.
@@ -179,16 +181,17 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   (plans and the e-mail statement) is a spec change); 11-26 (needs the owner's word: spec 09 (install and layout) is a spec
   change); 12-17 (needs the owner's word: a status column for specs 13 to 15 marks which threats and work packages still
   apply).
-- duplicate-structure (20 open): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 09-17, 10-09, 10-15,
+- duplicate-structure (19 open): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 10-09, 10-15,
   11-10, 12-01, 13-08, 14-11, 15-05, 15-09, 16-02.
   Fixed on `chore/night-1226-copies`: 17-04 (`CutRule` is defined once (royale/cut.ts); the ruleset types use it and the
   `RulesetCutRule` alias is gone).
   Waiting for the owner: 01-16 (not reached tonight); 01-24 (workflow change, goes with the config/ops theme (not reached));
   03-05 (not reached tonight); 03-09 (not reached tonight); 05-04 (not reached tonight); 06-09 (not reached tonight); 07-08
-  (not reached tonight); 08-12 (not reached tonight); 09-17 (the short and the long wording would change); 10-09 (not
+  (not reached tonight); 08-12 (not reached tonight); 10-09 (not
   reached tonight); 11-10 (not reached tonight); 12-01 (not reached tonight); 13-08 (not reached tonight); 14-11 (workflow
   change, goes with the config/ops theme (not reached)); 15-05 (not reached tonight); 15-09 (not reached tonight); 16-02
   (not reached tonight).
+  Decided 2026-12-26, kept as it is (left the list): 09-17 (the short and the long wording would change).
   Left: 01-02 (command guard, not to be touched tonight); 09-14 (CSS/layout, waits for the kit rebuild); 10-15 (CSS/layout,
   waits for the kit rebuild).
 - game-does-kit-work (2): 09-10, 10-16.
@@ -226,15 +229,19 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   `http/routes`)); 03-24 (not reached: medium; SQL ranking of a whole period, checked by integration tests only); 03-27 (not
   reached: needs a migration (no migration tonight) or a documentation-only change); 03-28 (not reached: the counted client
   feeds statements typed as `PoolClient`; integration tests only).
-- security (6 open): 02-23, 02-24, 11-24, 13-15, 15-14, 17-19.
+- security (3 open): 11-24, 15-14, 17-19.
   Fixed on `chore/night-1226-security`: 03-13 (the account feed reads through the kit's `guardedFetch`, `localOrigins` = the
   configured feed origin), 14-13 (the test database URL goes to the child in its environment).
-  Waiting for the owner: 02-23 (a socket-peer check instead of the X-Forwarded-For rule would change the documented rule of
-  spec 05 and 09), 02-24 (audit first would write entries for changes that then fail), 13-15 (a random preview secret would
-  break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 is information only; 17-19 has no
+  Decided 2026-12-26, kept as it is (left the list): 02-23 (a socket-peer check instead of the X-Forwarded-For rule would change the documented rule
+  of spec 05 and 09), 02-24 (audit first would write entries for changes that then fail), 13-15 (a random preview secret
+  would break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 is information only; 17-19 has no
   finding.
-- special-cases (24 open): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-19, 03-30, 05-06, 07-07, 07-17, 07-19, 08-11,
+- special-cases (21 open): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-19, 03-30, 07-07, 07-19,
   09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 16-05, 16-08, 17-10.
+  Fixed on `chore/owner-rows-1226` (commit 3245b40): 05-06 (one `accountError` mapper for every account page, with the
+  sentences for a wrong password or name when deleting and for a second-step code that did not match; one "too many tries"
+  sentence ("a few minutes": the rules behind these pages release after 15 or 60 minutes); `deleteError` and the page's own
+  `problem` are gone; `GENERIC_ERROR` is exported once).
   Fixed on `chore/night-1226-special-cases`: 15-06 (`runner.touch(matchId)` names the "tell the screens" ping; the three
   identity `update` calls use it); 17-06 (the stagePlan header and comment now say what the code does (same reference;
   `classicEndReason` ends a classic round); the placeholder stage stays); 17-13 (`compare` in finalRanking.ts is three lines
@@ -247,10 +254,10 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   'tooShort' string round trip; the no-limits wording is kept for the server's refusal); 05-07 (`useSend` takes a `check`
   that refuses before sending, so the password mismatch is no thrown Error rewritten at render time; the sentence is the
   same).
-  Waiting for the owner: 05-06 (needs the owner's word: one wording for "too many tries" would change a player's text);
-  07-07 (needs the owner's word: making the two layout rules one may change when the cut notice appears); 07-17 (needs the
-  owner's word: names with those characters would come out differently on the result card); 08-11 (needs the owner's word:
-  the seed check's card would look like the arena's).
+  Decided 2026-12-26, still open: 07-07 (kit step; making the two layout rules one may change when the cut notice appears).
+  Decided 2026-12-26, kept as it is (left the list): 07-17 (names with those characters would come out differently on the
+  result card); 08-11 (the seed check keeps its own design, owner decision of 2026-11-01; the card would look like the
+  arena's otherwise).
   Left: 01-04 (the command guard and `.claude/settings.json` are not to be touched tonight); 07-19 (CSS/layout, waits for
   the kit rebuild); 09-12 (CSS/layout, waits for the kit rebuild); 09-13 (CSS/layout, waits for the kit rebuild); 03-12
   (checked: the unknown-kind log (once per kind) is behaviour the operator sees; dropping `known()` removes it; not taken);
@@ -312,8 +319,11 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   lines (K8 own-row-pinned cover in it); layout, not touched); 10-12 (not reached: medium; the `matchMedia` stub is written
   in 13 web test files; not taken in this pass); 16-21 (not reached: not taken in this pass (casts and seed searches in two
   domain tests)).
-- two-mechanisms (20 open): 01-06, 01-11, 02-06, 02-27, 02-32, 03-02, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18, 09-15,
+- two-mechanisms (16 open): 01-06, 02-32, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18, 09-15,
   09-24, 10-04, 10-07, 12-06, 15-08, 15-13, 16-09.
+  Fixed on `chore/owner-rows-1226` (commit 144c36d): 01-11 (`sbr admin reset-2fa` calls `resetSecondStep` with no actor and
+  the request id `cli`: the admin page's transaction, session end and audit entry; `resetTwoFactor` is gone; the integration
+  test runs the CLI and reads the audit entry).
   Fixed on `chore/night-1226-two-mechanisms`: 01-10 (one `revokeAccountSessions` in auth/sessions.ts for the admin action,
   the password reset, the website feed and the CLI reset); 01-13 (register, login and guest are marked by route config like
   the other session starters; the path set is gone); 03-04 (the Origin is checked once, in allowRequest; the unreachable
@@ -326,11 +336,12 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   14-01 (in part: the four website specs import `BASE` from `acceptance/websiteSweep`; their hooks stay as written, because
   `websiteStackHooks` makes every member a plain member (websiteIdle needs an admin, websiteLogin an unverified address),
   and the CSRF write in websiteIdle stays with it. CI runs the specs).
-  Waiting for the owner: 01-06 (a pipeline change: which scanner runs in which workflow); 01-11 (the operator's reset would
-  add an entry to the admin History); 02-06 (dropping helmet changes the set of response headers); 02-27 (dev matches would
-  become test rounds, which testers and the admin Test rounds panel see); 03-02 (taps would learn of a revoked session a few
-  seconds later); 05-03 (admin pages would reload differently, and the maintenance panel would follow a reload); 05-05 (the
+  Decided 2026-12-26, still open: 01-06 (ruleset/pipeline: a pipeline change, which scanner runs in which workflow); 05-03
+  (kit step: admin pages would reload differently, and the maintenance panel would follow a reload); 05-05 (kit step: the
   two-factor buttons would be disabled while a call runs).
+  Decided 2026-12-26, kept as it is (left the list): 02-06 (dropping helmet changes the set of response headers); 02-27
+  (dev matches would become test rounds, which testers and the admin Test rounds panel see); 03-02 (taps would learn of a
+  revoked session a few seconds later).
   Left: 03-10 (needs a migration (not reached)); 08-10 (CSS and layout); 10-04 (CSS and layout); 12-06 (a layout acceptance
   spec; waits for the kit's sweep); 07-12 (not reached: needs a browser check of the ball's animation); 15-13 (no longer
   true as stated: `LEAGUE_DEFAULTS` is built from `LEADERBOARD_DEFAULTS` and `league.test.ts` locks

@@ -8,27 +8,33 @@
  *                 recovery codes), later sign-ins ask for a code (never the same step twice) or
  *                 a recovery code (each once; stored as an HMAC under the install's recovery key,
  *                 K20, and a code stored as the plain SHA-256 of before still works once, K27);
- *                 wrong answers are limited per session; `reset-2fa`
- *                 (../src/auth/twoFactor resetTwoFactor) ends the sessions and brings the
- *                 enrolment back. A player is never asked. Its accounts are removed.
+ *                 wrong answers are limited per session; the CLI's `reset-2fa`
+ *                 (run as a process, through ../src/admin/accounts resetSecondStep) ends the
+ *                 sessions, brings the enrolment back and leaves one audit entry (no actor,
+ *                 request id `cli`). A player is never asked. Its accounts are removed.
  * Depends on:     vitest, node:crypto, @seasonal/kit/server (hotp, stepAt, base32Decode),
  *                 ../src/auth/*, ./harness
  * Spec:           docs/spec/03-security-architecture.md §1, §13
  */
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 import { base32Decode, hotp, stepAt } from '@seasonal/kit/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
-import { recoveryCodeStored, resetTwoFactor } from '../src/auth/twoFactor.js';
+import { recoveryCodeStored } from '../src/auth/twoFactor.js';
 import {
   startHarness,
   stopHarness,
   SUITE_TIMEOUT_MS,
   TEST_RECOVERY_KEY,
+  TEST_SEED_KEY,
   type Harness,
 } from './harness.js';
+
+const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 let harness: Harness;
 const made: string[] = [];
@@ -194,11 +200,40 @@ describe("recovery codes under the install's key (K20, K27), then reset-2fa", ()
       (await inject('POST', '/auth/2fa/verify', seat, { recoveryCode: unused })).statusCode,
     ).toBe(204);
   });
+});
 
-  it('enrols again after reset-2fa, which ends the sessions', async () => {
+// The operator's command, run as a process against the suite's database.
+const cli = (name: string) =>
+  spawnSync(process.execPath, ['--import', 'tsx', 'src/cli.ts', 'reset-2fa', '--name', name], {
+    cwd: SERVER_DIR,
+    env: {
+      ...process.env,
+      NODE_ENV: 'test',
+      SBR_DEV: '1',
+      DATABASE_URL: harness.container.getConnectionUri(),
+      SBR_SEED_KEY: TEST_SEED_KEY,
+      SBR_RECOVERY_KEY: TEST_RECOVERY_KEY,
+    },
+    encoding: 'utf8',
+  });
+
+describe('the CLI reset-2fa (audited like the admin page)', () => {
+  it('enrols again after it, which ends the sessions and leaves one audit entry', async () => {
     const seat = await signIn();
-    expect(await resetTwoFactor(harness.pool, 'boss')).toBe(true);
+    expect(cli('nobody').status).toBe(1);
+    expect(cli('boss').status).toBe(0);
     expect((await summary(seat)).csrfToken).toBeNull();
     expect((await summary(await signIn())).twoFactor).toBe('enrol');
-  });
+    const audit = await harness.pool.query<{
+      action: string;
+      actor_account_id: string | null;
+      request_id: string | null;
+    }>(
+      `SELECT l.action, l.actor_account_id, l.request_id FROM sbr.audit_log l
+         JOIN sbr.accounts a ON a.id::text = l.target_id WHERE a.display_name_key = 'boss'`,
+    );
+    expect(audit.rows).toEqual([
+      { action: 'account.reset2fa', actor_account_id: null, request_id: 'cli' },
+    ]);
+  }, 60_000);
 });

@@ -10,16 +10,17 @@
  *                 name); afterwards the session is gone and the page says the account was
  *                 deleted. Without a signed-in account it points to sign-in.
  * Depends on:     react, ../shell/http, ../shell/router, ../shell/session, ../game/socket,
- *                 ./formParts, ./account.css
+ *                 ./accountText, ./formParts, ./account.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/05-api-design.md §2.2; docs/spec/03-security-architecture.md §19
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { resetSocket } from '../game/socket.js';
-import { api, ApiError } from '../shell/http.js';
+import { api } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
+import { accountError } from './accountText.js';
 import { AccountField, FormError } from './formParts.js';
 import { useSignInToPlay } from './WebsiteSignIn.js';
 import './account.css';
@@ -164,7 +165,7 @@ function DeleteForm(props: {
       })
       .catch((e: unknown) => {
         setBusy(false);
-        setError(deleteError(e));
+        setError(accountError(e));
       });
   };
   return (
@@ -220,11 +221,4 @@ function ConfirmField(p: {
       onChange={p.onChange}
     />
   );
-}
-
-// The refusal as a sentence: wrong password (local mode) or name (website mode).
-function deleteError(e: unknown): string {
-  if (e instanceof ApiError && e.code === 'PASSWORD_REQUIRED') return 'That is not your password.';
-  if (e instanceof ApiError && e.code === 'NAME_REQUIRED') return 'That is not your name.';
-  return 'Something went wrong — please try again.';
 }
