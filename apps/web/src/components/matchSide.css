@@ -243,12 +243,11 @@
 }
 
 /* Dense rows (the kit's dense list: 24 px rows, 4 px apart) and the list takes the panel down
-   to its end, so no empty band stays under "More below" (owner decision of 2026-12-06). */
+   to its end, so no empty band stays under the last row (owner decision of 2026-12-06). It is the
+   kit's scroll box, which scrolls. */
 .standings-panel .rank-list {
   flex: 1 1 auto;
   align-content: start;
-  min-height: 0;
-  overflow-y: auto;
   overscroll-behavior: contain;
 }
 

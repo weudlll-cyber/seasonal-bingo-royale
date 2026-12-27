@@ -22,18 +22,13 @@
   overflow: hidden;
 }
 
-/* The list stands in a slot that takes the column's room and holds the floor; the box inside is as
-   high as its rows allow and shows a half row under "More below" (kit v0.67.1). */
+/* The list stands in a slot that takes the column's room and holds the floor; the box inside (the
+   kit's scroll box) is as high as its rows allow, a half row at its edge being normal. */
 .wide-col > .final-slot {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
-}
-
-.final-slot > .final-list {
-  min-height: 0;
-  overflow-y: auto;
 }
 
 /* A classic result's prize rows scroll inside their box only where even the fit's floor leaves too
@@ -53,5 +48,4 @@
 .wide-console--result > .wide-col > .prizes-panel:has(li:nth-child(4)) .prize-rows {
   align-content: start;
   min-width: min-content;
-  overflow-y: auto;
 }

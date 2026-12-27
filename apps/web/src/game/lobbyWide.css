@@ -104,8 +104,6 @@
   flex: 1 1 0;
   flex-direction: column;
   gap: var(--sbr-gap-section);
-  min-height: 0;
-  overflow-y: auto;
   /* The rows' visually hidden status texts are positioned: inside this box, they scroll with it
      and do not add height to the window's own area. */
   position: relative;

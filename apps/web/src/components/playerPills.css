@@ -12,12 +12,10 @@
  */
 
 /* On a desktop the open match's screens are one window high: the list takes what is left, never
-   less than one row of pills and the sign over it (the kit's least rows,
-   ./PlayerPills). */
+   less than one row of pills (the kit's least rows, ./PlayerPills). */
 :root[data-sk-view='desktop'] .waiting-players {
   flex: 1 1 0;
   align-content: flex-start;
-  overflow-y: auto;
 }
 
 /* The waiting room: header, then the body, which takes the rest and gives its panel the height. */
