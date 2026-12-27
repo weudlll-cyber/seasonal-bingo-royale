@@ -16,6 +16,8 @@
  */
 import { expect, type Page } from '@playwright/test';
 
+import { outsideHeld } from './acceptance/heldRow.js';
+
 interface Box {
   readonly top: number;
   readonly left: number;
@@ -107,29 +109,37 @@ export async function layoutReport(
   };
 }
 
-// The part of a row seen: clipped to its list and to the window.
-function seenSpan(r: RowBox, windowHeight: number): { top: number; bottom: number } {
-  return {
+// The parts of a row seen: clipped to its list and to the window, less the held own row (the
+// kit holds it over the rows under it, ./acceptance/heldRow).
+function seenSpans(r: RowBox, windowHeight: number, held: readonly Box[]): Box[] {
+  const inside = {
     top: Math.max(r.top, r.list.top, 0),
+    left: r.left,
     bottom: Math.min(r.bottom, r.list.bottom, windowHeight),
+    right: r.right,
   };
+  return inside.bottom > inside.top ? outsideHeld(inside, r.own ? [] : held) : [];
 }
 
 function visible(r: RowBox, windowHeight: number): number {
-  const s = seenSpan(r, windowHeight);
-  return s.bottom - s.top;
+  return seenSpans(r, windowHeight, []).reduce((sum, s) => sum + s.bottom - s.top, 0);
 }
 
-// Pairs of rows that cover each other where they are seen, the held own row left out.
+// Pairs of rows that cover each other where they are seen.
 function overlapping(rows: readonly RowBox[], windowHeight: number): string[] {
-  const seen = rows
-    .map((r) => ({ name: r.name, own: r.own, ...seenSpan(r, windowHeight) }))
-    .filter((r) => r.bottom - r.top > 1);
+  const held = rows.filter((r) => r.own);
+  const seen = rows.map((r) => ({
+    name: r.name,
+    spans: seenSpans(r, windowHeight, held).filter((s) => s.bottom - s.top > 1),
+  }));
   return seen.flatMap((a, i) =>
     seen
       .slice(i + 1)
-      .filter((b) => !a.own && !b.own)
-      .filter((b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
+      .filter((b) =>
+        a.spans.some((x) =>
+          b.spans.some((y) => Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1),
+        ),
+      )
       .map((b) => `${a.name} × ${b.name}`),
   );
 }
@@ -173,8 +183,8 @@ export function expectBoxesInWindow(report: LayoutReport, what: string): void {
   }
 }
 
-// No two standings rows cover each other where they are seen. The viewer's own row is the one
-// exception: the kit holds it at the list's edge over the rows that scroll under it (`data-sk-own`).
+// No two standings rows cover each other where they are seen (the held own row is an edge of the
+// visible area, ./acceptance/heldRow).
 export function expectRowsApartIn(report: LayoutReport, what: string): void {
   expect(report.rowsOverlapping, `${what}: standings rows that cover each other`).toEqual([]);
 }
