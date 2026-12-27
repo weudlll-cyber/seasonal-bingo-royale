@@ -89,7 +89,7 @@ async function renderShell(): Promise<void> {
 const frameSrc = (): string | null => screen.getByTestId('chat-frame').getAttribute('src');
 
 describe("the website's chat docked under the game in website mode (07 §6)", () => {
-  it('is in the dock from the first render, in the site frame, following the theme', async () => {
+  it('is in the dock from the first render, in the site frame, with the theme in its first address', async () => {
     serve('website');
     // As the early theme script does before the first paint.
     document.documentElement.setAttribute('data-theme', 'light');
@@ -108,11 +108,13 @@ describe("the website's chat docked under the game in website mode (07 §6)", ()
       'allow-scripts allow-same-origin allow-forms allow-popups',
     );
     expect(frame.getAttribute('referrerpolicy')).toBe('strict-origin');
+    // A switch reaches the frame as a message (the kit, v0.68.0): the same frame, the same address.
     await act(async () => {
       document.documentElement.setAttribute('data-theme', 'dark');
       await Promise.resolve();
     });
-    expect(frameSrc()).toBe('/embed/chat?room=bingo&theme=dark');
+    expect(screen.getByTestId('chat-frame')).toBe(frame);
+    expect(frameSrc()).toBe('/embed/chat?room=bingo&theme=light');
   });
 
   it('stays the same frame from the lobby to a match', async () => {
