@@ -63,7 +63,7 @@ export async function layoutReport(
       return { top: r.top, left: r.left, bottom: r.bottom, right: r.right };
     };
     const rows = (sel: string): RowBox[] =>
-      // Shown rows only: the pinned copy is in the list and hidden while the row itself shows.
+      // Shown rows only.
       [...document.querySelectorAll(sel)]
         .filter((row) => row.checkVisibility())
         .map((row) => ({
@@ -82,10 +82,8 @@ export async function layoutReport(
           return [name, el === undefined ? null : rect(el)];
         }),
       ),
-      // The pinned copy lies over a row by design (the kit's `data-sk-own-pin`), so the rows that
-      // must not cover each other are those without it.
-      rows: rows('[data-testid="standings-panel"] .rank-row:not([data-sk-own-pin])'),
-      listRows: rows('[data-testid="standings"] .rank-row:not([data-sk-own-pin])'),
+      rows: rows('[data-testid="standings-panel"] .rank-row'),
+      listRows: rows('[data-testid="standings"] .rank-row'),
       ownRows: rows('[data-testid="standings-panel"] .rank-row.is-own'),
       ball:
         ball === null

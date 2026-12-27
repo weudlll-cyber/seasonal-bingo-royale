@@ -65,7 +65,7 @@ const SCREENS = {
     'drawn numbers': '[data-testid="draw-ticker"]',
     card: '.own-cards .live-card',
     standings: '[data-testid="standings-panel"]',
-    // The row in the list, or its copy below the list while the list has it out of view.
+    // The row in the list (the kit holds it at the list's edge while it is out of view).
     'own row': '[data-testid="standings-panel"] .rank-row.is-own',
   },
   spectator: {

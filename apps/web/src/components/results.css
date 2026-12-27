@@ -66,26 +66,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-.rank-row:nth-child(odd) {
+.rank-row:nth-child(odd):not(.is-own) {
   background: var(--sk-color-surface-2);
 }
 
+/* The kit's scroll box gives the viewer's own row an opaque ground (a colour, `!important`) so rows
+   never show through it where it is held at an edge; the tint is an image over that ground. */
 .rank-row.is-own {
-  background: var(--sk-color-active-bg);
+  background-image: linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg));
   box-shadow: inset 3px 0 0 var(--sk-color-accent);
-  /* The kit's pin rule replaces box-shadow on the pinned copy; this token keeps the accent bar there. */
-  --sk-own-pin-shadow: inset 3px 0 0 var(--sk-color-accent);
   font-weight: var(--sk-font-weight-strong);
 }
 
 .rank-row.is-out {
   color: var(--sk-color-text-muted);
-}
-
-/* The pinned copy is opaque (the kit holds the page's ground under it); the own row's tint goes on
-   that ground as an image, which the kit leaves to the game. */
-.rank-row.is-own[data-sk-own-pin] {
-  background-image: linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg));
 }
 
 .rank-num {

@@ -167,7 +167,7 @@ const DESKTOPS = ['1920x950', '1280x720', '1024x600', '1278x629'].map(sizeOf);
 const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
   {
     on: /console-round|player-royale|player-classic|(?<!results-)spectator|interlude/,
-    selector: '.standings-panel .rank-list > .rank-row:not([data-sk-own-pin])',
+    selector: '.standings-panel .rank-list > .rank-row',
     least: 3,
     first: true,
     decision: 'owner decision of 2026-11-28',

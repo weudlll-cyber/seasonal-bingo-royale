@@ -8,7 +8,8 @@
  *                 (every card number too, the kit's floor, 2026-12-08), text cut by an
  *                 ancestor's overflow or an ellipsis, text or boxes beyond the window sides outside
  *                 a scrolling box, page scroll, text covering text or covered by an element. Text
- *                 wholly under the kit's pinned own row is not in sight and is left out. In
+ *                 wholly under the kit's own row, held at the edge of its list, is not in sight and
+ *                 is left out. In
  *                 the browser: `installProbe` puts their source in the page as one script (they
  *                 call each other by name, nothing from outside this file), `probe` calls it.
  * Depends on:     @playwright/test
@@ -52,12 +53,13 @@ function intersect(a: Rect, b: Rect): Rect {
   };
 }
 
-// The kit's pinned own row lies over the list's row at the edge by design and is opaque: text
-// lying wholly under it is not in sight. A part still showing is judged as before.
+// The kit holds the viewer's own row (`data-sk-own`) at the edge of its list, over the rows that
+// scroll under it, and it is opaque: text lying wholly under it is not in sight. A part still
+// showing is judged as before. A row at its own place covers only itself.
 function underPin(el: Element, r: Rect): boolean {
-  return [...document.querySelectorAll('[data-sk-own-pin]')].some((pin) => {
-    if (pin.contains(el) || !pin.checkVisibility({ visibilityProperty: true })) return false;
-    const p = pin.getBoundingClientRect();
+  return [...document.querySelectorAll('.sk-scroll-box [data-sk-own]')].some((own) => {
+    if (own.contains(el) || !own.checkVisibility({ visibilityProperty: true })) return false;
+    const p = own.getBoundingClientRect();
     const level = r.top >= p.top - 1.5 && r.bottom <= p.bottom + 1.5;
     return level && r.left >= p.left - 1 && r.right <= p.right + 1;
   });

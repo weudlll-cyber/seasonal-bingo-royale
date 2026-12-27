@@ -100,9 +100,7 @@ test('host and player share one live match', async ({ browser }) => {
         .toBe(true);
       seen.push((await currentItem(player)) ?? -1);
     }
-    await expect(player.getByTestId('standings').locator('li:not([data-sk-own-pin])')).toHaveCount(
-      6,
-    );
+    await expect(player.getByTestId('standings').locator('li')).toHaveCount(6);
     await tapOpen(player);
 
     await reconnectAndTap(host, player, code);
