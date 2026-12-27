@@ -11,14 +11,14 @@
  *                 same conditions (a fine pointer that can hover), so a column that scrolls only when it must shows a bar only when it
  *                 is used. The scrollbar keeps its gutter either way. A kit wish is collected
  *                 (the kit's docs/DELIVERY.md: one class for any scrolling box).
- *                 A pointer that cannot hover (a touch screen, a pen; owner finding of 2026-12-07:
- *                 the host console standings showed a thick bar with arrows) gets the thin bar too,
+ *                 A pointer that cannot hover (a touch screen, a pen) gets the thin bar too,
  *                 always in colour, through a zero-specificity rule the hover rules override.
+ *                 The kit's own boxes (`.sk-scroll-box`: the lists, the standings) are the kit's.
  * Used by:        ./main.tsx (import, after the kit's CSS)
- * Spec:           docs/concepts/arena-look.md "More below"
+ * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
 /* Every pointer: thin and visible; :where keeps it below the kit and the hover rules. */
-:where(.wide-col, .away-summary, [data-testid='match-log'], .rank-list) {
+:where(.wide-col, .away-summary, [data-testid='match-log']) {
   scrollbar-width: thin;
   scrollbar-color: var(--sk-color-text-muted) transparent;
 }
@@ -35,7 +35,7 @@
 }
 
 @media (forced-colors: active) {
-  :is(.wide-col, .away-summary, [data-testid='match-log'], .rank-list) {
+  :is(.wide-col, .away-summary, [data-testid='match-log']) {
     scrollbar-color: auto;
   }
 }
