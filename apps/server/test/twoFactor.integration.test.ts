@@ -7,8 +7,8 @@
  *                 sign-in enrols (QR code and link; the first code makes it live and returns ten
  *                 recovery codes), later sign-ins ask for a code (never the same step twice) or
  *                 a recovery code (each once; stored as an HMAC under the install's recovery key,
- *                 K20, and a code stored as the plain SHA-256 of before still works once, K27);
- *                 wrong answers are limited per session; the CLI's `reset-2fa`
+ *                 K20; a code stored as its plain SHA-256 is not taken, owner decision of
+ *                 2026-12-25); wrong answers are limited per session; the CLI's `reset-2fa`
  *                 (run as a process, through ../src/admin/accounts resetSecondStep) ends the
  *                 sessions, brings the enrolment back and leaves one audit entry (no actor,
  *                 request id `cli`). A player is never asked. Its accounts are removed.
@@ -156,7 +156,7 @@ describe('admin two-factor sign-in (D60)', () => {
 });
 
 // After the tests above: `recovery` holds the codes the first sign-in received.
-describe("recovery codes under the install's key (K20, K27), then reset-2fa", () => {
+describe("recovery codes under the install's key (K20), then reset-2fa", () => {
   it('stores the recovery codes keyed, never as their plain SHA-256 (K20)', async () => {
     const plain = recovery.map((c) => createHash('sha256').update(c).digest('hex'));
     const stored = await harness.pool.query<{ hash: string }>(
@@ -167,20 +167,16 @@ describe("recovery codes under the install's key (K20, K27), then reset-2fa", ()
     for (const row of stored.rows) expect(plain).not.toContain(row.hash);
   });
 
-  it('takes a code stored before the change, as its plain SHA-256, once (K27)', async () => {
-    const old = '0a1b2c3d4e';
+  it('does not take a code stored as its plain SHA-256', async () => {
+    const plain = '0a1b2c3d4e';
     await harness.pool.query(
       `INSERT INTO sbr.recovery_codes (account_id, code_hash)
          SELECT id, $1 FROM sbr.accounts WHERE display_name_key = 'boss'`,
-      [createHash('sha256').update(old).digest()],
+      [createHash('sha256').update(plain).digest()],
     );
-    const first = await signIn();
+    const seat = await signIn();
     expect(
-      (await inject('POST', '/auth/2fa/verify', first, { recoveryCode: old })).statusCode,
-    ).toBe(204);
-    const second = await signIn();
-    expect(
-      (await inject('POST', '/auth/2fa/verify', second, { recoveryCode: old })).statusCode,
+      (await inject('POST', '/auth/2fa/verify', seat, { recoveryCode: plain })).statusCode,
     ).toBe(400);
   });
 
