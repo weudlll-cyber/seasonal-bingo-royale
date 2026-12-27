@@ -6,7 +6,7 @@
  * Responsibility: POST /api/v1/dev/demo-match makes a royale of its own short rules with timed
  *                 draws at the shortest interval and timed pauses, so it runs to its final result
  *                 by itself, and starts it. Every seat is taken: the caller joins as a person and
- *                 no number is marked for them (their row is last and pinned, they are cut and
+ *                 no number is marked for them (their row is last, they are cut and
  *                 then watch four cards); dev-player-1 and 28 made-up players with names of the
  *                 longest allowed length mark by themselves. The rules force the hard cases: many
  *                 draws before the first cut and a wide Winter shield, so someone is saved; five
