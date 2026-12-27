@@ -47,11 +47,7 @@ sk_admin_database() {
     if [[ $2 == restore ]]; then
       restore_database "$3"
     else
-      split_db_url
-      mapfile -t target < <(pg_target)
-      umask 077
-      pg pg_dump -Fc "${target[@]}" >"$3.partial"
-      mv "$3.partial" "$3"
+      dump_database "$3"
     fi
   )
 }
@@ -116,8 +112,9 @@ sk_admin_stack() {
 }
 
 sk_admin_update() {
-  local env=$1 ref=${2:-} file dir="$SK_ADMIN_STATE/$1" conf="$SK_ADMIN_ETC/install.conf" backup
+  local env=$1 ref=${2:-} file dir="$SK_ADMIN_STATE/$1" conf backup
   file=$(sk_admin_env_file "$env")
+  conf=$(sk_admin_install_conf)
   [[ -n $ref ]] || die "usage: $SK_ADMIN_NAME update <git ref>"
   sk_admin_hook game_build
   sk_admin_hook game_migrations
@@ -186,7 +183,7 @@ sk_admin_rollback() {
   fi
   if [[ -f $dir/env.before ]]; then install -m 0600 "$dir/env.before" "$file"; fi
   sk_admin_set "$file" "$SK_ADMIN_IMAGE_KEY" "$image"
-  [[ -z $ref ]] || sk_admin_set "$SK_ADMIN_ETC/install.conf" "$SK_ADMIN_REF_KEY" "$ref"
+  [[ -z $ref ]] || sk_admin_set "$(sk_admin_install_conf)" "$SK_ADMIN_REF_KEY" "$ref"
   sk_admin_stack restore "$dir"
   if sk_admin_has game_after_restore; then game_after_restore "$env" "$restore"; fi
   game_compose "$env" up -d

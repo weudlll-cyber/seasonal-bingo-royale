@@ -56,6 +56,8 @@ sk_admin_cleanup() {
 
 sk_admin_app() { printf '%s' "${SK_ADMIN_APP_SERVICE:-app}"; }
 sk_admin_env_file() { printf '%s/%s.env' "$SK_ADMIN_ETC" "$1"; }
+# The settings file of the install (the image reference), beside the environments' files.
+sk_admin_install_conf() { printf '%s/install.conf' "$SK_ADMIN_ETC"; }
 sk_admin_has() { declare -F "$1" >/dev/null; }
 sk_admin_hook() { sk_admin_has "$1" || die "this game's command defines no $1 (docs/OPERATIONS.md)"; }
 
@@ -91,15 +93,15 @@ sk_admin_ready() {
 
 # Waits up to 3 minutes for the app's /readyz inside its container.
 sk_admin_wait_ready() {
-  local i tries=${SK_ADMIN_WAIT_TRIES:-90}
+  local i step=2 tries=${SK_ADMIN_WAIT_TRIES:-90}
   for ((i = 1; i <= tries; i++)); do
     if sk_admin_ready "$1"; then
-      info "  the app is ready (after ${i}x2 s)"
+      info "  the app is ready (after $((i * step)) s)"
       return 0
     fi
-    sleep 2
+    sleep "$step"
   done
-  die "the app did not become ready within $((tries * 2)) s ($SK_ADMIN_NAME logs)"
+  die "the app did not become ready within $((tries * step)) s ($SK_ADMIN_NAME logs)"
 }
 
 sk_admin_usage() {
@@ -135,7 +137,7 @@ sk_admin_status() {
   local env=$1 file last unit="$SK_ADMIN_PREFIX-backup@$1"
   file=$(sk_admin_env_file "$env")
   info "environment: $env"
-  info "image:       $(sk_admin_value "$file" "$SK_ADMIN_IMAGE_KEY") (ref $(sk_admin_value "$SK_ADMIN_ETC/install.conf" "$SK_ADMIN_REF_KEY"))"
+  info "image:       $(sk_admin_value "$file" "$SK_ADMIN_IMAGE_KEY") (ref $(sk_admin_value "$(sk_admin_install_conf)" "$SK_ADMIN_REF_KEY"))"
   game_compose "$env" ps --format 'table {{.Service}}\t{{.Status}}'
   if sk_admin_ready "$env"; then
     info "health:      ready"
@@ -189,7 +191,13 @@ sk_admin_restore() {
   done
   [[ -f $file ]] ||
     die "usage: $SK_ADMIN_NAME restore [--drill] <file> [--identity <age key file>] [--force-env]"
-  [[ $verb != restore || $SK_ADMIN_YES != 1 ]] || pass+=(--yes)
+  # The restore verb is asked here, once, in the admin's one wording (sk_admin_confirm), and the
+  # backup script is told --yes so it does not ask a second time in its own words; a drill asks
+  # nothing (it touches no live data).
+  if [[ $verb == restore ]]; then
+    sk_admin_confirm "Restore $(basename "$file") over the live $env data? Everything since that backup is lost."
+    pass+=(--yes)
+  fi
   sk_admin_script "$env" "$verb" "$file" "${pass[@]}"
 }
 

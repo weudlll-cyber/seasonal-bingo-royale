@@ -12,7 +12,8 @@
 #                 The backups stay unless --purge-backups is given: a backup cannot be made again.
 #                 Any other option stops before anything is removed. Never touches another
 #                 project, another environment, the website or Docker itself.
-# Depends on:     ./admin.sh, ./website-route.sh (sk_route_remove), docker, systemctl
+# Depends on:     ./admin.sh, ./admin-update.sh (sk_admin_prune), ./website-route.sh (sk_route_remove),
+#                 docker, systemctl
 # Source:         seasonal-bingo-royale ops/lib/uninstall.sh and ops/lib/websiteApply.sh
 #                 (`remove_route_file`) at d7d841e. Changed: an unknown option stops instead of
 #                 being ignored.
@@ -34,10 +35,9 @@ sk_admin_remove_route() {
 # What the game's last environment leaves behind.
 sk_admin_remove_game() {
   local units=${SK_ADMIN_UNIT_DIR:-/etc/systemd/system} command=${SK_ADMIN_COMMAND:-/usr/local/bin/$SK_ADMIN_NAME}
-  local image
-  for image in $(docker image ls "$SK_ADMIN_IMAGE_REPO" --format '{{.Repository}}:{{.Tag}}'); do
-    docker image rm "$image" >/dev/null 2>&1 || true
-  done
+  # The environment's settings file and state folder are gone by now, so no image is in use and
+  # the update's prune (./admin-update.sh) removes every image of the game.
+  sk_admin_prune
   rm -f "$units/$SK_ADMIN_PREFIX-backup@.service" "$units/$SK_ADMIN_PREFIX-backup@.timer" \
     "$units/$SK_ADMIN_PREFIX-backup-failed@.service" "$command"
   systemctl daemon-reload
