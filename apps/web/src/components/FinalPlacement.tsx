@@ -20,8 +20,8 @@
  *                 scrolls in a box of its own, the own row (`data-sk-own`) held at its edge while
  *                 out of view (the kit's scroll box), and the line on how
  *                 places are decided stands under it, always in view; its markup is Bingo's
- *                 own, in the frame's classes, so the kit's fit does not count the whole
- *                 list (`WidePlacement`, 2026-12-10).
+ *                 own, in the frame's classes, with 7 places as its least height
+ *                 (`WidePlacement`, D65).
  * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox, useLeastRows), ./Podium, ./RankRow, ../playbackTypes
  *                 (props), ../game/labels, ../playback, ../shell/session (useScreens), ../types,
  *                 ./results.css
@@ -87,10 +87,10 @@ const LEAST_PLACES = 7;
 
 // The wide screens: the list is Bingo's own markup in a scrolling box, in the frame's classes and
 // attributes (the same look; the sweep's floor of 7 places reads `.sk-result-first`). The kit's
-// `ResultFrame` marks its first part as a fixed part of the fit and the fit counts a fixed part
-// whole even inside a scrolling box, so 20 places could not fit and the screen scrolled at its
-// floor (kit v0.60, `fitScrolls`, 2026-12-10). Here the list only scrolls; the fit does not count
-// it, and the rule and the buttons under it keep their place (./game/wideFloors.css).
+// `ResultFrame` scrolls its placings, but their least height is the first three rows and the own
+// row (`usePlacingsFloor`) and the frame cannot be given another count; the spec asks 7 places in
+// sight (D65, owner decision of 2026-11-24), which the slot's `useLeastRows` holds, and the rule
+// and the buttons under the list keep their place (./game/wideFloors.css).
 function WidePlacement({
   rule,
   children,
