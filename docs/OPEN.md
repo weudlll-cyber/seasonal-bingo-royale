@@ -40,5 +40,8 @@ When the rebuild is released, Bingo changes:
   repository items (games-page link, open-rounds widget, embeddable call view), the first real match as the practical check.
 - Owner items: larger tap targets for names on the phone (nothing built); protect the release tags and require the CI checks
   on master (GitHub rules).
+- Audit rows that waited for the owner's word: all 21 decided on 2026-12-26 ([DECISIONS.md](DECISIONS.md)). 01-11 and 05-06
+  are fixed; 12 are kept as they are, 08-11 stays; 05-03, 05-05, 06-04 and 07-07 wait for the kit steps; 01-06 and 01-22 wait
+  for the GitHub ruleset and the kit pipeline decision.
 - Preview and review tools: the preview section of [HOW-TO-CHECK.md](HOW-TO-CHECK.md): `pnpm preview`, `pnpm preview-matches`,
   ports 4491 and 3903, sign in as 1001, 1002 or 1003. Pictures go to `C:\Users\<owner>\sbr-review\`.
