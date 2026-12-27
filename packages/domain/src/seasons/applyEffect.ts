@@ -10,7 +10,7 @@
  *                 duration; a second shield refills the charges to the effect's count
  *                 (never adds).
  * Depends on:     ./effectCatalog, ./effectState
- * Used by:        future match engine, ../index, ../match/evolveScoring, ../match/markResolver
+ * Used by:        ../index, ../match/evolveScoring, ../match/markResolver
  * Spec:           docs/spec/01-game-design.md §8.2
  */
 import type { Effect } from './effectCatalog.js';

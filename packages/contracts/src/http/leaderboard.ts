@@ -58,7 +58,8 @@ export interface LeaderboardPage {
 
 export interface LeaderboardAround {
   readonly period: LeaderboardPeriod;
-  // The caller's row and up to five rows above and below it; empty without league points.
+  // The caller's row and the rows above and below it (the Screens setting `leaderboardAround`);
+  // empty without league points.
   readonly items: readonly LeaderboardRow[];
 }
 
@@ -93,7 +94,7 @@ export interface PlayerProfile {
   readonly bestPlacement: number | null;
   readonly seasonCompletes: number;
   readonly badges: readonly ProfileBadge[];
-  // The last 10 finished matches, newest first.
+  // The latest finished matches (the Screens setting `profileRecentMatches`), newest first.
   readonly recentMatches: readonly ProfileMatch[];
   // Corrections of the player's league points (admin-area §4 "League"), newest first; left
   // out when there are none.

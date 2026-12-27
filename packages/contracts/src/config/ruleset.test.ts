@@ -3,7 +3,7 @@
  * @module contracts/config
  * @brief  Schema tests for the ruleset document: shape, defaults, cross-field rules.
  *
- * Responsibility: lock in the acceptance criteria of WP-04 — the schema accepts valid
+ * Responsibility: lock in the ruleset's acceptance criteria — the schema accepts valid
  *                 rulesets of every game type, rejects the shape mismatches of 01 §3a
  *                 (prizes-on-royale, stages-on-classic, …), and the four shipped defaults
  *                 round-trip (docs/spec/04-database-design.md §6).

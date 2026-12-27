@@ -144,8 +144,6 @@ async function awardSeasonCompletes(
   );
 }
 
-// The season period of the finish time (created on first use, older seasons closed) and
-// the all-time period.
 // The season period of `at` (created with the league table in force when first needed, older
 // seasons closed) and the all-time period; also where a correction goes (./corrections).
 export async function periodsFor(

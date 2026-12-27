@@ -1,12 +1,12 @@
 /**
  * @file   packages/domain/src/match/roundEnd.ts
  * @module domain/match
- * @brief  Round-end predicates for the five conditions in 01 §7.3.
+ * @brief  Round-end predicates for the conditions in 01 §7.3.
  *
  * Responsibility: given the current round state, decide whether the round should end
- *                 right now and why. Royale: drawCount, firstBingo (with graceDraws),
- *                 bingoQuota, firstFullHouse, and the always-present poolExhausted
- *                 upper bound. Classic: ends when every outstanding prize was awarded
+ *                 right now and why. Royale: the four conditions drawCount, firstBingo
+ *                 (with graceDraws), bingoQuota and firstFullHouse, and the always-present
+ *                 poolExhausted upper bound. Classic: ends when every outstanding prize was awarded
  *                 or the pool is exhausted (01 §3a.1).
  * Depends on:     ./lifecycleTypes, ./matchState, ./events
  * Used by:        ./decide
@@ -22,7 +22,7 @@ export function royaleEndReason(
   cond: RoundEnd,
 ): RoundEnded['reason'] | null {
   // Pool-exhausted upper bound covers every condition (01 §7.3).
-  if (round.draws.length >= round.drawSequence.length) return 'poolExhausted';
+  if (poolExhausted(round)) return 'poolExhausted';
   switch (cond.kind) {
     case 'drawCount':
       return round.draws.length >= cond.draws ? 'drawCount' : null;
@@ -37,9 +37,11 @@ export function royaleEndReason(
 
 export function classicEndReason(round: RoundState): RoundEnded['reason'] | null {
   if (round.outstandingPrizes.length === 0 && round.draws.length > 0) return 'allPrizesAwarded';
-  if (round.draws.length >= round.drawSequence.length) return 'poolExhausted';
-  return null;
+  return poolExhausted(round) ? 'poolExhausted' : null;
 }
+
+const poolExhausted = (round: RoundState): boolean =>
+  round.draws.length >= round.drawSequence.length;
 
 function firstBingoReason(round: RoundState, graceDraws: number): RoundEnded['reason'] | null {
   const entries = Object.values(round.firstToPrize);

@@ -7,7 +7,7 @@
  *                 a single mark event: base, growth bonus and the tap's speed bonus, all
  *                 multiplied by an active Summer boost (D44, 01 §8.2).
  * Depends on:     ../seasons/effectState
- * Used by:        future match engine, ../index, ../match/markResolver
+ * Used by:        ../index, ../match/markResolver
  * Spec:           docs/spec/01-game-design.md §8.1, §8.2
  */
 import type { EffectState } from '../seasons/effectState.js';

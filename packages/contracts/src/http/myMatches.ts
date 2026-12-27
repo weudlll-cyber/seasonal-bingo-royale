@@ -21,7 +21,7 @@ export interface MyMatch {
   readonly status: 'lobby' | 'running';
   // A test round (K139): the list shows the kit's TEST badge beside it.
   readonly testRound: boolean;
-  // The end of the running 10-second countdown; null before it runs.
+  // The end of the running start countdown (`START_COUNTDOWN_MS`); null before it runs.
   readonly startsAt: number | null;
   // An announced start time (01 §7.6, D16); null without one.
   readonly startAt: number | null;

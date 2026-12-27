@@ -3,9 +3,9 @@
  * @module domain
  * @brief  Public entry point of @sbr/domain. Pure game rules; no I/O, no clock.
  *
- * Responsibility: expose the WP-05 pieces — DRBG, draw sequence, card generation,
- *                 pattern detection and the seed commitment. Later WPs add scoring,
- *                 seasons, royale structure and the match state machine.
+ * Responsibility: expose the domain's pieces: DRBG, draw sequence, card generation, pattern
+ *                 detection, the seed commitment, scoring, seasons, royale structure and the
+ *                 match state machine.
  * Depends on:     ./commitment, ./draw/drbg, ./card/cardTypes,
  *                 ./card/generateCard, ./card/patterns, ./classic/classicPlacement,
  *                 ./classic/prizeCatalogue, ./draw/drawSequence, ./draw/pool, ./gameType,

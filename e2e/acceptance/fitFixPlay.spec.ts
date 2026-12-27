@@ -13,7 +13,7 @@
  *                 rules. Match stopped at the end. SBR_ACCEPTANCE=1 only, Chromium.
  * Depends on:     node:fs, node:path, @playwright/test, ../realGame, ../screens, ../devStack,
  *                 ./fitProbe, ./screenPlay
- * Spec:           docs/concepts/fit-audit.md (after the fixes); CLAUDE.md (one realtime royale)
+ * Spec:           docs/concepts/fit-audit.md (after the fixes); the kit's HANDBOOK (the played match: one realtime royale)
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
