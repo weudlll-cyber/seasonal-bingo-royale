@@ -21,10 +21,11 @@
   padding-inline: var(--sk-space-1);
 }
 
-/* A screen that scrolls as a whole shows every row of its lists (the kit's fit), so the panel is as
-   high as its rows and nothing lies over what stands under it. */
-[data-sk-fit='scroll'] .wide-col > .standings-panel {
+/* A screen that scrolls as a whole shows every row of its lists (the kit's fit): its columns are as
+   high as their content, so nothing lies over what stands under a list. */
+[data-sk-fit='scroll'] .wide-grid {
   flex: none;
+  grid-template-rows: auto;
 }
 
 /* The list stands in a slot that takes the column's room and holds the floor; the box inside (the
@@ -34,6 +35,12 @@
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
+}
+
+/* Where the screen scrolls as a whole, the slot is as high as its list (a basis of 0 would hold
+   its column at the floor). */
+[data-sk-fit='scroll'] .wide-col > .final-slot {
+  flex: none;
 }
 
 /* A classic result's prize rows scroll inside their box only where even the fit's floor leaves too
