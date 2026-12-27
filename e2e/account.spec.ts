@@ -126,6 +126,6 @@ test('too many tries for one account get the rate-limit message', async ({ page 
     await expect(page.getByTestId('sign-in-error')).toBeVisible();
   }
   await expect(page.getByTestId('sign-in-error')).toHaveText(
-    'Too many tries. Please wait a minute and try again.',
+    'Too many tries. Please wait a few minutes and try again.',
   );
 });

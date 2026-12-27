@@ -9,10 +9,13 @@
  *                 and also refuses common passwords), and a sentence for every refusal the
  *                 server gives: wrong
  *                 e-mail or password (one answer, so it never tells whether an account
- *                 exists), name or e-mail in use (one answer), weak password, too many tries,
- *                 e-mail not confirmed.
+ *                 exists), name or e-mail in use (one answer), weak password, too many tries
+ *                 (one sentence for every page), e-mail not confirmed, a wrong password or name
+ *                 when deleting, a second-step code that did not match. `accountError` is the one
+ *                 mapper of every account page; `GENERIC_ERROR` its fallback, also the game's.
  * Depends on:     @sbr/contracts (types), ../shell/http (types)
- * Used by:        ./Register, ./formParts, ./PasswordReset
+ * Used by:        ./Register, ./formParts, ./PasswordReset, ./AccountPage, ./TwoFactor,
+ *                 ../game/labels
  * Spec:           docs/spec/03-security-architecture.md §2.1, §13; docs/spec/05-api-design.md §2.1
  */
 import type { ClientLimits } from '@sbr/contracts';
@@ -63,19 +66,28 @@ function passwordText(reason: string | null, limits: ClientLimits | null): strin
   return null;
 }
 
-// The server's refusal as a sentence; `limits` (the server's) name the password lengths.
+// The sentence for a refusal no page knows.
+export const GENERIC_ERROR = 'Something went wrong — please try again.';
+
+// The server's refusal as a sentence, for every account page (sign in, register, password
+// reset, delete, second step); `limits` (the server's) name the password lengths.
 export function accountError(error: unknown, limits: ClientLimits | null = null): string {
-  if (!(error instanceof ApiError)) return 'Something went wrong — please try again.';
+  if (!(error instanceof ApiError)) return GENERIC_ERROR;
   const texts: Record<string, string> = {
     LOGIN_FAILED: 'Wrong e-mail or password.',
     REGISTRATION_FAILED:
       'This display name or e-mail cannot be used. Try another, or sign in if you already have an account.',
-    RATE_LIMITED: 'Too many tries. Please wait a minute and try again.',
+    // The longest rule behind these pages releases after an hour (register, password reset), the
+    // sign-in and second-step ones after 15 minutes (apps/server/src/auth/rateLimit.ts).
+    RATE_LIMITED: 'Too many tries. Please wait a few minutes and try again.',
     EMAIL_NOT_VERIFIED: 'Please confirm your e-mail address first (see the mail we sent you).',
     VALIDATION_FAILED: 'Please check the form.',
     RESET_INVALID: 'This link was used already or has expired. Ask for a new one.',
+    PASSWORD_REQUIRED: 'That is not your password.',
+    NAME_REQUIRED: 'That is not your name.',
+    TWO_FACTOR_FAILED: 'That did not match. Check the code and try again.',
   };
   if (error.code === 'PASSWORD_WEAK')
     return passwordText(error.reason, limits) ?? 'Please choose a stronger password.';
-  return texts[error.code] ?? 'Something went wrong — please try again.';
+  return texts[error.code] ?? GENERIC_ERROR;
 }
