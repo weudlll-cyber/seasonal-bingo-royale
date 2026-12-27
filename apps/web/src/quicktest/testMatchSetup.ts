@@ -20,7 +20,7 @@ import { useState } from 'react';
 import { INITIAL_CONTROL, type DrawControl } from '../drawControl.js';
 import { problemText } from '../game/labels.js';
 import { createBody, INITIAL } from '../host/createForm.js';
-import { api, ApiError } from '../shell/http.js';
+import { api, ApiError, SLOW_CALL_MS } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useLimits } from '../shell/session.js';
 import type { GameType } from '../types.js';
@@ -111,10 +111,14 @@ export async function createTestMatch(
   onCreated: (code: string) => void,
 ): Promise<string> {
   const body = testMatchBody(v, Date.now(), range);
-  const { code } = await api<{ code: string }>('/matches', { method: 'POST', body });
+  const { code } = await api<{ code: string }>('/matches', {
+    method: 'POST',
+    body,
+    timeoutMs: SLOW_CALL_MS,
+  });
   onCreated(code);
   const post = (path: string, data: unknown) =>
-    api(`/matches/${code}/${path}`, { method: 'POST', body: data });
+    api(`/matches/${code}/${path}`, { method: 'POST', body: data, timeoutMs: SLOW_CALL_MS });
   // The owner joins first, so the bots fill the places after them.
   if (v.playAlong) await post('join', {});
   await post('bots', { upTo: playersOf(v, range) });

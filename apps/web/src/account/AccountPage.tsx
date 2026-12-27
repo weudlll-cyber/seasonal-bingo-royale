@@ -17,7 +17,7 @@
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { resetSocket } from '../game/socket.js';
-import { api } from '../shell/http.js';
+import { api, SLOW_CALL_MS } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { accountError } from './accountText.js';
@@ -81,7 +81,7 @@ function DownloadData(): ReactElement {
   const [error, setError] = useState<string | null>(null);
   const download = (): void => {
     setError(null);
-    api<unknown>('/me/export').then(
+    api<unknown>('/me/export', { timeoutMs: SLOW_CALL_MS }).then(
       (data) => {
         const url = URL.createObjectURL(
           new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),

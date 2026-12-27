@@ -12,7 +12,7 @@
  */
 import { useState, type ReactElement } from 'react';
 
-import { api } from '../shell/http.js';
+import { api, SLOW_CALL_MS } from '../shell/http.js';
 import { navigate } from '../shell/router.js';
 
 export function DemoMatchChoice(): ReactElement {
@@ -20,7 +20,10 @@ export function DemoMatchChoice(): ReactElement {
   const start = async (): Promise<void> => {
     setState('starting');
     try {
-      const { code } = await api<{ code: string }>('/dev/demo-match', { method: 'POST' });
+      const { code } = await api<{ code: string }>('/dev/demo-match', {
+        method: 'POST',
+        timeoutMs: SLOW_CALL_MS,
+      });
       navigate({ name: 'match', code });
     } catch {
       setState('refused');
