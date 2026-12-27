@@ -97,7 +97,8 @@ function Header({ result, view }: PlaybackProps): ReactElement {
 }
 
 // One row per ticked prize: its name, then "open" or the winners and the deciding draw.
-// `least`: the prizes a place keeps in sight however tight the screen (the results' columns).
+// `least`: the prizes a place keeps in sight however tight the screen (the results' columns); a
+// round's prizes never scroll, so the fit reads all of them.
 export function PrizeList({
   result,
   view,
@@ -113,7 +114,7 @@ export function PrizeList({
         aria-label="Prizes"
         tabIndex={0}
         data-testid="prize-list"
-        {...(least === undefined ? {} : { leastRows: least })}
+        leastRows={least ?? result.tickedPrizes.length}
       >
         {result.tickedPrizes.map((key) => {
           const win = view.prizeWinners[key];

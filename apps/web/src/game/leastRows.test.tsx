@@ -56,14 +56,14 @@ describe('the lists keep their least rows by the kit', () => {
     expect(asked).toContain(1);
   });
 
-  it('asks for the prizes a place says, and for none where it says none', () => {
+  it('asks for the prizes a place says, and for all of them where it says none', () => {
     const result = { ...royaleFixture(), gameType: 'classic' as const, tickedPrizes: ['rows-1'] };
     render(<PrizeList result={result} view={playbackAt(result, 11)} least={3} />);
     expect(asked).toContain(3);
     cleanup();
     asked.length = 0;
     render(<PrizeList result={result} view={playbackAt(result, 11)} />);
-    expect(asked).toEqual([undefined]);
+    expect(asked).toEqual([1]);
   });
 
   it('asks for 3 rows of the standings', () => {
