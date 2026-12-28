@@ -8,7 +8,9 @@
  *                 a website guest) and hands it to ./kitSweep, which looks at it at the kit's
  *                 sizes and Bingo's edges and writes what it finds to
  *                 reports/logs/<tag>-kit-sweep.log. Matches aborted, no account created.
- *                 SBR_ACCEPTANCE=1, Chromium, one worker (toggles maintenance).
+ *                 SBR_ACCEPTANCE=1, Chromium, one worker (toggles maintenance). The website-mode
+ *                 match test names its steps (test.step), stops after 30 minutes, and keeps a trace
+ *                 of every context when it fails, so a hang shows where it stood.
  * Depends on:     node:fs, node:path, @playwright/test, ../realGame, ../devStack,
  *                 ../websiteStack, ./kitSweep, ./screenPlay, ./websiteSweep
  * Spec:           docs/concepts/fit-audit.md; docs/spec/01-game-design.md §13
@@ -16,7 +18,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 import { MAINTENANCE_FLAG } from '../devStack.js';
 import {
@@ -39,16 +41,32 @@ import { BASE, signInMember, sweep, webPost } from './websiteSweep.js';
 test.use({ trace: 'off' });
 test.describe.configure({ mode: 'default' });
 
-test.afterEach(async ({ browser }) => {
+// The audit makes its contexts by hand, which Playwright does not trace: each one traces itself
+// (newContext), and the traces of a test that failed are kept with the report.
+test.afterEach(async ({ browser }, testInfo) => {
+  if (testInfo.status !== testInfo.expectedStatus) {
+    for (const [i, context] of browser.contexts().entries()) {
+      const name = `trace-${String(i)}`;
+      const file = testInfo.outputPath(`${name}.zip`);
+      await context.tracing.stop({ path: file }).catch(() => undefined);
+      await testInfo.attach(name, { path: file, contentType: 'application/zip' }).catch(() => {});
+    }
+  }
   await closeContexts(browser);
 });
 
-async function newPage(browser: Browser, who: Who | null): Promise<Page> {
+async function newContext(browser: Browser): Promise<BrowserContext> {
   const context = await browser.newContext({
     bypassCSP: true,
     colorScheme: 'light',
     deviceScaleFactor: SWEEP_DPR,
   });
+  await context.tracing.start();
+  return context;
+}
+
+async function newPage(browser: Browser, who: Who | null): Promise<Page> {
+  const context = await newContext(browser);
   const page = await context.newPage();
   if (who !== null) await signIn(page, who);
   return page;
@@ -320,11 +338,7 @@ test('fit: a guest in website mode', async ({ browser }) => {
 // header's worst case is `STEPS` (./hardestData).
 
 async function memberPage(browser: Browser, stack: WebsiteStack, id: number): Promise<Page> {
-  const context = await browser.newContext({
-    bypassCSP: true,
-    colorScheme: 'light',
-    deviceScaleFactor: SWEEP_DPR,
-  });
+  const context = await newContext(browser);
   const page = await context.newPage();
   await signInMember(page, stack, id);
   return page;
@@ -415,55 +429,83 @@ async function webLobby(
 
 // A round, the interlude after it and the results, for console, player and a spectator.
 async function webRoyale(host: Page, player: Page, watcher: Page): Promise<void> {
-  await sweep(host, 'console-round');
-  await sweep(player, 'player-royale');
-  await sweep(watcher, 'spectator-4');
-  await drawUntil(host, player, '[data-testid="host-status"][data-status="finished"]');
-  await expect(player.getByTestId('interlude')).toBeVisible({ timeout: 20_000 });
-  await sweep(player, 'interlude-player');
-  await sweep(host, 'interlude-console');
-  await sweep(watcher, 'interlude-spectator');
-  await playToEnd(host, player);
-  await expect(player.getByTestId('result')).toBeVisible({ timeout: 30_000 });
-  await expect(watcher.getByTestId('result')).toBeVisible({ timeout: 30_000 });
-  await sweep(player, 'results-player');
-  await sweep(watcher, 'results-spectator');
-  await sweep(host, 'results-console');
+  await test.step('the round looks', async () => {
+    await sweep(host, 'console-round');
+    await sweep(player, 'player-royale');
+    await sweep(watcher, 'spectator-4');
+  });
+  await test.step('the royale played to its first round end', async () => {
+    await drawUntil(host, player, '[data-testid="host-status"][data-status="finished"]');
+    await expect(player.getByTestId('interlude')).toBeVisible({ timeout: 20_000 });
+  });
+  await test.step('the interlude looks', async () => {
+    await sweep(player, 'interlude-player');
+    await sweep(host, 'interlude-console');
+    await sweep(watcher, 'interlude-spectator');
+  });
+  await test.step('the royale played to its end', async () => {
+    await playToEnd(host, player);
+    await expect(player.getByTestId('result')).toBeVisible({ timeout: 30_000 });
+    await expect(watcher.getByTestId('result')).toBeVisible({ timeout: 30_000 });
+  });
+  await test.step('the results looks', async () => {
+    await sweep(player, 'results-player');
+    await sweep(watcher, 'results-spectator');
+    await sweep(host, 'results-console');
+  });
 }
 
 test('fit: every match screen in website mode (the docked layout baseline, K18)', async ({
   browser,
 }) => {
-  test.setTimeout(240 * 60_000);
-  const stack = await startWebsiteStack();
-  for (const [id, name] of MEMBERS) {
-    stack.addMember({ id, name, role: 'member', canHost: true, steps: STEPS });
-  }
+  // About three times its normal 8 to 11 minutes: a hang fails here, with the step it stood in,
+  // long before the job's 240 minutes (which kill a run without a trace of where it was).
+  test.setTimeout(30 * 60_000);
+  const stack = await test.step('start the stack', async () => {
+    const started = await startWebsiteStack();
+    for (const [id, name] of MEMBERS) {
+      started.addMember({ id, name, role: 'member', canHost: true, steps: STEPS });
+    }
+    return started;
+  });
   const host = await memberPage(browser, stack, 9101);
   const codes: string[] = [];
   try {
-    await sweep(host, 'header-lobby');
-    await kitLooks(host, 'website-header-menu', openMenu);
-    codes.push(await webMatch(host, stack, 'royale'));
+    await test.step('the header lobby look', () => sweep(host, 'header-lobby'));
+    await test.step('the menu look', () => kitLooks(host, 'website-header-menu', openMenu));
+    await test.step('create the royale', async () => {
+      codes.push(await webMatch(host, stack, 'royale'));
+    });
     const player = await memberPage(browser, stack, 9102);
-    await webLobby(host, player, stack, codes[0] ?? '');
+    await test.step('the lobby', () => webLobby(host, player, stack, codes[0] ?? ''));
     const watcher = await memberPage(browser, stack, 9103);
-    await watcher.goto(`${stack.origin}${BASE}/#/match/${codes[0] ?? ''}`);
-    await expect(watcher.getByTestId('watch-cards')).toBeVisible({ timeout: 30_000 });
-    await webRoyale(host, player, watcher);
-    codes.push(await webMatch(host, stack, 'classic'));
-    expect((await webPost(player, stack, `/matches/${codes[1] ?? ''}/join`, {})).status()).toBe(
-      204,
-    );
-    await webFillAndStart(host, stack, codes[1] ?? '', 11);
-    await player.goto(`${stack.origin}${BASE}/#/match/${codes[1] ?? ''}`);
-    await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
-    for (let i = 0; i < 3; i += 1) await drawNext(host);
-    await sweep(player, 'player-classic');
+    await test.step('the watcher', async () => {
+      await watcher.goto(`${stack.origin}${BASE}/#/match/${codes[0] ?? ''}`);
+      await expect(watcher.getByTestId('watch-cards')).toBeVisible({ timeout: 30_000 });
+    });
+    await test.step('the royale', () => webRoyale(host, player, watcher));
+    await test.step('create the classic', async () => {
+      codes.push(await webMatch(host, stack, 'classic'));
+    });
+    await test.step('the join, fill and start', async () => {
+      const joined = await webPost(player, stack, `/matches/${codes[1] ?? ''}/join`, {});
+      expect(joined.status()).toBe(204);
+      await webFillAndStart(host, stack, codes[1] ?? '', 11);
+    });
+    await test.step('the classic arena', async () => {
+      await player.goto(`${stack.origin}${BASE}/#/match/${codes[1] ?? ''}`);
+      await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
+    });
+    await test.step('the draws', async () => {
+      for (let i = 0; i < 3; i += 1) await drawNext(host);
+    });
+    await test.step('the classic look', () => sweep(player, 'player-classic'));
   } finally {
-    for (const code of codes) await webStop(host, stack, code);
-    await stack.removeAccounts();
-    await stack.close();
+    await test.step('the stops', async () => {
+      for (const code of codes) await webStop(host, stack, code);
+      await stack.removeAccounts();
+      await stack.close();
+    });
   }
 });
 
