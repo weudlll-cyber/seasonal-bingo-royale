@@ -13,6 +13,10 @@
  *                 look half a second later says the same, so a part still moving is not blamed. Each
  *                 look below is a function of its own that runs in the page (it cannot share a helper
  *                 with the others), so each carries its own small `name`.
+ *                 `fitSettled` is what a look waits for before it is taken: the kit's fit clears its marks at every
+ *                 resize and lays the screen out again (a few hundred ms on a heavy page), and a look taken in
+ *                 between reads a screen that is not yet fitted (sweeps 52165137866 and 52183758422: the result's
+ *                 `final-rule` "cut" and the game area 4 px over, which the settled screen does not show).
  * Depends on:     @playwright/test (types)
  * Used by:        ./kitSweep
  * Spec:           docs/concepts/fit-audit.md; docs/HOW-TO-CHECK.md "The sweep"
@@ -78,6 +82,26 @@ function arenaScrolls(): string[] {
     lines.push(`${name(arena)} scrolls by ${String(over)} px (box ${at}): ${low.join(' | ')}`);
   }
   return lines;
+}
+
+// Waits until the fit has marked the screen and the arena's height has stood still for half a second
+// (at most 8 s); a screen with no fitted root stands still at once.
+export async function fitSettled(page: Page): Promise<void> {
+  const state = () =>
+    page.evaluate(() => {
+      const root = document.querySelector('[data-sk-fit]');
+      return root === null
+        ? null
+        : `${String(root.scrollHeight)}/${String(root.getAttribute('data-sk-fit'))}`;
+    });
+  let last = await state();
+  let still = 0;
+  for (let i = 0; i < 80 && still < 5; i += 1) {
+    await page.waitForTimeout(100);
+    const now = await state();
+    still = now === last ? still + 1 : 0;
+    last = now;
+  }
 }
 
 const looks = [sideways, arenaScrolls] as const;

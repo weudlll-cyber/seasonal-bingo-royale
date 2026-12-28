@@ -48,7 +48,7 @@ import {
 import { REPO_ROOT } from '../devStack.js';
 import { ARENA_MOTION } from './arenaMotion.js';
 import { probe } from './fitProbe.js';
-import { hintsOf } from './sweepHints.js';
+import { fitSettled, hintsOf } from './sweepHints.js';
 import { TEXT_SIZES } from './kitSweepParts.js';
 import { SCAN, scanScreen } from './scrollScan.js';
 
@@ -262,6 +262,7 @@ export async function kitLooks(
   // (./sweepHints), which are no finding but say what a finding of this run stood on.
   const shown = async (at: Page) => {
     await open(at);
+    await fitSettled(at);
     const hints = await hintsOf(at);
     if (hints.length === 0) return;
     const notes = hints.map((h) => `HINT ${screen} ${h}`);
