@@ -37,10 +37,9 @@ that closes them; their history is in git.
   name's K177 ellipsis (screen website-results-divider-player, 1920x950 32 px): the kit's `clippedFits` does not accept an
   ellipsis at the root's edge; the owner decides: kit change or a wrapped name. The "More below" sign, the pinned own row
   and the fade of the older findings are gone with kit v0.68.0 (the own row sticks in the list's box).
-- Open on kit v0.68.0 (sweep 52165137866): the sweep sometimes reads a result at 1024x600 or 1279x663 while the kit's fit
-  is still laying it out again after the resize ("clipped fitted root" on `final-rule`, the game area 4 px over); the settled
-  screen fits (checked on the preview at both sizes, 20 samples over 4 s). The kit has no hook that says the fit has settled
-  (`css/fit.css:154-161`); reported as a kit finding in the report of PR #150.
+- Open kit finding, seen on kit v0.68.0: no hook says that the fit has settled (`css/fit.css:154-161`); the sweep waits until
+  the fitted root's height has stood still for half a second (`fitSettled` in `e2e/acceptance/sweepHints.ts`). Ask the kit for
+  a hook, then take the wait out.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 
