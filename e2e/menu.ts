@@ -9,7 +9,7 @@
  *                 opens the menu first, after a pending fold decision has landed. Unfolded the
  *                 button is hidden and this does nothing. The menu closes by itself on a new route or another sign-in.
  * Depends on:     @playwright/test
- * Used by:        ./realGame, ./account.spec, ./leaderboard.spec, ./passwordReset.spec,
+ * Used by:        ./realGame, ./acceptance/kitSweep, ./account.spec, ./leaderboard.spec, ./passwordReset.spec,
  *                 ./chatEmbed.spec, ./hostNav.spec, ops/test/realSite.spec (mounted read-only in the
  *                 rehearsal's browser container as /e2e/menu.ts)
  * Spec:           docs/concepts/fit-audit.md §5 item 7

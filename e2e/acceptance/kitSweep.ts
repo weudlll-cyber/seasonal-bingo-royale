@@ -26,7 +26,8 @@
  *                 "contrast" for a colour fix; Bingo's own rules ride on axe). With
  *                 SBR_SCAN=1 a screen is only scanned for boxes that scroll (./scrollScan).
  * Depends on:     node:fs, node:path, @axe-core/playwright, @playwright/test,
- *                 @seasonal/kit/testing, ../devStack, ./fitProbe, ./scrollScan, ./sweepHints
+ *                 @seasonal/kit/testing, ../devStack, ../menu, ./fitProbe, ./scrollScan,
+ *                 ./sweepHints
  * Used by:        ./fitAudit.spec (the log's start and end too), ./websiteSweep
  * Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
  */
@@ -46,6 +47,7 @@ import {
 } from '@seasonal/kit/testing';
 
 import { REPO_ROOT } from '../devStack.js';
+import { openMenu as openFoldedMenu } from '../menu.js';
 import { ARENA_MOTION } from './arenaMotion.js';
 import { probe } from './fitProbe.js';
 import { hintsOf } from './sweepHints.js';
@@ -237,12 +239,11 @@ const toTop = (page: Page) =>
     for (const area of document.querySelectorAll('.sk-docked-main')) area.scrollTop = 0;
   });
 
-// Where the header is folded, its menu opened; else the page from the top.
+// Where the header is folded, its menu opened (after the bar's own fold decision has landed: a
+// click on a button about to disappear waited as long as the test ran); else the page from the top.
 export async function openMenu(page: Page): Promise<void> {
   await toTop(page);
-  const button = page.getByRole('button', { name: 'Menu', exact: true });
-  if (!(await button.isVisible())) return;
-  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await openFoldedMenu(page);
 }
 
 export async function kitLooks(
