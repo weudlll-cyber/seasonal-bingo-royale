@@ -36,7 +36,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#03d080522af286a214acb8fa73c2f54f283ae7e0",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#92c74ede768fc92e83a8ad38f87926b2e788f8a3",
     "@testcontainers/postgresql": "12.2.3",
     "@types/nodemailer": "8.0.2",
     "@types/pg": "8.23.1",
