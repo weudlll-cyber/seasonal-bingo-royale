@@ -71,10 +71,12 @@
 }
 
 /* The kit's scroll box gives the viewer's own row an opaque ground (a colour, `!important`) so rows
-   never show through it where it is held at an edge; the tint is an image over that ground. */
+   never show through it where it is held at an edge; the tint is an image over that ground. The bar is
+   the kit's `--sk-own-shadow` (K292): the kit composes it with the row's held plate in one `box-shadow`,
+   so a `box-shadow` of ours here would be replaced. */
 .rank-row.is-own {
   background-image: linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg));
-  box-shadow: inset 3px 0 0 var(--sk-color-accent);
+  --sk-own-shadow: inset 3px 0 0 var(--sk-color-accent);
   font-weight: var(--sk-font-weight-strong);
 }
 
