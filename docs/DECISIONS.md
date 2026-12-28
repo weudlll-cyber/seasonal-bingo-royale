@@ -5,6 +5,10 @@ The owner's decisions that are still in force, newest first. Settled ones move t
 
 ## 2026-12-28
 
+- Owner decision of 2026-12-28 (all games), the final result lists every place: the list scrolls in the kit's `ResultFrame` box
+  with the own row held, so no place is left out. The admin setting `finalPlacementRows` ("Screens and texts", default 20) is
+  removed. A stored screens document that still holds the key keeps loading (`screenSettingsOf` leaves retired keys out, test in
+  `packages/contracts/src/config/screens.test.ts`).
 - Owner decision of 2026-12-28 (all games), tap targets: inside dense lists they stay at the kit dense list's 24 px; single
   buttons outside lists keep `--sk-hit-target` (44 px). No game adds its own pixel rule for it. The owner item "larger tap
   targets for names on the phone" (decision of 2026-12-22) closes with it; the 24 px name buttons stay.

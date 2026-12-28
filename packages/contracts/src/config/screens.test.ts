@@ -25,6 +25,16 @@ describe('the screen values (admin-area §8 (i))', () => {
     expect(screenSettingsOf({ standingsRows: 2 })).toEqual(SCREEN_DEFAULTS);
   });
 
+  // The final result lists every place (owner decision of 2026-12-28): its row count is gone, and a
+  // stored document that still holds it keeps its other values.
+  it('still read a stored document that holds the retired final placement rows', () => {
+    const old = { standingsRows: 30, finalPlacementRows: 40 };
+    expect(screenSettingsOf(old)).toEqual({ ...SCREEN_DEFAULTS, standingsRows: 30 });
+    expect(SCREEN_DEFAULTS).not.toHaveProperty('finalPlacementRows');
+    expect(SCREEN_CATALOGUE).not.toHaveProperty('finalPlacementRows');
+    expect(CLIENT_SCREEN_KEYS).not.toContain('finalPlacementRows');
+  });
+
   it('send the client only its own values', () => {
     expect(Object.keys(clientScreensOf(SCREEN_DEFAULTS)).sort()).toEqual(
       [...CLIENT_SCREEN_KEYS].sort(),

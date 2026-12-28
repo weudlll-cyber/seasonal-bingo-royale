@@ -3,8 +3,9 @@
  * @module web
  * @brief  The final placement: one list of ranked rows, a small medal before the first three.
  *
- * Responsibility: every place as a plain row with a thin divider between rows (top 20 unless
- *                 changed in "Screens and texts", plus the owner's row; owner decision of
+ * Responsibility: every place as a plain row with a thin divider between rows (all of them, the
+ *                 list scrolling with the own row held: owner decision of 2026-12-28; the
+ *                 setting of how many rows is gone; owner decision of
  *                 2026-12-06, evening: no frame, no coloured bars, no repeated "You finished"
  *                 line: the place stands big in the player's own status); places 1-3 wear a small
  *                 glossy gold, silver or bronze medal before the name. Royale shows points and
@@ -23,7 +24,7 @@
  *                 first three rows and the own row (owner decision of 2026-12-28, which
  *                 replaced D65's 7 places).
  * Depends on:     react, @seasonal/kit/react (ResultFrame), ./Podium, ./RankRow, ../playbackTypes
- *                 (props), ../game/labels, ../playback, ../shell/session (useScreens), ../types,
+ *                 (props), ../game/labels, ../playback, ../types,
  *                 ./results.css
  * Used by:        ./Playback, ../game/ArenaNotice, ../game/WideArena, ../host/HostConsole,
  *                 ../host/WideConsole
@@ -37,7 +38,6 @@ import { GroupLabel, noteFloor, RankRow, type ProfileHref } from './RankRow.js';
 import { prizeName } from '../game/labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult, Season } from '../types.js';
-import { useScreens } from '../shell/session.js';
 import './results.css';
 
 type Placed = QuickTestResult['players'][number];
@@ -54,10 +54,9 @@ export function FinalPlacement({
   // The wide list alone: its caller puts the rules line (`PlacementRule`) elsewhere.
   readonly ruleApart?: boolean;
 }): ReactElement {
-  const rows = useScreens().finalPlacementRows;
   const byId = new Map(view.standings.map((p) => [p.accountId, p]));
-  const sorted = [...result.players].sort((a, b) => a.place - b.place);
-  const shown = sorted.filter((p, i) => p.place <= 3 || i < rows || p.isOwner);
+  // Every place, in order: the kit's box scrolls and holds the own row (owner decision of 2026-12-28).
+  const shown = [...result.players].sort((a, b) => a.place - b.place);
   const row = (p: Placed) => ({
     ...rowFacts(result, view, byId.get(p.accountId), p),
     href: profileHref?.(p.accountId) ?? null,
@@ -77,7 +76,7 @@ export function FinalPlacement({
         lines={wide ? undefined : rule}
         placings={placings}
         // Not fitted (a panel keeps its height), so the signature only names the placings.
-        signature={sorted.map((p) => `${p.accountId}:${String(p.place)}`).join(' ')}
+        signature={shown.map((p) => `${p.accountId}:${String(p.place)}`).join(' ')}
       />
       {wide && !ruleApart ? rule : null}
     </>
