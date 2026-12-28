@@ -35,12 +35,6 @@ that closes them; their history is in git.
   name's K177 ellipsis (screen website-results-divider-player, 1920x950 32 px): the kit's `clippedFits` does not accept an
   ellipsis at the root's edge; the owner decides: kit change or a wrapped name. The "More below" sign, the pinned own row
   and the fade of the older findings are gone with kit v0.68.0 (the own row sticks in the list's box).
-- Open until the kit's re-pin (K281): on kit v0.68.0 a test had no signal that the fit had settled after a viewport change
-  (`css/fit.css:150-153` sets `data-sk-fit-scale` at the first fit only; `src/testing/screens.ts:67` waits for motion only), so
-  a look taken while the kit refits showed "clipped fitted root … cuts final-rule" and "game area scrolls by 4 px" on
-  website-results-player 1279x663 16 px, standalone-results-player 1024x600 16 px and website-results-divider-player
-  1024x600 16 px (sweeps 52165137866, 52183758422). K281 (`data-sk-fit-pending`, waited for by the kit's `motionEnded`) closes
-  it; the sweep waits for nothing of its own. The row leaves with the re-pin.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 
