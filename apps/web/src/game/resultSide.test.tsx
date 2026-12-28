@@ -91,12 +91,4 @@ describe('the wide result of a player', () => {
     expect(column('final-rule')).toBe(column('result'));
     expect(column('end-actions')?.classList.contains('wide-right')).toBe(true);
   });
-
-  // The floor of 7 places is the slot's (./wideFloors.css): a least height on the box itself held it
-  // over the kit's fit, which reads the list at its least rows.
-  it('stands the scrolling list in a slot of its own', async () => {
-    await showResult(true);
-    const list = screen.getByTestId('result').closest('.final-list');
-    expect(list?.parentElement?.className).toBe('final-slot');
-  });
 });

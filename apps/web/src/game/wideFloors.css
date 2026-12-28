@@ -4,8 +4,9 @@
  * @brief  What the wide screens' lists keep in sight, however tight the screen.
  *
  * Responsibility: how the wide screens' scrolling lists take their room. Their row floors are the
- *                 kit's least rows (kit v0.65.0): 3 of the standings (../components/Standings), 7
- *                 of a result's places (../components/FinalPlacement), the prizes of a classic
+ *                 kit's least rows (kit v0.65.0): 3 of the standings (../components/Standings), the
+ *                 kit's own floor of a result's places, the first three and the own row
+ *                 (../components/FinalPlacement), the prizes of a classic
  *                 result (../components/Playback). The fit counts them: a column shrinks the screen
  *                 before it hides a row of a floor, and never grows it over one.
  * Depends on:     ./wideBase.css (the columns), the kit's fit
@@ -28,18 +29,26 @@
   grid-template-rows: auto;
 }
 
-/* The list stands in a slot that takes the column's room and holds the floor; the box inside (the
-   kit's scroll box) is as high as its rows allow, a half row at its edge being normal. */
-.wide-col > .final-slot {
+/* The final placement's frame (the kit's) takes the column's room; its list (the kit's scroll box,
+   whose least height is the kit's floor) is as high as its rows allow, a half row at its edge
+   being normal. */
+.wide-col > .sk-result {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
+  margin-block: 0;
 }
 
-/* Where the screen scrolls as a whole, the slot is as high as its list (a basis of 0 would hold
+.wide-col > .sk-result > .sk-result-first {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* Where the screen scrolls as a whole, the frame is as high as its list (a basis of 0 would hold
    its column at the floor). */
-[data-sk-fit='scroll'] .wide-col > .final-slot {
+[data-sk-fit='scroll'] .wide-col > .sk-result {
   flex: none;
 }
 

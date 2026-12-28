@@ -151,7 +151,7 @@ describe('what the fit of a wide page counts', () => {
     for (const page of [<MatchScreen code="MATCH1" />, <HostConsole code="MATCH1" />]) {
       serveMatch(matchSummary({ status: 'finished', youHost: true }), royaleFixture());
       await show(page);
-      const list = screen.getByRole('region', { name: 'Final placement' });
+      const list = screen.getByTestId('result');
       expect(list.closest('.wide-col')?.hasAttribute('data-sk-fit-fixed')).toBe(true);
       cleanup();
     }

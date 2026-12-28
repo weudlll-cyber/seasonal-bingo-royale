@@ -168,7 +168,7 @@ function diagnose(target: Page | Frame): Promise<string> {
     const kids = Array.from(main?.children ?? [], (el) =>
       String(Math.round(el.getBoundingClientRect().height)),
     );
-    const parts = ['.interlude', '.wide-grid', '.wide-col', '.watch-grid', '.final-list'].map(
+    const parts = ['.interlude', '.wide-grid', '.wide-col', '.watch-grid', '.sk-result-places'].map(
       (sel) => `${sel}=${String(document.querySelectorAll(sel).length)}`,
     );
     return [

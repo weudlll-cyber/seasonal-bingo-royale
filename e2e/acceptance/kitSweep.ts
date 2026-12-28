@@ -13,8 +13,8 @@
  *                 (./fitProbe), and on a match screen or a lobby in a desktop window at 16 px that
  *                 neither the page nor the game area scrolls (K127). The owner's floors: the
  *                 standings' first 3 whole, the spectator's four cards whole at every size
- *                 (owner decision of 2026-12-16), the docked result at least 7 places at 1280×720 (K116), where the log
- *                 also says whether the "Out of the match" divider fell within them. The screen
+ *                 (owner decision of 2026-12-16), the docked result's first 3 places and the own row
+ *                 at 1280×720 (K116; owner decision of 2026-12-28). The screen
  *                 keeps its state (only scrolled to the top); the interlude screens are looked at
  *                 as they are (the kit's axe waits out a fade, v0.47.0). Findings go to reports/logs/<tag>-kit-sweep.log, one a
  *                 line, so one run sees every screen; a look that shows a sideways scroll, a scrolling
@@ -94,14 +94,14 @@ export function resetSweepLog(): void {
   writeFileSync(LOG, '');
 }
 
-// What the run found: every line of the log that is not a "SEEN", "DIVIDER" or "HINT" note. The sweep
+// What the run found: every line of the log that is not a "SEEN" or "HINT" note. The sweep
 // collects its findings instead of throwing, so one run sees every screen; the last test of the
 // audit fails on them (the nightly workflow goes red, .github/workflows/sweep.yml).
 export function sweepFindings(): string[] {
   if (!existsSync(LOG)) return [];
   return readFileSync(LOG, 'utf8')
     .split('\n')
-    .filter((line) => line !== '' && !/^(SEEN|DIVIDER|HINT) /.test(line));
+    .filter((line) => line !== '' && !/^(SEEN|HINT) /.test(line));
 }
 
 // The screens meant to fit (K127): every match screen; the lobby scrolls as a page (owner decision
@@ -194,13 +194,14 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
   {
     on: /^website-results-/,
     selector: '.sk-result .rank-row',
-    least: 7,
-    // The first 7 places, counted after the result's own scroller has brought them into view
-    // (kit v0.50.1, K138): a game's floor above the kit's 3. The kit's own check of the first 3
-    // places (K138, a panel result too since v0.52.1) runs at every size and font on any screen
-    // with a `first` floor, so this one declaration brings it to the result screens.
+    least: 3,
+    // The kit's own floor of a result (the first 3 places and the own row, owner decision of
+    // 2026-12-28), counted after the result's own scroller has brought them into view (kit v0.50.1,
+    // K138). The kit's check of the first 3 places (a panel result too since v0.52.1) runs at every
+    // size and font on any screen with a `first` floor, so this one declaration brings it to the
+    // result screens.
     first: true,
-    decision: 'owner decision of 2026-11-24',
+    decision: 'owner decision of 2026-12-28',
     sizes: [sizeOf('1280x720')],
   },
 ];
@@ -214,24 +215,6 @@ const floorsOf = (screen: string): VisibleFloor[] =>
     const seen = sizes.filter(walked);
     return seen.length === 0 || FONTS?.includes(16) === false ? [] : [{ ...floor, sizes: seen }];
   });
-
-// The 7 places' hard case is a result whose "Out of the match" divider stands within them;
-// answers whether this one does. The match's seed is the server's, so the log says which case
-// each result screen showed.
-export async function dividerWithinFloor(page: Page, screen: string): Promise<boolean> {
-  const before = await page.evaluate(() => {
-    const parts = [...document.querySelectorAll('.sk-result :is(.rank-row, .rank-divider)')];
-    return parts.findIndex((part) => part.classList.contains('rank-divider'));
-  });
-  const within = before > 0 && before < 7;
-  const place = before < 0 ? 'no divider' : `divider after place ${String(before)}`;
-  mkdirSync(path.dirname(LOG), { recursive: true });
-  appendFileSync(
-    LOG,
-    `DIVIDER ${screen}: ${place} (${within ? 'within' : 'NOT within'} the first 7)\n`,
-  );
-  return within;
-}
 
 const toTop = (page: Page) =>
   page.evaluate(() => {
@@ -272,7 +255,6 @@ export async function kitLooks(
   };
   try {
     const floors = floorsOf(screen);
-    if (screen.startsWith('website-results-')) await dividerWithinFloor(page, screen);
     const named = {
       name: screen,
       open: shown,

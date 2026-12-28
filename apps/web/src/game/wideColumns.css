@@ -80,8 +80,8 @@
 .wide-col .interlude--compact,
 .wide-col .interlude-cards,
 .wide-col .interlude--compact .rank-list,
-.wide-col .final-list .sk-result[data-sk-reveal='none'] .sk-result-first,
-.wide-col .final-list .rank-list {
+.wide-col > .sk-result[data-sk-reveal='none'] .sk-result-first,
+.wide-col > .sk-result .rank-list {
   grid-template-columns: minmax(min-content, 1fr);
 }
 

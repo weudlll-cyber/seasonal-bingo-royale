@@ -33,8 +33,7 @@ Open:
 - Open work that matters next: [BACKLOG.md](BACKLOG.md) part one: the kit findings of the sweeps, the work packages WP-09 to
   WP-15 and WP-27 remainders, WP-16 to WP-26 and WP-28 to WP-30 not started, the load measurement on the VPS, the website
   repository items (games-page link, open-rounds widget, embeddable call view), the first real match as the practical check.
-- Owner items: larger tap targets for names on the phone (nothing built); protect the release tags and require the CI checks
-  on master (GitHub rules).
+- Owner items: protect the release tags and require the CI checks on master (GitHub rules).
 - Audit rows that waited for the owner's word: all 21 decided on 2026-12-26 ([DECISIONS.md](DECISIONS.md)). 01-11 and 05-06
   are fixed; the 12 kept rows and 08-11 are off the open lists; 05-03, 05-05, 06-04 and 07-07 wait for the kit steps; 01-06 and 01-22 wait
   for the GitHub ruleset and the kit pipeline decision.

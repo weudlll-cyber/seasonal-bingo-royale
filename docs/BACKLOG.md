@@ -26,8 +26,6 @@ that closes them; their history is in git.
   `ops/lib/db-roles.sql`, the security scan blocking before the first production (K113), a fixed seed for the browser journeys
   through real matches (K125; needs the owner's word).
 - "Verify this match" recomputed in the player's own browser: later.
-- Larger tap targets for names on the phone (owner decision of 2026-12-22): the name buttons and links of the standings and
-  result rows are 24 px high; not a fault for this release, nothing built.
 
 ### Findings of the fit and the played match
 

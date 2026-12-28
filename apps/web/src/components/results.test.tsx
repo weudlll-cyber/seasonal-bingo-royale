@@ -53,7 +53,7 @@ describe('ranked rows', () => {
     const result = royaleFixture();
     const view = playbackAt(result, result.events.length);
     render(<FinalPlacement result={result} view={view} wide />);
-    expect(document.querySelectorAll('.final-list [data-sk-own]')).toHaveLength(1);
+    expect(document.querySelectorAll('.sk-result-places [data-sk-own]')).toHaveLength(1);
   });
 
   it('lists every place as a row, a medal before places 1–3, no repeated own-place line', () => {

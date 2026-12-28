@@ -34,7 +34,7 @@ import {
 } from '../realGame.js';
 import { startWebsiteStack, type WebsiteStack } from '../websiteStack.js';
 import { MEMBERS, STEPS, TITLES } from './hardestData.js';
-import { dividerWithinFloor, kitLooks, openMenu, SWEEP_DPR, sweepFindings } from './kitSweep.js';
+import { kitLooks, openMenu, SWEEP_DPR, sweepFindings } from './kitSweep.js';
 import { tapCurrent } from './screenPlay.js';
 import { BASE, signInMember, sweep, webPost } from './websiteSweep.js';
 
@@ -506,59 +506,6 @@ test('fit: every match screen in website mode (the docked layout baseline, K18)'
       await stack.removeAccounts();
       await stack.close();
     });
-  }
-});
-
-// One short royale of 16 players that plays itself to the end, the player taking part; true when
-// its result puts the "Out of the match" divider within the first 7 places.
-async function royaleToResult(host: Page, player: Page, stack: WebsiteStack): Promise<boolean> {
-  const created = await webPost(host, stack, '/matches', {
-    title: TITLES.divider,
-    gameType: 'royale',
-    drawMode: 'auto',
-    drawIntervalMs: 5_500,
-    missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
-    countsForLeaderboard: false,
-    maxPlayers: 16,
-    roundPause: { kind: 'wait', ms: 5_000 },
-    startRule: { kind: 'host' },
-    testProfile: 'fast',
-  });
-  expect(created.status(), 'create the match').toBe(201);
-  const { code } = (await created.json()) as { code: string };
-  expect((await webPost(player, stack, `/matches/${code}/join`, {})).status()).toBe(204);
-  await host.goto(`${stack.origin}${BASE}/#/host/${code}`);
-  await webFillAndStart(host, stack, code, 16);
-  await player.goto(`${stack.origin}${BASE}/#/match/${code}`);
-  for (const page of [player, host]) {
-    await expect(page.getByTestId('result')).toBeVisible({ timeout: 8 * 60_000 });
-  }
-  return dividerWithinFloor(player, 'website-divider-search');
-}
-
-// The 7 places' floor on its hard case (owner decision of 2026-11-24): a result whose divider
-// stands within the first 7 places, as the player's and the console's screen. 16 players leave 4
-// for the final; only shields that save three more move the divider past place 6, so a further
-// match is played then.
-test('fit: the docked result with the divider among the first 7 places', async ({ browser }) => {
-  test.setTimeout(60 * 60_000);
-  const stack = await startWebsiteStack();
-  for (const [id, name] of MEMBERS) {
-    stack.addMember({ id, name, role: 'member', canHost: true, steps: STEPS });
-  }
-  try {
-    const host = await memberPage(browser, stack, 9101);
-    const player = await memberPage(browser, stack, 9102);
-    let within = false;
-    for (let match = 0; match < 4 && !within; match += 1) {
-      within = await royaleToResult(host, player, stack);
-    }
-    expect(within, 'a result with the divider within the first 7 places').toBe(true);
-    await sweep(player, 'results-divider-player');
-    await sweep(host, 'results-divider-console');
-  } finally {
-    await stack.removeAccounts();
-    await stack.close();
   }
 });
 

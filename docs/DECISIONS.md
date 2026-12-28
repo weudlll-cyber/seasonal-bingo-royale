@@ -3,6 +3,16 @@
 The owner's decisions that are still in force, newest first. Settled ones move to `docs/archive/`. Earlier numbered decisions
 (D1 to D70) are in the specification (`docs/spec/`) and in git history.
 
+## 2026-12-28
+
+- Owner decision of 2026-12-28 (all games), tap targets: inside dense lists they stay at the kit dense list's 24 px; single
+  buttons outside lists keep `--sk-hit-target` (44 px). No game adds its own pixel rule for it. The owner item "larger tap
+  targets for names on the phone" (decision of 2026-12-22) closes with it; the 24 px name buttons stay.
+- Owner decision of 2026-12-28 (all games), the final result: it shows at least 3 other rows plus the player's own row; more
+  rows show where there is room. It replaces D65's floor of at least 7 places (owner decision of 2026-11-24), so D65 stands
+  without it. Bingo's own final-result frame (`WidePlacement`) is gone; the final placement is the kit's `ResultFrame` with
+  its standard minimum, no configurable floor.
+
 ## 2026-12-26
 
 - The owner decided the 21 rows of the audit night of 2026-12-26 that waited for his word (docs/BACKLOG.md, audit section):

@@ -16,20 +16,20 @@
  *                 passed. The kit's `ResultFrame` carries it as a dense panel (`panel={{ level: 3 }}`,
  *                 `dense`, K93; `frameless`, K144, so no card look); ./results.css styles Bingo's
  *                 content.
- *                 In the wide form (owner decisions of 2026-11-28 and 2026-11-30) the list
- *                 scrolls in a box of its own, the own row (`data-sk-own`) held at its edge while
- *                 out of view (the kit's scroll box), and the line on how
- *                 places are decided stands under it, always in view; its markup is Bingo's
- *                 own, in the frame's classes, with 7 places as its least height
- *                 (`WidePlacement`, D65).
- * Depends on:     react, @seasonal/kit/react (ResultFrame, ScrollBox, useLeastRows), ./Podium, ./RankRow, ../playbackTypes
+ *                 In the wide form (owner decisions of 2026-11-28 and 2026-11-30) the same frame
+ *                 scrolls its list in the column, the own row (`data-sk-own`) held at its edge
+ *                 while out of view (the kit's scroll box), and the line on how places are
+ *                 decided stands under it, always in view. Its least height is the kit's: the
+ *                 first three rows and the own row (owner decision of 2026-12-28, which
+ *                 replaced D65's 7 places).
+ * Depends on:     react, @seasonal/kit/react (ResultFrame), ./Podium, ./RankRow, ../playbackTypes
  *                 (props), ../game/labels, ../playback, ../shell/session (useScreens), ../types,
  *                 ./results.css
  * Used by:        ./Playback, ../game/ArenaNotice, ../game/WideArena, ../host/HostConsole,
  *                 ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §3a.2, §7.5, §13
  */
-import { ResultFrame, ScrollBox, useLeastRows } from '@seasonal/kit/react';
+import { ResultFrame } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import type { PlaybackProps } from '../playbackTypes.js';
@@ -64,65 +64,22 @@ export function FinalPlacement({
   });
   const rule = <PlacementRule gameType={result.gameType} />;
   const placings = <RankRows shown={shown} result={result} byId={byId} row={row} />;
-  return wide ? (
-    <WidePlacement rule={ruleApart ? null : rule}>{placings}</WidePlacement>
-  ) : (
-    <ResultFrame
-      panel={{ level: 3 }}
-      // One card of small padding, the headline on one row with its lines (K93); no frame around
-      // the parts (kit v0.54.0, K144).
-      dense
-      frameless
-      headline="Final placement"
-      lines={rule}
-      placings={placings}
-      // Not fitted (a panel keeps its height), so the signature only names the placings.
-      signature={sorted.map((p) => `${p.accountId}:${String(p.place)}`).join(' ')}
-    />
-  );
-}
-
-// The first places a wide result keeps in sight (owner decision of 2026-11-24).
-const LEAST_PLACES = 7;
-
-// The wide screens: the list is Bingo's own markup in a scrolling box, in the frame's classes and
-// attributes (the same look; the sweep's floor of 7 places reads `.sk-result-first`). The kit's
-// `ResultFrame` scrolls its placings, but their least height is the first three rows and the own
-// row (`usePlacingsFloor`) and the frame cannot be given another count; the spec asks 7 places in
-// sight (D65, owner decision of 2026-11-24), which the slot's `useLeastRows` holds, and the rule
-// and the buttons under the list keep their place (./game/wideFloors.css).
-function WidePlacement({
-  rule,
-  children,
-}: {
-  readonly rule: ReactElement | null;
-  readonly children: ReactElement;
-}): ReactElement {
-  const slot = useLeastRows<HTMLDivElement>(LEAST_PLACES);
   return (
     <>
-      {/* The slot holds the floor of places, so the box inside is free to be cut to whole rows. */}
-      <div ref={slot} className="final-slot">
-        <ScrollBox className="final-list" role="region" aria-label="Final placement" tabIndex={0}>
-          <section
-            className="sk-result"
-            data-testid="result"
-            data-sk-layout="list"
-            data-sk-variant="panel"
-            data-sk-reveal="none"
-            data-sk-density="dense"
-            data-sk-frame="none"
-          >
-            <div className="sk-result-first" data-testid="result-first">
-              <header className="sk-result-head">
-                <h3>Final placement</h3>
-              </header>
-              <div className="sk-result-places">{children}</div>
-            </div>
-          </section>
-        </ScrollBox>
-      </div>
-      {rule}
+      <ResultFrame
+        panel={{ level: 3 }}
+        // One card of small padding, the headline on one row with its lines (K93); no frame around
+        // the parts (kit v0.54.0, K144).
+        dense
+        frameless
+        headline="Final placement"
+        // The wide form keeps the line under the list, always in view (`rule` below).
+        lines={wide ? undefined : rule}
+        placings={placings}
+        // Not fitted (a panel keeps its height), so the signature only names the placings.
+        signature={sorted.map((p) => `${p.accountId}:${String(p.place)}`).join(' ')}
+      />
+      {wide && !ruleApart ? rule : null}
     </>
   );
 }

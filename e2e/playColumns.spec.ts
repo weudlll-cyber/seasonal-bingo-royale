@@ -244,8 +244,8 @@ async function firstPlacesWhole(page: Page, what: string): Promise<void> {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(700);
     const cut = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll('.final-list .rank-row')].slice(0, 3);
-      const list = document.querySelector('.final-list')?.getBoundingClientRect();
+      const rows = [...document.querySelectorAll('.sk-result-places .rank-row')].slice(0, 3);
+      const list = document.querySelector('.sk-result-places')?.getBoundingClientRect();
       return rows
         .filter((row) => {
           const r = row.getBoundingClientRect();
