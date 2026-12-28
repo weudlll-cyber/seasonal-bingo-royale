@@ -2,7 +2,7 @@
 /**
  * @file   apps/web/src/components/scrollRegions.test.tsx
  * @module web
- * @brief  The regions that scroll on their own can take keyboard focus and have a name.
+ * @brief  The regions that scroll on their own are a tab stop while they scroll and have a name.
  *
  * Responsibility: the website sweep's axe rule `scrollable-region-focusable` (WCAG 2.1.1) found
  *                 the drawn numbers (results screens, interludes) and the standings list
@@ -11,13 +11,15 @@
  *                 are a named region and a tab stop; the standings stay a list (a region role
  *                 would take its items out of it) with a name and a tab stop; under the docked
  *                 chat the status panel scrolls too (the same). The patterns panel never scrolls
- *                 and is no tab stop (owner decision of 2026-12-07).
+ *                 and is no tab stop (owner decision of 2026-12-07). The stop is the kit's
+ *                 (`useScrollTabStop`, K291 draws its ring by `data-sk-scroll-stop`); a test box
+ *                 scrolls where ../test/scrollingBoxes says so.
  * Depends on:     @testing-library/react, ./DrawTicker, ./Standings, ./PatternsPanel, ./PlayerPills, ./Playback (PrizeList),
- *                 ./OwnerStatusPanel, ../playback, ../test/quickTestFixture
+ *                 ./OwnerStatusPanel, ../playback, ../test/quickTestFixture, ../test/scrollingBoxes
  * Spec:           docs/concepts/fit-audit.md §7; WCAG 2.1.1
  */
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DrawTicker } from './DrawTicker.js';
 import { OwnerStatusPanel } from './OwnerStatusPanel.js';
@@ -27,10 +29,15 @@ import { PlayerPills } from './PlayerPills.js';
 import { Standings } from './Standings.js';
 import { playbackAt } from '../playback.js';
 import { royaleFixture, SEASON_EFFECTS } from '../test/quickTestFixture.js';
+import { boxesRest, boxesScroll } from '../test/scrollingBoxes.js';
 
 vi.mock('../game/socket.js', () => ({ intent: () => Promise.resolve({ ok: true }) }));
 
-afterEach(cleanup);
+beforeEach(boxesScroll);
+afterEach(() => {
+  cleanup();
+  boxesRest();
+});
 
 const RULES = {
   effectSeasons: { multiplier: 'summer', growth: 'spring', shield: 'winter' },
@@ -44,6 +51,7 @@ describe('regions that scroll on their own', () => {
     const region = screen.getByRole('region', { name: 'Drawn numbers' });
     expect(region).toBe(screen.getByTestId('draw-ticker'));
     expect(region.getAttribute('tabindex')).toBe('0');
+    expect(region.hasAttribute('data-sk-scroll-stop')).toBe(true);
   });
 
   it('the standings list is a named list a keyboard can reach', () => {
@@ -52,6 +60,7 @@ describe('regions that scroll on their own', () => {
     const list = screen.getByRole('list', { name: 'Standings rows' });
     expect(list).toBe(screen.getByTestId('standings'));
     expect(list.getAttribute('tabindex')).toBe('0');
+    expect(list.hasAttribute('data-sk-scroll-stop')).toBe(true);
   });
 
   // The only list on an open match's screens that may scroll (owner decision of 2026-12-10).
@@ -65,6 +74,7 @@ describe('regions that scroll on their own', () => {
     const list = screen.getByRole('list', { name: 'Players' });
     expect(list).toBe(screen.getByTestId('waiting-players'));
     expect(list.getAttribute('tabindex')).toBe('0');
+    expect(list.hasAttribute('data-sk-scroll-stop')).toBe(true);
     expect(list.classList.contains('sk-scroll-box')).toBe(true);
   });
 
@@ -90,7 +100,9 @@ describe('regions that scroll on their own', () => {
         shieldSaves={[]}
       />,
     );
-    expect(screen.getByTestId('owner-status-owner-01').getAttribute('tabindex')).toBe('0');
+    const panel = screen.getByTestId('owner-status-owner-01');
+    expect(panel.getAttribute('tabindex')).toBe('0');
+    expect(panel.hasAttribute('data-sk-scroll-stop')).toBe(true);
   });
 });
 
@@ -103,6 +115,7 @@ describe('the prizes, a region that scrolls on its own', () => {
     const list = screen.getByRole('list', { name: 'Prizes' });
     expect(list).toBe(screen.getByTestId('prize-list'));
     expect(list.getAttribute('tabindex')).toBe('0');
+    expect(list.hasAttribute('data-sk-scroll-stop')).toBe(true);
     expect(list.classList.contains('sk-scroll-box')).toBe(true);
   });
 });

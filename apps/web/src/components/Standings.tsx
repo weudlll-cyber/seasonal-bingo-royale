@@ -18,7 +18,7 @@
  *                 and figures are listed changes from draw to draw, the column must not.
  *                 The panel keeps at least 3 rows whole in sight (the kit's useLeastRows, owner
  *                 decision of 2026-11-28).
- * Depends on:     react, @seasonal/kit/react (ScrollBox, useLeastRows), ./RankRow, ./useRankMoves,
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useLeastRows, useScrollTabStop), ./RankRow, ./useRankMoves,
  *                 ../playback, ../shell/session (useScreens), ../types, ./matchSide.css
  * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23, D24), docs/spec/15-implementation-plan.md WP-08
@@ -32,7 +32,7 @@ import type { PlaybackView, PlayerView } from '../playback.js';
 import type { QuickTestResult } from '../types.js';
 import './matchSide.css';
 import { useScreens } from '../shell/session.js';
-import { ScrollBox, useLeastRows } from '@seasonal/kit/react';
+import { ScrollBox, useLeastRows, useScrollTabStop } from '@seasonal/kit/react';
 
 interface StandingsProps {
   readonly result: QuickTestResult;
@@ -60,6 +60,7 @@ export function Standings(props: StandingsProps): ReactElement {
   const shown = view.standings.filter((p, i) => i < rows || p.isOwner);
   const firstOut = shown.findIndex((p) => p.eliminated);
   const panel = useLeastRows(LEAST_ROWS);
+  const stop = useScrollTabStop();
   const row = (player: PlayerView) => (
     <PlayerRow
       key={player.accountId}
@@ -80,14 +81,15 @@ export function Standings(props: StandingsProps): ReactElement {
       style={rowFloors(view.standings)}
     >
       <h3 className="sk-caption">Standings</h3>
-      {/* The rows scroll inside the panel: a list with a name and a tab stop, so a keyboard can
-          scroll it (WCAG 2.1.1); a region role would take the rows out of the list. */}
+      {/* The rows scroll inside the panel: a list with a name, and a tab stop while it scrolls
+          (the kit's), so a keyboard can scroll it (WCAG 2.1.1); a region role would take the rows
+          out of the list. */}
       <ScrollBox
         as="ol"
         className="rank-list sk-dense-list"
         data-testid="standings"
         aria-label="Standings rows"
-        tabIndex={0}
+        boxRef={stop}
       >
         {royale && firstOut !== 0 ? (
           <GroupLabel key="in" text={final ? 'In the final' : 'Still in'} />

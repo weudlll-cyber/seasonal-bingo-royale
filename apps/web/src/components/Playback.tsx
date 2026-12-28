@@ -10,14 +10,14 @@
  *                 (./RecentEvents), draw ticker, the owner's cards and status, standings,
  *                 final placement. State lives in ../quicktest/Simulation,
  *                 the view-model in ../playback.ts.
- * Depends on:     react, @seasonal/kit/react (ScrollBox), ./CutScreen, ../game/Interlude, ../game/liveTypes (types),
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ./CutScreen, ../game/Interlude, ../game/liveTypes (types),
  *                 ./DrawTicker, ./FinalPlacement, ./OwnerArea, ./RecentEvents, ./Standings,
  *                 ../game/labels, ../playback, ../types, ./results.css
  * Used by:        ../quicktest/Simulation, ./FinalPlacement; PrizeList also by the live screens
  *                 ../game/MatchScreen and ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §3a, §7, §13; docs/spec/15-implementation-plan.md WP-08
  */
-import { ScrollBox } from '@seasonal/kit/react';
+import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { CutScreen } from './CutScreen.js';
@@ -104,15 +104,16 @@ export function PrizeList({
   view,
   least,
 }: PlaybackProps & { readonly least?: number | undefined }): ReactElement {
+  const stop = useScrollTabStop();
   return (
     <section className="sk-panel sk-panel--bare prizes-panel">
       <h3>Prizes</h3>
-      {/* It scrolls where the column is short: a named tab stop (WCAG 2.1.1). */}
+      {/* It scrolls where the column is short: named, and a tab stop while it scrolls (WCAG 2.1.1). */}
       <ScrollBox
         as="ol"
         className="prize-rows"
         aria-label="Prizes"
-        tabIndex={0}
+        boxRef={stop}
         data-testid="prize-list"
         leastRows={least ?? result.tickedPrizes.length}
       >

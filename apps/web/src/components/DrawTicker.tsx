@@ -10,13 +10,14 @@
  *                 none is highlighted, so the last number does not read as "tap now".
  *                 Where a screen caps the row's height (the player screen, ../game/arena.css)
  *                 it scrolls, and each new draw scrolls it to the newest; it is a named
- *                 region and a tab stop, so a keyboard can scroll it (WCAG 2.1.1). With
+ *                 region and, while it scrolls, a tab stop (the kit's), so a keyboard can scroll it (WCAG 2.1.1). With
  *                 `last` only the newest so many show, the older ones hidden, and nothing
  *                 scrolls (the wide match screens, owner decision of 2026-11-28).
- * Depends on:     react, ./SeasonIcon, ../types, ../useReducedMotion
+ * Depends on:     react, @seasonal/kit/react (useScrollTabStop), ./SeasonIcon, ../types, ../useReducedMotion
  * Used by:        ./Playback, ../game/MatchScreen, ../game/WideBall
  * Spec:           docs/spec/15-implementation-plan.md WP-08, docs/spec/01-game-design.md §7 (D21), §13
  */
+import { useScrollTabStop } from '@seasonal/kit/react';
 import { useEffect, useRef, type ReactElement } from 'react';
 
 import { SeasonIcon } from './SeasonIcon.js';
@@ -44,6 +45,7 @@ export function DrawTicker({
   const reduced = useReducedMotion();
   const newest = paused ? -1 : draws.length - 1;
   const row = useScrolledToNewest(draws.length);
+  useScrollTabStop(row);
   const from = last === undefined ? 0 : Math.max(0, draws.length - last);
   return (
     <div>
@@ -52,14 +54,13 @@ export function DrawTicker({
           Speed window: {String(speedWindowMs / 1000)} s from when the ball lands
         </p>
       ) : null}
-      {/* Scrolls where a screen caps its height: named and focusable (WCAG 2.1.1). */}
+      {/* Scrolls where a screen caps its height: named, and a tab stop while it scrolls (WCAG 2.1.1). */}
       <div
         ref={row}
         className="draw-ticker"
         data-testid="draw-ticker"
         role="region"
         aria-label="Drawn numbers"
-        tabIndex={last === undefined ? 0 : undefined}
         style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem' }}
       >
         {draws.map((item, i) => (

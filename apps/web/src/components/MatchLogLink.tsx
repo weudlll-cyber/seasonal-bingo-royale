@@ -9,7 +9,7 @@
  *                 separator once there is more than one round), scrolling inside itself, with a
  *                 Close button; Escape closes it too, and the focus goes back to the link.
  *                 Nothing while there is no line yet. Display only.
- * Depends on:     react, ../playback (types), ./RecentEvents (the rounds), ./ScrollBox
+ * Depends on:     react, ../playback (types), ./RecentEvents (the rounds), @seasonal/kit/react (ScrollBox, useScrollTabStop)
  * Used by:        ../game/WideArena, ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
@@ -18,7 +18,7 @@ import { createPortal } from 'react-dom';
 
 import type { Banner } from '../playback.js';
 import { LogRounds } from './RecentEvents.js';
-import { ScrollBox } from '@seasonal/kit/react';
+import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 
 export function MatchLogLink({
   banners,
@@ -58,6 +58,7 @@ function LogSheet({
   readonly onClose: () => void;
 }): ReactElement {
   const button = useRef<HTMLButtonElement>(null);
+  const stop = useScrollTabStop();
   useEffect(() => {
     button.current?.focus();
   }, []);
@@ -79,7 +80,7 @@ function LogSheet({
             Close
           </button>
         </header>
-        <ScrollBox className="log-sheet__lines" role="region" aria-label="Log lines" tabIndex={0}>
+        <ScrollBox className="log-sheet__lines" role="region" aria-label="Log lines" boxRef={stop}>
           <div data-testid="match-log">
             <LogRounds banners={banners} />
           </div>
