@@ -26,7 +26,7 @@ import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import type { App } from '../src/index.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import { playToEnd } from './playToEnd.js';
-import { signIn } from './session.js';
+import { classicBody, signIn } from './session.js';
 import {
   BASE,
   cookieOf,
@@ -281,15 +281,12 @@ async function eightPlayers(): Promise<string[]> {
 // so the finish projection's own check is the one under test.
 async function playClassic(local: App, players: readonly string[], testRound: boolean) {
   const host = await signIn(local.fastify, 'host');
-  const res = await host.post('/api/v1/matches', {
-    title: testRound ? 'Counts as test' : 'Counts for real',
-    gameType: 'classic',
-    prizes: ['fullCard'],
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 20,
-    countsForLeaderboard: true,
-  });
+  const res = await host.post(
+    '/api/v1/matches',
+    classicBody(testRound ? 'Counts as test' : 'Counts for real', 20, {
+      countsForLeaderboard: true,
+    }),
+  );
   const { id, code } = res.json<{ id: string; code: string }>();
   if (testRound)
     await harness.pool.query('UPDATE sbr.matches SET test_round = true WHERE id = $1', [id]);

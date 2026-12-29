@@ -23,7 +23,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { VersionConflict } from '../src/match/pgMatchStore.js';
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import { drawOnce } from './playToEnd.js';
-import { signIn, type Client } from './session.js';
+import { classicBody, signIn, type Client } from './session.js';
 
 let h: Harness;
 let engine: MatchEngine;
@@ -34,14 +34,7 @@ beforeAll(async () => {
   h = await startHarness();
   engine = h.built.match.engine;
   const host = await signIn(h.built.fastify, 'host');
-  const created = await host.post('/api/v1/matches', {
-    title: 'Tap batches',
-    gameType: 'classic',
-    prizes: ['fullCard'],
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 12,
-  });
+  const created = await host.post('/api/v1/matches', classicBody('Tap batches', 12));
   const { code } = created.json<{ code: string; id: string }>();
   id = created.json<{ id: string }>().id;
   for (const as of ['player-1', 'player-2', 'player-3'] as const) {

@@ -30,7 +30,7 @@ import {
   type Harness,
 } from './harness.js';
 import { drawOnce } from './playToEnd.js';
-import { signIn, type Client } from './session.js';
+import { classicBody, signIn, type Client } from './session.js';
 
 let harness: Harness;
 const SEED_KEY = Buffer.from(TEST_SEED_KEY, 'hex');
@@ -45,14 +45,7 @@ afterAll(async () => {
 // A started classic match with bots, drawn past the first snapshot (every 25 events).
 async function runningMatch(): Promise<string> {
   const host = await signIn(harness.built.fastify, 'host');
-  const created = await host.post('/api/v1/matches', {
-    title: 'Secrets at rest',
-    gameType: 'classic',
-    prizes: ['fullCard'],
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 8,
-  });
+  const created = await host.post('/api/v1/matches', classicBody('Secrets at rest', 8));
   const { code, id } = created.json<{ code: string; id: string }>();
   await host.post(`/api/v1/matches/${code}/bots`, { upTo: 6 });
   const engine = harness.built.match.engine;
@@ -107,14 +100,7 @@ function plainForms(seed: Buffer, order: readonly number[], drawn: number): stri
 
 // A classic match cancelled in its lobby: its seed may be revealed (01 §9).
 async function abortedMatch(host: Client): Promise<string> {
-  const created = await host.post('/api/v1/matches', {
-    title: 'Seed binding',
-    gameType: 'classic',
-    prizes: ['fullCard'],
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 8,
-  });
+  const created = await host.post('/api/v1/matches', classicBody('Seed binding', 8));
   const { code } = created.json<{ code: string }>();
   await host.post(`/api/v1/matches/${code}/abort`, { reason: 'test' });
   return code;

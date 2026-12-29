@@ -5,7 +5,8 @@
  *
  * Responsibility: sign in through POST /api/v1/dev/sign-in, read the CSRF token from GET
  *                 /api/v1/session, and send both with every request, as a browser does; cookieOf
- *                 reads the session cookie out of any answer.
+ *                 reads the session cookie out of any answer; classicBody is the request that
+ *                 creates a host-draw classic match (what differs is passed in).
  * Depends on:     fastify (inject), node:crypto
  * Used by:        ./firstRound, ./socketKit, the integration tests in this folder
  * Spec:           docs/spec/03-security-architecture.md §3, §8
@@ -27,6 +28,20 @@ export const cookieOf = (r: Pick<LightMyRequestResponse, 'cookies'>): string | n
   const c = r.cookies.find((x) => x.name.endsWith('sbr_session'));
   return c === undefined ? null : `${c.name}=${c.value}`;
 };
+
+// The body of POST /api/v1/matches for a classic match, the host drawing, no automatic marking;
+// `extra` adds or replaces fields.
+export function classicBody(title: string, maxPlayers: number, extra: object = {}): object {
+  return {
+    title,
+    gameType: 'classic',
+    prizes: ['fullCard'],
+    drawMode: 'host',
+    missedNumbers: { kind: 'noAutoMark' },
+    maxPlayers,
+    ...extra,
+  };
+}
 
 // The session row behind a test client's cookie (the database keeps only the SHA-256).
 export function sessionHash(client: Client): Buffer {
