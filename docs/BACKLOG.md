@@ -35,6 +35,11 @@ that closes them; their history is in git.
   name's K177 ellipsis (screen website-results-divider-player, 1920x950 32 px): the kit's `clippedFits` does not accept an
   ellipsis at the root's edge; the owner decides: kit change or a wrapped name. The "More below" sign, the pinned own row
   and the fade of the older findings are gone with kit v0.68.0 (the own row sticks in the list's box).
+- Open kit finding KF-28, seen on kit v0.68.0 round 5 (pictures of 2026-12-29): a one-device-pixel dark line
+  from the list box's foot shadow (`css/scroll-box.css`, the box's `::after`) under the held own row's plate, in the final
+  result as player at 1280x630@1.5 (the box's bottom edge is at a fractional device pixel; it was there in round 4 too).
+  Owner decision of 2026-12-29: it is fixed in the kit's next version (v0.69.0), not before the tag. Bingo works nothing
+  around it.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 
