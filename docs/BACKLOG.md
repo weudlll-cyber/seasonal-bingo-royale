@@ -114,7 +114,13 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   playerFit.spec and seasonIcons.spec, the delay constant in manual.spec and newRun.spec and the bonus line in checks.ts,
   missedNumbers.spec and newRun.spec; kept: `PHONE` in playerFit.spec (another shape than the kit's: a name and a `size`),
   `drawOwnerNumber` and `drawAndMarkOne` and `snapshot` and `cardState` (each reads or taps another thing), and the `lines()`
-  counter and the text-node finders, which run inside `page.evaluate` and cannot import a helper).
+  counter and the text-node finders, which run inside `page.evaluate` and cannot import a helper); 12-07 in part (checked
+  2026-12-30: the website-mode helpers of fitAudit.spec differ in what they do from the standalone ones: `webMatch` creates the
+  match under the website's base with `autoMarkAfter` and a game-type-specific body, `hostMatch` takes its choices as
+  parameters of the standalone game; `webFillAndStart` fills the
+  bots through the API because the production client has no bot field, `fillAndStart` types them; `webLobby` and
+  `lobbyScreens` look at other screens; so they stay; `newContext` and `bothListed` were already shared, `webStop` is shared
+  since 13-07, and `drawAndTap(host, player, times)` now replaces the two copies of the three draws with a tap).
   Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 14-15 (workflow change,
   goes with the config/ops theme (not reached)).
   Decided 2026-12-26, kept as it is (left the list): 02-16 (the two copies differ (3000 ms vs 0 for noAutoMark); unifying
@@ -163,8 +169,8 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   each change needs its own CI cycle); 05-01 (not reached: integration-test helper copies; each change needs its own CI
   cycle); 05-10 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-11 (not reached:
   integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
-  each change needs its own CI cycle); 12-07 (not
-  reached: medium; e2e acceptance helpers); 12-09 (not
+  each change needs its own CI cycle); 12-07 (in part, see the paragraph "Fixed on
+  `chore/night-1230`"); 12-09 (not
   reached: e2e specs; run only in CI); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-06 (in part, see the paragraph "Fixed on `chore/night-1230`"); 13-07 (in part, see the paragraph
   "Fixed on `chore/night-1230`"; the draw loops stay); 14-03 (not reached: load scripts (.mjs); not run tonight).
 - dead-code (7 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04, 17-07.

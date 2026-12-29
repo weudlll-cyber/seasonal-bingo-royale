@@ -136,6 +136,14 @@ async function drawUntil(host: Page, tapper: Page, done: string): Promise<void> 
   throw new Error(`not reached: ${done}`);
 }
 
+// The host draws `times` numbers and the player taps each one it can (a tap that finds no cell is no fault).
+async function drawAndTap(host: Page, player: Page, times: number): Promise<void> {
+  for (let i = 0; i < times; i += 1) {
+    await drawNext(host);
+    await tapCurrent(player).catch(() => undefined);
+  }
+}
+
 // A second open match, made only so the lobby shows two entries.
 const SECOND_MATCH = {
   title: TITLES.second,
@@ -206,10 +214,7 @@ test('fit: a royale from the lobby to the results', async ({ browser }) => {
     const player = await host.context().newPage();
     await player.goto(`/#/match/${code}`);
     await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
-    for (let i = 0; i < 3; i += 1) {
-      await drawNext(host);
-      await tapCurrent(player).catch(() => undefined);
-    }
+    await drawAndTap(host, player, 3);
     const watcher = await newPage(browser, 'player-1');
     await visit(watcher, `match/${code}`, 'watch-cards');
     await roundScreens(host, player, watcher);
@@ -394,10 +399,7 @@ async function webLobby(
   await sweep(player, 'waiting-room');
   await webFillAndStart(host, stack, code, 20);
   await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
-  for (let i = 0; i < 3; i += 1) {
-    await drawNext(host);
-    await tapCurrent(player).catch(() => undefined);
-  }
+  await drawAndTap(host, player, 3);
 }
 
 // A round, the interlude after it and the results, for console, player and a spectator.
