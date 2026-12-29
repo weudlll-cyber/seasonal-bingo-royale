@@ -19,7 +19,6 @@
  * Used by:        ../app
  * Spec:           docs/spec/05-api-design.md §2.3, §3; docs/spec/11-admin-panel.md §3.2; docs/spec/01-game-design.md §5, §6
  */
-import { matchIdByCode } from '../../match/records.js';
 import { SCREEN_DEFAULTS } from '@sbr/contracts';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 
@@ -32,7 +31,7 @@ import { createBody, sendEngineError, toCreateInput } from './matchInput.js';
 import { liveView, matchSummary } from './matchViews.js';
 import { mayGoWithoutPreset, presetInput } from './startPresets.js';
 import type { MatchRouteDeps } from './matchRouteDeps.js';
-import { maintenanceExempt, requirePermission } from './routeAccess.js';
+import { maintenanceExempt, matchIdOf, requirePermission } from './routeAccess.js';
 
 // Open and running matches, and those finished in the last day, newest first.
 function registerMatchList(app: FastifyInstance, deps: MatchRouteDeps): void {
@@ -66,8 +65,8 @@ function registerStateRoute(app: FastifyInstance, deps: MatchRouteDeps): void {
   app.get<{ Params: { code: string }; Querystring: WatchParams & { since?: string } }>(
     '/api/v1/matches/:code/state',
     async (request, reply) => {
-      const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
-      if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
+      const id = await matchIdOf(request, reply, deps.pool);
+      if (id === null) return reply;
       // Not in the match's command queue (fetches must not hold up draws): the shared
       // replay takes the logged events up to the match's current seq, so log and state
       // still belong together.
@@ -179,8 +178,8 @@ export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps):
     }
   });
   app.get<{ Params: { code: string } }>('/api/v1/matches/:code', async (request, reply) => {
-    const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
-    if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
+    const id = await matchIdOf(request, reply, deps.pool);
+    if (id === null) return reply;
     const m = await deps.engine.runner.current(id);
     return matchSummary(m, request.session?.accountId ?? null, deps.engine.clockFacts(m));
   });
@@ -188,8 +187,8 @@ export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps):
   app.post<{ Params: { code: string } }>('/api/v1/matches/:code/join', async (request, reply) => {
     const accountId = requirePermission(request, reply, 'match.join');
     if (accountId === null) return reply;
-    const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
-    if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
+    const id = await matchIdOf(request, reply, deps.pool);
+    if (id === null) return reply;
     try {
       await deps.engine.join(id, accountId, true);
       return await reply.status(204).send();

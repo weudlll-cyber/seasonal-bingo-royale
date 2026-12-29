@@ -23,7 +23,7 @@ import { LIMITS, START_COUNTDOWN_MS } from '@sbr/contracts';
 import { z } from 'zod';
 
 import type { MatchRouteDeps } from './matchRouteDeps.js';
-import { maintenanceExempt, requirePermission } from './routeAccess.js';
+import { maintenanceExempt, matchIdOf, requirePermission } from './routeAccess.js';
 import { abortBody, drawIntervalMsField, sendEngineError } from './matchInput.js';
 
 type CodeRequest = FastifyRequest<{ Params: { code: string } }>;
@@ -52,11 +52,8 @@ async function hostedMatch(
 ): Promise<string | null> {
   const accountId = requirePermission(request, reply, 'match.manage');
   if (accountId === null) return null;
-  const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
-  if (id === null) {
-    await reply.status(404).send({ code: 'NOT_FOUND' });
-    return null;
-  }
+  const id = await matchIdOf(request, reply, deps.pool);
+  if (id === null) return null;
   const m = await deps.engine.runner.current(id);
   if (m.record.createdBy !== accountId) {
     await reply.status(403).send({ code: 'NOT_YOUR_MATCH' });
