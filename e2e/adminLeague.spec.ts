@@ -13,32 +13,21 @@
  * Depends on:     @playwright/test, ./devStack, ./realGame, ./screens
  * Spec:           docs/concepts/admin-area.md §4 (League), §6, §9 piece 5
  */
-import { expect, request, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
-import { CLIENT_URL } from './devStack.js';
-import { closeContexts, post, signIn } from './realGame.js';
+import { closeContexts, deleteTestPlayer, post, registerTestPlayer, signIn } from './realGame.js';
 import { SHOTS_DIR } from './screens.js';
-import { FROM_THIS_SITE } from './fromThisSite.js';
 
 test.afterEach(async ({ browser }) => {
   await closeContexts(browser);
 });
 
-const PASSWORD = 'correct horse battery staple';
-
 test('an admin changes the league points and corrects a player', async ({ browser }, info) => {
   const shots = info.project.name.startsWith('chromium');
   const stamp = String(Date.now() % 1_000_000);
   const name = `league${stamp}`;
-  const player = await request.newContext({
-    baseURL: CLIENT_URL,
-    extraHTTPHeaders: FROM_THIS_SITE,
-  });
-  const registered = await player.post('/api/v1/auth/register', {
-    data: { email: `${name}@example.com`, displayName: name, password: PASSWORD },
-  });
-  expect(registered.status()).toBe(201);
+  const player = await registerTestPlayer(name);
   const admin = await (await browser.newContext()).newPage();
   await signIn(admin, 'admin');
   const before = (
@@ -73,15 +62,6 @@ test('an admin changes the league points and corrects a player', async ({ browse
     if (shots) await captureLook(admin, SHOTS_DIR, 'admin-5-profile');
   } finally {
     await post(admin, '/api/v1/admin/league', { values: { place1: before } });
-    await player.post('/api/v1/auth/login', {
-      data: { email: `${name}@example.com`, password: PASSWORD },
-    });
-    const session = (await (await player.get('/api/v1/session')).json()) as { csrfToken: string };
-    const gone = await player.delete('/api/v1/me', {
-      headers: { 'x-csrf-token': session.csrfToken },
-      data: { password: PASSWORD },
-    });
-    expect(gone.status(), 'test account deleted').toBe(204);
-    await player.dispose();
+    await deleteTestPlayer(player, name);
   }
 });

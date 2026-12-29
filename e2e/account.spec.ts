@@ -18,17 +18,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
 import { openMenu } from './menu.js';
-import { closeContexts, hostMatch, signIn, stopMatch } from './realGame.js';
+import { closeContexts, hostMatch, signIn, stopMatch, TEST_PASSWORD } from './realGame.js';
 import { SHOTS_DIR } from './screens.js';
 import { FROM_THIS_SITE } from './fromThisSite.js';
-
-const PASSWORD = 'correct horse battery staple';
 
 // Teardown: deletes the test account the test registered; a failed sign-in or deletion fails
 // the test, so no account is left behind unnoticed.
 async function deleteAccount(page: Page, email: string): Promise<void> {
   const login = await page.request.post('/api/v1/auth/login', {
-    data: { email, password: PASSWORD },
+    data: { email, password: TEST_PASSWORD },
     headers: FROM_THIS_SITE,
   });
   expect(login.status(), 'teardown signs in as the test account').toBe(200);
@@ -37,7 +35,7 @@ async function deleteAccount(page: Page, email: string): Promise<void> {
   };
   const r = await page.request.delete('/api/v1/me', {
     headers: { ...FROM_THIS_SITE, 'x-csrf-token': session.csrfToken ?? '' },
-    data: { password: PASSWORD },
+    data: { password: TEST_PASSWORD },
   });
   expect(r.status(), 'test account deleted').toBe(204);
 }
@@ -77,7 +75,7 @@ test('register, sign out, sign in, join a match, sign out', async ({ browser }, 
     await page.getByTestId('register').click();
     await page.getByTestId('register-displayName').fill(name);
     await page.getByTestId('register-email').fill(email);
-    await page.getByTestId('register-password').fill(PASSWORD);
+    await page.getByTestId('register-password').fill(TEST_PASSWORD);
     if (shots) await captureLook(page, SHOTS_DIR, 'register');
     await page.getByTestId('register-submit').click();
     await expect(page.getByTestId('signed-in-as')).toContainText(`${name} (player)`);
@@ -92,7 +90,7 @@ test('register, sign out, sign in, join a match, sign out', async ({ browser }, 
       await page.getByTestId('sign-in').click();
       await captureLook(page, SHOTS_DIR, 'sign-in');
     }
-    await signInWithForm(page, email, PASSWORD);
+    await signInWithForm(page, email, TEST_PASSWORD);
     await expect(page.getByTestId('signed-in-as')).toContainText(`${name} (player)`);
     await page.getByTestId(`join-${code}`).click();
     await expect(page.getByTestId('waiting-room')).toBeVisible();
