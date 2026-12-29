@@ -144,7 +144,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
   each change needs its own CI cycle); 12-07 (not
   reached: medium; e2e acceptance helpers); 12-09 (not
-  reached: e2e specs; run only in CI); 12-14 (not reached: e2e acceptance fold; specs run only in CI); 13-05 (not reached:
+  reached: e2e specs; run only in CI); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-05 (not reached:
   medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
   e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
 - dead-code (7 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04, 17-07.
