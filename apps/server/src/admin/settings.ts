@@ -18,7 +18,7 @@
 import { readPath, writePath } from '@sbr/contracts';
 import type pg from 'pg';
 
-import type { DbPool } from '../db/pool.js';
+import { withTransaction, type DbPool } from '../db/pool.js';
 import { appendAudit } from './audit.js';
 
 export type SettingsDocument = Readonly<Record<string, unknown>>;
@@ -71,7 +71,7 @@ export class SettingsStore {
   async change(c: SettingsChange): Promise<number> {
     // A document no migration made (a section added later) starts empty, as version 1.
     await this.seed(c.documentId, {});
-    const version = await this.inTransaction(async (client) => {
+    const version = await withTransaction(this.pool, async (client) => {
       const before = await currentOf(client, c.documentId);
       const v = before.version + 1;
       await insertVersion(client, { ...c, version: v });
@@ -130,7 +130,7 @@ export class SettingsStore {
   // A document the server ships (a built-in preset): written as version 1 unless it exists;
   // not an admin's change, so no audit entry.
   async seed(documentId: string, document: SettingsDocument): Promise<void> {
-    await this.inTransaction(async (client) => {
+    await withTransaction(this.pool, async (client) => {
       const made = await client.query(
         'INSERT INTO sbr.settings_documents (id) VALUES ($1) ON CONFLICT DO NOTHING',
         [documentId],
@@ -147,7 +147,7 @@ export class SettingsStore {
 
   // A new document (a duplicated preset): version 1, audited like a change from nothing.
   async create(c: SettingsChange): Promise<void> {
-    await this.inTransaction(async (client) => {
+    await withTransaction(this.pool, async (client) => {
       await client.query('INSERT INTO sbr.settings_documents (id) VALUES ($1)', [c.documentId]);
       await insertVersion(client, { ...c, version: 1 });
       await appendAudit(client, {
@@ -160,21 +160,6 @@ export class SettingsStore {
       });
     });
     this.current.set(c.documentId, c.next);
-  }
-
-  private async inTransaction<T>(run: (client: pg.PoolClient) => Promise<T>): Promise<T> {
-    const client = await this.pool.connect();
-    try {
-      await client.query('BEGIN');
-      const result = await run(client);
-      await client.query('COMMIT');
-      return result;
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
   }
 }
 

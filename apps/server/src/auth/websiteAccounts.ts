@@ -20,7 +20,7 @@ import { LIMITS } from '@sbr/contracts';
 import { mappedRoles, type WebsiteIdentity } from '@seasonal/kit/server';
 import type { PoolClient } from 'pg';
 
-import type { DbPool } from '../db/pool.js';
+import { withTransaction, type DbPool } from '../db/pool.js';
 
 interface Linked {
   readonly account_id: string;
@@ -126,14 +126,10 @@ export async function websiteAccount(
   issuer: string,
   who: WebsiteIdentity,
 ): Promise<string | null> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction(pool, async (client) => {
     const provider = await providerId(client, issuer);
-    if (provider === null || (await deletedOnWebsite(client, issuer, who.subject))) {
-      await client.query('ROLLBACK');
-      return null;
-    }
+    // A refusal comes before any write.
+    if (provider === null || (await deletedOnWebsite(client, issuer, who.subject))) return null;
     const found = await client.query<Linked>(
       `SELECT e.account_id, a.status, e.last_claims FROM sbr.external_identities e
          JOIN sbr.accounts a ON a.id = e.account_id
@@ -141,18 +137,9 @@ export async function websiteAccount(
       [provider, who.subject],
     );
     const before = found.rows[0] ?? null;
-    if (before !== null && before.status !== 'active') {
-      await client.query('ROLLBACK');
-      return null;
-    }
+    if (before !== null && before.status !== 'active') return null;
     const id = before?.account_id ?? (await createLinked(client, provider, who));
     await follow(client, id, who, before);
-    await client.query('COMMIT');
     return id;
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }

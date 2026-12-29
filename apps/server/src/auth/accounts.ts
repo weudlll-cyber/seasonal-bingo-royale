@@ -16,7 +16,7 @@
  */
 import { randomBytes } from 'node:crypto';
 
-import type { DbPool } from '../db/pool.js';
+import { withTransaction, type DbPool } from '../db/pool.js';
 import { hashPassword } from './password.js';
 
 interface NewAccount {
@@ -30,33 +30,23 @@ type RegisterResult = { readonly ok: true; readonly id: string } | { readonly ok
 
 export async function registerAccount(pool: DbPool, input: NewAccount): Promise<RegisterResult> {
   const passwordHash = await hashPassword(input.password);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction(pool, async (client): Promise<RegisterResult> => {
     const inserted = await client.query<{ id: string }>(
       `INSERT INTO sbr.accounts (email, password_hash, display_name, display_name_key)
        VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING id`,
       [input.email, passwordHash, input.displayName, input.displayName],
     );
     const id = inserted.rows[0]?.id;
-    if (id === undefined) {
-      await client.query('ROLLBACK');
-      return { ok: false };
-    }
+    // The name or e-mail is taken: nothing was written.
+    if (id === undefined) return { ok: false };
     for (const role of ['player', ...(input.roles ?? [])]) {
       await client.query('INSERT INTO sbr.role_assignments (account_id, role_id) VALUES ($1, $2)', [
         id,
         role,
       ]);
     }
-    await client.query('COMMIT');
     return { ok: true, id };
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 interface LoginAccount {
@@ -94,9 +84,7 @@ export async function passwordHashOf(pool: DbPool, accountId: string): Promise<s
 // Deletes an account (05 §2.2 DELETE /me): its sessions and roles go with it (cascade); the
 // matches it hosted or played keep their history without the link to the account.
 export async function deleteAccount(pool: DbPool, accountId: string): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  await withTransaction(pool, async (client) => {
     await client.query('UPDATE sbr.matches SET created_by = NULL WHERE created_by = $1', [
       accountId,
     ]);
@@ -106,13 +94,7 @@ export async function deleteAccount(pool: DbPool, accountId: string): Promise<vo
       [accountId],
     );
     await client.query('DELETE FROM sbr.accounts WHERE id = $1', [accountId]);
-    await client.query('COMMIT');
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export async function recordLogin(pool: DbPool, accountId: string): Promise<void> {

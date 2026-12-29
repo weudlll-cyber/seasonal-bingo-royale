@@ -19,7 +19,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import type { DbPool } from './pool.js';
+import { withTransaction, type DbPool } from './pool.js';
 
 const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'migrations');
 
@@ -116,19 +116,11 @@ function listMigrations(): readonly MigrationFile[] {
 }
 
 async function applyOne(pool: DbPool, file: MigrationFile): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  await withTransaction(pool, async (client) => {
     await client.query(file.sql);
     await client.query('INSERT INTO sbr.schema_migrations (id, checksum) VALUES ($1, $2)', [
       file.id,
       file.checksum,
     ]);
-    await client.query('COMMIT');
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
