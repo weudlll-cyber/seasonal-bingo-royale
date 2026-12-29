@@ -118,7 +118,9 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   reached: e2e specs; run only in CI); 12-14 (not reached: e2e acceptance fold; specs run only in CI); 13-05 (not reached:
   medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
   e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
-- dead-code (7 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04, 17-07.
+- dead-code (6 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04.
+  Fixed on `chore/night-1229`: 17-07 (`@sbr/ui` is a CSS-only package: its `PACKAGE_NAME` stub, the smoke test, its
+  tsconfig, the `.` export and the typecheck script are gone; Vitest still lists it as a project without tests).
   Fixed on `chore/night-1226-dead-code`: 02-09 (`allowed` in admin.ts is gone; the routes call `requirePermission`
   directly); 02-22 (the dangling comment in profiles.ts is deleted); 16-06 (`DecideCtx` and the third parameter of `decide`
   are gone (the clock was never read); spec 02 §5.1 says so); 15-03 (`buildAwaySummary` and its barrel export are gone; the
@@ -131,8 +133,8 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   Decided 2026-12-26, still open: 01-22 (ruleset/pipeline: a workflow change, only safe once no branch rule requires the
   nightly job name); 06-04 (kit step: read-only watched cards would lose the pointer cursor).
   Not reached: 01-27 (removing the seeded rows needs a migration (none tonight)); 16-04 (drops four schema fields and the
-  spec text of §8 (r); stored rulesets and integration tests would need a CI run first); 17-07 (the package is a vitest
-  project and a workspace member; its stub and test go with a config change).
+  spec text of §8 (r); stored rulesets and integration tests would need a CI run first; the defaults are changed only
+  on request).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
 - docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,
   11-22, 11-23, 11-25, 11-26, 12-17, 14-06.
