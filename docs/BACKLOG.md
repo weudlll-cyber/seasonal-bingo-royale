@@ -51,10 +51,10 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (50 open): 01-01, 01-03, 01-05, 03-06, 03-14, 03-23, 03-29, 04-01, 04-02, 04-03, 04-05, 04-06, 05-01,
-  05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23, 10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-09,
-  12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10, 06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08,
-  03-05, 05-04, 15-05.
+- copies-of-code (49 open): 01-01, 01-03, 01-05, 03-06, 03-23, 03-29, 04-01, 04-02, 04-03, 04-05, 04-06, 05-01, 05-10,
+  05-11, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23, 10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-09, 12-14,
+  13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10, 06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 03-05,
+  05-04, 15-05.
   Fixed on `chore/night-1229`: 01-09 (one `withTransaction(pool, run)` in db/pool.ts for the account changes, the audit
   entry, the settings store, the two account functions, the website sign-in, the migrator and the league corrections; a
   refusal before any write now ends with COMMIT, which changes nothing; `appendBatch` keeps its own BEGIN and COMMIT
@@ -74,7 +74,9 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   names are unique in a match, so the same player is found) 03-09 (in part: the figure seed's website subject is one SQL
   fragment for the account columns and for the match's figures; the three queries (names, steps, figures) select
   different rows (all entries; active accounts with steps; accounts or bots), so one query would change what each
-  returns and they stay)
+  returns and they stay) 03-14 (`PgScheduler.claim(where, limit, params)` is the one lease statement for the loop's due
+  rows and the development time travel's next row; the lease length, columns and order are written once. `runNextFor`
+  stays in the class: it is called by the dev clock and the time-travel route, and moving it is not a copy merge)
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
   sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
   the interlude and the playback); 10-10 (the demo match choice uses the router's `navigate`); 07-16 (the lobby's Watch link
@@ -117,8 +119,7 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   contracts); 16-01 (not reached: medium; the shared vocabulary of two leaf packages); 16-02 (not reached: medium; the event
   union and its two folds); 12-01 (not reached: large; two acceptance harnesses (e2e)); 13-08 (not reached: large; three e2e drivers); 01-16
   (not reached: not taken in this pass (settings store, integration-tested only)); 03-05 (not reached: not taken in this pass
-  (socket watch state)); 03-14 (not reached: not taken in this pass
-  (scheduler SQL, integration-tested)); 03-23 (not reached: not taken in this pass (socket limiters)); 03-29 (not reached:
+  (socket watch state)); 03-23 (not reached: not taken in this pass (socket limiters)); 03-29 (not reached:
   not taken in this pass (SQL string and its code twin)); 05-04 (not reached: not taken in this pass); 06-02 (not reached:
   not taken in this pass (web api)); 06-10 (not reached: not taken in this pass (season names in components)); 09-22 (not
   reached: not taken in this pass (host console window rule)); 10-19 (not reached: not taken in this pass (PlayerView copies

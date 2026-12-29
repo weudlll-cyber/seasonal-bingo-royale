@@ -123,15 +123,7 @@ export class PgScheduler implements Scheduler {
   // Claims every due action (leases expire after 30 s, so a crashed instance's work is
   // picked up again) and runs them one by one in due order.
   private async runDue(run: (action: ScheduledAction) => Promise<void>): Promise<void> {
-    const claimed = await this.pool.query<ActionRow>(
-      `UPDATE sbr.scheduled_actions SET lease_owner = $1, lease_until = now() + interval '30 seconds'
-       WHERE id IN (
-         SELECT id FROM sbr.scheduled_actions
-         WHERE done_at IS NULL AND due_at <= now() AND (lease_until IS NULL OR lease_until < now())
-         ORDER BY due_at, id LIMIT 50 FOR UPDATE SKIP LOCKED)
-       RETURNING id, match_id, kind, payload, due_at, attempts`,
-      [this.owner],
-    );
+    const claimed = await this.claim('due_at <= now()', 50, []);
     const rows = [...claimed.rows].sort(
       (a, b) => a.due_at.getTime() - b.due_at.getTime() || Number(a.id) - Number(b.id),
     );
@@ -145,20 +137,29 @@ export class PgScheduler implements Scheduler {
     until: number,
     run: (action: ScheduledAction) => Promise<void>,
   ): Promise<ScheduledAction | null> {
-    const claimed = await this.pool.query<ActionRow>(
-      `UPDATE sbr.scheduled_actions SET lease_owner = $1, lease_until = now() + interval '30 seconds'
-       WHERE id = (
-         SELECT id FROM sbr.scheduled_actions
-         WHERE match_id = $2 AND done_at IS NULL AND due_at <= to_timestamp($3 / 1000.0)
-           AND (lease_until IS NULL OR lease_until < now())
-         ORDER BY due_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)
-       RETURNING id, match_id, kind, payload, due_at, attempts`,
-      [this.owner, matchId, until],
-    );
+    const claimed = await this.claim('match_id = $2 AND due_at <= to_timestamp($3 / 1000.0)', 1, [
+      matchId,
+      until,
+    ]);
     const row = claimed.rows[0];
     if (row === undefined) return null;
     await this.runOne(row, run);
     return actionOf(row);
+  }
+
+  // Leases up to `limit` unfinished, unleased actions that match `where` (a fixed SQL condition; its
+  // parameters start at $2, $1 is this instance) for 30 s, earliest due first, skipping rows another
+  // instance holds, and returns them.
+  private claim(where: string, limit: number, params: readonly unknown[]) {
+    return this.pool.query<ActionRow>(
+      `UPDATE sbr.scheduled_actions SET lease_owner = $1, lease_until = now() + interval '30 seconds'
+       WHERE id IN (
+         SELECT id FROM sbr.scheduled_actions
+         WHERE done_at IS NULL AND (lease_until IS NULL OR lease_until < now()) AND ${where}
+         ORDER BY due_at, id LIMIT ${String(limit)} FOR UPDATE SKIP LOCKED)
+       RETURNING id, match_id, kind, payload, due_at, attempts`,
+      [this.owner, ...params],
+    );
   }
 
   private async runOne(
