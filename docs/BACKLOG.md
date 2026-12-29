@@ -93,8 +93,8 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   reached: medium; changes the JSX of the interlude (needs pictures)); 07-02 (not reached: the notice's JSX would change
   (needs pictures)); 07-11 (not reached: the ball label's JSX would change (needs pictures)); 09-23 (not reached: the host's
   website box is JSX in two components (needs pictures)); 08-12 (not reached: medium; moves the match summary type across
-  the wire contract); 10-09 (not reached: medium; the router's route table); 10-11 (not reached: medium; a session type in
-  contracts); 16-01 (not reached: medium; the shared vocabulary of two leaf packages); 16-02 (not reached: medium; the event
+  the wire contract); 10-09 (decided 2026-12-29: first measured whether the route encoding causes a visible fault today; only then is it called a fault; the router's route table); 10-11 (decided 2026-12-29: first measured whether a null display name occurs today, then the owner decides with a picture; a session type in
+  contracts); 16-01 (decided 2026-12-29: stays on the list as a design question; the shared vocabulary of two leaf packages); 16-02 (decided 2026-12-29: stays on the list as a design question; the event
   union and its two folds); 01-09 (not reached: medium; one transaction helper for nine server files, integration-tested
   only); 12-01 (not reached: large; two acceptance harnesses (e2e)); 13-08 (not reached: large; three e2e drivers); 01-16
   (not reached: not taken in this pass (settings store, integration-tested only)); 01-17 (not reached: not taken in this
@@ -130,8 +130,8 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   owner's assets).
   Decided 2026-12-26, still open: 01-22 (ruleset/pipeline: a workflow change, only safe once no branch rule requires the
   nightly job name); 06-04 (kit step: read-only watched cards would lose the pointer cursor).
-  Not reached: 01-27 (removing the seeded rows needs a migration (none tonight)); 16-04 (drops four schema fields and the
-  spec text of §8 (r); stored rulesets and integration tests would need a CI run first); 17-07 (the package is a vitest
+  Decided 2026-12-29: 01-27 (left until a migration is due anyway; removing the seeded rows needs one); 16-04 (left; before it is taken up, the exact value that changes is shown first; it drops four schema fields and the
+  spec text of §8 (r); stored rulesets and integration tests would need a CI run first). Not reached: 17-07 (the package is a vitest
   project and a workspace member; its stub and test go with a config change).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
 - docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,
