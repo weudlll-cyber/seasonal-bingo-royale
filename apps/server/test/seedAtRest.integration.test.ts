@@ -11,7 +11,7 @@
  *                 Verify; another seed key stops the server; the backup drill's check opens
  *                 the newest sealed seed with the suite's key only, none before any match.
  * Depends on:     @sbr/contracts (types), ../src/match/codec, ../src/match/sealedSeedCheck,
- *                 ./harness, ./session
+ *                 ./harness, ./session, ./playToEnd
  * Spec:           docs/spec/03-security-architecture.md §9; docs/spec/04-database-design.md §3.3
  */
 import { randomBytes } from 'node:crypto';
@@ -29,6 +29,7 @@ import {
   TEST_SEED_KEY,
   type Harness,
 } from './harness.js';
+import { drawOnce } from './playToEnd.js';
 import { signIn, type Client } from './session.js';
 
 let harness: Harness;
@@ -58,9 +59,7 @@ async function runningMatch(): Promise<string> {
   await engine.start(id, 0);
   await engine.handle({ matchId: id, kind: 'start_match', dueAt: Date.now() });
   for (let i = 0; i < 12; i += 1) {
-    await engine.handle({ matchId: id, kind: 'draw', dueAt: Date.now() });
-    const drawIndex = ((await engine.runner.current(id)).state.currentRound?.draws.length ?? 0) - 1;
-    await engine.handle({ matchId: id, kind: 'close_speed_window', dueAt: Date.now(), drawIndex });
+    await drawOnce(engine, id);
   }
   return id;
 }
