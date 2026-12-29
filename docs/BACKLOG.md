@@ -104,7 +104,12 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   testRoundsPreview.spec `write` and leaderboard.spec/websiteStack `delete` calls (DELETE, not POST), account.spec (an empty token
   when there is none) and passwordReset.spec (no "from this site" header) differ in what they send, websiteIdle.spec reads
   the session for its own checks;
-  only the Browsers, Sweep and Played match runs can show it).
+  only the Browsers, Sweep and Played match runs can show it); 13-07 in part (`webStop` in e2e/acceptance/websiteSweep.ts, the
+  checked abort of an open match, replaces the copies in playColumns.spec and speedWindowBar.spec, which did not check the
+  answer; the standalone `stopMatch` stays in realGame.ts, it reads the other base; the draw loops stay: playColumns.spec
+  tries 60 times and ends at the round's end, speedWindowBar.spec 40 times and throws, reviewFixtures `drawOnce` tries once
+  and answers whether it drew, ownerViewDrive and previewClient wait on 429 as the server says, realGame `drawNext` presses
+  the console's button; they differ in what they do on a refusal).
   Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 14-15 (workflow change,
   goes with the config/ops theme (not reached)).
   Decided 2026-12-26, kept as it is (left the list): 02-16 (the two copies differ (3000 ms vs 0 for noAutoMark); unifying
@@ -155,8 +160,8 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
   each change needs its own CI cycle); 12-07 (not
   reached: medium; e2e acceptance helpers); 12-09 (not
-  reached: e2e specs; run only in CI); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
-  e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
+  reached: e2e specs; run only in CI); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (in part, see the paragraph
+  "Fixed on `chore/night-1230`"; the draw loops stay); 14-03 (not reached: load scripts (.mjs); not run tonight).
 - dead-code (7 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04, 17-07.
   Fixed on `chore/night-1226-dead-code`: 02-09 (`allowed` in admin.ts is gone; the routes call `requirePermission`
   directly); 02-22 (the dangling comment in profiles.ts is deleted); 16-06 (`DecideCtx` and the third parameter of `decide`

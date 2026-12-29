@@ -22,7 +22,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { DRAW_ANIMATION_MAX_MS } from '@sbr/contracts';
 
-import { BASE, webPost } from './acceptance/websiteSweep.js';
+import { BASE, webPost, webStop } from './acceptance/websiteSweep.js';
 import { websiteStackHooks } from './websiteApi.js';
 
 const HOST = 9151;
@@ -199,9 +199,6 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
     await expect(player.getByTestId('current-ball')).toBeVisible();
     await expect(player.locator('.window-bar')).toHaveCount(0);
   } finally {
-    const match = await host.request.get(`${site.stack.origin}${BASE}/api/v1/matches/${code}`);
-    const { status } = (await match.json()) as { status: string };
-    if (status === 'lobby' || status === 'running')
-      await webPost(host, site.stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
+    await webStop(host, site.stack, code);
   }
 });

@@ -27,7 +27,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { BASE, webPost } from './acceptance/websiteSweep.js';
+import { BASE, webPost, webStop } from './acceptance/websiteSweep.js';
 import { settled } from './layoutChecks.js';
 import { withoutMotion } from './screens.js';
 import { roundCellFaults } from './roundCells.js';
@@ -327,9 +327,6 @@ test('the play columns never scroll, and the result shows its first places', asy
     await firstPlacesWhole(player, 'player result');
     await firstPlacesWhole(watcher, 'spectator result');
   } finally {
-    const match = await host.request.get(`${site.stack.origin}${BASE}/api/v1/matches/${code}`);
-    const { status } = (await match.json()) as { status: string };
-    if (status === 'lobby' || status === 'running')
-      await webPost(host, site.stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
+    await webStop(host, site.stack, code);
   }
 });

@@ -45,7 +45,7 @@ import {
   visit,
   type PageEntry,
 } from './screens.js';
-import { BASE, signInMember, sweep, webPost } from './websiteSweep.js';
+import { BASE, signInMember, sweep, webPost, webStop } from './websiteSweep.js';
 
 test.use({ trace: 'off' });
 test.describe.configure({ mode: 'default' });
@@ -349,15 +349,6 @@ async function webMatch(
   await host.goto(`${stack.origin}${BASE}/#/host/${code}`);
   await expect(host.getByTestId('host-console')).toBeVisible({ timeout: 30_000 });
   return code;
-}
-
-// Teardown: an open or running match is aborted, never deleted.
-async function webStop(host: Page, stack: WebsiteStack, code: string): Promise<void> {
-  const match = await host.request.get(`${stack.origin}${BASE}/api/v1/matches/${code}`);
-  const { status } = (await match.json()) as { status: string };
-  if (status !== 'lobby' && status !== 'running') return;
-  const r = await webPost(host, stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
-  expect(r.status(), `abort ${code}`).toBeLessThan(300);
 }
 
 // Bots through the API (the console's bot field is a development tool, left out of the
