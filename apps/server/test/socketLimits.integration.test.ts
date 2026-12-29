@@ -9,38 +9,28 @@
  *                 the same address is refused; the load check's account (`match.loadcheck`)
  *                 is not counted per address; every refusal shows in sbr_ws_refused_total. Its
  *                 accounts are removed.
- * Depends on:     vitest, ../src/auth/accounts, ../src/auth/sessions, ./socketKit, ./harness
+ * Depends on:     vitest, ../src/auth/sessions, ./socketKit, ./harness
  * Spec:           docs/spec/06-realtime-architecture.md §8; docs/spec/03-security-architecture.md §13
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import { createSession } from '../src/auth/sessions.js';
-import { SUITE_TIMEOUT_MS } from './harness.js';
+import { makeAccount, SUITE_TIMEOUT_MS } from './harness.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
-const made: string[] = [];
 
 beforeAll(async () => {
   kit = await startSocketKit({ SBR_SOCKETS_PER_ADDRESS: '3', SBR_SOCKETS_PER_SESSION: '2' });
 }, SUITE_TIMEOUT_MS);
 afterAll(async () => {
-  for (const id of made) await deleteAccount(kit.harness.pool, id);
   await kit.close();
 }, SUITE_TIMEOUT_MS);
 
 // A cookie of a new account's session (roles optional).
 async function cookieOf(name: string, roles?: string[]): Promise<string> {
-  const r = await registerAccount(kit.harness.pool, {
-    email: `${name}@example.com`,
-    displayName: name,
-    password: 'correct horse battery staple',
-    ...(roles === undefined ? {} : { roles }),
-  });
-  if (!r.ok) throw new Error('registration failed');
-  made.push(r.id);
-  const { token } = await createSession(kit.harness.pool, r.id, null);
+  const id = await makeAccount(kit.harness, { name, ...(roles === undefined ? {} : { roles }) });
+  const { token } = await createSession(kit.harness.pool, id, null);
   return `sbr_session=${token}`;
 }
 

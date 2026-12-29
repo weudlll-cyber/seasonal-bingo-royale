@@ -23,12 +23,13 @@ import { fileURLToPath } from 'node:url';
 import { base32Decode, hotp, stepAt } from '@seasonal/kit/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import { recoveryCodeStored } from '../src/auth/twoFactor.js';
 import {
+  makeAccount,
   startHarness,
   stopHarness,
   SUITE_TIMEOUT_MS,
+  TEST_PASSWORD,
   TEST_RECOVERY_KEY,
   TEST_SEED_KEY,
   type Harness,
@@ -37,23 +38,14 @@ import {
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 let harness: Harness;
-const made: string[] = [];
-const PASSWORD = 'correct horse battery staple';
+const PASSWORD = TEST_PASSWORD;
 const EMAIL = 'boss@example.com';
 
 beforeAll(async () => {
   harness = await startHarness();
-  const r = await registerAccount(harness.pool, {
-    email: EMAIL,
-    displayName: 'boss',
-    password: PASSWORD,
-    roles: ['super_admin'],
-  });
-  if (!r.ok) throw new Error('registration failed');
-  made.push(r.id);
+  await makeAccount(harness, { name: 'boss', email: EMAIL, roles: ['super_admin'] });
 }, SUITE_TIMEOUT_MS);
 afterAll(async () => {
-  for (const id of made) await deleteAccount(harness.pool, id);
   await stopHarness(harness);
 }, SUITE_TIMEOUT_MS);
 

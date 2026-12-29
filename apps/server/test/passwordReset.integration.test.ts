@@ -11,15 +11,22 @@
  *                 e-mail are limited; the 202 comes before the mail is sent (a slow mail server
  *                 does not hold the answer). Without SMTP settings and in website mode the routes do not
  *                 exist and the session says so. Its accounts are removed.
- * Depends on:     vitest, ../src/auth/accounts, ../src/auth/mailer (types), ./harness, ./websiteHelpers
+ * Depends on:     vitest, ../src/auth/mailer (types), ./harness, ./websiteHelpers
  * Spec:           docs/spec/03-security-architecture.md §1, §13
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import type { Mailer } from '../src/auth/mailer.js';
 import type { App } from '../src/index.js';
-import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import {
+  buildOn,
+  makeAccount,
+  startHarness,
+  stopHarness,
+  SUITE_TIMEOUT_MS,
+  TEST_PASSWORD,
+  type Harness,
+} from './harness.js';
 import { signInAs, WEBSITE } from './websiteHelpers.js';
 
 const sent: { to: string; text: string }[] = [];
@@ -32,8 +39,7 @@ const mailer: Mailer = {
 
 let harness: Harness;
 let withMail: App;
-const made: string[] = [];
-const OLD = 'correct horse battery staple';
+const OLD = TEST_PASSWORD;
 const NEW = 'a brand new long passphrase';
 
 beforeAll(async () => {
@@ -41,7 +47,6 @@ beforeAll(async () => {
   withMail = await buildOn(harness.pool, harness.container.getConnectionUri(), {}, mailer);
 }, SUITE_TIMEOUT_MS);
 afterAll(async () => {
-  for (const id of made) await deleteAccount(harness.pool, id);
   await withMail.fastify.close();
   await stopHarness(harness);
 }, SUITE_TIMEOUT_MS);
@@ -50,13 +55,7 @@ const post = (app: App, url: string, payload: object, headers: Record<string, st
   app.fastify.inject({ method: 'POST', url: `/api/v1${url}`, payload, headers });
 
 async function account(name: string): Promise<string> {
-  const r = await registerAccount(harness.pool, {
-    email: `${name}@example.com`,
-    displayName: name,
-    password: OLD,
-  });
-  if (!r.ok) throw new Error('registration failed');
-  made.push(r.id);
+  await makeAccount(harness, { name });
   return `${name}@example.com`;
 }
 

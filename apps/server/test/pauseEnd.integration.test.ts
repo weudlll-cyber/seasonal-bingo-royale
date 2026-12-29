@@ -16,36 +16,31 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import { createSession } from '../src/auth/sessions.js';
 import { playFirstRound } from './firstRound.js';
-import { buildOn, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { buildOn, makeAccount, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import { hostBody, type Client } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
 let harness: Harness;
-let otherHostId = '';
 
 beforeAll(async () => {
   kit = await startSocketKit();
   harness = kit.harness;
 }, SUITE_TIMEOUT_MS);
 afterAll(async () => {
-  if (otherHostId !== '') await deleteAccount(harness.pool, otherHostId);
   await kit.close();
 }, SUITE_TIMEOUT_MS);
 
 // "Start next round now" as another organizer (match.manage, but not this match's host).
 async function asOtherHost(code: string): Promise<number> {
-  const other = await registerAccount(harness.pool, {
+  const id = await makeAccount(harness, {
+    name: 'pausehost1',
     email: 'pause-host@example.com',
-    displayName: 'pausehost1',
-    password: 'correct horse battery staple',
     roles: ['organizer'],
   });
-  otherHostId = other.ok ? other.id : '';
-  const s = await createSession(harness.pool, otherHostId, null);
+  const s = await createSession(harness.pool, id, null);
   const r = await harness.built.fastify.inject({
     method: 'POST',
     url: `/api/v1/matches/${code}/next-round`,

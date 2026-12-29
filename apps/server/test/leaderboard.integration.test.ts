@@ -17,46 +17,38 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import { createSession } from '../src/auth/sessions.js';
 import { awardFinishedMatch, DEFAULT_LEAGUE_RULES } from '../src/leaderboard/awards.js';
-import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import {
+  buildOn,
+  makeAccount,
+  startHarness,
+  stopHarness,
+  SUITE_TIMEOUT_MS,
+  TEST_PASSWORD,
+  type Harness,
+} from './harness.js';
 import { playToEnd } from './playToEnd.js';
 import { classicBody, signIn, type Client } from './session.js';
 
-const PASSWORD = 'correct horse battery staple';
 let harness: Harness;
 let host: Client;
-const made: string[] = [];
 
 beforeAll(async () => {
   harness = await startHarness();
   host = await signIn(harness.built.fastify, 'host');
 }, SUITE_TIMEOUT_MS);
 afterAll(async () => {
-  for (const id of made) await deleteAccount(harness.pool, id);
   await stopHarness(harness);
 }, SUITE_TIMEOUT_MS);
 
 // A new player account, its e-mail confirmed or not.
-// Numbers the accounts (the deletion test removes one from `made`).
+// Numbers the accounts.
 let registered = 0;
-async function account(verified: boolean): Promise<string> {
+function account(verified: boolean): Promise<string> {
   registered += 1;
-  const n = registered;
-  const r = await registerAccount(harness.pool, {
-    email: `league-${String(n)}@example.com`,
-    displayName: `league${String(n)}`,
-    password: PASSWORD,
-  });
-  if (!r.ok) throw new Error('registration failed');
-  made.push(r.id);
-  if (verified) {
-    await harness.pool.query('UPDATE sbr.accounts SET email_verified_at = now() WHERE id = $1', [
-      r.id,
-    ]);
-  }
-  return r.id;
+  const n = String(registered);
+  return makeAccount(harness, { name: `league${n}`, email: `league-${n}@example.com`, verified });
 }
 
 const accounts = async (n: number, verified = true) => {
@@ -306,9 +298,8 @@ describe('badges and account deletion (01 §8.3, 05 §2.2)', () => {
 
   it('DELETE /me removes the league rows and badges of the account', async () => {
     const who = players[1] ?? '';
-    const r = await (await clientOf(who)).delete('/api/v1/me', { password: PASSWORD });
+    const r = await (await clientOf(who)).delete('/api/v1/me', { password: TEST_PASSWORD });
     expect(r.statusCode).toBe(204);
-    made.splice(made.indexOf(who), 1);
     for (const table of ['league_entries', 'league_awards', 'badges_awarded']) {
       const left = await harness.pool.query(`SELECT 1 FROM sbr.${table} WHERE account_id = $1`, [
         who,

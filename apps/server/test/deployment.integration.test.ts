@@ -12,7 +12,7 @@
  *                 the WebSocket. With the maintenance flag file no match is created or started (503
  *                 with the reason), start-when-full is held until the flag goes (D22), a running
  *                 match plays on, and GET /maintenance tells every client.
- * Depends on:     socket.io-client, ./harness, ../src/auth/accounts, ../src/index,
+ * Depends on:     socket.io-client, ./harness, ../src/index,
  *                 ./registeredRoutes, ./session, fastify
  * Spec:           docs/spec/09-deployment-architecture.md §1, §4; docs/spec/08-devops-architecture.md §4;
  *                 docs/spec/01-game-design.md §7.6 (D22)
@@ -26,8 +26,15 @@ import { io as connect } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { App } from '../src/index.js';
-import { registerAccount } from '../src/auth/accounts.js';
-import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import {
+  buildOn,
+  makeAccount,
+  startHarness,
+  stopHarness,
+  SUITE_TIMEOUT_MS,
+  TEST_PASSWORD,
+  type Harness,
+} from './harness.js';
 import { registeredRoutes } from './registeredRoutes.js';
 import { hostBody, signIn } from './session.js';
 
@@ -47,15 +54,11 @@ const PRODUCTION = {
   // Required outside SBR_DEV (audit 02-04): the installer always writes it.
   SBR_PUBLIC_URL: 'https://site.example/',
 };
-const ORGANIZER = { email: 'organizer@example.com', password: 'correct horse battery staple' };
+const ORGANIZER = { email: 'organizer@example.com', password: TEST_PASSWORD };
 
 // Signs the organizer in with the password; the session cookie and CSRF token.
 async function signInOrganizer(app: App): Promise<Record<string, string>> {
-  await registerAccount(harness.pool, {
-    ...ORGANIZER,
-    displayName: 'organizer1',
-    roles: ['organizer'],
-  });
+  await makeAccount(harness, { name: 'organizer1', email: ORGANIZER.email, roles: ['organizer'] });
   const login = await app.fastify.inject({
     method: 'POST',
     url: '/api/v1/auth/login',

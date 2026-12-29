@@ -16,15 +16,20 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
-import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { deleteAccount } from '../src/auth/accounts.js';
+import {
+  makeAccount,
+  startHarness,
+  stopHarness,
+  SUITE_TIMEOUT_MS,
+  type Harness,
+} from './harness.js';
 import { playToEnd } from './playToEnd.js';
 import { classicBody, signIn, type Client } from './session.js';
 
 let h: Harness;
 let admin: Client;
 let host: Client;
-const made: string[] = [];
 
 beforeAll(async () => {
   h = await startHarness();
@@ -33,22 +38,11 @@ beforeAll(async () => {
 }, SUITE_TIMEOUT_MS);
 
 afterAll(async () => {
-  for (const id of made) await deleteAccount(h.pool, id);
   await stopHarness(h);
 }, SUITE_TIMEOUT_MS);
 
 // A player account with a confirmed e-mail address.
-async function player(name: string): Promise<string> {
-  const r = await registerAccount(h.pool, {
-    email: `${name}@example.com`,
-    displayName: name,
-    password: 'correct horse battery staple',
-  });
-  if (!r.ok) throw new Error('registration failed');
-  made.push(r.id);
-  await h.pool.query('UPDATE sbr.accounts SET email_verified_at = now() WHERE id = $1', [r.id]);
-  return r.id;
-}
+const player = (name: string) => makeAccount(h, { name, verified: true });
 
 // A classic match that counts, played by `players` to its end; returns its id.
 async function play(players: readonly string[]): Promise<string> {
@@ -141,7 +135,7 @@ describe('league corrections (admin-area §4, §6)', () => {
     await expect(h.pool.query('UPDATE sbr.league_corrections SET delta = 1')).rejects.toThrow(
       /never changed/,
     );
-    const id = made.pop();
+    const id = h.made.pop();
     if (id === undefined) throw new Error('no account');
     await deleteAccount(h.pool, id);
     const left = await h.pool.query('SELECT 1 FROM sbr.league_corrections WHERE account_id = $1', [
