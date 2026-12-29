@@ -5,7 +5,7 @@ Full list: [BACKLOG.md](BACKLOG.md) part one. Decisions: [DECISIONS.md](DECISION
 
 ## State
 
-- **Master:** CI on it green (the hash is in git, not here). Kit pinned to the v0.68.0 release head `ecaf574e132fed747c4e3ec4fb9a78c7eb3555dd` (package.json, the five workflow lines and `ops/kit`; no tag yet). On master:
+- **Master:** CI on it green (the hash is in git, not here). Kit pinned to the v0.68.0 release head `f71f8323e02db6f6378891856b038321b0f752e6` (package.json, the five workflow lines and `ops/kit`; no tag yet). On master:
   the game's own admin area, the real game (accounts, live and asynchronous matches, host console, leaderboards, profiles), the
   install and the `sbr` CLI.
 - **VPS:** v1.2.0 (since 2026-12-05). The server changes only when the owner runs his update; he tests master.
