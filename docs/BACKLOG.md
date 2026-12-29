@@ -51,9 +51,9 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (41 open): 01-01, 01-03, 01-05, 03-06, 03-23, 04-02, 04-05, 04-06, 05-11, 06-02, 06-10, 07-02, 07-11,
-  07-13, 09-22, 09-23, 10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01,
-  15-09, 11-10, 06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 03-05, 05-04.
+- copies-of-code (40 open): 01-01, 01-03, 01-05, 03-06, 03-23, 04-02, 04-05, 04-06, 05-11, 06-02, 06-10, 07-02, 07-11,
+  07-13, 09-22, 09-23, 10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-14, 13-05, 13-06, 13-07, 14-14, 14-15, 16-01, 15-09,
+  11-10, 06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 03-05, 05-04.
   Fixed on `chore/night-1229`: 01-09 (one `withTransaction(pool, run)` in db/pool.ts for the account changes, the audit
   entry, the settings store, the two account functions, the website sign-in, the migrator and the league corrections; a
   refusal before any write now ends with COMMIT, which changes nothing; `appendBatch` keeps its own BEGIN and COMMIT
@@ -91,7 +91,10 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   builds the host-draw classic match body for seedAtRest (two), tapBatch, socketKit.createMatch and testRounds; the
   royale bodies differ in their presets and stay. 12-09: registerTestPlayer, deleteTestPlayer, testEmail and
   TEST_PASSWORD in e2e/realGame.ts serve adminAccounts and adminLeague; account.spec signs in through the page's own
-  cookie and shares only the password.
+  cookie and shares only the password. 14-03: loadId, removeLoadAccounts, sleep and runMain in load/common.mjs serve
+  asyncJump, drawLatency, spectatorStream (and drawRun's wait); the screen-protocol socket client in drawRun and
+  spectatorStream stays two copies (one client would change the measures); loadcheck.mjs keeps its own tail (it prints
+  through the operator's own output).
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
   sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
   the interlude and the playback); 10-10 (the demo match choice uses the router's `navigate`); 07-16 (the lobby's Watch link
@@ -145,8 +148,7 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   reached: medium; e2e acceptance helpers); 12-08 (not reached: e2e acceptance lists; specs run only in CI); 12-09 (not
   reached: e2e specs; run only in CI); 12-14 (not reached: e2e acceptance fold; specs run only in CI); 13-05 (not reached:
   medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
-  e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
-- dead-code (6 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04.
+  e2e website stack helpers); - dead-code (6 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04.
   Fixed on `chore/night-1229`: 17-07 (`@sbr/ui` is a CSS-only package: its `PACKAGE_NAME` stub, the smoke test, its
   tsconfig, the `.` export and the typecheck script are gone; Vitest still lists it as a project without tests).
   Fixed on `chore/night-1226-dead-code`: 02-09 (`allowed` in admin.ts is gone; the routes call `requirePermission`

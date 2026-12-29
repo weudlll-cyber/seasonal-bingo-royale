@@ -18,7 +18,16 @@
 import { io } from 'socket.io-client';
 import { inBatches, latencies } from '@seasonal/kit/testing';
 
-import { call, errors, fail, ORIGIN, serverFigures, SOCKET, watchServer } from './common.mjs';
+import {
+  call,
+  errors,
+  fail,
+  ORIGIN,
+  serverFigures,
+  sleep,
+  SOCKET,
+  watchServer,
+} from './common.mjs';
 import { liveBreakdown, serverSnapshot, tapBreakdown } from './serverBreakdown.mjs';
 
 // A screen's fetches: at most one running and one waiting, as the screen does; the waiting
@@ -185,7 +194,7 @@ export async function runDrawCheck({ host, players, spectators, tapEvery, minute
   try {
     await call(host, 'POST', `/matches/${code}/start`, {});
     const until = Date.now() + minutes * 60_000;
-    while (!record.finished && Date.now() < until) await new Promise((r) => setTimeout(r, 1_000));
+    while (!record.finished && Date.now() < until) await sleep(1_000);
   } finally {
     after = await serverSnapshot();
     load = await server.stop();
