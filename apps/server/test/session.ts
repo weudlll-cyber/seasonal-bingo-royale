@@ -4,7 +4,8 @@
  * @brief  A signed-in test client: dev quick sign-in, cookie and CSRF token on every call.
  *
  * Responsibility: sign in through POST /api/v1/dev/sign-in, read the CSRF token from GET
- *                 /api/v1/session, and send both with every request, as a browser does;
+ *                 /api/v1/session, and send both with every request, as a browser does
+ *                 (`clientFor` does the same for a session cookie another sign-in made);
  *                 hostBody and classicBody are the request that creates a match the host draws
  *                 by hand (what differs is passed in), also the engine's create input.
  * Depends on:     fastify (inject), node:crypto
@@ -21,6 +22,7 @@ export interface Client {
   post(url: string, body: unknown): Promise<LightMyRequestResponse>;
   put(url: string, body: unknown): Promise<LightMyRequestResponse>;
   get(url: string): Promise<LightMyRequestResponse>;
+  delete(url: string, body: unknown): Promise<LightMyRequestResponse>;
 }
 
 // The body of POST /api/v1/matches for a match the host draws by hand, no automatic marking;
@@ -62,12 +64,9 @@ function asDevTool(url: string, body: unknown): object {
     : b;
 }
 
-export async function signIn(
-  app: FastifyInstance,
-  as: 'host' | 'admin' | 'owner' | 'player-1' | 'player-2' | 'player-3',
-): Promise<Client> {
-  const r = await app.inject({ method: 'POST', url: '/api/v1/dev/sign-in', payload: { as } });
-  const cookie = `sbr_session=${r.cookies.find((c) => c.name === 'sbr_session')?.value ?? ''}`;
+// A client for a session cookie that is already signed in (a registration, a login): the CSRF
+// token is read from GET /api/v1/session, and sent with the cookie on every call.
+export async function clientFor(app: FastifyInstance, cookie: string): Promise<Client> {
   const s = await app.inject({ method: 'GET', url: '/api/v1/session', headers: { cookie } });
   const csrf = s.json<{ csrfToken: string }>().csrfToken;
   const headers = { cookie, 'x-csrf-token': csrf };
@@ -78,5 +77,17 @@ export async function signIn(
       app.inject({ method: 'POST', url, payload: asDevTool(url, body), headers }),
     put: (url, body) => app.inject({ method: 'PUT', url, payload: body as object, headers }),
     get: (url) => app.inject({ method: 'GET', url, headers }),
+    delete: (url, body) => app.inject({ method: 'DELETE', url, payload: body as object, headers }),
   };
+}
+
+export async function signIn(
+  app: FastifyInstance,
+  as: 'host' | 'admin' | 'owner' | 'player-1' | 'player-2' | 'player-3',
+): Promise<Client> {
+  const r = await app.inject({ method: 'POST', url: '/api/v1/dev/sign-in', payload: { as } });
+  return clientFor(
+    app,
+    `sbr_session=${r.cookies.find((c) => c.name === 'sbr_session')?.value ?? ''}`,
+  );
 }

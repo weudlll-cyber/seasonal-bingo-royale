@@ -56,8 +56,8 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (52 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
-  04-01, 04-03, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23,
+- copies-of-code (51 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
+  04-01, 04-03, 04-06, 05-01, 05-10, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23,
   10-05, 10-11, 10-19, 12-07, 12-09, 12-14, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
   06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 01-16, 03-05, 03-09, 05-04, 15-05.
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
@@ -120,7 +120,9 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   parameters of the standalone game; `webFillAndStart` fills the
   bots through the API because the production client has no bot field, `fillAndStart` types them; `webLobby` and
   `lobbyScreens` look at other screens; so they stay; `newContext` and `bothListed` were already shared, `webStop` is shared
-  since 13-07, and `drawAndTap(host, player, times)` now replaces the two copies of the three draws with a tap).
+  since 13-07, and `drawAndTap(host, player, times)` now replaces the two copies of the three draws with a tap); 05-11 (`clientFor(app, cookie)` and `Client.delete` in test/session.ts; `signIn` uses it; security.integration
+  (two sites) and twoFactor.integration (its `Seat`, `inject` and ~20 calls) take it; leaderboard's `clientOf` builds its
+  session from the database and security's base-path test uses another URL prefix, so both stay).
   Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 14-15 (workflow change,
   goes with the config/ops theme (not reached)).
   Decided 2026-12-26, kept as it is (left the list): 02-16 (the two copies differ (3000 ms vs 0 for noAutoMark); unifying
@@ -167,8 +169,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   in web)); 15-05 (not reached: not taken in this pass (application flow)); 04-01 (not reached: integration-test helper
   copies; each change needs its own CI cycle); 04-03 (not reached: integration-test helper copies; each change needs its own CI cycle); 04-06 (not reached: integration-test helper copies;
   each change needs its own CI cycle); 05-01 (not reached: integration-test helper copies; each change needs its own CI
-  cycle); 05-10 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-11 (not reached:
-  integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
+  cycle); 05-10 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
   each change needs its own CI cycle); 12-07 (in part, see the paragraph "Fixed on
   `chore/night-1230`"); 12-09 (not
   reached: e2e specs; run only in CI); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-06 (in part, see the paragraph "Fixed on `chore/night-1230`"); 13-07 (in part, see the paragraph
