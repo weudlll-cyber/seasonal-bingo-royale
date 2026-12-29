@@ -14,7 +14,7 @@
  * Depends on:     @sbr/application (ruleset), @sbr/domain (types), ./roundRecap
  * Spec:           docs/spec/01-game-design.md §7 (D20)
  */
-import { defaultRulesetFor, toMatchRuleset } from '@sbr/application';
+import { defaultRulesetFor, markKey, toMatchRuleset } from '@sbr/application';
 import type { Card, DomainEvent } from '@sbr/domain';
 import { describe, expect, it } from 'vitest';
 
@@ -236,7 +236,7 @@ const draws = Array.from({ length: 6 }, (_v, n) => draw(n, n * 10_000));
 const own = (entries: readonly [string, number][]) =>
   new Set(
     entries.flatMap(([id, count]) =>
-      Array.from({ length: count }, (_v, n) => `${id}:0:${String(cellOf(n + 1))}`),
+      Array.from({ length: count }, (_v, n) => markKey(id, 0, cellOf(n + 1))),
     ),
   );
 
