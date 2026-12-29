@@ -12,7 +12,7 @@
  *                 steps as last seen, the website's "May test" for Bingo as last seen (`can_test`,
  *                 K139: kept as a flag, not as a role), the last sign-in. A suspended game account is refused. Never links by e-mail.
  * Depends on:     pg (types), @sbr/contracts (LIMITS), @seasonal/kit/server (mappedRoles,
- *                 WebsiteIdentity), ../db/pool
+ *                 WebsiteIdentity), ../db/pool, ./accounts (accountIdByName)
  * Used by:        ../http/routes/websiteSignIn
  * Spec:           docs/spec/07-integration-architecture.md §2.1, §2.3; docs/spec/04-database-design.md §3.1
  */
@@ -21,6 +21,7 @@ import { mappedRoles, type WebsiteIdentity } from '@seasonal/kit/server';
 import type { PoolClient } from 'pg';
 
 import { withTransaction, type DbPool } from '../db/pool.js';
+import { accountIdByName } from './accounts.js';
 
 interface Linked {
   readonly account_id: string;
@@ -53,11 +54,7 @@ async function freeName(client: PoolClient, wanted: string, self: string | null)
   for (let n = 1; n < 1000; n += 1) {
     const suffix = n === 1 ? '' : String(n);
     const candidate = `${wanted.slice(0, LIMITS.displayName.max - suffix.length)}${suffix}`;
-    const taken = await client.query<{ id: string }>(
-      'SELECT id FROM sbr.accounts WHERE display_name_key = $1',
-      [candidate],
-    );
-    const holder = taken.rows[0]?.id;
+    const holder = await accountIdByName(client, candidate);
     if (holder === undefined || holder === self) return candidate;
   }
   throw new Error('no free display name');

@@ -124,11 +124,12 @@ export async function ensureDevAccount(
   return raced;
 }
 
+// `db` is the pool, or the client of a transaction that is running.
 export async function accountIdByName(
-  pool: DbPool,
+  db: Pick<DbPool, 'query'>,
   displayName: string,
 ): Promise<string | undefined> {
-  const found = await pool.query<{ id: string }>(
+  const found = await db.query<{ id: string }>(
     'SELECT id FROM sbr.accounts WHERE display_name_key = $1',
     [displayName],
   );
