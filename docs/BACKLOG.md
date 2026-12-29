@@ -51,14 +51,16 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (56 open): 01-01, 01-03, 01-05, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29, 04-01, 04-02,
+- copies-of-code (55 open): 01-01, 01-03, 01-05, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29, 04-01, 04-02,
   04-03, 04-05, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23, 10-05, 10-11, 10-19,
   12-02, 12-07, 12-08, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10, 06-09, 07-08, 08-12,
-  10-09, 16-02, 12-01, 13-08, 01-16, 03-05, 03-09, 05-04, 15-05.
+  10-09, 16-02, 12-01, 13-08, 03-05, 03-09, 05-04, 15-05.
   Fixed on `chore/night-1229`: 01-09 (one `withTransaction(pool, run)` in db/pool.ts for the account changes, the audit
   entry, the settings store, the two account functions, the website sign-in, the migrator and the league corrections; a
   refusal before any write now ends with COMMIT, which changes nothing; `appendBatch` keeps its own BEGIN and COMMIT
-  because it counts them as round trips)
+  because it counts them as round trips) 01-16 (`change` and `create` write through one `writeVersion` (version, pointer
+  and audit entry); `change` still seeds a missing document in a transaction of its own first, because putting the seed
+  inside its transaction would change what a failed change leaves behind)
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
   sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
   the interlude and the playback); 10-10 (the demo match choice uses the router's `navigate`); 07-16 (the lobby's Watch link
@@ -176,7 +178,7 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   11-10, 12-01, 13-08, 14-11, 15-05, 15-09, 16-02.
   Fixed on `chore/night-1226-copies`: 17-04 (`CutRule` is defined once (royale/cut.ts); the ruleset types use it and the
   `RulesetCutRule` alias is gone).
-  Waiting for the owner: 01-16 (not reached tonight); 01-24 (workflow change, goes with the config/ops theme (not reached));
+  Waiting for the owner: 01-24 (workflow change, goes with the config/ops theme (not reached));
   03-05 (not reached tonight); 03-09 (not reached tonight); 05-04 (not reached tonight); 06-09 (not reached tonight); 07-08
   (not reached tonight); 08-12 (not reached tonight); 10-09 (not
   reached tonight); 11-10 (not reached tonight); 12-01 (not reached tonight); 13-08 (not reached tonight); 14-11 (workflow
