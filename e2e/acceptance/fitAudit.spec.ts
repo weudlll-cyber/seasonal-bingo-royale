@@ -12,7 +12,7 @@
  *                 match test names its steps (test.step), stops after 30 minutes, and keeps a trace
  *                 of every context when it fails, so a hang shows where it stood.
  * Depends on:     node:fs, node:path, @playwright/test, ../realGame, ../devStack,
- *                 ../websiteStack, ./kitSweep, ./screenPlay, ./websiteSweep
+ *                 ../websiteStack, ./kitSweep, ./screenPlay, ./screens, ./websiteSweep
  * Spec:           docs/concepts/fit-audit.md; docs/spec/01-game-design.md §13
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -36,6 +36,15 @@ import { startWebsiteStack, type WebsiteStack } from '../websiteStack.js';
 import { MEMBERS, STEPS, TITLES } from './hardestData.js';
 import { kitLooks, openMenu, SWEEP_DPR, sweepFindings } from './kitSweep.js';
 import { tapCurrent } from './screenPlay.js';
+import {
+  ADMIN_SECTIONS,
+  adminScreen,
+  GUEST_PAGES,
+  HOST_PAGES,
+  openAdmin,
+  visit,
+  type PageEntry,
+} from './screens.js';
 import { BASE, signInMember, sweep, webPost } from './websiteSweep.js';
 
 test.use({ trace: 'off' });
@@ -75,41 +84,17 @@ async function newPage(browser: Browser, who: Who | null): Promise<Page> {
 // One screen of the standalone game.
 const measure = (page: Page, screen: string) => kitLooks(page, `standalone-${screen}`);
 
-// Opens a route and waits for one of its test ids ("a|b": either).
-async function visit(page: Page, hash: string, testIds: string): Promise<void> {
-  await page.goto(`/#/${hash}`);
-  const sel = testIds
-    .split('|')
-    .map((id) => `[data-testid="${id}"]`)
-    .join(', ');
-  await expect(page.locator(sel).first()).toBeVisible({ timeout: 20_000 });
-}
-
 test('fit: the pages without a match', async ({ browser }) => {
   test.setTimeout(60 * 60_000);
   const guest = await newPage(browser, null);
-  const pages = [
-    ['', 'lobby-guest', 'lobby-list|lobby-empty'],
-    ['sign-in', 'sign-in', 'sign-in-form'],
-    ['register', 'register', 'register-form'],
-    ['forgot-password', 'forgot-password', 'forgot-form'],
-    ['reset-password', 'reset-password', 'reset-form'],
-    ['leaderboard', 'leaderboard', 'leaderboard-page'],
-    ['players/dev-host', 'profile', 'profile-page'],
-  ] as const;
-  for (const [hash, screen, id] of pages) {
-    await visit(guest, hash, id);
+  const profile: PageEntry = ['players/dev-host', 'profile', 'profile-page'];
+  for (const [hash, screen, testIds] of [...GUEST_PAGES, profile]) {
+    await visit(guest, hash, testIds);
     await measure(guest, screen);
   }
   const host = await newPage(browser, 'host');
-  const signedIn = [
-    ['', 'lobby', 'lobby-list|lobby-empty'],
-    ['account', 'account', 'account-page'],
-    ['host/new', 'host-new', 'create-match'],
-    ['quicktest', 'quicktest', 'test-page'],
-  ] as const;
-  for (const [hash, screen, id] of signedIn) {
-    await visit(host, hash, id);
+  for (const [hash, screen, testIds] of HOST_PAGES) {
+    await visit(host, hash, testIds);
     await measure(host, screen);
   }
 });
@@ -120,12 +105,9 @@ test('fit: the pages without a match', async ({ browser }) => {
 test('fit: the admin area and the start page', async ({ browser }) => {
   test.setTimeout(60 * 60_000);
   const admin = await newPage(browser, 'admin');
-  const sections = ['', '/history', '/presets', '/league', '/accounts', '/screens'] as const;
-  for (const section of sections) {
-    await admin.goto(`/#/admin${section}`);
-    await expect(admin.getByRole('navigation', { name: 'Admin' })).toBeVisible();
-    await admin.waitForLoadState('networkidle');
-    await measure(admin, `admin${section.replace('/', '-') || '-overview'}`);
+  for (const section of ADMIN_SECTIONS) {
+    await openAdmin(admin, section);
+    await measure(admin, adminScreen(section));
   }
   const owner = await newPage(browser, 'owner');
   await owner.goto('/#/admin/technical');

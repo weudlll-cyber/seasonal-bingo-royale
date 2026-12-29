@@ -16,29 +16,34 @@
  *                 first look. Writes only under SK_COMPARE_OUT, which `sk-compare` sets.
  *                 SBR_ACCEPTANCE=1, Chromium: `pnpm compare` (./../compare.config) sets both.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ../quickTest, ../realGame,
- *                 ../websiteStack, ./compareLive, ./websiteSweep
+ *                 ../websiteStack, ./compareLive, ./screens, ./websiteSweep
  * Used by:        `pnpm compare`, `sk-compare --run "pnpm compare"` (the kit's docs/DELIVERY.md)
  * Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { captureScreens, type SweepScreen } from '@seasonal/kit/testing';
 
 import { finalPlacement } from '../quickTest.js';
 import { signIn, type Who } from '../realGame.js';
 import { startWebsiteStack, type WebsiteStack } from '../websiteStack.js';
 import { endLive, liveScreens, type LiveMatch } from './compareLive.js';
+import {
+  ADMIN_SECTIONS,
+  adminScreen,
+  GUEST_PAGES,
+  HOST_PAGES,
+  openAdmin,
+  visit,
+  type PageEntry,
+} from './screens.js';
 import { BASE, signInMember } from './websiteSweep.js';
 
 test.use({ trace: 'off' });
 
-// A route of the standalone game, open once one of its test ids shows ("a|b": either).
-const route = (name: string, hash: string, testIds: string): SweepScreen => ({
+// A route of the standalone game, open once one of its test ids shows.
+const route = ([hash, name, testIds]: PageEntry): SweepScreen => ({
   name,
-  open: async (page) => {
-    await page.goto(`/#/${hash}`);
-    const wanted = testIds.split('|').map((id) => `[data-testid="${id}"]`);
-    await expect(page.locator(wanted.join(', ')).first()).toBeVisible({ timeout: 20_000 });
-  },
+  open: (page) => visit(page, hash, testIds),
 });
 
 // The same, for the first screen that needs a signed-in member.
@@ -60,39 +65,23 @@ const quickRun = (name: string, gameType: 'royale' | 'classic'): SweepScreen => 
   },
 });
 
-const guestScreens = (): SweepScreen[] => [
-  route('lobby-guest', '', 'lobby-list|lobby-empty'),
-  route('sign-in', 'sign-in', 'sign-in-form'),
-  route('register', 'register', 'register-form'),
-  route('forgot-password', 'forgot-password', 'forgot-form'),
-  route('reset-password', 'reset-password', 'reset-form'),
-  route('leaderboard', 'leaderboard', 'leaderboard-page'),
-];
+const guestScreens = (): SweepScreen[] => GUEST_PAGES.map(route);
 
+// The first one signs the host in.
 const hostScreens = (): SweepScreen[] => [
-  signedAs('host', route('lobby', '', 'lobby-list|lobby-empty')),
-  route('account', 'account', 'account-page'),
-  route('host-new', 'host/new', 'create-match'),
-  route('quicktest', 'quicktest', 'test-page'),
+  ...HOST_PAGES.map((entry, i) => (i === 0 ? signedAs('host', route(entry)) : route(entry))),
   quickRun('quicktest-royale-result', 'royale'),
   quickRun('quicktest-classic-result', 'classic'),
 ];
 
-const adminScreens = (): SweepScreen[] => {
-  const sections = ['', '/history', '/presets', '/league', '/accounts', '/screens'] as const;
-  return sections.map((section, i) => {
-    const name = `admin${section.replace('/', '-') || '-overview'}`;
+const adminScreens = (): SweepScreen[] =>
+  ADMIN_SECTIONS.map((section, i) => {
     const screen: SweepScreen = {
-      name,
-      open: async (page: Page) => {
-        await page.goto(`/#/admin${section}`);
-        await expect(page.getByRole('navigation', { name: 'Admin' })).toBeVisible();
-        await page.waitForLoadState('networkidle');
-      },
+      name: adminScreen(section),
+      open: (page) => openAdmin(page, section),
     };
     return i === 0 ? signedAs('admin', screen) : screen;
   });
-};
 
 // The website-mode lobby of the docked layout: the stand-in website and one member, started in
 // the screen's setup and closed with the test.

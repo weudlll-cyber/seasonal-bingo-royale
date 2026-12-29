@@ -56,9 +56,9 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (55 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
+- copies-of-code (54 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
   04-01, 04-03, 04-05, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23,
-  10-05, 10-11, 10-19, 12-07, 12-08, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
+  10-05, 10-11, 10-19, 12-07, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
   06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 01-16, 03-05, 03-09, 05-04, 15-05.
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
   sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
@@ -90,7 +90,9 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   matchPersistence's first match) differ in what they send and keep their own; tapBatch and testRounds are the same
   `classicBody` call on `chore/night-1229` (05-12) and are left to it); 12-02 (`snapshot` in e2e/acceptance/snapshot.ts reads
   the union of what `liveSnap` and `snapshot` read, in one in-page call; `liveSnap.ts` is gone; `checkPlayer` moved to
-  checks.ts; `recap` compares only id and points as before; only the Browsers, Sweep and Played match runs can show it).
+  checks.ts; `recap` compares only id and points as before; only the Browsers, Sweep and Played match runs can show it);
+  12-08 (e2e/acceptance/screens.ts holds the guest and host page lists, the admin sections with their screen name, `visit` and
+  `openAdmin`; `fitAudit.spec` and `compareScreens.spec` walk them; the profile page stays in the fit audit alone).
   Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 14-15 (workflow change,
   goes with the config/ops theme (not reached)).
   Decided 2026-12-26, kept as it is (left the list): 02-16 (the two copies differ (3000 ms vs 0 for noAutoMark); unifying
@@ -141,7 +143,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   cycle); 05-10 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-11 (not reached:
   integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
   each change needs its own CI cycle); 12-07 (not
-  reached: medium; e2e acceptance helpers); 12-08 (not reached: e2e acceptance lists; specs run only in CI); 12-09 (not
+  reached: medium; e2e acceptance helpers); 12-09 (not
   reached: e2e specs; run only in CI); 12-14 (not reached: e2e acceptance fold; specs run only in CI); 13-05 (not reached:
   medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
   e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
