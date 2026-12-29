@@ -29,7 +29,7 @@ import type { App } from '../src/index.js';
 import { registerAccount } from '../src/auth/accounts.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import { registeredRoutes } from './registeredRoutes.js';
-import { signIn } from './session.js';
+import { hostBody, signIn } from './session.js';
 
 let harness: Harness;
 
@@ -89,13 +89,7 @@ describe('the production build (09 §1)', () => {
       expect([route, status(answer)]).toEqual([route, 404]);
     }
     const headers = await signInOrganizer(prod);
-    const match = {
-      title: 'p',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-    };
+    const match = hostBody('royale', 'p', 8);
     expect(
       status(await call('POST', '/api/v1/matches', { ...match, testProfile: 'fast' }, headers)),
     ).toBe(400);
@@ -183,13 +177,7 @@ describe('maintenance (sbr maintenance on, 09 §4, D22)', () => {
       SBR_DATA_DIR: data,
     });
     const host = await signIn(app.fastify, 'host');
-    const match = {
-      title: 'm',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-    };
+    const match = hostBody('royale', 'm', 8);
     // Timed commands (the countdown's end, held starts) run, as on a real server.
     await app.match.startScheduler();
     const status = async () => (await app.fastify.inject('/api/v1/maintenance')).json<unknown>();

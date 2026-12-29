@@ -20,7 +20,7 @@ import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import { createSession } from '../src/auth/sessions.js';
 import { playFirstRound } from './firstRound.js';
 import { buildOn, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-import type { Client } from './session.js';
+import { hostBody, type Client } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
@@ -65,15 +65,13 @@ const startsOf = (body: StateBody, round: number) =>
 // A royale with a 60-second pause, the player joined and bots filled in, started; the host
 // is refused while the first round runs, which is then played to its cut.
 async function toFirstPause(host: Client, player: Client): Promise<{ code: string; id: string }> {
-  const created = await host.post('/api/v1/matches', {
-    title: 'Pause end',
-    gameType: 'royale',
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 8,
-    roundPause: { kind: 'wait', ms: 60_000 },
-    testProfile: 'fast',
-  });
+  const created = await host.post(
+    '/api/v1/matches',
+    hostBody('royale', 'Pause end', 8, {
+      roundPause: { kind: 'wait', ms: 60_000 },
+      testProfile: 'fast',
+    }),
+  );
   const { code, id } = created.json<{ code: string; id: string }>();
   await player.post(`/api/v1/matches/${code}/join`, {});
   await host.post(`/api/v1/matches/${code}/bots`, { upTo: 8 });

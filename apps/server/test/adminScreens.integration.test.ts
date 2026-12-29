@@ -15,7 +15,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-import { signIn, type Client } from './session.js';
+import { hostBody, signIn, type Client } from './session.js';
 
 let h: Harness;
 let admin: Client;
@@ -59,13 +59,7 @@ describe('Screens and texts (admin-area §4, §8 (i))', () => {
 
   it('shortens the lobby’s match list at once', async () => {
     for (let i = 0; i < 11; i += 1) {
-      await host.post('/api/v1/matches', {
-        title: `List ${String(i)}`,
-        gameType: 'classic',
-        drawMode: 'host',
-        missedNumbers: { kind: 'noAutoMark' },
-        maxPlayers: 6,
-      });
+      await host.post('/api/v1/matches', hostBody('classic', `List ${String(i)}`, 6));
     }
     const all = (await host.get('/api/v1/matches')).json<{ matches: unknown[] }>().matches;
     expect(all.length).toBeGreaterThanOrEqual(11);

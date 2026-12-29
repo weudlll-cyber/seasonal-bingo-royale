@@ -19,7 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import { playToEnd } from './playToEnd.js';
-import { signIn, type Client } from './session.js';
+import { classicBody, signIn, type Client } from './session.js';
 
 let h: Harness;
 let admin: Client;
@@ -53,15 +53,10 @@ async function player(name: string): Promise<string> {
 // A classic match that counts, played by `players` to its end; returns its id.
 async function play(players: readonly string[]): Promise<string> {
   const engine = h.built.match.engine;
-  const created = await host.post('/api/v1/matches', {
-    title: 'League values',
-    gameType: 'classic',
-    prizes: ['fullCard'],
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 20,
-    countsForLeaderboard: true,
-  });
+  const created = await host.post(
+    '/api/v1/matches',
+    classicBody('League values', 20, { countsForLeaderboard: true }),
+  );
   const { id } = created.json<{ id: string }>();
   for (const p of players) await engine.join(id, p, true);
   await engine.start(id, 0);

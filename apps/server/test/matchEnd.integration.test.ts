@@ -13,7 +13,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-import { signIn, type Client } from './session.js';
+import { hostBody, signIn, type Client } from './session.js';
 
 let harness: Harness;
 // Each test makes a dozen requests on a fresh database; under a full parallel run that can
@@ -34,13 +34,7 @@ interface StateBody {
 
 // An open match the player joined.
 async function openMatch(host: Client, player: Client): Promise<string> {
-  const created = await host.post('/api/v1/matches', {
-    title: 'Ends early',
-    gameType: 'royale',
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 8,
-  });
+  const created = await host.post('/api/v1/matches', hostBody('royale', 'Ends early', 8));
   const { code } = created.json<{ code: string }>();
   await player.post(`/api/v1/matches/${code}/join`, {});
   return code;

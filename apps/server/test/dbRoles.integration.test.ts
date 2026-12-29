@@ -27,7 +27,7 @@ import { APP_ROLE_GRANTS } from '../src/db/appRole.js';
 import { createPool, migrate, type DbPool } from '../src/index.js';
 import { buildOn, SUITE_TIMEOUT_MS } from './harness.js';
 import { playToEnd } from './playToEnd.js';
-import { signIn } from './session.js';
+import { classicBody, signIn } from './session.js';
 
 const ROLES_SQL = readFileSync(
   path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../ops/kit/lib/db-roles.sql'),
@@ -84,14 +84,7 @@ async function playedAs(pool: DbPool, url: string): Promise<string | undefined> 
   const built = await buildOn(pool, url);
   try {
     const host = await signIn(built.fastify, 'host');
-    const created = await host.post('/api/v1/matches', {
-      title: 'Roles match',
-      gameType: 'classic',
-      prizes: ['fullCard'],
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-    });
+    const created = await host.post('/api/v1/matches', classicBody('Roles match', 8));
     const { id } = created.json<{ id: string }>();
     const engine = built.match.engine;
     await engine.fillWithBots(id, 4);

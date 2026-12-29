@@ -26,6 +26,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { App } from '../src/index.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { classicBody } from './session.js';
 import { BASE, cookieOf, SECRET, sessionOf, signInAs, WEBSITE } from './websiteHelpers.js';
 
 const TOKEN = 'ab'.repeat(32);
@@ -194,17 +195,7 @@ describe('the feed when it fails, and deleted accounts (07 §2.4)', () => {
   it('deletes a deleted account: off the board, points kept under a deleted name, never back', async () => {
     const gone = await member(21, 'Gone21');
     const engine = app().match.engine;
-    const m = await engine.create(
-      {
-        title: 'Feed',
-        gameType: 'classic',
-        prizes: ['fullCard'],
-        drawMode: 'host',
-        missedNumbers: { kind: 'noAutoMark' },
-        maxPlayers: 8,
-      },
-      null,
-    );
+    const m = await engine.create(classicBody('Feed', 8), null);
     matchId = m.id;
     await engine.join(m.id, gone.accountId, true);
     await harness.pool.query('UPDATE sbr.match_entries SET score = 40 WHERE match_id = $1', [m.id]);

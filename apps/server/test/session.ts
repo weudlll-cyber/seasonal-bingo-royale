@@ -4,7 +4,9 @@
  * @brief  A signed-in test client: dev quick sign-in, cookie and CSRF token on every call.
  *
  * Responsibility: sign in through POST /api/v1/dev/sign-in, read the CSRF token from GET
- *                 /api/v1/session, and send both with every request, as a browser does.
+ *                 /api/v1/session, and send both with every request, as a browser does;
+ *                 hostBody and classicBody are the request that creates a match the host draws
+ *                 by hand (what differs is passed in), also the engine's create input.
  * Depends on:     fastify (inject), node:crypto
  * Used by:        ./firstRound, ./socketKit, the integration tests in this folder
  * Spec:           docs/spec/03-security-architecture.md §3, §8
@@ -19,6 +21,29 @@ export interface Client {
   post(url: string, body: unknown): Promise<LightMyRequestResponse>;
   put(url: string, body: unknown): Promise<LightMyRequestResponse>;
   get(url: string): Promise<LightMyRequestResponse>;
+}
+
+// The body of POST /api/v1/matches for a match the host draws by hand, no automatic marking;
+// `extra` adds or replaces fields (a prize list, a round pause, a start rule, a preset ...).
+export function hostBody(
+  gameType: 'classic' | 'royale',
+  title: string,
+  maxPlayers: number,
+  extra: object = {},
+) {
+  return {
+    title,
+    gameType,
+    drawMode: 'host' as const,
+    missedNumbers: { kind: 'noAutoMark' as const },
+    maxPlayers,
+    ...extra,
+  };
+}
+
+// The same for a classic match with its one prize, the full card.
+export function classicBody(title: string, maxPlayers: number, extra: object = {}) {
+  return hostBody('classic', title, maxPlayers, { prizes: ['fullCard'], ...extra });
 }
 
 // The session row behind a test client's cookie (the database keeps only the SHA-256).

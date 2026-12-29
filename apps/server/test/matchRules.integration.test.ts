@@ -10,12 +10,13 @@
  *                 keeps the classic default; an overlong prize key is refused with 400, and
  *                 the database refuses one written past the API. The matches it opens are
  *                 aborted at the end.
- * Depends on:     ./harness, ./socketKit
+ * Depends on:     ./harness, ./session, ./socketKit
  * Spec:           docs/spec/01-game-design.md §7.1; docs/spec/05-api-design.md §2.3; docs/spec/12-testing-strategy.md §4
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { stopOpenMatches, SUITE_TIMEOUT_MS } from './harness.js';
+import { classicBody, hostBody } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
@@ -49,14 +50,10 @@ describe('who hosts a match (POLISH-1)', () => {
 
 describe('pause between royale rounds (D14)', () => {
   it('stores the host choice; only the host may start the next round, and only when it waits', async () => {
-    const r = await kit.host.post('/api/v1/matches', {
-      title: 'pause',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 10,
-      roundPause: { kind: 'host' },
-    });
+    const r = await kit.host.post(
+      '/api/v1/matches',
+      hostBody('royale', 'pause', 10, { roundPause: { kind: 'host' } }),
+    );
     const { code } = r.json<{ code: string }>();
     const id = (await kit.host.get(`/api/v1/matches/${code}`)).json<{ id: string }>().id;
     // Read back from PostgreSQL (store.load), not from the engine's cache.
@@ -83,14 +80,10 @@ describe('pause between royale rounds (D14)', () => {
 
 describe('prize text is capped (05 §2.3)', () => {
   it('refuses an overlong prize key over HTTP, and the database refuses one too', async () => {
-    const r = await kit.host.post('/api/v1/matches', {
-      title: 'prizes',
-      gameType: 'classic',
-      prizes: ['fullCard', 'x'.repeat(10_000)],
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-    });
+    const r = await kit.host.post(
+      '/api/v1/matches',
+      classicBody('prizes', 8, { prizes: ['fullCard', 'x'.repeat(10_000)] }),
+    );
     expect([r.statusCode, r.json<{ code: string }>().code]).toEqual([400, 'VALIDATION_FAILED']);
     const code = await kit.createMatch('host');
     const stored = kit.harness.pool.query(
@@ -103,16 +96,12 @@ describe('prize text is capped (05 §2.3)', () => {
 
 describe('fast test profile (development only)', () => {
   it('gives royale the short test ruleset and keeps the classic default', async () => {
-    const created = async (gameType: string) => {
-      const r = await kit.host.post('/api/v1/matches', {
-        title: 'fast',
-        gameType,
-        ...(gameType === 'royale' ? {} : { prizes: ['fullCard'] }),
-        drawMode: 'host',
-        missedNumbers: { kind: 'noAutoMark' },
-        maxPlayers: 8,
-        testProfile: 'fast',
-      });
+    const created = async (gameType: 'classic' | 'royale') => {
+      const fast = { testProfile: 'fast' };
+      const r = await kit.host.post(
+        '/api/v1/matches',
+        gameType === 'royale' ? hostBody(gameType, 'fast', 8, fast) : classicBody('fast', 8, fast),
+      );
       const { id } = r.json<{ id: string }>();
       return (await kit.harness.built.match.store.load(id))?.record;
     };

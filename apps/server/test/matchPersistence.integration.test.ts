@@ -21,7 +21,7 @@ import type { App } from '../src/index.js';
 import { VersionConflict } from '../src/match/pgMatchStore.js';
 import { purgeOldMarks } from '../src/match/retention.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-import { signIn, type Client } from './session.js';
+import { classicBody, hostBody, signIn, type Client } from './session.js';
 
 let harness: Harness;
 let matchId = '';
@@ -179,15 +179,13 @@ describe('pause between rounds across a restart', () => {
   it('keeps the next round start time after a restart during the pause', async () => {
     const a = harness.built;
     const host = await signIn(a.fastify, 'host');
-    const created = await host.post('/api/v1/matches', {
-      title: 'Pause restart',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-      roundPause: { kind: 'wait', ms: 60_000 },
-      testProfile: 'fast',
-    });
+    const created = await host.post(
+      '/api/v1/matches',
+      hostBody('royale', 'Pause restart', 8, {
+        roundPause: { kind: 'wait', ms: 60_000 },
+        testProfile: 'fast',
+      }),
+    );
     const { code, id } = created.json<{ code: string; id: string }>();
     await host.post(`/api/v1/matches/${code}/bots`, { upTo: 8 });
     await a.match.engine.start(id, 0);
@@ -214,15 +212,10 @@ describe('start at a set time across a restart', () => {
     const host = await signIn(a.fastify, 'host');
     // At least a minute ahead (01 §7.6).
     const at = Date.now() + 61_000;
-    const created = await host.post('/api/v1/matches', {
-      title: 'Set time',
-      gameType: 'classic',
-      prizes: ['fullCard'],
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-      startRule: { kind: 'at', at },
-    });
+    const created = await host.post(
+      '/api/v1/matches',
+      classicBody('Set time', 8, { startRule: { kind: 'at', at } }),
+    );
     const { code, id } = created.json<{ code: string; id: string }>();
     await host.post(`/api/v1/matches/${code}/bots`, { upTo: 4 });
     // Off by default; the host switches it on in the console.

@@ -22,7 +22,7 @@ import { createSession } from '../src/auth/sessions.js';
 import { awardFinishedMatch, DEFAULT_LEAGUE_RULES } from '../src/leaderboard/awards.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import { playToEnd } from './playToEnd.js';
-import { signIn, type Client } from './session.js';
+import { classicBody, signIn, type Client } from './session.js';
 
 const PASSWORD = 'correct horse battery staple';
 let harness: Harness;
@@ -72,15 +72,10 @@ async function play(
   bots = 0,
   engine = harness.built.match.engine,
 ): Promise<string> {
-  const created = await host.post('/api/v1/matches', {
-    title: 'League match',
-    gameType: 'classic',
-    prizes: ['fullCard'],
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 20,
-    countsForLeaderboard: true,
-  });
+  const created = await host.post(
+    '/api/v1/matches',
+    classicBody('League match', 20, { countsForLeaderboard: true }),
+  );
   const { id } = created.json<{ id: string }>();
   for (const p of players) await engine.join(id, p, true);
   if (bots > 0) await engine.fillWithBots(id, players.length + bots);

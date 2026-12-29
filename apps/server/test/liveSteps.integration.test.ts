@@ -28,7 +28,7 @@ import type { Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
-import { signIn, type Client } from './session.js';
+import { hostBody, signIn, type Client } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 // What a screen holds; the summary as far as the protocol reads it.
@@ -234,15 +234,13 @@ describe('live frames equal full fetches (06 §8)', () => {
   let royale: Screen[] = [];
 
   it('over a whole royale: lobby, stages, cuts, recaps, the final', async () => {
-    const created = await kit.host.post('/api/v1/matches', {
-      title: 'Frames royale',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 10,
-      roundPause: { kind: 'host' },
-      testProfile: 'fast',
-    });
+    const created = await kit.host.post(
+      '/api/v1/matches',
+      hostBody('royale', 'Frames royale', 10, {
+        roundPause: { kind: 'host' },
+        testProfile: 'fast',
+      }),
+    );
     royale = await playWatched(created.json<{ code: string }>().code);
   }, 300_000);
 
