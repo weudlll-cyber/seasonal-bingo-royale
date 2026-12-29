@@ -151,7 +151,29 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   Decided 2026-12-26, still open: 01-22 (ruleset/pipeline: a workflow change, only safe once no branch rule requires the
   nightly job name); 06-04 (kit step: read-only watched cards would lose the pointer cursor).
   Decided 2026-12-29: 01-27 (left until a migration is due anyway; removing the seeded rows needs one); 16-04 (left; before it is taken up, the exact value that changes is shown first; it drops four schema fields and the
-  spec text of §8 (r); stored rulesets and integration tests would need a CI run first). Not reached: 17-07 (the package is a vitest
+  spec text of §8 (r); stored rulesets and integration tests would need a CI run first. Shown 2026-12-30, checked at today's code:
+  the four fields are still read nowhere outside tests, while `lobby.minPlayers` (match/startRules.ts:124) and
+  `lobby.openMsAsync` (match/create.ts:130, startRules.ts:84) are read and stay. Every ruleset the game ships (classicRealtime,
+  classicSeasonsRealtime, royaleRealtime, royaleAsync) changes in its `lobby` as: `maxPlayers: 200` -> gone; `startRule: 'either'`
+  -> gone; `lateJoin: false` -> gone; `openMsRealtime: 600000` (10 min) -> gone; `minPlayers: 2` and `openMsAsync: 86400000`
+  stay. Where, from -> to: contracts/config/ruleset.ts:182-188, the schema keeps `minPlayers` and `openMsAsync` and loses
+  `maxPlayers`, `openMsRealtime`, `startRule` and `lateJoin` with the comment on :186-187; config/defaults/common.ts:37-41,
+  `DEFAULT_LOBBY_SHAPE` goes from `{ minPlayers, maxPlayers, startRule, lateJoin }` to `{ minPlayers }` (and its comment on
+  :39-40); defaults/royaleShared.ts:23, classicRealtime.ts:38 and classicSeasonsRealtime.ts:40, `openMsRealtime: 10 * 60_000` ->
+  gone (royaleRealtime.ts:34 and royaleAsync.ts:35 take `ROYALE_LOBBY`); config/presetFields.ts:10-11, the comment on the four
+  values -> gone; config/presetCatalogue.ts:9, the pointer to §8 (r) -> gone; tests: presetFields.test.ts:50-56 (the list of
+  four unread paths) and :99 (`presetPathName('lobby.maxPlayers')` is null) -> go, ruleset.test.ts:47 (`lateJoin` is
+  false in every default) -> goes; apps/server/test/adminPresets.integration.test.ts:96 and :121 stay as they are (an unknown
+  path is still absent and still answers 400). Spec and concept text: docs/spec/README.md:117 (D53 says `lobby.lateJoin` stays in
+  the schema so stored rulesets parse) -> says only that nobody joins a running match; docs/spec/01-game-design.md:260, the
+  words "(`either` is not offered yet.)" -> gone, and :258, the 10-minute realtime lobby stays as a number only in the spec
+  (the realtime lobby has no end, the row already says so); :257 and :259 stay (the match's own `maxPlayers` is a different
+  field, and late join stays "None"); docs/concepts/admin-area.md:132 (§8 (r)) -> gone, with docs/concepts/admin-values.md:49
+  (the paragraph "Values configured but never read") and the table rows :219-222, :224, :226 and :228; BACKLOG.md:21 (the line
+  "Configured but not used (kept)") -> only the match status `scheduled` stays. What does not change: no match, preset or
+  setting that exists today (stored matches keep the keys in their frozen ruleset, `match/records.ts:63-64` does not parse it;
+  `RulesetSchema` is not strict, so a stored preset with the keys still parses and the keys drop on the next parse), and no
+  value any screen shows). Not reached: 17-07 (the package is a vitest
   project and a workspace member; its stub and test go with a config change).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
 - docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,

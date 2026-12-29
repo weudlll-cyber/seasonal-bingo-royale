@@ -40,7 +40,8 @@ Open:
   are fixed; the 12 kept rows and 08-11 are off the open lists; 05-03, 05-05, 06-04 and 07-07 wait for the kit steps; 01-06 and 01-22 wait
   for the GitHub ruleset and the kit pipeline decision.
 - Audit of 2026-12-25, decided 2026-12-29: 01-27 (unused seeded rows) is left until a migration is due anyway; 16-04
-  (configuration defaults) is left, and before it is taken up the exact value that changes is shown first; 10-11 (null
+  (configuration defaults) is left; the exact values and lines the removal would change are listed in BACKLOG (shown
+  2026-12-30: four `lobby` values of the four shipped rulesets disappear, nothing else); 10-11 (null
   display name): measured 2026-12-30, no account has one (only a guest's session does, and its answer carries no account),
   so no picture; whether the session type moves to contracts is for the owner (BACKLOG); 10-09 (route
   encoding): measured 2026-12-30, it causes no visible fault (no existing value needs encoding), so it is not called a
