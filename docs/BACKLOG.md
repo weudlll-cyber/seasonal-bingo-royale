@@ -56,9 +56,9 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (53 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
+- copies-of-code (52 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
   04-01, 04-03, 04-06, 05-01, 05-10, 05-11, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23,
-  10-05, 10-11, 10-19, 12-07, 12-09, 12-14, 13-05, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
+  10-05, 10-11, 10-19, 12-07, 12-09, 12-14, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
   06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 01-16, 03-05, 03-09, 05-04, 15-05.
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
   sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
@@ -96,7 +96,15 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   04-05 (`makeAccount(h, { name, email?, password?, roles?, verified? })` and `TEST_PASSWORD` in test/harness.ts register an
   account the harness deletes in `stopHarness`; adminAccounts, adminLeague, deployment, leaderboard, passwordReset,
   pauseEnd, socketLimits and twoFactor take it, their own `made` lists and delete loops are gone; auth, authzMatrix
-  and testRounds keep theirs (they read the registration result or are changed on `chore/night-1229`)).
+  and testRounds keep theirs (they read the registration result or are changed on `chore/night-1229`));
+  13-05 (`signedPost(request, path, data, { base?, origin?, waitOn429? })` in e2e/signedPost.ts: the CSRF token waited for, the
+  "from this site" header, the development-tools rule for a new match, the wait on 429 when asked; `realGame.post`,
+  `webPost`, `apiPost`, ownerViewDrive's and reviewFixtures' `write` and chatEmbed.spec (now `webPost`) and realGame.spec's
+  second mark use it; kept: `previewClient` (node `fetch` with its own cookie jar, not an API request context),
+  testRoundsPreview.spec `write` and leaderboard.spec/websiteStack `delete` calls (DELETE, not POST), account.spec (an empty token
+  when there is none) and passwordReset.spec (no "from this site" header) differ in what they send, websiteIdle.spec reads
+  the session for its own checks;
+  only the Browsers, Sweep and Played match runs can show it).
   Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 14-15 (workflow change,
   goes with the config/ops theme (not reached)).
   Decided 2026-12-26, kept as it is (left the list): 02-16 (the two copies differ (3000 ms vs 0 for noAutoMark); unifying
@@ -147,8 +155,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
   each change needs its own CI cycle); 12-07 (not
   reached: medium; e2e acceptance helpers); 12-09 (not
-  reached: e2e specs; run only in CI); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-05 (not reached:
-  medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
+  reached: e2e specs; run only in CI); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
   e2e website stack helpers); 14-03 (not reached: load scripts (.mjs); not run tonight).
 - dead-code (7 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04, 17-07.
   Fixed on `chore/night-1226-dead-code`: 02-09 (`allowed` in admin.ts is gone; the routes call `requirePermission`

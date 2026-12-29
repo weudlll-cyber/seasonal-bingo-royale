@@ -9,14 +9,14 @@
  *                 it with bots, press Draw next once its window allows, read the current
  *                 number and the standings from a screen, post as the signed-in account (with
  *                 its CSRF token), stop a match in teardown and close the test's contexts.
- * Depends on:     @playwright/test, ./menu
+ * Depends on:     @playwright/test, ./menu, ./signedPost
  * Used by:        ./acceptance/combos, the real-game specs, ./acceptance/fitAudit.spec
  * Spec:           docs/spec/15-implementation-plan.md WP-12, WP-13; docs/spec/12-testing-strategy.md §4
  */
 import { expect, type APIResponse, type Browser, type Page } from '@playwright/test';
 
 import { openMenu } from './menu.js';
-import { FROM_THIS_SITE } from './fromThisSite.js';
+import { signedPost } from './signedPost.js';
 
 export type Who = 'host' | 'admin' | 'owner' | 'player-1' | 'player-2' | 'player-3';
 
@@ -127,37 +127,9 @@ export async function stopMatch(page: Page, code: string): Promise<void> {
   expect(r.status(), `abort ${code}`).toBeLessThan(300);
 }
 
-// A POST as the page's signed-in account, with its CSRF token (as the client sends it).
-// A spec is a development tool: a new match without a preset says so (an organizer creates one
-// only from a development tool, 2026-11-21); `devTools: undefined` sends the organizer's own.
-export async function post(page: Page, path: string, data: unknown): Promise<APIResponse> {
-  const csrfToken = await csrfOf(page);
-  const d = data as Record<string, unknown>;
-  const body =
-    path === '/api/v1/matches' && !('preset' in d) && !('devTools' in d)
-      ? { ...d, devTools: true }
-      : d;
-  return page.request.post(path, {
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': csrfToken },
-    data: body,
-  });
-}
-
-// The session's CSRF token, waited for: a sign-in still finishing can replace the session for a
-// moment with one that has none (the compare's live round, 2026-12-07: a POST went out without it).
-async function csrfOf(page: Page): Promise<string> {
-  let token: string | null = null;
-  await expect
-    .poll(async () => {
-      const session = (await (await page.request.get('/api/v1/session')).json()) as {
-        csrfToken?: string | null;
-      };
-      token = session.csrfToken ?? null;
-      return token;
-    })
-    .not.toBeNull();
-  return String(token);
-}
+// A POST as the page's signed-in account, with its CSRF token (as the client sends it; ./signedPost).
+export const post = (page: Page, path: string, data: unknown): Promise<APIResponse> =>
+  signedPost(page.request, path, data);
 
 // The current number on a screen (data-item of the ball), or null before the first draw.
 export async function currentItem(page: Page): Promise<number | null> {

@@ -13,7 +13,7 @@
  *                 thing yet. Every match made is aborted at the end (never deleted: the stack's
  *                 own database goes with it).
  * Depends on:     @playwright/test, ./websiteStack, ./acceptance/hardestData,
- *                 ./acceptance/websiteSweep, ./reviewScreens
+ *                 ./acceptance/websiteSweep, ./reviewScreens, ./signedPost
  * Used by:        ./reviewPictures
  * Spec:           docs/HOW-TO-CHECK.md "Review pictures and compare"
  */
@@ -22,8 +22,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { APIResponse, Page } from '@playwright/test';
 
 import { TITLES } from './acceptance/hardestData.js';
-import { BASE, webPost } from './acceptance/websiteSweep.js';
+import { BASE } from './acceptance/websiteSweep.js';
 import type { Fixture, Who } from './reviewScreens.js';
+import { signedPost } from './signedPost.js';
 import type { WebsiteStack } from './websiteStack.js';
 
 export interface Review {
@@ -38,17 +39,11 @@ const SEATS = 30;
 const MOST_DRAWS = 3_000;
 
 // A write of a member; a request over the server's limit waits and repeats.
-async function write(
-  r: Review,
-  who: Who,
-  url: string,
-  data: Record<string, unknown> = {},
-): Promise<APIResponse> {
-  const response = await webPost(r.pages[who], r.stack, url, data);
-  if (response.status() !== 429) return response;
-  await sleep(Number(response.headers()['retry-after'] ?? 5) * 1_000);
-  return write(r, who, url, data);
-}
+const write = (r: Review, who: Who, url: string, data: Record<string, unknown> = {}) =>
+  signedPost(r.pages[who].request, `/api/v1${url}`, data, {
+    base: `${r.stack.origin}${BASE}`,
+    waitOn429: true,
+  });
 
 function must(response: APIResponse, what: string): void {
   if (response.status() >= 300) throw new Error(`${what}: ${String(response.status())}`);

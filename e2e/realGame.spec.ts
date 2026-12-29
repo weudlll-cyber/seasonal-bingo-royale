@@ -23,10 +23,10 @@ import {
   fillAndStart,
   hostMatch,
   joinFromLobby,
+  post,
   signIn,
   stopMatch,
 } from './realGame.js';
-import { FROM_THIS_SITE } from './fromThisSite.js';
 
 // The numbers of a 75-ball draw that a 24-number card does not hold.
 const NOT_ON_CARD = 75 - 24;
@@ -148,12 +148,9 @@ async function reconnectAndTap(host: Page, player: Page, code: string): Promise<
   const tapped = await tapOpen(player);
   expect(tapped.length, 'a drawn number on the card to tap').toBeGreaterThan(0);
   // The same cell once more, straight to the server (the screen never sends a second tap).
-  const session = (await (await player.request.get('/api/v1/session')).json()) as {
-    csrfToken: string;
-  };
-  const again = await player.request.post(`/api/v1/matches/${code}/marks`, {
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': session.csrfToken },
-    data: { cardIndex: 0, cell: Number((tapped[0] ?? '').replace('owner-cell-', '')) },
+  const again = await post(player, `/api/v1/matches/${code}/marks`, {
+    cardIndex: 0,
+    cell: Number((tapped[0] ?? '').replace('owner-cell-', '')),
   });
   expect(again.status(), 'a second mark of one cell is refused').toBe(422);
   const marks = await serverMarks(player, code);

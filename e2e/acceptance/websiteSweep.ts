@@ -6,7 +6,7 @@
  * Responsibility: sign a stand-in member (../websiteStack) in through its proxy, post under the
  *                 game's base with the CSRF token, and hand a screen to the kit's sweep
  *                 (./kitSweep) under its website-mode name.
- * Depends on:     @playwright/test, ../fromThisSite, ../websiteStack (types), ./kitSweep
+ * Depends on:     @playwright/test, ../signedPost, ../websiteStack (types), ./kitSweep
  * Used by:        ./fitAudit.spec
  * Spec:           docs/concepts/fit-audit.md §7; docs/spec/01-game-design.md §13
  */
@@ -14,7 +14,7 @@ import { expect, type APIResponse, type Page } from '@playwright/test';
 
 import type { WebsiteStack } from '../websiteStack.js';
 import { kitLooks } from './kitSweep.js';
-import { FROM_THIS_SITE } from '../fromThisSite.js';
+import { signedPost } from '../signedPost.js';
 
 export const BASE = '/games/bingo';
 
@@ -26,24 +26,15 @@ export async function signInMember(page: Page, stack: WebsiteStack, id: number):
   await expect(page.getByTestId('signed-in-as')).toContainText(name, { timeout: 30_000 });
 }
 
-// The page's POST under the game's base with its CSRF token (a new match says it comes from
-// a development tool, as ../realGame post does).
-export async function webPost(
+// The page's POST under the game's base with its CSRF token (./signedPost: a new match says it
+// comes from a development tool).
+export function webPost(
   page: Page,
   stack: WebsiteStack,
   url: string,
   data: Record<string, unknown>,
 ): Promise<APIResponse> {
-  const session = (await (
-    await page.request.get(`${stack.origin}${BASE}/api/v1/session`)
-  ).json()) as {
-    csrfToken: string;
-  };
-  const body = url === '/matches' ? { ...data, devTools: true } : data;
-  return page.request.post(`${stack.origin}${BASE}/api/v1${url}`, {
-    data: body,
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': session.csrfToken },
-  });
+  return signedPost(page.request, `/api/v1${url}`, data, { base: `${stack.origin}${BASE}` });
 }
 
 // One screen of the game inside the website.

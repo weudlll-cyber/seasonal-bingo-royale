@@ -23,8 +23,9 @@ import { pageScrolls, unwantedScroll } from './acceptance/noScroll.js';
 import { SITE_ORIGIN } from './ownPorts.mjs';
 
 export const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
-const GAME = `${ORIGIN}/games/bingo/`;
-export const API = `${GAME}api/v1`;
+// The game's address under the preview's site (no trailing slash).
+export const SITE = `${ORIGIN}/games/bingo`;
+export const API = `${SITE}/api/v1`;
 
 interface ViewWindow {
   readonly width: number;
@@ -67,7 +68,7 @@ export async function openRole(browser: Browser, name: string, member: number): 
   });
   const plain = await plainContext.newPage();
   await plain.goto(`${ORIGIN}/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite&as=${String(member)}`);
-  await plain.waitForURL(`${GAME}**`);
+  await plain.waitForURL(`${SITE}/**`);
   return { name, member, api: plainContext.request, bar, plain };
 }
 

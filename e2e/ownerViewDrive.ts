@@ -9,14 +9,15 @@
  *                 given as the tapper taps every newest number, so the member stays in. Writes go
  *                 through a member's signed-in request context (csrf token, a wait on 429). A
  *                 match made here is aborted at the end by the caller, never deleted.
- * Depends on:     @playwright/test (types), @sbr/contracts (types), ./ownerViewPages
+ * Depends on:     @playwright/test (types), @sbr/contracts (types), ./ownerViewPages, ./signedPost
  * Used by:        ./ownerView.spec
  * Spec:           docs/spec/12-testing-strategy.md §4
  */
 import type { APIRequestContext } from '@playwright/test';
 import type { QuickTestResult } from '@sbr/contracts';
 
-import { API, ORIGIN } from './ownerViewPages.js';
+import { API, ORIGIN, SITE } from './ownerViewPages.js';
+import { signedPost } from './signedPost.js';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -26,16 +27,8 @@ export interface MatchKind {
 }
 
 // One write with the member's csrf token; over the server's limit it waits as long as it says.
-async function write(req: APIRequestContext, path: string, data: unknown = {}) {
-  const session = (await (await req.get(`${API}/session`)).json()) as { csrfToken: string };
-  const response = await req.post(`${API}${path}`, {
-    data,
-    headers: { 'sec-fetch-site': 'same-origin', origin: ORIGIN, 'x-csrf-token': session.csrfToken },
-  });
-  if (response.status() !== 429) return response;
-  await sleep(Number(response.headers()['retry-after'] ?? 5) * 1000);
-  return write(req, path, data);
-}
+const write = (req: APIRequestContext, path: string, data: unknown = {}) =>
+  signedPost(req, `/api/v1${path}`, data, { base: SITE, origin: ORIGIN, waitOn429: true });
 
 // A match with bots, by the host: the host and the players join, the start is the host's.
 export async function makeMatch(

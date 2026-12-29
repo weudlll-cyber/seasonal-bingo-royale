@@ -26,9 +26,8 @@ import { CLIENT_URL } from './devStack.js';
 import { captureThemes, SHOTS_DIR } from './screens.js';
 import { callSays } from './sharedCallStandIn.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
-import { FROM_THIS_SITE } from './fromThisSite.js';
 
-import { BASE } from './acceptance/websiteSweep.js';
+import { BASE, webPost } from './acceptance/websiteSweep.js';
 const WIDE = { width: 1440, height: 900 };
 let stack: WebsiteStack;
 
@@ -62,19 +61,6 @@ async function signInMember(page: Page): Promise<void> {
   await page.context().addCookies([stack.cookieOf(9031)]);
   await page.goto(`${stack.origin}${BASE}/auth/website?next=${BASE}/%23/`);
   await expect(page.getByTestId('signed-in-as')).toContainText('Chat_Member');
-}
-
-// The page's POST with its CSRF token.
-async function post(page: Page, url: string, data: unknown) {
-  const session = (await (
-    await page.request.get(`${stack.origin}${BASE}/api/v1/session`)
-  ).json()) as {
-    csrfToken: string;
-  };
-  return page.request.post(`${stack.origin}${BASE}/api/v1${url}`, {
-    data,
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': session.csrfToken },
-  });
 }
 
 const frame = (page: Page) => page.frameLocator('[data-testid="chat-frame"]');
@@ -121,7 +107,7 @@ test('the chat strip under the lobby, console and match on a wide screen', async
   // There again after a reload.
   await page.reload();
   await expect(page.getByTestId('chat-frame')).toBeVisible();
-  const created = await post(page, '/matches', {
+  const created = await webPost(page, stack, '/matches', {
     title: 'Chat match',
     gameType: 'royale',
     // An organizer names a published preset (2026-11-21).
@@ -139,7 +125,7 @@ test('the chat strip under the lobby, console and match on a wide screen', async
     await page.goto(`${stack.origin}${BASE}/#/match/${code}`);
     await expect(page.getByTestId('chat-frame')).toBeVisible();
   } finally {
-    await post(page, `/matches/${code}/abort`, { reason: 'test cleanup' });
+    await webPost(page, stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
   }
 });
 
@@ -215,7 +201,7 @@ async function expectWideRoom(page: Page): Promise<void> {
 test('at a large font the match screens keep their columns under the dock', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await signInMember(page);
-  const created = await post(page, '/matches', {
+  const created = await webPost(page, stack, '/matches', {
     title: 'Large font royale',
     gameType: 'royale',
     drawMode: 'host',
@@ -230,8 +216,10 @@ test('at a large font the match screens keep their columns under the dock', asyn
   expect(created.status()).toBe(201);
   const { code } = (await created.json()) as { code: string };
   try {
-    expect((await post(page, `/matches/${code}/join`, {})).status()).toBe(204);
-    expect((await post(page, `/matches/${code}/bots`, { upTo: 10 })).status()).toBeLessThan(300);
+    expect((await webPost(page, stack, `/matches/${code}/join`, {})).status()).toBe(204);
+    expect(
+      (await webPost(page, stack, `/matches/${code}/bots`, { upTo: 10 })).status(),
+    ).toBeLessThan(300);
     await page.goto(`${stack.origin}${BASE}/#/host/${code}`);
     await page.getByTestId('start-match').click();
     // After the 10 s countdown before the first round.
@@ -242,7 +230,7 @@ test('at a large font the match screens keep their columns under the dock', asyn
     await expectBeside(page);
     await expectWideRoom(page);
   } finally {
-    await post(page, `/matches/${code}/abort`, { reason: 'test cleanup' });
+    await webPost(page, stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
   }
 });
 
