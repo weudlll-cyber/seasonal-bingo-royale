@@ -13,14 +13,14 @@
  *                 patterns; a final. Nothing counts for the leaderboard and nothing is listed on
  *                 the website. The accounts are development accounts, made once and reused.
  * Depends on:     fastify, @sbr/application (types), @sbr/contracts, ../auth/accounts,
- *                 ../db/pool, ../http/routes/matches (requirePermission), ../http/routes/matchInput
+ *                 ../db/pool, ../http/routes/matches (requirePermission), ../http/routes/matchInput,
+ *                 ./fastRulesets (shortRoyale)
  * Used by:        ../http/app (with SBR_DEV=1 only)
  * Spec:           docs/concepts/played-match.md; docs/spec/12-testing-strategy.md §8
  */
 import type { MatchEngine } from '@sbr/application';
 import {
   royaleRealtimeDefault,
-  RulesetSchema,
   shortestDrawIntervalMs,
   START_COUNTDOWN_MS,
   type Ruleset,
@@ -31,6 +31,7 @@ import { ensureDevAccount } from '../auth/accounts.js';
 import type { DbPool } from '../db/pool.js';
 import { sendEngineError } from '../http/routes/matchInput.js';
 import { requirePermission } from '../http/routes/routeAccess.js';
+import { shortRoyale } from './fastRulesets.js';
 
 // Every seat of the demo match.
 export const DEMO_SEATS = 30;
@@ -40,34 +41,19 @@ export const DEMO_SEATS = 30;
 // shield reaches 30 places below the cut, so whoever holds one is saved; five patterns in the
 // elimination; the final ends at the first completed row.
 export function demoRuleset(): { readonly name: string; readonly ruleset: Ruleset } {
-  const [qualification, elimination] = royaleRealtimeDefault.stages ?? [];
-  if (qualification === undefined || elimination === undefined) {
-    throw new Error('royale default without its stages');
-  }
-  const ruleset = RulesetSchema.parse({
-    ...royaleRealtimeDefault,
-    seasons: {
-      ...royaleRealtimeDefault.seasons,
-      winter: { effect: { type: 'shield', rankMargin: 30, charges: 1 } },
+  const ruleset = shortRoyale(
+    {
+      roundEnd: { kind: 'drawCount', draws: 36 },
+      cut: { keep: 'percent', value: 70, minSurvivors: 2 },
     },
-    stages: [
-      {
-        ...qualification,
-        rounds: 1,
-        roundEnd: { kind: 'drawCount', draws: 36 },
-        cut: { keep: 'percent', value: 70, minSurvivors: 2 },
+    { roundEnd: { kind: 'drawCount', draws: 20 } },
+    {
+      seasons: {
+        ...royaleRealtimeDefault.seasons,
+        winter: { effect: { type: 'shield', rankMargin: 30, charges: 1 } },
       },
-      { ...elimination, rounds: 1, roundEnd: { kind: 'drawCount', draws: 20 } },
-      {
-        kind: 'final',
-        rounds: 1,
-        roundEnd: { kind: 'firstBingo', graceDraws: 0 },
-        scoreCarry: { kind: 'reset' },
-        stageMultiplier: 1,
-        activePatterns: ['rows-1'],
-      },
-    ],
-  });
+    },
+  );
   return { name: 'royale-demo-test', ruleset };
 }
 
