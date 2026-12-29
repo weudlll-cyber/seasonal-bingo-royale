@@ -6,19 +6,19 @@
  * Responsibility: in `host` mode no number appears until "Draw next" is pressed, then
  *                 exactly one; after switching to 'Timed draws' the next number follows
  *                 after the set interval, not at once.
- * Depends on:     @playwright/test, ./quickTest
+ * Depends on:     @playwright/test, ./quickTest, ./realGame
  * Spec:           docs/spec/01-game-design.md §5; docs/spec/15-implementation-plan.md WP-08
  */
 import { expect, test, type Page } from '@playwright/test';
 
 import { startRun } from './quickTest.js';
+import { tickerItems } from './realGame.js';
 
 // Above the shortest interval (5.5 s with the 3 s window, D12 of 2026-12-08), so the timed
 // draw shows the set value, not the floor it would be raised to.
 const INTERVAL_SEC = 6;
 
-const shown = (page: Page): Promise<number> =>
-  page.getByTestId('draw-ticker').locator(':scope > *').count();
+const shown = (page: Page): Promise<number> => tickerItems(page).count();
 
 test('host draws happen only on Draw next; timed draws resume at the set interval', async ({
   page,

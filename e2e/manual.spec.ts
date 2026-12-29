@@ -8,14 +8,13 @@
  *                 card: a tapped drawn number is marked with a speed bonus, a tapped
  *                 undrawn number is refused, and a drawn number the owner leaves alone is
  *                 marked for the owner without bonus after the default 3 s delay.
- * Depends on:     @playwright/test, ./quickTest
+ * Depends on:     @playwright/test, ./quickTest, ./realGame
  * Spec:           docs/spec/01-game-design.md §6, docs/spec/15-implementation-plan.md WP-08
  */
 import { expect, test, type Page } from '@playwright/test';
 
 import { startRun } from './quickTest.js';
-
-const MISSED_DELAY_MS = 3_000; // default missed-number delay (01 §6)
+import { MISSED_DELAY_MS, tickerItems } from './realGame.js';
 
 interface CellInfo {
   readonly testId: string;
@@ -85,8 +84,7 @@ test('tapping: drawn marks, undrawn is refused, a missed number is marked after 
 
   await expect(page.getByTestId('draw-newest')).toBeVisible({ timeout: 30_000 });
   // Between two consecutive ticks exactly one new number appears in the ticker.
-  const shown = (): Promise<number> =>
-    page.getByTestId('draw-ticker').locator(':scope > *').count();
+  const shown = (): Promise<number> => tickerItems(page).count();
   const countBefore = await shown();
   await expect.poll(shown, { timeout: 15_000, intervals: [100] }).not.toBe(countBefore);
   expect(await shown()).toBe(countBefore + 1);

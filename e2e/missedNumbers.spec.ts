@@ -8,12 +8,13 @@
  *                 without bonus; under "mark for me after 5 seconds" it is marked after
  *                 5 s, not after 3 s. With timed draws while the owner taps, bots score
  *                 from the first draws on (bug report 2026-10-20: nobody scored).
- * Depends on:     @playwright/test, ./quickTest
+ * Depends on:     @playwright/test, ./quickTest, ./realGame
  * Spec:           docs/spec/01-game-design.md §6; docs/spec/12-testing-strategy.md §3 inv. 17, 18
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { startRun } from './quickTest.js';
+import { NO_BONUS_TEXT } from './realGame.js';
 
 // The owner's cell of the first draw that gives the owner a number, and when Draw next was
 // pressed for it (before the click, so a slow screen never makes the draw look later; T2).
@@ -45,9 +46,7 @@ test('leave open: a missed number stays open and a later tap marks it without bo
   await cell.click();
   await expect(cell).toHaveAttribute('data-marked', 'true');
   await expect(page.getByTestId('owner-feedback')).toHaveText('Marked late · no speed bonus');
-  await expect(page.getByTestId('owner-bonus')).toHaveText(
-    '+0 speed bonus (not counted in Test a match cuts)',
-  );
+  await expect(page.getByTestId('owner-bonus')).toHaveText(NO_BONUS_TEXT);
 });
 
 test('mark for me after 5 seconds: a missed number is marked after 5 s, not 3 s', async ({

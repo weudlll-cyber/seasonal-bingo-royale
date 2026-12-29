@@ -26,6 +26,7 @@ import {
   joinFromLobby,
   signIn,
   stopMatch,
+  tickerItems,
 } from '../realGame.js';
 import { checkPlayer } from './checks.js';
 import { COMBOS, FIELD, title, type Combo } from './combos.js';
@@ -133,7 +134,7 @@ async function checkAgainstServer(page: Page, who: string, code: string, s: Snap
 // Both waits answer when the host's screen showed the draw (polled every 100 ms). A
 // timed wait spans a royale pause: the speed window, the default 15 s pause (D21), room.
 async function waitTimedDraw(host: Page, before: number): Promise<number> {
-  const count = () => host.getByTestId('draw-ticker').locator(':scope > *').count();
+  const count = () => tickerItems(host).count();
   await expect
     .poll(async () => (await count()) !== before || (await isOver(host)), {
       timeout: 25_000,
@@ -175,10 +176,7 @@ async function playToEnd(
     const hostSawAt =
       mode === 'host'
         ? await hostDraw(t.host)
-        : await waitTimedDraw(
-            t.host,
-            await t.host.getByTestId('draw-ticker').locator(':scope > *').count(),
-          );
+        : await waitTimedDraw(t.host, await tickerItems(t.host).count());
     if (await isOver(t.host)) break;
     draws += 1;
     const cut = await afterDraw(t, code, hostSawAt);

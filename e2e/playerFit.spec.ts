@@ -22,6 +22,7 @@ import {
   drawNext,
   fillAndStart,
   hostMatch,
+  atFont,
   post,
   signIn,
   stopMatch,
@@ -451,12 +452,6 @@ function keysFor(screen: keyof typeof SCREENS, desktop: boolean): Record<string,
   const keys = Object.entries(SCREENS[screen]).slice(0, 3);
   if (!desktop || screen === 'console') return Object.fromEntries(keys);
   return Object.fromEntries([...keys.slice(0, 2), ['cards box', '.arena-cards']]);
-}
-
-async function atFont(page: Page, px: number): Promise<void> {
-  await page.evaluate((font) => {
-    document.documentElement.style.fontSize = font === 16 ? '' : `${String(font)}px`;
-  }, px);
 }
 
 // No text and no card number below 14 px × the font scale (the kit's floor), nothing cut,

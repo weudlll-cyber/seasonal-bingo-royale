@@ -7,14 +7,13 @@
  *                 settings" and run the simulation again with a different seed (no page
  *                 reload) and check the card shows only the free centre plus numbers drawn
  *                 in the new run.
- * Depends on:     @playwright/test, ./quickTest
+ * Depends on:     @playwright/test, ./quickTest, ./realGame
  * Spec:           docs/spec/15-implementation-plan.md WP-08
  */
 import { expect, test, type Page } from '@playwright/test';
 
 import { startRun } from './quickTest.js';
-
-const MISSED_DELAY_MS = 3_000; // default missed-number delay (01 §6)
+import { MISSED_DELAY_MS, NO_BONUS_TEXT, tickerItems } from './realGame.js';
 
 // Values of the owner's marked cells (the free centre has no value) and the drawn items.
 async function cardState(page: Page): Promise<{ marked: string[]; drawn: string[] }> {
@@ -62,11 +61,9 @@ test('a new run on the same page starts with a fresh owner card', async ({ page 
   await page.getByTestId('simulation-change').click();
   await page.getByTestId('seed').fill('e2e-run-b');
   await page.getByTestId('start-run').click();
-  await expect(page.getByTestId('draw-ticker').locator(':scope > *')).toHaveCount(0);
+  await expect(tickerItems(page)).toHaveCount(0);
   expect((await cardState(page)).marked).toEqual(['']); // only the free centre
-  await expect(page.getByTestId('owner-bonus')).toHaveText(
-    '+0 speed bonus (not counted in Test a match cuts)',
-  );
+  await expect(page.getByTestId('owner-bonus')).toHaveText(NO_BONUS_TEXT);
 
   await page.getByTestId('draw-next').click();
   await page.getByTestId('draw-next').click();

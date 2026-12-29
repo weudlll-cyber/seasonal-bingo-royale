@@ -13,12 +13,13 @@
  *                 at the end; after a restart nothing of the previous run remains. Every
  *                 player screen of a real match (`checkPlayer`): the points above the card
  *                 equal the player's standings row, no marked cell holds an undrawn number.
- * Depends on:     @playwright/test, ./snapshot
+ * Depends on:     @playwright/test, ../realGame, ./snapshot
  * Used by:        ./play, ./realGame.spec
  * Spec:           docs/spec/01-game-design.md §5–§8, §13; docs/spec/12-testing-strategy.md §8
  */
 import { expect } from '@playwright/test';
 
+import { NO_BONUS_TEXT } from '../realGame.js';
 import { tickKey, type Snap } from './snapshot.js';
 
 export type GameType = 'royale' | 'classicSeasons' | 'classic';
@@ -149,7 +150,7 @@ export function checkFresh(s: Snap, ctx: RunContext): void {
   expect(s.logEntries, 'empty match log').toBe(0);
   expect(s.finished, 'no final placement').toBe(false);
   if (ctx.tapping) {
-    expect(s.bonus).toBe('+0 speed bonus (not counted in Test a match cuts)');
+    expect(s.bonus).toBe(NO_BONUS_TEXT);
     expect(s.feedback).toBe('Tap a drawn number on your card.');
   }
 }

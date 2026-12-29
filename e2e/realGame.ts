@@ -8,12 +8,14 @@
  *                 console, join from the lobby, start
  *                 it with bots, press Draw next once its window allows, read the current
  *                 number and the standings from a screen, post as the signed-in account (with
- *                 its CSRF token), stop a match in teardown and close the test's contexts.
+ *                 its CSRF token), stop a match in teardown and close the test's contexts; the
+ *                 draw ticker's entries, the root font size and the two Test a match constants
+ *                 (missed-number delay, the no-bonus line) the specs share.
  * Depends on:     @playwright/test, ./menu, ./signedPost
  * Used by:        ./acceptance/combos, the real-game specs, ./acceptance/fitAudit.spec
  * Spec:           docs/spec/15-implementation-plan.md WP-12, WP-13; docs/spec/12-testing-strategy.md §4
  */
-import { expect, type APIResponse, type Browser, type Page } from '@playwright/test';
+import { expect, type APIResponse, type Browser, type Locator, type Page } from '@playwright/test';
 
 import { openMenu } from './menu.js';
 import { signedPost } from './signedPost.js';
@@ -131,6 +133,21 @@ export async function stopMatch(page: Page, code: string): Promise<void> {
 export const post = (page: Page, path: string, data: unknown): Promise<APIResponse> =>
   signedPost(page.request, path, data);
 
+// The numbers drawn so far, as the draw ticker lists them.
+export const tickerItems = (page: Page): Locator =>
+  page.getByTestId('draw-ticker').locator(':scope > *');
+
+// The default missed-number delay (01 §6) and what the player's bonus line says without a
+// speed bonus in a Test a match run.
+export const MISSED_DELAY_MS = 3_000;
+export const NO_BONUS_TEXT = '+0 speed bonus (not counted in Test a match cuts)';
+
+// The root font size of the page (16 px is the browser's own).
+export const atFont = (page: Page, px: number): Promise<void> =>
+  page.evaluate((font) => {
+    document.documentElement.style.fontSize = font === 16 ? '' : `${String(font)}px`;
+  }, px);
+
 // The current number on a screen (data-item of the ball), or null before the first draw.
 export async function currentItem(page: Page): Promise<number | null> {
   const value = await page.getByTestId('current-ball').getAttribute('data-item');
@@ -143,10 +160,10 @@ export async function currentItem(page: Page): Promise<number | null> {
 export async function drawNext(host: Page): Promise<void> {
   const button = host.getByTestId('host-draw-next');
   await expect(button).toBeEnabled({ timeout: 25_000 });
-  const before = await host.getByTestId('draw-ticker').locator(':scope > *').count();
+  const before = await tickerItems(host).count();
   await button.click();
   await expect
-    .poll(async () => host.getByTestId('draw-ticker').locator(':scope > *').count(), {
+    .poll(async () => tickerItems(host).count(), {
       timeout: 10_000,
       // Every 100 ms: the play-through times missed numbers from the moment this returns.
       intervals: [100],

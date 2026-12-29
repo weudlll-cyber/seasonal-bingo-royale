@@ -23,6 +23,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import {
+  atFont,
   closeContexts,
   drawNext,
   fillAndStart,
@@ -193,9 +194,7 @@ const checksOverNumbers = (page: Page, cards: string) =>
 async function checkCards(page: Page, cards: string, what: string, own: boolean): Promise<void> {
   for (const { name, size, font } of VIEWS) {
     await page.setViewportSize(size);
-    await page.evaluate((px) => {
-      document.documentElement.style.fontSize = px === 16 ? '' : `${String(px)}px`;
-    }, font);
+    await atFont(page, font);
     await settled(async () => {
       const { measured, covered } = await coveredNumbers(page, cards);
       expect(measured, `${what} ${name}: season cells measured`).toBeGreaterThan(0);
@@ -214,9 +213,7 @@ async function checkCards(page: Page, cards: string, what: string, own: boolean)
       expect(round.faults, `${what} ${name}: round cells`).toEqual([]);
     });
   }
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = '';
-  });
+  await atFont(page, 16);
 }
 
 test('a season icon or a check never covers its number, on the own and the watched cards', async ({

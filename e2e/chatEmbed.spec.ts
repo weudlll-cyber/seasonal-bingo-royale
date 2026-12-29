@@ -16,13 +16,14 @@
  *                 Standalone: no chat, no request for the embed page. Matches aborted, account
  *                 removed. Chromium only.
  *                 The dock's slot holds the website's shared call only while it is live (K77).
- * Depends on:     @playwright/test, ./websiteStack, ./screens, ./devStack, ./sharedCallStandIn
+ * Depends on:     @playwright/test, ./websiteStack, ./screens, ./devStack, ./realGame, ./sharedCallStandIn
  * Spec:           docs/spec/07-integration-architecture.md §6; docs/spec/01-game-design.md §13
  */
 import { expect, test, type Page } from '@playwright/test';
 import { PHONE, setTheme } from '@seasonal/kit/testing';
 
 import { CLIENT_URL } from './devStack.js';
+import { atFont } from './realGame.js';
 import { captureThemes, SHOTS_DIR } from './screens.js';
 import { callSays } from './sharedCallStandIn.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
@@ -183,11 +184,6 @@ async function expectBeside(page: Page): Promise<void> {
       .toEqual({ below: false, beside: true, spilling: [], short: [] });
   }
 }
-
-const atFont = (page: Page, font: number) =>
-  page.evaluate((px) => {
-    document.documentElement.style.fontSize = px === 16 ? '' : `${String(px)}px`;
-  }, font);
 
 // A wide window keeps the columns at 32 px, with every side panel as tall as its text.
 async function expectWideRoom(page: Page): Promise<void> {

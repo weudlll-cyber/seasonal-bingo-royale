@@ -26,6 +26,7 @@ import {
   joinFromLobby,
   signIn,
   stopMatch,
+  tickerItems,
 } from './realGame.js';
 
 test.afterEach(async ({ browser }) => {
@@ -80,7 +81,7 @@ test('an eliminated player has no card to tap and sends no mark', async ({ brows
     // The host starts round 2; the player watches it.
     await host.getByTestId('host-next-round').click();
     await expect(player.getByTestId('watch-cards')).toBeVisible({ timeout: 30_000 });
-    await expect(player.getByTestId('draw-ticker').locator(':scope > *').nth(1)).toBeAttached({
+    await expect(tickerItems(player).nth(1)).toBeAttached({
       timeout: 30_000,
     });
 

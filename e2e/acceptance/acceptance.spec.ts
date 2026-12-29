@@ -11,7 +11,7 @@
  *                 nothing may remain, then a few draws play. Full-page screenshots of each end
  *                 and restart go to reports/screens/latest/acceptance/. Only with
  *                 SBR_ACCEPTANCE=1 (about half an hour), not in CI.
- * Depends on:     @playwright/test, ../quickTest, ../devStack, ./checks, ./cuts, ./play,
+ * Depends on:     @playwright/test, ../quickTest, ../realGame, ../devStack, ./checks, ./cuts, ./play,
  *                 ./snapshot
  * Spec:           docs/spec/01-game-design.md §3a, §5–§8, §13; docs/spec/12-testing-strategy.md §8
  */
@@ -21,6 +21,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { REPO_ROOT } from '../devStack.js';
 import { startRun, type RunSettings } from '../quickTest.js';
+import { tickerItems } from '../realGame.js';
 import { checkFresh, newContext, type GameType, type RunContext } from './checks.js';
 import { checkCuts, type ServerResult } from './cuts.js';
 import { play } from './play.js';
@@ -75,7 +76,7 @@ async function run(page: Page, start: () => Promise<void>): Promise<ServerResult
   const response = page.waitForResponse((r) => r.url().endsWith('/dev/quicktest'));
   await start();
   const result = (await (await response).json()) as ServerResult;
-  await expect(page.getByTestId('draw-ticker').locator(':scope > *')).toHaveCount(0);
+  await expect(tickerItems(page)).toHaveCount(0);
   return result;
 }
 
