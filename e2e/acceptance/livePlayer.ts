@@ -10,13 +10,13 @@
  *                 under "leave open" while its round runs; under "mark after 3 s" it is marked
  *                 for the player not before about 3 s (watched from the draw on) and within a few
  *                 seconds. The server decides every mark; the screen shows the server's marks.
- * Depends on:     @playwright/test, ./liveSnap
+ * Depends on:     @playwright/test, ./snapshot
  * Used by:        ./ownerRules, ./recap
  * Spec:           docs/spec/01-game-design.md §6 (D9, D10)
  */
 import { expect, type Page } from '@playwright/test';
 
-import type { LiveSnap } from './liveSnap.js';
+import type { Snap } from './snapshot.js';
 
 type Plan = 'inside' | 'late' | 'miss';
 const PLANS: readonly Plan[] = ['inside', 'late', 'miss'];
@@ -66,7 +66,7 @@ export function newPlayer(page: Page, who: string, missed: LivePlayer['missed'])
 // other, so a player's own read can come seconds after the draw).
 export async function onNewDraw(
   p: LivePlayer,
-  s: LiveSnap,
+  s: Snap,
   round: number,
   hostSawAt: number,
 ): Promise<void> {
@@ -118,7 +118,7 @@ async function watchEarly(page: Page, testId: string, hostSawAt: number): Promis
   return null;
 }
 
-export async function handlePending(p: LivePlayer, s: LiveSnap): Promise<void> {
+export async function handlePending(p: LivePlayer, s: Snap): Promise<void> {
   for (const item of p.pending) {
     if (item.done) continue;
     const cell = s.cells.find((c) => c.testId === item.testId);

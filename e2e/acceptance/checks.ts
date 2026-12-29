@@ -10,9 +10,11 @@
  *                 season cells), in the classic types no seasons or
  *                 shield panel shows; no marked cell on an undrawn number; each tick
  *                 shows exactly one new number; the owner's rank equals the final place
- *                 at the end; after a restart nothing of the previous run remains.
+ *                 at the end; after a restart nothing of the previous run remains. Every
+ *                 player screen of a real match (`checkPlayer`): the points above the card
+ *                 equal the player's standings row, no marked cell holds an undrawn number.
  * Depends on:     @playwright/test, ./snapshot
- * Used by:        ./play
+ * Used by:        ./play, ./realGame.spec
  * Spec:           docs/spec/01-game-design.md §5–§8, §13; docs/spec/12-testing-strategy.md §8
  */
 import { expect } from '@playwright/test';
@@ -64,6 +66,23 @@ export function checkScreen(s: Snap, prev: Snap | null, ctx: RunContext): void {
   expect(s.draws, 'header draw count = ticker').toBe(s.ticker.length);
   if (prev !== null && tickKey(prev) !== tickKey(s)) checkOneNewNumber(s, prev);
   if (s.finished) expect(s.ownerRank, 'rank above the card = final place').toBe(s.finalOwnerPlace);
+}
+
+// Every player screen: points above the card = own standings row; marks only on drawn numbers.
+export function checkPlayer(s: Snap, who: string): void {
+  // At the end the final placement replaces the standings (checked against the server).
+  if (s.ownerPoints !== null && !s.finished) {
+    expect(s.ownRow, `${who}: own row highlighted`).toBe(s.me);
+    expect(s.overflowX, `${who}: nothing wider than the window`).toBe(false);
+    const row = s.standings.find((r) => r.id === s.me);
+    expect(row, `${who}: own row in the standings`).toBeDefined();
+    expect(s.ownerPoints, `${who}: points above the card = standings`).toBe(row?.points);
+  }
+  for (const c of s.cells) {
+    if (c.marked && c.value !== null) {
+      expect(s.ticker, `${who}: marked ${String(c.value)} was drawn`).toContain(c.value);
+    }
+  }
 }
 
 function checkPoints(s: Snap): void {

@@ -11,7 +11,7 @@
  *                 host-started rounds wait (D14) with a recap changing no points (D20). End:
  *                 cuts, ranks, points match the server; a next match starts fresh; teardown stops
  *                 all. Screenshots: reports/screens/latest/. SBR_ACCEPTANCE=1 only.
- * Depends on:     @playwright/test, ../realGame, ../screens, ./combos, ./liveSnap,
+ * Depends on:     @playwright/test, ../realGame, ../screens, ./combos, ./snapshot, ./checks,
  *                 ./livePlayer, ./cuts, ./ownerRules, ./recap, ./serverView
  * Spec:           docs/spec/12-testing-strategy.md §4, §8; docs/spec/15-implementation-plan.md WP-12, WP-13
  */
@@ -27,10 +27,11 @@ import {
   signIn,
   stopMatch,
 } from '../realGame.js';
+import { checkPlayer } from './checks.js';
 import { COMBOS, FIELD, title, type Combo } from './combos.js';
 import { checkCuts, type ServerResult } from './cuts.js';
 import { handlePending, newPlayer, onNewDraw, type LivePlayer } from './livePlayer.js';
-import { checkPlayer, liveSnap, type LiveSnap } from './liveSnap.js';
+import { snapshot, type Snap } from './snapshot.js';
 import { captureThemes, SHOTS_DIR } from '../screens.js';
 import {
   checkCutButton,
@@ -101,17 +102,17 @@ const seqOf = async (page: Page, testId: string): Promise<number> =>
 // the server are at the same event.
 async function afterDraw(t: Table, code: string, hostSawAt: number): Promise<boolean> {
   const hostSeq = await seqOf(t.host, 'host-console');
-  await checkAgainstServer(t.host, 'host', code, await liveSnap(t.host));
+  await checkAgainstServer(t.host, 'host', code, await snapshot(t.host));
   let cut = false;
   for (const p of t.players) {
     await expect
       .poll(() => seqOf(p.page, 'arena'), { timeout: 15_000 })
       .toBeGreaterThanOrEqual(hostSeq);
     const seq = await seqOf(p.page, 'arena');
-    const s = await liveSnap(p.page);
+    const s = await snapshot(p.page);
     const view = await checkAgainstServer(p.page, p.who, code, s);
     if (view.seq === seq && view.points !== null && !s.finished) {
-      expect(s.points, `${p.who}: points = the server's`).toBe(view.points);
+      expect(s.ownerPoints, `${p.who}: points = the server's`).toBe(view.points);
     }
     checkPlayer(s, p.who);
     await handlePending(p, s);
@@ -123,7 +124,7 @@ async function afterDraw(t: Table, code: string, hostSawAt: number): Promise<boo
 }
 
 // The screen's numbers are the start of the server's round (read after the screen).
-async function checkAgainstServer(page: Page, who: string, code: string, s: LiveSnap) {
+async function checkAgainstServer(page: Page, who: string, code: string, s: Snap) {
   const view = await serverView(page, code);
   expect(matchesServer(s.ticker, view), `${who}: ${JSON.stringify(s.ticker)} vs server`).toBe(true);
   return view;
@@ -236,9 +237,9 @@ async function checkEnd(t: Table, code: string): Promise<{ cuts: number; ties: n
     ).json()) as StateBody;
     cuts = checkCuts(body.view);
     const own = body.view.players.find((x) => x.accountId === body.me);
-    const s = await liveSnap(p.page);
-    expect(s.rank, `${p.who}: rank = final place`).toBe(own?.place);
-    expect(s.points, `${p.who}: final points = the server's`).toBe(own?.points);
+    const s = await snapshot(p.page);
+    expect(s.ownerRank, `${p.who}: rank = final place`).toBe(own?.place);
+    expect(s.ownerPoints, `${p.who}: final points = the server's`).toBe(own?.points);
     checkPlayer(s, p.who);
   }
   return cuts;
@@ -256,12 +257,12 @@ function lastTaps(t: Table, view: ServerView): number {
 async function checkFreshStart(t: Table, combo: Combo, created: string[]): Promise<void> {
   const code = await startMatch(t, combo, `${title(combo)}, again`, created);
   for (const p of t.players) {
-    const s = await liveSnap(p.page);
+    const s = await snapshot(p.page);
     expect(
       s.cells.filter((c) => c.marked).map((c) => c.value),
       `${p.who}: fresh card`,
     ).toEqual([null]);
-    expect(s.points, `${p.who}: fresh points`).toBe(0);
+    expect(s.ownerPoints, `${p.who}: fresh points`).toBe(0);
     expect(s.cutShown, `${p.who}: no cut screen`).toBe(false);
     expect(s.finished).toBe(false);
   }
