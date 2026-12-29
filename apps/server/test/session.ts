@@ -4,7 +4,8 @@
  * @brief  A signed-in test client: dev quick sign-in, cookie and CSRF token on every call.
  *
  * Responsibility: sign in through POST /api/v1/dev/sign-in, read the CSRF token from GET
- *                 /api/v1/session, and send both with every request, as a browser does.
+ *                 /api/v1/session, and send both with every request, as a browser does; cookieOf
+ *                 reads the session cookie out of any answer.
  * Depends on:     fastify (inject), node:crypto
  * Used by:        ./firstRound, ./socketKit, the integration tests in this folder
  * Spec:           docs/spec/03-security-architecture.md §3, §8
@@ -20,6 +21,12 @@ export interface Client {
   put(url: string, body: unknown): Promise<LightMyRequestResponse>;
   get(url: string): Promise<LightMyRequestResponse>;
 }
+
+// The session cookie an answer set, as `name=value` (a `__Secure-` name too); null if it set none.
+export const cookieOf = (r: Pick<LightMyRequestResponse, 'cookies'>): string | null => {
+  const c = r.cookies.find((x) => x.name.endsWith('sbr_session'));
+  return c === undefined ? null : `${c.name}=${c.value}`;
+};
 
 // The session row behind a test client's cookie (the database keeps only the SHA-256).
 export function sessionHash(client: Client): Buffer {
@@ -42,7 +49,7 @@ export async function signIn(
   as: 'host' | 'admin' | 'owner' | 'player-1' | 'player-2' | 'player-3',
 ): Promise<Client> {
   const r = await app.inject({ method: 'POST', url: '/api/v1/dev/sign-in', payload: { as } });
-  const cookie = `sbr_session=${r.cookies.find((c) => c.name === 'sbr_session')?.value ?? ''}`;
+  const cookie = cookieOf(r) ?? '';
   const s = await app.inject({ method: 'GET', url: '/api/v1/session', headers: { cookie } });
   const csrf = s.json<{ csrfToken: string }>().csrfToken;
   const headers = { cookie, 'x-csrf-token': csrf };

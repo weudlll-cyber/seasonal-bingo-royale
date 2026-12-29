@@ -13,7 +13,7 @@
  *                 sessions, brings the enrolment back and leaves one audit entry (no actor,
  *                 request id `cli`). A player is never asked. Its accounts are removed.
  * Depends on:     vitest, node:crypto, @seasonal/kit/server (hotp, stepAt, base32Decode),
- *                 ../src/auth/*, ./harness
+ *                 ../src/auth/*, ./harness, ./session
  * Spec:           docs/spec/03-security-architecture.md §1, §13
  */
 import { spawnSync } from 'node:child_process';
@@ -33,6 +33,7 @@ import {
   TEST_SEED_KEY,
   type Harness,
 } from './harness.js';
+import { cookieOf } from './session.js';
 
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 
@@ -88,8 +89,7 @@ async function signIn(email = EMAIL): Promise<Seat> {
     payload: { email, password: PASSWORD },
     remoteAddress: `10.9.0.${String(signIns)}`,
   });
-  const c = r.cookies.find((x) => x.name.endsWith('sbr_session'));
-  const cookie = c === undefined ? '' : `${c.name}=${c.value}`;
+  const cookie = cookieOf(r) ?? '';
   return { cookie, csrf: (await summary({ cookie, csrf: '' })).csrfToken };
 }
 
