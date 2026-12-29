@@ -98,8 +98,15 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   reached: medium; changes the JSX of the interlude (needs pictures)); 07-02 (not reached: the notice's JSX would change
   (needs pictures)); 07-11 (not reached: the ball label's JSX would change (needs pictures)); 09-23 (not reached: the host's
   website box is JSX in two components (needs pictures)); 08-12 (not reached: medium; moves the match summary type across
-  the wire contract); 10-09 (decided 2026-12-29: first measured whether the route encoding causes a visible fault today; only then is it called a fault; the router's route table); 10-11 (decided 2026-12-29: first measured whether a null display name occurs today, then the owner decides with a picture; a session type in
-  contracts); 16-01 (decided 2026-12-29: stays on the list as a design question; the shared vocabulary of two leaf packages); 16-02 (decided 2026-12-29: stays on the list as a design question; the event
+  the wire contract); 10-09 (decided 2026-12-29: first measured whether the route encoding causes a visible fault today; only then is it called a fault; the router's route table); 10-11 (decided 2026-12-29: first measured whether a null display name occurs today. Measured 2026-12-30: it does not, for any
+  account. `Session.displayName` is `string | null` (auth/sessions.ts:55); the query gives null only for a session without an
+  account, a guest's (:160, created at http/routes/auth.ts:120), and a suspended or deleted account counts as signed out
+  (:175). Every writer of `display_name` keeps it within 3 to 24 characters (migration 0002_accounts.sql:16): register
+  (auth/accounts.ts:37, pattern auth.ts:81), the website sign-in and its renames (auth/websiteAccounts.ts:73, :93; the kit's
+  `gameName` never answers fewer than 3 characters), the CLI (cli.ts:75-98), the dev accounts (devSignIn.ts:30-37). The session
+  answer sends `account: null` for a guest (auth.ts:203-205), so the client's `account.displayName: string`
+  (web shell/session.tsx:54-58) is never null and no screen shows a null name: no picture was needed. What stays is the
+  question whether the session type moves to contracts, for the owner); 16-01 (decided 2026-12-29: stays on the list as a design question; the shared vocabulary of two leaf packages); 16-02 (decided 2026-12-29: stays on the list as a design question; the event
   union and its two folds); 01-09 (not reached: medium; one transaction helper for nine server files, integration-tested
   only); 12-01 (not reached: large; two acceptance harnesses (e2e)); 13-08 (not reached: large; three e2e drivers); 01-16
   (not reached: not taken in this pass (settings store, integration-tested only)); 01-17 (not reached: not taken in this
