@@ -11,7 +11,7 @@
  * Spec:           docs/spec/12-testing-strategy.md §3 invariants 3, 11, 14
  */
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import {
   commitSeed,
@@ -35,8 +35,8 @@ import {
 // databases more than Vitest's 5 s default (it timed out twice under load); an explicit
 // budget, as the full-match properties have.
 describe('draw and commitment invariants', { timeout: 30_000 }, () => {
-  it('invariant 3 + 14: sequence is a permutation of the pool with no repeats', () => {
-    fc.assert(
+  it('invariant 3 + 14: sequence is a permutation of the pool with no repeats', async () => {
+    await fc.assert(
       fc.property(
         seedArb,
         matchIdArb(),
@@ -58,8 +58,8 @@ describe('draw and commitment invariants', { timeout: 30_000 }, () => {
     );
   });
 
-  it('invariant 14: royale and classic use only the 75 numbers', () => {
-    fc.assert(
+  it('invariant 14: royale and classic use only the 75 numbers', async () => {
+    await fc.assert(
       fc.property(seedArb, matchIdArb(), roundIndexArb, (seed, matchId, roundIndex) => {
         for (const gameType of ['royale', 'classic'] as const) {
           const sequence = drawSequence({ seed, matchId, roundIndex, gameType });
@@ -73,8 +73,8 @@ describe('draw and commitment invariants', { timeout: 30_000 }, () => {
     );
   });
 
-  it('invariant 14: classicSeasons draws the 75 numbers + 4 symbols', () => {
-    fc.assert(
+  it('invariant 14: classicSeasons draws the 75 numbers + 4 symbols', async () => {
+    await fc.assert(
       fc.property(seedArb, matchIdArb(), roundIndexArb, (seed, matchId, roundIndex) => {
         const sequence = drawSequence({ seed, matchId, roundIndex, gameType: 'classicSeasons' });
         expect(sequence).toHaveLength(NUMBER_MAX + SYMBOL_IDS.length);
@@ -84,8 +84,8 @@ describe('draw and commitment invariants', { timeout: 30_000 }, () => {
     );
   });
 
-  it('invariant 11: sha256(seed) is the published commitment and verifyCommitment confirms it', () => {
-    fc.assert(
+  it('invariant 11: sha256(seed) is the published commitment and verifyCommitment confirms it', async () => {
+    await fc.assert(
       fc.property(seedArb, (seed) => {
         const commitment = commitSeed(seed);
         expect(verifyCommitment(seed, commitment)).toBe(true);

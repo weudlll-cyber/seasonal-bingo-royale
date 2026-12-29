@@ -12,7 +12,7 @@
  * Depends on:     fast-check, ../index, ../../test/arbitraries, ../../test/builders
  * Spec:           docs/spec/12-testing-strategy.md §3 invariants 17, 19
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -75,8 +75,8 @@ function checkReplay(events: readonly DomainEvent[]): void {
 describe('round end and late taps (inv. 17, 19)', () => {
   it.each(['classic', 'royale'] as const)(
     'a %s round never ends inside its last window and takes no tap after its end',
-    (gameType) => {
-      fc.assert(
+    async (gameType) => {
+      await fc.assert(
         fc.property(seedArb, matchIdArb(), (seed, matchId) => {
           checkReplay(simulated(gameType, seed, matchId));
         }),

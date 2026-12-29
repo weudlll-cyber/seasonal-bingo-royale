@@ -14,7 +14,7 @@
  * Spec:           docs/spec/12-testing-strategy.md §3 invariants 1, 2, 13, 15
  */
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import {
   CARD_SIZE,
@@ -71,8 +71,8 @@ function checkSeasonCells(cells: readonly number[] | null): void {
 }
 
 describe('card invariant 1 (shape)', () => {
-  it('invariant 1: numbers obey column ranges and the free centre is set', () => {
-    fc.assert(
+  it('invariant 1: numbers obey column ranges and the free centre is set', async () => {
+    await fc.assert(
       fc.property(cardInputsArb, (input) => {
         const card = makeCard(input);
         expect(card.cells).toHaveLength(CELL_COUNT);
@@ -83,8 +83,8 @@ describe('card invariant 1 (shape)', () => {
     );
   });
 
-  it('invariant 1: season cells span 4 rows and 4 columns, never the centre', () => {
-    fc.assert(
+  it('invariant 1: season cells span 4 rows and 4 columns, never the centre', async () => {
+    await fc.assert(
       fc.property(cardInputsArb, (input) => {
         if (input.gameType === 'classic') return;
         checkSeasonCells(makeCard(input).seasonCells);
@@ -95,8 +95,8 @@ describe('card invariant 1 (shape)', () => {
 });
 
 describe('card invariant 2 and 13 (determinism and classicSeasons)', () => {
-  it('invariant 2: same inputs → identical cards', () => {
-    fc.assert(
+  it('invariant 2: same inputs → identical cards', async () => {
+    await fc.assert(
       fc.property(cardInputsArb, (input) => {
         expect(makeCard(input)).toEqual(makeCard(input));
       }),
@@ -104,8 +104,8 @@ describe('card invariant 2 and 13 (determinism and classicSeasons)', () => {
     );
   });
 
-  it('invariant 2: different round index → independent cards', () => {
-    fc.assert(
+  it('invariant 2: different round index → independent cards', async () => {
+    await fc.assert(
       fc.property(cardInputsArb, (input) => {
         const a = makeCard({ ...input, roundIndex: 0 });
         const b = makeCard({ ...input, roundIndex: 1 });
@@ -115,8 +115,8 @@ describe('card invariant 2 and 13 (determinism and classicSeasons)', () => {
     );
   });
 
-  it('invariant 13: classicSeasons cards carry one symbol per season cell', () => {
-    fc.assert(
+  it('invariant 13: classicSeasons cards carry one symbol per season cell', async () => {
+    await fc.assert(
       fc.property(cardInputsArb, (base) => {
         const input = { ...base, gameType: 'classicSeasons' as const };
         const card = makeCard(input);
@@ -139,8 +139,8 @@ describe('card invariant 2 and 13 (determinism and classicSeasons)', () => {
 });
 
 describe('card invariant 15 (column order, D7)', () => {
-  it('invariant 15: numbers of each column strictly ascend from top to bottom', () => {
-    fc.assert(
+  it('invariant 15: numbers of each column strictly ascend from top to bottom', async () => {
+    await fc.assert(
       fc.property(cardInputsArb, fc.boolean(), (input, freeCenter) => {
         const card = generateCard({ ...input, cardIndex: 0, freeCenter });
         for (let column = 0; column < CARD_SIZE; column += 1) {
@@ -156,8 +156,8 @@ describe('card invariant 15 (column order, D7)', () => {
     );
   });
 
-  it('invariant 15: season and symbol cells keep their drawn positions', () => {
-    fc.assert(
+  it('invariant 15: season and symbol cells keep their drawn positions', async () => {
+    await fc.assert(
       fc.property(cardInputsArb, (input) => {
         const card = makeCard(input);
         for (const index of card.seasonCells ?? []) {
