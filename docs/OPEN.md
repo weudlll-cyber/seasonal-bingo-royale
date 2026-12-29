@@ -43,7 +43,8 @@ Open:
   (configuration defaults) is left, and before it is taken up the exact value that changes is shown first; 10-11 (null
   display name): measured 2026-12-30, no account has one (only a guest's session does, and its answer carries no account),
   so no picture; whether the session type moves to contracts is for the owner (BACKLOG); 10-09 (route
-  encoding): first measured whether it causes a visible fault today, only then is it called a fault; 16-01 and 16-02 stay
+  encoding): measured 2026-12-30, it causes no visible fault (no existing value needs encoding), so it is not called a
+  fault; the asymmetry is latent (BACKLOG); 16-01 and 16-02 stay
   on the list as a design question.
 - Preview and review tools: the preview section of [HOW-TO-CHECK.md](HOW-TO-CHECK.md): `pnpm preview`, `pnpm preview-matches`,
   ports 4491 and 3903, sign in as 1001, 1002 or 1003. Pictures go to `C:\Users\<owner>\sbr-review\`.

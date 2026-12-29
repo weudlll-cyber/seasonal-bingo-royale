@@ -98,7 +98,15 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   reached: medium; changes the JSX of the interlude (needs pictures)); 07-02 (not reached: the notice's JSX would change
   (needs pictures)); 07-11 (not reached: the ball label's JSX would change (needs pictures)); 09-23 (not reached: the host's
   website box is JSX in two components (needs pictures)); 08-12 (not reached: medium; moves the match summary type across
-  the wire contract); 10-09 (decided 2026-12-29: first measured whether the route encoding causes a visible fault today; only then is it called a fault; the router's route table); 10-11 (decided 2026-12-29: first measured whether a null display name occurs today. Measured 2026-12-30: it does not, for any
+  the wire contract); 10-09 (decided 2026-12-29: first measured whether the route encoding causes a visible fault today; only then is it called a fault; the router's route table. Measured
+  2026-12-30: it causes none. `hrefOf` writes `code` (shell/router.ts:139, :141, :143) and `periodId` (:147) unencoded and
+  `parseRoute` decodes only the name (:112-117), but no value that exists needs encoding: a match code is six characters of
+  `ABCDEFGHJKMNPQRSTUVWXYZ23456789` from the one generator (server match/runtime.ts:33, :87), a period id is a uuid
+  (migration 0009_leaderboards.sql:35; the page takes it from the board list, league/LeaderboardPage.tsx:72-78, and the
+  route answers only a uuid, http/routes/leaderboards.ts:76), and the player name, the only free text (`^[\p{L}\p{N}_.-]{3,24}$`,
+  server auth/displayName.ts:17), is encoded on the way out and decoded on the way in (:149, :114). Every link is built by
+  `hrefOf`; the lobby joins by a code taken from the list (game/Lobby.tsx:91-94). So no picture was needed. The asymmetry is
+  latent: it matters only if a value with such a character is ever introduced); 10-11 (decided 2026-12-29: first measured whether a null display name occurs today. Measured 2026-12-30: it does not, for any
   account. `Session.displayName` is `string | null` (auth/sessions.ts:55); the query gives null only for a session without an
   account, a guest's (:160, created at http/routes/auth.ts:120), and a suspended or deleted account counts as signed out
   (:175). Every writer of `display_name` keeps it within 3 to 24 characters (migration 0002_accounts.sql:16): register
