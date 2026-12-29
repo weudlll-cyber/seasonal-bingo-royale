@@ -23,7 +23,7 @@ import { nextStep } from '@sbr/domain';
 
 import { cadenceOf, firstAsyncDraw, nextAsyncDraw, quietUntil } from './asyncCadence.js';
 import type { LoadedMatch, MatchRecord, ScheduledAction } from './ports.js';
-import type { FlowDeps } from './flowCore.js';
+import { setStatus, type FlowDeps } from './flowCore.js';
 import { autoStart, closeLobby } from './startRules.js';
 import { landingOf } from './timing.js';
 
@@ -56,8 +56,7 @@ export async function runAction(deps: FlowDeps, action: ScheduledAction): Promis
 async function startMatch(deps: FlowDeps, matchId: string): Promise<void> {
   const produced = await deps.runner.apply(matchId, [{ type: 'startMatch' }]);
   if (produced.length === 0) return;
-  await deps.store.setStatus(matchId, 'running');
-  deps.runner.update(matchId, (m) => ({ ...m, record: { ...m.record, status: 'running' } }));
+  await setStatus(deps, matchId, 'running');
   await advance(deps, matchId, false);
 }
 
@@ -72,8 +71,7 @@ async function advance(deps: FlowDeps, matchId: string, pause: boolean): Promise
     }
     if (step === 'finish') {
       await deps.runner.apply(matchId, [{ type: 'finishMatch' }]);
-      await deps.store.setStatus(matchId, 'finished');
-      deps.runner.update(matchId, (x) => ({ ...x, record: { ...x.record, status: 'finished' } }));
+      await setStatus(deps, matchId, 'finished');
       await deps.scheduler.cancel(matchId);
       return;
     }

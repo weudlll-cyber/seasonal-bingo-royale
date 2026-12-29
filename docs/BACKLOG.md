@@ -51,10 +51,9 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (48 open): 01-01, 01-03, 01-05, 03-06, 03-23, 04-01, 04-02, 04-03, 04-05, 04-06, 05-01, 05-10, 05-11,
+- copies-of-code (47 open): 01-01, 01-03, 01-05, 03-06, 03-23, 04-01, 04-02, 04-03, 04-05, 04-06, 05-01, 05-10, 05-11,
   05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23, 10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-09, 12-14, 13-05,
-  13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10, 06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 03-05, 05-04,
-  15-05.
+  13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10, 06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 03-05, 05-04.
   Fixed on `chore/night-1229`: 01-09 (one `withTransaction(pool, run)` in db/pool.ts for the account changes, the audit
   entry, the settings store, the two account functions, the website sign-in, the migrator and the league corrections; a
   refusal before any write now ends with COMMIT, which changes nothing; `appendBatch` keeps its own BEGIN and COMMIT
@@ -79,7 +78,8 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   stays in the class: it is called by the dev clock and the time-travel route, and moving it is not a copy merge) 03-29
   (the manual-tap key is `markKey(player, card, cell)` of @sbr/application in the recap's `noteTap`, in the test helper
   and for the query result: the query returns the three columns and the key is built in code, not formatted in SQL; the
-  columns are smallint, so the numbers format as before)
+  columns are smallint, so the numbers format as before) 15-05: the status steps (running, finished, aborted) go through
+  one setStatus in flowCore.ts (store row, then cached record); the startsAt and settings changes keep their own patch.
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
   sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
   the interlude and the playback); 10-10 (the demo match choice uses the router's `navigate`); 07-16 (the lobby's Watch link
@@ -125,7 +125,7 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   (socket watch state)); 03-23 (not reached: not taken in this pass (socket limiters)); 05-04 (not reached: not taken in this pass); 06-02 (not reached:
   not taken in this pass (web api)); 06-10 (not reached: not taken in this pass (season names in components)); 09-22 (not
   reached: not taken in this pass (host console window rule)); 10-19 (not reached: not taken in this pass (PlayerView copies
-  in web)); 15-05 (not reached: not taken in this pass (application flow)); 04-01 (not reached: integration-test helper
+  in web)); 04-01 (not reached: integration-test helper
   copies; each change needs its own CI cycle); 04-02 (not reached: medium; the create body in 27 integration test files);
   04-03 (not reached: integration-test helper copies; each change needs its own CI cycle); 04-05 (not reached:
   integration-test helper copies; each change needs its own CI cycle); 04-06 (not reached: integration-test helper copies;
