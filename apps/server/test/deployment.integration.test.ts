@@ -12,7 +12,7 @@
  *                 the WebSocket. With the maintenance flag file no match is created or started (503
  *                 with the reason), start-when-full is held until the flag goes (D22), a running
  *                 match plays on, and GET /maintenance tells every client.
- * Depends on:     socket.io-client, ./harness, ../src/index,
+ * Depends on:     ./socketKit, ./harness, ../src/index,
  *                 ./registeredRoutes, ./session, fastify
  * Spec:           docs/spec/09-deployment-architecture.md §1, §4; docs/spec/08-devops-architecture.md §4;
  *                 docs/spec/01-game-design.md §7.6 (D22)
@@ -22,7 +22,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import type { LightMyRequestResponse } from 'fastify';
-import { io as connect } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { App } from '../src/index.js';
@@ -37,6 +36,7 @@ import {
 } from './harness.js';
 import { registeredRoutes } from './registeredRoutes.js';
 import { hostBody, signIn } from './session.js';
+import { connectTo, urlOf } from './socketKit.js';
 
 let harness: Harness;
 
@@ -149,18 +149,14 @@ describe('under a base path (website installs, 09 §1)', () => {
       expect(limited).toBeGreaterThan(0);
     }
     await app.fastify.listen({ host: '127.0.0.1', port: 0 });
-    const address = app.fastify.server.address();
-    const port = typeof address === 'object' && address !== null ? address.port : 0;
     // The handshake reaches the gateway (and refuses the missing session) only on the base path.
     const handshake = (socketPath: string) =>
       new Promise<string>((resolve) => {
-        const s = connect(`http://127.0.0.1:${String(port)}/play`, {
-          path: socketPath,
-          transports: ['websocket'],
-          extraHeaders: { origin: 'https://site.example' },
-          reconnection: false,
-          timeout: 3_000,
-        });
+        const s = connectTo(
+          urlOf(app),
+          { origin: 'https://site.example', path: socketPath },
+          { timeout: 3_000 },
+        );
         s.on('connect_error', (e) => {
           s.disconnect();
           resolve(e.message);

@@ -56,8 +56,8 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (51 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
-  04-01, 04-03, 04-06, 05-01, 05-10, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23,
+- copies-of-code (50 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
+  04-01, 04-03, 05-01, 05-10, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23,
   10-05, 10-11, 10-19, 12-07, 12-09, 12-14, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
   06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 01-16, 03-05, 03-09, 05-04, 15-05.
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
@@ -122,7 +122,11 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   `lobbyScreens` look at other screens; so they stay; `newContext` and `bothListed` were already shared, `webStop` is shared
   since 13-07, and `drawAndTap(host, player, times)` now replaces the two copies of the three draws with a tap); 05-11 (`clientFor(app, cookie)` and `Client.delete` in test/session.ts; `signIn` uses it; security.integration
   (two sites) and twoFactor.integration (its `Seat`, `inject` and ~20 calls) take it; leaderboard's `clientOf` builds its
-  session from the database and security's base-path test uses another URL prefix, so both stay).
+  session from the database and security's base-path test uses another URL prefix, so both stay); 04-06 (`urlOf(app)` and `connectTo(url, { cookie, origin, path }, more)` in test/socketKit.ts: the game
+  namespace of a listening app and one websocket to it, no reconnection unless `more` says so; socketKit's own `open`,
+  realtime (second server), realtimeSession (reconnects, delay 50 ms), accountFeed (reconnects, own path and origin) and
+  deployment (handshake with a path and a 3 s timeout) take it; each keeps what it passes that differs: origin, path,
+  reconnection and timeout).
   Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 14-15 (workflow change,
   goes with the config/ops theme (not reached)).
   Decided 2026-12-26, kept as it is (left the list): 02-16 (the two copies differ (3000 ms vs 0 for noAutoMark); unifying
@@ -167,8 +171,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   not taken in this pass (web api)); 06-10 (not reached: not taken in this pass (season names in components)); 09-22 (not
   reached: not taken in this pass (host console window rule)); 10-19 (not reached: not taken in this pass (PlayerView copies
   in web)); 15-05 (not reached: not taken in this pass (application flow)); 04-01 (not reached: integration-test helper
-  copies; each change needs its own CI cycle); 04-03 (not reached: integration-test helper copies; each change needs its own CI cycle); 04-06 (not reached: integration-test helper copies;
-  each change needs its own CI cycle); 05-01 (not reached: integration-test helper copies; each change needs its own CI
+  copies; each change needs its own CI cycle); 04-03 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-01 (not reached: integration-test helper copies; each change needs its own CI
   cycle); 05-10 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
   each change needs its own CI cycle); 12-07 (in part, see the paragraph "Fixed on
   `chore/night-1230`"); 12-09 (not

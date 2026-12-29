@@ -16,7 +16,7 @@
  * Spec:           docs/spec/06-realtime-architecture.md §1–§5, §8; docs/spec/03-security-architecture.md §3, §8, §13
  */
 
-import { io as connect, type Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { deleteAccount } from '../src/auth/accounts.js';
@@ -24,7 +24,7 @@ import type { App } from '../src/index.js';
 import { buildOn, stopOpenMatches, SUITE_TIMEOUT_MS } from './harness.js';
 import { playToEnd } from './playToEnd.js';
 import { sessionHash, signIn } from './session.js';
-import { startSocketKit, type SocketKit } from './socketKit.js';
+import { connectTo, startSocketKit, urlOf, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
 
@@ -203,9 +203,7 @@ type Frame = { events: { event: { type: string; placement?: Placement[] } }[] };
 async function secondServer(): Promise<{ app: App; url: string }> {
   const app = await buildOn(kit.harness.pool, kit.harness.container.getConnectionUri());
   await app.fastify.listen({ host: '127.0.0.1', port: 0 });
-  const address = app.fastify.server.address();
-  const port = typeof address === 'object' && address !== null ? address.port : 0;
-  return { app, url: `http://127.0.0.1:${String(port)}/play` };
+  return { app, url: urlOf(app) };
 }
 
 describe('display names in frames come from the match entries (audit S10)', () => {
@@ -220,12 +218,7 @@ describe('display names in frames come from the match entries (audit S10)', () =
     // The test's account goes again (dev sign-in creates it anew when asked).
     await deleteAccount(kit.harness.pool, accountId);
     const second = await secondServer();
-    const s = connect(second.url, {
-      path: '/ws',
-      transports: ['websocket'],
-      extraHeaders: { origin: 'http://localhost:5390', cookie: kit.host.cookie },
-      reconnection: false,
-    });
+    const s = connectTo(second.url, { cookie: kit.host.cookie });
     try {
       await kit.connected(s);
       const frames: Frame[] = [];
