@@ -18,7 +18,17 @@
 import { inBatches, latencies } from '@seasonal/kit/testing';
 
 import './testDefaults.mjs';
-import { BASE, call, errors, serverFigures, signIn, watchServer, WRITES_FROM } from './common.mjs';
+import {
+  call,
+  errors,
+  loadId,
+  removeLoadAccounts,
+  runMain,
+  serverFigures,
+  signIn,
+  sleep,
+  watchServer,
+} from './common.mjs';
 
 const PLAYERS = Number(process.argv[2] ?? 200);
 const DAY = 86_400_000;
@@ -50,13 +60,13 @@ async function main() {
     maxPlayers: 200,
   });
   const code = created.code;
-  const ids = Array.from({ length: PLAYERS }, (_v, i) => `load-${String(i + 1).padStart(3, '0')}`);
+  const ids = Array.from({ length: PLAYERS }, (_v, i) => loadId(i));
   const players = await inBatches(ids, 20, signIn);
   await inBatches(players, 20, (p) => call(p, 'POST', `/matches/${code}/join`, {}));
   const server = watchServer();
   await call(host, 'POST', `/matches/${code}/start`, {});
   // Wait for the start's countdown, then every player looks once.
-  await new Promise((r) => setTimeout(r, 12_000));
+  await sleep(12_000);
   const before = await summaries(players, code);
   const jumpStarted = Date.now();
   await call(host, 'POST', '/dev/time-travel', { code, ms: DAY });
@@ -64,9 +74,6 @@ async function main() {
   const after = await summaries(players, code);
   const load = await server.stop();
   await call(host, 'POST', `/matches/${code}/abort`, { reason: 'load check done' });
-  const removed = await (
-    await fetch(`${BASE}/api/v1/dev/load-accounts`, { method: 'DELETE', headers: WRITES_FROM })
-  ).json();
   console.log(
     JSON.stringify(
       {
@@ -77,7 +84,7 @@ async function main() {
         awaySummaryAfterJump: after,
         ...serverFigures(load),
         errors,
-        accountsRemoved: removed.deleted,
+        accountsRemoved: await removeLoadAccounts(),
         minutes: (Date.now() - started) / 60_000,
       },
       null,
@@ -86,10 +93,4 @@ async function main() {
   );
 }
 
-main().then(
-  () => process.exit(0),
-  (e) => {
-    console.error(e);
-    process.exit(1);
-  },
-);
+runMain(main);

@@ -8,7 +8,8 @@
  *                 ./devDefaults.mjs, a production install through
  *                 `sbr loadcheck`) and its WebSocket address; sign in a development account and call the
  *                 API as it (cookie, CSRF token, origin), watch the server's CPU, memory and
- *                 event-loop lag, and count errors with a few examples. Batches and latencies
+ *                 event-loop lag, and count errors with a few examples; the names of the load accounts and
+ *                 their removal, a wait, and the exit code of a script's main. Batches and latencies
  *                 (p50/p95/p99/max) are the kit's (`inBatches`, `latencies`, K73).
  * Depends on:     @seasonal/kit/testing (watchServer); Node's fetch
  * Used by:        ./drawRun.mjs, ./drawLatency.mjs, ./loadcheck.mjs, ./spectatorStream.mjs,
@@ -72,6 +73,31 @@ export async function call(client, method, path, body) {
 // Samples the server's CPU (in cores), memory and event-loop lag from its /metrics every 2 s
 // until stop(), which sums them up (the kit's sampler; Bingo's metrics carry the prefix sbr_).
 export const watchServer = () => watchMetrics({ url: `${BASE}/metrics`, prefix: 'sbr_' });
+
+// The dev sign-in name of the i-th load account (0-based): load-001, load-002, ...
+export const loadId = (i) => `load-${String(i + 1).padStart(3, '0')}`;
+
+// Removes every load account (DELETE /dev/load-accounts); how many were deleted.
+export async function removeLoadAccounts() {
+  const r = await fetch(`${BASE}/api/v1/dev/load-accounts`, {
+    method: 'DELETE',
+    headers: WRITES_FROM,
+  });
+  return (await r.json()).deleted;
+}
+
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Runs a script's main: exit 0 when it ends, the error and exit 1 when it throws.
+export function runMain(main) {
+  main().then(
+    () => process.exit(0),
+    (e) => {
+      console.error(e);
+      process.exit(1);
+    },
+  );
+}
 
 // The server's figures in a load check's report.
 export const serverFigures = (load) => ({

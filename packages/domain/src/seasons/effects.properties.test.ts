@@ -11,7 +11,7 @@
  * Spec:           docs/spec/12-testing-strategy.md §3 invariants 6, 9, 10
  */
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import {
   applyEffect,
@@ -66,8 +66,8 @@ function multiplierAfterGrowth(factor: number, duration: number, pointsPerMark: 
 }
 
 describe('effect invariant 9: durations and non-stacking', () => {
-  it('durations never go below zero after many onDraw ticks', () => {
-    fc.assert(
+  it('durations never go below zero after many onDraw ticks', async () => {
+    await fc.assert(
       fc.property(
         factorArb,
         durationArb,
@@ -79,14 +79,17 @@ describe('effect invariant 9: durations and non-stacking', () => {
     );
   });
 
-  it('a second multiplier replaces, not stacks', () => {
-    fc.assert(fc.property(factorArb, durationArb, factorArb, durationArb, multiplierReplaces), {
-      numRuns,
-    });
+  it('a second multiplier replaces, not stacks', async () => {
+    await fc.assert(
+      fc.property(factorArb, durationArb, factorArb, durationArb, multiplierReplaces),
+      {
+        numRuns,
+      },
+    );
   });
 
-  it('multiplier applied after growth', () => {
-    fc.assert(fc.property(factorArb, durationArb, pointsPerMarkArb, multiplierAfterGrowth), {
+  it('multiplier applied after growth', async () => {
+    await fc.assert(fc.property(factorArb, durationArb, pointsPerMarkArb, multiplierAfterGrowth), {
       numRuns,
     });
   });
@@ -103,10 +106,13 @@ function checkSeasonCompleteFires(subset: string[]) {
 }
 
 describe('Season Complete invariant 6', () => {
-  it('fires exactly once iff all four season bits are set', () => {
-    fc.assert(fc.property(fc.subarray([...SEASON_NAMES] as string[]), checkSeasonCompleteFires), {
-      numRuns,
-    });
+  it('fires exactly once iff all four season bits are set', async () => {
+    await fc.assert(
+      fc.property(fc.subarray([...SEASON_NAMES] as string[]), checkSeasonCompleteFires),
+      {
+        numRuns,
+      },
+    );
   });
 
   it('does not fire a second time once already fired', () => {
@@ -117,8 +123,8 @@ describe('Season Complete invariant 6', () => {
 });
 
 describe('jackpot invariant 10', () => {
-  it('value = base + growth × unclaimedRounds', () => {
-    fc.assert(
+  it('value = base + growth × unclaimedRounds', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 100_000 }),
         fc.integer({ min: 0, max: 100_000 }),

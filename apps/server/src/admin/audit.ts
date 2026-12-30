@@ -19,7 +19,7 @@ import { createHash } from 'node:crypto';
 
 import type pg from 'pg';
 
-import type { DbPool } from '../db/pool.js';
+import { withTransaction, type DbPool } from '../db/pool.js';
 
 export interface AuditEntry {
   readonly actorAccountId: string | null;
@@ -109,15 +109,5 @@ export async function appendAudit(client: pg.PoolClient, entry: AuditEntry): Pro
 
 // One entry in a transaction of its own.
 export async function recordAudit(pool: DbPool, entry: AuditEntry): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    await appendAudit(client, entry);
-    await client.query('COMMIT');
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  await withTransaction(pool, (client) => appendAudit(client, entry));
 }

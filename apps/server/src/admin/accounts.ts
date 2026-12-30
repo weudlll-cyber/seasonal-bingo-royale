@@ -19,7 +19,7 @@
 import type pg from 'pg';
 
 import { revokeAccountSessions } from '../auth/sessions.js';
-import type { DbPool } from '../db/pool.js';
+import { withTransaction, type DbPool } from '../db/pool.js';
 import { appendAudit } from './audit.js';
 
 export interface AccountRow {
@@ -85,9 +85,7 @@ async function changed(
   entry: { readonly action: string; readonly diff: Record<string, unknown> },
   change: (client: pg.PoolClient) => Promise<boolean>,
 ): Promise<readonly string[]> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction(pool, async (client) => {
     const endSessions = await change(client);
     const ended = endSessions ? await revokeAccountSessions(client, c.accountId) : [];
     await appendAudit(client, {
@@ -98,14 +96,8 @@ async function changed(
       diff: entry.diff,
       requestId: c.requestId,
     });
-    await client.query('COMMIT');
     return ended;
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export const setRole = (

@@ -78,10 +78,10 @@ export function buildWatchView(
   const round = state.currentRound;
   if (round === null) return undefined;
   const name = (id: string): string => idMap.get(id) ?? id;
-  const stillIn = state.playerOrder.filter((id) => state.players[id]?.eliminatedAtRound === null);
-  const top = rankedIn(state).slice(0, TOP_COUNT);
+  const ranked = rankedIn(state);
+  const top = ranked.slice(0, TOP_COUNT);
   // Only a player still in can be followed (D24).
-  const followed = stillIn.find((id) => name(id) === query.follow);
+  const followed = ranked.find((id) => name(id) === query.follow);
   const watched = followed === undefined || top.includes(followed) ? top : [...top, followed];
   const held = new Set(query.knownRound === round.roundIndex ? query.known : []);
   const cards: Record<string, readonly CompactCard[]> = {};

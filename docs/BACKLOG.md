@@ -105,10 +105,48 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (50 open): 01-01, 01-03, 01-05, 01-09, 01-17, 02-12, 02-14, 03-06, 03-07, 03-14, 03-23, 03-29,
-  04-01, 04-03, 05-01, 05-10, 05-12, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23,
-  10-05, 10-11, 10-19, 12-07, 12-09, 12-14, 13-06, 13-07, 14-03, 14-14, 14-15, 16-01, 15-09, 11-10,
-  06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 01-16, 03-05, 03-09, 05-04, 15-05.
+- copies-of-code (33 open): 01-01, 01-03, 01-05, 03-06, 03-23, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23, 10-05, 10-11, 10-19, 12-07, 12-14, 13-06, 13-07, 14-14, 14-15, 16-01, 15-09, 11-10, 06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 03-05, 05-04.
+  Fixed on `chore/night-1229`: 01-09 (one `withTransaction(pool, run)` in db/pool.ts for the account changes, the audit
+  entry, the settings store, the two account functions, the website sign-in, the migrator and the league corrections; a
+  refusal before any write now ends with COMMIT, which changes nothing; `appendBatch` keeps its own BEGIN and COMMIT
+  because it counts them as round trips) 01-16 (`change` and `create` write through one `writeVersion` (version, pointer
+  and audit entry); `change` still seeds a missing document in a transaction of its own first, because putting the seed
+  inside its transaction would change what a failed change leaves behind) 01-17 (the lookup by display-name key is
+  `accountIdByName`, which takes the pool or a transaction's client; `freeName` in the website sign-in uses it; the
+  development account lookup and the reset command already did, and the recovery-code join is a join, not a copy) 02-12
+  (`matchIdOf(request, reply, pool)` in routeAccess.ts is the one "find the match by its code as this caller may see it,
+  else 404" for the state, summary, join, away-summary and host routes; the marks route answers 400, the admin abort
+  asks for test matches too and the time-travel route leaves the argument out on purpose, so those three stay) 02-14 (in
+  part: `shortRoyale` in dev/fastRulesets.ts is the one "default royale, one round a stage, a final that ends at the
+  first row" with its stage check, for the fast profile and the demo match; the two demo creators differ in creator,
+  join arguments and options, and the dev code's use of the route helpers stays: moving the route registration is not a
+  copy merge) 03-07 (`cutFactsOf` and `buildWatchView` use `rankedIn(state)`: the cut facts no longer rebuild the
+  ranking, and the followed player is looked up in the ranked list instead of a second filter over the players still in;
+  names are unique in a match, so the same player is found) 03-09 (in part: the figure seed's website subject is one SQL
+  fragment for the account columns and for the match's figures; the three queries (names, steps, figures) select
+  different rows (all entries; active accounts with steps; accounts or bots), so one query would change what each
+  returns and they stay) 03-14 (`PgScheduler.claim(where, limit, params)` is the one lease statement for the loop's due
+  rows and the development time travel's next row; the lease length, columns and order are written once. `runNextFor`
+  stays in the class: it is called by the dev clock and the time-travel route, and moving it is not a copy merge) 03-29
+  (the manual-tap key is `markKey(player, card, cell)` of @sbr/application in the recap's `noteTap`, in the test helper
+  and for the query result: the query returns the three columns and the key is built in code, not formatted in SQL; the
+  columns are smallint, so the numbers format as before) 15-05: the status steps (running, finished, aborted) go through
+  one setStatus in flowCore.ts (store row, then cached record); the startsAt and settings changes keep their own patch.
+  04-01: one drawOnce(engine, id) in test/playToEnd.ts (a draw and the close of its speed window) serves playToEnd,
+  liveSteps, matchPersistence, seedAtRest and tapBatch; firstRound, realtime and twoMatches act between the draw and the
+  close and keep their own steps. 05-01: the same drawOnce as 04-01 (seedAtRest, tapBatch); twoMatches keeps its own
+  step, it reads the round between the draw and the close. 04-03: one cookieOf in test/session.ts (name ending in
+  sbr_session, `name=value`, null if none) is used by session.ts, websiteHelpers (re-exported), security and twoFactor;
+  the auth and passwordReset tests keep a cookieOf that answers a string, their call sites need no null. 05-10: the same
+  cookieOf as 04-03 replaces the hand-made cookie reads in session.ts, security (two) and twoFactor; socketLimits builds
+  a cookie from a token it already holds and stays. 05-12: classicBody(title, maxPlayers, extra) in test/session.ts
+  builds the host-draw classic match body for seedAtRest (two), tapBatch, socketKit.createMatch and testRounds; the
+  royale bodies differ in their presets and stay. 12-09: registerTestPlayer, deleteTestPlayer, testEmail and
+  TEST_PASSWORD in e2e/realGame.ts serve adminAccounts and adminLeague; account.spec signs in through the page's own
+  cookie and shares only the password. 14-03: loadId, removeLoadAccounts, sleep and runMain in load/common.mjs serve
+  asyncJump, drawLatency, spectatorStream (and drawRun's wait); the screen-protocol socket client in drawRun and
+  spectatorStream stays two copies (one client would change the measures); loadcheck.mjs keeps its own tail (it prints
+  through the operator's own output).
   Fixed on `chore/night-1226-copies`: 01-19 (one `hexKey()` for the seed key, the recovery key and the development seed; the
   sync token keeps its stricter lower-case rule); 08-13 (one `RoundPause` type in liveTypes.ts, used by the match summary,
   the interlude and the playback); 10-10 (the demo match choice uses the router's `navigate`); 07-16 (the lobby's Watch link
@@ -208,25 +246,17 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   answer sends `account: null` for a guest (auth.ts:203-205), so the client's `account.displayName: string`
   (web shell/session.tsx:54-58) is never null and no screen shows a null name: no picture was needed. What stays is the
   question whether the session type moves to contracts, for the owner); 16-01 (decided 2026-12-29: stays on the list as a design question; the shared vocabulary of two leaf packages); 16-02 (decided 2026-12-29: stays on the list as a design question; the event
-  union and its two folds); 01-09 (not reached: medium; one transaction helper for nine server files, integration-tested
-  only); 12-01 (not reached: large; two acceptance harnesses (e2e)); 13-08 (not reached: large; three e2e drivers); 01-16
-  (not reached: not taken in this pass (settings store, integration-tested only)); 01-17 (not reached: not taken in this
-  pass (auth, integration-tested only)); 02-12 (not reached: not taken in this pass (eight route copies, integration-tested
-  only)); 02-14 (not reached: not taken in this pass (dev ruleset builders)); 03-05 (not reached: not taken in this pass
-  (socket watch state)); 03-07 (not reached: not taken in this pass (view ranking, integration-tested)); 03-09 (not reached:
-  not taken in this pass (name and figure queries, integration-tested)); 03-14 (not reached: not taken in this pass
-  (scheduler SQL, integration-tested)); 03-23 (not reached: not taken in this pass (socket limiters)); 03-29 (not reached:
-  not taken in this pass (SQL string and its code twin)); 05-04 (not reached: not taken in this pass); 06-02 (not reached:
+  union and its two folds); 12-01 (not reached: large; two acceptance harnesses (e2e)); 13-08 (not reached: large; three e2e drivers); 01-16
+  (not reached: not taken in this pass (settings store, integration-tested only)); 03-05 (not reached: not taken in this pass
+  (socket watch state)); 03-23 (not reached: not taken in this pass (socket limiters)); 05-04 (not reached: not taken in this pass); 06-02 (not reached:
   not taken in this pass (web api)); 06-10 (not reached: not taken in this pass (season names in components)); 09-22 (not
   reached: not taken in this pass (host console window rule)); 10-19 (not reached: not taken in this pass (PlayerView copies
-  in web)); 15-05 (not reached: not taken in this pass (application flow)); 04-01 (not reached: integration-test helper
-  copies; each change needs its own CI cycle); 04-03 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-01 (not reached: integration-test helper copies; each change needs its own CI
-  cycle); 05-10 (not reached: integration-test helper copies; each change needs its own CI cycle); 05-12 (not reached: integration-test helper copies;
-  each change needs its own CI cycle); 12-07 (in part, see the paragraph "Fixed on
-  `chore/night-1230`"); 12-09 (not
-  reached: e2e specs; run only in CI); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-06 (in part, see the paragraph "Fixed on `chore/night-1230`"); 13-07 (in part, see the paragraph
-  "Fixed on `chore/night-1230`"; the draw loops stay); 14-03 (not reached: load scripts (.mjs); not run tonight).
-- dead-code (7 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04, 17-07.
+  in web)); 12-07 (in part, see the paragraph "Fixed on
+  `chore/night-1230`"); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-06 (in part, see the paragraph "Fixed on `chore/night-1230`"); 13-07 (in part, see the paragraph
+  "Fixed on `chore/night-1230`"; the draw loops stay).
+- dead-code (6 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04.
+  Fixed on `chore/night-1229`: 17-07 (`@sbr/ui` is a CSS-only package: its `PACKAGE_NAME` stub, the smoke test, its
+  tsconfig, the `.` export and the typecheck script are gone; Vitest still lists it as a project without tests).
   Fixed on `chore/night-1226-dead-code`: 02-09 (`allowed` in admin.ts is gone; the routes call `requirePermission`
   directly); 02-22 (the dangling comment in profiles.ts is deleted); 16-06 (`DecideCtx` and the third parameter of `decide`
   are gone (the clock was never read); spec 02 §5.1 says so); 15-03 (`buildAwaySummary` and its barrel export are gone; the
@@ -261,8 +291,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   "Configured but not used (kept)") -> only the match status `scheduled` stays. What does not change: no match, preset or
   setting that exists today (stored matches keep the keys in their frozen ruleset, `match/records.ts:63-64` does not parse it;
   `RulesetSchema` is not strict, so a stored preset with the keys still parses and the keys drop on the next parse), and no
-  value any screen shows). Not reached: 17-07 (the package is a vitest
-  project and a workspace member; its stub and test go with a config change).
+  value any screen shows).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
 - docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,
   11-22, 11-23, 11-25, 11-26, 12-17, 14-06.
@@ -301,7 +330,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   11-10, 12-01, 13-08, 14-11, 15-05, 15-09, 16-02.
   Fixed on `chore/night-1226-copies`: 17-04 (`CutRule` is defined once (royale/cut.ts); the ruleset types use it and the
   `RulesetCutRule` alias is gone).
-  Waiting for the owner: 01-16 (not reached tonight); 01-24 (workflow change, goes with the config/ops theme (not reached));
+  Waiting for the owner: 01-24 (workflow change, goes with the config/ops theme (not reached));
   03-05 (not reached tonight); 03-09 (not reached tonight); 05-04 (not reached tonight); 06-09 (not reached tonight); 07-08
   (not reached tonight); 08-12 (not reached tonight); 10-09 (not
   reached tonight); 11-10 (not reached tonight); 12-01 (not reached tonight); 13-08 (not reached tonight); 14-11 (workflow

@@ -8,19 +8,63 @@
  *                 console, join from the lobby, start
  *                 it with bots, press Draw next once its window allows, read the current
  *                 number and the standings from a screen, post as the signed-in account (with
- *                 its CSRF token), stop a match in teardown and close the test's contexts; the
+ *                 its CSRF token), stop a match in teardown, close the test's contexts and
+ *                 register and delete a test player account through the API; the
  *                 draw ticker's entries, the root font size and the two Test a match constants
  *                 (missed-number delay, the no-bonus line) the specs share.
  * Depends on:     @playwright/test, @sbr/contracts (the missed-number delay, the shortest draw interval),
- *                 ./menu, ./signedPost
+ *                 ./menu, ./signedPost, ./devStack, ./fromThisSite
  * Used by:        ./acceptance/combos, the real-game specs, ./acceptance/fitAudit.spec
  * Spec:           docs/spec/15-implementation-plan.md WP-12, WP-13; docs/spec/12-testing-strategy.md §4
  */
 import { DEFAULT_AUTO_MARK_DELAY_MS, shortestDrawIntervalMs } from '@sbr/contracts';
-import { expect, type APIResponse, type Browser, type Locator, type Page } from '@playwright/test';
+import {
+  expect,
+  request,
+  type APIRequestContext,
+  type APIResponse,
+  type Browser,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 
+import { CLIENT_URL } from './devStack.js';
+import { FROM_THIS_SITE } from './fromThisSite.js';
 import { openMenu } from './menu.js';
 import { signedPost } from './signedPost.js';
+
+// The password of every test account the specs register.
+export const TEST_PASSWORD = 'correct horse battery staple';
+
+export const testEmail = (name: string): string => `${name}@example.com`;
+
+// Registers a player through the API, in a context of its own (the cookie of its session).
+export async function registerTestPlayer(name: string): Promise<APIRequestContext> {
+  const player = await request.newContext({
+    baseURL: CLIENT_URL,
+    extraHTTPHeaders: FROM_THIS_SITE,
+  });
+  const registered = await player.post('/api/v1/auth/register', {
+    data: { email: testEmail(name), displayName: name, password: TEST_PASSWORD },
+  });
+  expect(registered.status()).toBe(201);
+  return player;
+}
+
+// Teardown: signs in as the test player again, deletes the account with its password and
+// closes the context; a failed deletion fails the test, so no account is left behind unnoticed.
+export async function deleteTestPlayer(player: APIRequestContext, name: string): Promise<void> {
+  await player.post('/api/v1/auth/login', {
+    data: { email: testEmail(name), password: TEST_PASSWORD },
+  });
+  const session = (await (await player.get('/api/v1/session')).json()) as { csrfToken: string };
+  const gone = await player.delete('/api/v1/me', {
+    headers: { 'x-csrf-token': session.csrfToken },
+    data: { password: TEST_PASSWORD },
+  });
+  expect(gone.status(), 'test account deleted').toBe(204);
+  await player.dispose();
+}
 
 export type Who = 'host' | 'admin' | 'owner' | 'player-1' | 'player-2' | 'player-3';
 

@@ -34,7 +34,7 @@ import {
   TEST_SEED_KEY,
   type Harness,
 } from './harness.js';
-import { clientFor, type Client } from './session.js';
+import { clientFor, cookieOf, type Client } from './session.js';
 
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 
@@ -68,8 +68,7 @@ async function signIn(email = EMAIL): Promise<Client> {
     payload: { email, password: PASSWORD },
     remoteAddress: `10.9.0.${String(signIns)}`,
   });
-  const c = r.cookies.find((x) => x.name.endsWith('sbr_session'));
-  return clientFor(harness.built.fastify, c === undefined ? '' : `${c.name}=${c.value}`);
+  return clientFor(harness.built.fastify, cookieOf(r) ?? '');
 }
 
 // The secret of an otpauth:// link (base32 → bytes).

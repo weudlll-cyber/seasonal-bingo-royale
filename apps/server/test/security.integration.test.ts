@@ -30,7 +30,7 @@ import {
   stopOpenMatches,
   SUITE_TIMEOUT_MS,
 } from './harness.js';
-import { clientFor, signIn } from './session.js';
+import { clientFor, cookieOf, signIn } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
@@ -108,7 +108,7 @@ describe('sockets of an ended session (S4)', () => {
       payload: { email, displayName: 'gone1', password: PASSWORD },
       remoteAddress: '10.9.0.3',
     });
-    const cookie = `sbr_session=${r.cookies.find((c) => c.name === 'sbr_session')?.value ?? ''}`;
+    const cookie = cookieOf(r) ?? '';
     const client = await clientFor(kit.harness.built.fastify, cookie);
     const s = kit.open(cookie);
     expect(await kit.connected(s)).toBe('ok');
@@ -213,7 +213,7 @@ describe('what anonymous viewers see (S10)', () => {
       payload: { email, password: PASSWORD },
       remoteAddress: '10.9.0.5',
     });
-    const cookie = `sbr_session=${login.cookies.find((c) => c.name === 'sbr_session')?.value ?? ''}`;
+    const cookie = cookieOf(login) ?? '';
     const leaver = await clientFor(kit.harness.built.fastify, cookie);
     const ids = await kit.harness.pool.query<{
       id: string;

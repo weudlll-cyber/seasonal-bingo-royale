@@ -18,7 +18,7 @@
 import { readPath, writePath } from '@sbr/contracts';
 import type pg from 'pg';
 
-import type { DbPool } from '../db/pool.js';
+import { withTransaction, type DbPool } from '../db/pool.js';
 import { appendAudit } from './audit.js';
 
 export type SettingsDocument = Readonly<Record<string, unknown>>;
@@ -71,18 +71,10 @@ export class SettingsStore {
   async change(c: SettingsChange): Promise<number> {
     // A document no migration made (a section added later) starts empty, as version 1.
     await this.seed(c.documentId, {});
-    const version = await this.inTransaction(async (client) => {
+    const version = await withTransaction(this.pool, async (client) => {
       const before = await currentOf(client, c.documentId);
       const v = before.version + 1;
-      await insertVersion(client, { ...c, version: v });
-      await appendAudit(client, {
-        actorAccountId: c.actorAccountId,
-        action: 'settings.change',
-        targetType: 'settings',
-        targetId: `${c.documentId}@${String(v)}`,
-        diff: { from: before.document, to: c.next, comment: c.comment },
-        requestId: c.requestId,
-      });
+      await writeVersion(client, c, v, before.document);
       return v;
     });
     this.current.set(c.documentId, c.next);
@@ -130,7 +122,7 @@ export class SettingsStore {
   // A document the server ships (a built-in preset): written as version 1 unless it exists;
   // not an admin's change, so no audit entry.
   async seed(documentId: string, document: SettingsDocument): Promise<void> {
-    await this.inTransaction(async (client) => {
+    await withTransaction(this.pool, async (client) => {
       const made = await client.query(
         'INSERT INTO sbr.settings_documents (id) VALUES ($1) ON CONFLICT DO NOTHING',
         [documentId],
@@ -147,34 +139,11 @@ export class SettingsStore {
 
   // A new document (a duplicated preset): version 1, audited like a change from nothing.
   async create(c: SettingsChange): Promise<void> {
-    await this.inTransaction(async (client) => {
+    await withTransaction(this.pool, async (client) => {
       await client.query('INSERT INTO sbr.settings_documents (id) VALUES ($1)', [c.documentId]);
-      await insertVersion(client, { ...c, version: 1 });
-      await appendAudit(client, {
-        actorAccountId: c.actorAccountId,
-        action: 'settings.change',
-        targetType: 'settings',
-        targetId: `${c.documentId}@1`,
-        diff: { from: {}, to: c.next, comment: c.comment },
-        requestId: c.requestId,
-      });
+      await writeVersion(client, c, 1, {});
     });
     this.current.set(c.documentId, c.next);
-  }
-
-  private async inTransaction<T>(run: (client: pg.PoolClient) => Promise<T>): Promise<T> {
-    const client = await this.pool.connect();
-    try {
-      await client.query('BEGIN');
-      const result = await run(client);
-      await client.query('COMMIT');
-      return result;
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
   }
 }
 
@@ -194,18 +163,28 @@ async function currentOf(
   return row;
 }
 
-// The new version and the document's pointer to it.
-async function insertVersion(
+// The new version, the document's pointer to it and the audit entry (what it was, what it is now).
+async function writeVersion(
   client: pg.PoolClient,
-  c: SettingsChange & { readonly version: number },
+  c: SettingsChange,
+  version: number,
+  from: SettingsDocument,
 ): Promise<void> {
   await client.query(
     `INSERT INTO sbr.settings_versions (document_id, version, document, created_by, comment)
      VALUES ($1, $2, $3, $4, $5)`,
-    [c.documentId, c.version, JSON.stringify(c.next), c.actorAccountId, c.comment],
+    [c.documentId, version, JSON.stringify(c.next), c.actorAccountId, c.comment],
   );
   await client.query('UPDATE sbr.settings_documents SET current_version = $2 WHERE id = $1', [
     c.documentId,
-    c.version,
+    version,
   ]);
+  await appendAudit(client, {
+    actorAccountId: c.actorAccountId,
+    action: 'settings.change',
+    targetType: 'settings',
+    targetId: `${c.documentId}@${String(version)}`,
+    diff: { from, to: c.next, comment: c.comment },
+    requestId: c.requestId,
+  });
 }

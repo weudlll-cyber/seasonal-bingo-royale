@@ -5,9 +5,10 @@
  *
  * Responsibility: sign in through POST /api/v1/dev/sign-in, read the CSRF token from GET
  *                 /api/v1/session, and send both with every request, as a browser does
- *                 (`clientFor` does the same for a session cookie another sign-in made);
- *                 hostBody and classicBody are the request that creates a match the host draws
- *                 by hand (what differs is passed in), also the engine's create input.
+ *                 (`clientFor` does the same for a session cookie another sign-in made, `cookieOf`
+ *                 reads that cookie out of any answer); hostBody and classicBody are the request
+ *                 that creates a match the host draws by hand (what differs is passed in), also
+ *                 the engine's create input.
  * Depends on:     fastify (inject), node:crypto
  * Used by:        ./firstRound, ./socketKit, the integration tests in this folder
  * Spec:           docs/spec/03-security-architecture.md §3, §8
@@ -48,6 +49,12 @@ export function classicBody(title: string, maxPlayers: number, extra: object = {
   return hostBody('classic', title, maxPlayers, { prizes: ['fullCard'], ...extra });
 }
 
+// The session cookie an answer set, as `name=value` (a `__Secure-` name too); null if it set none.
+export const cookieOf = (r: Pick<LightMyRequestResponse, 'cookies'>): string | null => {
+  const c = r.cookies.find((x) => x.name.endsWith('sbr_session'));
+  return c === undefined ? null : `${c.name}=${c.value}`;
+};
+
 // The session row behind a test client's cookie (the database keeps only the SHA-256).
 export function sessionHash(client: Client): Buffer {
   const token = decodeURIComponent(client.cookie.split('=').slice(1).join('='));
@@ -86,8 +93,5 @@ export async function signIn(
   as: 'host' | 'admin' | 'owner' | 'player-1' | 'player-2' | 'player-3',
 ): Promise<Client> {
   const r = await app.inject({ method: 'POST', url: '/api/v1/dev/sign-in', payload: { as } });
-  return clientFor(
-    app,
-    `sbr_session=${r.cookies.find((c) => c.name === 'sbr_session')?.value ?? ''}`,
-  );
+  return clientFor(app, cookieOf(r) ?? '');
 }

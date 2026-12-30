@@ -13,7 +13,7 @@
  * Spec:           docs/spec/12-testing-strategy.md §3 invariants 5, 7, 8
  */
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import {
   applyCut,
@@ -64,8 +64,8 @@ function uniqueCandidates(min = 2, max = 50): fc.Arbitrary<readonly Candidate[]>
 }
 
 describe('cut invariant 7', () => {
-  it('survivors are the rounded-up percentage (D18), never below minSurvivors; shield saves only add', () => {
-    fc.assert(
+  it('survivors are the rounded-up percentage (D18), never below minSurvivors; shield saves only add', async () => {
+    await fc.assert(
       fc.property(
         uniqueCandidates(2, 30),
         fc.integer({ min: 2, max: 10 }),
@@ -92,8 +92,8 @@ describe('cut invariant 7', () => {
     );
   });
 
-  it('no eliminated player is ranked above a non-shielded survivor (count and percent rules)', () => {
-    fc.assert(
+  it('no eliminated player is ranked above a non-shielded survivor (count and percent rules)', async () => {
+    await fc.assert(
       fc.property(
         uniqueCandidates(3, 30),
         fc.integer({ min: 1, max: 30 }),
@@ -147,7 +147,7 @@ describe('cut invariant 7 — fixed regression', () => {
 });
 
 describe('finalRanking invariant 8', () => {
-  it('produces a total order 1..N for every input', () => {
+  it('produces a total order 1..N for every input', async () => {
     const rankedArb: fc.Arbitrary<readonly RankedPlayer[]> = fc.uniqueArray(
       fc.record({
         accountId: accountIdArb,
@@ -160,7 +160,7 @@ describe('finalRanking invariant 8', () => {
       }),
       { minLength: 1, maxLength: 50, selector: (p) => p.accountId },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(rankedArb, (players) => {
         const placement = finalRanking(players);
         expect(placement).toHaveLength(players.length);
@@ -178,8 +178,8 @@ describe('finalRanking invariant 8', () => {
 // Each property simulates up to 50 full matches; under a busy parallel test run that
 // can pass Vitest's 5 s default, so this block gets an explicit budget.
 describe('simulated-match invariants (5, 10, 12)', { timeout: 30_000 }, () => {
-  it('invariant 10: royale jackpot claimed at most once', () => {
-    fc.assert(
+  it('invariant 10: royale jackpot claimed at most once', async () => {
+    await fc.assert(
       fc.property(seedArb, matchIdArb(), playerCountArb, (seed, matchId, count) => {
         const r = simulateMatch({
           matchId,
@@ -196,8 +196,8 @@ describe('simulated-match invariants (5, 10, 12)', { timeout: 30_000 }, () => {
     );
   });
 
-  it('invariant 12: classic awards a prize at most once per (prize, account)', () => {
-    fc.assert(
+  it('invariant 12: classic awards a prize at most once per (prize, account)', async () => {
+    await fc.assert(
       fc.property(seedArb, matchIdArb(), playerCountArb, (seed, matchId, count) => {
         const r = simulateMatch({
           matchId,
@@ -219,8 +219,8 @@ describe('simulated-match invariants (5, 10, 12)', { timeout: 30_000 }, () => {
     );
   });
 
-  it('invariant 5: patternScored events are unique per (round, card, prize) in royale', () => {
-    fc.assert(fc.property(seedArb, matchIdArb(), playerCountArb, checkPatternsUnique), {
+  it('invariant 5: patternScored events are unique per (round, card, prize) in royale', async () => {
+    await fc.assert(fc.property(seedArb, matchIdArb(), playerCountArb, checkPatternsUnique), {
       numRuns: Math.min(numRuns, 50),
     });
   });

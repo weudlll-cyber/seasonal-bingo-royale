@@ -19,7 +19,7 @@
 import type { LeaderboardConfig, ProfileCorrection } from '@sbr/contracts';
 
 import { appendAudit } from '../admin/audit.js';
-import type { DbPool } from '../db/pool.js';
+import { withTransaction, type DbPool } from '../db/pool.js';
 import { periodsFor } from './awards.js';
 
 export interface Correction {
@@ -34,9 +34,7 @@ export interface Correction {
 }
 
 export async function addCorrection(pool: DbPool, c: Correction): Promise<number> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction(pool, async (client) => {
     const periods = await periodsFor(client, c.at, c.config);
     const row = await client.query<{ id: string }>(
       `INSERT INTO sbr.league_corrections (account_id, season_period_id, delta, reason, created_by)
@@ -60,14 +58,8 @@ export async function addCorrection(pool: DbPool, c: Correction): Promise<number
       diff: { delta: c.delta, reason: c.reason, correction: id },
       requestId: c.requestId,
     });
-    await client.query('COMMIT');
     return id;
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export interface CorrectionRow {

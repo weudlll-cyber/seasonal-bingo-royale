@@ -12,13 +12,12 @@
  *                 to that one, at most the match's current one and never down, so the next
  *                 fetch starts there; 204. Anyone else gets null (GET) or no change (POST);
  *                 a guest 401.
- * Depends on:     fastify, zod, @sbr/application, ../../db/pool, ../../view/eventLog, ./matchRouteDeps (types)
+ * Depends on:     fastify, zod, @sbr/application, ../../db/pool, ../../view/eventLog, ./matchRouteDeps (types),
+ *                 ./routeAccess (matchIdOf)
  * Used by:        ./matches
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/06-realtime-architecture.md §6;
  *                 docs/spec/01-game-design.md §11
  */
-import { mayTest } from '../../auth/testers.js';
-import { matchIdByCode } from '../../match/records.js';
 import { summaryBetween } from '@sbr/application';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -26,6 +25,7 @@ import { z } from 'zod';
 import type { DbPool } from '../../db/pool.js';
 import { EventLogCache } from '../../view/eventLog.js';
 import type { MatchRouteDeps } from './matchRouteDeps.js';
+import { matchIdOf } from './routeAccess.js';
 
 // The player's last seen seq; null when the account is not a player of the match.
 async function lastSeen(pool: DbPool, matchId: string, accountId: string): Promise<number | null> {
@@ -61,8 +61,8 @@ export function registerAwaySummary(app: FastifyInstance, deps: MatchRouteDeps):
     async (request, reply) => {
       const accountId = request.session?.accountId ?? null;
       if (accountId === null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
-      const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
-      if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
+      const id = await matchIdOf(request, reply, deps.pool);
+      if (id === null) return reply;
       const m = await deps.engine.runner.current(id);
       const seen = await lastSeen(deps.pool, id, accountId);
       if (seen === null) return { summary: null };
@@ -91,8 +91,8 @@ export function registerAwaySummary(app: FastifyInstance, deps: MatchRouteDeps):
       if (accountId === null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
       const body = seenBody.safeParse(request.body);
       if (!body.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
-      const id = await matchIdByCode(deps.pool, request.params.code, mayTest(request.session));
-      if (id === null) return reply.status(404).send({ code: 'NOT_FOUND' });
+      const id = await matchIdOf(request, reply, deps.pool);
+      if (id === null) return reply;
       const m = await deps.engine.runner.current(id);
       await acknowledge(deps.pool, id, accountId, Math.min(body.data.seq, m.seq));
       return reply.status(204).send();

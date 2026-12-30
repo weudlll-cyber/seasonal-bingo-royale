@@ -9,12 +9,14 @@
  *                 places below the cut line they were ("Your Winter shield saved you in cut 1
  *                 (you were 2 places below the line)"). The ranking is the cut's own chain
  *                 (01 §8.4); the line sits under the players kept without a shield.
- * Depends on:     @sbr/contracts (CutFacts), @sbr/domain
+ * Depends on:     @sbr/contracts (CutFacts), @sbr/domain, ./watchView (rankedIn)
  * Used by:        ./clientEvents (LiveReplay)
  * Spec:           docs/spec/01-game-design.md §7.4, §8.2, §13
  */
 import type { CutFacts } from '@sbr/contracts';
-import { byTieBreak, candidateOf, type DomainEvent, type MatchState } from '@sbr/domain';
+import type { DomainEvent, MatchState } from '@sbr/domain';
+
+import { rankedIn } from './watchView.js';
 
 type CutApplied = Extract<DomainEvent, { type: 'cutApplied' }>;
 
@@ -23,11 +25,7 @@ export function cutFactsOf(
   ev: CutApplied,
   rename: (id: string) => string,
 ): CutFacts {
-  const ranked = state.playerOrder
-    .filter((id) => state.players[id]?.eliminatedAtRound === null)
-    .map((id) => candidateOf(state, id))
-    .sort(byTieBreak)
-    .map((c) => c.accountId);
+  const ranked = rankedIn(state);
   // The survivors include those the shield saved; the others were kept by the cut rule.
   const kept = ev.survivors.length - ev.shieldSaves.length;
   return {

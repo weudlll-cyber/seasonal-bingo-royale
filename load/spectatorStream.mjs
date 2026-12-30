@@ -19,16 +19,18 @@ import { io } from 'socket.io-client';
 import { inBatches } from '@seasonal/kit/testing';
 
 import {
-  BASE,
   call,
   errors,
   fail,
+  loadId,
   ORIGIN,
+  removeLoadAccounts,
+  runMain,
   serverFigures,
   signIn,
+  sleep,
   SOCKET,
   watchServer,
-  WRITES_FROM,
 } from './common.mjs';
 
 const PLAYERS = Number(process.argv[2] ?? 200);
@@ -88,7 +90,7 @@ async function main() {
     testProfile: 'fast',
   });
   const code = created.code;
-  const ids = Array.from({ length: PLAYERS }, (_v, i) => `load-${String(i + 1).padStart(3, '0')}`);
+  const ids = Array.from({ length: PLAYERS }, (_v, i) => loadId(i));
   const players = await inBatches(ids, 20, signIn);
   await inBatches(players, 20, (p) => call(p, 'POST', `/matches/${code}/join`, {}));
   const record = { frameBytes: 0, fetchBytes: 0, watchBytes: 0, cardBytes: 0, draws: 0 };
@@ -97,13 +99,10 @@ async function main() {
   const start = { ...record };
   const server = watchServer();
   await call(host, 'POST', `/matches/${code}/start`, {});
-  await new Promise((r) => setTimeout(r, MINUTES * 60_000));
+  await sleep(MINUTES * 60_000);
   const load = await server.stop();
   socket.disconnect();
   await call(host, 'POST', `/matches/${code}/abort`, { reason: 'load check done' });
-  const removed = await (
-    await fetch(`${BASE}/api/v1/dev/load-accounts`, { method: 'DELETE', headers: WRITES_FROM })
-  ).json();
   const perDraw = (key) => Math.round((record[key] - start[key]) / Math.max(1, record.draws));
   console.log(
     JSON.stringify(
@@ -119,7 +118,7 @@ async function main() {
         },
         ...serverFigures(load),
         errors,
-        accountsRemoved: removed.deleted,
+        accountsRemoved: await removeLoadAccounts(),
       },
       null,
       2,
@@ -127,10 +126,4 @@ async function main() {
   );
 }
 
-main().then(
-  () => process.exit(0),
-  (e) => {
-    console.error(e);
-    process.exit(1);
-  },
-);
+runMain(main);

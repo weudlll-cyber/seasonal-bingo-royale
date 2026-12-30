@@ -10,7 +10,7 @@
  * Used by:        the domain property tests (test helper)
  * Spec:           docs/spec/12-testing-strategy.md §3, §2
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import { SEED_BYTES, type GameType } from '../src/index.js';
 
