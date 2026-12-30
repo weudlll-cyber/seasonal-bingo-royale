@@ -3,12 +3,12 @@
  * @module e2e
  * @brief  The tests' ports, data folder and PostgreSQL, from ops/.env.dev.example.
  *
- * Responsibility: one place for the browser tests' fixed ports (server 3901, player client 5392:
- *                 apart from `pnpm dev`'s 3900 and 5390, so a run never meets the developer's
+ * Responsibility: one place for the browser tests' fixed ports (server 3901, player client 5392, the
+ *                 manifest's `port` (./ownPorts): apart from `pnpm dev`'s 3900 and 5390, so a run never meets the developer's
  *                 own server), their database's name and data folder, and the URL of a database
  *                 on the PostgreSQL they use, built from the dev env file so no credentials are
  *                 repeated. CI sets SBR_E2E_DATABASE_URL to its PostgreSQL service instead.
- * Depends on:     ops/.env.dev.example
+ * Depends on:     ./ownPorts.mjs, ops/.env.dev.example
  * Used by:        ./playwright.config.ts, ./testServer, ./testDatabase, ./screens and the specs
  * Spec:           docs/spec/08-devops-architecture.md §1.1, §8
  */
@@ -17,12 +17,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { CLIENT_PORT } from './ownPorts.mjs';
+
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const ENV_FILE = 'ops/.env.dev.example';
 export const COMPOSE_FILE = 'ops/compose.dev.yml';
 // The played match names Bingo's own game port (./playPorts).
 export const SERVER_URL = `http://127.0.0.1:${process.env['SBR_E2E_GAME_PORT'] ?? '3901'}`;
-export const CLIENT_URL = 'http://127.0.0.1:5392';
+export const CLIENT_URL = `http://127.0.0.1:${String(CLIENT_PORT)}`;
 // The test server's database and data folder (the maintenance flag is a file in it).
 export const TEST_DATABASE = 'sbr_e2e';
 export const TEST_DATA_DIR = path.join(tmpdir(), 'sbr-e2e-data');
