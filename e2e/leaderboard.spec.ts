@@ -138,7 +138,7 @@ test('the account page downloads the data and deletes the account', async ({ bro
     await page.getByTestId('signed-in-as').click();
     await expect(page.getByTestId('account-page')).toBeVisible();
     const download = page.waitForEvent('download');
-    await page.getByTestId('download-data').click();
+    await page.getByRole('button', { name: 'Download my data' }).click();
     const file = await (await download).path();
     const data = JSON.parse(readFileSync(file, 'utf8')) as { account: { email: string } };
     expect(data.account.email).toBe(email);

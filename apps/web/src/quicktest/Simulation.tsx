@@ -11,11 +11,12 @@
  *                 pace and landing of a live match (../useDrawTicker, ../drawControl, 2026-12-08)
  *                 through ../components/Playback, remounted for every run so no
  *                 per-run state carries over (fresh-state rule).
- * Depends on:     react, ../api, ../components/*, ../drawControl, ../game/liveTypes (types),
+ * Depends on:     react, @seasonal/kit/react, ../api, ../components/*, ../drawControl, ../game/liveTypes (types),
  *                 ../game/labels, ../playback, ../types, ../useDrawTicker, ./quicktest.css
  * Used by:        ../App
  * Spec:           docs/spec/15-implementation-plan.md WP-08; docs/spec/01-game-design.md §3, §5, §13
  */
+import { useAction } from '@seasonal/kit/react';
 import { useMemo, useState, type ReactElement } from 'react';
 
 import { startQuickTest, type StartQuickTestInput } from '../api.js';
@@ -81,8 +82,7 @@ export function Simulation(): ReactElement {
 // skipped, and folds the form.
 function useSimulationRun() {
   const [result, setResult] = useState<QuickTestResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run: act } = useAction();
   const [control, setControl] = useState<DrawControl>(INITIAL_CONTROL);
   // The settings of the run on screen, for the folded line; the form stays mounted (hidden)
   // so "Change settings" reopens it with the same values.
@@ -93,22 +93,14 @@ function useSimulationRun() {
   // even with the same seed and settings.
   const [runId, setRunId] = useState(0);
   const run = (input: StartQuickTestInput, draw: DrawControl): void => {
-    setBusy(true);
-    setError(null);
     setControl({ ...draw, skipped: false });
-    startQuickTest(input)
-      .then((r) => {
-        setResult(r);
-        setRan(input);
-        setFormOpen(false);
-        setRunId((n) => n + 1);
-      })
-      .catch((e: unknown) => {
-        setError(e instanceof Error ? e.message : 'Unknown error');
-      })
-      .finally(() => {
-        setBusy(false);
-      });
+    void act(async () => {
+      const r = await startQuickTest(input);
+      setResult(r);
+      setRan(input);
+      setFormOpen(false);
+      setRunId((n) => n + 1);
+    });
   };
   return { result, error, busy, control, setControl, ran, formOpen, setFormOpen, runId, run };
 }

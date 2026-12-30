@@ -9,15 +9,17 @@
  *                 action posts to the server, which checks the permission and the rules and
  *                 refuses to retire the last published preset of a kind; the page shows the
  *                 preset the server answered, or the refusal as a sentence.
- * Depends on:     react, ../shell/http, ./failure, ./AdminNav, ./PresetEditor,
- *                 ./presetText, ./admin.css
+ * Depends on:     react, @seasonal/kit/react, ../shell/http, ../shell/refusal, ./failure,
+ *                 ./AdminNav, ./PresetEditor, ./presetText, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (Presets), §6, §8 (b), §9 piece 3
  */
 import type { PresetTab } from '@sbr/contracts';
+import { useAction } from '@seasonal/kit/react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
+import { refusedAs } from '../shell/refusal.js';
 import { failure } from './failure.js';
 import { AdminNav } from './AdminNav.js';
 import { PresetEditor, type Draft, type PresetFieldView } from './PresetEditor.js';
@@ -37,8 +39,8 @@ interface PresetView {
 function usePresets() {
   const [list, setList] = useState<readonly PresetView[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
   const [version, setVersion] = useState(0);
   useEffect(() => {
     api<{ presets: PresetView[] }>('/admin/presets')
@@ -46,32 +48,34 @@ function usePresets() {
         setList(r.presets);
       })
       .catch((e: unknown) => {
-        setMessage(failure(e));
+        setNote(failure(e));
       });
   }, []);
-  const send = useCallback((path: string, body: object, done: string) => {
-    setBusy(true);
-    setMessage(null);
-    api<{ preset: PresetView }>(`/admin/presets/${path}`, { method: 'POST', body })
-      .then(({ preset }) => {
-        setList((now) =>
-          [...(now ?? []).filter((p) => p.id !== preset.id), preset].sort((a, b) =>
-            a.id.localeCompare(b.id),
+  const send = useCallback(
+    (path: string, body: object, done: string) => {
+      setNote(null);
+      void run(() =>
+        refusedAs(
+          failure,
+          api<{ preset: PresetView }>(`/admin/presets/${path}`, { method: 'POST', body }).then(
+            ({ preset }) => {
+              setList((now) =>
+                [...(now ?? []).filter((p) => p.id !== preset.id), preset].sort((a, b) =>
+                  a.id.localeCompare(b.id),
+                ),
+              );
+              setChosen(preset.id);
+              setVersion((v) => v + 1);
+              setNote(done);
+            },
           ),
-        );
-        setChosen(preset.id);
-        setVersion((v) => v + 1);
-        setMessage(done);
-      })
-      .catch((e: unknown) => {
-        setMessage(failure(e));
-      })
-      .finally(() => {
-        setBusy(false);
-      });
-  }, []);
+        ),
+      );
+    },
+    [run],
+  );
   const current = list?.find((p) => p.id === chosen) ?? list?.[0] ?? null;
-  return { list, current, setChosen, message, busy, version, send };
+  return { list, current, setChosen, message: error ?? note, busy, version, send };
 }
 
 export function AdminPresets(): ReactElement {

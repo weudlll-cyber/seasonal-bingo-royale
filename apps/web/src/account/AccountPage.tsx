@@ -9,15 +9,17 @@
  *                 §2.2) or, in website mode, for the display name typed (D42), saying what goes and what stays (match results under an anonymous
  *                 name); afterwards the session is gone and the page says the account was
  *                 deleted. Without a signed-in account it points to sign-in.
- * Depends on:     react, ../shell/http, ../shell/router, ../shell/session, ../game/socket,
- *                 ./accountText, ./formParts, ./account.css
+ * Depends on:     react, @seasonal/kit/react, ../shell/http, ../shell/refusal, ../shell/router,
+ *                 ../shell/session, ../game/socket, ./accountText, ./formParts, ./account.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/05-api-design.md §2.2; docs/spec/03-security-architecture.md §19
  */
+import { ActionButton, useAction } from '@seasonal/kit/react';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { resetSocket } from '../game/socket.js';
 import { api, SLOW_CALL_MS } from '../shell/http.js';
+import { refusedAs } from '../shell/refusal.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { accountError } from './accountText.js';
@@ -77,36 +79,37 @@ export function AccountPage(): ReactElement {
   );
 }
 
+const NOT_DOWNLOADED = (): string => 'Your data could not be downloaded. Please try again.';
+
+// The whole answer as one file the browser saves.
+function saveAsFile(data: unknown): void {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = EXPORT_FILE;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 function DownloadData(): ReactElement {
-  const [error, setError] = useState<string | null>(null);
-  const download = (): void => {
-    setError(null);
-    api<unknown>('/me/export', { timeoutMs: SLOW_CALL_MS }).then(
-      (data) => {
-        const url = URL.createObjectURL(
-          new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-        );
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = EXPORT_FILE;
-        link.click();
-        URL.revokeObjectURL(url);
-      },
-      () => {
-        setError('Your data could not be downloaded. Please try again.');
-      },
-    );
-  };
   return (
     <div className="account-part sbr-stack">
       <h2>Your data</h2>
       <p className="sbr-muted">
         One file (JSON) with your account, the matches you played, your league points and badges.
       </p>
-      <button type="button" className="sk-btn" data-testid="download-data" onClick={download}>
+      <ActionButton
+        action={() =>
+          refusedAs(
+            NOT_DOWNLOADED,
+            api<unknown>('/me/export', { timeoutMs: SLOW_CALL_MS }).then(saveAsFile),
+          )
+        }
+      >
         Download my data
-      </button>
-      <FormError text={error} testId="download-error" />
+      </ActionButton>
     </div>
   );
 }
@@ -152,21 +155,22 @@ function DeleteForm(props: {
   const { session, refresh } = useSession();
   const byName = session?.authMode === 'website';
   const [value, setValue] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
   const confirm = (event: SyntheticEvent): void => {
     event.preventDefault();
-    setBusy(true);
-    api('/me', { method: 'DELETE', body: byName ? { displayName: value } : { password: value } })
-      .then(async () => {
-        resetSocket();
-        props.onDeleted();
-        await refresh();
-      })
-      .catch((e: unknown) => {
-        setBusy(false);
-        setError(accountError(e));
-      });
+    void run(() =>
+      refusedAs(
+        accountError,
+        api('/me', {
+          method: 'DELETE',
+          body: byName ? { displayName: value } : { password: value },
+        }).then(async () => {
+          resetSocket();
+          props.onDeleted();
+          await refresh();
+        }),
+      ),
+    );
   };
   return (
     <form className="account-form account-delete" onSubmit={confirm}>

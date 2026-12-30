@@ -3,16 +3,20 @@
  * @module web/account
  * @brief  What the sign-in and register forms share: a labelled field and the submit flow.
  *
- * Responsibility: `AccountField` — label, input, optional hint; `useAccountSubmit` — runs the
- *                 server call once (busy while it runs), shows the refusal as a sentence
- *                 (./accountText) and goes to the lobby when it succeeds; `FormError`;
- *                 `ACCOUNT_FORM`, the classes of an account form.
- * Depends on:     react, ../shell/router, ../shell/session, ./accountText
+ * Responsibility: `AccountField` — label, input, optional hint; `useAccountSubmit` — a form's submit
+ *                 through the kit's `useAction` (one call at a time, busy while it runs), the
+ *                 refusal as a sentence in the game's words (./accountText), the lobby (or the
+ *                 caller's `onDone`) when it worked; `FormError`; `ACCOUNT_FORM`, the classes of an
+ *                 account form.
+ * Depends on:     react, @seasonal/kit/react, ../shell/refusal, ../shell/router, ../shell/session,
+ *                 ./accountText
  * Used by:        ./SignIn, ./Register, ./AccountPage, ./PasswordReset, ./TwoFactor
  * Spec:           docs/spec/05-api-design.md §2.1
  */
+import { useAction } from '@seasonal/kit/react';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
+import { refusedAs } from '../shell/refusal.js';
 import { navigate } from '../shell/router.js';
 import { useLimits } from '../shell/session.js';
 import { accountError } from './accountText.js';
@@ -49,34 +53,37 @@ export function AccountField(p: AccountFieldProps): ReactElement {
   );
 }
 
-// `check` returns a sentence for a form that must not be sent yet, else null.
-export function useAccountSubmit(
-  action: () => Promise<void>,
-  check: () => string | null = () => null,
+interface Submit<T> {
+  // A sentence for a form that must not be sent yet, else null.
+  readonly check?: () => string | null;
+  // What follows an answer: by default the lobby.
+  readonly onDone?: (answer: T) => void;
+}
+
+const toLobby = (): void => {
+  navigate({ name: 'lobby' });
+};
+
+export function useAccountSubmit<T = void>(
+  action: () => Promise<T>,
+  { check = () => null, onDone = toLobby }: Submit<T> = {},
 ): {
   readonly error: string | null;
   readonly busy: boolean;
   readonly submit: (event: SyntheticEvent) => void;
 } {
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
+  const [problem, setProblem] = useState<string | null>(null);
   const limits = useLimits();
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
-    const problem = check();
-    setError(problem);
-    if (problem !== null) return;
-    setBusy(true);
-    action()
-      .then(() => {
-        navigate({ name: 'lobby' });
-      })
-      .catch((e: unknown) => {
-        setError(accountError(e, limits));
-        setBusy(false);
-      });
+    const found = check();
+    setProblem(found);
+    if (found === null) {
+      void run(() => refusedAs((e) => accountError(e, limits), action().then(onDone)));
+    }
   };
-  return { error, busy, submit };
+  return { error: problem ?? error, busy, submit };
 }
 
 export function FormError({

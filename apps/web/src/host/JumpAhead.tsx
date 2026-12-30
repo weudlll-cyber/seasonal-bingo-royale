@@ -10,38 +10,40 @@
  *                 it runs and with the steps that ran. Loaded on demand only in development
  *                 builds (./HostConsole), so a production build has neither the buttons nor the
  *                 route's address.
- * Depends on:     react, ../shell/http
+ * Depends on:     react, @seasonal/kit/react, ../shell/http, ../shell/refusal
  * Used by:        ./HostConsole (lazy, development only)
  * Spec:           docs/spec/12-testing-strategy.md §4 (journey 2); docs/spec/01-game-design.md §11
  */
+import { useAction } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { api, ApiError } from '../shell/http.js';
+import { refusedAs } from '../shell/refusal.js';
 
 const JUMPS = [
   { label: 'Jump ahead 1 hour', ms: 3_600_000 },
   { label: 'Jump ahead 1 day', ms: 86_400_000 },
 ] as const;
 
+const failed = (error: unknown): string =>
+  error instanceof ApiError ? `The jump failed (${error.code}).` : 'The jump failed.';
+
 export function JumpAhead({ code }: { readonly code: string }): ReactElement {
   const [note, setNote] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
   const jump = (label: string, ms: number): void => {
-    setBusy(true);
     // A day of draws takes the server a few seconds (more with screens open).
     setNote('Moving the match ahead…');
-    api<{ actions: number }>('/dev/time-travel', { method: 'POST', body: { code, ms } })
-      .then((r) => {
-        setNote(`${label.replace('Jump ahead', 'Jumped')}: ${String(r.actions)} steps ran.`);
-      })
-      .catch((error: unknown) => {
-        setNote(
-          error instanceof ApiError ? `The jump failed (${error.code}).` : 'The jump failed.',
-        );
-      })
-      .finally(() => {
-        setBusy(false);
-      });
+    void run(() =>
+      refusedAs(
+        failed,
+        api<{ actions: number }>('/dev/time-travel', { method: 'POST', body: { code, ms } }).then(
+          (r) => {
+            setNote(`${label.replace('Jump ahead', 'Jumped')}: ${String(r.actions)} steps ran.`);
+          },
+        ),
+      ),
+    );
   };
   return (
     <div
@@ -64,9 +66,9 @@ export function JumpAhead({ code }: { readonly code: string }): ReactElement {
           {j.label}
         </button>
       ))}
-      {note === null ? null : (
+      {(error ?? note) === null ? null : (
         <span role="status" data-testid="jump-note">
-          {note}
+          {error ?? note}
         </span>
       )}
     </div>

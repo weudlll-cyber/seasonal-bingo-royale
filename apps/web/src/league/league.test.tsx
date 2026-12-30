@@ -210,6 +210,33 @@ describe('the account page (05 §2.2)', () => {
     expect(screen.getByTestId('account-deleted')).toBeTruthy();
   });
 
+  it("shows a refused delete in the game's words and lets the password be tried again", async () => {
+    serve({ '/session': SESSION });
+    await show(<AccountPage />);
+    fireEvent.click(screen.getByTestId('delete-account'));
+    fireEvent.change(screen.getByTestId('delete-password'), { target: { value: 'secret pw' } });
+    fireEvent.click(screen.getByTestId('delete-confirm'));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByRole('alert').textContent).toBe('Something went wrong — please try again.');
+    expect(screen.getByRole('button', { name: 'Delete for good' }).hasAttribute('disabled')).toBe(
+      false,
+    );
+  });
+
+  it("says in the game's words when the data could not be downloaded", async () => {
+    serve({ '/session': SESSION });
+    await show(<AccountPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Download my data' }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Your data could not be downloaded. Please try again.',
+    );
+  });
+
   it('asks a website account for its name instead of a password (D42)', async () => {
     const stub = serve({ '/session': { ...SESSION, authMode: 'website' }, '/me': null });
     await show(<AccountPage />);

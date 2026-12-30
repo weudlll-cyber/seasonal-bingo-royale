@@ -31,7 +31,7 @@ export function Register(): ReactElement | null {
   };
   const { error, busy, submit } = useAccountSubmit(
     () => register({ ...v, displayName: v.displayName.trim(), email: v.email.trim() }),
-    () => (limits === null ? null : registerProblem(v, limits)),
+    { check: () => (limits === null ? null : registerProblem(v, limits)) },
   );
   if (limits === null) return null;
   return (
