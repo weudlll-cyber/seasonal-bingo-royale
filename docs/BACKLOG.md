@@ -296,13 +296,12 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   `http/routes`)); 03-24 (not reached: medium; SQL ranking of a whole period, checked by integration tests only); 03-27 (not
   reached: needs a migration (no migration tonight) or a documentation-only change); 03-28 (not reached: the counted client
   feeds statements typed as `PoolClient`; integration tests only).
-- security (3 open): 11-24, 15-14, 17-19.
+- security (1 open): 11-24 (needs the VPS; left).
   Fixed on `chore/night-1226-security`: 03-13 (the account feed reads through the kit's `guardedFetch`, `localOrigins` = the
   configured feed origin), 14-13 (the test database URL goes to the child in its environment).
   Decided 2026-12-26, kept as it is (left the list): 02-23 (a socket-peer check instead of the X-Forwarded-For rule would change the documented rule
   of spec 05 and 09), 02-24 (audit first would write entries for changes that then fail), 13-15 (a random preview secret
-  would break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 is information only; 17-19 has no
-  finding.
+  would break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 (closed 2026-12-30: information only, the audit says "nothing needed"; the test scripts run in disposable privileged containers and the production scripts already pass the token in the environment) and 17-19 (closed 2026-12-30: the audit entry is empty, it names no finding) left the list.
 - special-cases (21 open): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-19, 03-30, 07-07, 07-19,
   09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 16-05, 16-08, 17-10.
   Fixed on `chore/owner-rows-1226` (commit 3245b40): 05-06 (one `accountError` mapper for every account page, with the
