@@ -10,40 +10,32 @@
  *                 match) exactly as sent — no e-mail, no real name (01 §10) — and the corrections
  *                 of the player's league points with their reasons (admin-area §4). An unknown
  *                 name says so. The player's figure bust stands before the name.
- * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (StepBadges, useApiGet),
+ * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (LoadState, StepBadges, useLoad),
  *                 ../components/PlayerFigure, ../game/labels,
  *                 ../shell/router, ../shell/http, ./league.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/05-api-design.md §2.2
  */
 import type { LeagueOutcome, PlayerProfile, ProfileMatch } from '@sbr/contracts';
-import { StepBadges, useApiGet } from '@seasonal/kit/react';
+import { LoadState, StepBadges, useLoad, type Load } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { PlayerBust } from '../components/PlayerFigure.js';
 import { pointsDelta } from '../game/labels.js';
-import { api } from '../shell/http.js';
+import { api, ApiError } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
 import './league.css';
 
 export function ProfilePage({ displayName }: { readonly displayName: string }): ReactElement {
-  const loaded = useApiGet<PlayerProfile>(api, `/players/${encodeURIComponent(displayName)}`);
+  const loaded = useLoad(() => fetchProfile(displayName), displayName);
   return (
     <section className="sk-panel sk-panel--bare sbr-stack league-page" data-testid="profile-page">
-      {loaded.kind === 'ready' ? (
+      {loaded.kind === 'ready' && loaded.value !== null ? (
         <Profile p={loaded.value} />
       ) : (
         <>
           <h1>{displayName}</h1>
-          {loaded.kind === 'failed' ? (
-            <p data-testid="profile-missing">
-              {loaded.error.code === 'NOT_FOUND'
-                ? 'There is no player with this name.'
-                : 'The profile could not be loaded.'}
-            </p>
-          ) : (
-            <p className="sbr-muted">Loading the profile…</p>
-          )}
+          <NoProfile loaded={loaded} />
         </>
       )}
       <a className="sk-btn league-back" href={hrefOf({ name: 'leaderboard', periodId: null })}>
@@ -51,6 +43,26 @@ export function ProfilePage({ displayName }: { readonly displayName: string }): 
       </a>
     </section>
   );
+}
+
+// The profile, or null for a name nobody has (the server's NOT_FOUND); any other failure is the load's.
+const fetchProfile = (displayName: string): Promise<PlayerProfile | null> =>
+  api<PlayerProfile>(`/players/${encodeURIComponent(displayName)}`).catch((e: unknown) => {
+    if (e instanceof ApiError && e.code === 'NOT_FOUND') return null;
+    throw e;
+  });
+
+// What stands in the place of a profile that is not there: loading, unknown name, failed.
+function NoProfile({ loaded }: { readonly loaded: Load<PlayerProfile | null> }): ReactElement {
+  if (loaded.kind === 'loading') return <LoadState status="loading" />;
+  if (loaded.kind === 'failed') {
+    return (
+      <LoadState status="failed" onRetry={loaded.retry}>
+        The profile could not be loaded.
+      </LoadState>
+    );
+  }
+  return <LoadState status="unavailable">There is no player with this name.</LoadState>;
 }
 
 function Profile({ p }: { readonly p: PlayerProfile }): ReactElement {
@@ -79,7 +91,7 @@ function Profile({ p }: { readonly p: PlayerProfile }): ReactElement {
       </p>
       <div className="sbr-row" data-testid="profile-badges">
         {p.badges.length === 0 ? (
-          <span className="sbr-muted">No badges yet.</span>
+          <LoadState status="empty">No badges yet.</LoadState>
         ) : (
           p.badges.map((b) => (
             <span key={b.id} className="sk-chip">
@@ -91,7 +103,7 @@ function Profile({ p }: { readonly p: PlayerProfile }): ReactElement {
       <Corrections p={p} />
       <h2>Recent matches</h2>
       {p.recentMatches.length === 0 ? (
-        <p className="sbr-muted">No finished matches yet.</p>
+        <LoadState status="empty">No finished matches yet.</LoadState>
       ) : (
         <ol className="league-matches">
           {p.recentMatches.map((m) => (

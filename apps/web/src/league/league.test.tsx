@@ -143,9 +143,23 @@ describe('the leaderboard page (01 §10)', () => {
       '/leaderboards/p-all/me': { period: ALL_TIME, items: [] },
     });
     await show(<LeaderboardPage periodId="p-all" />);
-    expect(screen.getByTestId('leaderboard-empty').textContent).toContain(
-      'at least 8 players with a confirmed e-mail address and no bots',
-    );
+    expect(
+      screen.getByText(/at least 8 players with a confirmed e-mail address and no bots/),
+    ).toBeTruthy();
+  });
+});
+
+describe('a board or a profile that cannot be loaded', () => {
+  it('says so and asks again on "Try again"', async () => {
+    const stub = serve({ '/session': SESSION });
+    await show(<LeaderboardPage periodId={null} />);
+    expect(screen.getByText('The leaderboard could not be loaded.')).toBeTruthy();
+    const asked = stub.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(stub.mock.calls.length).toBeGreaterThan(asked);
   });
 });
 
@@ -187,7 +201,7 @@ describe('the profile page (05 §2.2)', () => {
   it('says when there is no such player', async () => {
     serve({ '/session': SESSION });
     await show(<ProfilePage displayName="nobody" />);
-    expect(screen.getByTestId('profile-missing')).toBeTruthy();
+    expect(screen.getByText('There is no player with this name.')).toBeTruthy();
   });
 });
 

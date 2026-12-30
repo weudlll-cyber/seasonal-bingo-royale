@@ -13,7 +13,7 @@
  * Used by:        ./AdminOverview
  * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
-import { ConfirmButton } from '@seasonal/kit/react';
+import { ConfirmButton, LoadState } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { TestMark } from '../components/TestMark.js';
@@ -67,7 +67,7 @@ export function AdminTestRounds({ rounds, onChanged }: Props): ReactElement {
         Started while the website shows the game as "Coming soon". They count nowhere and only
         testers, hosts and admins see them.
       </p>
-      {rounds.length === 0 ? <p className="sbr-muted">There is no test round.</p> : null}
+      {rounds.length === 0 ? <LoadState status="empty">There is no test round.</LoadState> : null}
       <ul className="admin-matches">
         {rounds.map((r) => (
           <li className="admin-match sbr-stack" key={r.code} data-testid={`admin-test-${r.code}`}>

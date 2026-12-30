@@ -60,8 +60,8 @@ describe('the Overview without an answer', () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(screen.queryByTestId('admin-refused')).toBeNull();
-    expect(screen.getByText('Loading the Overview…')).toBeTruthy();
+    expect(screen.queryByText('This page is for Admins.')).toBeNull();
+    expect(screen.getByText('Loading…')).toBeTruthy();
   });
 });
 

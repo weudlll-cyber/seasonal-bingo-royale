@@ -32,7 +32,7 @@ import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { RecentEvents } from '../components/RecentEvents.js';
 import { TestMark } from '../components/TestMark.js';
-import { ScrollBox, useDockView, useScrollTabStop } from '@seasonal/kit/react';
+import { LoadState, ScrollBox, useDockView, useScrollTabStop } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { playerHref } from '../league/playerHref.js';
 import type { PlaybackView } from '../playback.js';
@@ -66,7 +66,11 @@ export function MatchScreen({ code }: { readonly code: string }): ReactElement {
   // The newest draw reaches the cards when its ball has landed (01 §6, ./useLanding).
   const { view, ball } = useLiveLanding(live);
   if (live === null || view === null) {
-    return <p className="sbr-muted">{error ?? 'Loading the match…'}</p>;
+    return error === null ? (
+      <LoadState status="loading" />
+    ) : (
+      <LoadState status="unavailable">{error}</LoadState>
+    );
   }
   if (live.match.status === 'aborted') return <MatchCancelled live={live} />;
   const Screen = wide ? WideArena : Arena;

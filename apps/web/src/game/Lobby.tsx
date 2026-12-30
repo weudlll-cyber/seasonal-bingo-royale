@@ -27,7 +27,7 @@
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/01-game-design.md §3a, §5, §6, §13 (D39)
  */
 import type { MyMatch } from '@sbr/contracts';
-import { ActionMessage, useDockView } from '@seasonal/kit/react';
+import { ActionMessage, LoadState, useDockView } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
@@ -119,7 +119,7 @@ export function Lobby(): ReactElement {
       )}
       <LobbyScroll boxed={wide}>
         <MyMatches matches={mine} wide={wide} />
-        {matches === null ? <p className="sbr-muted">Loading…</p> : null}
+        {matches === null ? <LoadState status="loading" /> : null}
         {matches?.length === 0 ? (
           <p className="sk-panel sk-panel--bare sbr-muted" data-testid="lobby-empty">
             No match is open right now.{can('match.create') ? ' Host one with “Host a match”.' : ''}

@@ -13,7 +13,7 @@
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (History), §6, §8 (k), §9 piece 2
  */
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
@@ -68,7 +68,9 @@ export function AdminHistory(): ReactElement {
       <h1>History</h1>
       <AdminNav current="history" />
       {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
-      {pages !== null && entries.length === 0 ? <p className="sbr-muted">No change yet.</p> : null}
+      {pages !== null && entries.length === 0 ? (
+        <LoadState status="empty">No change yet.</LoadState>
+      ) : null}
       <ol className="admin-history">
         {entries.map((e) => (
           <HistoryItem key={e.id} entry={e} defaults={last?.defaults ?? {}} onUndo={undo} />

@@ -29,7 +29,7 @@ import { FinalPlacement } from '../components/FinalPlacement.js';
 import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { TestMark } from '../components/TestMark.js';
-import { ScrollBox, useDockView } from '@seasonal/kit/react';
+import { LoadState, ScrollBox, useDockView } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
 import { BallAndNumbers } from '../game/MatchScreen.js';
@@ -63,7 +63,11 @@ export function HostConsole({ code }: { readonly code: string }): ReactElement {
   // player's screen (../game/useLanding, 01 §6).
   const { view, ball } = useLiveLanding(live);
   if (live === null || view === null) {
-    return <p className="sbr-muted">{error ?? 'Loading the match…'}</p>;
+    return error === null ? (
+      <LoadState status="loading" />
+    ) : (
+      <LoadState status="unavailable">{error}</LoadState>
+    );
   }
   // Only the match's host gets controls (the server refuses everyone else as well).
   if (live.match.youHost !== true) return <NotYourMatch code={code} />;

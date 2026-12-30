@@ -90,9 +90,7 @@ describe('Verify this match (01 §9)', () => {
 
   it('says when there is no such match', async () => {
     await open(404, { code: 'NOT_FOUND' });
-    expect(screen.getByTestId('verify-failed').textContent).toBe(
-      'There is no match with this code.',
-    );
+    expect(screen.getByText('There is no match with this code.')).toBeTruthy();
   });
 
   it('lives at #/verify/<code>', () => {
