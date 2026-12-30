@@ -26,6 +26,12 @@ that closes them; their history is in git.
   `ops/lib/db-roles.sql`, the security scan blocking before the first production (K113), a fixed seed for the browser journeys
   through real matches (K125; needs the owner's word).
 - "Verify this match" recomputed in the player's own browser: later.
+- Published migrations are never edited, not even a comment: the migrator records a checksum of the file's text and refuses a
+  changed one (`db/migrator.ts:66-68`). Commit e7a3bd2 (2026-12-23) changed the `Spec:` comment line of
+  `0027_test_rounds.sql`, which v1.2.0 had already published; a database that applied 0027 from v1.2.0 failed the check at the
+  next upgrade (seen on the preview databases `sbr_preview` and `sbr_preview2`). The file is back to its v1.2.0 text (`git diff
+v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A stale reference in a published migration stays
+  as it is.
 
 ### Findings of the fit and the played match
 
