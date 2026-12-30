@@ -5,10 +5,11 @@
  *
  * Responsibility: the Seasonal Entertainment website's look on the tokens (the kit's
  *                 @seasonal/kit/tokens.css and ./tokens.css): the page background with its four
- *                 token glows (fixed while the page scrolls), type, a visible accent focus ring,
- *                 muted and screen-reader-only text, a stack and a row. Buttons, panels, fields,
- *                 chips and the LIVE badge are the kit's (components.css, K95). Layout works from
- *                 360 px phone width up; nothing here sets colours of its own.
+ *                 token glows (fixed while the page scrolls), type, a visible accent focus ring
+ *                 (only where the kit draws none), muted and screen-reader-only text, a stack and
+ *                 a row. Buttons, panels, fields, chips and the LIVE badge are the kit's
+ *                 (components.css, K95). Layout works from 360 px phone width up; nothing here
+ *                 sets colours of its own.
  * Spec:           docs/spec/01-game-design.md §13; Seasonal Entertainment docs/DESIGN.md
  */
 
@@ -52,7 +53,9 @@ a {
   color: inherit;
 }
 
-:focus-visible {
+/* The ring of what the kit draws no ring for. With no weight (`:where`), so the kit's own rings (its
+   controls, its scroll-box Tab stops, K291) are not painted over by this one. */
+:where(:focus-visible) {
   outline: 3px solid var(--sk-color-accent);
   outline-offset: 2px;
 }

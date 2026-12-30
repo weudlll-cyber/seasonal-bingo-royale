@@ -7,8 +7,8 @@
  *                 (../match/codec). `confirm`: the first code makes the factor live and returns ten
  *                 single-use recovery codes (only their HMAC under the install's recovery key is
  *                 stored, K20). `verify`: a code (never a step at or before the last used) or an
- *                 unused recovery code, stored keyed or as the old plain SHA-256 (K27: works until
- *                 used); success marks the session's second step done (sessions.last_2fa_at).
+ *                 unused recovery code; success marks the session's second step done
+ *                 (sessions.last_2fa_at).
  *                 `recoveryCodeStored`: read-only. (The reset is `resetSecondStep` in
  *                 ../admin/accounts, for the admin page and the CLI alike.)
  * Depends on:     qrcode, @seasonal/kit/server (TOTP, recovery codes), ../db/pool, ../match/codec
@@ -21,7 +21,6 @@ import {
   newSecret,
   otpauthUri,
   recoveryHash,
-  recoveryLookups,
 } from '@seasonal/kit/server';
 import QRCode from 'qrcode';
 
@@ -131,11 +130,11 @@ export async function verify(
       ok = (r.rowCount ?? 0) > 0;
     }
   } else if (answer.recoveryCode !== undefined) {
-    // The keyed hash or the plain one of before: one statement, so either is used up once.
+    // One statement, so a code is used up once.
     const r = await pool.query(
       `UPDATE sbr.recovery_codes SET used_at = now()
-        WHERE account_id = $1 AND code_hash = ANY($2::bytea[]) AND used_at IS NULL`,
-      [who.accountId, recoveryLookups(answer.recoveryCode, 'hex', keys.recovery)],
+        WHERE account_id = $1 AND code_hash = $2 AND used_at IS NULL`,
+      [who.accountId, recoveryHash(answer.recoveryCode, 'hex', keys.recovery)],
     );
     ok = (r.rowCount ?? 0) > 0;
   }
@@ -143,9 +142,9 @@ export async function verify(
   return ok;
 }
 
-// Whether `code` matches an unused stored recovery code of the account, keyed or legacy (the
-// same lookup as `verify`), without using it: the restore drill's proof that a backup brought
-// the recovery key with its codes (../cli check-recovery-code).
+// Whether `code` matches an unused stored recovery code of the account (the same lookup as
+// `verify`), without using it: the restore drill's proof that a backup brought the recovery key
+// with its codes (../cli check-recovery-code).
 export async function recoveryCodeStored(
   pool: DbPool,
   recoveryKey: Buffer,
@@ -154,8 +153,8 @@ export async function recoveryCodeStored(
 ): Promise<boolean> {
   const r = await pool.query(
     `SELECT 1 FROM sbr.recovery_codes c JOIN sbr.accounts a ON a.id = c.account_id
-      WHERE a.display_name_key = $1 AND c.code_hash = ANY($2::bytea[]) AND c.used_at IS NULL`,
-    [displayName, recoveryLookups(code, 'hex', recoveryKey)],
+      WHERE a.display_name_key = $1 AND c.code_hash = $2 AND c.used_at IS NULL`,
+    [displayName, recoveryHash(code, 'hex', recoveryKey)],
   );
   return (r.rowCount ?? 0) > 0;
 }

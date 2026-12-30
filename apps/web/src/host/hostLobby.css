@@ -47,7 +47,7 @@
 }
 
 /* The players' column: the notice, the start rule and the heading stand close, so the list below
-   keeps one row of pills and the sign under it at the console's smallest height. */
+   keeps one row of pills at the console's smallest height. */
 :root[data-sk-view='desktop'] .host-lobby .host-lobby__info {
   gap: 0;
 }

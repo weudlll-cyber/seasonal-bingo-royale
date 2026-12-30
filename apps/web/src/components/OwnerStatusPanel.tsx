@@ -16,10 +16,11 @@
  *                 effect and no shield. The short form also shows the place large ("21st",
  *                 ../game/ordinal) over the line that names the rank, the viewer's full figure
  *                 beside it (./PlayerFigure, 2026-12-08; laughing for the match's winner).
- * Depends on:     react, ./CountUp (the points roll up), ./PlayerFigure, ./SeasonIcon, ../game/ordinal, ../game/seasonText, ../playbackTypes, ../types
+ * Depends on:     react, @seasonal/kit/react (useScrollTabStop), ./CountUp (the points roll up), ./PlayerFigure, ./SeasonIcon, ../game/ordinal, ../game/seasonText, ../playbackTypes, ../types
  * Used by:        ./OwnerArea
  * Spec:           docs/spec/01-game-design.md §8.2, §8.3, §13; docs/spec/15-implementation-plan.md WP-08
  */
+import { useScrollTabStop } from '@seasonal/kit/react';
 import { Fragment, type ReactElement, type ReactNode } from 'react';
 
 import { CountUp } from './CountUp.js';
@@ -71,15 +72,16 @@ interface OwnerStatusPanelProps {
 
 export function OwnerStatusPanel(props: OwnerStatusPanelProps): ReactElement {
   const { accountId, points, rank } = props;
+  const stop = useScrollTabStop();
   return (
     <section
+      ref={stop}
       className="owner-status"
       data-testid={`owner-status-${accountId}`}
       data-points={points}
       data-rank={rank}
       aria-label={`${accountId} status`}
-      // Scrolls where the column is short: a tab stop, so a keyboard can reach it (WCAG 2.1.1).
-      tabIndex={0}
+      // Scrolls where the column is short: a tab stop while it does (the kit's), so a keyboard can reach it (WCAG 2.1.1).
     >
       {/* The wide screens' large place ("21st"), a picture of the rank the line below names. */}
       {props.short === true ? (

@@ -50,8 +50,7 @@ game_before_start() {
     info "Database roles: the app now connects as sbr_app, the migrations run as sbr_owner."
   fi
   apply_db_roles "$env"
-  # Once, for an install made before the recovery key (K20): recovery codes are stored under it
-  # from this version on; the codes stored before keep working (K27).
+  # Once, for an install made before the recovery key (K20): recovery codes are stored under it.
   if [[ -z $(env_value "$file" SBR_RECOVERY_KEY) ]]; then
     set_env_value "$file" SBR_RECOVERY_KEY "$(secret 32)"
     info "Recovery key: made (SBR_RECOVERY_KEY in $file)."

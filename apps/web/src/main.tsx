@@ -22,7 +22,7 @@ import '@seasonal/kit/shell.css';
 import '@seasonal/kit/fit.css';
 import '@seasonal/kit/header.css';
 import '@seasonal/kit/dock.css';
-// "More below" on a box that scrolls (./shell/DockedChat, the lists and columns).
+// The box that scrolls: the lists and columns (./shell/DockedChat).
 import '@seasonal/kit/scroll-box.css';
 // The dock's call slot (the website's shared call, ./shell/DockedChat).
 import '@seasonal/kit/call.css';

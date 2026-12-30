@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DemoMatchChoice } from './DemoMatchChoice.js';
 
 const api = vi.hoisted(() => vi.fn());
-vi.mock('../shell/http.js', () => ({ api }));
+vi.mock('../shell/http.js', () => ({ api, SLOW_CALL_MS: 60_000 }));
 
 afterEach(() => {
   cleanup();
@@ -28,7 +28,10 @@ describe('the demo match button', () => {
     await waitFor(() => {
       expect(window.location.hash).toBe('#/match/DEMO01');
     });
-    expect(api).toHaveBeenCalledWith('/dev/demo-match', { method: 'POST' });
+    expect(api).toHaveBeenCalledWith('/dev/demo-match', {
+      method: 'POST',
+      timeoutMs: 60_000,
+    });
   });
 
   it('says so when the server refuses, and can be pressed again', async () => {

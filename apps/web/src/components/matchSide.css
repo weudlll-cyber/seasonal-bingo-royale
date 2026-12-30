@@ -8,17 +8,19 @@
  *                 match, "Patterns this round", the newest 3 event lines (a separator naming a new
  *                 round, an earlier round's lines dimmed) with the whole log grouped by round in
  *                 a disclosure that scrolls inside itself, and the standings panel: it takes the
- *                 height it is given and scrolls its rows inside itself, the viewer's own row in
- *                 a strip below the list while the list has it out of view; group labels; names
+ *                 height it is given and scrolls its rows inside itself, the viewer's own row
+ *                 sticks at the list's edge while the list has it out of view; group labels; names
  *                 a watcher can select (D24). Colours and spacing from @sbr/ui tokens only.
  * Used by:        ./OwnerStatusPanel, ./PatternsPanel, ./RecentEvents, ./Standings
  * Spec:           docs/spec/01-game-design.md §8, §13 (D23, D24)
  */
 
 /* The owner's status */
+/* The status never gets narrower than its content ("225 pts · rank #4" does not wrap): the kit's fit reads a
+   box, not what runs out of it (K259), so the box holds its content. */
 .owner-status {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, 1fr);
   gap: 0.25rem;
 }
 
@@ -28,26 +30,18 @@
 
 .owner-status-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, 1fr);
   gap: 0.25rem;
-  min-width: 0;
+  min-width: min-content;
 }
 
 /* The wide screens' large place ("11th") stands beside the rest of the status, not above it: the
    status is as high as its lines (the place is about as high as the name line and the effect), so
    the standings below keep their 3 rows in a short column (owner answer of 2026-12-15). */
 .owner-status:has(> .place-big) {
-  display: flex;
-  align-items: flex-start;
+  grid-template-columns: auto minmax(min-content, 1fr);
+  align-items: start;
   column-gap: var(--sk-space-2);
-}
-
-.owner-status:has(> .place-big) > .place-big {
-  flex: none;
-}
-
-.owner-status:has(> .place-big) > .owner-status-body {
-  flex: 1 1 0;
 }
 
 /* "107 pts" and "rank #26" never break inside. */
@@ -243,12 +237,11 @@
 }
 
 /* Dense rows (the kit's dense list: 24 px rows, 4 px apart) and the list takes the panel down
-   to its end, so no empty band stays under "More below" (owner decision of 2026-12-06). */
+   to its end, so no empty band stays under the last row (owner decision of 2026-12-06). It is the
+   kit's scroll box, which scrolls. */
 .standings-panel .rank-list {
   flex: 1 1 auto;
   align-content: start;
-  min-height: 0;
-  overflow-y: auto;
   overscroll-behavior: contain;
 }
 

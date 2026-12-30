@@ -181,7 +181,7 @@
 
 .arena-look .standings-panel .rank-row.is-own {
   background: var(--look-own);
-  box-shadow: none;
+  --sk-own-shadow: 0 0 0 0 transparent;
 }
 
 /* A player who moved up slides up 18 px with a short golden glow (autumn, 1.2 s); the golden "▲"

@@ -21,13 +21,22 @@ import { royaleFixture } from '../test/quickTestFixture.js';
 
 const asked = vi.hoisted(() => [] as (number | undefined)[]);
 
-vi.mock('@seasonal/kit/react', async (original) => ({
-  ...(await original()),
-  useLeastRows: (rows: number | undefined) => {
-    asked.push(rows);
-    return () => undefined;
-  },
-}));
+// The lists ask in two ways: the standings' panel calls useLeastRows, the players and the prizes
+// give their ScrollBox `leastRows`. Both are recorded; the box itself is the kit's.
+vi.mock('@seasonal/kit/react', async (original) => {
+  const kit = await original<typeof import('@seasonal/kit/react')>();
+  return {
+    ...kit,
+    useLeastRows: (rows: number | undefined) => {
+      asked.push(rows);
+      return () => undefined;
+    },
+    ScrollBox: (props: Parameters<typeof kit.ScrollBox>[0]) => {
+      asked.push(props.leastRows);
+      return kit.ScrollBox(props);
+    },
+  };
+});
 vi.mock('./socket.js', () => ({ intent: () => Promise.resolve({ ok: true }) }));
 
 const css = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -47,14 +56,14 @@ describe('the lists keep their least rows by the kit', () => {
     expect(asked).toContain(1);
   });
 
-  it('asks for the prizes a place says, and for none where it says none', () => {
+  it('asks for the prizes a place says, and for all of them where it says none', () => {
     const result = { ...royaleFixture(), gameType: 'classic' as const, tickedPrizes: ['rows-1'] };
     render(<PrizeList result={result} view={playbackAt(result, 11)} least={3} />);
     expect(asked).toContain(3);
     cleanup();
     asked.length = 0;
     render(<PrizeList result={result} view={playbackAt(result, 11)} />);
-    expect(asked).toEqual([undefined]);
+    expect(asked).toEqual([1]);
   });
 
   it('asks for 3 rows of the standings', () => {

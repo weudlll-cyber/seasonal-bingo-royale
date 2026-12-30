@@ -153,22 +153,37 @@ write_manifest() {
   } >"$1/manifest.txt"
 }
 
+# dump_database <file>: `pg_dump -Fc` of the database into <file>, readable by its owner alone, written
+# as <file>.partial and renamed when it is whole (so a failed dump leaves no file); an empty dump
+# stops. Used by do_backup and by a game's admin command (the database alone, before an update).
+dump_database() {
+  local file=$1 target=()
+  split_db_url
+  mapfile -t target < <(pg_target)
+  (umask 077 && pg pg_dump -Fc "${target[@]}" >"$file.partial") || {
+    rm -f "$file.partial"
+    die "pg_dump failed"
+  }
+  [[ -s $file.partial ]] || {
+    rm -f "$file.partial"
+    die "pg_dump wrote nothing"
+  }
+  mv "$file.partial" "$file"
+}
+
 # do_backup: sets BACKUP_FILE to the new file.
 do_backup() {
-  local dir work stamp out target=()
+  local dir work stamp out
   need SK_BACKUP_PREFIX
   need SK_BACKUP_DIR
   need SK_BACKUP_AGE_RECIPIENT
   command -v age >/dev/null || die "age is not installed (apt-get install age)"
-  split_db_url
-  mapfile -t target < <(pg_target)
   dir=$SK_BACKUP_DIR
   new_work
   work=$WORK
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   out="$dir/$SK_BACKUP_PREFIX-$(env_name)-$stamp.tar.age"
-  pg pg_dump -Fc "${target[@]}" >"$work/db.dump"
-  [[ -s $work/db.dump ]] || die "pg_dump wrote nothing"
+  dump_database "$work/db.dump"
   add_volumes "$work"
   add_secret "$work"
   write_manifest "$work" "$stamp"

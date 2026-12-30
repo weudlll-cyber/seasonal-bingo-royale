@@ -221,15 +221,12 @@ function Cards({ live, view, watching, followed, follow }: Seen): ReactElement {
 }
 
 // The standings over the column's height, under a player's short status in a round. The column is
-// no fixed part of the kit's fit itself (its list scrolls by design, and the fit counts what a
-// scrolling box inside a part hides as the part's own height), so a gauge as wide as the column
-// and no higher than a line stands in for it: where the standings push the column out of the
-// window, the fit sees the width and settles smaller (kit finding in the kit's docs/DELIVERY.md).
+// a fixed part of the kit's fit: the fit reads its list at its least rows (the standings'), so where
+// the column does not fit the window the screen settles smaller.
 function Right(seen: Seen & { readonly status: boolean; readonly call: boolean }): ReactElement {
   const { live, view, owner, watching, follow, status, call } = seen;
   return (
-    <aside className="wide-col wide-right">
-      <span className="fit-gauge" data-sk-fit-fixed aria-hidden="true" />
+    <aside className="wide-col wide-right" data-sk-fit-fixed>
       {status && owner !== undefined ? (
         <OwnerStatusFor result={live.view} view={view} owner={owner} short />
       ) : null}

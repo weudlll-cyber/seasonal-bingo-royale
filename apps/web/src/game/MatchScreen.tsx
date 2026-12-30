@@ -32,7 +32,7 @@ import { FiguresProvider } from '../components/PlayerFigure.js';
 import { PrizeList } from '../components/Playback.js';
 import { RecentEvents } from '../components/RecentEvents.js';
 import { TestMark } from '../components/TestMark.js';
-import { ScrollBox, useDockView } from '@seasonal/kit/react';
+import { ScrollBox, useDockView, useScrollTabStop } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { playerHref } from '../league/playerHref.js';
 import type { PlaybackView } from '../playback.js';
@@ -100,12 +100,13 @@ interface CardsBoxProps {
 // The cards' box: the player's own, or the watched ones. It scrolls where the game area is short
 // (under the docked chat), so it is a named tab stop (WCAG 2.1.1).
 function CardsBox({ live, view, watching, followed, choose }: CardsBoxProps): ReactElement {
+  const stop = useScrollTabStop();
   return (
     <ScrollBox
       className="arena-cards"
       role="region"
       aria-label={watching ? 'Watched cards' : 'Your cards'}
-      tabIndex={0}
+      boxRef={stop}
     >
       {watching ? (
         <Watching

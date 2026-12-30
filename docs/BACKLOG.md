@@ -26,29 +26,20 @@ that closes them; their history is in git.
   `ops/lib/db-roles.sql`, the security scan blocking before the first production (K113), a fixed seed for the browser journeys
   through real matches (K125; needs the owner's word).
 - "Verify this match" recomputed in the player's own browser: later.
-- Larger tap targets for names on the phone (owner decision of 2026-12-22): the name buttons and links of the standings and
-  result rows are 24 px high; not a fault for this release, nothing built.
 
 ### Findings of the fit and the played match
 
 - Parts without a stop point (K171; docs/concepts/arena-look.md "Where a part stops shrinking or growing"): the watched
   card's cut name, the final list, the two season badges.
-- Sweep of 2026-12-23, master aa6efd8, kit v0.67.0 (run 51306416945; none at the owner's windows; the 24 px controls and
-  `signJumps` are gone). Kit findings, nothing built around them:
-  - "content under the sign": `svg.season-shape` (an absolute badge inside the scrolled cell) of watched cards: website-spectator-4
-    (1920x950 32 px, 1280x720 32 px, 320x568, 899x600, 1599x950 32 px), the interlude spectators (1920x950 32 px).
-  - "the sign's words outside their strip": the standings list in the interlude and console screens (1920x950 32 px,
-    website-console-round 1024x600); kit v0.67.1 (K220) redraws the sign.
-  - axe "text covered": the pinned own row over `standing-bot-18` / `-13` (standalone-console-round, 1920x950 32 px, 1024x600).
-- Sweep of 2026-12-24, master b3ff498, kit v0.67.4 (run 51493970237): kit findings, nothing built around them: "too few in
-  sight" (the pinned own row over the list) on website-console-round, website-results-divider-player and website-player-royale
-  at 1280x720, 1024x600, 1278x629 (16 px); axe "text covered" by the pinned own row and a "small control" 356x39 on the pair
-  final-row-5 / final-own-pin (the same player twice, the pin standing over its row): both gone on kit v0.67.5 in a local sweep
-  of website-results-divider-player at 1920x950 32 px (master f2c8038). Still there on v0.67.5: "clipped fitted root" on the
-  own status name's K177 ellipsis (screen website-results-divider-player, 1920x950 32 px, master f2c8038): the kit's
-  `clippedFits` does not accept an ellipsis at the root's edge; the owner decides: kit change or a wrapped name.
-- Kit v0.67.5 fade (K245/K246), seen at the final check: phone standings 390x844 the pinned own row's second line almost faded
-  out; result as player 1280x630 a blank band above the pinned own row. The owner decides if it stays.
+- Open kit finding, seen on kit v0.67.5 (sweep of 2026-12-24, master f2c8038): "clipped fitted root" on the own status
+  name's K177 ellipsis (screen website-results-divider-player, 1920x950 32 px): the kit's `clippedFits` does not accept an
+  ellipsis at the root's edge; the owner decides: kit change or a wrapped name. The "More below" sign, the pinned own row
+  and the fade of the older findings are gone with kit v0.68.0 (the own row sticks in the list's box).
+- Open kit finding KF-28, seen on kit v0.68.0 round 5 (pictures of 2026-12-29): a one-device-pixel dark line
+  from the list box's foot shadow (`css/scroll-box.css`, the box's `::after`) under the held own row's plate, in the final
+  result as player at 1280x630@1.5 (the box's bottom edge is at a fractional device pixel; it was there in round 4 too).
+  Owner decision of 2026-12-29: it is fixed in the kit's next version (v0.69.0), not before the tag. Bingo works nothing
+  around it.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 
@@ -107,8 +98,8 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   reached: medium; changes the JSX of the interlude (needs pictures)); 07-02 (not reached: the notice's JSX would change
   (needs pictures)); 07-11 (not reached: the ball label's JSX would change (needs pictures)); 09-23 (not reached: the host's
   website box is JSX in two components (needs pictures)); 08-12 (not reached: medium; moves the match summary type across
-  the wire contract); 10-09 (not reached: medium; the router's route table); 10-11 (not reached: medium; a session type in
-  contracts); 16-01 (not reached: medium; the shared vocabulary of two leaf packages); 16-02 (not reached: medium; the event
+  the wire contract); 10-09 (decided 2026-12-29: first measured whether the route encoding causes a visible fault today; only then is it called a fault; the router's route table); 10-11 (decided 2026-12-29: first measured whether a null display name occurs today, then the owner decides with a picture; a session type in
+  contracts); 16-01 (decided 2026-12-29: stays on the list as a design question; the shared vocabulary of two leaf packages); 16-02 (decided 2026-12-29: stays on the list as a design question; the event
   union and its two folds); 01-09 (not reached: medium; one transaction helper for nine server files, integration-tested
   only); 12-01 (not reached: large; two acceptance harnesses (e2e)); 13-08 (not reached: large; three e2e drivers); 01-16
   (not reached: not taken in this pass (settings store, integration-tested only)); 01-17 (not reached: not taken in this
@@ -144,8 +135,8 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   owner's assets).
   Decided 2026-12-26, still open: 01-22 (ruleset/pipeline: a workflow change, only safe once no branch rule requires the
   nightly job name); 06-04 (kit step: read-only watched cards would lose the pointer cursor).
-  Not reached: 01-27 (removing the seeded rows needs a migration (none tonight)); 16-04 (drops four schema fields and the
-  spec text of §8 (r); stored rulesets and integration tests would need a CI run first); 17-07 (the package is a vitest
+  Decided 2026-12-29: 01-27 (left until a migration is due anyway; removing the seeded rows needs one); 16-04 (left; before it is taken up, the exact value that changes is shown first; it drops four schema fields and the
+  spec text of §8 (r); stored rulesets and integration tests would need a CI run first). Not reached: 17-07 (the package is a vitest
   project and a workspace member; its stub and test go with a config change).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
 - docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,

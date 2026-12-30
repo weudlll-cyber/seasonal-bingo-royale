@@ -196,7 +196,6 @@ describe('grouped standings (D23)', () => {
       'standing-bot-03',
       'Out of the match',
       'standing-owner-01',
-      'own-row-pinned',
     ]);
   });
 
@@ -208,26 +207,21 @@ describe('grouped standings (D23)', () => {
       'standing-bot-03',
       'Out of the match',
       'standing-owner-01',
-      'own-row-pinned',
     ]);
     expect(screen.getByTestId('standing-owner-01').textContent).toContain('out in cut 1 · 10 pts');
   });
 });
 
 describe('the standings rows (D24)', () => {
-  // The kit shows the copy while the list has the own row out of view (./ownPin).
-  it('pins the own row as a copy of the list box: on one line, the out badge, the long text as its name', () => {
+  // The kit's scroll box holds the row marked `data-sk-own` at the list's edge: it is the one own row.
+  it('has one own row, in the list box, marked for the kit and saying "out" with its cut', () => {
     render(<Standings result={result} view={playbackAt(result, 13)} />);
-    const pinned = screen.getByTestId('own-row-pinned');
-    expect(pinned.getAttribute('data-sk-own-pin')).toBe('bottom');
-    expect(pinned.parentElement).toBe(screen.getByTestId('standings'));
-    expect(pinned.parentElement?.className).toContain('sk-scroll-box');
-    expect(screen.getByTestId('standing-owner-01').hasAttribute('data-sk-own')).toBe(true);
-    expect(pinned.querySelector('.rank-out')?.textContent).toBe('out');
-    expect(pinned.querySelector('.rank-note [title]')?.getAttribute('title')).toBe(
-      'out in cut 1 · 10 pts',
-    );
-    expect(pinned.textContent).toContain('10 pts');
+    const box = screen.getByTestId('standings');
+    expect(box.className).toContain('sk-scroll-box');
+    expect([...box.querySelectorAll('[data-sk-own]')]).toEqual([
+      screen.getByTestId('standing-owner-01'),
+    ]);
+    expect(screen.getByTestId('standing-owner-01').textContent).toContain('out in cut 1 · 10 pts');
   });
 
   it('lets a watcher follow only players still in', () => {

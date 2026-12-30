@@ -4,7 +4,8 @@
  * @module web/game
  * @brief  The lobby's box: boxed and named on a desktop, plain on a phone.
  *
- * Responsibility: the box is a tab stop with a name; unboxed, the children stand as they are.
+ * Responsibility: the box is a tab stop with a name (the kit's stop, here a stand-in that marks the
+ *                 box); unboxed, the children stand as they are.
  * Depends on:     vitest, @testing-library/react, ./LobbyScroll
  * Used by:        the web unit tests
  * Spec:           docs/concepts/arena-look.md "The lists of 2026-12-11"
@@ -15,23 +16,29 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LobbyScroll } from './LobbyScroll.js';
 
-// The kit's ScrollBox owns the hooks of the box (the "More below" sign and the least rows); a
+// The kit's ScrollBox owns the hooks of the box (the scroll box and the least rows); a
 // stand-in shows what it is given. The box mounts when the desktop view is known, after the first
 // render: hooks of the lobby that ran before it held no box and never watched it (owner answer of
 // 2026-12-15: half-cut cards and no sign).
 vi.mock('@seasonal/kit/react', () => ({
   ScrollBox: ({
     leastRows,
+    boxRef,
     children,
     ...rest
   }: {
     readonly leastRows?: number;
+    readonly boxRef?: (el: HTMLElement | null) => void;
     readonly children?: ReactNode;
   }) => (
-    <div {...rest} data-kit-box="true" data-least-rows={leastRows}>
+    <div {...rest} ref={boxRef} data-kit-box="true" data-least-rows={leastRows}>
       {children}
     </div>
   ),
+  useScrollTabStop: () => (el: HTMLElement | null) => {
+    el?.setAttribute('tabindex', '0');
+    el?.setAttribute('data-sk-scroll-stop', '');
+  },
 }));
 
 describe('LobbyScroll', () => {

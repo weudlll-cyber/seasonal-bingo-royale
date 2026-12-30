@@ -4,8 +4,9 @@
  * @brief  What the wide screens' lists keep in sight, however tight the screen.
  *
  * Responsibility: how the wide screens' scrolling lists take their room. Their row floors are the
- *                 kit's least rows (kit v0.65.0): 3 of the standings (../components/Standings), 7
- *                 of a result's places (../components/FinalPlacement), the prizes of a classic
+ *                 kit's least rows (kit v0.65.0): 3 of the standings (../components/Standings), the
+ *                 kit's own floor of a result's places, the first three and the own row
+ *                 (../components/FinalPlacement), the prizes of a classic
  *                 result (../components/Playback). The fit counts them: a column shrinks the screen
  *                 before it hides a row of a floor, and never grows it over one.
  * Depends on:     ./wideBase.css (the columns), the kit's fit
@@ -14,26 +15,41 @@
  */
 
 /* The standings take the column's height under whatever stands above them; their rows scroll
-   inside, the viewer's own row in sight. */
+   inside (the kit's scroll box), the viewer's own row in sight. The panel clips nothing. */
 .wide-col > .standings-panel {
   flex: 1 1 auto;
   min-height: 0;
   padding-inline: var(--sk-space-1);
-  overflow: hidden;
 }
 
-/* The list stands in a slot that takes the column's room and holds the floor; the box inside is as
-   high as its rows allow and shows a half row under "More below" (kit v0.67.1). */
-.wide-col > .final-slot {
+/* A screen that scrolls as a whole shows every row of its lists (the kit's fit): its columns are as
+   high as their content, so nothing lies over what stands under a list. */
+[data-sk-fit='scroll'] .wide-grid {
+  flex: none;
+  grid-template-rows: auto;
+}
+
+/* The final placement's frame (the kit's) takes the column's room; its list (the kit's scroll box,
+   whose least height is the kit's floor) is as high as its rows allow, a half row at its edge
+   being normal. */
+.wide-col > .sk-result {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
+  margin-block: 0;
 }
 
-.final-slot > .final-list {
+.wide-col > .sk-result > .sk-result-first {
+  flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* Where the screen scrolls as a whole, the frame is as high as its list (a basis of 0 would hold
+   its column at the floor). */
+[data-sk-fit='scroll'] .wide-col > .sk-result {
+  flex: none;
 }
 
 /* A classic result's prize rows scroll inside their box only where even the fit's floor leaves too
@@ -53,5 +69,4 @@
 .wide-console--result > .wide-col > .prizes-panel:has(li:nth-child(4)) .prize-rows {
   align-content: start;
   min-width: min-content;
-  overflow-y: auto;
 }

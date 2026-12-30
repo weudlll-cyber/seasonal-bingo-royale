@@ -96,10 +96,7 @@ export function WideConsole({
         {moment === 'round' ? <Round live={live} view={view} ball={ball} /> : null}
         {moment === 'pause' ? <Pause live={live} view={view} /> : null}
         {moment === 'result' ? null : (
-          <aside className="wide-col wide-right host-side">
-            {/* Stands in for the column in the kit's fit, as on the arena (../game/WideArena,
-                Right): where the standings push it out of the window, the fit sees the width. */}
-            <span className="fit-gauge" data-sk-fit-fixed aria-hidden="true" />
+          <aside className="wide-col wide-right host-side" data-sk-fit-fixed>
             <Standings result={live.view} view={view} />
             {/* The log link (and between rounds the call link) stands under the standings, whose
                 list takes what is left, so the other columns hold their parts whole (owner

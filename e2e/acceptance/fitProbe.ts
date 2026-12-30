@@ -7,15 +7,15 @@
  *                 (own text nodes, form fields): size against 14 px times the user's font scale
  *                 (every card number too, the kit's floor, 2026-12-08), text cut by an
  *                 ancestor's overflow or an ellipsis, text or boxes beyond the window sides outside
- *                 a scrolling box, page scroll, text covering text or covered by an element. Text
- *                 wholly under the kit's pinned own row is not in sight and is left out. In
- *                 the browser: `installProbe` puts their source in the page as one script (they
+ *                 a scrolling box, page scroll, text covering text or covered by an element; what the
+ *                 held own row lies over is not in sight (./heldRow). In the browser: `installProbe` puts their source in the page as one script (they
  *                 call each other by name, nothing from outside this file), `probe` calls it.
- * Depends on:     @playwright/test
+ * Depends on:     @playwright/test, ./heldRow
  * Used by:        ./fitAudit.spec, ../playerFit.spec (the round screens in CI)
  * Spec:           docs/concepts/fit-audit.md; docs/spec/01-game-design.md §13
  */
 import type { Page } from '@playwright/test';
+import { outsideHeld } from './heldRow.js';
 import type { Probe, TextHit } from './fitProbeTypes.js';
 
 interface Rect {
@@ -52,15 +52,16 @@ function intersect(a: Rect, b: Rect): Rect {
   };
 }
 
-// The kit's pinned own row lies over the list's row at the edge by design and is opaque: text
-// lying wholly under it is not in sight. A part still showing is judged as before.
-function underPin(el: Element, r: Rect): boolean {
-  return [...document.querySelectorAll('[data-sk-own-pin]')].some((pin) => {
-    if (pin.contains(el) || !pin.checkVisibility({ visibilityProperty: true })) return false;
-    const p = pin.getBoundingClientRect();
-    const level = r.top >= p.top - 1.5 && r.bottom <= p.bottom + 1.5;
-    return level && r.left >= p.left - 1 && r.right <= p.right + 1;
-  });
+// The held own rows of the list that holds `el` (./heldRow); the row's own text is not under itself.
+function heldOver(el: Element): Rect[] {
+  return [...document.querySelectorAll('.sk-scroll-box [data-sk-own]')]
+    .filter(
+      (own) =>
+        !own.contains(el) &&
+        own.closest('.sk-scroll-box')?.contains(el) === true &&
+        own.checkVisibility({ visibilityProperty: true }),
+    )
+    .map((own) => own.getBoundingClientRect());
 }
 
 function isEmpty(r: Rect): boolean {
@@ -254,7 +255,8 @@ function runProbe(): Probe {
     const c = cutText(el, frags);
     if (ellipsed(el)) result.cut.push({ sel: hit.sel, by: 'ellipsis', text: hit.text });
     else if (c.cut !== null) result.cut.push({ sel: hit.sel, by: c.cut, text: hit.text });
-    const seen = c.seen.filter((r) => !underPin(el, r));
+    const held = heldOver(el);
+    const seen = c.seen.flatMap((r) => outsideHeld(r, held));
     if (seen.length > 0) items.push({ el, seen });
     const cover = coveredBy(el, frags, seen, view);
     if (cover !== null) result.overlaps.push({ a: hit.sel, b: `covered by ${cover}` });
@@ -266,7 +268,8 @@ function runProbe(): Probe {
 const PARTS = [
   describeEl,
   intersect,
-  underPin,
+  outsideHeld,
+  heldOver,
   isEmpty,
   clipsOf,
   readable,

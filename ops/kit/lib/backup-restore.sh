@@ -20,12 +20,14 @@ MEMBER_PATTERN='^(db\.dump|manifest\.txt|vol-[A-Za-z0-9_.-]+\.tar|secret-[A-Za-z
 # unpack <file> <identity> <dir>: decrypts a backup and unpacks it into <dir>, only if every
 # member has a name this script knows (no path, no link, nothing else).
 unpack() {
-  local file=$1 identity=$2 dir=$3 bad
+  local file=$1 identity=$2 dir=$3 bad notfile
   [[ -n $identity ]] || die "this backup is encrypted: pass your age key file with --identity <file>"
   [[ -r $file ]] || die "cannot read $file"
   age -d -i "$identity" "$file" >"$dir/archive.tar"
   bad=$(tar -tf "$dir/archive.tar" | sed -E 's#^\./##' | grep -Evc "$MEMBER_PATTERN" || true)
-  [[ $bad == 0 ]] || die "$(basename "$file") holds a member this script does not know: not unpacked"
+  # The long listing starts a plain file with "-": a link or a folder under a known name is refused.
+  notfile=$(tar -tvf "$dir/archive.tar" | grep -vc '^-' || true)
+  [[ $bad == 0 && $notfile == 0 ]] || die "$(basename "$file") holds a member this script does not know: not unpacked"
   tar -C "$dir" -xf "$dir/archive.tar"
   rm -f "$dir/archive.tar"
   [[ -s $dir/db.dump && -s $dir/manifest.txt ]] || die "no database dump or manifest in $(basename "$file")"
@@ -189,10 +191,10 @@ dump_counts() {
 # wait_for_drill <container>: until its PostgreSQL answers over TCP, 60 s at most. While a new
 # database is being set up, a first server answers on the socket only and then shuts down.
 wait_for_drill() {
-  local i
-  for i in $(seq 1 60); do
+  local i limit=60
+  for i in $(seq 1 "$limit"); do
     docker exec "$1" pg_isready -h 127.0.0.1 -U drill -d drill >/dev/null 2>&1 && return 0
-    ((i < 60)) || die "the throw-away database did not start within 60 s"
+    ((i < limit)) || die "the throw-away database did not start within $limit s"
     sleep 1
   done
 }

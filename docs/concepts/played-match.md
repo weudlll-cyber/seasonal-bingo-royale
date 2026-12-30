@@ -11,7 +11,7 @@ by `playMatch` (kit HANDBOOK "How we check" and "The played match"). This file h
   it runs from the start to the final result by itself (about eight minutes).
 - All 30 seats taken: the caller, `dev-player-1` and 28 made-up players with names of the longest allowed length
   (24 characters, `Demo_…`). All but the caller mark by themselves.
-- The caller's row is last and pinned: no number is marked for them, so untouched they score nothing, are cut in the
+- The caller's row is last: no number is marked for them, so untouched they score nothing, are cut in the
   first cut and watch four cards. Every card has its four season badges.
 - Forced: 36 draws before the first cut (70 % stay) and a Winter shield that saves 30 places below the cut, so someone
   is saved; five patterns in the elimination; a final.

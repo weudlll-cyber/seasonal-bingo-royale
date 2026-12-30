@@ -80,18 +80,9 @@
 .wide-col .interlude--compact,
 .wide-col .interlude-cards,
 .wide-col .interlude--compact .rank-list,
-.wide-col .final-list .sk-result[data-sk-reveal='none'] .sk-result-first,
-.wide-col .final-list .rank-list {
+.wide-col > .sk-result[data-sk-reveal='none'] .sk-result-first,
+.wide-col > .sk-result .rank-list {
   grid-template-columns: minmax(min-content, 1fr);
-}
-
-/* The right column's width gauge (WideArena.tsx, Right): as wide as the column, no height, and
-   the column's gap after it taken back. */
-.wide-col > .fit-gauge {
-  display: block;
-  width: 100%;
-  height: 0;
-  margin-block: 0 calc(-1 * var(--w-gap));
 }
 
 /* Between rounds beside the watched cards: the news column is --pause-news-w, and never under its
@@ -132,16 +123,18 @@
 }
 
 /* The result: the own card's column is as wide as the card. The left column holds
-   the placements list, whose widest row ("out in cut 2 · 120 pts") a scroll box's own width does not count into the track, so the share is the larger one (1.7fr, 2026-12-10). */
+   the placements list, whose widest row ("out in cut 2 · 120 pts") a scroll box's own width does not count into the track, so the share is the larger one (1.7fr, 2026-12-10).
+   The right column is never narrower than its content ("225 pts · rank #4" beside the large place):
+   the kit's fit reads the column's box, not what runs out of it (kit v0.68.0, K259). */
 .wide-grid--result {
   grid-template-columns:
     minmax(min-content, 1.7fr)
     minmax(var(--own-card-w), 1fr)
-    minmax(0, 1fr);
+    minmax(min-content, 1fr);
 }
 
 .wide-grid--result.is-cardless {
-  grid-template-columns: minmax(min-content, 1.3fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(min-content, 1.3fr) minmax(min-content, 1.1fr);
 }
 
 /* A result without an own card (a spectator, the host's console) has the rules line and the buttons

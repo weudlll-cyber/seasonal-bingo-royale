@@ -42,12 +42,6 @@
   font-size: var(--sk-fit-font-size-body);
 }
 
-/* Above the chat strip the screen takes the game area's height. */
-.sk-docked-main > .wide.fit-window {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
 /* "While you were away" keeps its height above the columns and scrolls inside itself. */
 .wide > .away-summary {
   flex: none;
@@ -136,20 +130,9 @@
   font-size: var(--sk-fit-font-size-body);
 }
 
-/* The final placement: only the list scrolls; its explanation and the buttons stay in view
-   under it. */
-.wide-grid--result > .wide-left,
-.wide-console--result > .wide-left {
-  overflow: hidden;
-}
-
-.final-list > * {
-  margin-block: 0;
-}
-
 /* The final placement: its heading in body bold, the own place in lead bold, places one line
-   high, so at least 7 are whole above the chat strip at 1280×720 (owner decision of
-   2026-11-24). */
+   high, so the kit's floor (the first three places and the own row) stands whole above the chat
+   strip (owner decision of 2026-12-28). */
 .wide .sk-result .sk-result-head > h3:first-child {
   font-size: var(--sk-fit-font-size-body);
   font-weight: var(--sk-font-weight-strong);
@@ -160,8 +143,7 @@
   font-size: var(--sk-fit-font-size-small);
 }
 
-/* The pinned copy of the own place stands beside the result, not in it, and is as high as the rows. */
-.wide :is(.sk-result, [data-sk-own-pin]) .rank-row {
+.wide .sk-result .rank-row {
   min-height: max(var(--sk-floor-row), var(--sk-space-3));
   padding-block: 0;
 }
@@ -274,11 +256,11 @@
    a row may be higher, never wider (owner decision of 2026-12-10). */
 /* The kit makes `.sk-result` a size container (frames.css), which has no width of its own; its
    container queries ask for a narrow result and change nothing in this list. */
-.wide-col .final-list .sk-result {
+.wide-col > .sk-result {
   container-type: normal;
 }
 
-.wide-col .final-list .rank-note {
+.wide-col > .sk-result .rank-note {
   /* It gives way in its one-line row, or it cannot wrap and the list cuts it (result at
      1279x663, 2026-12-15). */
   flex: 0 1 auto;

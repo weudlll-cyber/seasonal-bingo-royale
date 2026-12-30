@@ -14,7 +14,7 @@
  *                 account+IP by wrong passwords only (K46; 03 §13).
  *                 E-mail verification and 2FA: feature flags, off by default.
  * Depends on:     fastify, zod, @sbr/contracts (LIMITS), @seasonal/kit/server (RateLimiter,
- *                 types), ../../auth/* (rateLimit: behindBrakes), ../../db/pool, ../../config/features,
+ *                 types), ../../auth/* (rateLimit: addressKey, behindBrakes), ../../db/pool, ../../config/features,
  *                 ../sessionStart
  * Used by:        ../app
  * Spec:           docs/spec/05-api-design.md §2.1; docs/spec/03-security-architecture.md §2.1, §2.3, §3, §13
@@ -38,7 +38,7 @@ import {
 } from '../../auth/accounts.js';
 import { DISPLAY_NAME } from '../../auth/displayName.js';
 import { dummyPasswordHash, passwordProblem, verifyPassword } from '../../auth/password.js';
-import { behindBrakes, liveRule } from '../../auth/rateLimit.js';
+import { addressKey, behindBrakes, liveRule } from '../../auth/rateLimit.js';
 import {
   accountSessionIds,
   createSession,
@@ -112,7 +112,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthDeps): void {
   app.delete('/api/v1/me', async (request, reply) => deleteMe(request, reply, deps));
   app.post('/api/v1/auth/guest', STARTS_SESSION, async (request, reply) => {
     if (!deps.features().guests) return reply.status(404).send({ code: 'NOT_FOUND' });
-    if (!limits.guest.take(request.ip).allowed) return tooMany(reply);
+    if (!limits.guest.take(addressKey(request.ip)).allowed) return tooMany(reply);
     // Website mode: as long as a member's session from the website sign-in (the same lengths in
     // every game, 2026-11-09); standalone the player default.
     const days = deps.mode === 'website' ? WEBSITE_SESSION_DAYS : undefined;
@@ -136,16 +136,17 @@ function registerLocalSignIn(
   },
 ): void {
   app.post('/api/v1/auth/register', STARTS_SESSION, async (request, reply) => {
-    if (!limits.register.take(request.ip).allowed) return tooMany(reply);
+    if (!limits.register.take(addressKey(request.ip)).allowed) return tooMany(reply);
     return register(request, reply, deps);
   });
   app.post('/api/v1/auth/login', STARTS_SESSION, async (request, reply) => {
     const parsed = loginBody.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send(LOGIN_FAILED);
     // The address, and the account at that address: each braked by wrong passwords only (K46).
+    const ip = addressKey(request.ip);
     const keys = [
-      [limits.loginIp, request.ip],
-      [limits.loginAccountIp, `${parsed.data.email.toLowerCase()}|${request.ip}`],
+      [limits.loginIp, ip],
+      [limits.loginAccountIp, `${parsed.data.email.toLowerCase()}|${ip}`],
     ] as const;
     const ran = await behindBrakes(keys, (judged) =>
       login(request, reply, deps, { ...parsed.data, judged }),

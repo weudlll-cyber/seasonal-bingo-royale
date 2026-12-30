@@ -1,14 +1,12 @@
 /**
  * @file   e2e/acceptance/sweepHints.ts
  * @module e2e/acceptance
- * @brief  The parts behind a suspicious look: a sideways scroll, a scrolling fitted screen and a
- *         sign box that sticks out of its clip.
+ * @brief  The parts behind a suspicious look: a sideways scroll and a scrolling fitted screen.
  *
  * Responsibility: the kit's sweep names a finding but not always its cause ("the page scrolls
- *                 sideways", "fitted screen scrolls", "the sign's words outside their strip" carry no
- *                 widths). A sweep on GitHub runs on other fonts than a developer's machine, so a
+ *                 sideways", "fitted screen scrolls" carry no widths). A sweep on GitHub runs on other fonts than a developer's machine, so a
  *                 finding there often cannot be reproduced at home. `hintsOf` looks at the page as the
- *                 sweep opens it and, only where one of the three things shows, returns lines for the
+ *                 sweep opens it and, only where one of the two things shows, returns lines for the
  *                 findings log (`HINT <window> <font> <theme>: ...`) that name the parts and their
  *                 edges. A hint is a note, never a finding (./kitSweep leaves it out of
  *                 `sweepFindings`); it changes nothing on the page and is kept only where a second
@@ -82,34 +80,9 @@ function arenaScrolls(): string[] {
   return lines;
 }
 
-// A "More below" box that sticks out sideways past an ancestor that clips it.
-function signBoxes(): string[] {
-  const edge = (el: Element): string => {
-    const r = el.getBoundingClientRect();
-    return `${String(Math.round(r.left))}..${String(Math.round(r.right))}`;
-  };
-  const name = (el: Element): string => {
-    const cls = (el.getAttribute('class') ?? '').split(/\s+/).filter(Boolean).slice(0, 2).join('.');
-    return `${el.tagName.toLowerCase()}${cls === '' ? '' : `.${cls}`}`;
-  };
-  const lines: string[] = [];
-  for (const box of document.body.querySelectorAll('[data-sk-more="true"]')) {
-    const r = box.getBoundingClientRect();
-    for (let n = box.parentElement; n !== null; n = n.parentElement) {
-      const s = getComputedStyle(n);
-      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
-      const c = n.getBoundingClientRect();
-      if (r.left < c.left - 1 || r.right > c.right + 1) {
-        lines.push(`${name(box)} ${edge(box)} sticks out of ${name(n)} ${edge(n)}`);
-      }
-    }
-  }
-  return lines;
-}
+const looks = [sideways, arenaScrolls] as const;
 
-const looks = [sideways, arenaScrolls, signBoxes] as const;
-
-// What the three looks see now.
+// What the two looks see now.
 async function seen(page: Page): Promise<string[]> {
   const lines: string[] = [];
   for (const look of looks) lines.push(...(await page.evaluate(look)));

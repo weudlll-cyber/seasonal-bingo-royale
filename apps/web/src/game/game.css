@@ -37,8 +37,8 @@
 }
 
 /* The lobby is an ordinary page (owner decision of 2026-12-06, replacing the window-filling lobby
-   of 2026-11-28): no box of entries scrolls or clips; the main's own scroller, with the kit's
-   "More below", takes what is taller than the window. */
+   of 2026-11-28): no box of entries scrolls or clips; the main's own scroller takes what is
+   taller than the window. */
 .lobby-item {
   display: grid;
   /* As narrow as the phone at a large font: the title breaks, the rows wrap. */

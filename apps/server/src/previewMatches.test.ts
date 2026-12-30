@@ -4,7 +4,7 @@
  *
  * Responsibility: the tool holds every screen the owner tests (the waiting room, the round with
  *                 the "1", between rounds as player and as watcher, finished watched and played,
- *                 the pinned own row, the running host console) on the fixed hardest data: each
+ *                 the own row in a long list, the running host console) on the fixed hardest data: each
  *                 has a maker, a title of the fixed data and a plain name.
  * Depends on:     vitest, e2e/previewMatches.ts
  * Spec:           docs/HOW-TO-CHECK.md "The preview (the production frame)"

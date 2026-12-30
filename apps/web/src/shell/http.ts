@@ -7,8 +7,9 @@
  *                 the client is served (BASE_PATH: "/" standalone, "/games/bingo/" inside the
  *                 website, 09 §1): the session's CSRF token on every state-changing call (03 §8),
  *                 every failure an `ApiError` with the server's code (no answer at all: status 0,
- *                 `NO_ANSWER`); a 401 or CSRF_INVALID tells the listeners that the game session
- *                 ended.
+ *                 `NO_ANSWER`; the client gives up on a call after 10 s, `SLOW_CALL_MS` for the three
+ *                 that may take longer); a 401 or CSRF_INVALID tells the listeners that the game
+ *                 session ended.
  * Depends on:     @seasonal/kit (createApiClient, ApiError, basePathOf)
  * Used by:        ./session, ./useMaintenance, ./DevTools, ../quicktest/*, ../game/*, ../host/*,
  *                 ../account/*, ../admin/*, ../league/*, ../api
@@ -17,6 +18,12 @@
 import { ApiError, basePathOf, createApiClient } from '@seasonal/kit';
 
 export { ApiError };
+
+// The three calls that may run past the client's 10 s (the answer's body included): the data
+// export (every record of the account), the test match's setup (the match, its bots, its start) and
+// the demo match (30 seats set up and played to their cut). They ask for 60 s; every other call
+// keeps the default.
+export const SLOW_CALL_MS = 60_000;
 
 export const BASE_PATH = typeof document === 'undefined' ? '/' : basePathOf(document.baseURI);
 

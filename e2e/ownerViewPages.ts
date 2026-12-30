@@ -143,11 +143,6 @@ function diagnose(target: Page | Frame): Promise<string> {
   return target.evaluate(() => {
     const size = (el: Element | null): string =>
       el === null ? '-' : `${String(el.scrollHeight)}/${String(el.clientHeight)}`;
-    // The kit's "More below" strip: the box's mark (`data-sk-scrolls`) and its bottom border.
-    const strip = (el: Element | null): string =>
-      el === null
-        ? '-'
-        : `${el.getAttribute('data-sk-scrolls') ?? '-'}/${getComputedStyle(el).borderBottomWidth}`;
     const rows = (sel: string): string => {
       const box = document.querySelector(sel)?.getBoundingClientRect();
       return box === undefined ? '-' : `${box.top.toFixed(1)}-${box.bottom.toFixed(1)}`;
@@ -173,7 +168,7 @@ function diagnose(target: Page | Frame): Promise<string> {
     const kids = Array.from(main?.children ?? [], (el) =>
       String(Math.round(el.getBoundingClientRect().height)),
     );
-    const parts = ['.interlude', '.wide-grid', '.wide-col', '.watch-grid', '.final-list'].map(
+    const parts = ['.interlude', '.wide-grid', '.wide-col', '.watch-grid', '.sk-result-places'].map(
       (sel) => `${sel}=${String(document.querySelectorAll(sel).length)}`,
     );
     return [
@@ -186,9 +181,6 @@ function diagnose(target: Page | Frame): Promise<string> {
       `drum=${rows('.arena-machine .machine')} caption=${rows('.last-numbers .sk-caption')} last=${rows('.last-numbers')} cardRows=${String(new Set([...document.querySelectorAll('.watch-card')].map((c) => Math.round(c.getBoundingClientRect().top))).size)}`,
       `colsH[${heights('.wide-grid, .wide-col')}] cardsH[${heights('.watch-card')}] headsH[${heights('.watch-head')}]`,
       `past[${past}]`,
-      // The kit's "More below" strip is the scroll box's own bottom border: whether it is on (latched) and
-      // how high, on the docked box and on the fitted root.
-      `strip main=${strip(main)} root=${strip(root)}`,
       `fonts=${document.fonts.status}`,
       `anims=${String(document.getAnimations().length)}`,
     ].join(' ');

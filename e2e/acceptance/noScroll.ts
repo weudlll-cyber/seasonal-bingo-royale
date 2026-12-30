@@ -7,10 +7,9 @@
  *                 or any box that scrolls (overflow auto or scroll with more content than room)
  *                 unless it is a declared ranked list (standings, final placement, match log); any
  *                 text or control that an ancestor clips (outside its padding box, or a text cut
- *                 by an ellipsis); and, in a ranked list that scrolls, a half row or a heading
- *                 under the "More below" fade at the foot of the list; the drum's drawing over
- *                 the "Last numbers" caption. The page side only
- *                 collects plain numbers (`nodesOf`, `rowDataOf`); the judging is ordinary code
+ *                 by an ellipsis); and the drum's drawing over the "Last numbers" caption. A half
+ *                 row at the edge of a list that scrolls is normal (kit v0.68.0). The page side only
+ *                 collects plain numbers (`nodesOf`); the judging is ordinary code
  *                 here, so the rules read in one place. An empty answer is a pass.
  * Depends on:     @playwright/test (types)
  * Used by:        ../ownerView.spec, ./ownerViewPages
@@ -18,12 +17,11 @@
  */
 import type { Frame, Page } from '@playwright/test';
 
-// The ranked lists: the only boxes that may scroll, each with the kit's "More below" ending at a
-// whole row. The lobby's list of matches and the joined players of an open match are lists of this
+// The ranked lists: the only boxes that may scroll, each the kit's scroll box. The lobby's list of matches and the joined players of an open match are lists of this
 // kind too (owner decision of 2026-12-11); nothing else on a desktop screen scrolls, the lobby's
 // page included.
 const RANKED_LISTS =
-  '.rank-list, .final-list, .log-sheet__lines, [data-testid="match-log"], .waiting-players, .lobby-scroll';
+  '.rank-list, .sk-result-places, .log-sheet__lines, [data-testid="match-log"], .waiting-players, .lobby-scroll';
 
 // In the page: the page itself and every box that scrolls and is no ranked list.
 function scrollersOf(lists: string): string[] {
@@ -168,7 +166,7 @@ function cutBy(box: Box, clip: PageNode, slack: number): boolean {
 }
 
 // The texts and controls an ancestor clips. A row that a ranked list's own scrolling hides is no
-// finding, for any ancestor above it (see rowDataOf for what such a list may not do).
+// finding, for any ancestor above it.
 function clippedFrom(nodes: readonly PageNode[]): string[] {
   const found = new Set<string>();
   nodes.forEach((node, index) => {
@@ -183,53 +181,6 @@ function clippedFrom(nodes: readonly PageNode[]): string[] {
     }
   });
   return [...found];
-}
-
-// One row or heading of a ranked list, looked at with the list scrolled to its top.
-interface RowData {
-  readonly label: string;
-  readonly top: number;
-  readonly bottom: number;
-  readonly heading: boolean;
-  readonly listBottom: number;
-}
-
-// In the page: each row and heading of every ranked list that scrolls (the lobby's cards are its
-// rows), with the foot of the list's visible part (the "More below" strip lies below it).
-function rowDataOf(lists: string): RowData[] {
-  const out: RowData[] = [];
-  for (const list of document.body.querySelectorAll<HTMLElement>(lists)) {
-    if (!list.checkVisibility() || list.scrollHeight - list.clientHeight <= 1) continue;
-    const top = list.scrollTop;
-    list.scrollTop = 0;
-    const listBottom = list.getBoundingClientRect().top + list.clientHeight;
-    // The rows and headings: the placement's lie deeper than the list's children.
-    const deep = list.querySelectorAll(
-      '.rank-row, .rank-group, .rank-divider, h3, .lobby-item, .lobby-done-head, .own-match',
-    );
-    for (const item of deep.length > 0 ? deep : list.children) {
-      const r = item.getBoundingClientRect();
-      const label = `${list.className.slice(0, 24)} > ${item.textContent.trim().slice(0, 20)}`;
-      const heading = /group|divider/.test(item.className) || /^H\d$/.test(item.tagName);
-      out.push({ label, top: r.top, bottom: r.bottom, heading, listBottom });
-    }
-    list.scrollTop = top;
-  }
-  return out;
-}
-
-// No row and no heading cut at the foot of the visible part.
-function halfRowsFrom(rows: readonly RowData[]): string[] {
-  const found: string[] = [];
-  for (const row of rows) {
-    // The sign is the box's own bottom border (kit v0.60.4): the visible part ends at `listBottom`
-    // and nothing lies over it, so a row or heading is cut only where it crosses that edge.
-    const half = !row.heading && row.top < row.listBottom && row.bottom > row.listBottom + 1;
-    const under = row.heading && row.top < row.listBottom && row.bottom > row.listBottom + 1;
-    if (half) found.push(`half row: ${row.label}`);
-    if (under) found.push(`heading under the fade: ${row.label}`);
-  }
-  return found;
 }
 
 // In the page: the drum's drawing never lies over the "Last numbers" caption under it (owner's
@@ -258,7 +209,6 @@ export async function unwantedScroll(target: Page | Frame): Promise<string[]> {
   return [
     ...(await target.evaluate(scrollersOf, RANKED_LISTS)),
     ...clippedFrom(await target.evaluate(nodesOf, RANKED_LISTS)),
-    ...halfRowsFrom(await target.evaluate(rowDataOf, RANKED_LISTS)),
     ...(await target.evaluate(drumOverCaption)),
   ];
 }

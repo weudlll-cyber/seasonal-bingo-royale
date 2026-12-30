@@ -13,11 +13,12 @@
  *                 need SBR_DEV=1, which is refused for a public (non-localhost) address and for
  *                 a SBR_HOST beyond this machine;
  *                 without SBR_DEV=1 the public address SBR_PUBLIC_URL is required.
- * Depends on:     zod
+ * Depends on:     zod, @seasonal/kit (isLocalPath)
  * Used by:        ../main.ts, ../http/app.ts, ../cli, ./features, ./seedKey, ../index,
  *                 ../http/routes/websiteSignIn
  * Spec:           docs/spec/08-devops-architecture.md §5, §1.1; docs/spec/07-integration-architecture.md §2.3
  */
+import { isLocalPath } from '@seasonal/kit';
 import { z } from 'zod';
 
 // An HTTP header name (`fallback` when unset), kept lower-case as Node hands headers over.
@@ -155,7 +156,7 @@ const envSchema = z.object({
   SBR_WEBSITE_LOGIN_PATH: unsetIfEmpty(
     z
       .string()
-      .regex(/^\/(?![/\\])[\x21-\x7e]*$/, 'a path on the website, e.g. /login?next=')
+      .refine(isLocalPath, 'a path on the website, e.g. /login?next=')
       .default('/login?next='),
   ),
 });

@@ -12,23 +12,13 @@
  *                 screen, create-form steps). What stays framed is the kit's own (StartCard, the
  *                 dock and its chat, the header and game bar), the controls (fields, segmented
  *                 switch, chips, start tiles), the alert strips and the floating popover; the list
- *                 is in git history. This file keeps the focus rules: a region that scrolls
- *                 rings thinly on keyboard focus only; a box that is no tab stop never rings; a
- *                 control rings only on keyboard focus (owner finding of 2026-12-07).
+ *                 is in git history. This file keeps the focus rules: a box that is no tab stop
+ *                 never rings; a control rings only on keyboard focus (owner finding of
+ *                 2026-12-07). The ring of a scroll box that is a tab stop is the kit's (K291, kit
+ *                 v0.68.0: 1 px inside the edge, keyboard focus only).
  * Used by:        ./main.tsx (import, after the kit's CSS and ./typeScale.css)
  * Spec:           docs/concepts/arena-look.md "No frames"
  */
-
-/* A region or column that can take focus (a scroller reached by keyboard): no ring on a click,
-   a thin one on keyboard focus only, never a frame-like outline (owner decision of 2026-12-06). */
-:is(.sk-scroll-box, [role='region'])[tabindex]:not(:focus-visible) {
-  outline: none;
-}
-
-:is(.sk-scroll-box, [role='region'])[tabindex]:not([tabindex='-1']):focus-visible {
-  outline: 1px solid var(--sk-focus-ring);
-  outline-offset: -1px;
-}
 
 /* A box that is no tab stop takes focus only from a click on an empty spot: never a ring, not
    even after a key (owner finding of 2026-12-07). The game area over a live screen has no
