@@ -29,13 +29,13 @@ import { CountUp } from './CountUp.js';
 import { GroupLabel, noteFloor, RankRow, type ProfileHref } from './RankRow.js';
 import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import './matchSide.css';
 import { useScreens } from '../shell/session.js';
 import { ScrollBox, useLeastRows, useScrollTabStop } from '@seasonal/kit/react';
 
 interface StandingsProps {
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly view: PlaybackView;
   // A watcher follows a player still in (D24).
   readonly onFollow?: ((accountId: string) => void) | undefined;

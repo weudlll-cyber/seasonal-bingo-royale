@@ -43,15 +43,12 @@ import {
   seasonColor,
   SEASON_NAMES,
   type OwnerStatus,
-  type QuickTestResult,
+  type MatchView,
   type Season,
 } from '../types.js';
 
 // The ruleset facts the sentences name (from the server's view).
-type StatusRules = Pick<
-  QuickTestResult,
-  'effectSeasons' | 'seasonEffects' | 'seasonCompletePoints'
->;
+type StatusRules = Pick<MatchView, 'effectSeasons' | 'seasonEffects' | 'seasonCompletePoints'>;
 
 interface OwnerStatusPanelProps {
   readonly accountId: string;

@@ -27,7 +27,7 @@ import { autoIntervalMs, INITIAL_CONTROL, type DrawControl } from '../drawContro
 import type { RoundPause } from '../game/liveTypes.js';
 import { gameTypeName } from '../game/labels.js';
 import { playbackAt } from '../playback.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import { useDrawTicker } from '../useDrawTicker.js';
 import './quicktest.css';
 
@@ -81,7 +81,7 @@ export function Simulation(): ReactElement {
 // The run on screen and its settings: a new run starts with the form's draw control, not
 // skipped, and folds the form.
 function useSimulationRun() {
-  const [result, setResult] = useState<QuickTestResult | null>(null);
+  const [result, setResult] = useState<MatchView | null>(null);
   const { busy, error, run: act } = useAction();
   const [control, setControl] = useState<DrawControl>(INITIAL_CONTROL);
   // The settings of the run on screen, for the folded line; the form stays mounted (hidden)
@@ -137,7 +137,7 @@ function RunLine({
 
 // The pause after a royale round, for the round recap (D20): one draw interval with timed
 // draws, until Draw next with host draws.
-function pauseOf(control: DrawControl, result: QuickTestResult): RoundPause {
+function pauseOf(control: DrawControl, result: MatchView): RoundPause {
   return control.mode === 'host'
     ? { kind: 'host' }
     : { kind: 'wait', ms: autoIntervalMs(control, result) };

@@ -17,7 +17,7 @@
 import { useState, type ReactElement } from 'react';
 
 import type { PlaybackView } from '../playback.js';
-import type { QuickTestResult, RoundEndRule } from '../types.js';
+import type { MatchView, RoundEndRule } from '../types.js';
 import './results.css';
 import { useScreens } from '../shell/session.js';
 
@@ -26,7 +26,7 @@ export function FinalNotice({
   view,
   strip = false,
 }: {
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly view: PlaybackView;
   readonly strip?: boolean;
 }): ReactElement | null {

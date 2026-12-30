@@ -13,7 +13,7 @@
  * Depends on:     ./quicktest, @sbr/contracts
  * Spec:           docs/spec/15-implementation-plan.md WP-08
  */
-import { DEFAULT_PRIZE_SELECTION, type QuickTestResult } from '@sbr/contracts';
+import { DEFAULT_PRIZE_SELECTION, type MatchView } from '@sbr/contracts';
 import { speedBonus } from '@sbr/domain';
 import { describe, expect, it } from 'vitest';
 
@@ -120,7 +120,7 @@ describe('runQuickTest — payload for the player client', () => {
 
 // What the player client shows as each player's score: event points, reset to the
 // server's baseline at every stage start (apps/web/src/playback.ts does the same).
-function clientPoints(result: QuickTestResult): Map<string, number> {
+function clientPoints(result: MatchView): Map<string, number> {
   const points = new Map<string, number>();
   const add = (id: string, value: number): void => {
     points.set(id, (points.get(id) ?? 0) + value);

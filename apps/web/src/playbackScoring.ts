@@ -22,7 +22,7 @@ import {
 } from './game/labels.js';
 import { ownSeasonLine } from './game/seasonText.js';
 import type { Banner, CutView, PlayerView, PrizeWin, RoundPattern } from './playbackTypes.js';
-import type { DomainEventLike, QuickTestResult } from './types.js';
+import type { DomainEventLike, MatchView } from './types.js';
 
 export interface FoldState {
   stageIndex: number;
@@ -43,7 +43,7 @@ export interface FoldState {
   // The patterns completed in the current round (first and the viewer's own).
   roundPatterns: Record<string, RoundPattern>;
   // The server's facts the fold reads: season effects, what each cut did.
-  readonly facts: Pick<QuickTestResult, 'seasonEffects' | 'cuts'>;
+  readonly facts: Pick<MatchView, 'seasonEffects' | 'cuts'>;
 }
 
 export function applyScoring(state: FoldState, ev: DomainEventLike): void {

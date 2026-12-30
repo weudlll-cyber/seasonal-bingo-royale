@@ -419,8 +419,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
   (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
-- stale-comment (10 open): 01-20, 02-07, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12,
-  16-15.
+- stale-comment (9 open): 01-20, 02-07, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12.
   Fixed on `chore/night-1230` (part 4, server headers): 02-07 (in part: the route and dev headers name `./routeAccess` for `requirePermission`, `../sessionStart` for `openSession`, `./matchRouteDeps` for the deps type; matchInput, matchHost and demoMatch list their real users and imports; the 20-name list of `db/pool.ts` and the Depends-on of `app.ts` stay).
   Fixed on `chore/night-1230` (part 4, e2e headers): 12-18 (the Depends-on and Used-by lines of the named acceptance files list the real imports; no `node:*`).
   Fixed on `chore/night-1230` (part 4, test kit): 15-04 (fakes.ts names `runUntil`; recovery.test.ts has no `randomUUID` spy (nothing calls it) and no `afterEach`; its comment says where the fixed id comes from; the second scheduler loop `runToFailure` stays: it must stop at the first failure, which `runUntil` does not do).
@@ -449,10 +448,10 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   generic decay); 09-16 (the parameter of lateBehindServer and useArrivedAt is windowMs; landingMs is only the imported
   function).
   Left: 01-20 (the finding drops two allowed origins (a configuration change), not only the comment); 12-13 (in part, 2026-12-30: the shadowed parameter and the empty expect are gone; `checkCuts` stays once per player, because each player reads their own view of the log; CI only); 14-04 and 14-12 (ops:
-  `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (the lists of `db/pool.ts` and `app.ts`: by hand, medium); 16-15 (renaming
-  `QuickTestResult` touches the contracts, the web and the tests: medium, not reached).
+  `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (the lists of `db/pool.ts` and `app.ts`: by hand, medium).
   Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
   waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
+  Fixed on `chore/kit-0.69.0`: 16-15 (`QuickTestResult` is `MatchView` in 37 files; names only).
 - test-weight (14 open): 03-20, 03-22, 06-01, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21, 17-09.
   Fixed on `chore/night-1226-tests`: 06-12 (the dev badge test asserts `Bingo · dev` and no longer pins the port; the test
   stays in its file); 15-07 (engine.test and tapRace.test take the next-draw time from `shortestDrawIntervalMs`; timing.test
@@ -511,7 +510,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   animates, needs a browser check); 09-24 (not reached: medium; the Test-a-match page would build its body from the start
   form's values, which changes that page's markup (needs pictures)); 10-07 (checked: the `dev` prop is how the shell tests
   switch dev on and off; one flag for both needs the tests rebuilt around a mocked module; not reached); 08-18 (checked: the
-  field belongs to `QuickTestResult`, which the simulation also reads and the fixtures of five web tests fill; removing the
+  field belongs to `MatchView`, which the simulation also reads and the fixtures of five web tests fill; removing the
   live copy needs its own view type; not reached).
 - For the kit (14): 01-25, 03-21, 03-26, 04-07, 07-10, 08-09, 10-06, 10-18, 12-05, 12-12, 13-16, 14-08, 14-10, and the note
   "Known K10 confirmed (Bingo side)" of part 05 (it carries no number).

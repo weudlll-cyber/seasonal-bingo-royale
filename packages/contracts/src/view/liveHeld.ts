@@ -16,7 +16,7 @@
  *                 apps/server/test/liveSteps.integration.test.ts
  * Spec:           docs/spec/06-realtime-architecture.md §4, §8; docs/spec/05-api-design.md §2.3
  */
-import type { Card, CompactCard, DomainEventLike, QuickTestResult } from './clientView.js';
+import type { Card, CompactCard, DomainEventLike, MatchView } from './clientView.js';
 import type { LiveOwnFrame, LiveStepFrame } from './liveFrames.js';
 
 // What a screen holds: the summary (`youHost` known from the screen's own answers), the seq,
@@ -25,15 +25,14 @@ export interface LiveHeld<Summary> {
   readonly match: Summary;
   readonly seq: number;
   readonly me: string | null;
-  readonly view: QuickTestResult;
+  readonly view: MatchView;
 }
 
 // A state answer; a delta (since > 0) leaves out the player list unless a join, a round start
 // or the finish is among its events, and the cut facts unless a cut is.
 export interface LiveAnswer<Summary> extends Omit<LiveHeld<Summary>, 'view'> {
   readonly since: number;
-  readonly view: Omit<QuickTestResult, 'players' | 'cuts'> &
-    Partial<Pick<QuickTestResult, 'players' | 'cuts'>>;
+  readonly view: Omit<MatchView, 'players' | 'cuts'> & Partial<Pick<MatchView, 'players' | 'cuts'>>;
 }
 
 type HostKnown = { readonly youHost: boolean | null };
@@ -52,7 +51,7 @@ function fullCard(c: CompactCard): Card {
   return { cells, seasonCells: c.seasonCells };
 }
 
-export function withWatchedCards(view: QuickTestResult): QuickTestResult {
+export function withWatchedCards(view: MatchView): MatchView {
   const sent = Object.entries(view.watch?.cards ?? {});
   const start = lastRoundStart(view.events);
   if (start === undefined || sent.length === 0) return view;
@@ -76,7 +75,7 @@ export function mergeAnswer<S>(held: LiveHeld<S> | null, r: LiveAnswer<S>): Live
 
 // What only this viewer holds: the watched cards of a watcher, or for a player still in the
 // patterns one number away (as a full state answer holds them).
-function ownParts(own: LiveOwnFrame): Pick<QuickTestResult, 'watch' | 'ownOneToGo'> {
+function ownParts(own: LiveOwnFrame): Pick<MatchView, 'watch' | 'ownOneToGo'> {
   if (own.watch !== null) return { watch: own.watch };
   return own.me === null ? {} : { ownOneToGo: own.oneToGo ?? [] };
 }
@@ -100,7 +99,7 @@ function stepEvents<S>(held: LiveHeld<S>, step: LiveStepFrame, own: LiveOwnFrame
 }
 
 // The viewer's effect timeline, or null when the frame starts after what is held.
-function timeline<S>(held: LiveHeld<S>, own: LiveOwnFrame): QuickTestResult['ownerStatus'] | null {
+function timeline<S>(held: LiveHeld<S>, own: LiveOwnFrame): MatchView['ownerStatus'] | null {
   if (own.me === null) return {};
   const had = held.view.ownerStatus[own.me] ?? [];
   if (own.status === undefined) return { [own.me]: had };
@@ -125,7 +124,7 @@ export function applyStep<S extends HostKnown>(
   if (ownerStatus === null) return null;
   const { recaps: _recaps, watch: _watch, ownOneToGo: _togo, ...kept } = held.view;
   const v = step.view;
-  const view: QuickTestResult = {
+  const view: MatchView = {
     ...kept,
     ...(v.recaps === null ? {} : { recaps: v.recaps }),
     ...ownParts(own),

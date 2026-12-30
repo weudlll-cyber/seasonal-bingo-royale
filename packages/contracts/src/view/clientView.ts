@@ -187,7 +187,7 @@ export interface OwnOneToGo {
 }
 
 // One view for the Test a match and a live match.
-export interface QuickTestResult {
+export interface MatchView {
   readonly gameType: GameType;
   readonly markingMode: MarkingMode;
   // The starter's rule; an autoMarkAfter delay is at least the speed window.

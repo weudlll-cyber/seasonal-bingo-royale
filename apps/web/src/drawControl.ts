@@ -19,7 +19,7 @@
  */
 import { landingMs } from '@sbr/contracts';
 
-import type { DomainEventLike, QuickTestResult } from './types.js';
+import type { DomainEventLike, MatchView } from './types.js';
 
 export type DrawMode = 'auto' | 'host';
 
@@ -65,7 +65,7 @@ export function nextStep(events: readonly DomainEventLike[], step: number): numb
 
 // Milliseconds between `auto` draws: the chosen seconds (or the ruleset interval),
 // kept inside the ruleset's allowed range.
-export function autoIntervalMs(control: DrawControl, result: QuickTestResult): number {
+export function autoIntervalMs(control: DrawControl, result: MatchView): number {
   const wanted = control.intervalSec === null ? result.drawIntervalMs : control.intervalSec * 1000;
   const { min, max } = result.drawIntervalRangeMs;
   return Math.min(max, Math.max(min, Math.round(wanted)));
@@ -74,7 +74,7 @@ export function autoIntervalMs(control: DrawControl, result: QuickTestResult): n
 // How long after a draw its speed window closes, as in a live match (01 §6): the ball's landing
 // for this control's mode and interval (@sbr/contracts landingMs, the server's rule), then the
 // window. A timed draw never follows before it (the server's nextDrawAt).
-export function windowEndMs(control: DrawControl, result: QuickTestResult): number {
+export function windowEndMs(control: DrawControl, result: MatchView): number {
   const pace = { drawMode: control.mode, drawIntervalMs: autoIntervalMs(control, result) };
   return landingMs(pace, 'realtime') + result.speedWindowMs;
 }

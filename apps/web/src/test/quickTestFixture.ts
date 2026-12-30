@@ -10,7 +10,7 @@
  * Used by:        ./matchFixture and the tests that build a result from it
  * Spec:           docs/spec/15-implementation-plan.md WP-08
  */
-import type { Card, MissedNumbers, OwnerStatus, QuickTestResult } from '../types.js';
+import type { Card, MissedNumbers, OwnerStatus, MatchView } from '../types.js';
 
 // Numbers 1..24 around a free centre; season cells at 0 (spring), 6 (summer),
 // 18 (autumn), 24 (winter): four different rows and columns.
@@ -26,7 +26,7 @@ export function numberCard(offset: number, seasons = true): Card {
 }
 
 // The default royale season effects (01 §8.2).
-export const SEASON_EFFECTS: QuickTestResult['seasonEffects'] = {
+export const SEASON_EFFECTS: MatchView['seasonEffects'] = {
   spring: { type: 'growth', pointsPerMark: 2, durationDraws: 10 },
   summer: { type: 'multiplier', factor: 1.5, durationDraws: 8 },
   autumn: { type: 'harvest', scope: 'row', pointsPerMarked: 15 },
@@ -34,7 +34,7 @@ export const SEASON_EFFECTS: QuickTestResult['seasonEffects'] = {
 };
 
 // A qualification round of two draws, then the final.
-const STAGES: QuickTestResult['stagePlan'] = [
+const STAGES: MatchView['stagePlan'] = [
   {
     kind: 'qualification',
     rounds: 1,
@@ -63,7 +63,7 @@ const STATUS: OwnerStatus[] = [
 export function royaleFixture(
   markingMode: 'auto' | 'manual' = 'auto',
   missedNumbers: MissedNumbers = { kind: 'autoMarkAfter', delayMs: 3000 },
-): QuickTestResult {
+): MatchView {
   const player = (accountId: string, isOwner: boolean, place: number, points = 0) => ({
     accountId,
     isOwner,
@@ -113,7 +113,7 @@ export function royaleFixture(
   };
 }
 
-function royaleEvents(): QuickTestResult['events'] {
+function royaleEvents(): MatchView['events'] {
   const r1 = { 'owner-01': [numberCard(0)], 'bot-02': [numberCard(1)], 'bot-03': [numberCard(2)] };
   const r2 = { 'bot-02': [numberCard(3)], 'bot-03': [numberCard(4)] };
   return [

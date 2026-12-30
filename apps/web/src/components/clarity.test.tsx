@@ -29,7 +29,7 @@ import { resultCardHeading } from '../game/ResultCard.js';
 import { HostPatterns } from '../host/HostPatterns.js';
 import { playbackAt, type PlayerView } from '../playback.js';
 import { numberCard, royaleFixture } from '../test/quickTestFixture.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 
 afterEach(cleanup);
 
@@ -42,7 +42,7 @@ const scored = (accountId: string, firstInRound: boolean) => ({
   points: 150,
   firstInRound,
 });
-const withEvents = (at: number, extra: QuickTestResult['events']): QuickTestResult => ({
+const withEvents = (at: number, extra: MatchView['events']): MatchView => ({
   ...result,
   events: [...result.events.slice(0, at), ...extra, ...result.events.slice(at)],
 });

@@ -22,14 +22,14 @@ import { Fragment, type ReactElement } from 'react';
 
 import { prizeName } from '../game/labels.js';
 import type { PlaybackView } from '../playback.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import './matchSide.css';
 
 export function PatternsPanel({
   result,
   view,
 }: {
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly view: PlaybackView;
 }): ReactElement | null {
   const keys = result.stagePlan[view.roundStage]?.activePatterns ?? [];
@@ -60,7 +60,7 @@ function PatternRow({
   toGo,
 }: {
   readonly prize: string;
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly view: PlaybackView;
   readonly toGo: boolean;
 }): ReactElement {

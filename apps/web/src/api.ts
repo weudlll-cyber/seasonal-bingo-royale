@@ -10,7 +10,7 @@
  * Spec:           docs/spec/15-implementation-plan.md WP-08
  */
 import { BASE_PATH } from './shell/http.js';
-import type { GameType, MarkingMode, MissedNumbers, QuickTestResult } from './types.js';
+import type { GameType, MarkingMode, MissedNumbers, MatchView } from './types.js';
 
 export interface StartQuickTestInput {
   readonly gameType: GameType;
@@ -25,7 +25,7 @@ export interface StartQuickTestInput {
   readonly drawIntervalMs?: number;
 }
 
-export async function startQuickTest(input: StartQuickTestInput): Promise<QuickTestResult> {
+export async function startQuickTest(input: StartQuickTestInput): Promise<MatchView> {
   const response = await fetch(`${BASE_PATH}dev/quicktest`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -35,5 +35,5 @@ export async function startQuickTest(input: StartQuickTestInput): Promise<QuickT
     const body: unknown = await response.json().catch(() => ({}));
     throw new Error(`Test a match failed: ${response.status.toString()} ${JSON.stringify(body)}`);
   }
-  return (await response.json()) as QuickTestResult;
+  return (await response.json()) as MatchView;
 }

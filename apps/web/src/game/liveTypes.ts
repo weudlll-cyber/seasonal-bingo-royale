@@ -12,7 +12,7 @@
  */
 import type { LiveHeld } from '@sbr/contracts';
 
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 
 // The pause between royale rounds (D14): a set time, or until the host starts the next round.
 export type RoundPause = { readonly kind: 'wait'; readonly ms: number } | { readonly kind: 'host' };
@@ -21,7 +21,7 @@ export interface MatchSummary {
   readonly id: string;
   readonly code: string;
   readonly title: string;
-  readonly gameType: QuickTestResult['gameType'];
+  readonly gameType: MatchView['gameType'];
   // Realtime or asynchronous (01 §11).
   readonly mode: 'realtime' | 'async';
   readonly status: 'lobby' | 'running' | 'finished' | 'aborted';
@@ -38,7 +38,7 @@ export interface MatchSummary {
   readonly testRound?: boolean;
   readonly settings: {
     readonly markingMode: 'auto' | 'manual';
-    readonly missedNumbers: QuickTestResult['missedNumbers'];
+    readonly missedNumbers: MatchView['missedNumbers'];
     readonly drawMode: 'auto' | 'host';
     readonly drawIntervalMs: number;
     readonly roundPause: RoundPause;

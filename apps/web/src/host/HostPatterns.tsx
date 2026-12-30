@@ -20,14 +20,14 @@ import type { ReactElement } from 'react';
 
 import { decidedAt, prizeName } from '../game/labels.js';
 import type { PlaybackView } from '../playback.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import './hostPatterns.css';
 
 export function HostPatterns({
   result,
   view,
 }: {
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly view: PlaybackView;
 }): ReactElement | null {
   const keys = result.stagePlan[view.roundStage]?.activePatterns ?? [];

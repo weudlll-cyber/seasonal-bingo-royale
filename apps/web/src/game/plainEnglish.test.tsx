@@ -24,7 +24,7 @@ import { HostConsole } from '../host/HostConsole.js';
 import { playbackAt } from '../playback.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { SessionProvider } from '../shell/session.js';
-import type { DomainEventLike, QuickTestResult } from '../types.js';
+import type { DomainEventLike, MatchView } from '../types.js';
 import { MatchScreen } from './MatchScreen.js';
 
 vi.mock('./socket.js', () => ({
@@ -74,7 +74,7 @@ const RAW = [...REASONS, ...EVENT_TYPES, ...BUILTIN_PRIZE_KEYS, 'classicSeasons'
 
 // The fixture's match plus every event that makes a line: all reasons, a shield save,
 // Season Complete, the jackpot, every prize and an abort.
-function everyLine(gameType: QuickTestResult['gameType']): QuickTestResult {
+function everyLine(gameType: MatchView['gameType']): MatchView {
   const base = royaleFixture();
   const extra: DomainEventLike[] = [
     {
@@ -111,7 +111,7 @@ function expectPlain(text: string): void {
   for (const raw of RAW) expect(text, `"${raw}" on screen`).not.toContain(raw);
 }
 
-function serveLive(view: QuickTestResult, youHost: boolean): void {
+function serveLive(view: MatchView, youHost: boolean): void {
   const match = {
     id: 'm',
     code: 'PLAIN1',
