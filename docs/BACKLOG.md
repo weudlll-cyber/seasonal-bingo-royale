@@ -342,7 +342,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
   (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
-- stale-comment (12 open): 01-20, 02-07, 02-15, 07-15, 08-14, 09-18, 09-19, 12-13, 13-11, 14-04, 14-12,
+- stale-comment (11 open): 01-20, 02-07, 02-15, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12,
   16-15.
   Fixed on `chore/night-1230` (part 4, e2e headers): 12-18 (the Depends-on and Used-by lines of the named acceptance files list the real imports; no `node:*`).
   Fixed on `chore/night-1230` (part 4, test kit): 15-04 (fakes.ts names `runUntil`; recovery.test.ts has no `randomUUID` spy (nothing calls it) and no `afterEach`; its comment says where the fixed id comes from; the second scheduler loop `runToFailure` stays: it must stop at the first failure, which `runUntil` does not do).
@@ -356,8 +356,8 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   header says the repository root; no kit version in testRoundsPreview; the "Host a match" in startMatch.spec is the
   lobby link's own text, kept); 15-12 (the four contracts-defaults headers are present tense and list their users);
   16-07 (the header of decide.ts says what the file holds; `roundInPlay` is the one "a round is being played" test of four
-  handlers); in part: 02-15 (the route header says `SBR_DEV`; the second clamp stays: not reached); 13-11 (c, d: the
-  full-length comment points to docs/concepts/fit-audit.md, the worker comment names TIMING; a, b not reached); 12-13
+  handlers); in part: 02-15 (the route header says `SBR_DEV`; the second clamp stays: not reached); 13-11 (all four: the
+  full-length comment points to docs/concepts/fit-audit.md, the worker comment names TIMING, preview.config says both specs, ownPorts lists its users); 12-13
   (the header says the field of ./combos; the shadowed parameter, the empty expect and the repeated cut check are spec
   logic, left for CI-proven work).
   Fixed on `chore/night-1226-docs`: 03-11 (the stale first comment above `periodsFor` is gone); 05-13 (the comment sits on
@@ -371,16 +371,11 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   facts); 17-11 (roundEnd.ts header names its conditions; poolExhausted helper); 17-16 (tickEffects.ts header true; one
   generic decay); 09-16 (the parameter of lateBehindServer and useArrivedAt is windowMs; landingMs is only the imported
   function).
-  Waiting for the owner: 01-20 (not reached: the finding drops two allowed origins (a config change), not only the comment);
-  04-08 (not reached: integration tests, run in CI only); 12-13 (not reached: e2e files cannot be run tonight); 12-18 (not
-  reached: e2e files cannot be run tonight); 13-11 (not reached: e2e files cannot be run tonight); 14-02 (not reached: e2e
-  files cannot be run tonight); 14-04 (not reached: ops/.env.dev.example is an env file template, not touched tonight);
-  14-12 (not reached: ops shell library, goes with the config/ops theme); 02-07 (not reached: many headers across the
-  server, a medium row outside tonight's time); 02-15 (not reached: not taken in this pass); 02-31 (not reached: kit version
-  pins in comments, the kit release owns them); 06-08 (not reached: not taken in this pass); 10-08 (not reached: not taken
-  in this pass); 15-04 (not reached: not taken in this pass); 15-12 (not reached: not taken in this pass); 16-07 (not
-  reached: decide.ts is also changed on dead-code and special-cases, taking it here would conflict at merge); 16-15 (not
-  reached: not taken in this pass).
+  Left: 01-20 (the finding drops two allowed origins (a configuration change), not only the comment); 12-13 (the shadowed
+  parameter, the empty expect and the repeated cut check are spec logic of the played match, CI only); 14-04 and 14-12 (ops:
+  `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (many headers across the server; each
+  list would be rewritten by hand: medium); 02-15 (the second clamp in dev/quicktest.ts: not reached); 16-15 (renaming
+  `QuickTestResult` touches the contracts, the web and the tests: medium, not reached).
   Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
   waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
 - test-weight (14 open): 03-20, 03-22, 06-01, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21, 17-09.
