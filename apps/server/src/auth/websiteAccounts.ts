@@ -12,7 +12,7 @@
  *                 steps as last seen, the website's "May test" for Bingo as last seen (`can_test`,
  *                 K139: kept as a flag, not as a role), the last sign-in. A suspended game account is refused. Never links by e-mail.
  * Depends on:     pg (types), @sbr/contracts (LIMITS), @seasonal/kit/server (mappedRoles,
- *                 WebsiteIdentity), ../db/pool
+ *                 WebsiteIdentity), ../db/pool, ./accounts (accountIdByName)
  * Used by:        ../http/routes/websiteSignIn
  * Spec:           docs/spec/07-integration-architecture.md §2.1, §2.3; docs/spec/04-database-design.md §3.1
  */
@@ -20,7 +20,8 @@ import { LIMITS } from '@sbr/contracts';
 import { mappedRoles, type WebsiteIdentity } from '@seasonal/kit/server';
 import type { PoolClient } from 'pg';
 
-import type { DbPool } from '../db/pool.js';
+import { withTransaction, type DbPool } from '../db/pool.js';
+import { accountIdByName } from './accounts.js';
 
 interface Linked {
   readonly account_id: string;
@@ -53,11 +54,7 @@ async function freeName(client: PoolClient, wanted: string, self: string | null)
   for (let n = 1; n < 1000; n += 1) {
     const suffix = n === 1 ? '' : String(n);
     const candidate = `${wanted.slice(0, LIMITS.displayName.max - suffix.length)}${suffix}`;
-    const taken = await client.query<{ id: string }>(
-      'SELECT id FROM sbr.accounts WHERE display_name_key = $1',
-      [candidate],
-    );
-    const holder = taken.rows[0]?.id;
+    const holder = await accountIdByName(client, candidate);
     if (holder === undefined || holder === self) return candidate;
   }
   throw new Error('no free display name');
@@ -126,14 +123,10 @@ export async function websiteAccount(
   issuer: string,
   who: WebsiteIdentity,
 ): Promise<string | null> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction(pool, async (client) => {
     const provider = await providerId(client, issuer);
-    if (provider === null || (await deletedOnWebsite(client, issuer, who.subject))) {
-      await client.query('ROLLBACK');
-      return null;
-    }
+    // A refusal comes before any write.
+    if (provider === null || (await deletedOnWebsite(client, issuer, who.subject))) return null;
     const found = await client.query<Linked>(
       `SELECT e.account_id, a.status, e.last_claims FROM sbr.external_identities e
          JOIN sbr.accounts a ON a.id = e.account_id
@@ -141,18 +134,9 @@ export async function websiteAccount(
       [provider, who.subject],
     );
     const before = found.rows[0] ?? null;
-    if (before !== null && before.status !== 'active') {
-      await client.query('ROLLBACK');
-      return null;
-    }
+    if (before !== null && before.status !== 'active') return null;
     const id = before?.account_id ?? (await createLinked(client, provider, who));
     await follow(client, id, who, before);
-    await client.query('COMMIT');
     return id;
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }

@@ -11,7 +11,7 @@
  * Spec:           docs/spec/12-testing-strategy.md §3 invariant 16; docs/spec/01-game-design.md §5
  */
 import { drawSequence, type DomainEvent } from '@sbr/domain';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { fakeEngine } from './fakes.js';
@@ -71,7 +71,7 @@ async function play(steps: readonly Step[]) {
 describe('draw control invariant 16', () => {
   it('draws the committed sequence whatever the switches', async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(stepArb, { minLength: 5, maxLength: 30 }), async (steps) => {
+      fc.property(fc.array(stepArb, { minLength: 5, maxLength: 30 }), async (steps) => {
         const rounds = await play(steps);
         for (const round of rounds) {
           expect(round.sequence).toEqual(round.seeded);

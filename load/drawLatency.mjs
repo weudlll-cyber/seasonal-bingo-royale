@@ -17,7 +17,7 @@
 import { inBatches } from '@seasonal/kit/testing';
 
 import './testDefaults.mjs';
-import { BASE, signIn, WRITES_FROM } from './common.mjs';
+import { loadId, removeLoadAccounts, runMain, signIn } from './common.mjs';
 import { runDrawCheck } from './drawRun.mjs';
 
 const PLAYERS = Number(process.argv[2] ?? 200);
@@ -26,7 +26,6 @@ const TAP_EVERY = Number(process.argv[4] ?? 1);
 const MINUTES = Number(process.argv[5] ?? 12);
 
 async function main() {
-  const loadId = (i) => `load-${String(i + 1).padStart(3, '0')}`;
   const host = await signIn('host');
   const players = await inBatches(
     Array.from({ length: PLAYERS }, (_v, i) => loadId(i)),
@@ -50,17 +49,8 @@ async function main() {
     });
     console.log(JSON.stringify(result, null, 2));
   } finally {
-    const removed = await (
-      await fetch(`${BASE}/api/v1/dev/load-accounts`, { method: 'DELETE', headers: WRITES_FROM })
-    ).json();
-    console.log(`load accounts removed: ${String(removed.deleted)}`);
+    console.log(`load accounts removed: ${String(await removeLoadAccounts())}`);
   }
 }
 
-main().then(
-  () => process.exit(0),
-  (e) => {
-    console.error(e);
-    process.exit(1);
-  },
-);
+runMain(main);

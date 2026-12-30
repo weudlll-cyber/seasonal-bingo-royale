@@ -17,7 +17,7 @@
  *                 ../realtime/liveSteps
  * Spec:           docs/spec/06-realtime-architecture.md §4, §8; docs/spec/02-software-architecture.md §5
  */
-import { landingOf, type LoadedMatch, type StoredEvent } from '@sbr/application';
+import { landingOf, markKey, type LoadedMatch, type StoredEvent } from '@sbr/application';
 import type { RoundRecap, Step } from '@sbr/contracts';
 
 import type { DbPool } from '../db/pool.js';
@@ -166,12 +166,12 @@ export class LiveViews {
 
 // The marks of a round the players tapped themselves (the round recap's fastest tapper).
 async function manualTaps(pool: DbPool, matchId: string, roundIndex: number): Promise<string[]> {
-  const r = await pool.query<{ key: string }>(
-    `SELECT player_id || ':' || card_index || ':' || cell AS key FROM sbr.marks
+  const r = await pool.query<{ player_id: string; card_index: number; cell: number }>(
+    `SELECT player_id, card_index, cell FROM sbr.marks
       WHERE match_id = $1 AND round_index = $2 AND source = 'manual'`,
     [matchId, roundIndex],
   );
-  return r.rows.map((row) => row.key);
+  return r.rows.map((row) => markKey(row.player_id, row.card_index, row.cell));
 }
 
 // The server's one LiveViews: the log from the match store, names and taps from the database.

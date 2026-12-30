@@ -11,7 +11,7 @@
  *                 independent. A player's frames hold no other card, draw order or seed, no
  *                 watched cards (D24, 03 §11); the spectator's do. Fetches rotate over 4 sessions
  *                 (03 §13).
- * Depends on:     vitest, @sbr/application, @sbr/contracts, ./socketKit, ./session, ./harness
+ * Depends on:     vitest, @sbr/application, @sbr/contracts, ./socketKit, ./session, ./harness, ./playToEnd
  * Spec:           docs/spec/06-realtime-architecture.md §4, §8; docs/spec/01-game-design.md §9, §13
  */
 import { waitingForHost, type MatchEngine } from '@sbr/application';
@@ -28,6 +28,7 @@ import type { Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
+import { drawOnce } from './playToEnd.js';
 import { signIn, type Client } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
@@ -151,9 +152,7 @@ async function nextStep(engine: MatchEngine, id: string): Promise<boolean> {
     await engine.startNextRound(id);
     return true;
   }
-  await engine.handle({ matchId: id, kind: 'draw', dueAt: Date.now() });
-  const drawIndex = ((await engine.runner.current(id)).state.currentRound?.draws.length ?? 0) - 1;
-  await engine.handle({ matchId: id, kind: 'close_speed_window', dueAt: Date.now(), drawIndex });
+  await drawOnce(engine, id);
   return true;
 }
 

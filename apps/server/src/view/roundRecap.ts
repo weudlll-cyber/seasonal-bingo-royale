@@ -11,10 +11,11 @@
  *                 each player's own taps (`manualTaps` from sbr.marks; bots and auto-marks are not
  *                 taps). Empty items are left out. Pure: same events, same recap, also after a
  *                 restart. Fun only: nothing here changes a score.
- * Depends on:     @sbr/contracts (types), @sbr/domain
+ * Depends on:     @sbr/application (markKey), @sbr/contracts (types), @sbr/domain
  * Used by:        ./liveViews, ../dev/quicktest
  * Spec:           docs/spec/01-game-design.md §7 (D20); docs/spec/05-api-design.md §2.3a
  */
+import { markKey } from '@sbr/application';
 import type { RecapScorer, RoundRecap } from '@sbr/contracts';
 import {
   byTieBreak,
@@ -42,7 +43,7 @@ interface RecapInput {
   // How long after a draw its ball landed and its window opened (01 §6); 0 where nothing
   // animates (Test a match).
   readonly landingMs?: number;
-  // The player's own taps in the round, as `${playerId}:${cardIndex}:${cell}`.
+  // The player's own taps in the round, by `markKey(playerId, cardIndex, cell)`.
   readonly manualTaps?: ReadonlySet<string>;
 }
 
@@ -198,8 +199,8 @@ function noteInRound(facts: RoundFacts, event: DomainEvent, at: number | undefin
 // (a tap before the landing counts as one at it, 01 §6).
 function noteTap(facts: RoundFacts, { event, at }: TimedEvent, input: RecapInput): void {
   if (event.type !== 'cellMarked' || at === undefined) return;
-  const key = `${event.accountId}:${String(event.cardIndex)}:${String(event.cellIndex)}`;
-  if (input.manualTaps?.has(key) !== true) return;
+  if (input.manualTaps?.has(markKey(event.accountId, event.cardIndex, event.cellIndex)) !== true)
+    return;
   const drawnAt = drawTimeOf(facts, event);
   if (drawnAt === null || at < drawnAt) return;
   const ms = Math.max(0, at - drawnAt - (input.landingMs ?? 0));

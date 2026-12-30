@@ -12,7 +12,7 @@
  * Spec:           docs/spec/12-testing-strategy.md §3 invariants 4, 12
  */
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import { simulateMatch, type DomainEvent } from '../index.js';
 import { numRuns, playerCountArb, seedArb, matchIdArb } from '../../test/arbitraries.js';
@@ -57,8 +57,8 @@ function keepEverything() {
 const FULL_MATCH_BUDGET = { timeout: 30_000 };
 
 describe('match lifecycle invariant 4 (score = sum of scoring events)', FULL_MATCH_BUDGET, () => {
-  it('gives every player exactly the points of their events', () => {
-    fc.assert(
+  it('gives every player exactly the points of their events', async () => {
+    await fc.assert(
       fc.property(
         seedArb,
         matchIdArb(),
@@ -85,8 +85,8 @@ describe('match lifecycle invariant 4 (score = sum of scoring events)', FULL_MAT
 });
 
 describe('match lifecycle invariant 4 (replay = live)', FULL_MATCH_BUDGET, () => {
-  it('replay of a full royale match equals the live final placement', () => {
-    fc.assert(
+  it('replay of a full royale match equals the live final placement', async () => {
+    await fc.assert(
       fc.property(seedArb, matchIdArb(), playerCountArb, (seed, matchId, count) => {
         const r = simulateMatch({
           matchId,
@@ -102,8 +102,8 @@ describe('match lifecycle invariant 4 (replay = live)', FULL_MATCH_BUDGET, () =>
     );
   });
 
-  it('replay of a classic match equals the live final placement', () => {
-    fc.assert(
+  it('replay of a classic match equals the live final placement', async () => {
+    await fc.assert(
       fc.property(
         seedArb,
         matchIdArb(),
@@ -127,8 +127,8 @@ describe('match lifecycle invariant 4 (replay = live)', FULL_MATCH_BUDGET, () =>
 });
 
 describe('classic invariant 12', FULL_MATCH_BUDGET, () => {
-  it('every ticked prize is awarded, also when the pool runs out', () => {
-    fc.assert(
+  it('every ticked prize is awarded, also when the pool runs out', async () => {
+    await fc.assert(
       fc.property(
         seedArb,
         matchIdArb(),

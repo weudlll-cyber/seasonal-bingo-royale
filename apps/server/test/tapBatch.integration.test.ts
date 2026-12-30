@@ -11,7 +11,8 @@
  *                 batches: every accepted tap is one `cellMarked` event and one manual `marks`
  *                 row whose speed bonus is the one the event scored, no tap is stored twice,
  *                 every refused one not at all, and the log has no gap. The match ends aborted.
- * Depends on:     vitest, pg, @sbr/application, ../src/match/pgMatchStore, ./harness, ./session
+ * Depends on:     vitest, pg, @sbr/application, ../src/match/pgMatchStore, ./harness, ./session,
+ *                 ./playToEnd
  * Spec:           docs/spec/12-testing-strategy.md §5; docs/spec/04-database-design.md §3.3;
  *                 docs/spec/06-realtime-architecture.md §4.1
  */
@@ -21,7 +22,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { VersionConflict } from '../src/match/pgMatchStore.js';
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-import { signIn, type Client } from './session.js';
+import { drawOnce } from './playToEnd.js';
+import { classicBody, signIn, type Client } from './session.js';
 
 let h: Harness;
 let engine: MatchEngine;
@@ -32,14 +34,7 @@ beforeAll(async () => {
   h = await startHarness();
   engine = h.built.match.engine;
   const host = await signIn(h.built.fastify, 'host');
-  const created = await host.post('/api/v1/matches', {
-    title: 'Tap batches',
-    gameType: 'classic',
-    prizes: ['fullCard'],
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 12,
-  });
+  const created = await host.post('/api/v1/matches', classicBody('Tap batches', 12));
   const { code } = created.json<{ code: string; id: string }>();
   id = created.json<{ id: string }>().id;
   for (const as of ['player-1', 'player-2', 'player-3'] as const) {
@@ -57,13 +52,6 @@ afterAll(async () => {
   await stopHarness(h);
 }, SUITE_TIMEOUT_MS);
 
-// One draw and its window close, as the scheduler runs them.
-async function draw(): Promise<void> {
-  await engine.handle({ matchId: id, kind: 'draw', dueAt: Date.now() });
-  const drawIndex = ((await engine.runner.current(id)).state.currentRound?.draws.length ?? 0) - 1;
-  await engine.handle({ matchId: id, kind: 'close_speed_window', dueAt: Date.now(), drawIndex });
-}
-
 // The player's cells holding a drawn number that are still open.
 async function openDrawnCells(accountId: string): Promise<number[]> {
   const round = (await engine.runner.current(id)).state.currentRound;
@@ -78,7 +66,7 @@ async function openDrawnCells(accountId: string): Promise<number[]> {
 async function drawUntilOpen(accountId: string): Promise<number[]> {
   let cells: number[] = [];
   for (let i = 0; i < 40 && cells.length === 0; i += 1) {
-    await draw();
+    await drawOnce(engine, id);
     cells = await openDrawnCells(accountId);
   }
   return cells;
@@ -198,7 +186,7 @@ async function raceRounds(rounds: number) {
       players.map(async (p) => ({ p, cells: await openDrawnCells(p.accountId) })),
     );
     await Promise.all([
-      draw(),
+      drawOnce(engine, id),
       ...taps.flatMap(({ p, cells }) =>
         cells.map(async (cell) => {
           const ok = await engine.mark(id, p.accountId, 0, cell);

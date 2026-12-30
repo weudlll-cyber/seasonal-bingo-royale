@@ -11,37 +11,36 @@
  * Depends on:     @playwright/test, ./devStack, ./realGame, ./screens
  * Spec:           docs/concepts/admin-area.md §4 (Players and accounts), §9 piece 8
  */
-import { expect, request, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
-import { CLIENT_URL } from './devStack.js';
-import { closeContexts, post, signIn } from './realGame.js';
+import {
+  closeContexts,
+  deleteTestPlayer,
+  post,
+  registerTestPlayer,
+  signIn,
+  TEST_PASSWORD,
+  testEmail,
+} from './realGame.js';
 import { SHOTS_DIR } from './screens.js';
-import { FROM_THIS_SITE } from './fromThisSite.js';
 
 test.afterEach(async ({ browser }) => {
   await closeContexts(browser);
 });
-
-const PASSWORD = 'correct horse battery staple';
 
 test('an admin finds an account, makes it an Organizer, locks and unlocks it', async ({
   browser,
 }, info) => {
   const shots = info.project.name === 'chromium';
   const name = `acct${String(Date.now() % 1_000_000)}`;
-  const email = `${name}@example.com`;
-  const player = await request.newContext({
-    baseURL: CLIENT_URL,
-    extraHTTPHeaders: FROM_THIS_SITE,
-  });
-  const registered = await player.post('/api/v1/auth/register', {
-    data: { email, displayName: name, password: PASSWORD },
-  });
-  expect(registered.status()).toBe(201);
+  const player = await registerTestPlayer(name);
   const admin = await (await browser.newContext()).newPage();
   await signIn(admin, 'admin');
-  const login = () => player.post('/api/v1/auth/login', { data: { email, password: PASSWORD } });
+  const login = () =>
+    player.post('/api/v1/auth/login', {
+      data: { email: testEmail(name), password: TEST_PASSWORD },
+    });
   try {
     await admin.goto('/#/admin/accounts');
     await admin.getByTestId('accounts-search').fill(name);
@@ -65,12 +64,6 @@ test('an admin finds an account, makes it an Organizer, locks and unlocks it', a
     const id = found.accounts[0]?.id;
     if (id !== undefined) await post(admin, `/api/v1/admin/accounts/${id}/lock`, { locked: false });
     expect((await login()).status()).toBe(200);
-    const session = (await (await player.get('/api/v1/session')).json()) as { csrfToken: string };
-    const gone = await player.delete('/api/v1/me', {
-      headers: { 'x-csrf-token': session.csrfToken },
-      data: { password: PASSWORD },
-    });
-    expect(gone.status(), 'test account deleted').toBe(204);
-    await player.dispose();
+    await deleteTestPlayer(player, name);
   }
 });

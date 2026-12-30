@@ -299,9 +299,9 @@ Built (admin-area §9 piece 5): the `leaderboard.*` rows are the admin area's **
 
 ### UI package
 
-| id     | file:line                   | current value + unit                                                              | what changing it does | who may change it | min | max | min/max reason | warning | applies |
-| ------ | --------------------------- | --------------------------------------------------------------------------------- | --------------------- | ----------------- | --- | --- | -------------- | ------- | ------- |
-| (none) | packages/ui/src/index.ts:14 | only `PACKAGE_NAME = '@sbr/ui'` (shell package, no behaviour or timing constants) | –                     | –                 | –   | –   | –              | –       | –       |
+| id     | file:line       | current value + unit                                              | what changing it does | who may change it | min | max | min/max reason | warning | applies |
+| ------ | --------------- | ----------------------------------------------------------------- | --------------------- | ----------------- | --- | --- | -------------- | ------- | ------- |
+| (none) | packages/ui/src | CSS only (tokens, base, motion), no behaviour or timing constants | –                     | –                 | –   | –   | –              | –       | –       |
 
 ## B. Game engine
 

@@ -11,7 +11,7 @@
  *                 log rejects changes; a stale writer is refused; marks over 90 days old are
  *                 purged; the next round's start time survives a restart in the pause; a timed
  *                 start fires on a server started after it was set.
- * Depends on:     ./harness, ./session, @sbr/domain, ../src/match/*, ../src/index
+ * Depends on:     ./harness, ./session, ./playToEnd, @sbr/domain, ../src/match/*, ../src/index
  * Spec:           docs/spec/02-software-architecture.md §5.2–§5.4; docs/spec/04-database-design.md §3.3
  */
 import { createInitialMatchState, evolve, type DomainEvent } from '@sbr/domain';
@@ -21,6 +21,7 @@ import type { App } from '../src/index.js';
 import { VersionConflict } from '../src/match/pgMatchStore.js';
 import { purgeOldMarks } from '../src/match/retention.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { drawOnce } from './playToEnd.js';
 import { signIn, type Client } from './session.js';
 
 let harness: Harness;
@@ -169,9 +170,7 @@ async function playRoundToEnd(app: App, id: string): Promise<void> {
   for (let i = 0; i < 80; i += 1) {
     const round = (await engine.runner.current(id)).state.currentRound;
     if (round === null || round.ended) return;
-    await engine.handle({ matchId: id, kind: 'draw', dueAt: Date.now() });
-    const drawIndex = ((await engine.runner.current(id)).state.currentRound?.draws.length ?? 0) - 1;
-    await engine.handle({ matchId: id, kind: 'close_speed_window', dueAt: Date.now(), drawIndex });
+    await drawOnce(engine, id);
   }
 }
 

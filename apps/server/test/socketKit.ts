@@ -15,7 +15,7 @@
 import { io as connect, type Socket } from 'socket.io-client';
 
 import { startHarness, stopHarness, type Harness } from './harness.js';
-import { signIn, type Client } from './session.js';
+import { classicBody, signIn, type Client } from './session.js';
 
 interface IntentAnswer {
   readonly ok: boolean;
@@ -78,14 +78,7 @@ export async function startSocketKit(overrides: Record<string, string> = {}): Pr
       s.emitWithAck('intent', { t, seq: at, data }) as Promise<IntentAnswer>,
     nextSeq,
     createMatch: async (drawMode) => {
-      const r = await host.post('/api/v1/matches', {
-        title: 'ws',
-        gameType: 'classic',
-        prizes: ['fullCard'],
-        drawMode,
-        missedNumbers: { kind: 'noAutoMark' },
-        maxPlayers: 10,
-      });
+      const r = await host.post('/api/v1/matches', classicBody('ws', 10, { drawMode }));
       return r.json<{ code: string }>().code;
     },
     close: async () => {

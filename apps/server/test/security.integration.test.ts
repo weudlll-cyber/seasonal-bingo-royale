@@ -30,7 +30,7 @@ import {
   stopOpenMatches,
   SUITE_TIMEOUT_MS,
 } from './harness.js';
-import { signIn } from './session.js';
+import { cookieOf, signIn } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
@@ -108,7 +108,7 @@ describe('sockets of an ended session (S4)', () => {
       payload: { email, displayName: 'gone1', password: PASSWORD },
       remoteAddress: '10.9.0.3',
     });
-    const cookie = `sbr_session=${r.cookies.find((c) => c.name === 'sbr_session')?.value ?? ''}`;
+    const cookie = cookieOf(r) ?? '';
     const csrf = (
       await inject({ method: 'GET', url: '/api/v1/session', headers: { cookie } })
     ).json<{ csrfToken: string }>().csrfToken;
@@ -221,7 +221,7 @@ describe('what anonymous viewers see (S10)', () => {
       payload: { email, password: PASSWORD },
       remoteAddress: '10.9.0.5',
     });
-    const cookie = `sbr_session=${login.cookies.find((c) => c.name === 'sbr_session')?.value ?? ''}`;
+    const cookie = cookieOf(login) ?? '';
     const csrf = (
       await inject({ method: 'GET', url: '/api/v1/session', headers: { cookie } })
     ).json<{ csrfToken: string }>().csrfToken;

@@ -26,13 +26,16 @@ export function figureOf(code: string | null, seed: string): string {
   return code !== null && parseFigure(code) !== undefined ? code : figureCode(randomFigure(seed));
 }
 
+// The website subject of the account aliased `a` (its first linked identity); no row, no value.
+const WEBSITE_SUBJECT = `(SELECT i.subject FROM sbr.external_identities i WHERE i.account_id = a.id
+                          ORDER BY i.linked_at LIMIT 1)`;
+
 // Two columns for the account aliased `a`: `figure`, the code of its newest entry that has one,
 // and `figure_seed`, its random figure's seed (the website subject, else the account id).
 export const ACCOUNT_FIGURE_COLUMNS = `
   (SELECT f.figure FROM sbr.match_entries f WHERE f.account_id = a.id AND f.figure IS NOT NULL
     ORDER BY f.joined_at DESC LIMIT 1) AS figure,
-  COALESCE((SELECT i.subject FROM sbr.external_identities i WHERE i.account_id = a.id
-             ORDER BY i.linked_at LIMIT 1), a.id::text) AS figure_seed`;
+  COALESCE(${WEBSITE_SUBJECT}, a.id::text) AS figure_seed`;
 
 // Every player's figure code in one match, keyed by player id (deleted accounts left out).
 export async function playerFigures(
@@ -40,11 +43,9 @@ export async function playerFigures(
   matchId: string,
 ): Promise<Record<string, string>> {
   const r = await pool.query<{ player_id: string; figure: string | null; seed: string }>(
-    `SELECT e.player_id, e.figure, COALESCE(x.subject, a.id::text, e.player_id) AS seed
+    `SELECT e.player_id, e.figure, COALESCE(${WEBSITE_SUBJECT}, a.id::text, e.player_id) AS seed
        FROM sbr.match_entries e
        LEFT JOIN sbr.accounts a ON a.id = e.account_id
-       LEFT JOIN LATERAL (SELECT i.subject FROM sbr.external_identities i
-                           WHERE i.account_id = a.id ORDER BY i.linked_at LIMIT 1) x ON true
       WHERE e.match_id = $1 AND (a.id IS NOT NULL OR e.is_bot)`,
     [matchId],
   );

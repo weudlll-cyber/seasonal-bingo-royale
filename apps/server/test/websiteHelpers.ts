@@ -7,14 +7,12 @@
  *                 the trusted proxy, a proxy secret), the identity headers of a visitor (with
  *                 may-host, steps and the figure's code),
  *                 the proxy's request for GET <base>auth/website (peer, `next` and the proxy
- *                 secret adjustable), the session cookie of a response and GET /session.
- * Depends on:     fastify (types), ../src/index (types)
+ *                 secret adjustable), the session cookie of a response (./session cookieOf) and GET /session.
+ * Depends on:     fastify (types), ../src/index (types), ./session
  * Used by:        ./websiteLogin.integration.test, ./websiteRules.integration.test,
  *                 ./playerFigures.integration.test (and others in website mode)
  * Spec:           docs/spec/07-integration-architecture.md §2.3
  */
-import type { LightMyRequestResponse } from 'fastify';
-
 import type { App } from '../src/index.js';
 
 export const BASE = '/games/bingo/';
@@ -74,10 +72,7 @@ export function signInAs(app: App, v: Visitor, via: Via = {}) {
   });
 }
 
-export const cookieOf = (r: LightMyRequestResponse): string | null => {
-  const c = r.cookies.find((x) => x.name.endsWith('sbr_session'));
-  return c === undefined ? null : `${c.name}=${c.value}`;
-};
+export { cookieOf } from './session.js';
 
 export interface SessionView {
   readonly signedIn: boolean;
