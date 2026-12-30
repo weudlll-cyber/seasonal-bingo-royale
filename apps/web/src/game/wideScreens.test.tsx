@@ -23,12 +23,6 @@ import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { MatchScreen } from './MatchScreen.js';
 
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 // What each render told the kit's fit (its signature), the fit itself left as it is.
 const fitted = vi.hoisted(() => [] as string[]);
 vi.mock('@seasonal/kit/react', async (original) => {

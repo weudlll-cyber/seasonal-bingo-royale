@@ -27,12 +27,6 @@ import { SessionProvider } from '../shell/session.js';
 import type { DomainEventLike, MatchView } from '../types.js';
 import { MatchScreen } from './MatchScreen.js';
 
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

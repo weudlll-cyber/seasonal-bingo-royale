@@ -26,12 +26,6 @@ import { createBody, INITIAL } from './createForm.js';
 import { HostConsole } from './HostConsole.js';
 import { startTimeProblem } from './TimingFields.js';
 
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

@@ -19,7 +19,7 @@
  * Spec:           docs/concepts/fit-audit.md §7; WCAG 2.1.1
  */
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { DrawTicker } from './DrawTicker.js';
 import { OwnerStatusPanel } from './OwnerStatusPanel.js';
@@ -30,8 +30,6 @@ import { Standings } from './Standings.js';
 import { playbackAt } from '../playback.js';
 import { royaleFixture, SEASON_EFFECTS } from '../test/quickTestFixture.js';
 import { boxesRest, boxesScroll } from '../test/scrollingBoxes.js';
-
-vi.mock('../game/socket.js', () => ({ intent: () => Promise.resolve({ ok: true }) }));
 
 beforeEach(boxesScroll);
 afterEach(() => {

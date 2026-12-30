@@ -25,12 +25,6 @@ import { MaintenanceContext, type MaintenanceState } from '../shell/useMaintenan
 import { botLimits, createTestMatch, INITIAL_TEST_MATCH, testMatchBody } from './testMatchSetup.js';
 import { TestMatchSection } from './TestMatch.js';
 
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

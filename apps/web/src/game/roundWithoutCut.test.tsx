@@ -21,12 +21,6 @@ import { numberCard, royaleFixture } from '../test/quickTestFixture.js';
 import type { MatchView } from '../types.js';
 import { MatchScreen } from './MatchScreen.js';
 
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

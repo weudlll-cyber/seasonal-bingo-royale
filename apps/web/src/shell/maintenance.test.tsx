@@ -18,12 +18,6 @@ import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from './AppShell.js';
 import { SessionProvider } from './session.js';
 
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

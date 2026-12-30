@@ -26,12 +26,6 @@ import { HostConsole } from './HostConsole.js';
 import { initialValues, startBody } from './startForm.js';
 import { StartMatch } from './StartMatch.js';
 
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

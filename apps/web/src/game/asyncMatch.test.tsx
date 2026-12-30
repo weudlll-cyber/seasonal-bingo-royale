@@ -29,12 +29,6 @@ import { rulesLine } from './labels.js';
 import { MatchScreen } from './MatchScreen.js';
 import type { MatchSummary } from './useLiveMatch.js';
 
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

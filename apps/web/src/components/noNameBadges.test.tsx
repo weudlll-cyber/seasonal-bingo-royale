@@ -25,12 +25,6 @@ import { royaleFixture } from '../test/quickTestFixture.js';
 import { RankRow } from './RankRow.js';
 import { StepsByName } from './StepBadges.js';
 
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

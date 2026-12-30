@@ -18,12 +18,6 @@ import { App } from '../App.js';
 import { parseRoute } from '../shell/router.js';
 import { SessionProvider } from '../shell/session.js';
 
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 beforeEach(() => {
   const session = { signedIn: false, account: null, permissions: [], csrfToken: 'x' };
   vi.stubGlobal(

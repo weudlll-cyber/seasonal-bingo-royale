@@ -37,8 +37,6 @@ vi.mock('@seasonal/kit/react', async (original) => {
     },
   };
 });
-vi.mock('./socket.js', () => ({ intent: () => Promise.resolve({ ok: true }) }));
-
 const css = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 afterEach(() => {
