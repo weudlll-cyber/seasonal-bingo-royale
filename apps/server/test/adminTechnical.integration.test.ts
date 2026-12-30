@@ -89,7 +89,7 @@ describe('the Technical section (admin-area §8 (c), (f))', () => {
   });
 });
 
-describe('the History’s undo of a technical version (finding 1, 2026-12-25)', () => {
+describe('the History’s undo of a technical version', () => {
   it('follows the rule of saving it: technical.edit and a recent second step', async () => {
     expect((await owner.post(PATH, { values: { loginIp: 12 } })).statusCode).toBe(200);
     const last = await h.pool.query<{ id: string }>(

@@ -5,7 +5,7 @@
  *
  * Responsibility: the engine's ports without a database: the store folds its events with
  *                 the domain's evolve and checks the expected seq; the scheduler keeps due
- *                 actions and `runDue` executes them in due order while advancing the clock,
+ *                 actions and `runUntil` executes them in due order while advancing the clock,
  *                 as PgScheduler does; `fakeEngine` wires an engine to them, with a
  *                 maintenance switch (`maintenance.on`, D22) and what each batch of taps told the
  *                 metrics (`tapBatches`, 12 §5). Test support only.

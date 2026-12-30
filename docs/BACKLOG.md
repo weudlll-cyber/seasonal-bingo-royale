@@ -48,6 +48,55 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   around it.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
+- Played match 52636262492 on PR #150 (kit v0.68.0, head 2584dc4), owner check of 2026-12-30: 58 findings count as NEW
+  against the copy of 2026-12-28 07:05. Their pictures (each opened at full size) and a list with selector, screen, size,
+  mode and game-screen column are in `C:\Users\weudl\sbr-review\played-0.68.0-new\` (outside the repository). 37 are on
+  another page (26 result, 11 pause); 21 are on the game screen (the arena during play, phases qualification, elimination,
+  final): the standings list's scrollbar at 24 and 32 px text (6) and a standings link 24 px high in the viewer's own row or
+  a watcher's row (15, 1024x600 to 1366x768). Owner decision of 2026-12-30: #150 is merged (merge commit 19a7c58, v0.68.0 adopted on master). They are not
+  from the re-pin: the kit's diff from the previous pin d1d590c to the tag is docs only (DELIVERY.md, TAGS.md). The link
+  rows are kit probe `denseEnough` (kit `src/testing/probeTargets.ts:34-49`): a 24 px dense-list link passes only 4 px
+  clear of every control seen at the same time, and the held own row stands flush against the row it hides (the pictures);
+  the old copy has the same finding (2 in phase final at 1280x630 as player), so the count moves with the draw. Not
+  isolated: the standings scrollbar at 24 and 32 px (Standings.tsx:87-93, the kit's ScrollBox).
+- The result list's selector changed from `div.sk-scroll-box.final-list` to `div.sk-result-places.sk-scroll-box` (23 NEW
+  rows, 24 old ones; the host at 1920x1080 is gone): the game's own commit 83cb6b2 (2026-12-28 11:38, after the copy
+  was taken) made FinalPlacement the kit's `ResultFrame` (kit `src/react/ResultFrame.tsx:131`). Not a kit rename.
+- Sweep run 52653966593 (fd7a950) failed once, re-run 52658093232 passed: "standalone-interlude-player 1920x950 32px
+  light: small control [standing-dev-host] a "dev-host" {row 15} 125x39" (`e2e/acceptance/fitAudit.spec.ts:493`). Same rule as
+  above (kit `probeTargets.ts` `denseEnough`, the dev-host row held in the interlude's list `InterludeCards.tsx:78,99`).
+  Not proven: the run kept no picture of it and it did not recur.
+- Browsers run 52665109656 (d4895c0) failed once on webkit-mobile, re-run 52669008198 passed: `e2e/hostNav.spec.ts:130`, the
+  arena was not there within the default 5 s after the same window signed in as player-1 and went to the match; the trace
+  shows the arena 5.3 s after the navigation (third `/state` fetch 5.2 s after the first two), and the same spec waits 20 s
+  after the same step at lines 55, 60 and 72. The line now waits 20 s too. Why the first view took 5 s on mobile WebKit
+  (the socket's upgrade ran 10.8 s) is not found in the trace.
+- The 58 NEW findings of that match against master's nightly Played match (run 52671475313, 2026-12-30, head 47a1f47, the
+  merge of #149; master has none of 83cb6b2 and the later web commits of #150 and an older kit pin, so the difference holds
+  those too; list `NEW-vs-master.txt` beside the pictures): 104 NEW, 936 GONE, 96 STAYED over game screen / pause / other
+  page (NEW 42 / 19 / 43, GONE 844 / 41 / 51, STAYED 38 / 20 / 38). Master's run holds 1032 findings, #150's 200.
+- The 6 standings scrollbars (NEW findings 13, 28, 29, 54, 55, 57), looked at on Bingo's own preview stand from 2584dc4 (read
+  only; database `sbr_preview_2584`, matches aborted), each at its window, text size (the browser's own font setting, as
+  the played match sets it) and phase, with the list in view (`<n>-standings-in-view.png`): none shows a scrollbar on the
+  list. At 24 and 32 px text, and at 360x800 at 16 px, the screen is the kit's phone view and the list is no scroll box
+  there (kit `css/scroll-box.css:176-185`: `overflow: visible !important` for a list in `.sk-docked-main`); the page's
+  own scrollbar is at the window's edge. The probe reads `overflow-y: auto` on the list (kit `playProbe.ts:38-51`), so the
+  list was a scroll box at that moment of the played match (draw 3 in picture 28), a state I could not bring about
+  on the stand (per-frame polling from navigation on, three windows). Cause not proven; the rule that decides is the
+  kit's, `Standings.tsx:87-93` only names the list.
+- The own-row link findings (15) and the Sweep failure 52653966593: kit `probeTargets.ts:34-49` `denseEnough` judges the
+  held own row's link against `seenBox` of the row it hides (`probeBase.ts:230-233`: the box met with its scrolling and
+  clipping ancestors, nothing drawn over it is taken away), so the two boxes overlap and the 4 px rule fails; the covered
+  row is not judged itself (`partlySeen`, `probeTargets.ts:70-80`). The covered row's visible part is still a live target:
+  at 1279x663 24 px, own row top 482.0, a hit-test gives the covered row 1.0 px above the edge and the own row 0.25 px
+  above it and below, a sliver of 3.7 px of the covered link is hit as the covered row. One kit finding is drafted, not
+  sent (`KIT-finding-draft.txt` beside the pictures; pictures p0-14 and p3-58). It goes to the kit through the main planner
+  (the held own row judged against the row it covers); Bingo changes nothing for it and works nothing around it.
+- The 3 standings scrollbars that are NEW against master (of the six looked at above) are not reproduced; the nightly
+  master run shows whether they recur (owner decision of 2026-12-30).
+- Open, for the next round (owner decision of 2026-12-30): the pause screen at 1024x600 as player: the left column is too long,
+  the page scrolls and text is cut at the foot (picture `m101_pause_player_1024x600-1-5_scrollbar_the-page-has-a-scrollbar_3.jpg`
+  in `sbr-review\played-0.68.0-new`, "the page has a scrollbar").
 
 ### Findings of the audit of 2026-12-23 (open ones)
 
@@ -62,9 +111,7 @@ ledger and the readers' notes beside it). Fixed by `fix/audit-1225-small`: 09-11
 03-25, 01-21 (a and b), 04-09; 14-06 in part (the installer names `ops\kit\pull-backups.ps1`; `ops/pull-backups.sh` stays,
 docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed since are named under their theme):
 
-- copies-of-code (40 open): 01-01, 01-03, 01-05, 03-06, 03-23, 04-02, 04-05, 04-06, 05-11, 06-02, 06-10, 07-02, 07-11,
-  07-13, 09-22, 09-23, 10-05, 10-11, 10-19, 12-02, 12-07, 12-08, 12-14, 13-05, 13-06, 13-07, 14-14, 14-15, 16-01, 15-09,
-  11-10, 06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 03-05, 05-04.
+- copies-of-code (33 open): 01-01, 01-03, 01-05, 03-06, 03-23, 06-02, 06-10, 07-02, 07-11, 07-13, 09-22, 09-23, 10-05, 10-11, 10-19, 12-07, 12-14, 13-06, 13-07, 14-14, 14-15, 16-01, 15-09, 11-10, 06-09, 07-08, 08-12, 10-09, 16-02, 12-01, 13-08, 03-05, 05-04.
   Fixed on `chore/night-1229`: 01-09 (one `withTransaction(pool, run)` in db/pool.ts for the account changes, the audit
   entry, the settings store, the two account functions, the website sign-in, the migrator and the league corrections; a
   refusal before any write now ends with COMMIT, which changes nothing; `appendBatch` keeps its own BEGIN and COMMIT
@@ -129,6 +176,50 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   is gone (both tests import `BUILTIN_PRIZE_CATALOGUE_ORDER`); all 187 domain tests pass); 12-03 (in part:
   `testPageScreens.spec` imports `tapCurrent` from `screenPlay` instead of its character-for-character copy; the
   `shoot`/`shot` helpers and size lists stay (they differ in folder and naming; not reached)).
+  Fixed on `chore/night-1230`: 04-02 (`hostBody(gameType, title, maxPlayers, extra)` and `classicBody(title, maxPlayers,
+extra)` in test/session.ts build the body of a match the host draws by hand (`classicBody` adds the full-card prize); 25
+  create bodies in 18 integration tests and `socketKit.createMatch` take them, the engine's create input too (accountFeed,
+  roundRecap); the bodies that draw automatically (asyncMatch, myMatches, twoMatches, startPresets, seenLive, adminPresets,
+  matchPersistence's first match) differ in what they send and keep their own; tapBatch and testRounds are the same
+  `classicBody` call on `chore/night-1229` (05-12) and are left to it); 12-02 (`snapshot` in e2e/acceptance/snapshot.ts reads
+  the union of what `liveSnap` and `snapshot` read, in one in-page call; `liveSnap.ts` is gone; `checkPlayer` moved to
+  checks.ts; `recap` compares only id and points as before; only the Browsers, Sweep and Played match runs can show it);
+  12-08 (e2e/acceptance/screens.ts holds the guest and host page lists, the admin sections with their screen name, `visit` and
+  `openAdmin`; `fitAudit.spec` and `compareScreens.spec` walk them; the profile page stays in the fit audit alone);
+  04-05 (`makeAccount(h, { name, email?, password?, roles?, verified? })` and `TEST_PASSWORD` in test/harness.ts register an
+  account the harness deletes in `stopHarness`; adminAccounts, adminLeague, deployment, leaderboard, passwordReset,
+  pauseEnd, socketLimits and twoFactor take it, their own `made` lists and delete loops are gone; auth, authzMatrix
+  and testRounds keep theirs (they read the registration result or are changed on `chore/night-1229`));
+  13-05 (`signedPost(request, path, data, { base?, origin?, waitOn429? })` in e2e/signedPost.ts: the CSRF token waited for, the
+  "from this site" header, the development-tools rule for a new match, the wait on 429 when asked; `realGame.post`,
+  `webPost`, `apiPost`, ownerViewDrive's and reviewFixtures' `write` and chatEmbed.spec (now `webPost`) and realGame.spec's
+  second mark use it; kept: `previewClient` (node `fetch` with its own cookie jar, not an API request context),
+  testRoundsPreview.spec `write` and leaderboard.spec/websiteStack `delete` calls (DELETE, not POST), account.spec (an empty token
+  when there is none) and passwordReset.spec (no "from this site" header) differ in what they send, websiteIdle.spec reads
+  the session for its own checks;
+  only the Browsers, Sweep and Played match runs can show it); 13-07 in part (`webStop` in e2e/acceptance/websiteSweep.ts, the
+  checked abort of an open match, replaces the copies in playColumns.spec and speedWindowBar.spec, which did not check the
+  answer; the standalone `stopMatch` stays in realGame.ts, it reads the other base; the draw loops stay: playColumns.spec
+  tries 60 times and ends at the round's end, speedWindowBar.spec 40 times and throws, reviewFixtures `drawOnce` tries once
+  and answers whether it drew, ownerViewDrive and previewClient wait on 429 as the server says, realGame `drawNext` presses
+  the console's button; they differ in what they do on a refusal); 13-06 in part (`tickerItems(page)`, `atFont(page, px)`, `MISSED_DELAY_MS` and
+  `NO_BONUS_TEXT` in e2e/realGame.ts replace the ticker count written in 14 places, the root-font code in chatEmbed.spec,
+  playerFit.spec and seasonIcons.spec, the delay constant in manual.spec and newRun.spec and the bonus line in checks.ts,
+  missedNumbers.spec and newRun.spec; kept: `PHONE` in playerFit.spec (another shape than the kit's: a name and a `size`),
+  `drawOwnerNumber` and `drawAndMarkOne` and `snapshot` and `cardState` (each reads or taps another thing), and the `lines()`
+  counter and the text-node finders, which run inside `page.evaluate` and cannot import a helper); 12-07 in part (checked
+  2026-12-30: the website-mode helpers of fitAudit.spec differ in what they do from the standalone ones: `webMatch` creates the
+  match under the website's base with `autoMarkAfter` and a game-type-specific body, `hostMatch` takes its choices as
+  parameters of the standalone game; `webFillAndStart` fills the
+  bots through the API because the production client has no bot field, `fillAndStart` types them; `webLobby` and
+  `lobbyScreens` look at other screens; so they stay; `newContext` and `bothListed` were already shared, `webStop` is shared
+  since 13-07, and `drawAndTap(host, player, times)` now replaces the two copies of the three draws with a tap); 05-11 (`clientFor(app, cookie)` and `Client.delete` in test/session.ts; `signIn` uses it; security.integration
+  (two sites) and twoFactor.integration (its `Seat`, `inject` and ~20 calls) take it; leaderboard's `clientOf` builds its
+  session from the database and security's base-path test uses another URL prefix, so both stay); 04-06 (`urlOf(app)` and `connectTo(url, { cookie, origin, path }, more)` in test/socketKit.ts: the game
+  namespace of a listening app and one websocket to it, no reconnection unless `more` says so; socketKit's own `open`,
+  realtime (second server), realtimeSession (reconnects, delay 50 ms), accountFeed (reconnects, own path and origin) and
+  deployment (handshake with a path and a 3 s timeout) take it; each keeps what it passes that differs: origin, path,
+  reconnection and timeout).
   Waiting for the owner: 01-05 (workflow change, goes with the config/ops theme (not reached)); 14-15 (workflow change,
   goes with the config/ops theme (not reached)).
   Decided 2026-12-26, kept as it is (left the list): 02-16 (the two copies differ (3000 ms vs 0 for noAutoMark); unifying
@@ -144,22 +235,32 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   reached: medium; changes the JSX of the interlude (needs pictures)); 07-02 (not reached: the notice's JSX would change
   (needs pictures)); 07-11 (not reached: the ball label's JSX would change (needs pictures)); 09-23 (not reached: the host's
   website box is JSX in two components (needs pictures)); 08-12 (not reached: medium; moves the match summary type across
-  the wire contract); 10-09 (decided 2026-12-29: first measured whether the route encoding causes a visible fault today; only then is it called a fault; the router's route table); 10-11 (decided 2026-12-29: first measured whether a null display name occurs today, then the owner decides with a picture; a session type in
-  contracts); 16-01 (decided 2026-12-29: stays on the list as a design question; the shared vocabulary of two leaf packages); 16-02 (decided 2026-12-29: stays on the list as a design question; the event
+  the wire contract); 10-09 (decided 2026-12-29: first measured whether the route encoding causes a visible fault today; only then is it called a fault; the router's route table. Measured
+  2026-12-30: it causes none. `hrefOf` writes `code` (shell/router.ts:139, :141, :143) and `periodId` (:147) unencoded and
+  `parseRoute` decodes only the name (:112-117), but no value that exists needs encoding: a match code is six characters of
+  `ABCDEFGHJKMNPQRSTUVWXYZ23456789` from the one generator (server match/runtime.ts:33, :87), a period id is a uuid
+  (migration 0009_leaderboards.sql:35; the page takes it from the board list, league/LeaderboardPage.tsx:72-78, and the
+  route answers only a uuid, http/routes/leaderboards.ts:76), and the player name, the only free text (`^[\p{L}\p{N}_.-]{3,24}$`,
+  server auth/displayName.ts:17), is encoded on the way out and decoded on the way in (:149, :114). Every link is built by
+  `hrefOf`; the lobby joins by a code taken from the list (game/Lobby.tsx:91-94). So no picture was needed. The asymmetry is
+  latent: it matters only if a value with such a character is ever introduced); 10-11 (decided 2026-12-29: first measured whether a null display name occurs today. Measured 2026-12-30: it does not, for any
+  account. `Session.displayName` is `string | null` (auth/sessions.ts:55); the query gives null only for a session without an
+  account, a guest's (:160, created at http/routes/auth.ts:120), and a suspended or deleted account counts as signed out
+  (:175). Every writer of `display_name` keeps it within 3 to 24 characters (migration 0002_accounts.sql:16): register
+  (auth/accounts.ts:37, pattern auth.ts:81), the website sign-in and its renames (auth/websiteAccounts.ts:73, :93; the kit's
+  `gameName` never answers fewer than 3 characters), the CLI (cli.ts:75-98), the dev accounts (devSignIn.ts:30-37). The session
+  answer sends `account: null` for a guest (auth.ts:203-205), so the client's `account.displayName: string`
+  (web shell/session.tsx:54-58) is never null and no screen shows a null name: no picture was needed. What stays is the
+  question whether the session type moves to contracts, for the owner); 16-01 (decided 2026-12-29: stays on the list as a design question; the shared vocabulary of two leaf packages); 16-02 (decided 2026-12-29: stays on the list as a design question; the event
   union and its two folds); 12-01 (not reached: large; two acceptance harnesses (e2e)); 13-08 (not reached: large; three e2e drivers); 01-16
   (not reached: not taken in this pass (settings store, integration-tested only)); 03-05 (not reached: not taken in this pass
   (socket watch state)); 03-23 (not reached: not taken in this pass (socket limiters)); 05-04 (not reached: not taken in this pass); 06-02 (not reached:
   not taken in this pass (web api)); 06-10 (not reached: not taken in this pass (season names in components)); 09-22 (not
   reached: not taken in this pass (host console window rule)); 10-19 (not reached: not taken in this pass (PlayerView copies
-  in web)); 04-02 (not reached: medium; the create body in 27 integration test files);
-  04-05 (not reached:
-  integration-test helper copies; each change needs its own CI cycle); 04-06 (not reached: integration-test helper copies;
-  each change needs its own CI cycle); 05-11 (not reached:
-  integration-test helper copies; each change needs its own CI cycle); 12-02 (not reached: e2e acceptance helpers; specs run only in CI); 12-07 (not
-  reached: medium; e2e acceptance helpers); 12-08 (not reached: e2e acceptance lists; specs run only in CI); 12-09 (not
-  reached: e2e specs; run only in CI); 12-14 (not reached: e2e acceptance fold; specs run only in CI); 13-05 (not reached:
-  medium; e2e CSRF helper copies); 13-06 (not reached: e2e helper copies; specs run only in CI); 13-07 (not reached: medium;
-  e2e website stack helpers); - dead-code (6 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04.
+  in web)); 12-07 (in part, see the paragraph "Fixed on
+  `chore/night-1230`"); 12-14 (checked 2026-12-30, kept on purpose: `checkCuts` in e2e/acceptance/cuts.ts:37-43,47-67 replays the server's events as the independent check of what the client's fold (apps/web/src/playbackScoring.ts:49-97) shows for a cut; taking the fold would make the check test the code against itself, and the fold works on player views with marks, not on bare points); 13-06 (in part, see the paragraph "Fixed on `chore/night-1230`"); 13-07 (in part, see the paragraph
+  "Fixed on `chore/night-1230`"; the draw loops stay).
+- dead-code (6 open): 01-22, 01-27, 06-04, 08-06, 08-08, 16-04.
   Fixed on `chore/night-1229`: 17-07 (`@sbr/ui` is a CSS-only package: its `PACKAGE_NAME` stub, the smoke test, its
   tsconfig, the `.` export and the typecheck script are gone; Vitest still lists it as a project without tests).
   Fixed on `chore/night-1226-dead-code`: 02-09 (`allowed` in admin.ts is gone; the routes call `requirePermission`
@@ -173,7 +274,30 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   owner's assets).
   Decided 2026-12-26, still open: 01-22 (ruleset/pipeline: a workflow change, only safe once no branch rule requires the
   nightly job name); 06-04 (kit step: read-only watched cards would lose the pointer cursor).
-  Decided 2026-12-29: 01-27 (left until a migration is due anyway; removing the seeded rows needs one); 16-04 (left; before it is taken up, the exact value that changes is shown first; it drops four schema fields and the spec text of §8 (r); stored rulesets and integration tests would need a CI run first).
+  Decided 2026-12-29: 01-27 (left until a migration is due anyway; removing the seeded rows needs one); 16-04 (left; before it is taken up, the exact value that changes is shown first; it drops four schema fields and the
+  spec text of §8 (r); stored rulesets and integration tests would need a CI run first. Shown 2026-12-30, checked at today's code:
+  the four fields are still read nowhere outside tests, while `lobby.minPlayers` (match/startRules.ts:124) and
+  `lobby.openMsAsync` (match/create.ts:130, startRules.ts:84) are read and stay. Every ruleset the game ships (classicRealtime,
+  classicSeasonsRealtime, royaleRealtime, royaleAsync) changes in its `lobby` as: `maxPlayers: 200` -> gone; `startRule: 'either'`
+  -> gone; `lateJoin: false` -> gone; `openMsRealtime: 600000` (10 min) -> gone; `minPlayers: 2` and `openMsAsync: 86400000`
+  stay. Where, from -> to: contracts/config/ruleset.ts:182-188, the schema keeps `minPlayers` and `openMsAsync` and loses
+  `maxPlayers`, `openMsRealtime`, `startRule` and `lateJoin` with the comment on :186-187; config/defaults/common.ts:37-41,
+  `DEFAULT_LOBBY_SHAPE` goes from `{ minPlayers, maxPlayers, startRule, lateJoin }` to `{ minPlayers }` (and its comment on
+  :39-40); defaults/royaleShared.ts:23, classicRealtime.ts:38 and classicSeasonsRealtime.ts:40, `openMsRealtime: 10 * 60_000` ->
+  gone (royaleRealtime.ts:34 and royaleAsync.ts:35 take `ROYALE_LOBBY`); config/presetFields.ts:10-11, the comment on the four
+  values -> gone; config/presetCatalogue.ts:9, the pointer to §8 (r) -> gone; tests: presetFields.test.ts:50-56 (the list of
+  four unread paths) and :99 (`presetPathName('lobby.maxPlayers')` is null) -> go, ruleset.test.ts:47 (`lateJoin` is
+  false in every default) -> goes; apps/server/test/adminPresets.integration.test.ts:96 and :121 stay as they are (an unknown
+  path is still absent and still answers 400). Spec and concept text: docs/spec/README.md:117 (D53 says `lobby.lateJoin` stays in
+  the schema so stored rulesets parse) -> says only that nobody joins a running match; docs/spec/01-game-design.md:260, the
+  words "(`either` is not offered yet.)" -> gone, and :258, the 10-minute realtime lobby stays as a number only in the spec
+  (the realtime lobby has no end, the row already says so); :257 and :259 stay (the match's own `maxPlayers` is a different
+  field, and late join stays "None"); docs/concepts/admin-area.md:132 (§8 (r)) -> gone, with docs/concepts/admin-values.md:49
+  (the paragraph "Values configured but never read") and the table rows :219-222, :224, :226 and :228; BACKLOG.md:21 (the line
+  "Configured but not used (kept)") -> only the match status `scheduled` stays. What does not change: no match, preset or
+  setting that exists today (stored matches keep the keys in their frozen ruleset, `match/records.ts:63-64` does not parse it;
+  `RulesetSchema` is not strict, so a stored preset with the keys still parses and the keys drop on the next parse), and no
+  value any screen shows).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
 - docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,
   11-22, 11-23, 11-25, 11-26, 12-17, 14-06.
@@ -234,37 +358,43 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   unreachable; throwing would change what a broken rule shows)); 03-15 (in part: `DAY_MS` in retention.ts and
   `SNAPSHOTS_KEPT` (passed as a query parameter) in appendBatch.ts; the placeholder `3000` for noAutoMark in pgMatchStore.ts
   is a stored value (left), the socket limits in intents.ts and gateway.ts are not reached).
+  Fixed on `chore/night-1230` (part 4): 03-15 (the rest: the per-socket intent limits (10, 4 and 2 a second) are named constants in
+  realtime/intents.ts, the 16 KiB frame size and the 20 s ping in realtime/gateway.ts; values equal; the `3000` of
+  pgMatchStore.ts is a stored value and stays).
   Left: 05-17 (CSS/layout, waits for the kit rebuild); 07-18 (layout, waits for the kit rebuild); 08-07 (CSS/layout, waits
   for the kit rebuild); 16-17 (left: a change to `generateCard` could change the cards a seed produces, and with it the
   replay of stored matches; needs the owner's word); 16-12 (needs the owner's word: the admin descriptions are visible text
   and would change); 06-11 (not reached: the Test a match form's labels are visible text and JSX (needs pictures)); 15-10
   (not reached: throwing at the loop bound and a discriminated `ScheduledAction` change behaviour of the engine's flow;
-  integration-tested only); 01-12 (not reached: the login brake defaults sit in five auth files, covered by integration
-  tests only); 02-26 (needs the owner's word: a configurable limit would change a documented setting); 01-23 (left:
+  integration-tested only); 01-12 (in part, 2026-12-30: the limits of `RATE_RULES` and the session lengths of `sessions.ts` read
+  `TECHNICAL_DEFAULTS`, and `rateLimit.test.ts` builds its table from it, so a default is changed in one place (values
+  equal); the windows stay in `RATE_RULES`, the prose numbers in headers and `liveLimits` copying eight fields stay (not
+  reached)); 02-26 (needs the owner's word: a configurable limit would change a documented setting); 01-23 (left:
   Dockerfile/ops, listed in #146 for review); 14-09 (left: ops digests, listed in #146 for review); 15-01 (left: rehearsal
-  scripts (ops), listed in #146 for review); 12-04 (not reached: e2e helper; specs run only in CI); 13-09 (not reached: e2e
-  helper; specs run only in CI); 13-10 (not reached: e2e helper; specs run only in CI); 13-13 (not reached: e2e helper;
+  scripts (ops), listed in #146 for review); 12-04 (in part, 2026-12-30: `SHORTEST_TIMED_MS`/`SHORTEST_TIMED_SEC` and `MISSED_DELAY_MS` in e2e/realGame.ts are the contracts' own `shortestDrawIntervalMs` and `DEFAULT_AUTO_MARK_DELAY_MS`; twelve specs and helpers read them (5.5 s and 3 s equal); the livePlayer, play.ts, ownerRules and recap timings stay; CI runs the specs); 13-09 (in part, 2026-12-30: `PREVIEW_ORIGIN` and `GAME_PATH` in e2e/ownPorts.mjs are the one reading of the preview origin and
+  the game path; previewClient, ownerViewPages, ownerView.spec, ownerViewDrive and testRoundsPreview use them; the sweep's `BASE`,
+  the website stack and the preview config keep their own `/games/bingo` (they run apart from ownPorts); CI runs the specs); 13-10 (in part, 2026-12-30: `CLIENT_URL` of devStack.ts reads the client port from the manifest (`CLIENT_PORT` in ownPorts.mjs) like the other two ports; the preview scripts' database credentials and the 5392 of `load/testDefaults.mjs` stay: plain scripts, not reached; CI runs the specs); 13-13 (not reached: e2e helper;
   specs run only in CI).
-- other (6 open): 03-08, 03-24, 03-27, 03-28, 12-15, 13-04.
+- other (4 open): 03-08, 03-24, 03-27, 03-28. 12-15 and 13-04 closed 2026-12-30: each is a note that the known K items are not in its package, no finding.
   Fixed on `chore/night-1226-config-ops`: 02-25 (`recentSecondStep` and its 10-minute constant moved to routeAccess.ts;
   accounts no longer import from the Technical route; the stale comment line in adminTechnical.ts is gone); 17-15 (in part:
   one guard in `speedBonus` (same result for every input); the per-millisecond step table stays (an analytic version risks
   the rounding at step edges; not reached)); 08-15 (in part: the header's Depends-on line names the files labels.ts imports;
   splitting the admin, league and host strings out of the file moves strings across areas and stays (not reached)).
-  Left: 12-15 (no finding (a note that the known K items are not in this package)); 13-04 (no finding (a note that the known
-  K items are not in this package)); 03-08 (not reached: medium; moves the view builders between layers (server `view/` and
+  Left: 03-08 (not reached: medium; moves the view builders between layers (server `view/` and
   `http/routes`)); 03-24 (not reached: medium; SQL ranking of a whole period, checked by integration tests only); 03-27 (not
   reached: needs a migration (no migration tonight) or a documentation-only change); 03-28 (not reached: the counted client
   feeds statements typed as `PoolClient`; integration tests only).
-- security (3 open): 11-24, 15-14, 17-19.
+- security (1 open): 11-24 (needs the VPS; left).
   Fixed on `chore/night-1226-security`: 03-13 (the account feed reads through the kit's `guardedFetch`, `localOrigins` = the
   configured feed origin), 14-13 (the test database URL goes to the child in its environment).
   Decided 2026-12-26, kept as it is (left the list): 02-23 (a socket-peer check instead of the X-Forwarded-For rule would change the documented rule
   of spec 05 and 09), 02-24 (audit first would write entries for changes that then fail), 13-15 (a random preview secret
-  would break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 is information only; 17-19 has no
-  finding.
-- special-cases (21 open): 01-04, 02-13, 02-17, 02-18, 02-30, 03-12, 03-16, 03-19, 03-30, 07-07, 07-19,
+  would break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 (closed 2026-12-30: information only, the audit says "nothing needed"; the test scripts run in disposable privileged containers and the production scripts already pass the token in the environment) and 17-19 (closed 2026-12-30: the audit entry is empty, it names no finding) left the list.
+- special-cases (20 open): 01-04, 02-13, 02-17, 02-30, 03-12, 03-16, 03-19, 03-30, 07-07, 07-19,
   09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 16-05, 16-08, 17-10.
+  Fixed on `chore/night-1230` (part 4): 02-18 (one `websiteMode(env)` in config/env.ts for the nine places that compared
+  `SBR_AUTH_MODE` with 'website' or 'local'; the two values of the setting and the `mode` field of the sign-in deps stay).
   Fixed on `chore/owner-rows-1226` (commit 3245b40): 05-06 (one `accountError` mapper for every account page, with the
   sentences for a wrong password or name when deleting and for a second-step code that did not match; one "too many tries"
   sentence ("a few minutes": the rules behind these pages release after 15 or 60 minutes); `deleteError` and the page's own
@@ -288,19 +418,36 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   Left: 01-04 (the command guard and `.claude/settings.json` are not to be touched tonight); 07-19 (CSS/layout, waits for
   the kit rebuild); 09-12 (CSS/layout, waits for the kit rebuild); 09-13 (CSS/layout, waits for the kit rebuild); 03-12
   (checked: the unknown-kind log (once per kind) is behaviour the operator sees; dropping `known()` removes it; not taken);
-  02-13 (not reached: touches the optional `technical` deps of four auth files, tested by integration tests only); 02-18
-  (not reached: one auth-mode word across eight server files, integration-tested only); 02-17 (not reached: medium; the
+  02-13 (checked 2026-12-30: the dev sign-in passes no `technical` and relies on the fallback to the defaults, so a required
+  `technical` would give dev sessions the live lengths: not equal; left); 02-17 (not reached: medium; the
   create path and the wire body (`testProfile`/`devTools`) change together); 03-19 (not reached: medium; `buildClientView`
   split, covered by integration tests); 10-14 (not reached: the development page's select and field are JSX (needs
-  pictures)); 16-05 (not reached: medium; zod internals in presetFields, a zod upgrade question); 17-10 (not reached:
-  medium; the shield margin sits in player state, so replay of old logs is involved); 16-08 (needs the owner's word: a new
+  pictures)); 16-05 (not reached: medium; zod internals in presetFields, a zod upgrade question); 17-10 (in part, 2026-12-30: the
+  duplicated ternary is one `marginAfter` in evolveScoring.ts and the comment names `../royale/cut`; the margin stays in player
+  state: deriving it in decideRanking would change what old logs replay to; not reached); 16-08 (needs the owner's word: a new
   rule for classic rulesets would change what validates); 02-30 (needs the owner's word: the time-travel permission is a
   rule, not only a clock read); 03-16 (not reached: touches the stored encodings of old rows (needs a migration or a read
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
   (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
-- stale-comment (21 open): 01-20, 02-07, 02-15, 02-31, 04-08, 06-08, 07-15, 08-14, 09-18, 09-19, 10-08, 12-13, 12-18, 13-11,
-  14-02, 14-04, 14-12, 15-04, 15-12, 16-07, 16-15.
+- stale-comment (10 open): 01-20, 02-07, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12,
+  16-15.
+  Fixed on `chore/night-1230` (part 4, server headers): 02-07 (in part: the route and dev headers name `./routeAccess` for `requirePermission`, `../sessionStart` for `openSession`, `./matchRouteDeps` for the deps type; matchInput, matchHost and demoMatch list their real users and imports; the 20-name list of `db/pool.ts` and the Depends-on of `app.ts` stay).
+  Fixed on `chore/night-1230` (part 4, e2e headers): 12-18 (the Depends-on and Used-by lines of the named acceptance files list the real imports; no `node:*`).
+  Fixed on `chore/night-1230` (part 4, test kit): 15-04 (fakes.ts names `runUntil`; recovery.test.ts has no `randomUUID` spy (nothing calls it) and no `afterEach`; its comment says where the fixed id comes from; the second scheduler loop `runToFailure` stays: it must stop at the first failure, which `runUntil` does not do).
+  Fixed on `chore/night-1230` (part 4, test names): 04-08 (the audit labels (finding n, audit S2, audit-3 …) are gone from the titles and comments of eleven integration tests; the dates of owner decisions stay).
+  Fixed on `chore/night-1230` (part 4, web comments): 06-08 (FinalPlacement, Podium, Playback and OwnerArea say what they
+  import and who imports them; the `inPlay` comment is one sentence on `inPlay`); 10-08 (the keyed-screens comment sits on
+  `Screen`; the maintenance interval is `maintenancePollMs`; the countdown is the limits'; no router "Used by" list);
+  in part: 07-15 (podium.css, WaitingRoom and arena.css: no missing guide, no doubled import; the Registration and MyMatches
+  headers not reached); 09-19 (wide.css lists the five sheets; the two comments of wideColumns.css not reached).
+  Fixed on `chore/night-1230` (part 4): 02-31 (the kit version pins are gone from the comments); 14-02 (the test server's
+  header says the repository root; no kit version in testRoundsPreview; the "Host a match" in startMatch.spec is the
+  lobby link's own text, kept); 15-12 (the four contracts-defaults headers are present tense and list their users);
+  16-07 (the header of decide.ts says what the file holds; `roundInPlay` is the one "a round is being played" test of four
+  handlers); 02-15 (the route header says `SBR_DEV`; the runner trusts the route's 1 to 4 for `ownerCards`, no second clamp; the route's own limits 199, 60 000 and 3 600 000 stay literals: not reached); in part: 13-11 (all four: the
+  full-length comment points to docs/concepts/fit-audit.md, the worker comment names TIMING, preview.config says both specs, ownPorts lists its users); 12-13
+  (the header says the field of ./combos; see Left below).
   Fixed on `chore/night-1226-docs`: 03-11 (the stale first comment above `periodsFor` is gone); 05-13 (the comment sits on
   its own line above the tap it describes); 05-14 (the SettingsValues header names AdminTechnical as its third user); 15-02
   (the ports comment points to `./create lobbyClosesAt`); 16-03 (the two headers no longer name apps/admin); 17-05 (five
@@ -312,16 +459,9 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   facts); 17-11 (roundEnd.ts header names its conditions; poolExhausted helper); 17-16 (tickEffects.ts header true; one
   generic decay); 09-16 (the parameter of lateBehindServer and useArrivedAt is windowMs; landingMs is only the imported
   function).
-  Waiting for the owner: 01-20 (not reached: the finding drops two allowed origins (a config change), not only the comment);
-  04-08 (not reached: integration tests, run in CI only); 12-13 (not reached: e2e files cannot be run tonight); 12-18 (not
-  reached: e2e files cannot be run tonight); 13-11 (not reached: e2e files cannot be run tonight); 14-02 (not reached: e2e
-  files cannot be run tonight); 14-04 (not reached: ops/.env.dev.example is an env file template, not touched tonight);
-  14-12 (not reached: ops shell library, goes with the config/ops theme); 02-07 (not reached: many headers across the
-  server, a medium row outside tonight's time); 02-15 (not reached: not taken in this pass); 02-31 (not reached: kit version
-  pins in comments, the kit release owns them); 06-08 (not reached: not taken in this pass); 10-08 (not reached: not taken
-  in this pass); 15-04 (not reached: not taken in this pass); 15-12 (not reached: not taken in this pass); 16-07 (not
-  reached: decide.ts is also changed on dead-code and special-cases, taking it here would conflict at merge); 16-15 (not
-  reached: not taken in this pass).
+  Left: 01-20 (the finding drops two allowed origins (a configuration change), not only the comment); 12-13 (in part, 2026-12-30: the shadowed parameter and the empty expect are gone; `checkCuts` stays once per player, because each player reads their own view of the log; CI only); 14-04 and 14-12 (ops:
+  `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (the lists of `db/pool.ts` and `app.ts`: by hand, medium); 16-15 (renaming
+  `QuickTestResult` touches the contracts, the web and the tests: medium, not reached).
   Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
   waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
 - test-weight (14 open): 03-20, 03-22, 06-01, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21, 17-09.
@@ -333,21 +473,27 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   navigating); 17-08 (in part: `replay` and the ticked prize list of the classic test matches live in test/replay.ts, used
   by match.test and match.properties.test (a new file, so builders.ts and drive.ts, changed on other branches, stay
   untouched); the inline list in royale.properties.test.ts and the player-count clamps stay (not reached)).
-  Left: 07-14 (tests that read CSS and source text belong with the layout work that waits for the kit rebuild); 08-16 (tests
+  Left: 07-14 (in part, 2026-12-30: the host draw switch test moved from results.test.tsx to host/hostDrawControls.test.tsx, same test; the tests that read CSS and source text belong with the layout work that waits for the kit rebuild); 08-16 (tests
   that read CSS text belong with the layout work that waits for the kit rebuild); 09-21 (tests that read CSS text belong
   with the layout work that waits for the kit rebuild); 10-13 (tests that read CSS text belong with the layout work that
-  waits for the kit rebuild); 06-01 (not reached: medium; nine admin test files share a stub that would move to one helper
-  module, each file's `vi.mock` stays; not taken in this pass); 08-17 (checked: `vi.mock` is hoisted per file, so the
+  waits for the kit rebuild); 06-01 (in part, 2026-12-30: `settle` and `showIn` live once in test/adminKit.tsx, six admin tests use them; the
+  per-file `serve` (its routes), the step-up responder and the `afterEach` stay: not reached); 08-17 (checked: `vi.mock` is hoisted per file, so the
   identical socket mock cannot move into a helper function; a shared mock needs a vitest setup file (a config change);
-  left); 09-20 (checked: the same reason as 08-17 (hoisted `vi.mock` in 27 files); left); 16-16 (left: removing one of two
-  copies of a property check would weaken a test that guards a rule (the card and the draw)); 17-09 (not reached: medium;
+  left); 09-20 (checked: the same reason as 08-17 (hoisted `vi.mock` in 27 files); left); 16-16 (in part, 2026-12-30: the two identical `marked` helpers of card.test.ts are one, and harvest.test.ts reads `CELL_COUNT`; the
+  duplicate checks stay: removing one of two copies of a property check would weaken a test that guards a rule (the card and
+  the draw)); 17-09 (not reached: medium;
   hand-built state fixtures in the lifecycle tests); 03-20 (not reached: the test-only methods return values the integration
   tests wait on; CI-only); 03-22 (not reached: medium; tests reaching into e2e files); 13-14 (not reached: e2e spec of 557
-  lines (K8 own-row-pinned cover in it); layout, not touched); 10-12 (not reached: medium; the `matchMedia` stub is written
-  in 13 web test files; not taken in this pass); 16-21 (not reached: not taken in this pass (casts and seed searches in two
-  domain tests)).
-- two-mechanisms (16 open): 01-06, 02-32, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18, 09-15,
-  09-24, 10-04, 10-07, 12-06, 15-08, 15-13, 16-09.
+  lines (K8 own-row-pinned cover in it); layout, not touched); 10-12 (in part, 2026-12-30: `stubMatchMedia` in test/browserStubs.ts
+  replaces the identical stub in ten web test files; the variants (matches true, other methods), the `ResizeObserver`
+  stub, `serve`, `show` and the posted-body finders stay: not reached); 16-21 (checked 2026-12-30: the harvest test needs a card with the
+  Autumn cell at a given place, which the real events cannot give; not reached (casts and seed searches in two domain
+  tests)).
+- two-mechanisms (14 open): 01-06, 02-32, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18, 09-15,
+  09-24, 10-04, 10-07, 12-06, 15-08.
+  Fixed on `chore/night-1230` (part 4): 16-09 (`shortestDrawIntervalMs` asks `drawAnimationMs(2 * afterLanding)` for the
+  landing instead of solving the rule of `drawTiming.ts` a second time; `ruleset.test.ts` stays). Closed: 15-13 (no longer
+  true: `LEAGUE_DEFAULTS` is built from `LEADERBOARD_DEFAULTS`, `league.test.ts` locks the converter to it).
   Fixed on `chore/owner-rows-1226` (commit 144c36d): 01-11 (`sbr admin reset-2fa` calls `resetSecondStep` with no actor and
   the request id `cli`: the admin page's transaction, session end and audit entry; `resetTwoFactor` is gone; the integration
   test runs the CLI and reads the audit entry).
@@ -370,12 +516,7 @@ docs/spec/09 names it). What is left, per theme (no ids fixed above; ids fixed s
   (dev matches would become test rounds, which testers and the admin Test rounds panel see); 03-02 (taps would learn of a
   revoked session a few seconds later).
   Left: 03-10 (needs a migration (not reached)); 08-10 (CSS and layout); 10-04 (CSS and layout); 12-06 (a layout acceptance
-  spec; waits for the kit's sweep); 07-12 (not reached: needs a browser check of the ball's animation); 15-13 (no longer
-  true as stated: `LEAGUE_DEFAULTS` is built from `LEADERBOARD_DEFAULTS` and `league.test.ts` locks
-  `leagueConfigOf(LEAGUE_DEFAULTS)` to it, so a changed default reaches both paths; deriving `DEFAULT_LEAGUE_RULES` through
-  the converter would change nothing); 16-09 (checked: moving `shortestDrawIntervalMs` into `drawTiming.ts` would not remove
-  the second encoding of the rule (it moves `REALTIME_DRAW_INTERVAL_MS` and five importers); `ruleset.test.ts` keeps both in
-  step); 15-08 (checked: a medium change (the domain would get the prize order through the ruleset it is handed);
+  spec; waits for the kit's sweep); 07-12 (not reached: needs a browser check of the ball's animation); 15-08 (checked: a medium change (the domain would get the prize order through the ruleset it is handed);
   `prizeOrder.test.ts` keeps the two lists equal; not reached); 02-32 (not reached: medium; the summary set is SQL, covered
   by integration tests only (CI), no local run); 09-15 (not reached: medium; merges two hooks that decide when a ball
   animates, needs a browser check); 09-24 (not reached: medium; the Test-a-match page would build its body from the start

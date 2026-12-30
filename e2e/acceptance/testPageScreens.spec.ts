@@ -11,7 +11,7 @@
  *                 royale; the console's Start match during maintenance. Saves test-match-*,
  *                 seed-check-*, console-maintenance-start-* at both sizes in both themes. Matches
  *                 aborted if not ended. SBR_ACCEPTANCE=1 only.
- * Depends on:     @playwright/test, ../devStack, ../realGame, ../screens, ./screenPlay
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ../devStack, ../realGame, ../screens, ./screenPlay
  * Spec:           docs/spec/01-game-design.md §7 (D20, D21), §7.6 (D16, D22), §13
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';

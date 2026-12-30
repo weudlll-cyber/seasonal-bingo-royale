@@ -29,17 +29,11 @@ import {
   type LoadClient,
 } from '../src/loadcheck/accounts.js';
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-import { signIn, type Client } from './session.js';
+import { hostBody, signIn, type Client } from './session.js';
 
 const data = mkdtempSync(path.join(tmpdir(), 'sbr-loadcheck-'));
 let h: Harness;
-const ROYALE = {
-  title: 'Load check',
-  gameType: 'royale',
-  drawMode: 'host',
-  missedNumbers: { kind: 'noAutoMark' },
-  maxPlayers: 200,
-};
+const ROYALE = hostBody('royale', 'Load check', 200);
 
 beforeAll(async () => {
   h = await startHarness({ SBR_DATA_DIR: data });

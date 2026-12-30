@@ -5,7 +5,8 @@
  *
  * Responsibility: the grid and the unit on the kit's fit (./wideBase.css), the columns from their
  *                 content (./wideColumns.css), the head row, strips, recap and log
- *                 (./widePanels.css), the ball and the cards (./wideCards.css). No window or font
+ *                 (./widePanels.css), how the scrolling lists take their room (./wideFloors.css), the ball and the
+ *                 cards (./wideCards.css). No window or font
  *                 size has rules of its own (kit rule K155 of 2026-12-08). Which page is wide: the
  *                 kit's desktop view (useDockView).
  * Used by:        ./WideArena, ../host/WideConsole (through ./WideArena)

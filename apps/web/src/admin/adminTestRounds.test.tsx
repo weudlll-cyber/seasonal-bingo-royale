@@ -9,12 +9,13 @@
  *                 when it may; the Overview lists test rounds with a "Delete" that asks once
  *                 more before it sends the DELETE, and "Delete all test rounds" likewise.
  * Depends on:     @testing-library/react, ../components/TestMark, ../shell/AppShell,
- *                 ../shell/session, ./AdminTestRounds
+ *                 ../shell/session, ./AdminTestRounds, ../test/browserStubs
  * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { TestMark } from '../components/TestMark.js';
 import { AppShell } from '../shell/AppShell.js';
 import { SessionProvider } from '../shell/session.js';
@@ -63,11 +64,7 @@ async function shellWith(testRounds: object | undefined): Promise<void> {
       ),
     ),
   );
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
   render(
     <SessionProvider>
       <AppShell dev={false} />

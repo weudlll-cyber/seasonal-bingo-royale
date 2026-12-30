@@ -9,16 +9,16 @@
  *                 adds a correction only with a player, a delta that is not 0 and a reason,
  *                 then lists it ("+25 points — reason"); the History names a League value and
  *                 a correction; a player's profile lists the corrections with their reasons.
- * Depends on:     @testing-library/react, ../shell/router, ../shell/session, ../league/ProfilePage,
+ * Depends on:     @testing-library/react, ../shell/router, ../test/adminKit, ../league/ProfilePage,
  *                 ./AdminLeague, ./changeText
  * Spec:           docs/concepts/admin-area.md §4 (League, History), §9 piece 5
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { settle, showIn } from '../test/adminKit.js';
 import { ProfilePage } from '../league/ProfilePage.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
-import { SessionProvider } from '../shell/session.js';
 import { AdminLeague } from './AdminLeague.js';
 import { changeLines } from './changeText.js';
 
@@ -70,16 +70,6 @@ const PROFILE = {
   recentMatches: [],
   corrections: [{ delta: -20, reason: 'Played two accounts', at: '2026-11-21T08:00:00.000Z' }],
 };
-
-const settle = () =>
-  act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-
-async function showIn(ui: React.ReactElement): Promise<void> {
-  render(<SessionProvider>{ui}</SessionProvider>);
-  await settle();
-}
 
 describe('the League page (admin-area §4)', () => {
   it('lives at #/admin/league', () => {

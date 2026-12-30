@@ -7,9 +7,9 @@
  *                 one list so the server-side seed can loop over them. Each entry
  *                 carries the admin-visible name of 04 §3.2. Passes on the default
  *                 leaderboard settings (./leaderboard, 01 §10).
- * Depends on:     ../ruleset and the four files below., ./classicRealtime,
+ * Depends on:     ../ruleset and the four files below, ./classicRealtime,
  *                 ./classicSeasonsRealtime, ./royaleAsync, ./royaleRealtime, ./leaderboard
- * Used by:        apps/server seed, admin "clone from default" entry point., ../../index
+ * Used by:        apps/server seed, admin "clone from default" entry point, ../../index
  * Spec:           docs/spec/04-database-design.md §6, docs/spec/11-admin-panel.md §3.3
  */
 import type { Ruleset } from '../ruleset.js';

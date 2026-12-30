@@ -11,13 +11,19 @@
  *                 and resetting the second step work and every change is audited. Refused: one's
  *                 own account, an owner's account for an Admin, an unknown account, a change
  *                 without a recent second step, a player. The account it registers is removed.
- * Depends on:     vitest, ../src/auth/accounts, ./harness, ./session
+ * Depends on:     vitest, ./harness, ./session
  * Spec:           docs/concepts/admin-area.md §2, §4 (Players and accounts), §6, §7, §9 piece 8
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
-import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import {
+  makeAccount,
+  startHarness,
+  stopHarness,
+  SUITE_TIMEOUT_MS,
+  TEST_PASSWORD,
+  type Harness,
+} from './harness.js';
 import { signIn, type Client } from './session.js';
 
 let h: Harness;
@@ -27,24 +33,17 @@ let player: Client;
 let id = '';
 
 const EMAIL = 'managed@example.com';
-const PASSWORD = 'correct horse battery staple';
+const PASSWORD = TEST_PASSWORD;
 
 beforeAll(async () => {
   h = await startHarness();
   owner = await signIn(h.built.fastify, 'owner');
   admin = await signIn(h.built.fastify, 'admin');
   player = await signIn(h.built.fastify, 'player-1');
-  const r = await registerAccount(h.pool, {
-    email: EMAIL,
-    displayName: 'managed1',
-    password: PASSWORD,
-  });
-  if (!r.ok) throw new Error('registration failed');
-  id = r.id;
+  id = await makeAccount(h, { name: 'managed1', email: EMAIL });
 }, SUITE_TIMEOUT_MS);
 
 afterAll(async () => {
-  await deleteAccount(h.pool, id);
   await stopHarness(h);
 }, SUITE_TIMEOUT_MS);
 

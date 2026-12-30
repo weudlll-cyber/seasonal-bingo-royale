@@ -12,7 +12,7 @@
  *                 corrects that player's league points, 404 for no such player. Permissions checked
  *                 on the server; zod input; CSRF and limit apply; audited.
  * Depends on:     fastify, @sbr/contracts, ../../admin/settings (types), ../../db/pool (types),
- *                 ../../leaderboard/corrections, ./adminFlatSettings, ./matches (requirePermission)
+ *                 ../../leaderboard/corrections, ./adminFlatSettings, ./routeAccess (requirePermission)
  * Used by:        ../gameRoutes
  * Spec:           docs/concepts/admin-area.md §4 (League), §6, §8 (b), §9 piece 5
  */

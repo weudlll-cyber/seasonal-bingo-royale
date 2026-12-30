@@ -17,7 +17,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
-import { closeContexts, currentItem, post, signIn, stopMatch } from './realGame.js';
+import {
+  closeContexts,
+  currentItem,
+  post,
+  signIn,
+  stopMatch,
+  tickerItems,
+  SHORTEST_TIMED_MS,
+} from './realGame.js';
 import { captureRunningLook, SHOTS_DIR } from './screens.js';
 
 const ROYALE = { gameType: 'royale', missedNumbers: { kind: 'noAutoMark' }, maxPlayers: 10 };
@@ -49,7 +57,7 @@ async function lobbyShowsBoth(page: Page, live: string, slow: string): Promise<v
 }
 
 // The numbers drawn so far on a player screen.
-const drawnOn = (page: Page) => page.getByTestId('draw-ticker').locator(':scope > *').count();
+const drawnOn = (page: Page) => tickerItems(page).count();
 
 test('one player, two matches, a tab each (D39)', async ({ browser }, info) => {
   test.setTimeout(4 * 60_000);
@@ -64,7 +72,7 @@ test('one player, two matches, a tab each (D39)', async ({ browser }, info) => {
     const live = await startedRoyale(host, tab1, {
       title: 'Evening royale',
       drawMode: 'auto',
-      drawIntervalMs: 5_500,
+      drawIntervalMs: SHORTEST_TIMED_MS,
     });
     codes.push(live);
     const slow = await startedRoyale(host, tab1, {

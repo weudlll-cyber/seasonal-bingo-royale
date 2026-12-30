@@ -75,15 +75,20 @@ const isIntentType = (t: string): t is IntentType =>
   (INTENT_TYPES as readonly string[]).includes(t);
 
 const MAX_ROOMS = 3;
+// What one socket may send per second: all intents together, taps, and host draws.
+const INTENT_WINDOW_MS = 1_000;
+const INTENTS_PER_WINDOW = 10;
+const MARKS_PER_WINDOW = 4;
+const DRAWS_PER_WINDOW = 2;
 const limits = new WeakMap<Socket, { all: RateLimiter; mark: RateLimiter; draw: RateLimiter }>();
 
 function limiterFor(socket: Socket) {
   let l = limits.get(socket);
   if (l === undefined) {
     l = {
-      all: new RateLimiter({ limit: 10, windowMs: 1_000 }),
-      mark: new RateLimiter({ limit: 4, windowMs: 1_000 }),
-      draw: new RateLimiter({ limit: 2, windowMs: 1_000 }),
+      all: new RateLimiter({ limit: INTENTS_PER_WINDOW, windowMs: INTENT_WINDOW_MS }),
+      mark: new RateLimiter({ limit: MARKS_PER_WINDOW, windowMs: INTENT_WINDOW_MS }),
+      draw: new RateLimiter({ limit: DRAWS_PER_WINDOW, windowMs: INTENT_WINDOW_MS }),
     };
     limits.set(socket, l);
   }

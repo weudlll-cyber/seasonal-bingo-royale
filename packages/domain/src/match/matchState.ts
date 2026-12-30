@@ -38,7 +38,7 @@ export interface PlayerState {
   readonly eliminatedAtRound: number | null;
   // Fingerprint of the latest known shield margin for cuts (01 §8.2). The configured
   // Winter shield effect carries a rankMargin; a copy of the latest value lives here so
-  // the cut routine of ./cut.ts can read it without walking the ruleset.
+  // the cut routine of ../royale/cut can read it without walking the ruleset.
   readonly shieldRankMargin: number;
 }
 

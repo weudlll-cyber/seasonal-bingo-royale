@@ -138,14 +138,15 @@ describe('completedPrizes', () => {
   });
 });
 
+// A mask with exactly these cells marked.
+const marked = (cells: readonly number[]): MarkMask => {
+  const marks = Array<Mark>(CELL_COUNT).fill(false);
+  for (const i of cells) marks[i] = true;
+  return marks;
+};
+
 // "1 to go" for the watched cards (D24): the patterns one more mark would complete.
 describe('oneToGoKeys', () => {
-  const marked = (cells: readonly number[]): MarkMask => {
-    const marks = Array<Mark>(CELL_COUNT).fill(false);
-    for (const i of cells) marks[i] = true;
-    return marks;
-  };
-
   it('names a row with four of five cells marked, not one already complete', () => {
     expect(oneToGoKeys(marked([5, 6, 7, 8]))).toEqual(['rows-1']);
     expect(oneToGoKeys(marked([5, 6, 7, 8, 9]))).not.toContain('rows-1');
@@ -165,12 +166,6 @@ describe('oneToGoKeys', () => {
 });
 
 describe('oneToGoCells', () => {
-  const marked = (cells: readonly number[]): MarkMask => {
-    const marks = Array<Mark>(CELL_COUNT).fill(false);
-    for (const i of cells) marks[i] = true;
-    return marks;
-  };
-
   it('names the one cell that would finish the row', () => {
     expect(oneToGoCells(marked([5, 6, 7, 8])).find((one) => one.key === 'rows-1')?.cells).toEqual([
       9,

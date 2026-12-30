@@ -15,10 +15,9 @@
  */
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 
-import { SITE_ORIGIN } from './ownPorts.mjs';
+import { GAME_PATH, PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
 
-const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
-const GAME = `${ORIGIN}/games/bingo/`;
+const GAME = `${ORIGIN}${GAME_PATH}/`;
 const API = `${GAME}api/v1`;
 const ADMIN = 1001;
 const TESTER = 1002;
@@ -110,7 +109,7 @@ test('a tester plays a test round that is marked, counts nowhere and is deleted 
 });
 
 // The host's own choice while the game is public: "Coming soon" is switched off in the kit's
-// stand-in (the request its button on /preview/ sends, kit v0.53.0; this computer only) and back on
+// stand-in (the request its button on /preview/ sends; this computer only) and back on
 // at the end for the owner's look.
 const soon = (on: boolean) =>
   fetch(`${ORIGIN}/preview/coming-soon?on=${on ? '1' : '0'}`, { method: 'POST' });

@@ -7,15 +7,22 @@
  *                 console tab (10 bots, timed draws, the host starting each royale round,
  *                 D14), tapping the current number, playing until something shows, and saving
  *                 a screen at several sizes in both themes.
- * Depends on:     @playwright/test, ../realGame, ../screens, ./liveSnap
+ * Depends on:     @playwright/test, ../realGame, ../screens, ./snapshot
  * Used by:        ./clarityScreens.spec, ./polishScreens.spec, ./fitAudit.spec
  * Spec:           docs/spec/01-game-design.md §13; docs/spec/12-testing-strategy.md §4
  */
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 
-import { fillAndStart, hostMatch, post, signIn, stopMatch } from '../realGame.js';
+import {
+  fillAndStart,
+  hostMatch,
+  post,
+  signIn,
+  stopMatch,
+  SHORTEST_TIMED_SEC,
+} from '../realGame.js';
 import { captureThemes, SHOTS_DIR } from '../screens.js';
-import { liveSnap } from './liveSnap.js';
+import { snapshot } from './snapshot.js';
 
 export interface Size {
   readonly name: string;
@@ -64,7 +71,7 @@ export async function openMatch(
     title: 'Test match',
     gameType,
     drawMode: 'auto',
-    intervalSec: 5.5,
+    intervalSec: SHORTEST_TIMED_SEC,
     missed,
     maxPlayers: 11,
     // Royale: the host starts each next round (D14), see nextRound.
@@ -96,7 +103,7 @@ export async function nextRound(t: Tabs): Promise<void> {
 
 // The owner taps the current number when it is on their card and still open.
 export async function tapCurrent(owner: Page): Promise<void> {
-  const s = await liveSnap(owner);
+  const s = await snapshot(owner);
   const cell = s.cells.find((x) => x.value === s.item && !x.marked);
   if (cell !== undefined) await owner.getByTestId(cell.testId).click();
 }

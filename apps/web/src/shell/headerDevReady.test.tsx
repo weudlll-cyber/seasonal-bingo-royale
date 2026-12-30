@@ -8,12 +8,13 @@
  *                 hidden (`data-session="loading"`), so "Sign in" never moves under a pointer
  *                 when the menu arrives (a click then landed on "Register": the e2e failure of
  *                 CI run 45701234922, e2e/account.spec).
- * Depends on:     @testing-library/react, ./AppShell, ./session, ./DevTools (held back)
+ * Depends on:     @testing-library/react, ./AppShell, ./session, ./DevTools (held back), ../test/browserStubs
  * Spec:           docs/spec/01-game-design.md §13
  */
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from './AppShell.js';
 import { SessionProvider } from './session.js';
 
@@ -51,11 +52,7 @@ describe("the development header's account row", () => {
         ),
       ),
     );
-    vi.stubGlobal('matchMedia', () => ({
-      matches: false,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    }));
+    stubMatchMedia();
     render(
       <SessionProvider>
         <AppShell dev />

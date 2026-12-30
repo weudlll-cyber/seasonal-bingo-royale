@@ -7,7 +7,7 @@
  *                 its members and remove their accounts after (chromium only), a member's signed-in
  *                 page, and a member as an API client with the CSRF token on each write.
  * Used by:        the specs that run against the stand-in website
- * Depends on:     @playwright/test, ./websiteStack, ./fromThisSite, ./acceptance/websiteSweep
+ * Depends on:     @playwright/test, ./websiteStack, ./signedPost, ./acceptance/websiteSweep
  * Spec:           docs/spec/07-integration-architecture.md §6b
  */
 import {
@@ -20,7 +20,7 @@ import {
 } from '@playwright/test';
 
 import { BASE, signInMember } from './acceptance/websiteSweep.js';
-import { FROM_THIS_SITE } from './fromThisSite.js';
+import { signedPost } from './signedPost.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 
 export interface StackMember {
@@ -82,12 +82,5 @@ export async function memberApi(stack: WebsiteStack, id: number): Promise<APIReq
 }
 
 // A write to the game's API with the session's CSRF token and what a browser says of its origin.
-export async function apiPost(ctx: APIRequestContext, url: string, data: unknown) {
-  const { csrfToken } = (await (await ctx.get(`${BASE}/api/v1/session`)).json()) as {
-    csrfToken: string;
-  };
-  return ctx.post(`${BASE}/api/v1${url}`, {
-    data,
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': csrfToken },
-  });
-}
+export const apiPost = (ctx: APIRequestContext, url: string, data: unknown) =>
+  signedPost(ctx, `/api/v1${url}`, data, { base: BASE });

@@ -26,6 +26,13 @@ Plan: https://claude.ai/artifact/RqiEhKs4HYp6MNzcaz4gNt. Bingo adopts only relea
 
 Open:
 
+- v0.68.0 is adopted on master: PR #150 merged 2026-12-30, merge commit 19a7c58 (owner decision of 2026-12-30, after the NEW
+  findings were sorted). #153 and #154 are retargeted to master and wait for the planner's review.
+- Pause screen at 1024x600 as player: the left column runs past the foot and the page scrolls (picture m101 in
+  `sbr-review\played-0.68.0-new`): next round (owner decision of 2026-12-30).
+- Kit finding draft: the held own row is judged against the row it covers (denseEnough and seenBox); it goes to the kit
+  through the main planner, Bingo works nothing around it. The 3 standings scrollbars are not reproduced: the nightly
+  master run shows whether they recur.
 - the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one).
 - kit finding KF-28 (a one-device-pixel line from the box's foot shadow under the held own row, final result as player at
   1280x630@1.5): decided 2026-12-29, fixed in the kit's v0.69.0, not before the tag; Bingo works nothing around it.
@@ -40,9 +47,12 @@ Open:
   are fixed; the 12 kept rows and 08-11 are off the open lists; 05-03, 05-05, 06-04 and 07-07 wait for the kit steps; 01-06 and 01-22 wait
   for the GitHub ruleset and the kit pipeline decision.
 - Audit of 2026-12-25, decided 2026-12-29: 01-27 (unused seeded rows) is left until a migration is due anyway; 16-04
-  (configuration defaults) is left, and before it is taken up the exact value that changes is shown first; 10-11 (null
-  display name): first measured whether the case occurs today, then the owner decides with a picture; 10-09 (route
-  encoding): first measured whether it causes a visible fault today, only then is it called a fault; 16-01 and 16-02 stay
+  (configuration defaults) is left; the exact values and lines the removal would change are listed in BACKLOG (shown
+  2026-12-30: four `lobby` values of the four shipped rulesets disappear, nothing else); 10-11 (null
+  display name): measured 2026-12-30, no account has one (only a guest's session does, and its answer carries no account),
+  so no picture; whether the session type moves to contracts is for the owner (BACKLOG); 10-09 (route
+  encoding): measured 2026-12-30, it causes no visible fault (no existing value needs encoding), so it is not called a
+  fault; the asymmetry is latent (BACKLOG); 16-01 and 16-02 stay
   on the list as a design question.
 - Preview and review tools: the preview section of [HOW-TO-CHECK.md](HOW-TO-CHECK.md): `pnpm preview`, `pnpm preview-matches`,
   ports 4491 and 3903, sign in as 1001, 1002 or 1003. Pictures go to `C:\Users\<owner>\sbr-review\`.

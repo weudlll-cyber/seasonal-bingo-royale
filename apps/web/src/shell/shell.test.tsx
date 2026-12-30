@@ -10,12 +10,13 @@
  *                 shows only with `match.create`; the "Test a match" link only in development; in
  *                 website mode "← Seasonal Entertainment" leads to /games in the same tab, and a
  *                 standalone install (local mode, or no mode said) has no such link.
- * Depends on:     @testing-library/react, ./AppShell, ./router, ./session
+ * Depends on:     @testing-library/react, ./AppShell, ./router, ./session, ../test/browserStubs
  * Spec:           docs/spec/05-api-design.md §2.1; docs/spec/01-game-design.md §13
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from './AppShell.js';
 import { hrefOf, parseRoute } from './router.js';
 import { SessionProvider } from './session.js';
@@ -47,11 +48,7 @@ function serve(permissions: readonly string[], mode?: 'local' | 'website'): void
     ),
   );
   // jsdom has no matchMedia; the bar's theme toggle asks it for the system setting.
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
 }
 
 async function renderShell(dev: boolean): Promise<void> {
@@ -190,11 +187,7 @@ describe('the session after a quick sign-in', () => {
         return Promise.resolve(new Response(JSON.stringify(host)));
       }),
     );
-    vi.stubGlobal('matchMedia', () => ({
-      matches: false,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    }));
+    stubMatchMedia();
     await renderShell(true);
     fireEvent.click(await screen.findByTestId('dev-menu'));
     fireEvent.click(screen.getByTestId('dev-sign-in-host'));

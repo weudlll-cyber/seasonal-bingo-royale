@@ -69,8 +69,9 @@ export function runQuickTest(input: QuickTestInput): QuickTestResult {
     kind: 'autoMarkAfter',
     delayMs: delayOf(missedNumbers),
   });
-  const totalPlayers = Math.max(1, input.ownerCards) + input.playerCount;
-  const ownerCount = Math.max(0, Math.min(4, input.ownerCards));
+  // `ownerCards` is 1 to 4 (the route's schema checks it): not clamped a second time here.
+  const ownerCount = input.ownerCards;
+  const totalPlayers = ownerCount + input.playerCount;
   const matchId = `qt-${input.gameType}-${input.seedText}`;
   const sim = simulateMatch({
     matchId,

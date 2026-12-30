@@ -10,8 +10,7 @@
  *                 placement. Two screenshots for the owner: cut-order-during.jpg (the first
  *                 view with the host out) and cut-order-end.jpg. The match is aborted if it
  *                 is still running at the end (test cleanup). No trace: the run is long.
- * Depends on:     @playwright/test, ../realGame, ../screens, ./liveSnap, ./screenPlay,
- *                 ./snapshot
+ * Depends on:     @playwright/test, ../realGame, ../screens, ./screenPlay, ./snapshot
  * Spec:           docs/spec/01-game-design.md §7.4, §8.4, §13; docs/spec/12-testing-strategy.md §4
  */
 import path from 'node:path';
@@ -20,7 +19,6 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { fillAndStart, hostMatch, post, signIn, stopMatch } from '../realGame.js';
 import { SHOTS_DIR } from '../screens.js';
-import { liveSnap } from './liveSnap.js';
 import { SIZES, tapCurrent, until } from './screenPlay.js';
 import { snapshot } from './snapshot.js';
 
@@ -61,7 +59,7 @@ async function playThrough(page: Page): Promise<Seen> {
       seen.ownCut = seen.cuts.length;
       await shot(page, 'cut-order-during');
     }
-    const now = (await liveSnap(page)).item;
+    const now = (await snapshot(page)).item;
     if (now !== null && now !== item) {
       item = now;
       draws += 1;

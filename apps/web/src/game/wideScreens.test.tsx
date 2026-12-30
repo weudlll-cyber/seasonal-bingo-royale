@@ -10,13 +10,14 @@
  *                 log opens over the screen and closes again, and the host's console keeps
  *                 "Start next round" in a column of its own, and fits again when the recap arrives.
  * Depends on:     @testing-library/react, @sbr/contracts (types), ../host/HostConsole,
- *                 ./MatchScreen, ../test/*
+ *                 ./MatchScreen, ../test/*, ../test/browserStubs
  * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
  */
 import type { RoundRecap } from '@sbr/contracts';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { HostConsole } from '../host/HostConsole.js';
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
@@ -52,11 +53,7 @@ const RECAP: RoundRecap = {
 beforeEach(() => {
   vi.stubGlobal('innerWidth', 1280);
   vi.stubGlobal('innerHeight', 800);
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
 });
 
 afterEach(() => {

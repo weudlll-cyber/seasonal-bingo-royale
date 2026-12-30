@@ -9,14 +9,14 @@
  *                 name and shows their facts; "Make Admin" only for the owner; an action the
  *                 server answers with STEP_UP_REQUIRED runs again after "Confirm it is you";
  *                 resetting a second step and finding by e-mail are the owner's (2026-11-21).
- * Depends on:     @testing-library/react, ../shell/router, ../shell/session, ./AdminAccounts
+ * Depends on:     @testing-library/react, ../shell/router, ../test/adminKit, ./AdminAccounts
  * Spec:           docs/concepts/admin-area.md §2, §4 (Players and accounts), §7, §9 piece 8
  */
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { settle, showIn } from '../test/adminKit.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
-import { SessionProvider } from '../shell/session.js';
 import { AdminAccounts } from './AdminAccounts.js';
 import { changeLines } from './changeText.js';
 
@@ -66,16 +66,6 @@ function serve(permissions: string[], authMode = 'local'): string[] {
     }),
   );
   return sent;
-}
-
-const settle = () =>
-  act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-
-async function showIn(ui: React.ReactElement): Promise<void> {
-  render(<SessionProvider>{ui}</SessionProvider>);
-  await settle();
 }
 
 describe('Players and accounts (admin-area §4)', () => {

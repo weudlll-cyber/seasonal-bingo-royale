@@ -9,23 +9,29 @@
  *                 it with bots, press Draw next once its window allows, read the current
  *                 number and the standings from a screen, post as the signed-in account (with
  *                 its CSRF token), stop a match in teardown, close the test's contexts and
- *                 register and delete a test player account through the API.
- * Depends on:     @playwright/test, ./menu, ./devStack, ./fromThisSite
+ *                 register and delete a test player account through the API; the
+ *                 draw ticker's entries, the root font size and the two Test a match constants
+ *                 (missed-number delay, the no-bonus line) the specs share.
+ * Depends on:     @playwright/test, @sbr/contracts (the missed-number delay, the shortest draw interval),
+ *                 ./menu, ./signedPost, ./devStack, ./fromThisSite
  * Used by:        ./acceptance/combos, the real-game specs, ./acceptance/fitAudit.spec
  * Spec:           docs/spec/15-implementation-plan.md WP-12, WP-13; docs/spec/12-testing-strategy.md §4
  */
+import { DEFAULT_AUTO_MARK_DELAY_MS, shortestDrawIntervalMs } from '@sbr/contracts';
 import {
   expect,
   request,
   type APIRequestContext,
   type APIResponse,
   type Browser,
+  type Locator,
   type Page,
 } from '@playwright/test';
 
 import { CLIENT_URL } from './devStack.js';
-import { openMenu } from './menu.js';
 import { FROM_THIS_SITE } from './fromThisSite.js';
+import { openMenu } from './menu.js';
+import { signedPost } from './signedPost.js';
 
 // The password of every test account the specs register.
 export const TEST_PASSWORD = 'correct horse battery staple';
@@ -118,7 +124,7 @@ export async function hostMatch(page: Page, m: NewMatch): Promise<string> {
     ...(m.intervalSec === undefined ? {} : { drawIntervalMs: m.intervalSec * 1000 }),
     missedNumbers:
       m.missed === 'autoMarkAfter'
-        ? { kind: 'autoMarkAfter', delayMs: 3_000 }
+        ? { kind: 'autoMarkAfter', delayMs: MISSED_DELAY_MS }
         : { kind: 'noAutoMark' },
     countsForLeaderboard: m.leaderboard ?? m.gameType === 'royale',
     maxPlayers: m.maxPlayers ?? 20,
@@ -169,37 +175,27 @@ export async function stopMatch(page: Page, code: string): Promise<void> {
   expect(r.status(), `abort ${code}`).toBeLessThan(300);
 }
 
-// A POST as the page's signed-in account, with its CSRF token (as the client sends it).
-// A spec is a development tool: a new match without a preset says so (an organizer creates one
-// only from a development tool, 2026-11-21); `devTools: undefined` sends the organizer's own.
-export async function post(page: Page, path: string, data: unknown): Promise<APIResponse> {
-  const csrfToken = await csrfOf(page);
-  const d = data as Record<string, unknown>;
-  const body =
-    path === '/api/v1/matches' && !('preset' in d) && !('devTools' in d)
-      ? { ...d, devTools: true }
-      : d;
-  return page.request.post(path, {
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': csrfToken },
-    data: body,
-  });
-}
+// A POST as the page's signed-in account, with its CSRF token (as the client sends it; ./signedPost).
+export const post = (page: Page, path: string, data: unknown): Promise<APIResponse> =>
+  signedPost(page.request, path, data);
 
-// The session's CSRF token, waited for: a sign-in still finishing can replace the session for a
-// moment with one that has none (the compare's live round, 2026-12-07: a POST went out without it).
-async function csrfOf(page: Page): Promise<string> {
-  let token: string | null = null;
-  await expect
-    .poll(async () => {
-      const session = (await (await page.request.get('/api/v1/session')).json()) as {
-        csrfToken?: string | null;
-      };
-      token = session.csrfToken ?? null;
-      return token;
-    })
-    .not.toBeNull();
-  return String(token);
-}
+// The numbers drawn so far, as the draw ticker lists them.
+export const tickerItems = (page: Page): Locator =>
+  page.getByTestId('draw-ticker').locator(':scope > *');
+
+// The default missed-number delay (01 §6), the shortest timed-draw interval that goes with it
+// (D12: the ruleset's own rule), and what the player's bonus line says without a speed bonus in a
+// Test a match run.
+export const MISSED_DELAY_MS = DEFAULT_AUTO_MARK_DELAY_MS;
+export const SHORTEST_TIMED_MS = shortestDrawIntervalMs(MISSED_DELAY_MS, null);
+export const SHORTEST_TIMED_SEC = SHORTEST_TIMED_MS / 1000;
+export const NO_BONUS_TEXT = '+0 speed bonus (not counted in Test a match cuts)';
+
+// The root font size of the page (16 px is the browser's own).
+export const atFont = (page: Page, px: number): Promise<void> =>
+  page.evaluate((font) => {
+    document.documentElement.style.fontSize = font === 16 ? '' : `${String(font)}px`;
+  }, px);
 
 // The current number on a screen (data-item of the ball), or null before the first draw.
 export async function currentItem(page: Page): Promise<number | null> {
@@ -213,10 +209,10 @@ export async function currentItem(page: Page): Promise<number | null> {
 export async function drawNext(host: Page): Promise<void> {
   const button = host.getByTestId('host-draw-next');
   await expect(button).toBeEnabled({ timeout: 25_000 });
-  const before = await host.getByTestId('draw-ticker').locator(':scope > *').count();
+  const before = await tickerItems(host).count();
   await button.click();
   await expect
-    .poll(async () => host.getByTestId('draw-ticker').locator(':scope > *').count(), {
+    .poll(async () => tickerItems(host).count(), {
       timeout: 10_000,
       // Every 100 ms: the play-through times missed numbers from the moment this returns.
       intervals: [100],

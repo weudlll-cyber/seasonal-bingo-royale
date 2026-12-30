@@ -18,6 +18,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { deleteAccount } from '../src/auth/accounts.js';
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { hostBody } from './session.js';
 import { BASE, cookieOf, sessionOf, signInAs, WEBSITE, type Visitor } from './websiteHelpers.js';
 
 let harness: Harness;
@@ -51,14 +52,11 @@ const post = (headers: Record<string, string>, url: string, payload: object) =>
 describe('the player figure from the website (kit K153, 2026-12-08)', () => {
   it('keeps a valid code with the session and the match entry, and draws the others at random', async () => {
     const host = await enter(HOST);
-    const created = await post(host.headers, 'matches', {
-      title: 'Figures',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-      preset: 'royale-realtime',
-    });
+    const created = await post(
+      host.headers,
+      'matches',
+      hostBody('royale', 'Figures', 8, { preset: 'royale-realtime' }),
+    );
     const { code, id: matchId } = created.json<{ code: string; id: string }>();
     const players = await Promise.all([CHOSEN, NONE, BAD].map(enter));
     for (const p of players) {

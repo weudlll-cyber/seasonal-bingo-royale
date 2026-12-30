@@ -23,7 +23,7 @@
  *                 decided stands under it, always in view. Its least height is the kit's: the
  *                 first three rows and the own row (owner decision of 2026-12-28, which
  *                 replaced D65's 7 places).
- * Depends on:     react, @seasonal/kit/react (ResultFrame), ./Podium, ./RankRow, ../playbackTypes
+ * Depends on:     react, @seasonal/kit/react (ResultFrame), ./RankRow, ../playbackTypes
  *                 (props), ../game/labels, ../playback, ../types,
  *                 ./results.css
  * Used by:        ./Playback, ../game/ArenaNotice, ../game/WideArena, ../host/HostConsole,
@@ -102,7 +102,7 @@ interface RankRowsProps {
   readonly row: (p: Placed) => ReturnType<typeof rowFacts> & { readonly href: string | null };
 }
 
-// A royale player's seasons (podium and rows alike); null where seasons do not exist.
+// A royale player's seasons (every row); null where seasons do not exist.
 function seasonsOf(
   result: QuickTestResult,
   byId: ReadonlyMap<string, PlayerView>,

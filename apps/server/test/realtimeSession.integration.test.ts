@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/test/realtimeSession.integration.test.ts
  * @module server/test
- * @brief  A socket whose session ended is refused on every intent; no state recovery (findings 2, 3).
+ * @brief  A socket whose session ended is refused on every intent; no state recovery.
  *
  * Responsibility: against a listening server: a watcher whose session expired or was revoked is
  *                 answered UNAUTHORIZED on match.watch, match.follow and mark (not only on host
@@ -9,16 +9,15 @@
  *                 socket that lost its transport and reconnects is a new socket (`recovered`
  *                 false) that has to watch again, as Socket.IO's recovery would restore its rooms
  *                 and replay packets before the session is checked.
- * Depends on:     socket.io-client, ./harness, ./session, ./socketKit
+ * Depends on:     ./harness, ./session, ./socketKit
  * Spec:           docs/spec/03-security-architecture.md §3; docs/spec/06-realtime-architecture.md §1, §2.3
  */
 
-import { io as connect } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { sessionHash, signIn } from './session.js';
-import { startSocketKit, type SocketKit } from './socketKit.js';
+import { connectTo, startSocketKit, urlOf, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
 
@@ -35,7 +34,7 @@ const INTENTS: readonly (readonly [string, (code: string) => unknown])[] = [
   ['mark', (code) => ({ code, cardIndex: 0, cell: 0 })],
 ];
 
-describe('every intent re-checks the session (finding 2, 2026-12-25)', () => {
+describe('every intent re-checks the session', () => {
   it.each(INTENTS)(
     'answers %s UNAUTHORIZED after the session ended, and closes',
     async (t, data) => {
@@ -60,18 +59,16 @@ describe('every intent re-checks the session (finding 2, 2026-12-25)', () => {
   );
 });
 
-describe('no connection state recovery (finding 3, 2026-12-25)', () => {
+describe('no connection state recovery', () => {
   it('a reconnect is a new socket that has to watch again', async () => {
-    const address = kit.harness.built.fastify.server.address();
-    const port = typeof address === 'object' && address !== null ? address.port : 0;
     const code = await kit.createMatch('host');
     const player = await signIn(kit.harness.built.fastify, 'player-3');
-    const s = connect(`http://127.0.0.1:${String(port)}/play`, {
-      path: '/ws',
-      transports: ['websocket'],
-      extraHeaders: { origin: 'http://localhost:5390', cookie: player.cookie },
-      reconnectionDelay: 50,
-    });
+    // It reconnects, to see that the new socket has not recovered the old one's rooms.
+    const s = connectTo(
+      urlOf(kit.harness.built),
+      { cookie: player.cookie },
+      { reconnection: true, reconnectionDelay: 50 },
+    );
     try {
       expect(await kit.connected(s)).toBe('ok');
       expect((await kit.send(s, 'match.watch', { code })).ok).toBe(true);

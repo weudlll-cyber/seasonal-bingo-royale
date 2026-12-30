@@ -21,7 +21,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { entryHash } from '../src/admin/audit.js';
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-import { signIn, type Client } from './session.js';
+import { hostBody, signIn, type Client } from './session.js';
 
 let h: Harness;
 let admin: Client;
@@ -35,13 +35,7 @@ beforeAll(async () => {
   h = await startHarness({ SBR_DATA_DIR: dataDir, SBR_VERSION: 'test-1.2.3' });
   host = await signIn(h.built.fastify, 'host');
   admin = await signIn(h.built.fastify, 'admin');
-  const created = await host.post('/api/v1/matches', {
-    title: 'Overview check',
-    gameType: 'classic',
-    drawMode: 'host',
-    missedNumbers: { kind: 'noAutoMark' },
-    maxPlayers: 6,
-  });
+  const created = await host.post('/api/v1/matches', hostBody('classic', 'Overview check', 6));
   code = created.json<{ code: string }>().code;
 }, SUITE_TIMEOUT_MS);
 

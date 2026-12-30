@@ -5,7 +5,7 @@
  *
  * Responsibility: validate the request body with zod, call the dev-only match runner,
  *                 return the full result as JSON. The route is only mounted when
- *                 NODE_ENV !== 'production' so it is unavailable in a shipped build.
+ *                 `SBR_DEV` is set, so it is unavailable in a shipped build.
  * Depends on:     fastify, zod, @sbr/contracts, ../../dev/quicktest
  * Used by:        ../app.ts
  * Spec:           docs/spec/15-implementation-plan.md WP-08, docs/spec/01-game-design.md §6

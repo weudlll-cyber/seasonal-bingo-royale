@@ -25,7 +25,7 @@ import { hrefOf, navigate } from '../shell/router.js';
 import { useLimits } from '../shell/session.js';
 import type { GameType } from '../types.js';
 
-// "Now": the host's Start with the 10-second countdown; else a set time N minutes ahead.
+// "Now": the host's Start with the countdown of the limits (`startCountdownMs`); else a set time N minutes ahead.
 type StartChoice = { readonly kind: 'now' } | { readonly kind: 'in'; readonly minutes: number };
 
 // A range of the server's limits (the session answer's `limits`).

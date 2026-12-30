@@ -19,7 +19,7 @@ import type { FastifyInstance } from 'fastify';
 
 import { mailerFrom, type Mailer } from '../auth/mailer.js';
 import type { SessionCookie, SessionEnds } from '@seasonal/kit/server';
-import type { Env } from '../config/env.js';
+import { websiteMode, type Env } from '../config/env.js';
 import type { LiveTechnical } from '../config/technical.js';
 import { recoveryKeyFrom, seedKeyFrom } from '../config/seedKey.js';
 import type { Switches } from '../config/features.js';
@@ -56,7 +56,7 @@ export function registerSignIn(
 ): AccountFeed | null {
   const { env } = deps;
   // Password reset: standalone installs with mail only (D60).
-  const mailer = env.SBR_AUTH_MODE === 'local' ? (deps.mailer ?? mailerFrom(env)) : null;
+  const mailer = !websiteMode(env) ? (deps.mailer ?? mailerFrom(env)) : null;
   registerPasswordReset(fastify, {
     ...deps,
     mailer,
@@ -64,7 +64,7 @@ export function registerSignIn(
     basePath: env.SBR_BASE_PATH,
   });
   // Local admins' second sign-in step (TOTP, D60); the website does its own.
-  if (env.SBR_AUTH_MODE === 'local')
+  if (!websiteMode(env))
     registerTwoFactor(fastify, {
       ...deps,
       keys: { seal: seedKeyFrom(env), recovery: recoveryKeyFrom(env) },
@@ -77,8 +77,8 @@ export function registerSignIn(
     chat: { path: env.SBR_CHAT_PATH, room: env.SBR_CHAT_ROOM },
   });
   registerWebsiteSignIn(fastify, deps);
-  if (env.SBR_DEV && env.SBR_AUTH_MODE === 'local') registerDevSignIn(fastify, deps);
-  if (env.SBR_AUTH_MODE !== 'website' || env.SBR_WEBSITE_SYNC_TOKEN === undefined) return null;
+  if (env.SBR_DEV && !websiteMode(env)) registerDevSignIn(fastify, deps);
+  if (!websiteMode(env) || env.SBR_WEBSITE_SYNC_TOKEN === undefined) return null;
   return new AccountFeed({
     ...deps,
     issuer: new URL(env.SBR_PUBLIC_URL ?? '').origin,

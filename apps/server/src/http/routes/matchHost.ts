@@ -10,7 +10,8 @@
  *                 }, /auto-start { auto } (D16), /abort { reason }. Development builds add POST
  *                 /bots { upTo } and /dev-system-abort { reason } (D17). POST /marks { cardIndex,
  *                 cell } lets a player without a socket tap.
- * Depends on:     fastify, zod, ./matches, ./matchInput, @sbr/contracts
+ * Depends on:     fastify, zod, @sbr/application, @sbr/contracts, ./matchRouteDeps (types), ./routeAccess,
+ *                 ./matchInput, ../../auth/testers, ../../match/records
  * Used by:        ./matches
  * Spec:           docs/spec/05-api-design.md §2.3a; docs/spec/06-realtime-architecture.md §4.1;
  *                 docs/spec/11-admin-panel.md §3.2

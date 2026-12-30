@@ -12,7 +12,7 @@
  *                 unlinked ids are skipped. The poll follows `next`, keeps the cursor in the
  *                 database, and survives a 401. Its match ends aborted; its accounts are deleted.
  * Depends on:     vitest, node:http, node:fs, node:os, node:path, socket.io-client,
- *                 ../src/index (types), ./harness, ./websiteHelpers
+ *                 ../src/index (types), ./harness, ./session, ./socketKit, ./websiteHelpers
  * Spec:           docs/spec/07-integration-architecture.md §2.4
  */
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
@@ -21,11 +21,13 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { io, type Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { App } from '../src/index.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { classicBody } from './session.js';
+import { connectTo, urlOf } from './socketKit.js';
 import { BASE, cookieOf, SECRET, sessionOf, signInAs, WEBSITE } from './websiteHelpers.js';
 
 const TOKEN = 'ab'.repeat(32);
@@ -97,12 +99,11 @@ async function member(id: number, name: string) {
 
 // A live game socket of that session.
 async function socketOf(cookie: string | null): Promise<Socket> {
-  const { port } = app().fastify.server.address() as AddressInfo;
-  const socket = io(`http://127.0.0.1:${String(port)}/play`, {
-    path: `${BASE}ws`,
-    transports: ['websocket'],
-    extraHeaders: { cookie: cookie ?? '', origin: 'https://example.org' },
-  });
+  const socket = connectTo(
+    urlOf(app()),
+    { cookie, origin: 'https://example.org', path: `${BASE}ws` },
+    { reconnection: true },
+  );
   await new Promise<void>((resolve, reject) => {
     socket.on('connect', () => {
       resolve();
@@ -194,17 +195,7 @@ describe('the feed when it fails, and deleted accounts (07 §2.4)', () => {
   it('deletes a deleted account: off the board, points kept under a deleted name, never back', async () => {
     const gone = await member(21, 'Gone21');
     const engine = app().match.engine;
-    const m = await engine.create(
-      {
-        title: 'Feed',
-        gameType: 'classic',
-        prizes: ['fullCard'],
-        drawMode: 'host',
-        missedNumbers: { kind: 'noAutoMark' },
-        maxPlayers: 8,
-      },
-      null,
-    );
+    const m = await engine.create(classicBody('Feed', 8), null);
     matchId = m.id;
     await engine.join(m.id, gone.accountId, true);
     await harness.pool.query('UPDATE sbr.match_entries SET score = 40 WHERE match_id = $1', [m.id]);

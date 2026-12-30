@@ -14,7 +14,7 @@
  */
 import { z } from 'zod';
 
-import { DRAW_ANIMATION_MAX_MS } from './drawTiming.js';
+import { drawAnimationMs } from './drawTiming.js';
 import { GameTypeSchema, isClassic } from './gameType.js';
 import { BuiltinPrizeKeySchema, PrizeKeySchema, PrizeListSchema } from './prizes.js';
 
@@ -41,7 +41,7 @@ export const DEFAULT_AUTO_MARK_DELAY_MS = 3_000;
 // N s" is chosen — then 0.3 s, so the set interval is the real pace (the window has closed
 // before the next draw is due); never below the realtime minimum. The landing is the draw
 // animation, at most 2.2 s and at most half the interval (./drawTiming), so the shortest
-// interval I solves I = min(2.2 s, I / 2) + tap + gap: 5.5 s for a 3 s window, a value the
+// interval I solves I = landing(I) + tap + gap: 5.5 s for a 3 s window, a value the
 // half-second fields can hold. Host draws unlock after the same interval (D13).
 const GAP_AFTER_TAP_TIME_MS = 300;
 
@@ -50,7 +50,9 @@ export function shortestDrawIntervalMs(
   autoMarkDelayMs: number | null,
 ): number {
   const afterLanding = Math.max(speedWindowMs, autoMarkDelayMs ?? 0) + GAP_AFTER_TAP_TIME_MS;
-  const landing = Math.min(DRAW_ANIMATION_MAX_MS, afterLanding);
+  // The landing is the lesser of the cap and `afterLanding` (half of a gap of twice that):
+  // the rule of ./drawTiming asked at that gap, not solved a second time here.
+  const landing = drawAnimationMs(2 * afterLanding);
   return Math.max(REALTIME_DRAW_INTERVAL_MS.min, landing + afterLanding);
 }
 

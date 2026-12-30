@@ -3,8 +3,8 @@
  * @module web/shell
  * @brief  Whether the server is in maintenance (`sbr maintenance on`), and the reason given.
  *
- * Responsibility: ask GET /api/v1/maintenance when the client starts and every 30 seconds (unless changed ("Screens and texts", admin-area §8 (i))),
- *                 so the maintenance page and the host's banner appear and go without a
+ * Responsibility: ask GET /api/v1/maintenance when the client starts and then every `maintenancePollMs` ("Screens and texts",
+ *                 admin-area §8 (i); 30 seconds unless changed), so the maintenance page and the host's banner appear and go without a
  *                 reload. Null until the first answer (and after a failed one): nothing is
  *                 blocked on a guess. ./AppShell shares the answer as `MaintenanceContext`;
  *                 screens read it with `useMaintenanceState`.

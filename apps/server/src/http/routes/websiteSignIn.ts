@@ -12,9 +12,9 @@
  *                 code (X-Acting-User-Figure, when the kit accepts it, K153), redirect to `next` if under
  *                 the base path (kit's safeNext, D43). Rate-limited. GET <base>auth/website/login
  *                 sends refused visitors to SBR_WEBSITE_LOGIN_PATH.
- * Depends on:     fastify, @seasonal/kit/server, ../../auth/websiteAccounts, ./auth,
+ * Depends on:     fastify, @seasonal/kit/server, ../../auth/websiteAccounts,
  *                 ../sessionStart, @seasonal/kit/server (SessionCookie, SessionEnds, types), ../../auth/sessions,
- *                 ../../auth/rateLimit, ../../config/env (types), ../../db/pool (types)
+ *                 ../../auth/rateLimit, ../../config/env (websiteMode, types), ../../db/pool (types)
  * Used by:        ../app
  * Spec:           docs/spec/07-integration-architecture.md §2.3; docs/spec/03-security-architecture.md §2.2;
  *                 docs/spec/05-api-design.md §2.1
@@ -33,7 +33,7 @@ import { openRouteLimit } from '../../auth/rateLimit.js';
 import type { SessionCookie, SessionEnds } from '@seasonal/kit/server';
 import { findSession, WEBSITE_SESSION_DAYS } from '../../auth/sessions.js';
 import { websiteAccount } from '../../auth/websiteAccounts.js';
-import type { Env } from '../../config/env.js';
+import { websiteMode, type Env } from '../../config/env.js';
 import type { DbPool } from '../../db/pool.js';
 import { openSession } from '../sessionStart.js';
 import { sessionLengthsOf, type LiveTechnical } from '../../config/technical.js';
@@ -57,7 +57,7 @@ const lengthsOf = (deps: WebsiteSignInDeps) =>
     : sessionLengthsOf(deps.technical(), WEBSITE_SESSION_DAYS);
 
 // This install's names of the website's identity headers (../../config/env). The two headers of
-// test rounds (kit v0.50.0, K139) keep the kit's names: "May test" is kept with the account
+// test rounds (K139) keep the kit's names: "May test" is kept with the account
 // (../../auth/websiteAccounts), "Coming soon" with the sign-in's note (../../website/testersOnlyState).
 const namesOf = (env: Env): IdentityHeaders => ({
   id: env.SBR_WEBSITE_HEADER_ID,
@@ -69,7 +69,7 @@ const namesOf = (env: Env): IdentityHeaders => ({
   testersOnly: IDENTITY_HEADERS.testersOnly,
   steps: env.SBR_WEBSITE_HEADER_STEPS,
   guest: env.SBR_WEBSITE_HEADER_GUEST,
-  // The player figure (kit v0.57.0, K153): the kit checks the code with parseFigure.
+  // The player figure (K153): the kit checks the code with parseFigure.
   figure: env.SBR_WEBSITE_HEADER_FIGURE,
 });
 
@@ -93,7 +93,7 @@ function registerLoginHop(app: FastifyInstance, env: Env): void {
 }
 
 export function registerWebsiteSignIn(app: FastifyInstance, deps: WebsiteSignInDeps): void {
-  if (deps.env.SBR_AUTH_MODE !== 'website') return;
+  if (!websiteMode(deps.env)) return;
   // checkWebsiteMode (../../config/env) makes sure the public address and the secret are set.
   // The whole steps list or none: an invalid list is logged once (below).
   const check = websiteSignInCheck({

@@ -11,13 +11,14 @@
  *                 name (D42). GET <base>auth/website/login sends a visitor to the website's login
  *                 with the wanted page as return path; a `next` outside the base path becomes the
  *                 lobby (D43). Identity headers count only with the proxy secret.
- * Depends on:     vitest, ../src/index (types), ./harness, ./websiteHelpers
+ * Depends on:     vitest, ../src/index (types), ./harness, ./session, ./websiteHelpers
  * Spec:           docs/spec/07-integration-architecture.md §2.1, §2.3; docs/spec/05-api-design.md §2.1, §2.2
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { App } from '../src/index.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { hostBody } from './session.js';
 import {
   BASE,
   cookieOf,
@@ -57,7 +58,7 @@ async function signedIn(v: Visitor) {
 }
 
 describe('signing in again through the website (03 §3)', () => {
-  it('ends the session the browser had before (audit-3 S2)', async () => {
+  it('ends the session the browser had before', async () => {
     const visitor = { id: '1209', name: 'Rita' };
     const first = cookieOf(await signInAs(website(), visitor));
     expect((await sessionOf(website(), first)).signedIn).toBe(true);
@@ -245,15 +246,8 @@ describe('guests in website mode (2026-11-04)', () => {
       method: 'POST',
       url: `${BASE}api/v1/matches`,
       headers: { cookie: host.cookie ?? '', 'x-csrf-token': csrf },
-      payload: {
-        title: 'Guests',
-        gameType: 'royale',
-        drawMode: 'host',
-        missedNumbers: { kind: 'noAutoMark' },
-        maxPlayers: 8,
-        // A production build: the organizer names a published preset (2026-11-21).
-        preset: 'royale-realtime',
-      },
+      // A production build: the organizer names a published preset (2026-11-21).
+      payload: hostBody('royale', 'Guests', 8, { preset: 'royale-realtime' }),
     });
     const { code, id } = created.json<{ code: string; id: string }>();
     const guestStart = await website().fastify.inject({

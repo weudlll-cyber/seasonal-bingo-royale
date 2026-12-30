@@ -23,10 +23,11 @@ import {
   fillAndStart,
   hostMatch,
   joinFromLobby,
+  post,
   signIn,
   stopMatch,
+  tickerItems,
 } from './realGame.js';
-import { FROM_THIS_SITE } from './fromThisSite.js';
 
 // The numbers of a 75-ball draw that a 24-number card does not hold.
 const NOT_ON_CARD = 75 - 24;
@@ -120,9 +121,9 @@ async function reconnectAndTap(host: Page, player: Page, code: string): Promise<
   await drawNext(host);
   await drawNext(host);
   await player.context().setOffline(false);
-  const hostTicker = () => host.getByTestId('draw-ticker').locator(':scope > *').count();
+  const hostTicker = () => tickerItems(host).count();
   await expect
-    .poll(async () => player.getByTestId('draw-ticker').locator(':scope > *').count(), {
+    .poll(async () => tickerItems(player).count(), {
       timeout: 30_000,
     })
     .toBe(await hostTicker());
@@ -137,7 +138,7 @@ async function reconnectAndTap(host: Page, player: Page, code: string): Promise<
   // Each draw is looked for on the player's screen only once it shows the host's numbers.
   // Never a fixed few draws: a card holds 24 of the 75 numbers, so at most 51 draws miss it
   // and the 52nd brings one (CI once drew 20 with a single card number among them).
-  const playerTicker = () => player.getByTestId('draw-ticker').locator(':scope > *').count();
+  const playerTicker = () => tickerItems(player).count();
   for (let i = 0; i < NOT_ON_CARD && (await openDrawn(player)).length === 0; i += 1) {
     await drawNext(host);
     const drawn = await hostTicker();
@@ -148,12 +149,9 @@ async function reconnectAndTap(host: Page, player: Page, code: string): Promise<
   const tapped = await tapOpen(player);
   expect(tapped.length, 'a drawn number on the card to tap').toBeGreaterThan(0);
   // The same cell once more, straight to the server (the screen never sends a second tap).
-  const session = (await (await player.request.get('/api/v1/session')).json()) as {
-    csrfToken: string;
-  };
-  const again = await player.request.post(`/api/v1/matches/${code}/marks`, {
-    headers: { ...FROM_THIS_SITE, 'x-csrf-token': session.csrfToken },
-    data: { cardIndex: 0, cell: Number((tapped[0] ?? '').replace('owner-cell-', '')) },
+  const again = await post(player, `/api/v1/matches/${code}/marks`, {
+    cardIndex: 0,
+    cell: Number((tapped[0] ?? '').replace('owner-cell-', '')),
   });
   expect(again.status(), 'a second mark of one cell is refused').toBe(422);
   const marks = await serverMarks(player, code);

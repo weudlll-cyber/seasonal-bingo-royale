@@ -9,14 +9,15 @@
  *                 answer comes last (a slow server: CI run 45043180902, Firefox), it must not
  *                 count as a new version: the form would remount with the server's values and
  *                 drop the admin's typing, and the save button would turn disabled.
- * Depends on:     @testing-library/react, ../shell/session, ./AdminLeague, ./AdminScreens,
+ * Depends on:     @testing-library/react, ../shell/session, ../test/adminKit, ./AdminLeague, ./AdminScreens,
  *                 ./AdminTechnical
  * Spec:           docs/concepts/admin-area.md §4
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { settle } from '../test/adminKit.js';
 import { SessionProvider } from '../shell/session.js';
 import { AdminLeague } from './AdminLeague.js';
 import { AdminScreens } from './AdminScreens.js';
@@ -64,11 +65,6 @@ function serveHeld(page: string): (() => void)[] {
   );
   return held;
 }
-
-const settle = () =>
-  act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
 
 const PAGES: [string, string, () => ReactElement][] = [
   ['League', '/admin/league', () => <AdminLeague />],

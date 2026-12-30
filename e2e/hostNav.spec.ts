@@ -127,7 +127,9 @@ test('the host returns via Manage and Host console; a player sees no Manage', as
     await expect(page.getByTestId(`lobby-match-${code}`)).toBeVisible();
     await expect(page.getByTestId(`manage-${code}`)).toHaveCount(0);
     await page.goto(`/#/match/${code}`);
-    await expect(page.getByTestId('arena')).toBeVisible();
+    // The same wait as every other match screen in this file: on mobile WebKit the arena came
+    // 5.3 s after this navigation (run 52665109656, past the default 5 s).
+    await expect(page.getByTestId('arena')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('open-host-console')).toHaveCount(0);
   } finally {
     // The match this test created is stopped, also when a step above failed.

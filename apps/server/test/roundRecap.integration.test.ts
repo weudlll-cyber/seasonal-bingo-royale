@@ -21,7 +21,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fastRuleset } from '../src/dev/fastRulesets.js';
 import { playFirstRound } from './firstRound.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-import { signIn } from './session.js';
+import { hostBody, signIn } from './session.js';
 
 let harness: Harness;
 // While set, the match seed is fixed (every byte 7); everything else stays random.
@@ -52,15 +52,13 @@ describe('round recap in the pause (D20)', () => {
   it('is the same for every viewer and after a restart', async () => {
     const host = await signIn(harness.built.fastify, 'host');
     const player = await signIn(harness.built.fastify, 'player-1');
-    const created = await host.post('/api/v1/matches', {
-      title: 'Recap',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-      roundPause: { kind: 'wait', ms: 60_000 },
-      testProfile: 'fast',
-    });
+    const created = await host.post(
+      '/api/v1/matches',
+      hostBody('royale', 'Recap', 8, {
+        roundPause: { kind: 'wait', ms: 60_000 },
+        testProfile: 'fast',
+      }),
+    );
     const { code, id } = created.json<{ code: string; id: string }>();
     await player.post(`/api/v1/matches/${code}/join`, {});
     await host.post(`/api/v1/matches/${code}/bots`, { upTo: 8 });
@@ -105,15 +103,10 @@ describe('round recap for a fixed seed (D20)', () => {
     fixedSeed = true;
     const created = await engine
       .create(
-        {
-          title: 'Fixed recap',
-          gameType: 'royale',
-          drawMode: 'host',
-          missedNumbers: { kind: 'noAutoMark' },
-          maxPlayers: 8,
+        hostBody('royale', 'Fixed recap', 8, {
           roundPause: { kind: 'wait', ms: 60_000 },
           ruleset: fastRuleset('royale') ?? undefined,
-        },
+        }),
         null,
       )
       .finally(() => {
@@ -127,7 +120,7 @@ describe('round recap for a fixed seed (D20)', () => {
     await playFirstRound({ harness, id, code, player: host, me: '' });
     const recaps = await recapsOf(() => host.get(`/api/v1/matches/${code}/state`));
     // 8 bots, a 50 % cut keeps 4 (D18) and bot-01's Winter shield saves one more; bot-07's
-    // Spring growth earns +1× from its first further mark (01 §8.2, audit-3 G4), 52 to 50.
+    // Spring growth earns +1× from its first further mark (01 §8.2), 52 to 50.
     expect(recaps).toEqual([
       {
         roundIndex: 0,

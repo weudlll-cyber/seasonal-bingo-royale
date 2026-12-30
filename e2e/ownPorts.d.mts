@@ -8,4 +8,7 @@
  */
 export declare const SITE_PORT: number;
 export declare const GAME_PORT: number;
+export declare const CLIENT_PORT: number;
 export declare const SITE_ORIGIN: string;
+export declare const PREVIEW_ORIGIN: string;
+export declare const GAME_PATH: string;

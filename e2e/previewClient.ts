@@ -16,10 +16,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { QuickTestResult } from '@sbr/contracts';
 
-import { SITE_ORIGIN } from './ownPorts.mjs';
+import { GAME_PATH, PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
 
-const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
-export const BASE = `${ORIGIN}/games/bingo`;
+export const BASE = `${ORIGIN}${GAME_PATH}`;
 // A royale ends long before this; past it something is wrong.
 const MOST_STEPS = 600;
 

@@ -7,11 +7,12 @@
  *                 `patternScored`, `classicPrizeAwarded`, `seasonCompleteFired`,
  *                 `jackpotClaimed`) into the match state. Kept here so evolve.ts stays
  *                 within the 300-line limit. Pure.
- * Depends on:     ../seasons/applyEffect, ../seasons/effectState, ./matchState, ./events
+ * Depends on:     ../seasons/applyEffect, ../seasons/effectCatalog (types), ../seasons/effectState, ./matchState, ./events
  * Used by:        ./evolve
  * Spec:           docs/spec/01-game-design.md §8.1–§8.5
  */
 import { applyEffect } from '../seasons/applyEffect.js';
+import type { Effect } from '../seasons/effectCatalog.js';
 import { markSeasonActivated } from '../seasons/effectState.js';
 import type { MatchState, PlayerState, RoundState } from './matchState.js';
 import type { DomainEvent } from './events.js';
@@ -51,6 +52,11 @@ export function onCellMarked(
   };
 }
 
+// A shield arms with its margin, whichever effect armed it (Winter or Season Complete); any other
+// effect leaves the margin the player has (the cut reads it: ../royale/cut).
+const marginAfter = (effect: Effect, current: number): number =>
+  effect.type === 'shield' ? effect.rankMargin : current;
+
 export function onSeasonActivated(
   state: MatchState,
   ev: Extract<DomainEvent, { type: 'seasonActivated' }>,
@@ -60,7 +66,7 @@ export function onSeasonActivated(
   const effect = state.ruleset.seasons[ev.season].effect;
   const applied = applyEffect(p.effects, effect, { markedCellsInScope: 0 });
   const effects = markSeasonActivated(applied.state, ev.season);
-  const shieldRankMargin = effect.type === 'shield' ? effect.rankMargin : p.shieldRankMargin;
+  const shieldRankMargin = marginAfter(effect, p.shieldRankMargin);
   const lastScoringDraw = ev.instantPoints > 0 ? matchDrawIndex(state) : p.lastScoringDraw;
   return {
     ...state,
@@ -184,8 +190,7 @@ export function onSeasonComplete(
   if (p === undefined || round === null) return state;
   const effect = state.ruleset.seasonComplete.effect;
   const applied = applyEffect(p.effects, effect, { markedCellsInScope: 0 });
-  // A shield arms with its margin, as from Winter (audit-3 G6: it stayed 0 and never saved).
-  const shieldRankMargin = effect.type === 'shield' ? effect.rankMargin : p.shieldRankMargin;
+  const shieldRankMargin = marginAfter(effect, p.shieldRankMargin);
   return {
     ...state,
     players: {

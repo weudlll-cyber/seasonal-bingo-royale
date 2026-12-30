@@ -30,7 +30,7 @@ import { accountIdByName, registerAccount } from './auth/accounts.js';
 import { passwordProblem } from './auth/password.js';
 import { SESSION_COOKIE } from './auth/sessionPlugin.js';
 import { recoveryCodeStored } from './auth/twoFactor.js';
-import { loadEnv } from './config/env.js';
+import { loadEnv, websiteMode } from './config/env.js';
 import { maintenanceFlag } from './config/maintenance.js';
 import { recoveryKeyFrom, seedKeyFrom } from './config/seedKey.js';
 import { APP_ROLE_GRANTS } from './db/appRole.js';
@@ -65,7 +65,7 @@ async function readSecret(prompt: string): Promise<string> {
 
 async function createSuper(args: readonly string[]): Promise<number> {
   // Website admins are game admins (D41) and nobody signs in with a password there (D37).
-  if (loadEnv().SBR_AUTH_MODE === 'website') {
+  if (websiteMode(loadEnv())) {
     console.error(
       'Not needed in website mode: website admins are game admins (D41), and there is no password sign-in here (D37).',
     );

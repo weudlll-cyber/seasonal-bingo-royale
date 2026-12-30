@@ -11,12 +11,13 @@
  *                 element from the lobby to a match; on a phone the dock is the kit's bar. The
  *                 sign-in page has no dock. Standalone: no dock, no frame, no request for the
  *                 embed page, and none of the old side panel's parts.
- * Depends on:     @testing-library/react, ./AppShell, ./session
+ * Depends on:     @testing-library/react, ./AppShell, ./session, ../test/browserStubs
  * Spec:           docs/spec/07-integration-architecture.md §6
  */
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from './AppShell.js';
 import { SessionProvider } from './session.js';
 
@@ -54,11 +55,7 @@ function serve(mode: 'local' | 'website'): string[] {
       );
     }),
   );
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
   vi.stubGlobal(
     'ResizeObserver',
     class {

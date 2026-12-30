@@ -7,7 +7,7 @@
  *                 marks a season cell, a cut eliminates the owner, round 2 deals new
  *                 cards to the survivors only. Small enough to reason about in a test.
  * Depends on:     ../types
- * Used by:        ./matchFixture
+ * Used by:        ./matchFixture and the tests that build a result from it
  * Spec:           docs/spec/15-implementation-plan.md WP-08
  */
 import type { Card, MissedNumbers, OwnerStatus, QuickTestResult } from '../types.js';

@@ -11,8 +11,8 @@
  *                 SBR_ACCEPTANCE=1, Chromium, one worker (toggles maintenance). The website-mode
  *                 match test names its steps (test.step), stops after 30 minutes, and keeps a trace
  *                 of every context when it fails, so a hang shows where it stood.
- * Depends on:     node:fs, node:path, @playwright/test, ../realGame, ../devStack,
- *                 ../websiteStack, ./kitSweep, ./screenPlay, ./websiteSweep
+ * Depends on:     @playwright/test, ../realGame, ../devStack, ../websiteStack, ./hardestData,
+ *                 ./kitSweep, ./screenPlay, ./screens, ./websiteSweep
  * Spec:           docs/concepts/fit-audit.md; docs/spec/01-game-design.md §13
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -31,12 +31,22 @@ import {
   signIn,
   stopMatch,
   type Who,
+  MISSED_DELAY_MS,
 } from '../realGame.js';
 import { startWebsiteStack, type WebsiteStack } from '../websiteStack.js';
 import { MEMBERS, STEPS, TITLES } from './hardestData.js';
 import { kitLooks, openMenu, SWEEP_DPR, sweepFindings } from './kitSweep.js';
 import { tapCurrent } from './screenPlay.js';
-import { BASE, signInMember, sweep, webPost } from './websiteSweep.js';
+import {
+  ADMIN_SECTIONS,
+  adminScreen,
+  GUEST_PAGES,
+  HOST_PAGES,
+  openAdmin,
+  visit,
+  type PageEntry,
+} from './screens.js';
+import { BASE, signInMember, sweep, webPost, webStop } from './websiteSweep.js';
 
 test.use({ trace: 'off' });
 test.describe.configure({ mode: 'default' });
@@ -75,41 +85,17 @@ async function newPage(browser: Browser, who: Who | null): Promise<Page> {
 // One screen of the standalone game.
 const measure = (page: Page, screen: string) => kitLooks(page, `standalone-${screen}`);
 
-// Opens a route and waits for one of its test ids ("a|b": either).
-async function visit(page: Page, hash: string, testIds: string): Promise<void> {
-  await page.goto(`/#/${hash}`);
-  const sel = testIds
-    .split('|')
-    .map((id) => `[data-testid="${id}"]`)
-    .join(', ');
-  await expect(page.locator(sel).first()).toBeVisible({ timeout: 20_000 });
-}
-
 test('fit: the pages without a match', async ({ browser }) => {
   test.setTimeout(60 * 60_000);
   const guest = await newPage(browser, null);
-  const pages = [
-    ['', 'lobby-guest', 'lobby-list|lobby-empty'],
-    ['sign-in', 'sign-in', 'sign-in-form'],
-    ['register', 'register', 'register-form'],
-    ['forgot-password', 'forgot-password', 'forgot-form'],
-    ['reset-password', 'reset-password', 'reset-form'],
-    ['leaderboard', 'leaderboard', 'leaderboard-page'],
-    ['players/dev-host', 'profile', 'profile-page'],
-  ] as const;
-  for (const [hash, screen, id] of pages) {
-    await visit(guest, hash, id);
+  const profile: PageEntry = ['players/dev-host', 'profile', 'profile-page'];
+  for (const [hash, screen, testIds] of [...GUEST_PAGES, profile]) {
+    await visit(guest, hash, testIds);
     await measure(guest, screen);
   }
   const host = await newPage(browser, 'host');
-  const signedIn = [
-    ['', 'lobby', 'lobby-list|lobby-empty'],
-    ['account', 'account', 'account-page'],
-    ['host/new', 'host-new', 'create-match'],
-    ['quicktest', 'quicktest', 'test-page'],
-  ] as const;
-  for (const [hash, screen, id] of signedIn) {
-    await visit(host, hash, id);
+  for (const [hash, screen, testIds] of HOST_PAGES) {
+    await visit(host, hash, testIds);
     await measure(host, screen);
   }
 });
@@ -120,12 +106,9 @@ test('fit: the pages without a match', async ({ browser }) => {
 test('fit: the admin area and the start page', async ({ browser }) => {
   test.setTimeout(60 * 60_000);
   const admin = await newPage(browser, 'admin');
-  const sections = ['', '/history', '/presets', '/league', '/accounts', '/screens'] as const;
-  for (const section of sections) {
-    await admin.goto(`/#/admin${section}`);
-    await expect(admin.getByRole('navigation', { name: 'Admin' })).toBeVisible();
-    await admin.waitForLoadState('networkidle');
-    await measure(admin, `admin${section.replace('/', '-') || '-overview'}`);
+  for (const section of ADMIN_SECTIONS) {
+    await openAdmin(admin, section);
+    await measure(admin, adminScreen(section));
   }
   const owner = await newPage(browser, 'owner');
   await owner.goto('/#/admin/technical');
@@ -152,6 +135,14 @@ async function drawUntil(host: Page, tapper: Page, done: string): Promise<void> 
     await tapCurrent(tapper).catch(() => undefined);
   }
   throw new Error(`not reached: ${done}`);
+}
+
+// The host draws `times` numbers and the player taps each one it can (a tap that finds no cell is no fault).
+async function drawAndTap(host: Page, player: Page, times: number): Promise<void> {
+  for (let i = 0; i < times; i += 1) {
+    await drawNext(host);
+    await tapCurrent(player).catch(() => undefined);
+  }
 }
 
 // A second open match, made only so the lobby shows two entries.
@@ -224,10 +215,7 @@ test('fit: a royale from the lobby to the results', async ({ browser }) => {
     const player = await host.context().newPage();
     await player.goto(`/#/match/${code}`);
     await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
-    for (let i = 0; i < 3; i += 1) {
-      await drawNext(host);
-      await tapCurrent(player).catch(() => undefined);
-    }
+    await drawAndTap(host, player, 3);
     const watcher = await newPage(browser, 'player-1');
     await visit(watcher, `match/${code}`, 'watch-cards');
     await roundScreens(host, player, watcher);
@@ -354,7 +342,7 @@ async function webMatch(
     title: game === 'royale' ? TITLES.royale : TITLES.webClassic,
     gameType: game,
     drawMode: 'host',
-    missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
+    missedNumbers: { kind: 'autoMarkAfter', delayMs: MISSED_DELAY_MS },
     countsForLeaderboard: false,
     maxPlayers: 20,
     startRule: { kind: 'host' },
@@ -367,15 +355,6 @@ async function webMatch(
   await host.goto(`${stack.origin}${BASE}/#/host/${code}`);
   await expect(host.getByTestId('host-console')).toBeVisible({ timeout: 30_000 });
   return code;
-}
-
-// Teardown: an open or running match is aborted, never deleted.
-async function webStop(host: Page, stack: WebsiteStack, code: string): Promise<void> {
-  const match = await host.request.get(`${stack.origin}${BASE}/api/v1/matches/${code}`);
-  const { status } = (await match.json()) as { status: string };
-  if (status !== 'lobby' && status !== 'running') return;
-  const r = await webPost(host, stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
-  expect(r.status(), `abort ${code}`).toBeLessThan(300);
 }
 
 // Bots through the API (the console's bot field is a development tool, left out of the
@@ -421,10 +400,7 @@ async function webLobby(
   await sweep(player, 'waiting-room');
   await webFillAndStart(host, stack, code, 20);
   await expect(player.getByTestId('arena')).toBeVisible({ timeout: 30_000 });
-  for (let i = 0; i < 3; i += 1) {
-    await drawNext(host);
-    await tapCurrent(player).catch(() => undefined);
-  }
+  await drawAndTap(host, player, 3);
 }
 
 // A round, the interlude after it and the results, for console, player and a spectator.

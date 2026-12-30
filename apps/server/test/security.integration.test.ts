@@ -30,7 +30,7 @@ import {
   stopOpenMatches,
   SUITE_TIMEOUT_MS,
 } from './harness.js';
-import { cookieOf, signIn } from './session.js';
+import { clientFor, cookieOf, signIn } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
 
 let kit: SocketKit;
@@ -109,19 +109,11 @@ describe('sockets of an ended session (S4)', () => {
       remoteAddress: '10.9.0.3',
     });
     const cookie = cookieOf(r) ?? '';
-    const csrf = (
-      await inject({ method: 'GET', url: '/api/v1/session', headers: { cookie } })
-    ).json<{ csrfToken: string }>().csrfToken;
+    const client = await clientFor(kit.harness.built.fastify, cookie);
     const s = kit.open(cookie);
     expect(await kit.connected(s)).toBe('ok');
     const done = closed(s);
-    const del = await inject({
-      method: 'DELETE',
-      url: '/api/v1/me',
-      headers: { cookie, 'x-csrf-token': csrf },
-      payload: { password: PASSWORD },
-    });
-    expect(del.statusCode).toBe(204);
+    expect((await client.delete('/api/v1/me', { password: PASSWORD })).statusCode).toBe(204);
     expect(await done).toBe('io server disconnect');
   });
 });
@@ -222,9 +214,7 @@ describe('what anonymous viewers see (S10)', () => {
       remoteAddress: '10.9.0.5',
     });
     const cookie = cookieOf(login) ?? '';
-    const csrf = (
-      await inject({ method: 'GET', url: '/api/v1/session', headers: { cookie } })
-    ).json<{ csrfToken: string }>().csrfToken;
+    const leaver = await clientFor(kit.harness.built.fastify, cookie);
     const ids = await kit.harness.pool.query<{
       id: string;
       email: string | null;
@@ -235,18 +225,8 @@ describe('what anonymous viewers see (S10)', () => {
     );
     const leaverId = ids.rows.find((r) => r.email === email)?.id ?? 'none';
     const hostId = ids.rows.find((r) => r.display_name === 'dev-host')?.id ?? 'none';
-    await inject({
-      method: 'POST',
-      url: `/api/v1/matches/${code}/join`,
-      headers: { cookie, 'x-csrf-token': csrf },
-      payload: {},
-    });
-    await inject({
-      method: 'DELETE',
-      url: '/api/v1/me',
-      headers: { cookie, 'x-csrf-token': csrf },
-      payload: { password: PASSWORD },
-    });
+    await leaver.post(`/api/v1/matches/${code}/join`, {});
+    await leaver.delete('/api/v1/me', { password: PASSWORD });
     const anonymous = await inject({ method: 'GET', url: `/api/v1/matches/${code}/state` });
     const body = anonymous.body;
     expect(body).not.toContain(leaverId);

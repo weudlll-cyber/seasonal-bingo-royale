@@ -7,7 +7,7 @@
  *                 the finalist bonus (+10 for royale players never eliminated), the finish
  *                 bonus (+2 for everyone with a final place), and the integrity rule: league
  *                 points only from matches with at least 8 distinct verified human players.
- *                 The admin's `leaderboard` settings document replaces it later (WP-20); a
+ *                 The admin's league settings (../league) start from it; a
  *                 period stores the table it was created with (04 §3.4).
  * Depends on:     nothing
  * Used by:        ./index

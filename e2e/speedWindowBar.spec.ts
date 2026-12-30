@@ -16,13 +16,15 @@
  *                 times are written to the report. After the last draw a reload shows no bar for the
  *                 number that was already there (owner answer of 2026-12-15). Match aborted,
  *                 accounts removed. Chromium only.
- * Depends on:     @playwright/test, @sbr/contracts, ./websiteApi, ./acceptance/websiteSweep
+ * Depends on:     @playwright/test, @sbr/contracts, ./websiteApi, ./acceptance/websiteSweep,
+ *                 ./realGame (MISSED_DELAY_MS)
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { DRAW_ANIMATION_MAX_MS } from '@sbr/contracts';
 
-import { BASE, webPost } from './acceptance/websiteSweep.js';
+import { MISSED_DELAY_MS } from './realGame.js';
+import { BASE, webPost, webStop } from './acceptance/websiteSweep.js';
 import { websiteStackHooks } from './websiteApi.js';
 
 const HOST = 9151;
@@ -156,7 +158,7 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
     gameType: 'classic',
     prizes: ['fullCard'],
     drawMode: 'host',
-    missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
+    missedNumbers: { kind: 'autoMarkAfter', delayMs: MISSED_DELAY_MS },
     countsForLeaderboard: false,
     maxPlayers: 6,
     startRule: { kind: 'host' },
@@ -199,9 +201,6 @@ test('the speed-window bar runs the whole window from the landing', async ({ bro
     await expect(player.getByTestId('current-ball')).toBeVisible();
     await expect(player.locator('.window-bar')).toHaveCount(0);
   } finally {
-    const match = await host.request.get(`${site.stack.origin}${BASE}/api/v1/matches/${code}`);
-    const { status } = (await match.json()) as { status: string };
-    if (status === 'lobby' || status === 'running')
-      await webPost(host, site.stack, `/matches/${code}/abort`, { reason: 'test cleanup' });
+    await webStop(host, site.stack, code);
   }
 });

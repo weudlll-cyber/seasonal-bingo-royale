@@ -23,56 +23,35 @@ import { fileURLToPath } from 'node:url';
 import { base32Decode, hotp, stepAt } from '@seasonal/kit/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import { recoveryCodeStored } from '../src/auth/twoFactor.js';
 import {
+  makeAccount,
   startHarness,
   stopHarness,
   SUITE_TIMEOUT_MS,
+  TEST_PASSWORD,
   TEST_RECOVERY_KEY,
   TEST_SEED_KEY,
   type Harness,
 } from './harness.js';
-import { cookieOf } from './session.js';
+import { clientFor, cookieOf, type Client } from './session.js';
 
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 let harness: Harness;
-const made: string[] = [];
-const PASSWORD = 'correct horse battery staple';
+const PASSWORD = TEST_PASSWORD;
 const EMAIL = 'boss@example.com';
 
 beforeAll(async () => {
   harness = await startHarness();
-  const r = await registerAccount(harness.pool, {
-    email: EMAIL,
-    displayName: 'boss',
-    password: PASSWORD,
-    roles: ['super_admin'],
-  });
-  if (!r.ok) throw new Error('registration failed');
-  made.push(r.id);
+  await makeAccount(harness, { name: 'boss', email: EMAIL, roles: ['super_admin'] });
 }, SUITE_TIMEOUT_MS);
 afterAll(async () => {
-  for (const id of made) await deleteAccount(harness.pool, id);
   await stopHarness(harness);
 }, SUITE_TIMEOUT_MS);
 
-interface Seat {
-  readonly cookie: string;
-  readonly csrf: string;
-}
-
-const inject = (method: 'GET' | 'POST', url: string, seat?: Seat, payload?: object) =>
-  harness.built.fastify.inject({
-    method,
-    url: `/api/v1${url}`,
-    headers: seat === undefined ? {} : { cookie: seat.cookie, 'x-csrf-token': seat.csrf },
-    ...(payload === undefined ? {} : { payload }),
-  });
-
-const summary = async (seat: Seat) =>
-  (await inject('GET', '/session', seat)).json<{
+const summary = async (seat: Client) =>
+  (await seat.get('/api/v1/session')).json<{
     twoFactor: 'enrol' | 'code' | null;
     permissions: string[];
     csrfToken: string;
@@ -81,7 +60,7 @@ const summary = async (seat: Seat) =>
 // Each sign-in from its own address: the login limit (5 per account and address) stays out of
 // the way.
 let signIns = 0;
-async function signIn(email = EMAIL): Promise<Seat> {
+async function signIn(email = EMAIL): Promise<Client> {
   signIns += 1;
   const r = await harness.built.fastify.inject({
     method: 'POST',
@@ -89,8 +68,7 @@ async function signIn(email = EMAIL): Promise<Seat> {
     payload: { email, password: PASSWORD },
     remoteAddress: `10.9.0.${String(signIns)}`,
   });
-  const cookie = cookieOf(r) ?? '';
-  return { cookie, csrf: (await summary({ cookie, csrf: '' })).csrfToken };
+  return clientFor(harness.built.fastify, cookieOf(r) ?? '');
 }
 
 // The secret of an otpauth:// link (base32 → bytes).
@@ -106,17 +84,15 @@ describe('admin two-factor sign-in (D60)', () => {
     const seat = await signIn();
     const before = await summary(seat);
     expect(before).toMatchObject({ twoFactor: 'enrol', permissions: [] });
-    const enrolled = (await inject('POST', '/auth/2fa/enrol', seat)).json<{
+    const enrolled = (await seat.post('/api/v1/auth/2fa/enrol', {})).json<{
       uri: string;
       qrSvg: string;
     }>();
     expect(enrolled.uri).toMatch(/^otpauth:\/\/totp\//);
     expect(enrolled.qrSvg).toContain('<svg');
     secret = secretOf(enrolled.uri);
-    expect((await inject('POST', '/auth/2fa/confirm', seat, { code: '000000' })).statusCode).toBe(
-      400,
-    );
-    const confirmed = await inject('POST', '/auth/2fa/confirm', seat, { code: code() });
+    expect((await seat.post('/api/v1/auth/2fa/confirm', { code: '000000' })).statusCode).toBe(400);
+    const confirmed = await seat.post('/api/v1/auth/2fa/confirm', { code: code() });
     recovery = confirmed.json<{ recoveryCodes: string[] }>().recoveryCodes;
     expect(recovery).toHaveLength(10);
     const after = await summary(seat);
@@ -128,29 +104,29 @@ describe('admin two-factor sign-in (D60)', () => {
     const seat = await signIn();
     expect((await summary(seat)).twoFactor).toBe('code');
     const next = code(1);
-    expect((await inject('POST', '/auth/2fa/verify', seat, { code: next })).statusCode).toBe(204);
+    expect((await seat.post('/api/v1/auth/2fa/verify', { code: next })).statusCode).toBe(204);
     expect((await summary(seat)).twoFactor).toBeNull();
     const again = await signIn();
-    expect((await inject('POST', '/auth/2fa/verify', again, { code: next })).statusCode).toBe(400);
+    expect((await again.post('/api/v1/auth/2fa/verify', { code: next })).statusCode).toBe(400);
   });
 
   it('takes a recovery code once', async () => {
     const first = await signIn();
     const used = recovery[0] ?? '';
-    expect(
-      (await inject('POST', '/auth/2fa/verify', first, { recoveryCode: used })).statusCode,
-    ).toBe(204);
+    expect((await first.post('/api/v1/auth/2fa/verify', { recoveryCode: used })).statusCode).toBe(
+      204,
+    );
     const second = await signIn();
-    expect(
-      (await inject('POST', '/auth/2fa/verify', second, { recoveryCode: used })).statusCode,
-    ).toBe(400);
+    expect((await second.post('/api/v1/auth/2fa/verify', { recoveryCode: used })).statusCode).toBe(
+      400,
+    );
   });
 
   it('limits wrong answers per session', async () => {
     const seat = await signIn();
     const codes: number[] = [];
     for (let i = 0; i < 6; i += 1)
-      codes.push((await inject('POST', '/auth/2fa/verify', seat, { code: '000000' })).statusCode);
+      codes.push((await seat.post('/api/v1/auth/2fa/verify', { code: '000000' })).statusCode);
     expect(codes).toEqual([400, 400, 400, 400, 400, 429]);
   });
 });
@@ -175,9 +151,9 @@ describe("recovery codes under the install's key (K20), then reset-2fa", () => {
       [createHash('sha256').update(plain).digest()],
     );
     const seat = await signIn();
-    expect(
-      (await inject('POST', '/auth/2fa/verify', seat, { recoveryCode: plain })).statusCode,
-    ).toBe(400);
+    expect((await seat.post('/api/v1/auth/2fa/verify', { recoveryCode: plain })).statusCode).toBe(
+      400,
+    );
   });
 
   it('finds an unused stored code under the right key only, without using it (the restore drill)', async () => {
@@ -192,9 +168,9 @@ describe("recovery codes under the install's key (K20), then reset-2fa", () => {
     expect(await recoveryCodeStored(harness.pool, key, 'nobody', unused)).toBe(false);
     // Read only: the code still signs in once.
     const seat = await signIn();
-    expect(
-      (await inject('POST', '/auth/2fa/verify', seat, { recoveryCode: unused })).statusCode,
-    ).toBe(204);
+    expect((await seat.post('/api/v1/auth/2fa/verify', { recoveryCode: unused })).statusCode).toBe(
+      204,
+    );
   });
 });
 

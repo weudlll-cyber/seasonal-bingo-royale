@@ -11,12 +11,13 @@
  *                 round starts on its own (checked over a wait longer than the default pause) until
  *                 the host presses "Start next round"; D15 — the cut screen's button reads "Keep
  *                 playing" for a survivor and "Watch" for an eliminated player.
- * Depends on:     @playwright/test, ./livePlayer (types)
+ * Depends on:     @playwright/test, ../realGame, ./livePlayer (types)
  * Used by:        the acceptance Playwright specs (test helper)
  * Spec:           docs/spec/01-game-design.md §5, §7.1, §13 (D12–D15)
  */
 import { expect, type Page } from '@playwright/test';
 
+import { tickerItems } from '../realGame.js';
 import type { LivePlayer } from './livePlayer.js';
 
 // D12 in the console: a too-short interval is not sent; the message says why.
@@ -45,7 +46,7 @@ export async function startNextRoundByHost(
   players: readonly LivePlayer[],
   beforeStart: () => Promise<void>,
 ): Promise<void> {
-  const ticker = () => host.getByTestId('draw-ticker').locator(':scope > *').count();
+  const ticker = () => tickerItems(host).count();
   const drawnBefore = await ticker();
   for (const p of players) {
     await expect(p.page.getByTestId('waiting-for-host')).toHaveText(

@@ -26,6 +26,8 @@ import {
   joinFromLobby,
   signIn,
   stopMatch,
+  tickerItems,
+  SHORTEST_TIMED_SEC,
 } from './realGame.js';
 
 test.afterEach(async ({ browser }) => {
@@ -56,7 +58,7 @@ test('an eliminated player has no card to tap and sends no mark', async ({ brows
     title: 'Eliminated cannot mark',
     gameType: 'royale',
     drawMode: 'auto',
-    intervalSec: 5.5,
+    intervalSec: SHORTEST_TIMED_SEC,
     // Nothing is marked for a player who does not tap: they stay at 0 points.
     missed: 'noAutoMark',
     // The host starts each next round, so the test reads the cut screen before round 2.
@@ -80,7 +82,7 @@ test('an eliminated player has no card to tap and sends no mark', async ({ brows
     // The host starts round 2; the player watches it.
     await host.getByTestId('host-next-round').click();
     await expect(player.getByTestId('watch-cards')).toBeVisible({ timeout: 30_000 });
-    await expect(player.getByTestId('draw-ticker').locator(':scope > *').nth(1)).toBeAttached({
+    await expect(tickerItems(player).nth(1)).toBeAttached({
       timeout: 30_000,
     });
 

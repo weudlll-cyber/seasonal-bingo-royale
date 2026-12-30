@@ -16,16 +16,17 @@ import {
   createInitialMatchState,
   type Command,
   type MatchState,
+  type MissedNumbers,
 } from '../index.js';
 import { classicRuleset, seed } from '../../test/builders.js';
 import { drawAndClose, play } from '../../test/drive.js';
 
 // A classic match where the person `h` taps; first round started, nothing drawn yet.
-function started(): MatchState {
+function started(missedNumbers: MissedNumbers = { kind: 'noAutoMark' }): MatchState {
   const ruleset = {
     ...classicRuleset(),
     markingMode: 'manual' as const,
-    missedNumbers: { kind: 'noAutoMark' as const },
+    missedNumbers,
   };
   const commands: Command[] = [
     {
@@ -88,5 +89,15 @@ describe('commands at the wrong moment (01 §7)', () => {
     expect(aborted.phase).toBe('aborted');
     expect(play(aborted, { type: 'abortMatch', reason: 'again', by: 'host' }).events).toEqual([]);
     expect(play(aborted, { type: 'drawNext' }).events).toEqual([]);
+  });
+
+  it('takes no tap, no auto mark and no speed window close once no round is in play', () => {
+    // An aborted match keeps its round, but the round is not in play: every round command is ignored.
+    const drawn = drawAndClose(started({ kind: 'autoMarkAfter', delayMs: 3_000 }));
+    const aborted = play(drawn, { type: 'abortMatch', reason: 'test', by: 'host' }).state;
+    expect(aborted.currentRound).not.toBeNull();
+    expect(play(aborted, tap(1)).events).toEqual([]);
+    expect(play(aborted, { type: 'autoMarkMissed', drawIndex: 0 }).events).toEqual([]);
+    expect(play(aborted, { type: 'closeSpeedWindow', drawIndex: 0 }).events).toEqual([]);
   });
 });

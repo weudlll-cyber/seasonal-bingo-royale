@@ -12,7 +12,7 @@
  *                 the WebSocket. With the maintenance flag file no match is created or started (503
  *                 with the reason), start-when-full is held until the flag goes (D22), a running
  *                 match plays on, and GET /maintenance tells every client.
- * Depends on:     socket.io-client, ./harness, ../src/auth/accounts, ../src/index,
+ * Depends on:     ./socketKit, ./harness, ../src/index,
  *                 ./registeredRoutes, ./session, fastify
  * Spec:           docs/spec/09-deployment-architecture.md §1, §4; docs/spec/08-devops-architecture.md §4;
  *                 docs/spec/01-game-design.md §7.6 (D22)
@@ -22,14 +22,21 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import type { LightMyRequestResponse } from 'fastify';
-import { io as connect } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { App } from '../src/index.js';
-import { registerAccount } from '../src/auth/accounts.js';
-import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import {
+  buildOn,
+  makeAccount,
+  startHarness,
+  stopHarness,
+  SUITE_TIMEOUT_MS,
+  TEST_PASSWORD,
+  type Harness,
+} from './harness.js';
 import { registeredRoutes } from './registeredRoutes.js';
-import { signIn } from './session.js';
+import { hostBody, signIn } from './session.js';
+import { connectTo, urlOf } from './socketKit.js';
 
 let harness: Harness;
 
@@ -47,15 +54,11 @@ const PRODUCTION = {
   // Required outside SBR_DEV (audit 02-04): the installer always writes it.
   SBR_PUBLIC_URL: 'https://site.example/',
 };
-const ORGANIZER = { email: 'organizer@example.com', password: 'correct horse battery staple' };
+const ORGANIZER = { email: 'organizer@example.com', password: TEST_PASSWORD };
 
 // Signs the organizer in with the password; the session cookie and CSRF token.
 async function signInOrganizer(app: App): Promise<Record<string, string>> {
-  await registerAccount(harness.pool, {
-    ...ORGANIZER,
-    displayName: 'organizer1',
-    roles: ['organizer'],
-  });
+  await makeAccount(harness, { name: 'organizer1', email: ORGANIZER.email, roles: ['organizer'] });
   const login = await app.fastify.inject({
     method: 'POST',
     url: '/api/v1/auth/login',
@@ -89,13 +92,7 @@ describe('the production build (09 §1)', () => {
       expect([route, status(answer)]).toEqual([route, 404]);
     }
     const headers = await signInOrganizer(prod);
-    const match = {
-      title: 'p',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-    };
+    const match = hostBody('royale', 'p', 8);
     expect(
       status(await call('POST', '/api/v1/matches', { ...match, testProfile: 'fast' }, headers)),
     ).toBe(400);
@@ -152,18 +149,14 @@ describe('under a base path (website installs, 09 §1)', () => {
       expect(limited).toBeGreaterThan(0);
     }
     await app.fastify.listen({ host: '127.0.0.1', port: 0 });
-    const address = app.fastify.server.address();
-    const port = typeof address === 'object' && address !== null ? address.port : 0;
     // The handshake reaches the gateway (and refuses the missing session) only on the base path.
     const handshake = (socketPath: string) =>
       new Promise<string>((resolve) => {
-        const s = connect(`http://127.0.0.1:${String(port)}/play`, {
-          path: socketPath,
-          transports: ['websocket'],
-          extraHeaders: { origin: 'https://site.example' },
-          reconnection: false,
-          timeout: 3_000,
-        });
+        const s = connectTo(
+          urlOf(app),
+          { origin: 'https://site.example', path: socketPath },
+          { timeout: 3_000 },
+        );
         s.on('connect_error', (e) => {
           s.disconnect();
           resolve(e.message);
@@ -183,13 +176,7 @@ describe('maintenance (sbr maintenance on, 09 §4, D22)', () => {
       SBR_DATA_DIR: data,
     });
     const host = await signIn(app.fastify, 'host');
-    const match = {
-      title: 'm',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 8,
-    };
+    const match = hostBody('royale', 'm', 8);
     // Timed commands (the countdown's end, held starts) run, as on a real server.
     await app.match.startScheduler();
     const status = async () => (await app.fastify.inject('/api/v1/maintenance')).json<unknown>();

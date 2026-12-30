@@ -7,11 +7,12 @@
  *                 cells: the activation's instant points are 3 × the harvest's points per
  *                 marked cell (15 by default); with none marked it is 0. (Every caller passed
  *                 0 marked cells, so the default Autumn effect never scored.)
- * Depends on:     vitest, ../seasons/effectState, ./matchState, ./markResolver, ../../test/builders
+ * Depends on:     vitest, ../card/cardTypes, ../seasons/effectState, ./matchState, ./markResolver, ../../test/builders
  * Spec:           docs/spec/01-game-design.md §8.2
  */
 import { describe, expect, it } from 'vitest';
 
+import { CELL_COUNT } from '../card/cardTypes.js';
 import { INITIAL_EFFECT_STATE } from '../seasons/effectState.js';
 import type { MatchState } from './matchState.js';
 import { buildMarkEvents } from './markResolver.js';
@@ -21,10 +22,10 @@ import { royaleRuleset } from '../../test/builders.js';
 const SEASON_CELLS = [0, 1, 7, 24];
 
 function stateWith(marked: readonly number[]): MatchState {
-  const cells = Array.from({ length: 25 }, (_v, i) =>
+  const cells = Array.from({ length: CELL_COUNT }, (_v, i) =>
     i === 12 ? { kind: 'free' } : { kind: 'number', value: i + 1 },
   );
-  const marks = Array.from({ length: 25 }, (_v, i) => i === 12 || marked.includes(i));
+  const marks = Array.from({ length: CELL_COUNT }, (_v, i) => i === 12 || marked.includes(i));
   return {
     gameType: 'royale',
     ruleset: royaleRuleset(),

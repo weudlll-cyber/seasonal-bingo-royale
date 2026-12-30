@@ -8,10 +8,11 @@
  *                 one with host draws, 8 players each;
  *                 the royale timed match switches draw mode mid-match, the royale host match
  *                 lets the host start every next round (D14).
- * Depends on:     ../realGame (types)
+ * Depends on:     ../realGame (types, SHORTEST_TIMED_SEC)
  * Used by:        the acceptance Playwright specs (test helper)
  * Spec:           docs/spec/12-testing-strategy.md §4, §8; docs/spec/01-game-design.md §5, §7.1
  */
+import { SHORTEST_TIMED_SEC } from '../realGame.js';
 import type { NewMatch } from '../realGame.js';
 
 export interface Combo extends Omit<NewMatch, 'title'> {
@@ -30,7 +31,7 @@ export const COMBOS: readonly Combo[] = [
     name: 'royale-timed',
     gameType: 'royale',
     drawMode: 'auto',
-    intervalSec: 5.5,
+    intervalSec: SHORTEST_TIMED_SEC,
     missed: 'autoMarkAfter',
     switches: true,
     ...FAST,
@@ -48,7 +49,7 @@ export const COMBOS: readonly Combo[] = [
     name: 'classicSeasons-timed',
     gameType: 'classicSeasons',
     drawMode: 'auto',
-    intervalSec: 5.5,
+    intervalSec: SHORTEST_TIMED_SEC,
     missed: 'noAutoMark',
     switches: false,
     ...FAST,
@@ -65,7 +66,7 @@ export const COMBOS: readonly Combo[] = [
     name: 'classic-timed',
     gameType: 'classic',
     drawMode: 'auto',
-    intervalSec: 5.5,
+    intervalSec: SHORTEST_TIMED_SEC,
     missed: 'autoMarkAfter',
     prizes: ['fullCard'],
     switches: false,

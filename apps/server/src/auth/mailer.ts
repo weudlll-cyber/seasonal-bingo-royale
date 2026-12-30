@@ -10,13 +10,13 @@
  *                 code and the SMTP reply code only, never the recipient (it is logged). No
  *                 mailer in website mode (the website owns the accounts) or without a host:
  *                 the features that need mail are off then.
- * Depends on:     nodemailer, ../config/env (types)
+ * Depends on:     nodemailer, ../config/env (websiteMode, types)
  * Used by:        ../http/app, ../http/signIn, ./passwordReset
  * Spec:           docs/spec/03-security-architecture.md §1
  */
 import nodemailer from 'nodemailer';
 
-import type { Env } from '../config/env.js';
+import { websiteMode, type Env } from '../config/env.js';
 
 export interface Mailer {
   send(to: string, subject: string, text: string): Promise<void>;
@@ -24,7 +24,7 @@ export interface Mailer {
 
 export function mailerFrom(env: Env): Mailer | null {
   const host = env.SBR_SMTP_HOST;
-  if (env.SBR_AUTH_MODE !== 'local' || host === undefined) return null;
+  if (websiteMode(env) || host === undefined) return null;
   const user = env.SBR_SMTP_USER;
   const transport = nodemailer.createTransport({
     host,

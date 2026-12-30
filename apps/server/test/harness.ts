@@ -10,8 +10,9 @@
  *                 name this site as a browser does (the write check). Every test file
  *                 aborts the matches it left open and stops its own container (12 §7:
  *                 data created by a test is removed), also when a test failed; the suites
- *                 that create guests remove their guest sessions (removeGuests).
- * Depends on:     @testcontainers/postgresql, ../src/index
+ *                 that create guests remove their guest sessions (removeGuests); `makeAccount`
+ *                 registers an account the harness removes again when it stops.
+ * Depends on:     @testcontainers/postgresql, ../src/auth/accounts, ../src/index
  * Used by:        ./firstRound, ./socketKit, the integration tests in this folder
  * Spec:           docs/spec/12-testing-strategy.md §2, §7
  */
@@ -19,6 +20,7 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testconta
 
 import type { InjectOptions } from 'fastify';
 
+import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
 import type { Mailer } from '../src/auth/mailer.js';
 import { buildApp, createPool, loadEnv, migrate, type App, type DbPool } from '../src/index.js';
 
@@ -37,6 +39,8 @@ export interface Harness {
   readonly pool: DbPool;
   readonly built: App;
   readonly applied: readonly string[];
+  // The accounts `makeAccount` registered, removed by stopHarness.
+  readonly made: string[];
 }
 
 export async function buildOn(
@@ -83,7 +87,7 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
   const pool = createPool(container.getConnectionUri());
   const applied = await migrate(pool);
   const built = await buildOn(pool, container.getConnectionUri(), overrides);
-  return { container, pool, built, applied };
+  return { container, pool, built, applied, made: [] };
 }
 
 // Every match the suite left in the lobby or running is aborted ("test cleanup") before
@@ -115,8 +119,37 @@ export async function guestSessions(h: Harness): Promise<number> {
   return r.rowCount ?? 0;
 }
 
+// The password of every test account.
+export const TEST_PASSWORD = 'correct horse battery staple';
+
+interface TestAccount {
+  readonly name: string;
+  readonly email?: string;
+  readonly password?: string;
+  readonly roles?: readonly string[];
+  readonly verified?: boolean;
+}
+
+// Registers an account (e-mail `<name>@example.com` unless given) and answers its id; the
+// harness removes it when it stops, a test may remove it earlier (deleting twice is harmless).
+export async function makeAccount(h: Harness, a: TestAccount): Promise<string> {
+  const r = await registerAccount(h.pool, {
+    email: a.email ?? `${a.name}@example.com`,
+    displayName: a.name,
+    password: a.password ?? TEST_PASSWORD,
+    ...(a.roles === undefined ? {} : { roles: a.roles }),
+  });
+  if (!r.ok) throw new Error('registration failed');
+  h.made.push(r.id);
+  if (a.verified === true) {
+    await h.pool.query('UPDATE sbr.accounts SET email_verified_at = now() WHERE id = $1', [r.id]);
+  }
+  return r.id;
+}
+
 export async function stopHarness(h: Harness): Promise<void> {
   await stopOpenMatches(h);
+  for (const id of h.made) await deleteAccount(h.pool, id);
   await h.built.fastify.close();
   await h.pool.end();
   await h.container.stop();

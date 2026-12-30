@@ -39,6 +39,10 @@ import { releaseIdleMatches } from './matchRelease.js';
 import type { GatewayDeps, SocketData } from './gatewayTypes.js';
 import { handleIntent, SESSION_ENDED, type Answer, type IntentContext } from './intents.js';
 
+// What a frame may weigh, and how often the server pings a socket and waits for the answer.
+const MAX_FRAME_BYTES = 16 * 1024;
+const PING_MS = 20_000;
+
 // The Socket.IO server, and the live steps (tests wait until a match's events went out).
 export function attachGateway(
   server: HttpServer,
@@ -58,9 +62,9 @@ export function attachGateway(
       answer(null, ok);
     },
     transports: ['websocket'],
-    maxHttpBufferSize: 16 * 1024,
-    pingInterval: 20_000,
-    pingTimeout: 20_000,
+    maxHttpBufferSize: MAX_FRAME_BYTES,
+    pingInterval: PING_MS,
+    pingTimeout: PING_MS,
     // No connection state recovery (2026-12-25): it restores rooms and replays packets before
     // the session middleware runs. A reconnect watches again and loads over HTTP (06 §1).
   });

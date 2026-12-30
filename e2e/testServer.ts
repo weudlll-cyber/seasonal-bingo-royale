@@ -9,7 +9,7 @@
  *                 process on the tests' port with the development features, its public address the
  *                 tests' client and its mail to Mailpit. The database is thrown away by
  *                 ./globalTeardown, on Ctrl+C when run by hand, and in any case before the next
- *                 start. Run from apps/server: `pnpm test-server`.
+ *                 start. Run from the repository root: `pnpm test-server`.
  * Depends on:     node:child_process, node:fs, node:path, node:url, ./devStack, ./testDatabase,
  *                 ../apps/server/src/main.ts
  * Used by:        ./playwright.config.ts, ../package.json (`test-server`, for ../load)

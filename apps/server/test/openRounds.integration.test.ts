@@ -11,7 +11,7 @@
  *                 @sbr/contracts openRoundsAnswer; no login, cached 30 s, rate-limited per address.
  *                 In local mode the option does not exist (a ticked box is ignored, the host route
  *                 is 404) and the list is empty. Matches end aborted; accounts are removed.
- * Depends on:     vitest, @sbr/contracts, ../src/auth/accounts, ../src/index (types), ./harness, ./websiteHelpers
+ * Depends on:     vitest, @sbr/contracts, ../src/auth/accounts, ../src/index (types), ./harness, ./session, ./websiteHelpers
  * Spec:           docs/OPEN-ROUNDS.md; docs/spec/07-integration-architecture.md §7
  */
 import { openRoundsAnswer } from '@sbr/contracts';
@@ -20,6 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { deleteAccount } from '../src/auth/accounts.js';
 import type { App } from '../src/index.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { hostBody } from './session.js';
 import { BASE, cookieOf, sessionOf, signInAs, WEBSITE } from './websiteHelpers.js';
 
 let harness: Harness;
@@ -63,16 +64,8 @@ async function create(
     method: 'POST',
     url: `${base}api/v1/matches`,
     headers,
-    payload: {
-      title: 'Friday royale',
-      gameType: 'royale',
-      drawMode: 'host',
-      missedNumbers: { kind: 'noAutoMark' },
-      maxPlayers: 40,
-      // A production build: the organizer names a published preset (2026-11-21).
-      preset: 'royale-realtime',
-      ...extra,
-    },
+    // A production build: the organizer names a published preset (2026-11-21).
+    payload: hostBody('royale', 'Friday royale', 40, { preset: 'royale-realtime', ...extra }),
   });
   expect(r.statusCode).toBe(201);
   const m = r.json<{ id: string; code: string }>();

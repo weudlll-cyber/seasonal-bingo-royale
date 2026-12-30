@@ -4,14 +4,14 @@
  * @brief  Acceptance play-through of the real game: host and three players, every game type.
  *
  * Responsibility: four contexts (host, players 1–2 at 1280×800, player 3 at 390×844) play each
- *                 match of ./combos to the end: host creates (API), bots fill to 20,
+ *                 match of ./combos to the end: host creates (API), bots fill the field (FIELD in ./combos),
  *                 players tap, tap late, miss. Each draw: screens match the server's round,
  *                 points and standings, no mark on an undrawn number, missed-number rule, cut
  *                 button fits (D15); host draws count down (D13), short intervals refused (D12),
  *                 host-started rounds wait (D14) with a recap changing no points (D20). End:
  *                 cuts, ranks, points match the server; a next match starts fresh; teardown stops
  *                 all. Screenshots: reports/screens/latest/. SBR_ACCEPTANCE=1 only.
- * Depends on:     @playwright/test, ../realGame, ../screens, ./combos, ./liveSnap,
+ * Depends on:     @playwright/test, ../realGame, ../screens, ./combos, ./snapshot, ./checks,
  *                 ./livePlayer, ./cuts, ./ownerRules, ./recap, ./serverView
  * Spec:           docs/spec/12-testing-strategy.md §4, §8; docs/spec/15-implementation-plan.md WP-12, WP-13
  */
@@ -26,11 +26,13 @@ import {
   joinFromLobby,
   signIn,
   stopMatch,
+  tickerItems,
 } from '../realGame.js';
+import { checkPlayer } from './checks.js';
 import { COMBOS, FIELD, title, type Combo } from './combos.js';
 import { checkCuts, type ServerResult } from './cuts.js';
 import { handlePending, newPlayer, onNewDraw, type LivePlayer } from './livePlayer.js';
-import { checkPlayer, liveSnap, type LiveSnap } from './liveSnap.js';
+import { snapshot, type Snap } from './snapshot.js';
 import { captureThemes, SHOTS_DIR } from '../screens.js';
 import {
   checkCutButton,
@@ -80,10 +82,10 @@ async function shoot(t: Table, combo: Combo, moment: string): Promise<void> {
 async function startMatch(
   t: Table,
   combo: Combo,
-  title: string,
+  matchTitle: string,
   created: string[],
 ): Promise<string> {
-  const code = await hostMatch(t.host, { ...combo, title });
+  const code = await hostMatch(t.host, { ...combo, title: matchTitle });
   created.push(code);
   for (const p of t.players) await joinFromLobby(p.page, code);
   await t.host.goto(`/#/host/${code}`);
@@ -101,17 +103,17 @@ const seqOf = async (page: Page, testId: string): Promise<number> =>
 // the server are at the same event.
 async function afterDraw(t: Table, code: string, hostSawAt: number): Promise<boolean> {
   const hostSeq = await seqOf(t.host, 'host-console');
-  await checkAgainstServer(t.host, 'host', code, await liveSnap(t.host));
+  await checkAgainstServer(t.host, 'host', code, await snapshot(t.host));
   let cut = false;
   for (const p of t.players) {
     await expect
       .poll(() => seqOf(p.page, 'arena'), { timeout: 15_000 })
       .toBeGreaterThanOrEqual(hostSeq);
     const seq = await seqOf(p.page, 'arena');
-    const s = await liveSnap(p.page);
+    const s = await snapshot(p.page);
     const view = await checkAgainstServer(p.page, p.who, code, s);
     if (view.seq === seq && view.points !== null && !s.finished) {
-      expect(s.points, `${p.who}: points = the server's`).toBe(view.points);
+      expect(s.ownerPoints, `${p.who}: points = the server's`).toBe(view.points);
     }
     checkPlayer(s, p.who);
     await handlePending(p, s);
@@ -123,7 +125,7 @@ async function afterDraw(t: Table, code: string, hostSawAt: number): Promise<boo
 }
 
 // The screen's numbers are the start of the server's round (read after the screen).
-async function checkAgainstServer(page: Page, who: string, code: string, s: LiveSnap) {
+async function checkAgainstServer(page: Page, who: string, code: string, s: Snap) {
   const view = await serverView(page, code);
   expect(matchesServer(s.ticker, view), `${who}: ${JSON.stringify(s.ticker)} vs server`).toBe(true);
   return view;
@@ -132,7 +134,7 @@ async function checkAgainstServer(page: Page, who: string, code: string, s: Live
 // Both waits answer when the host's screen showed the draw (polled every 100 ms). A
 // timed wait spans a royale pause: the speed window, the default 15 s pause (D21), room.
 async function waitTimedDraw(host: Page, before: number): Promise<number> {
-  const count = () => host.getByTestId('draw-ticker').locator(':scope > *').count();
+  const count = () => tickerItems(host).count();
   await expect
     .poll(async () => (await count()) !== before || (await isOver(host)), {
       timeout: 25_000,
@@ -174,10 +176,7 @@ async function playToEnd(
     const hostSawAt =
       mode === 'host'
         ? await hostDraw(t.host)
-        : await waitTimedDraw(
-            t.host,
-            await t.host.getByTestId('draw-ticker').locator(':scope > *').count(),
-          );
+        : await waitTimedDraw(t.host, await tickerItems(t.host).count());
     if (await isOver(t.host)) break;
     draws += 1;
     const cut = await afterDraw(t, code, hostSawAt);
@@ -236,9 +235,9 @@ async function checkEnd(t: Table, code: string): Promise<{ cuts: number; ties: n
     ).json()) as StateBody;
     cuts = checkCuts(body.view);
     const own = body.view.players.find((x) => x.accountId === body.me);
-    const s = await liveSnap(p.page);
-    expect(s.rank, `${p.who}: rank = final place`).toBe(own?.place);
-    expect(s.points, `${p.who}: final points = the server's`).toBe(own?.points);
+    const s = await snapshot(p.page);
+    expect(s.ownerRank, `${p.who}: rank = final place`).toBe(own?.place);
+    expect(s.ownerPoints, `${p.who}: final points = the server's`).toBe(own?.points);
     checkPlayer(s, p.who);
   }
   return cuts;
@@ -254,21 +253,20 @@ function lastTaps(t: Table, view: ServerView): number {
 
 // One more match right away: nothing of the last one may show.
 async function checkFreshStart(t: Table, combo: Combo, created: string[]): Promise<void> {
-  const code = await startMatch(t, combo, `${title(combo)}, again`, created);
+  await startMatch(t, combo, `${title(combo)}, again`, created);
   for (const p of t.players) {
-    const s = await liveSnap(p.page);
+    const s = await snapshot(p.page);
     expect(
       s.cells.filter((c) => c.marked).map((c) => c.value),
       `${p.who}: fresh card`,
     ).toEqual([null]);
-    expect(s.points, `${p.who}: fresh points`).toBe(0);
+    expect(s.ownerPoints, `${p.who}: fresh points`).toBe(0);
     expect(s.cutShown, `${p.who}: no cut screen`).toBe(false);
     expect(s.finished).toBe(false);
   }
   await t.host.getByTestId('abort-reason').fill('fresh-state check done');
   await t.host.getByTestId('abort-match').click();
   await expect(t.host.getByTestId('host-status')).toHaveAttribute('data-status', 'aborted');
-  expect(code).not.toBe('');
 }
 
 // The six matches run side by side (three workers): separate contexts and matches.
