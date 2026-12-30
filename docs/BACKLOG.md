@@ -303,8 +303,8 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   `RulesetSchema` is not strict, so a stored preset with the keys still parses and the keys drop on the next parse), and no
   value any screen shows).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
-- docs-stale (18 open): 04-11, 11-03, 11-07, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21, 11-22,
-  11-23, 11-25, 11-26, 12-17, 14-06.
+- docs-stale (17 open): 04-11, 11-07, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21, 11-22, 11-23,
+  11-25, 11-26, 12-17, 14-06.
   Fixed on `chore/night-1226-docs`: 01-07 (CONTRIBUTING.md points to the kit's HANDBOOK and docs/HOW-TO-CHECK.md, says what
   a pull request runs (changed specs in Chromium; three browsers nightly) and names the Node version as `.nvmrc` pins it);
   01-08 (the README status paragraph is one line with links to TAGS, DECISIONS and OPEN; no dated list); 02-21 (in part:
@@ -317,10 +317,10 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   spec 12, the D70 row and fitFixPlay.spec now name the kit's HANDBOOK; spec 10's two empty-shell folders (`apps/admin`,
   `apps/embed-loader`) are gone from the tree (spec text changed: please read); the port statements and the `Test a match`
   wording stay (owner)).
-  Fixed on `chore/kit-0.69.0`: 11-04 (docs/MORNING.md deleted; no rule in force was in it); 11-08 (prod-readiness.md deleted; the HSTS and cookie rules are in spec 03 (table row HSTS, section 3 session lengths)).
+  Fixed on `chore/kit-0.69.0`: 11-04 (docs/MORNING.md deleted; no rule in force was in it); 11-08 (prod-readiness.md deleted; the HSTS and cookie rules are in spec 03 (table row HSTS, section 3 session lengths)); 11-03 (GO-LIVE.md: the dated notes (the 2026-12-01 move results, the 2026-12-07 and 2026-12-08 master notes, the reboot log) are removed; owner decisions stay; TAGS.md owns the release facts).
   Left: 04-11 (needs the owner's word: which dev port is current (3900 in env.ts, 3903 in CLAUDE.md) is a configuration
   question; no config changed); 14-06 (left: ops (`ops/install.sh`, `ops/pull-backups.sh`), listed in #146 for review);
-  11-03 (needs the owner's word: GO-LIVE.md is the release procedure; which dated notes go is his call); 11-07 (needs the owner's word: admin-area.md is the
+  11-07 (needs the owner's word: admin-area.md is the
   owner's concept; which statement is right (estimated length, WP-19) is his decision); 11-09 (needs the owner's word: arena-look.md is the owner's
   look document; cutting 770 to 250 lines is his decision); 11-13 (needs the owner's word: archiving or deleting
   fit-audit.md); 11-14 (needs the owner's word: admin-values.md holds the owner's decisions of 2026-11-20; dropping its

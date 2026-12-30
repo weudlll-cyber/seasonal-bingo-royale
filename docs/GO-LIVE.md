@@ -2,7 +2,7 @@
 
 The step-by-step guide for the move of Bingo onto the VPS where the Seasonal Entertainment website runs, and for any repeat of it (a new server, a reinstall). Bingo lives at `https://<website domain>/games/bingo/`. Players sign in with their website account.
 
-The first real move was made on 2026-12-01 (VPS, website in nginx mode, Bingo v1.0.1). This guide follows it, with the two stops that happened and the way past them. The steps were also rehearsed on 2026-12-01 against the real website installer, in a throw-away Ubuntu 24.04 server: with the signed image of release v1.0.1 behind the website's nginx (`BINGO_RELEASE=v1.0.1 bash ops/test/real-site.sh nginx master`) and with an image built from the source in both modes; results in docs/BACKLOG.md part two.
+The steps are rehearsed against the real website installer, in a throw-away Ubuntu 24.04 server: with the signed image of a release behind the website's nginx (`BINGO_RELEASE=<release> bash ops/test/real-site.sh nginx master`) and with an image built from the source in both modes. The guide carries the two stops that can happen and the way past them.
 
 **Every step says where it is typed:**
 
@@ -12,11 +12,7 @@ The first real move was made on 2026-12-01 (VPS, website in nginx mode, Bingo v1
 
 `<…>` means: put in your value. Type everything else exactly as shown.
 
-**Never install v1.0.0, and do not go live on v1.2.0.** v1.2.0 lacks the route-file clearing of the tester headers (kit K154, the ten identity headers), so the next release plus `sudo sbr route` is required before go-live. The image of v1.0.0 contains `engine.io` 6.6.11 (GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process). v1.0.1 has `engine.io` 6.6.13 and `ws` 8.23.0 (GHSA-37g9-w4hg-h9qr, high). A published tag is never moved, so v1.0.0 stays as it is. v1.2.0 (2026-12-05) has the same fixes as v1.0.1, the kit v0.52.1 and test rounds ("Test rounds in production" at the end of this guide); it is the version that runs now. The newest release is in docs/TAGS.md.
-
-2026-12-07: master carries the arena look and kit v0.56.0 (PR #94 and #93); not yet released, so the server stays on v1.2.0 until a release is made and installed with the owner.
-
-2026-12-08: master carries the arena look, kit v0.57.0 and the player figures (PR #99, with migration 0028 and the figure header in the route file); not yet released. v1.3.0 and the server update come after the new website is live; that update rewrites the route file, so the website's proxy then passes `X-Acting-User-Figure`.
+**Never install v1.0.0** (its image contains `engine.io` 6.6.11, GHSA-v775-f652-7rv6, high: a request without sign-in can crash the game's process), **and do not go live on v1.2.0**: it lacks the route-file clearing of the tester headers (kit K154, the ten identity headers), so a later release plus `sudo sbr route` is required. A published tag is never moved. Every release and what it is: docs/TAGS.md.
 
 ## Before you start
 
@@ -77,11 +73,11 @@ grep '^BINGO=' /etc/seasonal/install.conf
 ```
 
 - `BINGO=yes`: go to step 4.
-- `BINGO=no`, or no line: do this step. The website's update does **not** always set the answer: on 2026-12-01 the website had been updated earlier the same evening (master `68fd984`) and still said no.
+- `BINGO=no`, or no line: do this step. The website's update does **not** always set the answer: a website that was just updated can still say no.
 
 The command depends on the website's state:
 
-- A website that is **already updated**: `sudo /opt/seasonal-entertainment/deploy/install.sh --bingo` (used on 2026-12-01).
+- A website that is **already updated**: `sudo /opt/seasonal-entertainment/deploy/install.sh --bingo`.
 - A website that is **not yet updated**: `sudo /opt/seasonal-entertainment/deploy/install.sh --update --bingo`.
 
 ```
@@ -98,7 +94,7 @@ sudo /opt/seasonal-entertainment/deploy/install.sh --status
 grep '^BINGO=' /etc/seasonal/install.conf
 ```
 
-Expected: the website's containers run and are healthy; `BINGO=yes`. On 2026-12-01 the site was healthy after this step.
+Expected: the website's containers run and are healthy; `BINGO=yes`.
 
 ## 4. Install Bingo
 
@@ -113,7 +109,7 @@ sudo bash sbr/ops/install.sh --type website --ref <next release> --image-source 
 
 Do not join them with `&&`: if the installer stops (below), the clone stays, and the same one-line command then fails with `destination path 'sbr' already exists`.
 
-It takes the release's signed image, by digest: nothing is built, and the installer stops if the signature check fails. Git's note about a "detached HEAD" is expected. It installs `age` through apt (the apt line "Pending kernel upgrade" is only a note, see "A reboot is due"). It asks:
+It takes the release's signed image, by digest: nothing is built, and the installer stops if the signature check fails. Git's note about a "detached HEAD" is expected. It installs `age` through apt (the apt line "Pending kernel upgrade" is only a note, see "Reboots"). It asks:
 
 | Question                                      | Your answer                                                                                                                                            |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -216,7 +212,7 @@ website:     authorize endpoint …: 204
 website feed: following the website's account changes
 ```
 
-These must be there: `app` and `postgres` healthy, `sign-in:     website`, `website:     authorize endpoint …: 204`, `website feed: following the website's account changes`. This is what the real move showed on 2026-12-01. `last backup: none yet` is right until step 8.
+These must be there: `app` and `postgres` healthy, `sign-in:     website`, `website:     authorize endpoint …: 204`, `website feed: following the website's account changes`. `last backup: none yet` is right until step 8.
 
 ## 6. In the website's admin
 
@@ -258,7 +254,7 @@ sudo install -d -m 700 -o backup-pull -g backup-pull /home/backup-pull/.ssh
 sudo cp ~/.ssh/authorized_keys /home/backup-pull/.ssh/ && sudo chown backup-pull: /home/backup-pull/.ssh/authorized_keys
 ```
 
-On 2026-12-01 these four commands ran without errors. Then leave the server (`exit`).
+Then leave the server (`exit`).
 
 ## 9. Pull the backup to your PC and run the drill
 
@@ -277,7 +273,7 @@ scp $HOME\sbr-age-key.txt <alias>:sbr-age-key.txt
 ssh -t <alias> "sudo sbr drill /var/backups/sbr/prod/<file> --identity sbr-age-key.txt; rm sbr-age-key.txt"
 ```
 
-Expected at the end: the drill passes. On 2026-12-01: 29 tables with equal rows, 1 volume, 2 secret files. Then check that the key is gone from the server:
+Expected at the end: the drill passes. Then check that the key is gone from the server:
 
 ```
 ssh <alias> "ls sbr-age-key.txt"
@@ -308,7 +304,7 @@ See the last result with `Get-ScheduledTaskInfo -TaskName "Bingo backups"`: `Las
 
 ## Updating the running server to a later release (<next release>)
 
-A server that runs an earlier release (today v1.2.0) is updated to `<next release>` with one command, followed by `sudo sbr route`. (The server ran v1.1.0 before the update of 2026-12-05, which was done with the owner.) Do it together with the owner, at a quiet time: the game is away for a few seconds and running matches continue.
+A server that runs an earlier release (for example v1.2.0) is updated to `<next release>` with one command, followed by `sudo sbr route`. Do it together with the owner, at a quiet time: the game is away for a few seconds and running matches continue.
 
 **Where you type it:** in the server window (the SSH session of step 1), as the admin user, not on your PC.
 
@@ -331,11 +327,11 @@ A test round is a match that counts nowhere (no board, league point, profile, ba
 - **While the website shows Bingo as "Coming soon"** (the website's "Game testers" setting): every match started then is a test round, the switch is on and locked, and plain members and guests see the "Coming soon" notice instead of the game.
 - **Who sees a test round:** testers (the website's **May test** for a person), hosts and admins. Nobody else, and it is missing from every list they see.
 - **Deleting test rounds:** an admin opens the Overview, finds the panel "Test rounds" and presses **Delete** on a round. The deletion is audited and the round is hidden, not erased, because the event log is append-only.
-- **What it needs from the website:** "May test" for other people and "Coming soon" need the website's version with Game testers (website PR #105). The website on the server already runs it (`171caf0`, updated by the owner on 2026-12-04), so both work as soon as Bingo `<next release>` is installed; no website update is needed first. The game **fails closed**: after a restart it stays closed to plain members and guests until the website has told it a value (at the next sign-in or from the season feed).
+- **What it needs from the website:** "May test" for other people and "Coming soon" need the website's version with Game testers (website PR #105). Both work as soon as Bingo `<next release>` is installed on a website that runs that version. The game **fails closed**: after a restart it stays closed to plain members and guests until the website has told it a value (at the next sign-in or from the season feed).
 
-## A reboot is due
+## Reboots
 
-On 2026-12-01 apt printed "Pending kernel upgrade" during the install. The reboot of 2026-12-03 happened (kernel 6.8.0-151). On 2026-12-05 nine non-security packages were pending (a new kernel 6.8.0-155, nftables, fwupd) and no Docker update. The routine for non-security updates, reboots and Docker updates on the server now belongs to the website (owner decision of 2026-12-05, handed to the website's planning). A reboot restarts the website, the calls and Bingo together. Bingo's part after any reboot stays: `sudo sbr status`.
+apt may print "Pending kernel upgrade" during the install. The routine for non-security updates, reboots and Docker updates on the server belongs to the website (owner decision of 2026-12-05, handed to the website's planning). A reboot restarts the website, the calls and Bingo together. Bingo's part after any reboot stays: `sudo sbr status`.
 
 ## If a step fails
 
@@ -363,10 +359,10 @@ On 2026-12-01 apt printed "Pending kernel upgrade" during the install. The reboo
 
 **Where the image comes from:** from v1.0.0 on, a release. The server pulls the image its release published and signed (`ghcr.io/weudlll-cyber/seasonal-bingo-royale`, by digest) after checking the signature; the installer brings cosign itself (operator guide §6b). A later version is installed with `sudo sbr update v<X.Y.Z>`. Building on the server stays possible (`--image-source build`).
 
-**Rehearsing a release** (on the development PC, before a later move or update): `BINGO_RELEASE=v1.1.0 bash ops/test/real-site.sh nginx master` (or `caddy`). The server clones that tag from GitHub, the install, the re-run and both updates must take the signed image and build nothing, and the drill restores into a fresh server (operator guide §3, "Rehearsal against the real website"). Without `BINGO_RELEASE` it builds the committed tree. The rehearsal installs the website fresh; updating a website that already runs (step 3) is covered by the website's own tests, and by the real move of 2026-12-01. The release was not rehearsed in own-Caddy mode.
+**Rehearsing a release** (on the development PC, before a later move or update): `BINGO_RELEASE=v1.1.0 bash ops/test/real-site.sh nginx master` (or `caddy`). The server clones that tag from GitHub, the install, the re-run and both updates must take the signed image and build nothing, and the drill restores into a fresh server (operator guide §3, "Rehearsal against the real website"). Without `BINGO_RELEASE` it builds the committed tree. The rehearsal installs the website fresh; updating a website that already runs (step 3) is covered by the website's own tests. The release was not rehearsed in own-Caddy mode.
 
 **What a first install puts in place** (`ops/install.sh`): Bingo's stack files and scripts in `/opt/sbr` (the kit's folder `/opt/sbr/kit/` included, which `sbr`, the backups and the route file run from), the installer's own copy of the source in `/opt/sbr/src`, the `sbr` command, the settings in `/etc/sbr`, the operator's address in `/etc/seasonal/operator.env`, the database roles, the containers, the route file in the website's proxy, the backup keys as secret files and the nightly backup timer. In website mode it changes no firewall, update or SSH setting. Nothing has to be done in a certain order afterwards: every later `sbr update` installs the whole new version.
 
 **Updating an older install.** An install made before the kit's folder existed (none exists in production) updates in two steps, because `sbr update` runs the installed version's file list: first to the commit that only added the folder (`feat(ops): sbr update installs the kit's whole ops folder`), `sudo sbr confirm`, then to the newer ref; or run the installer again from `/opt/sbr/src`.
 
-**Server-only changes this move rehearses** (kit K125: made with the way to the server, checked there with a fresh install). The database health checks and the restore drill wait over TCP (`pg_isready -h 127.0.0.1`: ops/compose.yml, `drill_database` in ops/lib/backup.sh, the kit's ops/kit/lib/backup-restore.sh), so a database that only answers its socket during its first start is not taken as ready. On the real server of 2026-12-01 step 5 showed `postgres … (healthy)` and the drill of the first backup passed.
+**Server-only changes this move rehearses** (kit K125: made with the way to the server, checked there with a fresh install). The database health checks and the restore drill wait over TCP (`pg_isready -h 127.0.0.1`: ops/compose.yml, `drill_database` in ops/lib/backup.sh, the kit's ops/kit/lib/backup-restore.sh), so a database that only answers its socket during its first start is not taken as ready.
