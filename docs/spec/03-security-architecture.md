@@ -82,7 +82,7 @@ Built (roles in `apps/server/src/auth/sessions.ts`; permissions as rows, migrati
 
 ### 5.2 Permissions
 
-Roles are bundles of permissions; code checks **permissions**, never role names. The permissions that exist (rows of `role_permissions`): `admin.view`, `maintenance.manage`, `settings.edit`, `league.correct`, `accounts.manage` (`game_admin` and `super_admin`), `technical.edit` and `admins.manage` (`super_admin` only).
+Roles are bundles of permissions; code checks **permissions**, never role names. The permissions that exist (rows of `role_permissions`; the code also checks `match.abort`, `twofactor.reset` and `accounts.email`): `match.join`, `match.create`, `match.manage` (migration 0002), `admin.view`, `maintenance.manage`, `settings.edit`, `league.correct`, `accounts.manage` (`game_admin` and `super_admin`), `technical.edit` and `admins.manage` (`super_admin` only).
 
 ### 5.3 Privilege separation rules
 
@@ -269,9 +269,9 @@ Built; the full list of personal data is docs/PRIVACY-DATA.md.
 
 - Data collected: e-mail (standalone only), display name, password hash, game history, the server's log lines with IP addresses (security only). No chat messages exist.
 - Account deletion: self-service (`DELETE /api/v1/me`); personal data erased, match results kept under an anonymous placeholder name so others’ placements stay correct.
-- Data export: a player's own profile data is readable in the game (`apps/server/src/http/routes/profiles.ts`); a JSON download is *not built*.
+- Data export: self-service JSON download (`GET /api/v1/me/export`, `apps/server/src/http/routes/profiles.ts`).
 - No third-party trackers, no ads, no external fonts or CDNs at runtime.
 
 ## 20. Not built
 
-Planned in earlier drafts and not in the code: JWT embed and handoff tokens (§4), a session list with revoke (§3), a separate admin bundle and a four-eyes rule (§5.3), Trusted Types (§6), a master key and key rotation (§9), the `SafeHttpClient` (§10), same-device heuristics and the abuse score (§11, §13), the whole chat safety of §12, uploads (§14), WAL archiving (§15), logging of sign-ins, an IP per audit entry and an audit export (§16), passkeys and player 2FA (§2.1), a data export (§19).
+Planned in earlier drafts and not in the code: JWT embed and handoff tokens (§4), a session list with revoke (§3), a separate admin bundle and a four-eyes rule (§5.3), Trusted Types (§6), a master key and key rotation (§9), the `SafeHttpClient` (§10), same-device heuristics and the abuse score (§11, §13), the whole chat safety of §12, uploads (§14), WAL archiving (§15), logging of sign-ins, an IP per audit entry and an audit export (§16), passkeys and player 2FA (§2.1).
