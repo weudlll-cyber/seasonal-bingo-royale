@@ -5,6 +5,6 @@
 # Responsibility: let the CI security job pass on findings that are reviewed and not
 #                 exploitable here; every entry expires so it is reviewed again. None is
 #                 accepted at the moment (the braces entry GHSA-vfj7-8cjw-p6xm was removed on
-#                 2026-11-23: the advisory database no longer reports it, docs/concepts/prod-readiness.md).
+#                 2026-11-23: the advisory database no longer reports it).
 # Used by:        .github/workflows/ci.yml (job security)
 # Spec:           docs/spec/03-security-architecture.md §18
