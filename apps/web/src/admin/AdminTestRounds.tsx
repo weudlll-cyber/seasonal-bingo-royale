@@ -5,16 +5,20 @@
  *
  * Responsibility: every test round not yet deleted (open or over) with the kit's TEST badge, a
  *                 "Delete" for one and "Delete all test rounds", each asking once more before it
- *                 acts. Only test rounds are in the list and the server's delete reaches test
- *                 rounds only; a match that counts is never offered here. Display and two calls.
- * Depends on:     react, ../components/TestMark, ../shell/http, ./failure
+ *                 acts (the kit's `ConfirmButton`: a refusal stays under the question). Only test
+ *                 rounds are in the list and the server's delete reaches test rounds only; a match
+ *                 that counts is never offered here. Display and two calls.
+ * Depends on:     react, @seasonal/kit/react, ../components/TestMark, ../shell/http,
+ *                 ../shell/refusal, ./failure
  * Used by:        ./AdminOverview
  * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
-import { useState, type ReactElement } from 'react';
+import { ConfirmButton } from '@seasonal/kit/react';
+import type { ReactElement } from 'react';
 
 import { TestMark } from '../components/TestMark.js';
 import { api } from '../shell/http.js';
+import { refusedAs } from '../shell/refusal.js';
 import { failure } from './failure.js';
 
 export interface TestRoundRow {
@@ -36,60 +40,26 @@ interface Props {
   readonly onChanged: () => void;
 }
 
-// A button that asks once more before it acts: "Delete" first, then "Yes, delete" and "Keep".
-function Confirmed(props: {
+// "Delete" first, then the question with "Yes, delete" and "Keep".
+function DeleteButton(props: {
   readonly label: string;
-  readonly testId: string;
-  readonly run: () => void;
+  readonly question: string;
+  readonly path: string;
+  readonly onChanged: () => void;
 }): ReactElement {
-  const [asking, setAsking] = useState(false);
-  if (!asking) {
-    return (
-      <button
-        type="button"
-        className="sk-btn sk-btn--danger"
-        data-testid={props.testId}
-        onClick={() => {
-          setAsking(true);
-        }}
-      >
-        {props.label}
-      </button>
-    );
-  }
   return (
-    <span className="sbr-row">
-      <button
-        type="button"
-        className="sk-btn sk-btn--danger"
-        data-testid={`${props.testId}-yes`}
-        onClick={props.run}
-      >
-        Yes, delete
-      </button>
-      <button
-        type="button"
-        className="sk-btn"
-        onClick={() => {
-          setAsking(false);
-        }}
-      >
-        Keep
-      </button>
-    </span>
+    <ConfirmButton
+      danger
+      label={props.label}
+      question={props.question}
+      confirmLabel="Yes, delete"
+      action={() => refusedAs(failure, api(props.path, { method: 'DELETE' }))}
+      onDone={props.onChanged}
+    />
   );
 }
 
 export function AdminTestRounds({ rounds, onChanged }: Props): ReactElement {
-  const [error, setError] = useState<string | null>(null);
-  const remove = (path: string): void => {
-    setError(null);
-    api(path, { method: 'DELETE' })
-      .then(onChanged)
-      .catch((e: unknown) => {
-        setError(failure(e));
-      });
-  };
   return (
     <section className="sk-panel sk-panel--bare sbr-stack" aria-labelledby="admin-tests-title">
       <h2 id="admin-tests-title">Test rounds</h2>
@@ -109,24 +79,21 @@ export function AdminTestRounds({ rounds, onChanged }: Props): ReactElement {
             <p className="sbr-muted admin-match-facts">
               code {r.code} · host {r.host ?? 'a removed account'}
             </p>
-            <Confirmed
+            <DeleteButton
               label="Delete"
-              testId={`admin-test-delete-${r.code}`}
-              run={() => {
-                remove(`/admin/test-rounds/${r.code}`);
-              }}
+              question={`Delete the test round ${r.code}?`}
+              path={`/admin/test-rounds/${r.code}`}
+              onChanged={onChanged}
             />
           </li>
         ))}
       </ul>
-      {error === null ? null : <p className="lobby-error">{error}</p>}
       {rounds.length === 0 ? null : (
-        <Confirmed
+        <DeleteButton
           label="Delete all test rounds"
-          testId="admin-test-delete-all"
-          run={() => {
-            remove('/admin/test-rounds');
-          }}
+          question="Delete all test rounds?"
+          path="/admin/test-rounds"
+          onChanged={onChanged}
         />
       )}
     </section>
