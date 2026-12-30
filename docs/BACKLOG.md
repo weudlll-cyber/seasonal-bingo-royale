@@ -41,11 +41,10 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   name's K177 ellipsis (screen website-results-divider-player, 1920x950 32 px): the kit's `clippedFits` does not accept an
   ellipsis at the root's edge; the owner decides: kit change or a wrapped name. The "More below" sign, the pinned own row
   and the fade of the older findings are gone with kit v0.68.0 (the own row sticks in the list's box).
-- Open kit finding KF-28, seen on kit v0.68.0 round 5 (pictures of 2026-12-29): a one-device-pixel dark line
-  from the list box's foot shadow (`css/scroll-box.css`, the box's `::after`) under the held own row's plate, in the final
-  result as player at 1280x630@1.5 (the box's bottom edge is at a fractional device pixel; it was there in round 4 too).
-  Owner decision of 2026-12-29: it is fixed in the kit's next version (v0.69.0), not before the tag. Bingo works nothing
-  around it.
+- Kit finding KF-28 (seen on kit v0.68.0 round 5: a one-device-pixel dark line from the list box's foot shadow under the
+  held own row's plate, final result as player at 1280x630@1.5) is closed in the kit v0.69.0 (K304: `clip-path: inset(0)`
+  on the box's `::after`). Bingo took it with the re-pin and worked nothing around it; the final result is re-taken in the
+  played match on the branch of the re-pin (ADOPT-v0.69.0 "A list's foot shadow stays inside its box").
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 - Played match 52636262492 on PR #150 (kit v0.68.0, head 2584dc4), owner check of 2026-12-30: 58 findings count as NEW
@@ -89,9 +88,8 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   clipping ancestors, nothing drawn over it is taken away), so the two boxes overlap and the 4 px rule fails; the covered
   row is not judged itself (`partlySeen`, `probeTargets.ts:70-80`). The covered row's visible part is still a live target:
   at 1279x663 24 px, own row top 482.0, a hit-test gives the covered row 1.0 px above the edge and the own row 0.25 px
-  above it and below, a sliver of 3.7 px of the covered link is hit as the covered row. One kit finding is drafted, not
-  sent (`KIT-finding-draft.txt` beside the pictures; pictures p0-14 and p3-58). It goes to the kit through the main planner
-  (the held own row judged against the row it covers); Bingo changes nothing for it and works nothing around it.
+  above it and below, a sliver of 3.7 px of the covered link is hit as the covered row. The kit closed it in v0.69.0 (K318, the probe's reach: a neighbour row's box loses the part the held plate
+  covers); the drafted finding was never sent and Bingo worked nothing around it.
 - The 3 standings scrollbars that are NEW against master (of the six looked at above) are not reproduced; the nightly
   master run shows whether they recur (owner decision of 2026-12-30).
 - Open, for the next round (owner decision of 2026-12-30): the pause screen at 1024x600 as player: the left column is too long,

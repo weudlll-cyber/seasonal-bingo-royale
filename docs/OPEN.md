@@ -28,12 +28,11 @@ Open:
 
 - Pause screen at 1024x600 as player: the left column runs past the foot and the page scrolls (picture m101 in
   `sbr-review\played-0.68.0-new`): next round (owner decision of 2026-12-30).
-- Kit finding draft: the held own row is judged against the row it covers (denseEnough and seenBox); it goes to the kit
-  through the main planner, Bingo works nothing around it. The 3 standings scrollbars are not reproduced: the nightly
-  master run shows whether they recur.
+- The held own row judged against the row it covers (denseEnough and seenBox) is closed in the kit v0.69.0 (K318, the
+  probe's reach): the played match on the re-pin shows whether any `smallTargets` finding stays. The 3 standings scrollbars
+  are not reproduced: the nightly master run shows whether they recur.
 - the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one).
-- kit finding KF-28 (a one-device-pixel line from the box's foot shadow under the held own row, final result as player at
-  1280x630@1.5): decided 2026-12-29, fixed in the kit's v0.69.0, not before the tag; Bingo works nothing around it.
+- KF-28 (the foot shadow under the held own row) is closed in the kit v0.69.0 (K304); Bingo works nothing around it.
 
 ## Where things are
 
