@@ -391,8 +391,8 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   Left: 07-14 (in part, 2026-12-30: the host draw switch test moved from results.test.tsx to host/hostDrawControls.test.tsx, same test; the tests that read CSS and source text belong with the layout work that waits for the kit rebuild); 08-16 (tests
   that read CSS text belong with the layout work that waits for the kit rebuild); 09-21 (tests that read CSS text belong
   with the layout work that waits for the kit rebuild); 10-13 (tests that read CSS text belong with the layout work that
-  waits for the kit rebuild); 06-01 (not reached: medium; nine admin test files share a stub that would move to one helper
-  module, each file's `vi.mock` stays; not taken in this pass); 08-17 (checked: `vi.mock` is hoisted per file, so the
+  waits for the kit rebuild); 06-01 (in part, 2026-12-30: `settle` and `showIn` live once in test/adminKit.tsx, six admin tests use them; the
+  per-file `serve` (its routes), the step-up responder and the `afterEach` stay: not reached); 08-17 (checked: `vi.mock` is hoisted per file, so the
   identical socket mock cannot move into a helper function; a shared mock needs a vitest setup file (a config change);
   left); 09-20 (checked: the same reason as 08-17 (hoisted `vi.mock` in 27 files); left); 16-16 (in part, 2026-12-30: the two identical `marked` helpers of card.test.ts are one, and harvest.test.ts reads `CELL_COUNT`; the
   duplicate checks stay: removing one of two copies of a property check would weaken a test that guards a rule (the card and

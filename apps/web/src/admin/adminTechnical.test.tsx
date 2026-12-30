@@ -9,15 +9,15 @@
  *                 Admin of a standalone install; the page warns at the top; when the server asks
  *                 for the second step again, the page asks for the code, sends it and saves the
  *                 same values again.
- * Depends on:     @testing-library/react, ../shell/router, ../shell/session, ./AdminNav,
+ * Depends on:     @testing-library/react, ../shell/router, ../test/adminKit, ./AdminNav,
  *                 ./AdminTechnical
  * Spec:           docs/concepts/admin-area.md §4 (Technical), §7, §8 (c), (e), §9 piece 7
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { settle, showIn } from '../test/adminKit.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
-import { SessionProvider } from '../shell/session.js';
 import { AdminNav } from './AdminNav.js';
 import { AdminTechnical } from './AdminTechnical.js';
 
@@ -69,16 +69,6 @@ function serve(permissions: string[], authMode = 'local'): string[] {
     }),
   );
   return sent;
-}
-
-const settle = () =>
-  act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-
-async function showIn(ui: React.ReactElement): Promise<void> {
-  render(<SessionProvider>{ui}</SessionProvider>);
-  await settle();
 }
 
 describe('the Technical section (admin-area §8 (c), (e))', () => {

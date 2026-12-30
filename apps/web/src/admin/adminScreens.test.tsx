@@ -9,17 +9,17 @@
  *                 lines the match screen shows that many; the recap plan takes the card time it
  *                 is given; the History names a screen value.
  * Depends on:     @testing-library/react, ../components/RecentEvents, ../game/interludePlan,
- *                 ../shell/router, ../shell/session, ./AdminScreens, ./changeText
+ *                 ../shell/router, ../test/adminKit, ./AdminScreens, ./changeText
  * Spec:           docs/concepts/admin-area.md §4 (Screens and texts), §8 (i), §9 piece 6
  */
 import { SCREEN_DEFAULTS, clientScreensOf } from '@sbr/contracts';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { showIn } from '../test/adminKit.js';
 import { RecentEvents } from '../components/RecentEvents.js';
 import { planInterlude } from '../game/interludePlan.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
-import { SessionProvider } from '../shell/session.js';
 import { AdminScreens } from './AdminScreens.js';
 import { changeLines } from './changeText.js';
 
@@ -56,13 +56,6 @@ function serve(screens = clientScreensOf(SCREEN_DEFAULTS)): string[] {
     }),
   );
   return sent;
-}
-
-async function showIn(ui: React.ReactElement): Promise<void> {
-  render(<SessionProvider>{ui}</SessionProvider>);
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
 }
 
 describe('"Screens and texts" (admin-area §4)', () => {

@@ -10,13 +10,14 @@
  *                 the chosen tab stays after a save; "Retire" posts the status; the server's refusal reads as a sentence. The
  *                 History names a preset change by its value: "… · Time between numbers: 3 s →
  *                 9 s", a stage's value with its stage.
- * Depends on:     @testing-library/react, ../shell/router, ../shell/session, ./AdminPresets,
+ * Depends on:     @testing-library/react, ../shell/router, ../shell/session, ../test/adminKit, ./AdminPresets,
  *                 ./changeText
  * Spec:           docs/concepts/admin-area.md §4 (Presets, History), §9 piece 3
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { settle } from '../test/adminKit.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { SessionProvider } from '../shell/session.js';
 import { AdminPresets } from './AdminPresets.js';
@@ -88,11 +89,6 @@ function serve(): string[] {
   );
   return sent;
 }
-
-const settle = () =>
-  act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
 
 describe('the Presets page (admin-area §4)', () => {
   it('lives at #/admin/presets', () => {
