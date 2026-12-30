@@ -15,10 +15,9 @@
  */
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 
-import { SITE_ORIGIN } from './ownPorts.mjs';
+import { GAME_PATH, PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
 
-const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
-const GAME = `${ORIGIN}/games/bingo/`;
+const GAME = `${ORIGIN}${GAME_PATH}/`;
 const API = `${GAME}api/v1`;
 const ADMIN = 1001;
 const TESTER = 1002;

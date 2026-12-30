@@ -14,7 +14,7 @@
  *                 finding is one line, written to reports/logs/owner-view-<scenario>.log; the test
  *                 fails on any. Run with `pnpm e2e:owner-view -g <scenario>` (docs/HOW-TO-CHECK.md);
  *                 it starts nothing itself.
- * Depends on:     @playwright/test, ./ownerViewPages, ./ownerViewDrive, ./preview.config
+ * Depends on:     @playwright/test, ./ownPorts, ./ownerViewPages, ./ownerViewDrive, ./preview.config
  * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
 import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -32,7 +32,8 @@ import {
   type Drivers,
   type MatchKind,
 } from './ownerViewDrive.js';
-import { checkPhase, goTo, openRole, ORIGIN, type Role } from './ownerViewPages.js';
+import { PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
+import { checkPhase, goTo, openRole, type Role } from './ownerViewPages.js';
 
 interface Scenario {
   readonly name: string;

@@ -9,14 +9,15 @@
  *                 given as the tapper taps every newest number, so the member stays in. Writes go
  *                 through a member's signed-in request context (csrf token, a wait on 429). A
  *                 match made here is aborted at the end by the caller, never deleted.
- * Depends on:     @playwright/test (types), @sbr/contracts (types), ./ownerViewPages, ./signedPost
+ * Depends on:     @playwright/test (types), @sbr/contracts (types), ./ownPorts, ./ownerViewPages, ./signedPost
  * Used by:        ./ownerView.spec
  * Spec:           docs/spec/12-testing-strategy.md §4
  */
 import type { APIRequestContext } from '@playwright/test';
 import type { QuickTestResult } from '@sbr/contracts';
 
-import { API, ORIGIN, SITE } from './ownerViewPages.js';
+import { PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
+import { API, SITE } from './ownerViewPages.js';
 import { signedPost } from './signedPost.js';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -20,11 +20,10 @@ import path from 'node:path';
 import type { APIRequestContext, Browser, Frame, Page } from '@playwright/test';
 
 import { pageScrolls, unwantedScroll } from './acceptance/noScroll.js';
-import { SITE_ORIGIN } from './ownPorts.mjs';
+import { GAME_PATH, PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
 
-export const ORIGIN = process.env['SBR_PREVIEW_ORIGIN'] ?? SITE_ORIGIN;
 // The game's address under the preview's site (no trailing slash).
-export const SITE = `${ORIGIN}/games/bingo`;
+export const SITE = `${ORIGIN}${GAME_PATH}`;
 export const API = `${SITE}/api/v1`;
 
 interface ViewWindow {

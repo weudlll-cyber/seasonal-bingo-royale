@@ -284,8 +284,9 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   equal); the windows stay in `RATE_RULES`, the prose numbers in headers and `liveLimits` copying eight fields stay (not
   reached)); 02-26 (needs the owner's word: a configurable limit would change a documented setting); 01-23 (left:
   Dockerfile/ops, listed in #146 for review); 14-09 (left: ops digests, listed in #146 for review); 15-01 (left: rehearsal
-  scripts (ops), listed in #146 for review); 12-04 (in part, 2026-12-30: `SHORTEST_TIMED_MS`/`SHORTEST_TIMED_SEC` and `MISSED_DELAY_MS` in e2e/realGame.ts are the contracts' own `shortestDrawIntervalMs` and `DEFAULT_AUTO_MARK_DELAY_MS`; twelve specs and helpers read them (5.5 s and 3 s equal); the livePlayer, play.ts, ownerRules and recap timings stay; CI runs the specs); 13-09 (not reached: e2e
-  helper; specs run only in CI); 13-10 (not reached: e2e helper; specs run only in CI); 13-13 (not reached: e2e helper;
+  scripts (ops), listed in #146 for review); 12-04 (in part, 2026-12-30: `SHORTEST_TIMED_MS`/`SHORTEST_TIMED_SEC` and `MISSED_DELAY_MS` in e2e/realGame.ts are the contracts' own `shortestDrawIntervalMs` and `DEFAULT_AUTO_MARK_DELAY_MS`; twelve specs and helpers read them (5.5 s and 3 s equal); the livePlayer, play.ts, ownerRules and recap timings stay; CI runs the specs); 13-09 (in part, 2026-12-30: `PREVIEW_ORIGIN` and `GAME_PATH` in e2e/ownPorts.mjs are the one reading of the preview origin and
+  the game path; previewClient, ownerViewPages, ownerView.spec, ownerViewDrive and testRoundsPreview use them; the sweep's `BASE`,
+  the website stack and the preview config keep their own `/games/bingo` (they run apart from ownPorts); CI runs the specs); 13-10 (not reached: e2e helper; specs run only in CI); 13-13 (not reached: e2e helper;
   specs run only in CI).
 - other (4 open): 03-08, 03-24, 03-27, 03-28. 12-15 and 13-04 closed 2026-12-30: each is a note that the known K items are not in its package, no finding.
   Fixed on `chore/night-1226-config-ops`: 02-25 (`recentSecondStep` and its 10-minute constant moved to routeAccess.ts;
