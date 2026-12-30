@@ -373,7 +373,7 @@ Built (admin-area §9 piece 5): the `leaderboard.*` rows are the admin area's **
 
 ### League and badges
 
-Piece 5 leaves `board.seasonLength` and `board.seasonNames` as they are (see docs/MORNING.md, "needs the owner's word"); the other rows stay fixed as proposed.
+Piece 5 leaves `board.seasonLength` and `board.seasonNames` as they are; the other rows stay fixed as proposed.
 
 | id                 | file:line                                               | current value + unit                                                   | what changing it does                               | who may change it          | min | max | min/max reason | warning                                                                                                                           | applies          |
 | ------------------ | ------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------- | -------------------------- | --- | --- | -------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
@@ -412,7 +412,7 @@ Piece 5 leaves `board.seasonLength` and `board.seasonNames` as they are (see doc
 
 ### Sessions and sign-in
 
-Built (admin-area §9 piece 7): in the **Technical** section (`packages/contracts/src/config/technical.ts`), read at runtime: `sessions.player.*`, `sessions.admin.*`, `passwordReset.linkValidMinutes`. Not moved: `password.minLength` (a client limit of piece 0), `twoFactor.*` (see docs/MORNING.md).
+Built (admin-area §9 piece 7): in the **Technical** section (`packages/contracts/src/config/technical.ts`), read at runtime: `sessions.player.*`, `sessions.admin.*`, `passwordReset.linkValidMinutes`. Not moved: `password.minLength` (a client limit of piece 0), `twoFactor.*`.
 
 | id                              | file:line                                                                                          | current value                                      | what changing it does                                                                                                                                           | who         | min   | max    | min/max reason                                                            | warning                                                                  | applies       |
 | ------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----- | ------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -448,7 +448,7 @@ Built (admin-area §9 piece 7): in the **Technical** section (`packages/contract
 
 ### Rate limits and abuse
 
-Built (admin-area §9 piece 7): in the **Technical** section (`packages/contracts/src/config/technical.ts`), read at runtime: `rateLimit.loginAccountIp`, `loginIp`, `register`, `api`, `guest`, `resetIp`, `resetAccount`, `twoFactor` (limits; the windows stay). Not moved: `rateLimit.anonymous`, `verify`, `openRounds`, `websiteSignIn`, `socket.mark` (see docs/MORNING.md).
+Built (admin-area §9 piece 7): in the **Technical** section (`packages/contracts/src/config/technical.ts`), read at runtime: `rateLimit.loginAccountIp`, `loginIp`, `register`, `api`, `guest`, `resetIp`, `resetAccount`, `twoFactor` (limits; the windows stay). Not moved: `rateLimit.anonymous`, `verify`, `openRounds`, `websiteSignIn`, `socket.mark`.
 
 | id                                 | file:line                                                            | current value                              | what changing it does                                                                                                      | who         | min | max  | min/max reason | warning                                                                                           | applies       |
 | ---------------------------------- | -------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ----------- | --- | ---- | -------------- | ------------------------------------------------------------------------------------------------- | ------------- |
@@ -471,7 +471,7 @@ Built (admin-area §9 piece 7): in the **Technical** section (`packages/contract
 
 ### Sockets and realtime
 
-Built (admin-area §9 piece 7): in the **Technical** section (`packages/contracts/src/config/technical.ts`), read at runtime: `sockets.perAddress`, `sockets.perSession` (the environment their first default). Not moved: the rows marked otherwise (see docs/MORNING.md).
+Built (admin-area §9 piece 7): in the **Technical** section (`packages/contracts/src/config/technical.ts`), read at runtime: `sockets.perAddress`, `sockets.perSession` (the environment their first default). Not moved: the rows marked otherwise.
 
 | id                             | file:line                                                                                  | current value       | what changing it does                                                                                  | who         | min  | max     | min/max reason                                                          | warning                                                                           | applies       |
 | ------------------------------ | ------------------------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------ | ----------- | ---- | ------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------- |
@@ -535,7 +535,7 @@ Built (admin-area §9 piece 7): in the **Technical** section (`packages/contract
 
 ### Lists and page sizes
 
-Built (admin-area §9 piece 6): `lists.matchList`, `lists.leaderboardPage`, `lists.leaderboardAround`, `lists.profileRecentMatches` and `lists.openRounds` are in **Screens and texts** and apply at once (`lists.openRounds` at most 20, the most the website takes: owner decision of 2026-11-23); `recap.*` and `watch.topCount` stay as listed for now (see docs/MORNING.md).
+Built (admin-area §9 piece 6): `lists.matchList`, `lists.leaderboardPage`, `lists.leaderboardAround`, `lists.profileRecentMatches` and `lists.openRounds` are in **Screens and texts** and apply at once (`lists.openRounds` at most 20, the most the website takes: owner decision of 2026-11-23); `recap.*` and `watch.topCount` stay as listed for now.
 
 | id                          | file:line                                                                                       | current value                    | what changing it does                                                  | who         | min | max  | min/max reason                                         | warning                                     | applies          |
 | --------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------- | ----------- | --- | ---- | ------------------------------------------------------ | ------------------------------------------- | ---------------- |
@@ -708,7 +708,7 @@ Built (admin-area §9 piece 4): the host form these rows describe (`apps/web/src
 
 ### Live match screen
 
-Built (admin-area §9 piece 6): the rows marked "admin" with a number are in **Screens and texts** (`packages/contracts/src/config/screens.ts`); the client reads them from the session answer at the next page load. The rest stays as listed (see docs/MORNING.md).
+Built (admin-area §9 piece 6): the rows marked "admin" with a number are in **Screens and texts** (`packages/contracts/src/config/screens.ts`); the client reads them from the session answer at the next page load. The rest stays as listed.
 
 | id                                   | file:line                                     | current value + unit                                                  | what changing it does                                                                                                                         | who may change it                           | min     | max      | min/max reason | warning                                                            | applies        |
 | ------------------------------------ | --------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------- | -------- | -------------- | ------------------------------------------------------------------ | -------------- |
@@ -724,7 +724,7 @@ Built (admin-area §9 piece 6): the rows marked "admin" with a number are in **S
 
 ### Timers and refresh
 
-Built (admin-area §9 piece 6): the rows marked "admin" with a number are in **Screens and texts** (`packages/contracts/src/config/screens.ts`); the client reads them from the session answer at the next page load. The rest stays as listed (see docs/MORNING.md).
+Built (admin-area §9 piece 6): the rows marked "admin" with a number are in **Screens and texts** (`packages/contracts/src/config/screens.ts`); the client reads them from the session answer at the next page load. The rest stays as listed.
 
 | id                           | file:line                               | current value + unit         | what changing it does                                                                                                 | who may change it                              | min     | max       | min/max reason | warning                                                                                                  | applies        |
 | ---------------------------- | --------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------- | --------- | -------------- | -------------------------------------------------------------------------------------------------------- | -------------- |

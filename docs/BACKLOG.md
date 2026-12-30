@@ -303,7 +303,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   `RulesetSchema` is not strict, so a stored preset with the keys still parses and the keys drop on the next parse), and no
   value any screen shows).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
-- docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,
+- docs-stale (19 open): 04-11, 11-03, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,
   11-22, 11-23, 11-25, 11-26, 12-17, 14-06.
   Fixed on `chore/night-1226-docs`: 01-07 (CONTRIBUTING.md points to the kit's HANDBOOK and docs/HOW-TO-CHECK.md, says what
   a pull request runs (changed specs in Chromium; three browsers nightly) and names the Node version as `.nvmrc` pins it);
@@ -317,10 +317,10 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   spec 12, the D70 row and fitFixPlay.spec now name the kit's HANDBOOK; spec 10's two empty-shell folders (`apps/admin`,
   `apps/embed-loader`) are gone from the tree (spec text changed: please read); the port statements and the `Test a match`
   wording stay (owner)).
+  Fixed on `chore/kit-0.69.0`: 11-04 (docs/MORNING.md deleted; no rule in force was in it).
   Left: 04-11 (needs the owner's word: which dev port is current (3900 in env.ts, 3903 in CLAUDE.md) is a configuration
   question; no config changed); 14-06 (left: ops (`ops/install.sh`, `ops/pull-backups.sh`), listed in #146 for review);
-  11-03 (needs the owner's word: GO-LIVE.md is the release procedure; which dated notes go is his call); 11-04 (needs the
-  owner's word: deleting MORNING.md (a session log) removes a document); 11-07 (needs the owner's word: admin-area.md is the
+  11-03 (needs the owner's word: GO-LIVE.md is the release procedure; which dated notes go is his call); 11-07 (needs the owner's word: admin-area.md is the
   owner's concept; which statement is right (estimated length, WP-19) is his decision); 11-08 (needs the owner's word:
   moving prod-readiness.md to docs/archive/ or deleting it); 11-09 (needs the owner's word: arena-look.md is the owner's
   look document; cutting 770 to 250 lines is his decision); 11-13 (needs the owner's word: archiving or deleting
