@@ -9,7 +9,7 @@
     "draw-latency": "node drawLatency.mjs"
   },
   "dependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#994688dbe78404588ea7b9f5e21eb4cf84bfa80e",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#ecb539d7943e6bb55c02f62766ea4521e5794ad4",
     "socket.io-client": "4.8.4"
   }
 }
