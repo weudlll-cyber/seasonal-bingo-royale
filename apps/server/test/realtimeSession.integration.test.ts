@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/test/realtimeSession.integration.test.ts
  * @module server/test
- * @brief  A socket whose session ended is refused on every intent; no state recovery (findings 2, 3).
+ * @brief  A socket whose session ended is refused on every intent; no state recovery.
  *
  * Responsibility: against a listening server: a watcher whose session expired or was revoked is
  *                 answered UNAUTHORIZED on match.watch, match.follow and mark (not only on host
@@ -34,7 +34,7 @@ const INTENTS: readonly (readonly [string, (code: string) => unknown])[] = [
   ['mark', (code) => ({ code, cardIndex: 0, cell: 0 })],
 ];
 
-describe('every intent re-checks the session (finding 2, 2026-12-25)', () => {
+describe('every intent re-checks the session', () => {
   it.each(INTENTS)(
     'answers %s UNAUTHORIZED after the session ended, and closes',
     async (t, data) => {
@@ -59,7 +59,7 @@ describe('every intent re-checks the session (finding 2, 2026-12-25)', () => {
   );
 });
 
-describe('no connection state recovery (finding 3, 2026-12-25)', () => {
+describe('no connection state recovery', () => {
   it('a reconnect is a new socket that has to watch again', async () => {
     const code = await kit.createMatch('host');
     const player = await signIn(kit.harness.built.fastify, 'player-3');

@@ -123,7 +123,7 @@ describe('a day away (journey 2)', () => {
     expect(summary?.marks).toBeGreaterThan(0);
     expect(summary?.toSeq).toBe(log.length);
     const seenSeq = (): Promise<number> => seenSeqOf(id);
-    // Security finding 4 (2026-12-25): reading changes nothing, and the same read repeats.
+    // Reading changes nothing, and the same read repeats.
     expect(await seenSeq()).toBeLessThan(log.length);
     const repeat = await player.get(`/api/v1/matches/${code}/away-summary`);
     expect(repeat.json<{ summary: Summary | null }>().summary?.draws).toBe(draws);

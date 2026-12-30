@@ -241,7 +241,7 @@ describe('guests and the dev quick sign-in', () => {
 });
 
 describe('development accounts', () => {
-  it('gives the development accounts no password anyone knows (audit S2)', async () => {
+  it('gives the development accounts no password anyone knows', async () => {
     expect((await post('/api/v1/dev/sign-in', { as: 'player-3' })).statusCode).toBe(200);
     const old = { email: 'dev-player-3@dev.invalid', password: 'dev-player-3-dev-only-password' };
     expect(

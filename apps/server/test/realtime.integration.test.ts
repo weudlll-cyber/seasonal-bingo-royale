@@ -38,7 +38,7 @@ afterAll(async () => {
 describe('handshake (06 §2)', () => {
   it('refuses a socket without a session and one from a foreign origin', async () => {
     expect(await kit.connected(kit.open(null))).toBe('UNAUTHORIZED');
-    // Refused already at the Engine.IO handshake (audit-3 S4), before the namespace.
+    // Refused already at the Engine.IO handshake, before the namespace.
     expect(await kit.connected(kit.open(kit.player.cookie, 'https://evil.example'))).not.toBe('ok');
     expect(await kit.connected(kit.open(kit.player.cookie))).toBe('ok');
   });
@@ -206,7 +206,7 @@ async function secondServer(): Promise<{ app: App; url: string }> {
   return { app, url: urlOf(app) };
 }
 
-describe('display names in frames come from the match entries (audit S10)', () => {
+describe('display names in frames come from the match entries', () => {
   it('names a player whose account was deleted "deleted player", never by the account id', async () => {
     const code = await kit.createMatch('host');
     const leaver = await signIn(kit.harness.built.fastify, 'player-2');

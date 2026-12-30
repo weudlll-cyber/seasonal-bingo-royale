@@ -42,7 +42,7 @@ const refusals = async (reason: string): Promise<number> => {
   return Number(line?.split(' ')[1] ?? 0);
 };
 
-describe('game socket limits (audit-3 S4)', () => {
+describe('game socket limits', () => {
   it('refuses a foreign origin at the handshake and counts it', async () => {
     const before = await refusals('origin');
     expect(

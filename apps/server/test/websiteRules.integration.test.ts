@@ -58,7 +58,7 @@ async function signedIn(v: Visitor) {
 }
 
 describe('signing in again through the website (03 §3)', () => {
-  it('ends the session the browser had before (audit-3 S2)', async () => {
+  it('ends the session the browser had before', async () => {
     const visitor = { id: '1209', name: 'Rita' };
     const first = cookieOf(await signInAs(website(), visitor));
     expect((await sessionOf(website(), first)).signedIn).toBe(true);

@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/test/dbRoles.integration.test.ts
  * @module server/test
- * @brief  The owner and app roles of a production database (audit-3 S1): who may do what.
+ * @brief  The owner and app roles of a production database: who may do what.
  *
  * Responsibility: an install made before the roles (migrated by the superuser) is converted by
  *                 ops/kit/lib/db-roles.sql; a fresh database gets the same layout. The owner migrates

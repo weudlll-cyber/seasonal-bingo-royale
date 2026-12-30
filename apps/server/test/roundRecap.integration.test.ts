@@ -120,7 +120,7 @@ describe('round recap for a fixed seed (D20)', () => {
     await playFirstRound({ harness, id, code, player: host, me: '' });
     const recaps = await recapsOf(() => host.get(`/api/v1/matches/${code}/state`));
     // 8 bots, a 50 % cut keeps 4 (D18) and bot-01's Winter shield saves one more; bot-07's
-    // Spring growth earns +1× from its first further mark (01 §8.2, audit-3 G4), 52 to 50.
+    // Spring growth earns +1× from its first further mark (01 §8.2), 52 to 50.
     expect(recaps).toEqual([
       {
         roundIndex: 0,
