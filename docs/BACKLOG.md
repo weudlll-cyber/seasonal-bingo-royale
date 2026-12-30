@@ -97,6 +97,12 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
 - Open, for the next round (owner decision of 2026-12-30): the pause screen at 1024x600 as player: the left column is too long,
   the page scrolls and text is cut at the foot (picture `m101_pause_player_1024x600-1-5_scrollbar_the-page-has-a-scrollbar_3.jpg`
   in `sbr-review\played-0.68.0-new`, "the page has a scrollbar").
+- On master since 2026-12-30 (owner decisions of 2026-12-30; each merge commit's CI on master read): kit v0.68.0 adopted, PR
+  #150, merge commit 19a7c58; migration 0027 restored to its v1.2.0 text, PR #155, merge commit 7cae039 (published migrations
+  are never edited, see Implementation); the night chain of 2026-12-29, PR #153, merge commit 5f13d8c; the night chain of
+  2026-12-30 (which holds all of #153), PR #154, merge commit 23a0b34. The branches `chore/kit-0.68.0`, `chore/night-1229`
+  and `chore/night-1230` are deleted on origin. The "Fixed on `chore/night-…`" paragraphs below name the branch each
+  change was made on; all of them are in master.
 
 ### Findings of the audit of 2026-12-23 (open ones)
 

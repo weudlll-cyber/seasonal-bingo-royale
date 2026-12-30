@@ -26,8 +26,6 @@ Plan: https://claude.ai/artifact/RqiEhKs4HYp6MNzcaz4gNt. Bingo adopts only relea
 
 Open:
 
-- v0.68.0 is adopted on master: PR #150 merged 2026-12-30, merge commit 19a7c58 (owner decision of 2026-12-30, after the NEW
-  findings were sorted). #153 and #154 are retargeted to master and wait for the planner's review.
 - Pause screen at 1024x600 as player: the left column runs past the foot and the page scrolls (picture m101 in
   `sbr-review\played-0.68.0-new`): next round (owner decision of 2026-12-30).
 - Kit finding draft: the held own row is judged against the row it covers (denseEnough and seenBox); it goes to the kit
