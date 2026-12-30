@@ -338,8 +338,13 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
   (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
-- stale-comment (17 open): 01-20, 02-07, 02-15, 04-08, 06-08, 07-15, 08-14, 09-18, 09-19, 10-08, 12-13, 12-18, 13-11,
-  14-04, 14-12, 15-04, 16-15.
+- stale-comment (15 open): 01-20, 02-07, 02-15, 04-08, 07-15, 08-14, 09-18, 09-19, 12-13, 12-18, 13-11, 14-04, 14-12,
+  15-04, 16-15.
+  Fixed on `chore/night-1230` (part 4, web comments): 06-08 (FinalPlacement, Podium, Playback and OwnerArea say what they
+  import and who imports them; the `inPlay` comment is one sentence on `inPlay`); 10-08 (the keyed-screens comment sits on
+  `Screen`; the maintenance interval is `maintenancePollMs`; the countdown is the limits'; no router "Used by" list);
+  in part: 07-15 (podium.css, WaitingRoom and arena.css: no missing guide, no doubled import; the Registration and MyMatches
+  headers not reached); 09-19 (wide.css lists the five sheets; the two comments of wideColumns.css not reached).
   Fixed on `chore/night-1230` (part 4): 02-31 (the kit version pins are gone from the comments); 14-02 (the test server's
   header says the repository root; no kit version in testRoundsPreview; the "Host a match" in startMatch.spec is the
   lobby link's own text, kept); 15-12 (the four contracts-defaults headers are present tense and list their users);

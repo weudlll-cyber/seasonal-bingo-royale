@@ -11,7 +11,7 @@
  *                 uses the same podium. Each name has the player's figure as a small bust before
  *                 it (./PlayerFigure, 2026-12-08), the first place laughing.
  * Depends on:     react, ./PlayerFigure, ./SeasonSet, ../types, ./podium.css
- * Used by:        ./FinalPlacement, ../game/InterludeCards
+ * Used by:        ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7 (D20), §7.5, §13
  */
 import type { ReactElement } from 'react';

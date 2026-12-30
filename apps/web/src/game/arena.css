@@ -52,7 +52,7 @@
 }
 
 /* The play area keeps the ball, the drawn numbers and the whole card in one window during
-   a round (QUICKTEST-GUIDE-2). Phone: a smaller ball beside the numbers, the card below,
+   a round. Phone: a smaller ball beside the numbers, the card below,
    the rules line after the play area. The numbers row is capped and scrolls to the newest
    (../components/DrawTicker), so a long round does not push the card down. */
 .arena-play {

@@ -70,8 +70,7 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* The kit's phone view (K155 of 2026-12-08; until then a container width of the game's own,
-   46rem) shows the steps as rows in place order: place, name, note. The name gets the row's
+/* The kit's phone view (K155 of 2026-12-08) shows the steps as rows in place order: place, name, note. The name gets the row's
    width first and the note wraps under it; only a name longer than the whole row wraps, at its
    own break points (fit audit F7, §6). */
 :root[data-sk-view='phone'] .podium {

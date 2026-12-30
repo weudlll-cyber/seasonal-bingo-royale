@@ -67,7 +67,6 @@ export function OwnerArea({ result, view }: OwnerAreaProps): ReactElement {
   );
 }
 
-// An owner's cards are shown while the owner is in the match and, after a cut, until
 // The owner's status panel wired from the view, for the Test a match and the live match.
 export function OwnerStatusFor({
   result,
@@ -96,6 +95,7 @@ export function OwnerStatusFor({
   );
 }
 
+// An owner's cards are shown while the owner is in the match and, after a cut, until
 // the round of the cut is over: later rounds deal no card to an eliminated owner (found
 // by the acceptance play-through: the old card stayed with marks for numbers not drawn
 // in the current round, and in tap mode it could be tapped).

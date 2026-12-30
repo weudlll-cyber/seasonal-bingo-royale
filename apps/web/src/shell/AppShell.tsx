@@ -78,8 +78,6 @@ export function AppShell({ dev }: { readonly dev: boolean }): ReactElement {
   );
 }
 
-// Keyed by match code and account: a new match, or a sign-in as someone else, mounts the
-// screen fresh, so nothing of the previous match or session survives (fresh-state rule).
 interface ScreenProps {
   readonly route: Route;
   readonly dev: boolean;
@@ -101,6 +99,9 @@ function MaintainedScreen({ route, dev, maintenance }: ScreenProps): ReactElemen
   );
 }
 
+// The match screens are keyed by match code and account: a new match, or a sign-in as someone
+// else, mounts the screen fresh, so nothing of the previous match or session survives
+// (fresh-state rule).
 function Screen({ route, dev }: { readonly route: Route; readonly dev: boolean }): ReactElement {
   const session = useSession().session;
   const who = session?.account?.id ?? 'guest';
