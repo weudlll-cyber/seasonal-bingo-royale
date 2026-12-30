@@ -27,6 +27,9 @@ Kit tag: change the pins (`package.json`, `apps/server`, `apps/web`, `load`, and
     pnpm install --no-frozen-lockfile > reports/logs/install.log 2>&1
     git ls-remote --tags https://github.com/weudlll-cyber/seasonal-kit "refs/tags/v0.67.0"
 
+Re-pin rule (2026-12-29): a kit round or a kit tag needs only the re-pin above, CI on the new head and the checks of what that
+round touched. No Sweep, Played match or Browsers run, unless the round changes what they check.
+
 ## One browser spec
 
     SBR_E2E_BROWSER=chromium pnpm e2e:quiet e2e/<name>.spec.ts --output=reports/logs/pw-out > reports/logs/<name>.log 2>&1

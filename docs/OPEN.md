@@ -5,7 +5,7 @@ Full list: [BACKLOG.md](BACKLOG.md) part one. Decisions: [DECISIONS.md](DECISION
 
 ## State
 
-- **Master:** CI on it green (the hash is in git, not here). Kit pinned to the v0.68.0 release head `23b3ec6b27dfa9ca303f23a8ee52ab3ac5f139fc` (package.json, the five workflow lines and `ops/kit`; no tag yet). On master:
+- **Master:** CI on it green (the hash is in git, not here). Kit pinned to the v0.68.0 tag's commit `994688dbe78404588ea7b9f5e21eb4cf84bfa80e` (package.json, the five workflow lines and `ops/kit`). On master:
   the game's own admin area, the real game (accounts, live and asynchronous matches, host console, leaderboards, profiles), the
   install and the `sbr` CLI.
 - **VPS:** v1.2.0 (since 2026-12-05). The server changes only when the owner runs his update; he tests master.
@@ -27,6 +27,8 @@ Plan: https://claude.ai/artifact/RqiEhKs4HYp6MNzcaz4gNt. Bingo adopts only relea
 Open:
 
 - the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one).
+- kit finding KF-28 (a one-device-pixel line from the box's foot shadow under the held own row, final result as player at
+  1280x630@1.5): decided 2026-12-29, fixed in the kit's v0.69.0, not before the tag; Bingo works nothing around it.
 
 ## Where things are
 
@@ -37,5 +39,10 @@ Open:
 - Audit rows that waited for the owner's word: all 21 decided on 2026-12-26 ([DECISIONS.md](DECISIONS.md)). 01-11 and 05-06
   are fixed; the 12 kept rows and 08-11 are off the open lists; 05-03, 05-05, 06-04 and 07-07 wait for the kit steps; 01-06 and 01-22 wait
   for the GitHub ruleset and the kit pipeline decision.
+- Audit of 2026-12-25, decided 2026-12-29: 01-27 (unused seeded rows) is left until a migration is due anyway; 16-04
+  (configuration defaults) is left, and before it is taken up the exact value that changes is shown first; 10-11 (null
+  display name): first measured whether the case occurs today, then the owner decides with a picture; 10-09 (route
+  encoding): first measured whether it causes a visible fault today, only then is it called a fault; 16-01 and 16-02 stay
+  on the list as a design question.
 - Preview and review tools: the preview section of [HOW-TO-CHECK.md](HOW-TO-CHECK.md): `pnpm preview`, `pnpm preview-matches`,
   ports 4491 and 3903, sign in as 1001, 1002 or 1003. Pictures go to `C:\Users\<owner>\sbr-review\`.
