@@ -37,13 +37,13 @@
   },
   "devDependencies": {
     "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#994688dbe78404588ea7b9f5e21eb4cf84bfa80e",
-    "@testcontainers/postgresql": "12.2.3",
+    "@testcontainers/postgresql": "12.2.4",
     "@types/nodemailer": "8.0.2",
     "@types/pg": "8.23.1",
     "@types/qrcode": "1.5.6",
     "esbuild": "0.28.2",
     "socket.io-client": "4.8.4",
-    "testcontainers": "12.2.3",
+    "testcontainers": "12.2.4",
     "tsx": "4.23.16"
   }
 }
