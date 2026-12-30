@@ -394,8 +394,9 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   waits for the kit rebuild); 06-01 (not reached: medium; nine admin test files share a stub that would move to one helper
   module, each file's `vi.mock` stays; not taken in this pass); 08-17 (checked: `vi.mock` is hoisted per file, so the
   identical socket mock cannot move into a helper function; a shared mock needs a vitest setup file (a config change);
-  left); 09-20 (checked: the same reason as 08-17 (hoisted `vi.mock` in 27 files); left); 16-16 (left: removing one of two
-  copies of a property check would weaken a test that guards a rule (the card and the draw)); 17-09 (not reached: medium;
+  left); 09-20 (checked: the same reason as 08-17 (hoisted `vi.mock` in 27 files); left); 16-16 (in part, 2026-12-30: the two identical `marked` helpers of card.test.ts are one, and harvest.test.ts reads `CELL_COUNT`; the
+  duplicate checks stay: removing one of two copies of a property check would weaken a test that guards a rule (the card and
+  the draw)); 17-09 (not reached: medium;
   hand-built state fixtures in the lifecycle tests); 03-20 (not reached: the test-only methods return values the integration
   tests wait on; CI-only); 03-22 (not reached: medium; tests reaching into e2e files); 13-14 (not reached: e2e spec of 557
   lines (K8 own-row-pinned cover in it); layout, not touched); 10-12 (not reached: medium; the `matchMedia` stub is written
