@@ -419,7 +419,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
   (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
-- stale-comment (9 open): 01-20, 02-07, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12.
+- stale-comment (8 open): 02-07, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12.
   Fixed on `chore/night-1230` (part 4, server headers): 02-07 (in part: the route and dev headers name `./routeAccess` for `requirePermission`, `../sessionStart` for `openSession`, `./matchRouteDeps` for the deps type; matchInput, matchHost and demoMatch list their real users and imports; the 20-name list of `db/pool.ts` and the Depends-on of `app.ts` stay).
   Fixed on `chore/night-1230` (part 4, e2e headers): 12-18 (the Depends-on and Used-by lines of the named acceptance files list the real imports; no `node:*`).
   Fixed on `chore/night-1230` (part 4, test kit): 15-04 (fakes.ts names `runUntil`; recovery.test.ts has no `randomUUID` spy (nothing calls it) and no `afterEach`; its comment says where the fixed id comes from; the second scheduler loop `runToFailure` stays: it must stop at the first failure, which `runUntil` does not do).
@@ -447,11 +447,11 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   facts); 17-11 (roundEnd.ts header names its conditions; poolExhausted helper); 17-16 (tickEffects.ts header true; one
   generic decay); 09-16 (the parameter of lateBehindServer and useArrivedAt is windowMs; landingMs is only the imported
   function).
-  Left: 01-20 (the finding drops two allowed origins (a configuration change), not only the comment); 12-13 (in part, 2026-12-30: the shadowed parameter and the empty expect are gone; `checkCuts` stays once per player, because each player reads their own view of the log; CI only); 14-04 and 14-12 (ops:
+  Left: 12-13 (in part, 2026-12-30: the shadowed parameter and the empty expect are gone; `checkCuts` stays once per player, because each player reads their own view of the log; CI only); 14-04 and 14-12 (ops:
   `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (the lists of `db/pool.ts` and `app.ts`: by hand, medium).
   Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
   waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
-  Fixed on `chore/kit-0.69.0`: 16-15 (`QuickTestResult` is `MatchView` in 37 files; names only).
+  Fixed on `chore/kit-0.69.0`: 16-15 (`QuickTestResult` is `MatchView` in 37 files; names only); 01-20 (the development origins are the two on 5390 only; the 5391 admin client does not exist (spec 08 section 9); `ops/.env.dev.example:11` still names it in a comment and is left for the owner: its file cannot be read here).
 - test-weight (14 open): 03-20, 03-22, 06-01, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21, 17-09.
   Fixed on `chore/night-1226-tests`: 06-12 (the dev badge test asserts `Bingo · dev` and no longer pins the port; the test
   stays in its file); 15-07 (engine.test and tapRace.test take the next-draw time from `shortestDrawIntervalMs`; timing.test
