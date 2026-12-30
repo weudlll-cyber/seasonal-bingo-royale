@@ -45,16 +45,14 @@ interface WebsiteSignInDeps {
   readonly cookie: SessionCookie;
   readonly sessionEnds: SessionEnds;
   // The Technical section's session lengths (members and guests keep 7 days at most here).
-  readonly technical?: LiveTechnical;
+  readonly technical: LiveTechnical;
   // "Coming soon" (K139): the authorize answer's flag is noted here, member's and guest's.
   readonly testersOnly?: TestersOnlyState | null | undefined;
 }
 
 // A member's session lengths here: the Technical section's, at most 7 days (2026-11-04).
 const lengthsOf = (deps: WebsiteSignInDeps) =>
-  deps.technical === undefined
-    ? undefined
-    : sessionLengthsOf(deps.technical(), WEBSITE_SESSION_DAYS);
+  sessionLengthsOf(deps.technical(), WEBSITE_SESSION_DAYS);
 
 // This install's names of the website's identity headers (../../config/env). The two headers of
 // test rounds (K139) keep the kit's names: "May test" is kept with the account

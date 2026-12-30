@@ -29,7 +29,7 @@ interface TwoFactorDeps {
   // The install's keys: the seed key seals the TOTP secret, the recovery key keys the codes.
   readonly keys: TwoFactorKeys;
   // The Technical section's limit of codes per session, read on every try.
-  readonly technical?: LiveTechnical;
+  readonly technical: LiveTechnical;
 }
 
 const codeBody = z.object({ code: z.string().max(16) });
@@ -49,8 +49,7 @@ function pending(request: FastifyRequest, reply: FastifyReply) {
 }
 
 export function registerTwoFactor(app: FastifyInstance, deps: TwoFactorDeps): void {
-  const live = deps.technical === undefined ? undefined : liveLimits(deps.technical);
-  const tries = new RateLimiter(liveRule('twoFactor', live));
+  const tries = new RateLimiter(liveRule('twoFactor', liveLimits(deps.technical)));
   const limited = (sessionId: string) => !tries.take(sessionId).allowed;
   app.post('/api/v1/auth/2fa/enrol', async (request, reply) => {
     const who = pending(request, reply);

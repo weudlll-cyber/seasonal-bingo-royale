@@ -380,10 +380,11 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   Decided 2026-12-26, kept as it is (left the list): 02-23 (a socket-peer check instead of the X-Forwarded-For rule would change the documented rule
   of spec 05 and 09), 02-24 (audit first would write entries for changes that then fail), 13-15 (a random preview secret
   would break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 (closed 2026-12-30: information only, the audit says "nothing needed"; the test scripts run in disposable privileged containers and the production scripts already pass the token in the environment) and 17-19 (closed 2026-12-30: the audit entry is empty, it names no finding) left the list.
-- special-cases (20 open): 01-04, 02-13, 02-17, 02-30, 03-12, 03-16, 03-19, 03-30, 07-07, 07-19,
+- special-cases (19 open): 01-04, 02-17, 02-30, 03-12, 03-16, 03-19, 03-30, 07-07, 07-19,
   09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 16-05, 16-08, 17-10.
   Fixed on `chore/night-1230` (part 4): 02-18 (one `websiteMode(env)` in config/env.ts for the nine places that compared
   `SBR_AUTH_MODE` with 'website' or 'local'; the two values of the setting and the `mode` field of the sign-in deps stay).
+  Fixed on `chore/kit-0.69.0`: 02-13 (`technical` is required in the session-opening, website sign-in, two-factor and dev sign-in deps; no fallback to `TECHNICAL_DEFAULTS` in `openSession`; the dev quick sign-in now opens sessions with the live Technical lengths, as every other sign-in does).
   Fixed on `chore/owner-rows-1226` (commit 3245b40): 05-06 (one `accountError` mapper for every account page, with the
   sentences for a wrong password or name when deleting and for a second-step code that did not match; one "too many tries"
   sentence ("a few minutes": the rules behind these pages release after 15 or 60 minutes); `deleteError` and the page's own
@@ -407,8 +408,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   Left: 01-04 (the command guard and `.claude/settings.json` are not to be touched tonight); 07-19 (CSS/layout, waits for
   the kit rebuild); 09-12 (CSS/layout, waits for the kit rebuild); 09-13 (CSS/layout, waits for the kit rebuild); 03-12
   (checked: the unknown-kind log (once per kind) is behaviour the operator sees; dropping `known()` removes it; not taken);
-  02-13 (checked 2026-12-30: the dev sign-in passes no `technical` and relies on the fallback to the defaults, so a required
-  `technical` would give dev sessions the live lengths: not equal; left); 02-17 (not reached: medium; the
+  02-17 (not reached: medium; the
   create path and the wire body (`testProfile`/`devTools`) change together); 03-19 (not reached: medium; `buildClientView`
   split, covered by integration tests); 10-14 (not reached: the development page's select and field are JSX (needs
   pictures)); 16-05 (not reached: medium; zod internals in presetFields, a zod upgrade question); 17-10 (in part, 2026-12-30: the
