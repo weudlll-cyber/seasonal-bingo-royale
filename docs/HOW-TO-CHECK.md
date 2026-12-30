@@ -66,6 +66,15 @@ Scenarios: `royale`, `royale-watched`, `royale-timed`, `classic-timed`, `classic
 once. `pnpm play` (10 to 20 minutes) writes `index.html`, `summary.md`, `compare.md` (NEW / GONE / STAYED) to the pictures folder;
 a NEW finding fails the run. What it proves: docs/concepts/played-match.md.
 
+## The screen bench
+
+    SBR_BENCH=1 SBR_BENCH_OUT=<folder> pnpm exec playwright test -c e2e/playwright.config.ts benchProof --project chromium
+
+Plays a match, reads the arena (after three draws) and the final result from the live page as the played match's recorder does,
+and draws each again from the recording on the bench page (`apps/web/bench.html`, dev server only), in 1279x663@1.5 and
+412x915@2.625. The two pictures of a screen must be the same bytes. About 12 minutes; the test server on 3901 and 5392; the
+folder gets `<screen>/live-*.png`, `bench-*.png`, `result.json`, `take.json`. What it records: docs/concepts/played-match.md.
+
 ## Review pictures and compare
 
     pnpm review-pictures --kit <kit folder or .tgz> --screens <names|all> --windows <a,b,c> --out <folder> --port <port>

@@ -3,8 +3,8 @@
  * @module web/shell
  * @brief  The player client's frame: the top bar, then the current route's screen.
  *
- * Responsibility: the top bar (./Header: the kit's header with Bingo's links and account);
- *                 below it the current route's screen (boards and profiles: ../league); in
+ * Responsibility: the top bar (./Header: the kit's header with Bingo's links and account) and the
+ *                 box under it (`AppFrame`, also the screen bench's); in it the current route's screen (boards and profiles: ../league); in
  *                 maintenance (./useMaintenance, shared as its context) the lobby and create
  *                 form show the maintenance page, the host console a banner (09 §4); "Verify
  *                 this match" after a match (../game/VerifyMatch); in website mode the lobby,
@@ -18,11 +18,11 @@
  * Depends on:     react, @seasonal/kit/react (TestersOnlyNotice, useDockView), ./Header, ./router, ./session, ./Maintenance, ./useMaintenance,
  *                 ./DockedChat, ../App (lazy, development only), ../admin/AdminArea, ../game/*,
  *                 ../host/*, ../account/*, ../league/*, ./shell.css
- * Used by:        ../main
+ * Used by:        ../main; AppFrame also ../bench/main
  * Spec:           docs/spec/01-game-design.md §10, §13; docs/spec/05-api-design.md §2.1, §2.2, §2.4
  */
 import { TestersOnlyNotice, useDockView } from '@seasonal/kit/react';
-import { lazy, Suspense, type ReactElement } from 'react';
+import { lazy, Suspense, type ReactElement, type ReactNode } from 'react';
 
 import { AdminArea } from '../admin/AdminArea.js';
 import { AccountPage } from '../account/AccountPage.js';
@@ -64,8 +64,7 @@ export function AppShell({ dev }: { readonly dev: boolean }): ReactElement {
   useDockView();
   return (
     <MaintenanceContext.Provider value={maintenance}>
-      <Header route={route} dev={dev} />
-      <main className="shell-main">
+      <AppFrame route={route} dev={dev}>
         {closed ? (
           <TestersOnlyNotice />
         ) : chat === null ? (
@@ -73,8 +72,26 @@ export function AppShell({ dev }: { readonly dev: boolean }): ReactElement {
         ) : (
           <DockedChat place={chat}>{screen}</DockedChat>
         )}
-      </main>
+      </AppFrame>
     </MaintenanceContext.Provider>
+  );
+}
+
+// The top bar and the box a screen stands in: the live app and the screen bench (../bench) draw the same.
+export function AppFrame({
+  route,
+  dev,
+  children,
+}: {
+  readonly route: Route;
+  readonly dev: boolean;
+  readonly children: ReactNode;
+}): ReactElement {
+  return (
+    <>
+      <Header route={route} dev={dev} />
+      <main className="shell-main">{children}</main>
+    </>
   );
 }
 

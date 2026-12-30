@@ -1,0 +1,24 @@
+<!doctype html>
+<!--
+  @file   apps/web/bench.html
+  @module web
+  @brief  The screen bench's page (development server only): one recorded screen in the app's frame.
+
+  Responsibility: the same root, the same early theme script and the bench's entry module
+                  ./src/bench/main.tsx; the recording comes in the address (?recording=<url>). A production
+                  build holds only index.html.
+  Depends on:     src/bench/main.tsx, theme-init.js
+  Spec:           kit HANDBOOK "The screen bench"
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seasonal Bingo Royale: screen bench</title>
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/bench/main.tsx"></script>
+  </body>
+</html>

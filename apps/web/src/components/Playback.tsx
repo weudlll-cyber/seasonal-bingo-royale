@@ -13,7 +13,7 @@
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ./CutScreen, ../game/Interlude, ../game/liveTypes (types),
  *                 ./DrawTicker, ./FinalPlacement, ./OwnerArea, ./RecentEvents, ./Standings,
  *                 ../game/labels, ../playback, ../types, ./results.css
- * Used by:        ../quicktest/Simulation; PrizeList also by the live screens ../game/MatchScreen,
+ * Used by:        ../quicktest/Simulation; PrizeList also by the live screens ../game/MatchBody,
  *                 ../game/WideArena and ../host/HostConsole, ../host/WideConsole
  * Spec:           docs/spec/01-game-design.md §3a, §7, §13; docs/spec/15-implementation-plan.md WP-08
  */

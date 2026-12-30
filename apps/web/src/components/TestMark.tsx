@@ -7,7 +7,7 @@
  *                 a test round; nothing for any other match. The server says which matches are
  *                 test rounds (`testRound` of the match summary); nothing is decided here.
  * Depends on:     react, @seasonal/kit/react (TestBadge)
- * Used by:        ../game/Lobby, ../game/MatchCancelled, ../game/MatchHead, ../game/MatchScreen,
+ * Used by:        ../game/Lobby, ../game/MatchCancelled, ../game/MatchHead, ../game/MatchBody,
  *                 ../game/MyMatches, ../game/WaitingRoom, ../host/HostConsole, ../host/YourMatches,
  *                 ../admin/AdminOverview
  * Spec:           kit docs/HANDBOOK.md "Test rounds"

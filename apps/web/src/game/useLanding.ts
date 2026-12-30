@@ -22,7 +22,7 @@
  *                 render for a timer folded thousands of events again, 2026-12-07).
  * Depends on:     react, @sbr/contracts, ../playback, ../shell/session, ../types (type), ../useReducedMotion,
  *                 ./liveTypes (type), ./useDrawArrival
- * Used by:        ./MatchScreen, ../host/HostConsole
+ * Used by:        ./MatchBody, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import { landingMs } from '@sbr/contracts';

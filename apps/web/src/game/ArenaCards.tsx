@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/game/ArenaCards.tsx
  * @module web/game
- * @brief  The cards in the arena (./MatchScreen): the player's own, or the ones a watcher follows.
+ * @brief  The cards in the arena (./MatchBody): the player's own, or the ones a watcher follows.
  *
  * Responsibility: a player still in sees their cards with taps sent to the server (./LiveCard;
  *                 manual marking only, not once out or at the end); a player out or a spectator
@@ -9,7 +9,7 @@
  *                 server names any a plain note, nothing once the match is over. Display only.
  *                 In a royale a won pattern shows its pill over the cards (./PatternWon).
  * Depends on:     react, ../playback (types), ./LiveCard, ./PatternWon, ./WatchCards, ./useLiveMatch (types)
- * Used by:        ./MatchScreen
+ * Used by:        ./MatchBody
  * Spec:           docs/spec/01-game-design.md §6, §13 (D24)
  */
 import type { ReactElement } from 'react';

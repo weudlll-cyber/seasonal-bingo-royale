@@ -10,7 +10,7 @@
  *                 carry no `by`; they were the host's); then "Back to the lobby" for everyone
  *                 and "Verify this match", "Host another match" for the host (./EndActions).
  * Depends on:     react, ./EndActions, ./useLiveMatch (types), ../types
- * Used by:        ./MatchScreen, ../host/HostConsole
+ * Used by:        ./MatchBody, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §13
  */
 import type { ReactElement } from 'react';

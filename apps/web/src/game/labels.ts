@@ -12,7 +12,7 @@
  *                 40 numbers drawn", "Cut 1: 12 go on, 8 are out" …), never an internal id.
  * Depends on:     ../account/accountText (the generic sentence), ../types, ../playbackTypes (types),
  *                 ./liveTypes (types)
- * Used by:        ./Lobby, ./MatchScreen, ../host/*, ../playback, ../components/*, ./LiveCard,
+ * Used by:        ./Lobby, ./MatchBody, ../host/*, ../playback, ../components/*, ./LiveCard,
  *                 ./WaitingRoom, ../playbackScoring, ./Interlude, ./InterludeCards, ./interludePlan,
  *                 ../quicktest/*
  * Spec:           docs/spec/01-game-design.md §3a, §5, §6, §7.3, §7.4, §8.3, §11, §13

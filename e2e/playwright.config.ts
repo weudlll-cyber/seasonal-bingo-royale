@@ -42,9 +42,12 @@ const TIMING = [
 // The test-rounds spec and the owner's-view check run in the kit's website preview
 // (./preview.config), never here; the played match has its own config (./play.config).
 const PREVIEW = ['testRoundsPreview.spec.ts', 'ownerView.spec.ts', 'play.spec.ts'];
+// The screen bench's proof (./benchProof.spec) plays two matches and takes 12 minutes: only
+// with SBR_BENCH=1 (docs/HOW-TO-CHECK.md "The screen bench").
 const ACCEPTANCE = [
   ...PREVIEW,
   ...(process.env['SBR_ACCEPTANCE'] === '1' ? [] : ['acceptance/**']),
+  ...(process.env['SBR_BENCH'] === '1' ? [] : ['benchProof.spec.ts']),
 ];
 const ALL_BROWSERS = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

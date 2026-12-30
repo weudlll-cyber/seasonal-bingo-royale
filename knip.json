@@ -19,6 +19,10 @@
     "apps/*": {
       "project": ["**/*.{ts,tsx,mjs}"]
     },
+    "apps/web": {
+      "entry": ["src/bench/main.tsx"],
+      "project": ["**/*.{ts,tsx,mjs}"]
+    },
     "apps/server": {
       "entry": ["src/dev/**/*.{ts,tsx}", "src/cli.ts", "devStub.mjs"],
       "project": ["**/*.{ts,tsx,mjs}"]

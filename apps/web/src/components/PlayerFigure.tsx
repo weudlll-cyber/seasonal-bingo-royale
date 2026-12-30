@@ -17,7 +17,7 @@
  *                 an outline and a light rim, so the figure reads on both grounds.
  * Depends on:     react, @seasonal/kit/react (Figure), ./playerFigure.css
  * Used by:        ./RankRow, ./Podium, ./OwnerStatusPanel, ../game/WaitingRoom, ../game/WatchCards,
- *                 ../game/ResultCard, ../game/MatchScreen, ../host/HostConsole, ../host/HostLobby,
+ *                 ../game/ResultCard, ../game/MatchBody, ../host/HostConsole, ../host/HostLobby,
  *                 ../league/LeaderboardPage, ../league/ProfilePage
  * Spec:           kit docs/HANDBOOK.md "The player figure"; docs/concepts/arena-look.md
  */

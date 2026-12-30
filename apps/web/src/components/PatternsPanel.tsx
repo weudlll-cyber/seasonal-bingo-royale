@@ -15,7 +15,7 @@
  *                 events (the fold, ../playbackScoring); nothing is evaluated here. The panel
  *                 never scrolls, so it is a named region and no tab stop.
  * Depends on:     react, ../game/labels, ../playback, ../types, ./matchSide.css
- * Used by:        ../game/MatchScreen, ../game/WideArena
+ * Used by:        ../game/MatchBody, ../game/WideArena
  * Spec:           docs/spec/01-game-design.md §8.1, §13
  */
 import { Fragment, type ReactElement } from 'react';

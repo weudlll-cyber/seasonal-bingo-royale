@@ -41,6 +41,20 @@ match" page.
 - Nightly on master: `.github/workflows/play.yml` calls the kit's `play.yml` (four parts, each its own match; the
   pictures are kept one day). A schedule runs from master only, so it starts after the merge.
 
+## The screens it records (kit K319)
+
+`playMatch` is also given a `ScreenRecorder` (`e2e/playScreens.ts`): the data a screen is drawn from, read from the live
+page. The game side is `apps/web/src/bench/shown.ts`: `MatchBody` (the match screen without its live hook) registers what
+it shows under a name (`arena`, `result`) and `window.__game.read(name)` returns it as plain JSON (ids cut to 8 characters,
+since the kit's `parseRecording` refuses secrets and long tokens). The bench page (`apps/web/bench.html`, development
+server only, `src/bench/main.tsx`) draws a recording with the same `AppFrame` and `MatchBody` the live page uses, so a
+screen can be drawn without a match.
+
+Two rules keep the bench true: the drum turns by time, so its SVG carries `data-sk-volatile` (the kit paints it magenta in
+both pictures); and the proof (`e2e/benchProof.spec.ts`, docs/HOW-TO-CHECK.md "The screen bench") takes the bench first and
+the live screen second: with the live screen first, the brand emblem was resampled differently in 1555 pixels of the wide
+picture (cause not proven; the phone pictures were equal either way). The proof does not run in the browser suite (`SBR_BENCH=1`).
+
 ## Parts that move (`data-sk-motion`)
 
 `playMatch` takes a frame sequence when a part starts to carry the attribute. It is there only while the part moves:

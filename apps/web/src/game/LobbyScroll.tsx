@@ -11,7 +11,7 @@
  *                 scrolls as before and the cards are not boxed.
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop)
  * Used by:        ./Lobby
- * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10", "The lists of 2026-12-11"
+ * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
 import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import { Fragment, type ReactElement, type ReactNode } from 'react';

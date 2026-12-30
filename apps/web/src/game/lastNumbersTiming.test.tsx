@@ -5,7 +5,7 @@
  * @brief  A number is in "Last numbers" the moment it leaves the big spot (owner decision of
  *         2026-12-12): while the next ball is on its way the newest landed draw is in the row.
  *
- * Depends on:     @testing-library/react, ./MatchScreen (BallAndNumbers), ./WideBall
+ * Depends on:     @testing-library/react, ./MatchBody (BallAndNumbers), ./WideBall
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import { royaleRealtimeDefault } from '@sbr/contracts';
@@ -13,7 +13,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { PlaybackView } from '../playback.js';
-import { BallAndNumbers } from './MatchScreen.js';
+import { BallAndNumbers } from './MatchBody.js';
 import type { BallFeed } from './useLanding.js';
 import type { LiveState } from './useLiveMatch.js';
 import { WideBall } from './WideBall.js';

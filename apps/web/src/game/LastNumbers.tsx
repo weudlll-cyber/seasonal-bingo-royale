@@ -16,7 +16,7 @@
  *                 line (`SpeedWindowLine`) stays under the row on a phone where the viewer taps;
  *                 a wide page sets it under the machine, the row beside the drum. Display only.
  * Depends on:     react, ../components/SeasonIcon, ../types
- * Used by:        ./WideBall, ./MatchScreen
+ * Used by:        ./WideBall, ./MatchBody
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import type { ReactElement } from 'react';

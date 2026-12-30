@@ -11,7 +11,7 @@
  *                 cuts survived or out, the end — until the player dismisses it. The server
  *                 computes every number; this file only words them.
  * Depends on:     react, @sbr/contracts (types), ../shell/http
- * Used by:        ./MatchScreen
+ * Used by:        ./MatchScreen, ./MatchBody
  * Spec:           docs/spec/01-game-design.md §11; docs/spec/06-realtime-architecture.md §6
  */
 import type { AwaySummary as Summary } from '@sbr/contracts';

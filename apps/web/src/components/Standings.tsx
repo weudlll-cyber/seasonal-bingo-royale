@@ -20,7 +20,7 @@
  *                 decision of 2026-11-28).
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useLeastRows, useScrollTabStop), ./RankRow, ./useRankMoves,
  *                 ../playback, ../shell/session (useScreens), ../types, ./matchSide.css
- * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
+ * Used by:        ./Playback, ../game/MatchBody, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23, D24), docs/spec/15-implementation-plan.md WP-08
  */
 import type { CSSProperties, ReactElement, ReactNode } from 'react';

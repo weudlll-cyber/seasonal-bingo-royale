@@ -32,7 +32,7 @@ import { TestMark } from '../components/TestMark.js';
 import { LoadState, ScrollBox, useDockView } from '@seasonal/kit/react';
 import { Standings } from '../components/Standings.js';
 import { currentRecap, Interlude } from '../game/Interlude.js';
-import { BallAndNumbers } from '../game/MatchScreen.js';
+import { BallAndNumbers } from '../game/MatchBody.js';
 import { EndActions } from '../game/EndActions.js';
 import { MatchCancelled } from '../game/MatchCancelled.js';
 import '../game/arena.css';

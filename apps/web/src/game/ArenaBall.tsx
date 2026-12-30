@@ -16,7 +16,7 @@
  *                 count from when the draw reached the page (./useStartedAt, 2026-12-08).
  * Depends on:     react, @sbr/contracts, ./BallMachine, ./CurrentBall, ./liveTypes (type),
  *                 ./useLanding (type), ./useStartedAt
- * Used by:        ./WideBall, ./MatchScreen
+ * Used by:        ./WideBall, ./MatchBody
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import { shortestGapMs } from '@sbr/contracts';

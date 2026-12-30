@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/game/ArenaNotice.tsx
  * @module web/game
- * @brief  What shows above the arena (./MatchScreen): the end, the cut, the recap, quiet hours, waiting.
+ * @brief  What shows above the arena (./MatchBody): the end, the cut, the recap, quiet hours, waiting.
  *
  * Responsibility: at the end the final placement with the end actions; after a round's result
  *                 the way back to a live shared call (../shell/sharedCall); otherwise the cut
@@ -12,7 +12,7 @@
  * Depends on:     react, ../components/*, ../league/playerHref, ../playback (types),
  *                 ../shell/sharedCall, ./EndActions,
  *                 ./Interlude, ./Registration (whenText), ./useLiveMatch (types)
- * Used by:        ./MatchScreen
+ * Used by:        ./MatchBody
  * Spec:           docs/spec/01-game-design.md §5, §7, §11, §13
  */
 import type { ReactElement } from 'react';

@@ -11,7 +11,7 @@
  *                 larger and the columns follow, never overflow, with no size of the window or
  *                 the font in a rule of the game's own.
  * Used by:        ./wide.css (@import)
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "Scaling rules"
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "The kit's fit and switch points only"
  */
 
 .arena.wide {

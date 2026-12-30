@@ -19,7 +19,7 @@
  *                 "Match over". Announced to screen readers when the ball has landed.
  * Depends on:     react, ../components/SeasonIcon, ../types, ../useReducedMotion, ./useStartedAt,
  *                 ./ball.css
- * Used by:        ./MatchScreen
+ * Used by:        ./MatchBody
  * Spec:           docs/spec/01-game-design.md §5, §6, §7 (D21), §13
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';

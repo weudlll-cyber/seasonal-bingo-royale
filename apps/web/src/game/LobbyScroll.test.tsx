@@ -8,7 +8,7 @@
  *                 box); unboxed, the children stand as they are.
  * Depends on:     vitest, @testing-library/react, ./LobbyScroll
  * Used by:        the web unit tests
- * Spec:           docs/concepts/arena-look.md "The lists of 2026-12-11"
+ * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
