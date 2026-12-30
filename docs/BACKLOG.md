@@ -342,8 +342,9 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
   (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
-- stale-comment (14 open): 01-20, 02-07, 02-15, 07-15, 08-14, 09-18, 09-19, 12-13, 12-18, 13-11, 14-04, 14-12,
-  15-04, 16-15.
+- stale-comment (13 open): 01-20, 02-07, 02-15, 07-15, 08-14, 09-18, 09-19, 12-13, 12-18, 13-11, 14-04, 14-12,
+  16-15.
+  Fixed on `chore/night-1230` (part 4, test kit): 15-04 (fakes.ts names `runUntil`; recovery.test.ts has no `randomUUID` spy (nothing calls it) and no `afterEach`; its comment says where the fixed id comes from; the second scheduler loop `runToFailure` stays: it must stop at the first failure, which `runUntil` does not do).
   Fixed on `chore/night-1230` (part 4, test names): 04-08 (the audit labels (finding n, audit S2, audit-3 …) are gone from the titles and comments of eleven integration tests; the dates of owner decisions stay).
   Fixed on `chore/night-1230` (part 4, web comments): 06-08 (FinalPlacement, Podium, Playback and OwnerArea say what they
   import and who imports them; the `inPlay` comment is one sentence on `inPlay`); 10-08 (the keyed-screens comment sits on

@@ -11,7 +11,7 @@
  * Spec:           docs/spec/02-software-architecture.md §5.3; docs/spec/01-game-design.md §7
  */
 import type { DomainEvent } from '@sbr/domain';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { MatchEngine } from './engine.js';
 import { fakeEngine } from './fakes.js';
@@ -26,14 +26,9 @@ const royale = {
   maxPlayers: 20,
 };
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
-// A started royale match with bots, always with the same id so every run plays the same
-// cards; `failOn` makes the store fail once on the first append that carries that event.
+// A started royale match with bots (the fake engine's `randomId` and `randomSeed` give every run
+// the same id and the same cards); `failOn` makes the store fail once on the first append that carries that event.
 async function started(failOn: DomainEvent['type'] | null) {
-  vi.spyOn(crypto, 'randomUUID').mockReturnValue('00000000-0000-4000-8000-000000000001');
   const f = fakeEngine();
   const append = f.store.append.bind(f.store);
   let armed = failOn !== null;
