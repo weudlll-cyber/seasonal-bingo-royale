@@ -9,7 +9,7 @@
  *                 that scrolls or clips (its content higher than its box by more than 1 px),
  *                 with the hidden px; the kit's fit scale of the screen; and how many watched
  *                 cards, standings rows and result places are whole.
- * Depends on:     node:fs, node:path, @playwright/test, ../devStack
+ * Depends on:     @playwright/test, ../devStack
  * Used by:        ./kitSweep
  * Spec:           docs/concepts/fit-audit.md §13
  */

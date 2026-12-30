@@ -10,7 +10,7 @@
  *                 and demo-01's profile with 3 matches (league-profile-*), at desktop and phone
  *                 size in both themes; on a phone every name keeps to one line, uncut. The demo
  *                 accounts are removed afterwards; finished matches stay. Runs only with SBR_ACCEPTANCE=1.
- * Depends on:     @playwright/test, ../screens
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ../fromThisSite, ../screens
  * Spec:           docs/spec/01-game-design.md §10 (D28, D29)
  */
 import { expect, test, type Page } from '@playwright/test';

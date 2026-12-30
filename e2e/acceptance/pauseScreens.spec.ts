@@ -11,7 +11,7 @@
  *                 390×844 to reports/screens/latest/pause-<host|player>-<size>-<theme>.jpg.
  *                 The host ends the pause: round 2 starts on both screens; the match is
  *                 stopped. Runs only with SBR_ACCEPTANCE=1.
- * Depends on:     @playwright/test, ../realGame, ../screens
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ../realGame, ../screens
  * Spec:           docs/spec/01-game-design.md §7 (D20, D21)
  */
 import { expect, test, type Page } from '@playwright/test';

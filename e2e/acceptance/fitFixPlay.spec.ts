@@ -11,7 +11,7 @@
  *                 measured with ./fitProbe; findings go as JSON lines to
  *                 reports/logs/fitfix-play.jsonl. SBR_FIT_FULL=1: royale at full length, else fast
  *                 rules. Match stopped at the end. SBR_ACCEPTANCE=1 only, Chromium.
- * Depends on:     node:fs, node:path, @playwright/test, ../realGame, ../screens, ../devStack,
+ * Depends on:     @playwright/test, ../realGame, ../screens, ../devStack,
  *                 ./fitProbe, ./screenPlay
  * Spec:           docs/concepts/fit-audit.md (after the fixes); the kit's HANDBOOK (the played match: one realtime royale)
  */

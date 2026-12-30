@@ -11,8 +11,8 @@
  *                 SBR_ACCEPTANCE=1, Chromium, one worker (toggles maintenance). The website-mode
  *                 match test names its steps (test.step), stops after 30 minutes, and keeps a trace
  *                 of every context when it fails, so a hang shows where it stood.
- * Depends on:     node:fs, node:path, @playwright/test, ../realGame, ../devStack,
- *                 ../websiteStack, ./kitSweep, ./screenPlay, ./screens, ./websiteSweep
+ * Depends on:     @playwright/test, ../realGame, ../devStack, ../websiteStack, ./hardestData,
+ *                 ./kitSweep, ./screenPlay, ./screens, ./websiteSweep
  * Spec:           docs/concepts/fit-audit.md; docs/spec/01-game-design.md §13
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';

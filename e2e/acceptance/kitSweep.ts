@@ -25,7 +25,7 @@
  *                 (probe, floors, axe, contrast: "probe,floors,axe" for a size or spacing fix,
  *                 "contrast" for a colour fix; Bingo's own rules ride on axe). With
  *                 SBR_SCAN=1 a screen is only scanned for boxes that scroll (./scrollScan).
- * Depends on:     node:fs, node:path, @axe-core/playwright, @playwright/test,
+ * Depends on:     @axe-core/playwright, @playwright/test,
  *                 @seasonal/kit/testing, ../devStack, ../menu, ./fitProbe, ./scrollScan,
  *                 ./sweepHints
  * Used by:        ./fitAudit.spec (the log's start and end too), ./websiteSweep

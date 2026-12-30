@@ -11,7 +11,7 @@
  *                 1280×800 and 390×844 to reports/screens/latest/ as
  *                 interlude-<card>-<host|player>-<desktop|phone>-<light|dark>.jpg. The match is
  *                 stopped at the end. Runs only with SBR_ACCEPTANCE=1 (about ten minutes).
- * Depends on:     @playwright/test, ../realGame, ../screens
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ../realGame, ../screens
  * Spec:           docs/spec/01-game-design.md §7 (D14, D20), §13
  */
 import { expect, test, type Page } from '@playwright/test';
