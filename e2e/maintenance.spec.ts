@@ -34,6 +34,10 @@ import { SHOTS_DIR } from './screens.js';
 
 const REASON = 'Database upgrade, back at 22:00';
 
+// The host console's banner with the reason: the kit's Banner (data-sk-block), because the held
+// start line of a lobby carries the reason too, and a text lookup finds both.
+const banner = (page: Page) => page.locator('[data-sk-block="banner"]', { hasText: REASON });
+
 // What the server says about maintenance (it reads the flag at most every 2 s).
 const maintenanceOf = async (page: Page): Promise<unknown> =>
   (await page.request.get('/api/v1/maintenance')).json() as Promise<unknown>;
@@ -75,7 +79,7 @@ test('maintenance: the page, the host banner, and a running match that plays on'
     await expect(host.getByTestId('maintenance-reason')).toHaveText(REASON);
     if (shots) await captureLook(host, SHOTS_DIR, 'maintenance-page');
     await host.goto(`/#/host/${code}`);
-    await expect(host.getByText(REASON)).toBeVisible();
+    await expect(banner(host)).toBeVisible();
     if (shots) await captureLook(host, SHOTS_DIR, 'maintenance-banner');
     // The running match goes on: the host still draws.
     await drawNext(host);
@@ -126,7 +130,7 @@ test('maintenance holds an automatic start until it is turned off (D22)', async 
     // A fresh load asks at once (an open page would within 30 s).
     await host.goto(`/#/host/${code}`);
     await host.reload();
-    await expect(host.getByText(REASON)).toBeVisible();
+    await expect(banner(host)).toBeVisible();
     // Past the start time (and one check of the held start, every 5 s) it still waits.
     await expect
       .poll(() => Date.now(), { timeout: 90_000, intervals: [1_000] })
