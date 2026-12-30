@@ -363,8 +363,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   16-07 (the header of decide.ts says what the file holds; `roundInPlay` is the one "a round is being played" test of four
   handlers); 02-15 (the route header says `SBR_DEV`; the runner trusts the route's 1 to 4 for `ownerCards`, no second clamp; the route's own limits 199, 60 000 and 3 600 000 stay literals: not reached); in part: 13-11 (all four: the
   full-length comment points to docs/concepts/fit-audit.md, the worker comment names TIMING, preview.config says both specs, ownPorts lists its users); 12-13
-  (the header says the field of ./combos; the shadowed parameter, the empty expect and the repeated cut check are spec
-  logic, left for CI-proven work).
+  (the header says the field of ./combos; see Left below).
   Fixed on `chore/night-1226-docs`: 03-11 (the stale first comment above `periodsFor` is gone); 05-13 (the comment sits on
   its own line above the tap it describes); 05-14 (the SettingsValues header names AdminTechnical as its third user); 15-02
   (the ports comment points to `./create lobbyClosesAt`); 16-03 (the two headers no longer name apps/admin); 17-05 (five
@@ -376,8 +375,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   facts); 17-11 (roundEnd.ts header names its conditions; poolExhausted helper); 17-16 (tickEffects.ts header true; one
   generic decay); 09-16 (the parameter of lateBehindServer and useArrivedAt is windowMs; landingMs is only the imported
   function).
-  Left: 01-20 (the finding drops two allowed origins (a configuration change), not only the comment); 12-13 (the shadowed
-  parameter, the empty expect and the repeated cut check are spec logic of the played match, CI only); 14-04 and 14-12 (ops:
+  Left: 01-20 (the finding drops two allowed origins (a configuration change), not only the comment); 12-13 (in part, 2026-12-30: the shadowed parameter and the empty expect are gone; `checkCuts` stays once per player, because each player reads their own view of the log; CI only); 14-04 and 14-12 (ops:
   `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (the lists of `db/pool.ts` and `app.ts`: by hand, medium); 16-15 (renaming
   `QuickTestResult` touches the contracts, the web and the tests: medium, not reached).
   Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,

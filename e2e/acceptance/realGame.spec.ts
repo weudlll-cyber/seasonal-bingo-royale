@@ -82,10 +82,10 @@ async function shoot(t: Table, combo: Combo, moment: string): Promise<void> {
 async function startMatch(
   t: Table,
   combo: Combo,
-  title: string,
+  matchTitle: string,
   created: string[],
 ): Promise<string> {
-  const code = await hostMatch(t.host, { ...combo, title });
+  const code = await hostMatch(t.host, { ...combo, title: matchTitle });
   created.push(code);
   for (const p of t.players) await joinFromLobby(p.page, code);
   await t.host.goto(`/#/host/${code}`);
@@ -253,7 +253,7 @@ function lastTaps(t: Table, view: ServerView): number {
 
 // One more match right away: nothing of the last one may show.
 async function checkFreshStart(t: Table, combo: Combo, created: string[]): Promise<void> {
-  const code = await startMatch(t, combo, `${title(combo)}, again`, created);
+  await startMatch(t, combo, `${title(combo)}, again`, created);
   for (const p of t.players) {
     const s = await snapshot(p.page);
     expect(
@@ -267,7 +267,6 @@ async function checkFreshStart(t: Table, combo: Combo, created: string[]): Promi
   await t.host.getByTestId('abort-reason').fill('fresh-state check done');
   await t.host.getByTestId('abort-match').click();
   await expect(t.host.getByTestId('host-status')).toHaveAttribute('data-status', 'aborted');
-  expect(code).not.toBe('');
 }
 
 // The six matches run side by side (three workers): separate contexts and matches.
