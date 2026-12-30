@@ -7,12 +7,13 @@
  * Responsibility: in website mode the dock holds the website's view of the shared call (hidden
  *                 until it says a call is live; the kit's part and its spec's browser check),
  *                 standalone frames nothing; the link back after a result shows only with a call.
- * Depends on:     @testing-library/react, ./AppShell, ./session, ./sharedCall
+ * Depends on:     @testing-library/react, ./AppShell, ./session, ./sharedCall, ../test/browserStubs
  * Spec:           docs/spec/07-integration-architecture.md §6; website GAME-INTEGRATION.md §9
  */
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from './AppShell.js';
 import { SessionProvider } from './session.js';
 import { ResultCallLink, SharedCallContext } from './sharedCall.js';
@@ -42,11 +43,7 @@ async function renderShell(mode: 'local' | 'website'): Promise<void> {
       ),
     ),
   );
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
   vi.stubGlobal(
     'ResizeObserver',
     class {

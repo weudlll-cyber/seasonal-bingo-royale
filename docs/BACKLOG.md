@@ -398,9 +398,11 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   the draw)); 17-09 (not reached: medium;
   hand-built state fixtures in the lifecycle tests); 03-20 (not reached: the test-only methods return values the integration
   tests wait on; CI-only); 03-22 (not reached: medium; tests reaching into e2e files); 13-14 (not reached: e2e spec of 557
-  lines (K8 own-row-pinned cover in it); layout, not touched); 10-12 (not reached: medium; the `matchMedia` stub is written
-  in 13 web test files; not taken in this pass); 16-21 (not reached: not taken in this pass (casts and seed searches in two
-  domain tests)).
+  lines (K8 own-row-pinned cover in it); layout, not touched); 10-12 (in part, 2026-12-30: `stubMatchMedia` in test/browserStubs.ts
+  replaces the identical stub in ten web test files; the variants (matches true, other methods), the `ResizeObserver`
+  stub, `serve`, `show` and the posted-body finders stay: not reached); 16-21 (checked 2026-12-30: the harvest test needs a card with the
+  Autumn cell at a given place, which the real events cannot give; not reached (casts and seed searches in two domain
+  tests)).
 - two-mechanisms (14 open): 01-06, 02-32, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18, 09-15,
   09-24, 10-04, 10-07, 12-06, 15-08.
   Fixed on `chore/night-1230` (part 4): 16-09 (`shortestDrawIntervalMs` asks `drawAnimationMs(2 * afterLanding)` for the

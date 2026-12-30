@@ -8,12 +8,13 @@
  *                 Overview (`admin.view`); the Overview lists every open match with its host and
  *                 an Abort that needs a reason and posts to the admin route; maintenance shows
  *                 its state and switches with the reason; the health line names the version.
- * Depends on:     @testing-library/react, ../shell/AppShell, ../shell/session, ./AdminOverview
+ * Depends on:     @testing-library/react, ../shell/AppShell, ../shell/session, ./AdminOverview, ../test/browserStubs
  * Spec:           docs/concepts/admin-area.md §2, §4 (Overview), §9 piece 1
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from '../shell/AppShell.js';
 import { SessionProvider } from '../shell/session.js';
 import { AdminOverview } from './AdminOverview.js';
@@ -89,11 +90,7 @@ function serve(permissions: readonly string[]): string[] {
       return Promise.resolve(new Response(JSON.stringify(body)));
     }),
   );
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
   return sent;
 }
 

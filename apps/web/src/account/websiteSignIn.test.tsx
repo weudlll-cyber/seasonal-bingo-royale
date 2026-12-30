@@ -11,12 +11,13 @@
  *                 both buttons and the forms stay. A game session that ends under a signed-in
  *                 page (a 401) goes through the website's sign-in route back to this page in
  *                 website mode, and stays on the page in local mode.
- * Depends on:     @testing-library/react, ../shell/AppShell, ../shell/session, ./WebsiteSignIn
+ * Depends on:     @testing-library/react, ../shell/AppShell, ../shell/session, ./WebsiteSignIn, ../test/browserStubs
  * Spec:           docs/spec/07-integration-architecture.md §2.3; docs/spec/03-security-architecture.md §2.2
  */
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from '../shell/AppShell.js';
 import { SessionProvider } from '../shell/session.js';
 import { api } from '../shell/http.js';
@@ -38,15 +39,6 @@ const sessionOf = (mode: 'local' | 'website') => ({
   authMode: mode,
   ...(mode === 'website' ? { signInPath: SIGN_IN } : {}),
 });
-
-// No motion query matches: the shell renders as on a plain screen.
-function stubMatchMedia(): void {
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
-}
 
 // A server in that mode for a visitor without a session; the requests the client sent.
 function serve(mode: 'local' | 'website'): string[] {

@@ -7,12 +7,13 @@
  * Responsibility: the session's `account.steps` (website mode) reach the kit's header, which
  *                 draws each as a named icon beside the account's name; an account without steps
  *                 (standalone installs) shows the header as before.
- * Depends on:     @testing-library/react, ./AppShell, ./session
+ * Depends on:     @testing-library/react, ./AppShell, ./session, ../test/browserStubs
  * Spec:           docs/spec/07-integration-architecture.md §2.3
  */
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from './AppShell.js';
 import { SessionProvider } from './session.js';
 
@@ -40,11 +41,7 @@ function serve(steps?: readonly object[]): void {
       ),
     ),
   );
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
 }
 
 async function renderShell(): Promise<void> {

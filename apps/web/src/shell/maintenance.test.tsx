@@ -8,12 +8,13 @@
  *                 we'll be back shortly" with the operator's reason; the host console stays
  *                 reachable with a banner above it; a match screen is not replaced (running
  *                 matches play to the end); with maintenance off the lobby shows as usual.
- * Depends on:     @testing-library/react, ./AppShell, ./session
+ * Depends on:     @testing-library/react, ./AppShell, ./session, ../test/browserStubs
  * Spec:           docs/spec/09-deployment-architecture.md §4; docs/spec/01-game-design.md §13
  */
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from './AppShell.js';
 import { SessionProvider } from './session.js';
 
@@ -41,11 +42,7 @@ function serve(maintenance: { on: boolean; reason: string | null }): void {
     'fetch',
     vi.fn((url: string) => Promise.resolve(new Response(JSON.stringify(answer(url))))),
   );
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
 }
 
 async function shell(hash: string): Promise<void> {
