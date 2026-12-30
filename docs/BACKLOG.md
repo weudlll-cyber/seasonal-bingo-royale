@@ -389,7 +389,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   navigating); 17-08 (in part: `replay` and the ticked prize list of the classic test matches live in test/replay.ts, used
   by match.test and match.properties.test (a new file, so builders.ts and drive.ts, changed on other branches, stay
   untouched); the inline list in royale.properties.test.ts and the player-count clamps stay (not reached)).
-  Left: 07-14 (tests that read CSS and source text belong with the layout work that waits for the kit rebuild); 08-16 (tests
+  Left: 07-14 (in part, 2026-12-30: the host draw switch test moved from results.test.tsx to host/hostDrawControls.test.tsx, same test; the tests that read CSS and source text belong with the layout work that waits for the kit rebuild); 08-16 (tests
   that read CSS text belong with the layout work that waits for the kit rebuild); 09-21 (tests that read CSS text belong
   with the layout work that waits for the kit rebuild); 10-13 (tests that read CSS text belong with the layout work that
   waits for the kit rebuild); 06-01 (not reached: medium; nine admin test files share a stub that would move to one helper
