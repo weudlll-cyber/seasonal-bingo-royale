@@ -13,7 +13,7 @@
  *                 created afterwards (§8 (b)). Input through zod; session limit and CSRF apply.
  * Depends on:     node:crypto, fastify, zod, @sbr/application, @sbr/contracts,
  *                 ../../admin/comment, ../../admin/presets, ../../admin/settings (types),
- *                 ./matches (requirePermission)
+ *                 ./routeAccess (requirePermission)
  * Used by:        ../gameRoutes
  * Spec:           docs/concepts/admin-area.md §4 (Presets), §6, §8 (b), (r), §9 piece 3
  */

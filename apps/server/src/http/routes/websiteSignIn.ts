@@ -12,7 +12,7 @@
  *                 code (X-Acting-User-Figure, when the kit accepts it, K153), redirect to `next` if under
  *                 the base path (kit's safeNext, D43). Rate-limited. GET <base>auth/website/login
  *                 sends refused visitors to SBR_WEBSITE_LOGIN_PATH.
- * Depends on:     fastify, @seasonal/kit/server, ../../auth/websiteAccounts, ./auth,
+ * Depends on:     fastify, @seasonal/kit/server, ../../auth/websiteAccounts,
  *                 ../sessionStart, @seasonal/kit/server (SessionCookie, SessionEnds, types), ../../auth/sessions,
  *                 ../../auth/rateLimit, ../../config/env (websiteMode, types), ../../db/pool (types)
  * Used by:        ../app

@@ -11,7 +11,7 @@
  *                 `WHERE test_round` (and the table's check allows `removed_at` on a test round
  *                 only), so a match that is not a test round cannot be reached, whatever the
  *                 code. Every deletion goes to the audit log (../../admin/audit).
- * Depends on:     fastify, @sbr/application (types), ../../admin/audit, ../../db/pool, ./matches
+ * Depends on:     fastify, @sbr/application (types), ../../admin/audit, ../../db/pool, ./routeAccess
  * Used by:        ../gameRoutes
  * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */

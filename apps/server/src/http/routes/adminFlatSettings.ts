@@ -12,7 +12,7 @@
  *                 schema, a new version with its audit entry (../../admin/settings). Input through
  *                 zod; the session plugin's limit and CSRF apply.
  * Depends on:     fastify, zod, @sbr/contracts (settingsFields, types), ../../admin/comment, ../../admin/settings
- *                 (types), ./matches (requirePermission)
+ *                 (types), ./routeAccess (requirePermission)
  * Used by:        ./adminLeague, ./adminTechnical, ../gameRoutes (Screens and texts)
  * Spec:           docs/concepts/admin-area.md §4, §6, §9 pieces 5 to 7
  */

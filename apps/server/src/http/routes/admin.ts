@@ -13,7 +13,7 @@
  *                 (../../admin/audit). Permissions checked on the server; zod input; session limit
  *                 and CSRF apply.
  * Depends on:     fastify, zod, @sbr/application, ../../admin/audit, ../../config/maintenance,
- *                 ../../db/pool, ../../match/records, ./matches (requirePermission), ./matchInput
+ *                 ../../db/pool, ../../match/records, ./routeAccess (requirePermission), ./matchInput
  * Used by:        ../app
  * Spec:           docs/concepts/admin-area.md §4 (Overview), §9 piece 1; docs/spec/09-deployment-architecture.md §4
  */

@@ -13,7 +13,8 @@
  *                 patterns; a final. Nothing counts for the leaderboard and nothing is listed on
  *                 the website. The accounts are development accounts, made once and reused.
  * Depends on:     fastify, @sbr/application (types), @sbr/contracts, ../auth/accounts,
- *                 ../db/pool, ../http/routes/matches (requirePermission), ../http/routes/matchInput
+ *                 ../db/pool, ../http/routes/routeAccess (requirePermission),
+ *                 ../http/routes/matchInput
  * Used by:        ../http/app (with SBR_DEV=1 only)
  * Spec:           docs/concepts/played-match.md; docs/spec/12-testing-strategy.md §8
  */

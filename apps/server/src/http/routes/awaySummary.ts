@@ -12,7 +12,7 @@
  *                 to that one, at most the match's current one and never down, so the next
  *                 fetch starts there; 204. Anyone else gets null (GET) or no change (POST);
  *                 a guest 401.
- * Depends on:     fastify, zod, @sbr/application, ../../db/pool, ../../view/eventLog, ./matches
+ * Depends on:     fastify, zod, @sbr/application, ../../db/pool, ../../view/eventLog, ./matchRouteDeps (types)
  * Used by:        ./matches
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/06-realtime-architecture.md §6;
  *                 docs/spec/01-game-design.md §11

@@ -344,6 +344,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
 - stale-comment (10 open): 01-20, 02-07, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12,
   16-15.
+  Fixed on `chore/night-1230` (part 4, server headers): 02-07 (in part: the route and dev headers name `./routeAccess` for `requirePermission`, `../sessionStart` for `openSession`, `./matchRouteDeps` for the deps type; matchInput, matchHost and demoMatch list their real users and imports; the 20-name list of `db/pool.ts` and the Depends-on of `app.ts` stay).
   Fixed on `chore/night-1230` (part 4, e2e headers): 12-18 (the Depends-on and Used-by lines of the named acceptance files list the real imports; no `node:*`).
   Fixed on `chore/night-1230` (part 4, test kit): 15-04 (fakes.ts names `runUntil`; recovery.test.ts has no `randomUUID` spy (nothing calls it) and no `afterEach`; its comment says where the fixed id comes from; the second scheduler loop `runToFailure` stays: it must stop at the first failure, which `runUntil` does not do).
   Fixed on `chore/night-1230` (part 4, test names): 04-08 (the audit labels (finding n, audit S2, audit-3 …) are gone from the titles and comments of eleven integration tests; the dates of owner decisions stay).
@@ -373,8 +374,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   function).
   Left: 01-20 (the finding drops two allowed origins (a configuration change), not only the comment); 12-13 (the shadowed
   parameter, the empty expect and the repeated cut check are spec logic of the played match, CI only); 14-04 and 14-12 (ops:
-  `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (many headers across the server; each
-  list would be rewritten by hand: medium); 16-15 (renaming
+  `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (the lists of `db/pool.ts` and `app.ts`: by hand, medium); 16-15 (renaming
   `QuickTestResult` touches the contracts, the web and the tests: medium, not reached).
   Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
   waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).

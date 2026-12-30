@@ -11,7 +11,7 @@
  *                 CreateMatchInput (the preset's rules: ./startPresets), and the status code for each MatchError (404 unknown
  *                 match, 409 wrong phase or quiet hours, 503 maintenance, 422 the rest).
  * Depends on:     fastify, zod, @sbr/application, @sbr/contracts, ../../dev/fastRulesets
- * Used by:        ./matches, ./matchHost, ./admin
+ * Used by:        ./matches, ./matchHost, ./admin, ./startPresets (types), ../../dev/demoMatch
  * Spec:           docs/spec/05-api-design.md §2.3, §5; docs/spec/11-admin-panel.md §3.2
  */
 import { isTimeZone, MatchError, MatchNotFound, type CreateMatchInput } from '@sbr/application';

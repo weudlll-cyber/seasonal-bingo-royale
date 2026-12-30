@@ -11,7 +11,7 @@
  *                 the game type and mode (§8 (b)), only where `mayGoWithoutPreset` allows (Admins,
  *                 load check, dev tools; an organizer must name one, 2026-11-21). The match freezes
  *                 the preset id as ruleset name.
- * Depends on:     fastify, @sbr/application (types), @sbr/contracts (types), ./matches
+ * Depends on:     fastify, @sbr/application (types), @sbr/contracts (types), ./routeAccess
  *                 (requirePermission), ./matchInput (types)
  * Used by:        ./matches, ../gameRoutes
  * Spec:           docs/concepts/admin-area.md §3, §8 (b), (g), (h), §9 piece 4

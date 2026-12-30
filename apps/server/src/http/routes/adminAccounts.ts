@@ -12,8 +12,8 @@
  *                 FORBIDDEN), 404 for none; audited. Not registered in website mode: the website
  *                 decides accounts and roles (D41, D46).
  * Depends on:     fastify, zod, ../../admin/accounts, @seasonal/kit/server (SessionEnds, types),
- *                 ../../db/pool (types), ./routeAccess (recentSecondStep), ./matches
- *                 (requirePermission)
+ *                 ../../db/pool (types), ./routeAccess (recentSecondStep,
+ *                 requirePermission)
  * Used by:        ../gameRoutes
  * Spec:           docs/concepts/admin-area.md §2, §4 (Players and accounts), §6, §7, §9 piece 8
  */
