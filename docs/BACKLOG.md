@@ -335,8 +335,9 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   `technical` would give dev sessions the live lengths: not equal; left); 02-17 (not reached: medium; the
   create path and the wire body (`testProfile`/`devTools`) change together); 03-19 (not reached: medium; `buildClientView`
   split, covered by integration tests); 10-14 (not reached: the development page's select and field are JSX (needs
-  pictures)); 16-05 (not reached: medium; zod internals in presetFields, a zod upgrade question); 17-10 (not reached:
-  medium; the shield margin sits in player state, so replay of old logs is involved); 16-08 (needs the owner's word: a new
+  pictures)); 16-05 (not reached: medium; zod internals in presetFields, a zod upgrade question); 17-10 (in part, 2026-12-30: the
+  duplicated ternary is one `marginAfter` in evolveScoring.ts and the comment names `../royale/cut`; the margin stays in player
+  state: deriving it in decideRanking would change what old logs replay to; not reached); 16-08 (needs the owner's word: a new
   rule for classic rulesets would change what validates); 02-30 (needs the owner's word: the time-travel permission is a
   rule, not only a clock read); 03-16 (not reached: touches the stored encodings of old rows (needs a migration or a read
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
