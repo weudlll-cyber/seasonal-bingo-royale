@@ -13,7 +13,14 @@
  */
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 
-import { fillAndStart, hostMatch, post, signIn, stopMatch } from '../realGame.js';
+import {
+  fillAndStart,
+  hostMatch,
+  post,
+  signIn,
+  stopMatch,
+  SHORTEST_TIMED_SEC,
+} from '../realGame.js';
 import { captureThemes, SHOTS_DIR } from '../screens.js';
 import { snapshot } from './snapshot.js';
 
@@ -64,7 +71,7 @@ export async function openMatch(
     title: 'Test match',
     gameType,
     drawMode: 'auto',
-    intervalSec: 5.5,
+    intervalSec: SHORTEST_TIMED_SEC,
     missed,
     maxPlayers: 11,
     // Royale: the host starts each next round (D14), see nextRound.

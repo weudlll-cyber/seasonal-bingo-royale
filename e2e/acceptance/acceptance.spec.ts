@@ -21,7 +21,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { REPO_ROOT } from '../devStack.js';
 import { startRun, type RunSettings } from '../quickTest.js';
-import { tickerItems } from '../realGame.js';
+import { tickerItems, SHORTEST_TIMED_SEC } from '../realGame.js';
 import { checkFresh, newContext, type GameType, type RunContext } from './checks.js';
 import { checkCuts, type ServerResult } from './cuts.js';
 import { play } from './play.js';
@@ -36,7 +36,6 @@ interface Combo {
 
 const GAME_TYPES: readonly GameType[] = ['royale', 'classicSeasons', 'classic'];
 // The fastest timed draws allowed: landing 2.2 s, the 3 s speed window, 0.3 s (D12, 2026-12-08).
-const TIMED_SEC = 5.5;
 const SCREENS = path.join(REPO_ROOT, 'reports', 'screens', 'latest', 'acceptance');
 
 function combos(): Combo[] {
@@ -61,7 +60,7 @@ function settingsOf(c: Combo, seed: string): RunSettings {
     marking: c.marking === 'tap' ? 'manual' : 'auto',
     missed: c.missed === 'open' ? 'noAutoMark' : 'autoMarkAfter',
     drawMode: c.draws === 'timed' ? 'auto' : 'host',
-    intervalSec: TIMED_SEC,
+    intervalSec: SHORTEST_TIMED_SEC,
   };
 }
 

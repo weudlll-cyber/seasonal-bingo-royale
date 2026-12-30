@@ -27,6 +27,8 @@ import {
   joinFromLobby,
   signIn,
   stopMatch,
+  SHORTEST_TIMED_SEC,
+  SHORTEST_TIMED_MS,
 } from './realGame.js';
 import { openMenu } from './menu.js';
 import { SHOTS_DIR } from './screens.js';
@@ -41,7 +43,7 @@ test.afterEach(async ({ browser }) => {
 // The worst case of the match below: a row is certain once all 75 numbers are drawn, one
 // every 5.5 s, after the 10 s countdown, with half a minute to spare (CI run 44959191596: the
 // first row came with number 44, past a fixed 180 s).
-const TO_THE_END_MS = 10_000 + 75 * 5_500 + 30_000;
+const TO_THE_END_MS = 10_000 + 75 * SHORTEST_TIMED_MS + 30_000;
 
 test('a played match shows on the profile and gives no league points with bots', async ({
   browser,
@@ -62,7 +64,7 @@ test('a played match shows on the profile and gives no league points with bots',
     gameType: 'classic',
     prizes: ['rows-1'],
     drawMode: 'auto',
-    intervalSec: 5.5,
+    intervalSec: SHORTEST_TIMED_SEC,
     missed: 'autoMarkAfter',
     maxPlayers: 20,
     leaderboard: true,

@@ -11,10 +11,12 @@
  *                 its CSRF token), stop a match in teardown and close the test's contexts; the
  *                 draw ticker's entries, the root font size and the two Test a match constants
  *                 (missed-number delay, the no-bonus line) the specs share.
- * Depends on:     @playwright/test, ./menu, ./signedPost
+ * Depends on:     @playwright/test, @sbr/contracts (the missed-number delay, the shortest draw interval),
+ *                 ./menu, ./signedPost
  * Used by:        ./acceptance/combos, the real-game specs, ./acceptance/fitAudit.spec
  * Spec:           docs/spec/15-implementation-plan.md WP-12, WP-13; docs/spec/12-testing-strategy.md §4
  */
+import { DEFAULT_AUTO_MARK_DELAY_MS, shortestDrawIntervalMs } from '@sbr/contracts';
 import { expect, type APIResponse, type Browser, type Locator, type Page } from '@playwright/test';
 
 import { openMenu } from './menu.js';
@@ -78,7 +80,7 @@ export async function hostMatch(page: Page, m: NewMatch): Promise<string> {
     ...(m.intervalSec === undefined ? {} : { drawIntervalMs: m.intervalSec * 1000 }),
     missedNumbers:
       m.missed === 'autoMarkAfter'
-        ? { kind: 'autoMarkAfter', delayMs: 3_000 }
+        ? { kind: 'autoMarkAfter', delayMs: MISSED_DELAY_MS }
         : { kind: 'noAutoMark' },
     countsForLeaderboard: m.leaderboard ?? m.gameType === 'royale',
     maxPlayers: m.maxPlayers ?? 20,
@@ -137,9 +139,12 @@ export const post = (page: Page, path: string, data: unknown): Promise<APIRespon
 export const tickerItems = (page: Page): Locator =>
   page.getByTestId('draw-ticker').locator(':scope > *');
 
-// The default missed-number delay (01 §6) and what the player's bonus line says without a
-// speed bonus in a Test a match run.
-export const MISSED_DELAY_MS = 3_000;
+// The default missed-number delay (01 §6), the shortest timed-draw interval that goes with it
+// (D12: the ruleset's own rule), and what the player's bonus line says without a speed bonus in a
+// Test a match run.
+export const MISSED_DELAY_MS = DEFAULT_AUTO_MARK_DELAY_MS;
+export const SHORTEST_TIMED_MS = shortestDrawIntervalMs(MISSED_DELAY_MS, null);
+export const SHORTEST_TIMED_SEC = SHORTEST_TIMED_MS / 1000;
 export const NO_BONUS_TEXT = '+0 speed bonus (not counted in Test a match cuts)';
 
 // The root font size of the page (16 px is the browser's own).

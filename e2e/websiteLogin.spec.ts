@@ -11,11 +11,12 @@
  *                 headers sign nobody in: on another route, on the sign-in route without a session,
  *                 and sent directly without the proxy secret. The match finishes or is aborted;
  *                 accounts removed (DELETE /me by name, D42). Chromium only.
- * Depends on:     @playwright/test, ./websiteStack, ./websiteApi
+ * Depends on:     @playwright/test, ./websiteStack, ./websiteApi, ./realGame (constants)
  * Spec:           docs/spec/07-integration-architecture.md §2.3; docs/spec/01-game-design.md §10
  */
 import { expect, request, test, type APIRequestContext, type Page } from '@playwright/test';
 
+import { SHORTEST_TIMED_MS, MISSED_DELAY_MS } from './realGame.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 import { apiPost as post, memberApi } from './websiteApi.js';
 
@@ -80,8 +81,8 @@ test('website users sign in through the website and get league points when verif
     title: 'Website league',
     gameType: 'royale',
     drawMode: 'auto',
-    drawIntervalMs: 5_500,
-    missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
+    drawIntervalMs: SHORTEST_TIMED_MS,
+    missedNumbers: { kind: 'autoMarkAfter', delayMs: MISSED_DELAY_MS },
     countsForLeaderboard: true,
     maxPlayers: 9,
     roundPause: { kind: 'wait', ms: 3_000 },

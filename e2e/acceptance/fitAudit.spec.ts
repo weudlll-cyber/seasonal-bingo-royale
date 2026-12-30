@@ -31,6 +31,7 @@ import {
   signIn,
   stopMatch,
   type Who,
+  MISSED_DELAY_MS,
 } from '../realGame.js';
 import { startWebsiteStack, type WebsiteStack } from '../websiteStack.js';
 import { MEMBERS, STEPS, TITLES } from './hardestData.js';
@@ -341,7 +342,7 @@ async function webMatch(
     title: game === 'royale' ? TITLES.royale : TITLES.webClassic,
     gameType: game,
     drawMode: 'host',
-    missedNumbers: { kind: 'autoMarkAfter', delayMs: 3_000 },
+    missedNumbers: { kind: 'autoMarkAfter', delayMs: MISSED_DELAY_MS },
     countsForLeaderboard: false,
     maxPlayers: 20,
     startRule: { kind: 'host' },

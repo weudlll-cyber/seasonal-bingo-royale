@@ -19,7 +19,7 @@
  */
 import { expect } from '@playwright/test';
 
-import { NO_BONUS_TEXT } from '../realGame.js';
+import { NO_BONUS_TEXT, MISSED_DELAY_MS } from '../realGame.js';
 import { tickKey, type Snap } from './snapshot.js';
 
 export type GameType = 'royale' | 'classicSeasons' | 'classic';
@@ -47,7 +47,7 @@ export function newContext(
     gameType,
     tapping,
     missed,
-    delayMs: 3_000,
+    delayMs: MISSED_DELAY_MS,
     seasons: new Set(),
     ownerHits: 0,
     lastDraws: new Map(),

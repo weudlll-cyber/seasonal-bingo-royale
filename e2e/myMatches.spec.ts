@@ -17,7 +17,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
-import { closeContexts, currentItem, post, signIn, stopMatch, tickerItems } from './realGame.js';
+import {
+  closeContexts,
+  currentItem,
+  post,
+  signIn,
+  stopMatch,
+  tickerItems,
+  SHORTEST_TIMED_MS,
+} from './realGame.js';
 import { captureRunningLook, SHOTS_DIR } from './screens.js';
 
 const ROYALE = { gameType: 'royale', missedNumbers: { kind: 'noAutoMark' }, maxPlayers: 10 };
@@ -64,7 +72,7 @@ test('one player, two matches, a tab each (D39)', async ({ browser }, info) => {
     const live = await startedRoyale(host, tab1, {
       title: 'Evening royale',
       drawMode: 'auto',
-      drawIntervalMs: 5_500,
+      drawIntervalMs: SHORTEST_TIMED_MS,
     });
     codes.push(live);
     const slow = await startedRoyale(host, tab1, {

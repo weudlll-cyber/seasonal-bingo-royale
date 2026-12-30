@@ -17,7 +17,15 @@
 import { expect, test } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';
 
-import { closeContexts, fillAndStart, hostMatch, post, signIn, stopMatch } from './realGame.js';
+import {
+  closeContexts,
+  fillAndStart,
+  hostMatch,
+  post,
+  signIn,
+  stopMatch,
+  SHORTEST_TIMED_SEC,
+} from './realGame.js';
 import { SHOTS_DIR } from './screens.js';
 
 test.afterEach(async ({ browser }) => {
@@ -35,7 +43,7 @@ test('verify a finished match from the final screen', async ({ browser }, info) 
     prizes: ['rows-1'],
     // Timed draws every 5.5 s: the shortest gap (landing 2.2 s, the 3 s window, 0.3 s; D12).
     drawMode: 'auto',
-    intervalSec: 5.5,
+    intervalSec: SHORTEST_TIMED_SEC,
     missed: 'noAutoMark',
     // More cards, an earlier first row: about 23 numbers on average, at most ~35.
     maxPlayers: 60,
