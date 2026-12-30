@@ -32,8 +32,8 @@ export const classicSeasonsRealtimeDefault: Ruleset = RulesetSchema.parse({
   },
   marking: { mode: 'manual', speedWindowMs: 3_000 },
   scoring: { ...DEFAULT_SCORING },
-  // Season effects stay in the schema (admins may add bonuses later), but the
-  // classic flow of WP-07 is going to ignore them per 01 §3a.
+  // Season effects stay in the schema (admins may add bonuses), but the
+  // classic flow ignores them (01 §3a).
   seasons: { ...DEFAULT_SEASONS },
   lobby: {
     ...DEFAULT_LOBBY_SHAPE,

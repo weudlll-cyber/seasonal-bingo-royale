@@ -9,7 +9,7 @@
  *                 interval and marking mode on top of this base.
  * Depends on:     ../ruleset
  * Used by:        ./royaleRealtime.ts, ./royaleAsync.ts, ./classicSeasonsRealtime.ts,
- *                 ./classicRealtime.ts
+ *                 ./classicRealtime.ts, ./royaleShared.ts
  * Spec:           docs/spec/01-game-design.md §4–§8, docs/spec/04-database-design.md §6
  */
 import type { Effect } from '../ruleset.js';

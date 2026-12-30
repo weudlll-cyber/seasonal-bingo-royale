@@ -338,8 +338,16 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
   (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
-- stale-comment (21 open): 01-20, 02-07, 02-15, 02-31, 04-08, 06-08, 07-15, 08-14, 09-18, 09-19, 10-08, 12-13, 12-18, 13-11,
-  14-02, 14-04, 14-12, 15-04, 15-12, 16-07, 16-15.
+- stale-comment (17 open): 01-20, 02-07, 02-15, 04-08, 06-08, 07-15, 08-14, 09-18, 09-19, 10-08, 12-13, 12-18, 13-11,
+  14-04, 14-12, 15-04, 16-15.
+  Fixed on `chore/night-1230` (part 4): 02-31 (the kit version pins are gone from the comments); 14-02 (the test server's
+  header says the repository root; no kit version in testRoundsPreview; the "Host a match" in startMatch.spec is the
+  lobby link's own text, kept); 15-12 (the four contracts-defaults headers are present tense and list their users);
+  16-07 (the header of decide.ts says what the file holds; `roundInPlay` is the one "a round is being played" test of four
+  handlers); in part: 02-15 (the route header says `SBR_DEV`; the second clamp stays: not reached); 13-11 (c, d: the
+  full-length comment points to docs/concepts/fit-audit.md, the worker comment names TIMING; a, b not reached); 12-13
+  (the header says the field of ./combos; the shadowed parameter, the empty expect and the repeated cut check are spec
+  logic, left for CI-proven work).
   Fixed on `chore/night-1226-docs`: 03-11 (the stale first comment above `periodsFor` is gone); 05-13 (the comment sits on
   its own line above the tap it describes); 05-14 (the SettingsValues header names AdminTechnical as its third user); 15-02
   (the ports comment points to `./create lobbyClosesAt`); 16-03 (the two headers no longer name apps/admin); 17-05 (five

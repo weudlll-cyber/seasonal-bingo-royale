@@ -57,7 +57,7 @@ const lengthsOf = (deps: WebsiteSignInDeps) =>
     : sessionLengthsOf(deps.technical(), WEBSITE_SESSION_DAYS);
 
 // This install's names of the website's identity headers (../../config/env). The two headers of
-// test rounds (kit v0.50.0, K139) keep the kit's names: "May test" is kept with the account
+// test rounds (K139) keep the kit's names: "May test" is kept with the account
 // (../../auth/websiteAccounts), "Coming soon" with the sign-in's note (../../website/testersOnlyState).
 const namesOf = (env: Env): IdentityHeaders => ({
   id: env.SBR_WEBSITE_HEADER_ID,
@@ -69,7 +69,7 @@ const namesOf = (env: Env): IdentityHeaders => ({
   testersOnly: IDENTITY_HEADERS.testersOnly,
   steps: env.SBR_WEBSITE_HEADER_STEPS,
   guest: env.SBR_WEBSITE_HEADER_GUEST,
-  // The player figure (kit v0.57.0, K153): the kit checks the code with parseFigure.
+  // The player figure (K153): the kit checks the code with parseFigure.
   figure: env.SBR_WEBSITE_HEADER_FIGURE,
 });
 

@@ -5,7 +5,7 @@
  *
  * Responsibility: the rules of each route class (limit per window, keyed by IP, account or both
  *                 at the caller) and the limit of the routes outside /api. The token buckets are
- *                 the kit's `RateLimiter` (@seasonal/kit/server, since v0.11.0): soft lockout,
+ *                 the kit's `RateLimiter` (@seasonal/kit/server): soft lockout,
  *                 a retry delay, idle keys forgotten, the clock injectable. `liveRule` gives it
  *                 a rule it reads on every request, so a limit changed in the admin area's
  *                 Technical section applies at once. The password sign-in's limits are the kit's

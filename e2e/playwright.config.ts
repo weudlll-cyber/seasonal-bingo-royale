@@ -65,7 +65,7 @@ export default defineConfig({
   timeout: 90_000,
   forbidOnly: CI,
   retries: 0,
-  // The manual-marking spec measures a 3 s speed window; more workers starve the browsers.
+  // Three workers; the specs that measure time (TIMING) run apart, one worker.
   workers: 3,
   reporter: 'list',
   use: { baseURL: CLIENT_URL, trace: 'retain-on-failure' },

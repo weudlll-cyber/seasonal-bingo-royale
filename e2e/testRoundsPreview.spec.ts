@@ -110,7 +110,7 @@ test('a tester plays a test round that is marked, counts nowhere and is deleted 
 });
 
 // The host's own choice while the game is public: "Coming soon" is switched off in the kit's
-// stand-in (the request its button on /preview/ sends, kit v0.53.0; this computer only) and back on
+// stand-in (the request its button on /preview/ sends; this computer only) and back on
 // at the end for the owner's look.
 const soon = (on: boolean) =>
   fetch(`${ORIGIN}/preview/coming-soon?on=${on ? '1' : '0'}`, { method: 'POST' });

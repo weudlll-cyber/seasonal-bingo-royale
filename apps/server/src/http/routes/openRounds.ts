@@ -9,7 +9,7 @@
  *                 open) with "Show on the Seasonal Entertainment website" on, never a test match
  *                 (fast test profile) or one with bots, as many as "Screens and texts" allows; no
  *                 personal data; the join URL is the lobby page. The page is the kit's
- *                 `openRoundsPage` (@seasonal/kit/server, v0.11.0): title cut to 80 not through an
+ *                 `openRoundsPage` (@seasonal/kit/server): title cut to 80 not through an
  *                 emoji, at most 20 rounds, max-age=30. Standalone: the list is empty.
  * Depends on:     fastify, @seasonal/kit/server (openRoundsPage), ../../db/pool
  * Used by:        ../app

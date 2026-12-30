@@ -3,10 +3,9 @@
  * @module domain/match
  * @brief  Decide function: command + state → events (02 §5.1).
  *
- * Responsibility: pure dispatcher. One helper per command tag; the non-trivial ones
- *                 (startRound, drawNext, autoMarkMissed, applyCut, finishMatch) live
- *                 in sibling files to stay under the 300-line limit. The dispatch map
- *                 keeps complexity at 1. All randomness comes from state.seed; the clock
+ * Responsibility: pure dispatcher. One handler per command tag; the helpers they share
+ *                 (cards, auto marks, ranking) live in sibling files to stay under the
+ *                 300-line limit. The dispatch map keeps complexity at 1. All randomness comes from state.seed; the clock
  *                 is not an input (a command that needs a time carries it).
  * Depends on:     ../draw/drawSequence, ../royale/cut, ../royale/finalRanking, ./markResolver,
  *                 ./evolve, ./matchState, ./commands, ./events, ./stagePlan, ./roundEnd,
@@ -30,7 +29,7 @@ import {
   finalWinners,
   rankedPlayerOf,
 } from './decideRanking.js';
-import type { MatchState } from './matchState.js';
+import type { MatchState, RoundState } from './matchState.js';
 import type {
   AbortMatch,
   AutoMarkMissed,
@@ -146,9 +145,15 @@ function onStartRound(state: MatchState): readonly DomainEvent[] {
   return [ev];
 }
 
-function onDrawNext(state: MatchState): readonly DomainEvent[] {
+// The round that is being played: the match runs and the current round has not ended.
+function roundInPlay(state: MatchState): RoundState | null {
   const round = state.currentRound;
-  if (round === null || round.ended || state.phase !== 'running') return [];
+  return round === null || round.ended || state.phase !== 'running' ? null : round;
+}
+
+function onDrawNext(state: MatchState): readonly DomainEvent[] {
+  const round = roundInPlay(state);
+  if (round === null) return [];
   if (round.draws.length >= round.drawSequence.length) return [];
   const nextIndex = round.draws.length;
   const item = round.drawSequence[nextIndex];
@@ -164,8 +169,8 @@ function onDrawNext(state: MatchState): readonly DomainEvent[] {
 function onMark(state: MatchState, cmd: MarkCell): readonly DomainEvent[] {
   if (!tapsOwnMarks(state, cmd.accountId)) return [];
   // A tap is accepted until the round ends, so the round end closes every open tap.
-  const round = state.currentRound;
-  if (round === null || round.ended || state.phase !== 'running') return [];
+  const round = roundInPlay(state);
+  if (round === null) return [];
   const marks = round.cards[cmd.accountId]?.[cmd.cardIndex];
   const cell = marks?.card.cells[cmd.cellIndex];
   if (marks === undefined || cell === undefined) return [];
@@ -180,8 +185,8 @@ function onMark(state: MatchState, cmd: MarkCell): readonly DomainEvent[] {
 // still-open cells for that item without bonus. Under noAutoMark they stay open (01 §6).
 function onAutoMarkMissed(state: MatchState, cmd: AutoMarkMissed): readonly DomainEvent[] {
   if (state.ruleset.missedNumbers.kind !== 'autoMarkAfter') return [];
-  const round = state.currentRound;
-  if (round === null || round.ended || state.phase !== 'running') return [];
+  const round = roundInPlay(state);
+  if (round === null) return [];
   const item = round.draws[cmd.drawIndex];
   if (item === undefined) return [];
   return autoMarksForItem(state, item, (id) => tapsOwnMarks(state, id)).events;
@@ -189,8 +194,8 @@ function onAutoMarkMissed(state: MatchState, cmd: AutoMarkMissed): readonly Doma
 
 // The speed window of the latest draw closes (D10); later windows only, never twice.
 function onCloseSpeedWindow(state: MatchState, cmd: CloseSpeedWindow): readonly DomainEvent[] {
-  const round = state.currentRound;
-  if (round === null || round.ended || state.phase !== 'running') return [];
+  const round = roundInPlay(state);
+  if (round === null) return [];
   if (cmd.drawIndex !== round.draws.length - 1 || cmd.drawIndex <= round.windowClosedThrough) {
     return [];
   }
