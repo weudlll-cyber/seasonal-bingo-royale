@@ -26,8 +26,13 @@ Plan: https://claude.ai/artifact/RqiEhKs4HYp6MNzcaz4gNt. Bingo adopts only relea
 
 Open:
 
-- PR #150 (the v0.68.0 pin, head 2584dc4) is not merged: 21 of the 58 NEW findings of the played match are on the game
-  screen (BACKLOG, findings of the fit and the played match); the owner decides. #153 and #154 wait for #150.
+- v0.68.0 is adopted on master: PR #150 merged 2026-12-30, merge commit 19a7c58 (owner decision of 2026-12-30, after the NEW
+  findings were sorted). #153 and #154 are retargeted to master and wait for the planner's review.
+- Pause screen at 1024x600 as player: the left column runs past the foot and the page scrolls (picture m101 in
+  `sbr-review\played-0.68.0-new`): next round (owner decision of 2026-12-30).
+- Kit finding draft: the held own row is judged against the row it covers (denseEnough and seenBox); it goes to the kit
+  through the main planner, Bingo works nothing around it. The 3 standings scrollbars are not reproduced: the nightly
+  master run shows whether they recur.
 - the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one).
 - kit finding KF-28 (a one-device-pixel line from the box's foot shadow under the held own row, final result as player at
   1280x630@1.5): decided 2026-12-29, fixed in the kit's v0.69.0, not before the tag; Bingo works nothing around it.

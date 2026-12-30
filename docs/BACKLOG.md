@@ -47,7 +47,7 @@ that closes them; their history is in git.
   mode and game-screen column are in `C:\Users\weudl\sbr-review\played-0.68.0-new\` (outside the repository). 37 are on
   another page (26 result, 11 pause); 21 are on the game screen (the arena during play, phases qualification, elimination,
   final): the standings list's scrollbar at 24 and 32 px text (6) and a standings link 24 px high in the viewer's own row or
-  a watcher's row (15, 1024x600 to 1366x768). The merge of #150 waits for the owner's word because of them. They are not
+  a watcher's row (15, 1024x600 to 1366x768). Owner decision of 2026-12-30: #150 is merged (merge commit 19a7c58, v0.68.0 adopted on master). They are not
   from the re-pin: the kit's diff from the previous pin d1d590c to the tag is docs only (DELIVERY.md, TAGS.md). The link
   rows are kit probe `denseEnough` (kit `src/testing/probeTargets.ts:34-49`): a 24 px dense-list link passes only 4 px
   clear of every control seen at the same time, and the held own row stands flush against the row it hides (the pictures);
@@ -84,7 +84,13 @@ that closes them; their history is in git.
   row is not judged itself (`partlySeen`, `probeTargets.ts:70-80`). The covered row's visible part is still a live target:
   at 1279x663 24 px, own row top 482.0, a hit-test gives the covered row 1.0 px above the edge and the own row 0.25 px
   above it and below, a sliver of 3.7 px of the covered link is hit as the covered row. One kit finding is drafted, not
-  sent (`KIT-finding-draft.txt` beside the pictures; pictures p0-14 and p3-58). Bingo changes nothing for it.
+  sent (`KIT-finding-draft.txt` beside the pictures; pictures p0-14 and p3-58). It goes to the kit through the main planner
+  (the held own row judged against the row it covers); Bingo changes nothing for it and works nothing around it.
+- The 3 standings scrollbars that are NEW against master (of the six looked at above) are not reproduced; the nightly
+  master run shows whether they recur (owner decision of 2026-12-30).
+- Open, for the next round (owner decision of 2026-12-30): the pause screen at 1024x600 as player: the left column is too long,
+  the page scrolls and text is cut at the foot (picture `m101_pause_player_1024x600-1-5_scrollbar_the-page-has-a-scrollbar_3.jpg`
+  in `sbr-review\played-0.68.0-new`, "the page has a scrollbar").
 
 ### Findings of the audit of 2026-12-23 (open ones)
 
