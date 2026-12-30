@@ -9,13 +9,11 @@
  * Depends on:     @testing-library/react, ./OwnerStatusPanel, ../test/quickTestFixture
  * Spec:           docs/concepts/arena-look.md "Where a part stops shrinking or growing"
  */
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { SEASON_EFFECTS } from '../test/quickTestFixture.js';
 import { OwnerStatusPanel } from './OwnerStatusPanel.js';
-
-afterEach(cleanup);
 
 const RULES = {
   effectSeasons: {},

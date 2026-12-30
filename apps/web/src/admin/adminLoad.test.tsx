@@ -13,20 +13,15 @@
  *                 ./AdminTechnical
  * Spec:           docs/concepts/admin-area.md §4
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode, type ReactElement } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { settle } from '../test/adminKit.js';
 import { SessionProvider } from '../shell/session.js';
 import { AdminLeague } from './AdminLeague.js';
 import { AdminScreens } from './AdminScreens.js';
 import { AdminTechnical } from './AdminTechnical.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const FIELD = {
   path: 'place1',

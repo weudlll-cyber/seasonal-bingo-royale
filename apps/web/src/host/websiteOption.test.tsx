@@ -10,17 +10,12 @@
  * Depends on:     @testing-library/react, ./createForm, ./HostConsole, ../test/matchFixture
  * Spec:           docs/OPEN-ROUNDS.md; docs/spec/07-integration-architecture.md §7
  */
-import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { createBody } from './createForm.js';
 import { HostConsole } from './HostConsole.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const form = (website: boolean) =>
   createBody({

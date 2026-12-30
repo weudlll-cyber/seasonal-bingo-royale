@@ -14,18 +14,13 @@
  * Spec:           docs/concepts/admin-area.md §8 (m), §9 piece 0
  */
 import { LIMITS, type ClientLimits } from '@sbr/contracts';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { registerProblem } from '../account/accountText.js';
 import { Register } from '../account/Register.js';
 import { show, START_PRESETS } from '../test/matchFixture.js';
 import { StartMatch } from './StartMatch.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const SENT: ClientLimits = {
   ...LIMITS,

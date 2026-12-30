@@ -16,8 +16,8 @@
  *                 ../shell/useMaintenance
  * Spec:           docs/spec/01-game-design.md §7.6; docs/spec/05-api-design.md §2.3
  */
-import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import type { MatchSummary } from '../game/useLiveMatch.js';
 import { MaintenanceContext } from '../shell/useMaintenance.js';
@@ -25,11 +25,6 @@ import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { createBody, INITIAL } from './createForm.js';
 import { HostConsole } from './HostConsole.js';
 import { startTimeProblem } from './TimingFields.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const AT = Date.now() + 3_600_000;
 

@@ -12,16 +12,11 @@
  * Spec:           docs/spec/01-game-design.md §9
  */
 import type { MatchVerificationView } from '@sbr/contracts';
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { VerifyMatch } from './VerifyMatch.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const ANSWER: MatchVerificationView = {
   code: 'MATCH1',

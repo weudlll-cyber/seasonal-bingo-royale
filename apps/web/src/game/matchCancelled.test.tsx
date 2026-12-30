@@ -14,19 +14,14 @@
  *                 ../test/matchFixture, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §13
  */
-import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { HostConsole } from '../host/HostConsole.js';
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { Lobby } from './Lobby.js';
 import { MatchScreen } from './MatchScreen.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 // A match cancelled in its lobby, as the viewer (host or player) receives it.
 function serveCancelled(by: 'host' | 'system', youHost: boolean): void {

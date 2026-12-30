@@ -13,12 +13,10 @@
  * Spec:           docs/spec/01-game-design.md §8.2, §8.3, §13
  */
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { SeasonsOverview } from './SeasonsOverview.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
-
-afterEach(cleanup);
 
 const text = (season: string): string =>
   screen.getByTestId(`season-overview-${season}`).textContent;

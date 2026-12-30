@@ -9,16 +9,14 @@
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import { royaleRealtimeDefault } from '@sbr/contracts';
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import type { PlaybackView } from '../playback.js';
 import { BallAndNumbers } from './MatchBody.js';
 import type { BallFeed } from './useLanding.js';
 import type { LiveState } from './useLiveMatch.js';
 import { WideBall } from './WideBall.js';
-
-afterEach(cleanup);
 
 const result = { speedWindowMs: 3000, markingMode: 'manual' } as LiveState['view'];
 const match = {

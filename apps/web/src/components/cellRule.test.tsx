@@ -15,13 +15,11 @@
  * Spec:           docs/spec/01-game-design.md §4, §13
  */
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { Card } from '../types.js';
 import { CardGrid } from './CardGrid.js';
 import { TapGrid } from './OwnerCard.js';
-
-afterEach(cleanup);
 
 // 25 numbered cells; the four season cells at 1, 7, 13 and 19 (one per row and column).
 const card: Card = {

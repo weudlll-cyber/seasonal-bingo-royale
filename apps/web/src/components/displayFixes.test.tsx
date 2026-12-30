@@ -12,15 +12,13 @@
  *                 ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §3a, §7.5, §13
  */
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { DevBadge } from './DevBadge.js';
 import { Playback } from './Playback.js';
 import { playbackAt } from '../playback.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
-
-afterEach(cleanup);
 
 describe('display fixes', () => {
   it('(a) an eliminated player keeps the score at elimination in standings and final', () => {

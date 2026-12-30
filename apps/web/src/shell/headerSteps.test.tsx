@@ -10,17 +10,12 @@
  * Depends on:     @testing-library/react, ./AppShell, ./session, ../test/browserStubs
  * Spec:           docs/spec/07-integration-architecture.md §2.3
  */
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from './AppShell.js';
 import { SessionProvider } from './session.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const ICON = '/media/step-icons/0123456789abcdef0123456789abcdef.webp';
 

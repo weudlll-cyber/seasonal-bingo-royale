@@ -452,7 +452,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
   Fixed on `chore/kit-0.69.0`: 16-15 (`QuickTestResult` is `MatchView` in 37 files; names only); 01-20 (the development origins are the two on 5390 only; the 5391 admin client does not exist (spec 08 section 9); `ops/.env.dev.example:11` still names it in a comment and is left for the owner: its file cannot be read here).
 - test-weight (12 open): 03-20, 03-22, 06-01, 07-14, 08-16, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21, 17-09.
-  Fixed on `chore/kit-0.69.0`: 08-17 and 09-20 (one vitest setup file, `apps/web/src/test/socketMock.ts`, gives every web test the game socket that reaches no server; the identical copy in 24 test files is gone; the three tests that hear or record events (liveGame, liveFrames, rules) keep their own mock, which takes its place for that file).
+  Fixed on `chore/kit-0.69.0`: 08-17 and 09-20 (one vitest setup file, `apps/web/src/test/setup.ts`, gives every web test the game socket that reaches no server and the clean-up after each test (the `afterEach(cleanup)` and `afterEach(cleanup; vi.unstubAllGlobals)` of 52 more test files are gone: 06-01 and 10-12 in part); the identical copy in 24 test files is gone; the three tests that hear or record events (liveGame, liveFrames, rules) keep their own mock, which takes its place for that file).
   Fixed on `chore/night-1226-tests`: 06-12 (the dev badge test asserts `Bingo · dev` and no longer pins the port; the test
   stays in its file); 15-07 (engine.test and tapRace.test take the next-draw time from `shortestDrawIntervalMs`; timing.test
   and startRules.test pin concrete values on purpose and are left); 17-14 (the oracle comment names tieBreak.ts and says it
@@ -465,7 +465,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   that read CSS text belong with the layout work that waits for the kit rebuild); 09-21 (tests that read CSS text belong
   with the layout work that waits for the kit rebuild); 10-13 (tests that read CSS text belong with the layout work that
   waits for the kit rebuild); 06-01 (in part, 2026-12-30: `settle` and `showIn` live once in test/adminKit.tsx, six admin tests use them; the
-  per-file `serve` (its routes), the step-up responder and the `afterEach` stay: not reached); 16-16 (in part, 2026-12-30: the two identical `marked` helpers of card.test.ts are one, and harvest.test.ts reads `CELL_COUNT`; the
+  per-file `serve` (its routes) and the step-up responder stay: not reached; the `afterEach` is in the setup file, 2026-12-30); 16-16 (in part, 2026-12-30: the two identical `marked` helpers of card.test.ts are one, and harvest.test.ts reads `CELL_COUNT`; the
   duplicate checks stay: removing one of two copies of a property check would weaken a test that guards a rule (the card and
   the draw)); 17-09 (not reached: medium;
   hand-built state fixtures in the lifecycle tests); 03-20 (not reached: the test-only methods return values the integration

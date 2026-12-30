@@ -12,15 +12,10 @@
  * Spec:           docs/spec/01-game-design.md §13
  */
 import { act, cleanup, render, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CurrentBall } from './CurrentBall.js';
 import { useDrumMotion } from './useDrumMotion.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 // A drum inside a screen root, with a frame request that only counts.
 function drumIn(root: HTMLElement, afterFit: boolean): { frames: () => number } {

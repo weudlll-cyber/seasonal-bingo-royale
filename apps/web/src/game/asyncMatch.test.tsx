@@ -17,9 +17,9 @@
  * Spec:           docs/spec/01-game-design.md §5, §11; docs/spec/06-realtime-architecture.md §6
  */
 import type { AwaySummary as Summary } from '@sbr/contracts';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { HostConsole } from '../host/HostConsole.js';
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
@@ -28,11 +28,6 @@ import { AwaySummary, awayLines, useAwaySummary } from './AwaySummary.js';
 import { rulesLine } from './labels.js';
 import { MatchScreen } from './MatchScreen.js';
 import type { MatchSummary } from './useLiveMatch.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const slow: MatchSummary = matchSummary({
   code: 'SLOW01',

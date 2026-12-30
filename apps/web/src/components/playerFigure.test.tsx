@@ -15,12 +15,10 @@
 import { figureCode, randomFigure } from '@seasonal/kit';
 import { cleanup, render } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { FiguresProvider, PlayerBust, PlayerFull } from './PlayerFigure.js';
 import { RankRow } from './RankRow.js';
-
-afterEach(cleanup);
 
 const code = figureCode(randomFigure('member-7'));
 const players = [{ accountId: 'Ada', figure: code }, { accountId: 'Bob' }];

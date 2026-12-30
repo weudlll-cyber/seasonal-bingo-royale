@@ -17,7 +17,7 @@
  */
 import { BUILTIN_PRIZE_KEYS } from '@sbr/contracts';
 import { act, cleanup, render } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Playback } from '../components/Playback.js';
 import { HostConsole } from '../host/HostConsole.js';
@@ -26,11 +26,6 @@ import { royaleFixture } from '../test/quickTestFixture.js';
 import { SessionProvider } from '../shell/session.js';
 import type { DomainEventLike, MatchView } from '../types.js';
 import { MatchScreen } from './MatchScreen.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 // The stacked screens: a phone window, the kit's phone view (useDockView, K155 of 2026-12-08).
 beforeEach(() => {

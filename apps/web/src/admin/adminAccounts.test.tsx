@@ -13,17 +13,12 @@
  * Spec:           docs/concepts/admin-area.md §2, §4 (Players and accounts), §7, §9 piece 8
  */
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { settle, showIn } from '../test/adminKit.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { AdminAccounts } from './AdminAccounts.js';
 import { changeLines } from './changeText.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 // Mutable: one test gives the account a second step.
 const ACCOUNT: { secondStep: boolean } & Record<string, unknown> = {

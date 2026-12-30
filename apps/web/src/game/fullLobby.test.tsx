@@ -13,8 +13,8 @@
  * Spec:           docs/spec/01-game-design.md §7.6; docs/spec/05-api-design.md §2.2, §2.3
  */
 import type { MyMatch } from '@sbr/contracts';
-import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { HostConsole } from '../host/HostConsole.js';
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
@@ -22,11 +22,6 @@ import { statusName } from './labels.js';
 import { Lobby } from './Lobby.js';
 import { MatchScreen } from './MatchScreen.js';
 import { myMatchState } from './MyMatches.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const FULL = { players: 8, maxPlayers: 8, full: true };
 

@@ -11,14 +11,12 @@
  * Depends on:     @testing-library/react, ../game/labels, ./presetText, ./ValueField
  * Spec:           docs/concepts/admin-area.md §4
  */
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { pointsDelta, unitFor } from '../game/labels.js';
 import { shownValue } from './presetText.js';
 import { ValueField } from './ValueField.js';
-
-afterEach(cleanup);
 
 describe('units in the singular for 1', () => {
   it('names one of a counted unit in the singular, many in the plural', () => {

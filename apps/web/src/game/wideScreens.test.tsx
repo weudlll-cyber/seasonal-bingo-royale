@@ -15,7 +15,7 @@
  */
 import type { RoundRecap } from '@sbr/contracts';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubMatchMedia } from '../test/browserStubs.js';
 import { HostConsole } from '../host/HostConsole.js';
@@ -48,11 +48,6 @@ beforeEach(() => {
   vi.stubGlobal('innerWidth', 1280);
   vi.stubGlobal('innerHeight', 800);
   stubMatchMedia();
-});
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
 });
 
 function servePause(recaps: readonly RoundRecap[] = [RECAP]): void {

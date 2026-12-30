@@ -14,18 +14,13 @@
  *                 ../test/quickTestFixture, ../shell/session
  * Spec:           docs/spec/01-game-design.md §13
  */
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SessionProvider } from '../shell/session.js';
 import { matchSummary } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { MatchScreen } from './MatchScreen.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const session = {
   signedIn: true,

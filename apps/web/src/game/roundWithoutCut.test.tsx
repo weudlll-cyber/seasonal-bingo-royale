@@ -13,18 +13,13 @@
  * Spec:           docs/spec/01-game-design.md §7.1, §7 (D20), §8.1, §13
  */
 import type { RoundRecap } from '@sbr/contracts';
-import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { numberCard, royaleFixture } from '../test/quickTestFixture.js';
 import type { MatchView } from '../types.js';
 import { MatchScreen } from './MatchScreen.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 // The recap of round 1: no cut followed it.
 const RECAP: RoundRecap = {

@@ -10,13 +10,11 @@
  * Depends on:     @testing-library/react, ./StepBadges, ../types (types)
  * Spec:           docs/spec/07-integration-architecture.md §2.3
  */
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import type { PlayerSummary } from '../types.js';
 import { NameSteps, StepsByName } from './StepBadges.js';
-
-afterEach(cleanup);
 
 const player = (accountId: string, steps?: PlayerSummary['steps']): PlayerSummary => ({
   accountId,

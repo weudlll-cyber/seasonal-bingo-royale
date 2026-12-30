@@ -17,8 +17,8 @@
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/05-api-design.md §2.2, §2.4
  */
 import type { LeaderboardPage as Page, LeaderboardPeriod, PlayerProfile } from '@sbr/contracts';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AccountPage } from '../account/AccountPage.js';
 import { RankRow } from '../components/RankRow.js';
@@ -27,11 +27,6 @@ import { SessionProvider } from '../shell/session.js';
 import { LeaderboardPage } from './LeaderboardPage.js';
 import { playerHref } from './playerHref.js';
 import { ProfilePage } from './ProfilePage.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const SEASON: LeaderboardPeriod = {
   id: 'p-season',

@@ -16,17 +16,12 @@
  * Spec:           docs/spec/01-game-design.md §13 (D39); docs/spec/05-api-design.md §2.2
  */
 import type { MyMatch } from '@sbr/contracts';
-import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { Lobby } from './Lobby.js';
 import { myMatchState } from './MyMatches.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const NOW = new Date(2026, 10, 2, 21, 0).getTime();
 const AT = new Date(2026, 10, 2, 22, 25).getTime();

@@ -13,19 +13,14 @@
  *                 ./AdminLeague, ./changeText
  * Spec:           docs/concepts/admin-area.md §4 (League, History), §9 piece 5
  */
-import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { settle, showIn } from '../test/adminKit.js';
 import { ProfilePage } from '../league/ProfilePage.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { AdminLeague } from './AdminLeague.js';
 import { changeLines } from './changeText.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const PLACE1 = {
   path: 'place1',

@@ -12,18 +12,13 @@
  *                 ./AdminOverview
  * Spec:           docs/concepts/admin-area.md §4 (Overview, History), §6, §9 piece 2
  */
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { SessionProvider } from '../shell/session.js';
 import { AdminHistory } from './AdminHistory.js';
 import { AdminOverview } from './AdminOverview.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const ENTRIES = [
   {

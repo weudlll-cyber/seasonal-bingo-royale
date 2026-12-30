@@ -9,16 +9,11 @@
  * Depends on:     @testing-library/react, ./AbortMatch, ../test/matchFixture
  * Spec:           docs/spec/05-api-design.md §2.3
  */
-import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { show } from '../test/matchFixture.js';
 import { AbortMatch } from './AbortMatch.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 describe('AbortMatch', () => {
   it('shows the refusal in a sentence and stays quiet to its caller', async () => {
