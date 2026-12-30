@@ -12,13 +12,14 @@
  *                 `FailureBrake` with the same live rules: `behindBrakes` reserves a place for
  *                 each key before the check and ends it as failed or passed (K46, K92). A
  *                 Redis-backed adapter is the scale-out step (02 §8).
- * Depends on:     @seasonal/kit/server (rateLimitKey, types)
+ * Depends on:     @sbr/contracts (TECHNICAL_DEFAULTS), @seasonal/kit/server (rateLimitKey, types)
  * Used by:        ./sessionPlugin, ../config/technical, ../http/routes/adminTechnical,
  *                 ../http/routes/auth, ../http/routes/health, ../http/routes/passwordReset,
  *                 ../http/routes/twoFactor, ../http/routes/webClient,
  *                 ../http/routes/websiteSignIn
  * Spec:           docs/spec/03-security-architecture.md §13
  */
+import { TECHNICAL_DEFAULTS as T } from '@sbr/contracts';
 import {
   rateLimitKey,
   type Attempt,
@@ -27,21 +28,21 @@ import {
   type RateRuleSource,
 } from '@seasonal/kit/server';
 
-// Defaults of 03 §13; the admin area's Technical section changes the limits (not the windows)
-// at runtime (`liveRule`).
+// The windows of 03 §13, with the limits of the Technical section's defaults (@sbr/contracts);
+// the admin area changes the limits (not the windows) at runtime (`liveRule`).
 export const RATE_RULES = {
-  loginAccountIp: { limit: 5, windowMs: 15 * 60_000 },
-  loginIp: { limit: 20, windowMs: 15 * 60_000 },
-  register: { limit: 5, windowMs: 60 * 60_000 },
-  api: { limit: 120, windowMs: 60_000 },
+  loginAccountIp: { limit: T.loginAccountIp, windowMs: 15 * 60_000 },
+  loginIp: { limit: T.loginIp, windowMs: 15 * 60_000 },
+  register: { limit: T.register, windowMs: 60 * 60_000 },
+  api: { limit: T.api, windowMs: 60_000 },
   // Per IP: API requests without a session (10 a second, under the proxy layer's 30, 03 §13),
   // and new guest sessions (audit S3).
   anonymous: { limit: 600, windowMs: 60_000 },
-  guest: { limit: 10, windowMs: 60 * 60_000 },
+  guest: { limit: T.guest, windowMs: 60 * 60_000 },
   // Password reset requests per address and per e-mail; 2FA codes per pending session (D60).
-  resetIp: { limit: 10, windowMs: 60 * 60_000 },
-  resetAccount: { limit: 3, windowMs: 60 * 60_000 },
-  twoFactor: { limit: 5, windowMs: 15 * 60_000 },
+  resetIp: { limit: T.resetIp, windowMs: 60 * 60_000 },
+  resetAccount: { limit: T.resetAccount, windowMs: 60 * 60_000 },
+  twoFactor: { limit: T.twoFactor, windowMs: 15 * 60_000 },
 } as const satisfies Record<string, RateRule>;
 
 // What a limit counts a client by: an IPv4 address itself, an IPv6 one by its /64 (the kit's

@@ -7,9 +7,10 @@
  *                 every request; without them it is the default rule itself. The buckets'
  *                 refill, retry delay and pruning are the kit's and tested there
  *                 (seasonal-kit src/server/rateRule.test.ts).
- * Depends on:     vitest, @seasonal/kit/server (RateLimiter), ./rateLimit
+ * Depends on:     vitest, @sbr/contracts (TECHNICAL_DEFAULTS), @seasonal/kit/server (RateLimiter), ./rateLimit
  * Spec:           docs/spec/03-security-architecture.md §13
  */
+import { TECHNICAL_DEFAULTS } from '@sbr/contracts';
 import { RateLimiter } from '@seasonal/kit/server';
 import { describe, expect, it } from 'vitest';
 
@@ -54,12 +55,12 @@ describe('liveRule', () => {
 });
 
 const TODAY = {
-  loginAccountIp: 5,
-  loginIp: 20,
-  register: 5,
-  api: 120,
-  guest: 10,
-  resetIp: 10,
-  resetAccount: 3,
-  twoFactor: 5,
+  loginAccountIp: TECHNICAL_DEFAULTS.loginAccountIp,
+  loginIp: TECHNICAL_DEFAULTS.loginIp,
+  register: TECHNICAL_DEFAULTS.register,
+  api: TECHNICAL_DEFAULTS.api,
+  guest: TECHNICAL_DEFAULTS.guest,
+  resetIp: TECHNICAL_DEFAULTS.resetIp,
+  resetAccount: TECHNICAL_DEFAULTS.resetAccount,
+  twoFactor: TECHNICAL_DEFAULTS.twoFactor,
 };

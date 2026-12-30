@@ -279,20 +279,21 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   replay of stored matches; needs the owner's word); 16-12 (needs the owner's word: the admin descriptions are visible text
   and would change); 06-11 (not reached: the Test a match form's labels are visible text and JSX (needs pictures)); 15-10
   (not reached: throwing at the loop bound and a discriminated `ScheduledAction` change behaviour of the engine's flow;
-  integration-tested only); 01-12 (not reached: the login brake defaults sit in five auth files, covered by integration
-  tests only); 02-26 (needs the owner's word: a configurable limit would change a documented setting); 01-23 (left:
+  integration-tested only); 01-12 (in part, 2026-12-30: the limits of `RATE_RULES` and the session lengths of `sessions.ts` read
+  `TECHNICAL_DEFAULTS`, and `rateLimit.test.ts` builds its table from it, so a default is changed in one place (values
+  equal); the windows stay in `RATE_RULES`, the prose numbers in headers and `liveLimits` copying eight fields stay (not
+  reached)); 02-26 (needs the owner's word: a configurable limit would change a documented setting); 01-23 (left:
   Dockerfile/ops, listed in #146 for review); 14-09 (left: ops digests, listed in #146 for review); 15-01 (left: rehearsal
   scripts (ops), listed in #146 for review); 12-04 (in part, 2026-12-30: `SHORTEST_TIMED_MS`/`SHORTEST_TIMED_SEC` and `MISSED_DELAY_MS` in e2e/realGame.ts are the contracts' own `shortestDrawIntervalMs` and `DEFAULT_AUTO_MARK_DELAY_MS`; twelve specs and helpers read them (5.5 s and 3 s equal); the livePlayer, play.ts, ownerRules and recap timings stay; CI runs the specs); 13-09 (not reached: e2e
   helper; specs run only in CI); 13-10 (not reached: e2e helper; specs run only in CI); 13-13 (not reached: e2e helper;
   specs run only in CI).
-- other (6 open): 03-08, 03-24, 03-27, 03-28, 12-15, 13-04.
+- other (4 open): 03-08, 03-24, 03-27, 03-28. 12-15 and 13-04 closed 2026-12-30: each is a note that the known K items are not in its package, no finding.
   Fixed on `chore/night-1226-config-ops`: 02-25 (`recentSecondStep` and its 10-minute constant moved to routeAccess.ts;
   accounts no longer import from the Technical route; the stale comment line in adminTechnical.ts is gone); 17-15 (in part:
   one guard in `speedBonus` (same result for every input); the per-millisecond step table stays (an analytic version risks
   the rounding at step edges; not reached)); 08-15 (in part: the header's Depends-on line names the files labels.ts imports;
   splitting the admin, league and host strings out of the file moves strings across areas and stays (not reached)).
-  Left: 12-15 (no finding (a note that the known K items are not in this package)); 13-04 (no finding (a note that the known
-  K items are not in this package)); 03-08 (not reached: medium; moves the view builders between layers (server `view/` and
+  Left: 03-08 (not reached: medium; moves the view builders between layers (server `view/` and
   `http/routes`)); 03-24 (not reached: medium; SQL ranking of a whole period, checked by integration tests only); 03-27 (not
   reached: needs a migration (no migration tonight) or a documentation-only change); 03-28 (not reached: the counted client
   feeds statements typed as `PoolClient`; integration tests only).

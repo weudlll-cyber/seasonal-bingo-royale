@@ -11,12 +11,14 @@
  *                 no permissions until its second step (TOTP, D60). Idle 7 days, absolute 30 days
  *                 for players and guests (website mode: 7 days for both, as in every game); idle 30
  *                 minutes, absolute 8 hours with an admin role.
- * Depends on:     ../db/pool
+ * Depends on:     @sbr/contracts (TECHNICAL_DEFAULTS), ../db/pool
  * Used by:        ./sessionPlugin, ../http/routes/auth, ../http/routes/devSignIn, ../realtime/gateway,
  *                 ../realtime/intents, ../match/retention
  * Spec:           docs/spec/03-security-architecture.md §3, §8; docs/spec/04-database-design.md §3.1
  */
 import { createHash, randomBytes } from 'node:crypto';
+
+import { TECHNICAL_DEFAULTS } from '@sbr/contracts';
 
 import type { DbPool } from '../db/pool.js';
 
@@ -40,11 +42,12 @@ export interface SessionLengths {
   readonly adminAbsoluteHours: number;
 }
 
+// The Technical section's defaults (@sbr/contracts), for a caller that has no live settings.
 const DEFAULT_SESSION_LENGTHS: SessionLengths = {
-  playerIdleDays: 7,
-  playerAbsoluteDays: 30,
-  adminIdleMinutes: 30,
-  adminAbsoluteHours: 8,
+  playerIdleDays: TECHNICAL_DEFAULTS.playerIdleDays,
+  playerAbsoluteDays: TECHNICAL_DEFAULTS.playerAbsoluteDays,
+  adminIdleMinutes: TECHNICAL_DEFAULTS.adminIdleMinutes,
+  adminAbsoluteHours: TECHNICAL_DEFAULTS.adminAbsoluteHours,
 };
 
 export interface Session {
