@@ -65,6 +65,26 @@ that closes them; their history is in git.
   shows the arena 5.3 s after the navigation (third `/state` fetch 5.2 s after the first two), and the same spec waits 20 s
   after the same step at lines 55, 60 and 72. The line now waits 20 s too. Why the first view took 5 s on mobile WebKit
   (the socket's upgrade ran 10.8 s) is not found in the trace.
+- The 58 NEW findings of that match against master's nightly Played match (run 52671475313, 2026-12-30, head 47a1f47, the
+  merge of #149; master has none of 83cb6b2 and the later web commits of #150 and an older kit pin, so the difference holds
+  those too; list `NEW-vs-master.txt` beside the pictures): 104 NEW, 936 GONE, 96 STAYED over game screen / pause / other
+  page (NEW 42 / 19 / 43, GONE 844 / 41 / 51, STAYED 38 / 20 / 38). Master's run holds 1032 findings, #150's 200.
+- The 6 standings scrollbars (NEW findings 13, 28, 29, 54, 55, 57), looked at on Bingo's own preview stand from 2584dc4 (read
+  only; database `sbr_preview_2584`, matches aborted), each at its window, text size (the browser's own font setting, as
+  the played match sets it) and phase, with the list in view (`<n>-standings-in-view.png`): none shows a scrollbar on the
+  list. At 24 and 32 px text, and at 360x800 at 16 px, the screen is the kit's phone view and the list is no scroll box
+  there (kit `css/scroll-box.css:176-185`: `overflow: visible !important` for a list in `.sk-docked-main`); the page's
+  own scrollbar is at the window's edge. The probe reads `overflow-y: auto` on the list (kit `playProbe.ts:38-51`), so the
+  list was a scroll box at that moment of the played match (draw 3 in picture 28), a state I could not bring about
+  on the stand (per-frame polling from navigation on, three windows). Cause not proven; the rule that decides is the
+  kit's, `Standings.tsx:87-93` only names the list.
+- The own-row link findings (15) and the Sweep failure 52653966593: kit `probeTargets.ts:34-49` `denseEnough` judges the
+  held own row's link against `seenBox` of the row it hides (`probeBase.ts:230-233`: the box met with its scrolling and
+  clipping ancestors, nothing drawn over it is taken away), so the two boxes overlap and the 4 px rule fails; the covered
+  row is not judged itself (`partlySeen`, `probeTargets.ts:70-80`). The covered row's visible part is still a live target:
+  at 1279x663 24 px, own row top 482.0, a hit-test gives the covered row 1.0 px above the edge and the own row 0.25 px
+  above it and below, a sliver of 3.7 px of the covered link is hit as the covered row. One kit finding is drafted, not
+  sent (`KIT-finding-draft.txt` beside the pictures; pictures p0-14 and p3-58). Bingo changes nothing for it.
 
 ### Findings of the audit of 2026-12-23 (open ones)
 
