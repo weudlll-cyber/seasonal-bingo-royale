@@ -11,16 +11,17 @@
  *                 STEP_UP_REQUIRED waits for "Confirm it is you" (./StepUp), then reruns; the list
  *                 reloads after each. The server checks every permission and refuses one's own
  *                 account and an owner's for an Admin.
- * Depends on:     react, ../shell/http, ./failure, ../shell/session, ./AccountCard,
+ * Depends on:     react, @seasonal/kit/react, ../shell/http, ./failure, ../shell/session, ./AccountCard,
  *                 ./AdminNav, ./StepUp, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §2, §4 (Players and accounts), §7, §9 piece 8
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useCallback, useState, type ReactElement } from 'react';
 
 import { api, ApiError } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
-import { failure } from './failure.js';
+import { answered, refused, type Note } from './failure.js';
 import { AccountCard, type AccountView, type Action } from './AccountCard.js';
 import { AdminNav } from './AdminNav.js';
 import { StepUp } from './StepUp.js';
@@ -30,7 +31,7 @@ import './admin.css';
 function useAccounts() {
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<readonly AccountView[] | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<Note | null>(null);
   const [waiting, setWaiting] = useState<Action | null>(null);
   const search = useCallback((q: string) => {
     api<{ accounts: AccountView[] }>(`/admin/accounts?q=${encodeURIComponent(q)}`)
@@ -38,7 +39,7 @@ function useAccounts() {
         setFound(r.accounts);
       })
       .catch((e: unknown) => {
-        setMessage(failure(e));
+        setMessage(refused(e));
       });
   }, []);
   const act = (a: Action): void => {
@@ -46,12 +47,12 @@ function useAccounts() {
     api(`/admin/accounts/${a.accountId}/${a.path}`, { method: 'POST', body: a.body })
       .then(() => {
         setWaiting(null);
-        setMessage(`Done: ${a.label}.`);
+        setMessage(answered(`Done: ${a.label}.`));
         search(query);
       })
       .catch((e: unknown) => {
         if (e instanceof ApiError && e.code === 'STEP_UP_REQUIRED') setWaiting(a);
-        else setMessage(failure(e));
+        else setMessage(refused(e));
       });
   };
   return { query, setQuery, found, message, setMessage, waiting, search, act };
@@ -71,7 +72,9 @@ export function AdminAccounts(): ReactElement {
         onQuery={a.setQuery}
         onSearch={a.search}
       />
-      {a.message === null ? null : <p role="status">{a.message}</p>}
+      {a.message === null ? null : (
+        <ActionMessage tone={a.message.tone}>{a.message.text}</ActionMessage>
+      )}
       {a.waiting === null ? null : (
         <StepUp
           onPassed={() => {

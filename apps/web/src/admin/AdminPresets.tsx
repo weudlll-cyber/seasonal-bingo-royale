@@ -15,7 +15,7 @@
  * Spec:           docs/concepts/admin-area.md §4 (Presets), §6, §8 (b), §9 piece 3
  */
 import type { PresetTab } from '@sbr/contracts';
-import { useAction } from '@seasonal/kit/react';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
@@ -40,6 +40,7 @@ function usePresets() {
   const [list, setList] = useState<readonly PresetView[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { busy, error, run } = useAction();
   const [version, setVersion] = useState(0);
   useEffect(() => {
@@ -48,7 +49,7 @@ function usePresets() {
         setList(r.presets);
       })
       .catch((e: unknown) => {
-        setNote(failure(e));
+        setLoadError(failure(e));
       });
   }, []);
   const send = useCallback(
@@ -75,11 +76,11 @@ function usePresets() {
     [run],
   );
   const current = list?.find((p) => p.id === chosen) ?? list?.[0] ?? null;
-  return { list, current, setChosen, message: error ?? note, busy, version, send };
+  return { list, current, setChosen, error: error ?? loadError, note, busy, version, send };
 }
 
 export function AdminPresets(): ReactElement {
-  const { list, current, setChosen, message, busy, version, send } = usePresets();
+  const { list, current, setChosen, error, note, busy, version, send } = usePresets();
   const [tab, setTab] = useState<PresetTab | null>(null);
   const save = (values: Draft, comment: string): void => {
     if (current === null) return;
@@ -93,7 +94,8 @@ export function AdminPresets(): ReactElement {
     <div className="admin-page sbr-stack" data-testid="admin-presets">
       <h1>Presets</h1>
       <AdminNav current="presets" />
-      {message === null ? null : <p role="status">{message}</p>}
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
+      {note === null ? null : <ActionMessage tone="done">{note}</ActionMessage>}
       {list === null || current === null ? null : (
         <>
           <section

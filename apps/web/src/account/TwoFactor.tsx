@@ -8,16 +8,17 @@
  *                 code to confirm, then the ten recovery codes shown once with "I have saved
  *                 them". Later sign-ins: the 6-digit code, or a recovery code instead. Wrong
  *                 answers and too many tries say so. The server decides; the page only sends.
- * Depends on:     react, ../shell/http, ../shell/session, ./accountText, ./formParts, ./account.css
+ * Depends on:     @seasonal/kit/react, react, ../shell/http, ../shell/session, ./accountText, ./formParts, ./account.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/03-security-architecture.md §1
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { api } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
 import { accountError } from './accountText.js';
-import { ACCOUNT_FORM, AccountField, FormError } from './formParts.js';
+import { ACCOUNT_FORM, AccountField } from './formParts.js';
 import './account.css';
 
 function Enrol({ done }: { readonly done: (codes: readonly string[]) => void }): ReactElement {
@@ -70,7 +71,7 @@ function Enrol({ done }: { readonly done: (codes: readonly string[]) => void }):
         testId="tfa-code"
         onChange={setCode}
       />
-      <FormError text={error} testId="tfa-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button type="submit" className="sk-btn sk-btn--primary" data-testid="tfa-submit">
         Confirm
       </button>
@@ -133,7 +134,7 @@ function Verify({ onDone }: { readonly onDone: () => void }): ReactElement {
         testId="tfa-code"
         onChange={setValue}
       />
-      <FormError text={error} testId="tfa-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button type="submit" className="sk-btn sk-btn--primary" data-testid="tfa-submit">
         Sign in
       </button>

@@ -9,10 +9,11 @@
  *                 uses it with its own route, which only Admins may call. A refused abort
  *                 shows the server's refusal as a plain sentence (../game/labels problemText),
  *                 like the other host actions.
- * Depends on:     react, ../shell/http, ../game/labels
+ * Depends on:     @seasonal/kit/react, react, ../shell/http, ../game/labels
  * Used by:        ./HostConsole, ./HostLobby, ../admin/AdminOverview
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/01-game-design.md §13
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { problemText } from '../game/labels.js';
@@ -59,7 +60,7 @@ export function AbortMatch({ code, path, onDone }: AbortMatchProps): ReactElemen
       <button type="submit" className="sk-btn sk-btn--danger" data-testid="abort-match">
         Abort match
       </button>
-      {note !== null ? <p className="lobby-error">{note}</p> : null}
+      {note === null ? null : <ActionMessage tone="error">{note}</ActionMessage>}
     </form>
   );
 }

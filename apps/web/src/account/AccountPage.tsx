@@ -9,12 +9,12 @@
  *                 §2.2) or, in website mode, for the display name typed (D42), saying what goes and what stays (match results under an anonymous
  *                 name); afterwards the session is gone and the page says the account was
  *                 deleted. Without a signed-in account it points to sign-in.
- * Depends on:     react, @seasonal/kit/react, ../shell/http, ../shell/refusal, ../shell/router,
+ * Depends on:     @seasonal/kit/react, react, @seasonal/kit/react, ../shell/http, ../shell/refusal, ../shell/router,
  *                 ../shell/session, ../game/socket, ./accountText, ./formParts, ./account.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/05-api-design.md §2.2; docs/spec/03-security-architecture.md §19
  */
-import { ActionButton, useAction } from '@seasonal/kit/react';
+import { ActionButton, ActionMessage, useAction } from '@seasonal/kit/react';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { resetSocket } from '../game/socket.js';
@@ -23,7 +23,7 @@ import { refusedAs } from '../shell/refusal.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { accountError } from './accountText.js';
-import { AccountField, FormError } from './formParts.js';
+import { AccountField } from './formParts.js';
 import { useSignInToPlay } from './WebsiteSignIn.js';
 import './account.css';
 
@@ -179,7 +179,7 @@ function DeleteForm(props: {
         value={value}
         onChange={setValue}
       />
-      <FormError text={error} testId="delete-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="sbr-row">
         <button
           type="submit"

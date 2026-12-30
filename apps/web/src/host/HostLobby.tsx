@@ -18,12 +18,13 @@
  *                 start found too few players; Start match (disabled with the reason while
  *                 maintenance is on, D22) or the running countdown; "Abort match" with a reason
  *                 (./AbortMatch), which leads every screen to the cancelled-match page (D17).
- * Depends on:     react, ../components/PlayerFigure, ../components/PlayerPills, ../game/labels, ../game/Registration, ../game/useLiveMatch, ../playback,
+ * Depends on:     @seasonal/kit/react, react, ../components/PlayerFigure, ../components/PlayerPills, ../game/labels, ../game/Registration, ../game/useLiveMatch, ../playback,
  *                 ../shell/http, ../shell/session, ../shell/useMaintenance, ./TimingFields,
  *                 ./AbortMatch, ./hostLobby.css
  * Used by:        ./HostConsole
  * Spec:           docs/spec/01-game-design.md §7.6; docs/spec/05-api-design.md §2.3, §3
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { PlayerBust } from '../components/PlayerFigure.js';
@@ -81,7 +82,7 @@ export function HostLobby({
           />
         ) : null}
         <StartControls match={live.match} call={call} />
-        {message !== null ? <p className="lobby-error">{message}</p> : null}
+        {message === null ? null : <ActionMessage tone="error">{message}</ActionMessage>}
         <AbortMatch code={live.match.code} />
       </div>
     </section>

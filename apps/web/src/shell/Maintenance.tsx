@@ -7,12 +7,13 @@
  *                 is on: "Maintenance — we'll be back shortly", the operator's reason if one
  *                 was given, and that matches already running play to the end. The banner
  *                 above the host console says the same in one line, so the host knows the
- *                 running match goes on and no new one can start.
- * Depends on:     react, ./useMaintenance (type); its classes live in ./shell.css
- *                 (loaded by ./AppShell)
+ *                 running match goes on and no new one can start (the kit's `Banner`, tone warning).
+ * Depends on:     react, @seasonal/kit/react, ./useMaintenance (type); the page's classes live in
+ *                 ./shell.css (loaded by ./AppShell)
  * Used by:        ./AppShell
  * Spec:           docs/spec/09-deployment-architecture.md §4; docs/spec/01-game-design.md §13
  */
+import { Banner } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import type { MaintenanceState } from './useMaintenance.js';
@@ -34,9 +35,9 @@ export function MaintenancePage({ state }: { readonly state: MaintenanceState })
 
 export function MaintenanceBanner({ state }: { readonly state: MaintenanceState }): ReactElement {
   return (
-    <p className="maintenance-banner" role="status" data-testid="maintenance-banner">
+    <Banner tone="warning">
       Maintenance: no new match can be created or started; running matches play to the end.
       {state.reason === null ? '' : ` ${state.reason}`}
-    </p>
+    </Banner>
   );
 }

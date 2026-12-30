@@ -9,13 +9,14 @@
  *                 happens next" under it; ./TestMatchReady's panel when this tab stays (tab
  *                 blocked, a step failed). Signed out or not the host: the dev "Sign in as host"
  *                 instead of the form. Maintenance on: the reason, and the button disabled (D22).
- * Depends on:     react, ./testMatchSetup, ./TestMatchReady, ../components/StartDrawField,
+ * Depends on:     @seasonal/kit/react, react, ./testMatchSetup, ./TestMatchReady, ../components/StartDrawField,
  *                 ../game/labels, ../host/createForm, ../host/host.css, ../shell/DevTools,
  *                 ../shell/session, ../shell/useMaintenance, ./quicktest.css
  * Used by:        ../App
  * Spec:           docs/spec/01-game-design.md §7.6 (D16, D22), §13; docs/spec/05-api-design.md §2.3
  */
 import { GameTypeField } from '../components/GameTypeField.js';
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { StartDrawField } from '../components/StartDrawField.js';
@@ -131,7 +132,7 @@ function TestMatchForm(props: FormProps): ReactElement {
           set('draw', d);
         }}
       />
-      {tooShort !== null ? <p className="lobby-error">{tooShort}</p> : null}
+      {tooShort === null ? null : <ActionMessage tone="error">{tooShort}</ActionMessage>}
       <OptionsFields values={values} onValues={onValues} />
       {held ? (
         <p className="lobby-error" role="status" data-testid="test-match-maintenance">

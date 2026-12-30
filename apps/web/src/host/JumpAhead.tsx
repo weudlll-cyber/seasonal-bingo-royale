@@ -14,7 +14,7 @@
  * Used by:        ./HostConsole (lazy, development only)
  * Spec:           docs/spec/12-testing-strategy.md §4 (journey 2); docs/spec/01-game-design.md §11
  */
-import { useAction } from '@seasonal/kit/react';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { api, ApiError } from '../shell/http.js';
@@ -66,11 +66,8 @@ export function JumpAhead({ code }: { readonly code: string }): ReactElement {
           {j.label}
         </button>
       ))}
-      {(error ?? note) === null ? null : (
-        <span role="status" data-testid="jump-note">
-          {error ?? note}
-        </span>
-      )}
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
+      {note === null || error !== null ? null : <ActionMessage tone="info">{note}</ActionMessage>}
     </div>
   );
 }

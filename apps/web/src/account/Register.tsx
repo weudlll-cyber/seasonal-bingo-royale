@@ -8,17 +8,18 @@
  *                 the server's refusal in plain words, then the lobby
  *                 (the server signs the new account in). E-mail verification stays behind
  *                 its feature flag. A link leads to Sign in.
- * Depends on:     react, ../shell/session, ../shell/router, ./accountText, ./formParts,
+ * Depends on:     @seasonal/kit/react, react, ../shell/session, ../shell/router, ./accountText, ./formParts,
  *                 ./account.css
  * Used by:        ./WebsiteSignIn
  * Spec:           docs/spec/05-api-design.md §2.1; docs/spec/03-security-architecture.md §2.1
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { hrefOf } from '../shell/router.js';
 import { useLimits, useSession } from '../shell/session.js';
 import { nameRange, registerProblem, type RegisterValues } from './accountText.js';
-import { ACCOUNT_FORM, AccountField, FormError, useAccountSubmit } from './formParts.js';
+import { ACCOUNT_FORM, AccountField, useAccountSubmit } from './formParts.js';
 import './account.css';
 
 export function Register(): ReactElement | null {
@@ -64,7 +65,7 @@ export function Register(): ReactElement | null {
         hint={`At least ${String(limits.password.min)} characters`}
         onChange={set('password')}
       />
-      <FormError text={error} testId="register-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button
         type="submit"
         className="sk-btn sk-btn--primary"

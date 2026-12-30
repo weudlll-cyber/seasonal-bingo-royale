@@ -14,12 +14,12 @@
 import { useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
-import { failure } from './failure.js';
+import { refused, type Note } from './failure.js';
 
 // The second step again: a code from the authenticator app (or a recovery code).
 export function StepUp(props: {
   readonly onPassed: () => void;
-  readonly onFailed: (message: string) => void;
+  readonly onFailed: (note: Note) => void;
 }): ReactElement {
   const [code, setCode] = useState('');
   const send = (): void => {
@@ -28,7 +28,7 @@ export function StepUp(props: {
     api('/auth/2fa/step-up', { method: 'POST', body })
       .then(props.onPassed)
       .catch((e: unknown) => {
-        props.onFailed(failure(e));
+        props.onFailed(refused(e));
       });
   };
   return (

@@ -10,15 +10,16 @@
  *                 the account was ended, sign in again), a weak password, or a link that is
  *                 used or expired. Standalone installs with mail only (the sign-in page shows
  *                 the link when the server says so).
- * Depends on:     react, ../shell/http, ../shell/router, ./formParts
+ * Depends on:     @seasonal/kit/react, react, ../shell/http, ../shell/router, ./formParts
  * Used by:        ../shell/AppShell, ./SignIn
  * Spec:           docs/spec/03-security-architecture.md §1; docs/spec/05-api-design.md §2.1
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
-import { ACCOUNT_FORM, AccountField, FormError, useAccountSubmit } from './formParts.js';
+import { ACCOUNT_FORM, AccountField, useAccountSubmit } from './formParts.js';
 import './account.css';
 
 export function ForgotPassword(): ReactElement {
@@ -44,7 +45,7 @@ export function ForgotPassword(): ReactElement {
             testId="forgot-email"
             onChange={setEmail}
           />
-          <FormError text={error} testId="forgot-error" />
+          {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
           <button
             type="submit"
             className="sk-btn sk-btn--primary"
@@ -110,7 +111,7 @@ export function ResetPassword(): ReactElement {
             testId="reset-again"
             onChange={setAgain}
           />
-          <FormError text={error} testId="reset-error" />
+          {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
           <button
             type="submit"
             className="sk-btn sk-btn--primary"

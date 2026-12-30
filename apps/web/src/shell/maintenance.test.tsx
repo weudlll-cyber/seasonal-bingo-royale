@@ -75,14 +75,12 @@ describe('maintenance (09 §4)', () => {
   it('keeps the host console with a banner and leaves a match screen alone', async () => {
     serve({ on: true, reason: null });
     await shell('#/host/ABC123');
-    expect(screen.getByTestId('maintenance-banner').textContent).toContain(
-      'running matches play to the end',
-    );
+    expect(screen.getByText(/running matches play to the end/)).toBeTruthy();
     expect(screen.queryByTestId('maintenance-page')).toBeNull();
     cleanup();
     await shell('#/match/ABC123');
     expect(screen.queryByTestId('maintenance-page')).toBeNull();
-    expect(screen.queryByTestId('maintenance-banner')).toBeNull();
+    expect(screen.queryByText(/running matches play to the end/)).toBeNull();
   });
 
   it('shows the lobby when maintenance is off', async () => {

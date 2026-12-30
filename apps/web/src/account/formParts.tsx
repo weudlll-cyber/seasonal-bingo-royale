@@ -6,7 +6,7 @@
  * Responsibility: `AccountField` — label, input, optional hint; `useAccountSubmit` — a form's submit
  *                 through the kit's `useAction` (one call at a time, busy while it runs), the
  *                 refusal as a sentence in the game's words (./accountText), the lobby (or the
- *                 caller's `onDone`) when it worked; `FormError`; `ACCOUNT_FORM`, the classes of an
+ *                 caller's `onDone`) when it worked; `ACCOUNT_FORM`, the classes of an
  *                 account form.
  * Depends on:     react, @seasonal/kit/react, ../shell/refusal, ../shell/router, ../shell/session,
  *                 ./accountText
@@ -84,18 +84,4 @@ export function useAccountSubmit<T = void>(
     }
   };
   return { error: problem ?? error, busy, submit };
-}
-
-export function FormError({
-  text,
-  testId,
-}: {
-  readonly text: string | null;
-  readonly testId: string;
-}) {
-  return text === null ? null : (
-    <p className="lobby-error" role="alert" data-testid={testId}>
-      {text}
-    </p>
-  );
 }

@@ -13,12 +13,13 @@
  *                 round carries the kit's TEST badge, and the list of test rounds with their
  *                 delete is ./AdminTestRounds (K139). The server checks every permission and
  *                 writes the audit log.
- * Depends on:     react, ../components/TestMark, ../game/labels, ../host/AbortMatch,
+ * Depends on:     @seasonal/kit/react, react, ../components/TestMark, ../game/labels, ../host/AbortMatch,
  *                 ../shell/http, ../types, ./AdminNav, ./AdminSwitches, ./AdminTestRounds,
  *                 ./failure, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (Overview), §9 piece 1
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { TestMark } from '../components/TestMark.js';
@@ -184,7 +185,7 @@ function MaintenancePanel({ value }: { readonly value: Maintenance }): ReactElem
           />
         </label>
       )}
-      {error === null ? null : <p className="lobby-error">{error}</p>}
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button
         type="button"
         className={state.on ? 'sk-btn' : 'sk-btn sk-btn--danger'}

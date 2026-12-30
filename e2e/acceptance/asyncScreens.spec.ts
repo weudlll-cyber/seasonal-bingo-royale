@@ -51,7 +51,7 @@ async function jump(host: Page, code: string, label: '1 hour' | '1 day', done?: 
   await host.goto(`/#/host/${code}`);
   await host.reload();
   await host.getByRole('button', { name: `Jump ahead ${label}` }).click();
-  const finished = done ?? host.getByTestId('jump-note').filter({ hasText: `Jumped ${label}` });
+  const finished = done ?? host.getByRole('status').filter({ hasText: `Jumped ${label}` });
   await expect(finished).toBeVisible({ timeout: 60_000 });
 }
 

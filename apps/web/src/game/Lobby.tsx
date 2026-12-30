@@ -20,14 +20,14 @@
  *                 (owner decision of 2026-11-28) the heading and its sentence share a line and a
  *                 card's first row holds the title, LIVE and the buttons; LIVE then stands for
  *                 the "Running" chip.
- * Depends on:     react, @sbr/contracts (types), ../account/WebsiteSignIn,
+ * Depends on:     @seasonal/kit/react, react, @sbr/contracts (types), ../account/WebsiteSignIn,
  *                 ../shell/http, ../shell/router, ../shell/session, @seasonal/kit/react (useDockView),
  *                 ./useLiveMatch (types), ./labels, ./LobbyScroll, ./MyMatches, ./Registration, ./game.css
  * Used by:        ../shell/AppShell, ../host/YourMatches
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/01-game-design.md §3a, §5, §6, §13 (D39)
  */
 import type { MyMatch } from '@sbr/contracts';
-import { useDockView } from '@seasonal/kit/react';
+import { ActionMessage, useDockView } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { useSignInToPlay } from '../account/WebsiteSignIn.js';
@@ -114,7 +114,9 @@ export function Lobby(): ReactElement {
   return (
     <div className={`sbr-stack lobby${wide ? ' lobby--wide' : ''}`}>
       <LobbyHead />
-      {(joinError ?? error) !== null ? <p className="lobby-error">{joinError ?? error}</p> : null}
+      {(joinError ?? error) === null ? null : (
+        <ActionMessage tone="error">{joinError ?? error}</ActionMessage>
+      )}
       <LobbyScroll boxed={wide}>
         <MyMatches matches={mine} wide={wide} />
         {matches === null ? <p className="sbr-muted">Loading…</p> : null}

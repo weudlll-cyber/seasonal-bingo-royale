@@ -11,12 +11,12 @@
  *                 pace and landing of a live match (../useDrawTicker, ../drawControl, 2026-12-08)
  *                 through ../components/Playback, remounted for every run so no
  *                 per-run state carries over (fresh-state rule).
- * Depends on:     react, @seasonal/kit/react, ../api, ../components/*, ../drawControl, ../game/liveTypes (types),
+ * Depends on:     @seasonal/kit/react, react, @seasonal/kit/react, ../api, ../components/*, ../drawControl, ../game/liveTypes (types),
  *                 ../game/labels, ../playback, ../types, ../useDrawTicker, ./quicktest.css
  * Used by:        ../App
  * Spec:           docs/spec/15-implementation-plan.md WP-08; docs/spec/01-game-design.md §3, §5, §13
  */
-import { useAction } from '@seasonal/kit/react';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 import { useMemo, useState, type ReactElement } from 'react';
 
 import { startQuickTest, type StartQuickTestInput } from '../api.js';
@@ -52,7 +52,7 @@ export function Simulation(): ReactElement {
           <div hidden={!formOpen}>
             <StartForm onStart={run} busy={busy} />
           </div>
-          {error !== null ? <p className="lobby-error">Error: {error}</p> : null}
+          {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
           {ran !== null ? <RunLine ran={ran} formOpen={formOpen} onToggle={setFormOpen} /> : null}
           {/* One draw control at a time: the form's while it is open, else the live one. */}
           {formOpen || result === null || view === null ? null : (

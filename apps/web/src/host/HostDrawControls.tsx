@@ -11,12 +11,13 @@
  *                 (seconds live, minutes in an asynchronous match) change at any time over the
  *                 socket (draw.setMode); the server clamps it; values below the shortest
  *                 interval or outside a minute to a day are not sent, a message says why (D12).
- * Depends on:     react, ../components/DrawModeSwitch, ../game/labels, ../game/socket,
+ * Depends on:     @seasonal/kit/react, react, ../components/DrawModeSwitch, ../game/labels, ../game/socket,
  *                 ../game/useLiveMatch (types), ../playback (types), ../types,
  *                 ../shell/session, ./asyncTiming (minutesProblem), ./TimingFields
  * Used by:        ./HostConsole
  * Spec:           docs/spec/01-game-design.md §5 (D8, D12, D13), §7 (D21); docs/spec/06-realtime-architecture.md §4.1
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { DrawModeSwitch } from '../components/DrawModeSwitch.js';
@@ -99,7 +100,7 @@ export function HostDrawControls({
         shortestMs={live.view.drawIntervalRangeMs.min}
         onAnswer={setNote}
       />
-      {note !== null ? <p className="lobby-error">{note}</p> : null}
+      {note === null ? null : <ActionMessage tone="error">{note}</ActionMessage>}
     </section>
   );
 }

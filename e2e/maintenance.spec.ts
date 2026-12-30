@@ -75,7 +75,7 @@ test('maintenance: the page, the host banner, and a running match that plays on'
     await expect(host.getByTestId('maintenance-reason')).toHaveText(REASON);
     if (shots) await captureLook(host, SHOTS_DIR, 'maintenance-page');
     await host.goto(`/#/host/${code}`);
-    await expect(host.getByTestId('maintenance-banner')).toContainText(REASON);
+    await expect(host.getByText(REASON)).toBeVisible();
     if (shots) await captureLook(host, SHOTS_DIR, 'maintenance-banner');
     // The running match goes on: the host still draws.
     await drawNext(host);
@@ -126,7 +126,7 @@ test('maintenance holds an automatic start until it is turned off (D22)', async 
     // A fresh load asks at once (an open page would within 30 s).
     await host.goto(`/#/host/${code}`);
     await host.reload();
-    await expect(host.getByTestId('maintenance-banner')).toContainText(REASON);
+    await expect(host.getByText(REASON)).toBeVisible();
     // Past the start time (and one check of the held start, every 5 s) it still waits.
     await expect
       .poll(() => Date.now(), { timeout: 90_000, intervals: [1_000] })

@@ -148,7 +148,7 @@ describe('the Presets page after a save', () => {
     await settle();
     fireEvent.click(screen.getByTestId('preset-status'));
     await settle();
-    expect(screen.getByRole('status').textContent).toBe(
+    expect(screen.getByRole('alert').textContent).toBe(
       'Publish another preset of this kind first — one must stay published.',
     );
   });

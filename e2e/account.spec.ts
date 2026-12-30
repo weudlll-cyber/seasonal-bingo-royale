@@ -109,7 +109,7 @@ test('register, sign out, sign in, join a match, sign out', async ({ browser }, 
 test('a wrong password and an unknown e-mail get the same plain answer', async ({ page }) => {
   await page.goto('/#/');
   await signInWithForm(page, `nobody${Date.now().toString(36)}@example.com`, 'not the password');
-  await expect(page.getByTestId('sign-in-error')).toHaveText('Wrong e-mail or password.');
+  await expect(page.getByRole('alert')).toHaveText('Wrong e-mail or password.');
 });
 
 test('too many tries for one account get the rate-limit message', async ({ page }, info) => {
@@ -121,9 +121,9 @@ test('too many tries for one account get the rate-limit message', async ({ page 
     await page.getByTestId('sign-in-email').fill(email);
     await page.getByTestId('sign-in-password').fill('not the password');
     await page.getByTestId('sign-in-submit').click();
-    await expect(page.getByTestId('sign-in-error')).toBeVisible();
+    await expect(page.getByRole('alert')).toBeVisible();
   }
-  await expect(page.getByTestId('sign-in-error')).toHaveText(
+  await expect(page.getByRole('alert')).toHaveText(
     'Too many tries. Please wait a few minutes and try again.',
   );
 });
