@@ -26,6 +26,8 @@ Plan: https://claude.ai/artifact/RqiEhKs4HYp6MNzcaz4gNt. Bingo adopts only relea
 
 Open:
 
+- PR #150 (the v0.68.0 pin, head 2584dc4) is not merged: 21 of the 58 NEW findings of the played match are on the game
+  screen (BACKLOG, findings of the fit and the played match); the owner decides. #153 and #154 wait for #150.
 - the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one).
 - kit finding KF-28 (a one-device-pixel line from the box's foot shadow under the held own row, final result as player at
   1280x630@1.5): decided 2026-12-29, fixed in the kit's v0.69.0, not before the tag; Bingo works nothing around it.

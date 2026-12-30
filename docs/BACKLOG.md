@@ -42,6 +42,29 @@ that closes them; their history is in git.
   around it.
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
+- Played match 52636262492 on PR #150 (kit v0.68.0, head 2584dc4), owner check of 2026-12-30: 58 findings count as NEW
+  against the copy of 2026-12-28 07:05. Their pictures (each opened at full size) and a list with selector, screen, size,
+  mode and game-screen column are in `C:\Users\weudl\sbr-review\played-0.68.0-new\` (outside the repository). 37 are on
+  another page (26 result, 11 pause); 21 are on the game screen (the arena during play, phases qualification, elimination,
+  final): the standings list's scrollbar at 24 and 32 px text (6) and a standings link 24 px high in the viewer's own row or
+  a watcher's row (15, 1024x600 to 1366x768). The merge of #150 waits for the owner's word because of them. They are not
+  from the re-pin: the kit's diff from the previous pin d1d590c to the tag is docs only (DELIVERY.md, TAGS.md). The link
+  rows are kit probe `denseEnough` (kit `src/testing/probeTargets.ts:34-49`): a 24 px dense-list link passes only 4 px
+  clear of every control seen at the same time, and the held own row stands flush against the row it hides (the pictures);
+  the old copy has the same finding (2 in phase final at 1280x630 as player), so the count moves with the draw. Not
+  isolated: the standings scrollbar at 24 and 32 px (Standings.tsx:87-93, the kit's ScrollBox).
+- The result list's selector changed from `div.sk-scroll-box.final-list` to `div.sk-result-places.sk-scroll-box` (23 NEW
+  rows, 24 old ones; the host at 1920x1080 is gone): the game's own commit 83cb6b2 (2026-12-28 11:38, after the copy
+  was taken) made FinalPlacement the kit's `ResultFrame` (kit `src/react/ResultFrame.tsx:131`). Not a kit rename.
+- Sweep run 52653966593 (fd7a950) failed once, re-run 52658093232 passed: "standalone-interlude-player 1920x950 32px
+  light: small control [standing-dev-host] a "dev-host" {row 15} 125x39" (`e2e/acceptance/fitAudit.spec.ts:493`). Same rule as
+  above (kit `probeTargets.ts` `denseEnough`, the dev-host row held in the interlude's list `InterludeCards.tsx:78,99`).
+  Not proven: the run kept no picture of it and it did not recur.
+- Browsers run 52665109656 (d4895c0) failed once on webkit-mobile, re-run 52669008198 passed: `e2e/hostNav.spec.ts:130`, the
+  arena was not there within the default 5 s after the same window signed in as player-1 and went to the match; the trace
+  shows the arena 5.3 s after the navigation (third `/state` fetch 5.2 s after the first two), and the same spec waits 20 s
+  after the same step at lines 55, 60 and 72. The line now waits 20 s too. Why the first view took 5 s on mobile WebKit
+  (the socket's upgrade ran 10.8 s) is not found in the trace.
 
 ### Findings of the audit of 2026-12-23 (open ones)
 
