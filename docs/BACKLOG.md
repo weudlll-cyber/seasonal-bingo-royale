@@ -342,7 +342,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
   (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
-- stale-comment (11 open): 01-20, 02-07, 02-15, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12,
+- stale-comment (10 open): 01-20, 02-07, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12,
   16-15.
   Fixed on `chore/night-1230` (part 4, e2e headers): 12-18 (the Depends-on and Used-by lines of the named acceptance files list the real imports; no `node:*`).
   Fixed on `chore/night-1230` (part 4, test kit): 15-04 (fakes.ts names `runUntil`; recovery.test.ts has no `randomUUID` spy (nothing calls it) and no `afterEach`; its comment says where the fixed id comes from; the second scheduler loop `runToFailure` stays: it must stop at the first failure, which `runUntil` does not do).
@@ -356,7 +356,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   header says the repository root; no kit version in testRoundsPreview; the "Host a match" in startMatch.spec is the
   lobby link's own text, kept); 15-12 (the four contracts-defaults headers are present tense and list their users);
   16-07 (the header of decide.ts says what the file holds; `roundInPlay` is the one "a round is being played" test of four
-  handlers); in part: 02-15 (the route header says `SBR_DEV`; the second clamp stays: not reached); 13-11 (all four: the
+  handlers); 02-15 (the route header says `SBR_DEV`; the runner trusts the route's 1 to 4 for `ownerCards`, no second clamp; the route's own limits 199, 60 000 and 3 600 000 stay literals: not reached); in part: 13-11 (all four: the
   full-length comment points to docs/concepts/fit-audit.md, the worker comment names TIMING, preview.config says both specs, ownPorts lists its users); 12-13
   (the header says the field of ./combos; the shadowed parameter, the empty expect and the repeated cut check are spec
   logic, left for CI-proven work).
@@ -374,7 +374,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   Left: 01-20 (the finding drops two allowed origins (a configuration change), not only the comment); 12-13 (the shadowed
   parameter, the empty expect and the repeated cut check are spec logic of the played match, CI only); 14-04 and 14-12 (ops:
   `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (many headers across the server; each
-  list would be rewritten by hand: medium); 02-15 (the second clamp in dev/quicktest.ts: not reached); 16-15 (renaming
+  list would be rewritten by hand: medium); 16-15 (renaming
   `QuickTestResult` touches the contracts, the web and the tests: medium, not reached).
   Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
   waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
