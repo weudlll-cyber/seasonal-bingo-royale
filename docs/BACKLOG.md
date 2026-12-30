@@ -385,8 +385,11 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   lines (K8 own-row-pinned cover in it); layout, not touched); 10-12 (not reached: medium; the `matchMedia` stub is written
   in 13 web test files; not taken in this pass); 16-21 (not reached: not taken in this pass (casts and seed searches in two
   domain tests)).
-- two-mechanisms (16 open): 01-06, 02-32, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18, 09-15,
-  09-24, 10-04, 10-07, 12-06, 15-08, 15-13, 16-09.
+- two-mechanisms (14 open): 01-06, 02-32, 03-10, 05-03, 05-05, 07-12, 08-10, 08-18, 09-15,
+  09-24, 10-04, 10-07, 12-06, 15-08.
+  Fixed on `chore/night-1230` (part 4): 16-09 (`shortestDrawIntervalMs` asks `drawAnimationMs(2 * afterLanding)` for the
+  landing instead of solving the rule of `drawTiming.ts` a second time; `ruleset.test.ts` stays). Closed: 15-13 (no longer
+  true: `LEAGUE_DEFAULTS` is built from `LEADERBOARD_DEFAULTS`, `league.test.ts` locks the converter to it).
   Fixed on `chore/owner-rows-1226` (commit 144c36d): 01-11 (`sbr admin reset-2fa` calls `resetSecondStep` with no actor and
   the request id `cli`: the admin page's transaction, session end and audit entry; `resetTwoFactor` is gone; the integration
   test runs the CLI and reads the audit entry).
@@ -409,12 +412,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   (dev matches would become test rounds, which testers and the admin Test rounds panel see); 03-02 (taps would learn of a
   revoked session a few seconds later).
   Left: 03-10 (needs a migration (not reached)); 08-10 (CSS and layout); 10-04 (CSS and layout); 12-06 (a layout acceptance
-  spec; waits for the kit's sweep); 07-12 (not reached: needs a browser check of the ball's animation); 15-13 (no longer
-  true as stated: `LEAGUE_DEFAULTS` is built from `LEADERBOARD_DEFAULTS` and `league.test.ts` locks
-  `leagueConfigOf(LEAGUE_DEFAULTS)` to it, so a changed default reaches both paths; deriving `DEFAULT_LEAGUE_RULES` through
-  the converter would change nothing); 16-09 (checked: moving `shortestDrawIntervalMs` into `drawTiming.ts` would not remove
-  the second encoding of the rule (it moves `REALTIME_DRAW_INTERVAL_MS` and five importers); `ruleset.test.ts` keeps both in
-  step); 15-08 (checked: a medium change (the domain would get the prize order through the ruleset it is handed);
+  spec; waits for the kit's sweep); 07-12 (not reached: needs a browser check of the ball's animation); 15-08 (checked: a medium change (the domain would get the prize order through the ruleset it is handed);
   `prizeOrder.test.ts` keeps the two lists equal; not reached); 02-32 (not reached: medium; the summary set is SQL, covered
   by integration tests only (CI), no local run); 09-15 (not reached: medium; merges two hooks that decide when a ball
   animates, needs a browser check); 09-24 (not reached: medium; the Test-a-match page would build its body from the start
