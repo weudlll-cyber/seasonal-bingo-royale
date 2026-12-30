@@ -41,7 +41,7 @@ Website mode has no `super_admin` (D41); the **Technical** section is shown ther
 The most important page, built for someone who starts a match once a week. Three steps on one page, top to bottom, with the start button always visible:
 
 1. **Game type** — three large tiles: _Royale_ (stages and cuts down to a final), _Classic with seasons_, _Classic_. One line under each says what it is.
-2. **Preset** — the cards the Admin published for that game type, e.g. "Evening royale · about 45 min · up to 100 players", "Quick royale · about 20 min". Each card shows the estimated length, the size range and one line of what is special. The first is preselected; with one preset the step is shown as a single line.
+2. **Preset** — the cards the Admin published for that game type, e.g. "Evening royale · up to 100 players". Each card shows the size range and one line of what is special (no estimated length: §8 (x)). The first is preselected; with one preset the step is shown as a single line.
 3. **This match** — only what changes from match to match, each inside the limits the preset allows:
    - title (prefilled "Royale — Fri 21 Nov");
    - start: _now_, _at a time_, or _when full_;
@@ -50,7 +50,7 @@ The most important page, built for someone who starts a match once a week. Three
    - "Show on the Seasonal Entertainment website" (website mode only, D50);
    - "More" (closed): between rounds (wait or host starts the round), missed numbers (marked after a delay, or not), counts for the league.
 
-Then **Open the lobby**. The page shows a one-line summary above the button ("Royale · Evening · up to 100 players · starts at 20:00 · about 45 min"). Everything else (points, seasons, cuts, jackpot) comes from the preset and is not shown to the Organizer.
+Then **Open the lobby**. The page shows a one-line summary above the button ("Royale · Evening · up to 100 players · starts at 20:00"). Everything else (points, seasons, cuts, jackpot) comes from the preset and is not shown to the Organizer.
 
 What changes from today's host form (`apps/web/src/host/CreateMatch.tsx`): draw interval in seconds and the prize checkboxes move into the preset; the Organizer chooses speed in words. "Fill with bots" and the fast test rules stay development only, as today (§8 (o)).
 
@@ -88,7 +88,7 @@ Values the inventory marks **server only** (ports, database, secrets, domain, re
 - Reuse `sbr.settings_documents` and `sbr.settings_versions` (`0001_initial.sql:25-38`): each section's values are one document; every save writes a new version with `created_by`, `created_at` and an optional `comment`, and moves `current_version`. Nothing is overwritten.
 - Presets become versioned documents the same way (a new document kind `preset:<id>`, or one table `presets` with versions, decided when building). A match keeps its own frozen copy of the rules it was opened with (`matches.ruleset`, `0003_matches.sql:19-22`), so an old match always replays with its own rules.
 - **Undo** = a new version whose content is an older version's (never a delete), with the comment "Undo of version N". It changes the setting for matches created afterwards only (§8 (k)). The History page lists changes newest first with old → new per value.
-- Every change also goes into an audit log (who, when, what, from where); the table does not exist yet (WP-19).
+- Every change also goes into the audit log, the table `audit_log` (migration `0020_admin_overview.sql`): who, when, what, never an IP address (§8 (v); docs/PRIVACY-DATA.md).
 - The settings documents of 11 §4 (`security`, `rate_limits`, `branding`, …) are reused where they fit; the concept's sections map onto them in admin-values.md's "setting key" column.
 
 ## 7. Where this differs from docs/spec/11 and 15
