@@ -9,20 +9,20 @@
  *                 `<origin>/api/public/season`, read through the kit's `guardedFetch`, allowed
  *                 for the website's host only; at most once a minute). An http address (the
  *                 local preview) has no feed reader: the kit's reader reads over https only.
- * Depends on:     @seasonal/kit/server, ../config/env (types), ./testersOnlyState
+ * Depends on:     @seasonal/kit/server, ../config/env (websiteMode, types), ./testersOnlyState
  * Used by:        ../http/app
  * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
 import { guardedFetch, seasonFeedReader, testersOnlyWatcher } from '@seasonal/kit/server';
 
-import type { Env } from '../config/env.js';
+import { websiteMode, type Env } from '../config/env.js';
 import { testersOnlyState, type TestersOnlyState } from './testersOnlyState.js';
 
 // The game's slug on the website (its card in the season feed).
 const SLUG = 'bingo';
 
 export function testersOnlyOf(env: Env): TestersOnlyState | null {
-  if (env.SBR_AUTH_MODE !== 'website') return null;
+  if (!websiteMode(env)) return null;
   const origin = new URL(env.SBR_PUBLIC_URL ?? '');
   if (origin.protocol !== 'https:') return testersOnlyState();
   const reader = seasonFeedReader({

@@ -14,7 +14,7 @@
  *                 sends refused visitors to SBR_WEBSITE_LOGIN_PATH.
  * Depends on:     fastify, @seasonal/kit/server, ../../auth/websiteAccounts, ./auth,
  *                 ../sessionStart, @seasonal/kit/server (SessionCookie, SessionEnds, types), ../../auth/sessions,
- *                 ../../auth/rateLimit, ../../config/env (types), ../../db/pool (types)
+ *                 ../../auth/rateLimit, ../../config/env (websiteMode, types), ../../db/pool (types)
  * Used by:        ../app
  * Spec:           docs/spec/07-integration-architecture.md §2.3; docs/spec/03-security-architecture.md §2.2;
  *                 docs/spec/05-api-design.md §2.1
@@ -33,7 +33,7 @@ import { openRouteLimit } from '../../auth/rateLimit.js';
 import type { SessionCookie, SessionEnds } from '@seasonal/kit/server';
 import { findSession, WEBSITE_SESSION_DAYS } from '../../auth/sessions.js';
 import { websiteAccount } from '../../auth/websiteAccounts.js';
-import type { Env } from '../../config/env.js';
+import { websiteMode, type Env } from '../../config/env.js';
 import type { DbPool } from '../../db/pool.js';
 import { openSession } from '../sessionStart.js';
 import { sessionLengthsOf, type LiveTechnical } from '../../config/technical.js';
@@ -93,7 +93,7 @@ function registerLoginHop(app: FastifyInstance, env: Env): void {
 }
 
 export function registerWebsiteSignIn(app: FastifyInstance, deps: WebsiteSignInDeps): void {
-  if (deps.env.SBR_AUTH_MODE !== 'website') return;
+  if (!websiteMode(deps.env)) return;
   // checkWebsiteMode (../../config/env) makes sure the public address and the secret are set.
   // The whole steps list or none: an invalid list is logged once (below).
   const check = websiteSignInCheck({

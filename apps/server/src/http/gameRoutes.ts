@@ -25,7 +25,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Presets } from '../admin/presets.js';
 import type { SessionEnds } from '@seasonal/kit/server';
 import type { SettingsStore } from '../admin/settings.js';
-import type { Env } from '../config/env.js';
+import { websiteMode, type Env } from '../config/env.js';
 import type { Switches } from '../config/features.js';
 import { recoveryKeyFrom } from '../config/seedKey.js';
 import { technicalDefaults, type LiveTechnical } from '../config/technical.js';
@@ -102,7 +102,7 @@ export function registerGameRoutes(fastify: FastifyInstance, deps: GameRouteDeps
     maintenance: deps.maintenance,
     live: deps.live,
     views: deps.views,
-    website: deps.env.SBR_AUTH_MODE === 'website',
+    website: websiteMode(deps.env),
     // A new match plays a published preset (§8 (b); the Organizer's choice, §3).
     presets: deps.presets,
     screens,
@@ -150,7 +150,7 @@ function registerAdminArea(fastify: FastifyInstance, deps: GameRouteDeps): void 
     pool: deps.pool,
     settings: deps.settings,
     presets: deps.presets,
-    website: deps.env.SBR_AUTH_MODE === 'website',
+    website: websiteMode(deps.env),
     defaults: {
       features: {
         guests: deps.env.SBR_FEATURE_GUESTS,
@@ -167,13 +167,13 @@ function registerAdminArea(fastify: FastifyInstance, deps: GameRouteDeps): void 
   registerAdminTechnical(fastify, {
     pool: deps.pool,
     settings: deps.settings,
-    website: deps.env.SBR_AUTH_MODE === 'website',
+    website: websiteMode(deps.env),
     defaults: technicalDefaults(deps.env),
     technical: deps.technical,
     // The step-up's code: the TOTP secret's seal and the recovery codes' key (K20).
     keys: { seal: deps.seedKey, recovery: recoveryKeyFrom(deps.env) },
   });
   // Players and accounts: standalone only; the website decides accounts and roles (D41, D46).
-  if (deps.env.SBR_AUTH_MODE === 'local')
+  if (!websiteMode(deps.env))
     registerAdminAccounts(fastify, { pool: deps.pool, sessionEnds: deps.sessionEnds });
 }

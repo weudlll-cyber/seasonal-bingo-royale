@@ -47,7 +47,7 @@ import type { AccountFeed } from '../website/accountFeed.js';
 import type { Mailer } from '../auth/mailer.js';
 import { registerSessions, SESSION_COOKIE } from '../auth/sessionPlugin.js';
 import { matchRandomness } from '../config/devSeed.js';
-import { allowedOrigins, type Env } from '../config/env.js';
+import { allowedOrigins, websiteMode, type Env } from '../config/env.js';
 import { liveSwitches, type Switches } from '../config/features.js';
 import { liveTechnical, sessionLengthsOf, type LiveTechnical } from '../config/technical.js';
 import { maintenanceFlag } from '../config/maintenance.js';
@@ -114,7 +114,7 @@ const runtimeOptions = (
   onAppend: metrics.taps.appended,
   league: () => ({
     config: leagueConfigOf(leagueSettingsOf(live.settings.get('leaderboard'))),
-    needsVerifiedEmail: env.SBR_AUTH_MODE === 'website' || live.switches().emailVerification,
+    needsVerifiedEmail: websiteMode(env) || live.switches().emailVerification,
   }),
 });
 
@@ -160,7 +160,7 @@ const cookieOf = (env: Env) =>
 
 const headersOf = (env: Env) => ({
   devPage: env.SBR_WEB_DIR === undefined,
-  mode: env.SBR_AUTH_MODE === 'website' ? ('website' as const) : ('standalone' as const),
+  mode: websiteMode(env) ? ('website' as const) : ('standalone' as const),
   // Served over https (the public address says so): insecure requests are upgraded.
   secure: env.SBR_PUBLIC_URL?.startsWith('https:') === true,
 });

@@ -163,6 +163,10 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
+// Whether the game runs behind the website's login (SBR_AUTH_MODE=website) and not on its own.
+export const websiteMode = (env: Pick<Env, 'SBR_AUTH_MODE'>): boolean =>
+  env.SBR_AUTH_MODE === 'website';
+
 const DEV_ORIGINS = [
   'http://localhost:5390',
   'http://127.0.0.1:5390',
@@ -217,7 +221,7 @@ function checkPublicUrl(env: Env): Env {
 // Website mode needs the public address (its origin is the identity issuer), the proxy
 // whose headers it believes and the secret that proxy sends (07 §2.3).
 function checkWebsiteMode(env: Env): Env {
-  if (env.SBR_AUTH_MODE !== 'website') return env;
+  if (!websiteMode(env)) return env;
   if (
     env.SBR_PUBLIC_URL === undefined ||
     env.SBR_TRUSTED_PROXIES.length === 0 ||

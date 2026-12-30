@@ -11,7 +11,7 @@
  * Used by:        apps/server/package.json "dev" script
  * Spec:           docs/spec/02-software-architecture.md §3, docs/spec/08-devops-architecture.md §4
  */
-import { loadEnv } from './config/env.js';
+import { loadEnv, websiteMode } from './config/env.js';
 import { migrate, unappliedMigrations } from './db/migrator.js';
 import { createPool, type DbPool } from './db/pool.js';
 import { buildApp } from './http/app.js';
@@ -31,7 +31,7 @@ async function main(): Promise<void> {
   const stopRetention = startRetention(pool);
   // Website mode: the account-changes feed every 2 minutes; idle without the sync token.
   const stopFeed = app.feed?.start(env.SBR_WEBSITE_FEED_INTERVAL_MS) ?? (() => undefined);
-  if (env.SBR_AUTH_MODE === 'website' && app.feed === null) {
+  if (websiteMode(env) && app.feed === null) {
     app.fastify.log.warn('no SBR_WEBSITE_SYNC_TOKEN: the website account-changes feed stays idle');
   }
   const shutdown = async (): Promise<void> => {
