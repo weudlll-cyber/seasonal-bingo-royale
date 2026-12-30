@@ -120,7 +120,7 @@ describe('OwnerStatusPanel', () => {
     );
     expect(seasons.textContent).not.toContain('–');
     // Each season stays whole, the line may wrap between them: the separators sit outside
-    // the unbreakable items (fit audit F9).
+    // the unbreakable items.
     expect([...seasons.querySelectorAll('.season-item')].map((i) => i.textContent)).toEqual([
       'Spring ✓',
       'Summer ✓',

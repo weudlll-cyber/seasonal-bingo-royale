@@ -11,7 +11,7 @@
  *                 there instead, and it opens the navigation and the account. Chromium saves
  *                 admin-fix-topbar-<width>-light|dark.
  * Depends on:     @playwright/test, ./realGame, ./screens
- * Spec:           docs/concepts/fit-audit.md (O1); owner's fault list of 2026-11-21 (a)
+ * Spec:           docs/spec/01-game-design.md §13 (the top bar); owner's fault list of 2026-11-21 (a)
  */
 import { expect, test, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';

@@ -5,7 +5,7 @@
  *
  * Responsibility: the layout of ./HostLobby (the rest of the console's look is ./host.css).
  * Used by:        ./HostLobby
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §10
+ * Spec:           docs/spec/01-game-design.md §13
  */
 
 /* The console while the match is open (./HostLobby): one column; on the kit's desktop view

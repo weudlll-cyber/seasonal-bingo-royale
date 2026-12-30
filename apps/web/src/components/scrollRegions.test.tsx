@@ -7,7 +7,7 @@
  * Responsibility: the website sweep's axe rule `scrollable-region-focusable` (WCAG 2.1.1) found
  *                 the drawn numbers (results screens, interludes) and the standings list
  *                 (interlude, console round) scrolling inside the arena without a way for a
- *                 keyboard to reach them (docs/concepts/fit-audit.md §7). The drawn numbers
+ *                 keyboard to reach them (docs/concepts/arena-look.md "The scroll rule of 2026-12-10"). The drawn numbers
  *                 are a named region and a tab stop; the standings stay a list (a region role
  *                 would take its items out of it) with a name and a tab stop; under the docked
  *                 chat the status panel scrolls too (the same). The patterns panel never scrolls
@@ -16,7 +16,7 @@
  *                 scrolls where ../test/scrollingBoxes says so.
  * Depends on:     @testing-library/react, ./DrawTicker, ./Standings, ./PatternsPanel, ./PlayerPills, ./Playback (PrizeList),
  *                 ./OwnerStatusPanel, ../playback, ../test/quickTestFixture, ../test/scrollingBoxes
- * Spec:           docs/concepts/fit-audit.md §7; WCAG 2.1.1
+ * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"; WCAG 2.1.1
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

@@ -17,8 +17,7 @@
  * Depends on:     react, @seasonal/kit/react (useFitScale), ../components/*, ../game/*, ../playback (types), ../shell/sharedCall,
  *                 ./AbortMatch, ./HostDrawControls, ./HostPatterns, ./StartNextRound
  * Used by:        ./HostConsole
- * Spec:           docs/spec/05-api-design.md §3; docs/spec/01-game-design.md §13;
- *                 docs/concepts/fit-audit.md §12
+ * Spec:           docs/spec/05-api-design.md §3; docs/spec/01-game-design.md §13
  */
 import { useFitScale } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';

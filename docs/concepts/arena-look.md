@@ -228,6 +228,19 @@ and 1279x663) and at 1024x600, 1280x720, 1366x768 and 1920x950 (docs/HOW-TO-CHEC
 
 Two lists beyond the ranked ones scroll in their own box, in the kit's scroll box: the lobby's list of matches (`LobbyScroll.tsx`) and the waiting room's list of players (`.waiting-players`); both are declared in `e2e/acceptance/noScroll.ts` (`RANKED_LISTS`); on a phone the page scrolls as before.
 
+## What the owner accepted in the sweep (decisions of 2026-11-30)
+
+The sweep (docs/HOW-TO-CHECK.md "The sweep") lets these stand; each is declared where the sweep reads it
+(`e2e/acceptance/kitSweep.ts`) or is the kit's:
+
+- The own card's cells are 44 px on a phone; at 320x568 the page may scroll for the card's last row.
+- In website mode on a phone the play area may scroll because of the chat strip, which stays as it is.
+- "Draw next" stays as it is at a 32 px root font.
+- The development badge may lie over the test page's text (a development build only; declared in `kitSweep.ts`).
+- Under the header's open menu and the chat bar the page counts as covered (the kit's `css/header.css`,
+  `css/dock.css`; `menuOverPage` in `kitSweep.ts`); one result line under the chat dock at 641x844 and 32 px is the
+  kit's.
+
 ## Where a part stops shrinking or growing
 
 Kit HANDBOOK "Where a part stops shrinking or growing": every rule that lets a part shrink or grow states where it stops, big enough to read as itself or not shown. `u` is one root-font step times the fit (`wideBase.css`). Read from the CSS; the values are not measured. Fixed sizes do not shrink or grow and are not listed.

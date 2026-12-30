@@ -9,7 +9,7 @@
  *                 the system with that reason. Chromium saves the review
  *                 shots admin-1-overview-<desktop|phone>-<light|dark>. The match ends aborted.
  * Depends on:     @playwright/test, ./realGame, ./screens, ./menu
- * Spec:           docs/concepts/admin-area.md §4, §9 piece 1; docs/concepts/fit-audit.md §6
+ * Spec:           docs/concepts/admin-area.md §4, §9 piece 1
  */
 import { expect, test } from '@playwright/test';
 import { captureLook } from '@seasonal/kit/testing';

@@ -11,7 +11,7 @@
  *                 ellipsis, and a podium name never breaks inside its step (the podium turns into
  *                 rows).
  * Depends on:     @seasonal/kit/testing (reads the source files)
- * Spec:           docs/concepts/fit-audit.md §3 (F1–F7), §5 items 1, 2 and 6
+ * Spec:           docs/spec/01-game-design.md §13 (the type scale)
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -110,7 +110,7 @@ describe('minimum text size', () => {
     expect(name).toContain('white-space: nowrap;');
     expect(podium).not.toContain('overflow-wrap: anywhere');
     // Rows on the kit's phone view, the one switch of the layout (K155 of 2026-12-08; it was a
-    // container width of the game's own, fit audit §6).
+    // container width of the game's own).
     const rows = /\n:root\[data-sk-view='phone'\] \.podium \{([^}]*)\}/.exec(podium)?.[1] ?? '';
     expect(rows).toContain('grid-template-columns: minmax(0, 1fr);');
     expect(podium).not.toContain('@container');

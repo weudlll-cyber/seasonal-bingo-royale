@@ -11,7 +11,7 @@
  *                 cards, standings rows and result places are whole.
  * Depends on:     @playwright/test, ../devStack
  * Used by:        ./kitSweep
- * Spec:           docs/concepts/fit-audit.md §13
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"
  */
 import { appendFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';

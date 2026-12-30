@@ -92,7 +92,7 @@
 /* The name gets the row's free width first: it never shrinks below its own width. When
    name, seasons and points do not fit one line (a phone, a large font), the seasons and
    points move to a second line, at the right, on a phone together (.rank-figures below);
-   only a name longer than the whole line wraps (fit audit F7). */
+   only a name longer than the whole line wraps. */
 .rank-name {
   flex: 1 0 auto;
   max-width: calc(100% - 2.5rem);

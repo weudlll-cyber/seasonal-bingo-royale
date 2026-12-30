@@ -11,7 +11,7 @@
  *                 Nothing while there is no line yet. Display only.
  * Depends on:     react, ../playback (types), ./RecentEvents (the rounds), @seasonal/kit/react (ScrollBox, useScrollTabStop)
  * Used by:        ../game/WideArena, ../host/WideConsole
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
+ * Spec:           docs/spec/01-game-design.md §13
  */
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';

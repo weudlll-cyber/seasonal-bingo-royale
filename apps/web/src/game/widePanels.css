@@ -10,7 +10,7 @@
  *                 (../components/MatchLogLink). Kit tokens only; the sizes follow the screen's
  *                 unit (./wideBase.css; the log's sheet over the screen does not).
  * Used by:        ./wide.css (@import)
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
+ * Spec:           docs/spec/01-game-design.md §13
  */
 
 .match-head {

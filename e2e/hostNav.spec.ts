@@ -222,7 +222,7 @@ function openMenuFacts(): { chipCut: boolean; linksIn: boolean; wider: boolean }
   };
 }
 
-// The phone menu (fit audit O1, O2): the bar is one row, the links and the account open from
+// The phone menu: the bar is one row, the links and the account open from
 // one button, by keyboard too. 360 and 390 px, and 360 px at a 150 % font.
 test('on a phone the bar is one row and the menu holds links and account', async ({ browser }) => {
   for (const [width, font] of [

@@ -13,7 +13,7 @@
  *                 of every context when it fails, so a hang shows where it stood.
  * Depends on:     @playwright/test, ../realGame, ../devStack, ../websiteStack, ./hardestData,
  *                 ./kitSweep, ./screenPlay, ./screens, ./websiteSweep
- * Spec:           docs/concepts/fit-audit.md; docs/spec/01-game-design.md §13
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"; docs/spec/01-game-design.md §13
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

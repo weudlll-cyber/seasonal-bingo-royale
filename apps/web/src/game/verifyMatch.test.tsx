@@ -67,7 +67,7 @@ describe('Verify this match (01 §9)', () => {
     expect(screen.getAllByTestId('verify-round').map((r) => r.textContent)).toEqual([
       '1matches3 · matches4 · matches',
     ]);
-    // On a narrow window the table scrolls inside its own box (fit audit F10); the kit makes it
+    // On a narrow window the table scrolls inside its own box; the kit makes it
     // a named tab stop only while it scrolls, so a test DOM without layout has none.
     const box = screen.getByTestId('verify-rounds').parentElement;
     expect(box?.className).toBe('verify-rounds-box');

@@ -6,7 +6,7 @@
  * Responsibility: the shapes only; the measuring is ./fitProbe.
  * Depends on:     nothing
  * Used by:        ./fitProbe
- * Spec:           docs/concepts/fit-audit.md
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"
  */
 export interface TextHit {
   readonly sel: string;

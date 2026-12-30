@@ -10,7 +10,7 @@
  *                 added once.
  * Depends on:     @playwright/test
  * Used by:        ./fitAudit.spec, ./compareScreens.spec
- * Spec:           docs/concepts/fit-audit.md §11
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"
  */
 import { expect, type Page } from '@playwright/test';
 
