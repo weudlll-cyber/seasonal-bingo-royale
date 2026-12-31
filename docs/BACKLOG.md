@@ -123,7 +123,10 @@ rounds' "Delete", "Yes, delete" and "Keep" are unchanged).
   `data-testid`; `capture` resamples the brand emblem differently by take order (live first: 1555 px differ, wide window only). The tag's
   K332 (images decoded before the picture) does not close it: on kit 527299a the arena's bench proof (`e2e/benchProof.spec.ts`, bench
   taken first) fails at 1279x663@1.5 with the same 1555 px in the emblem's box (max channel difference 33), twice in two runs; the
-  other window and the final result at both windows are byte-identical. The spec stays as it is (it is run by hand with `SBR_BENCH=1`, not in CI);
+  other window and the final result at both windows are byte-identical. Measured on 2027-01-01 (case a): the emblem's box
+  (32, 14.86, 46.59 x 41.48 css px), natural size (420 x 374), drawn size (69.89 x 62.23 device px), scale and frame box are equal in
+  both arenas, no transform anywhere; only the resampled pixels differ, so it is the kit's capture (`testing/captureStill.js:28-39`
+  waits for `decode()`, not for the raster at device scale). Nothing in Bingo's mount differs. The spec stays as it is (it is run by hand with `SBR_BENCH=1`, not in CI);
   pictures in `sbr-review\kit-0.69.0-blocks\bench-tag` and `bench-tag-2`.
 - Kit finding 2 (a game's wording in `LoadState` and `useAction`; planned for kit v0.70.0): until then the kit's "Loading…" stands
   where Bingo said "Loading the Overview…", "Loading the match…", "Checking the match…", "Loading the board…" and "Loading the
