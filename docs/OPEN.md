@@ -5,7 +5,7 @@ Full list: [BACKLOG.md](BACKLOG.md) part one. Decisions: [DECISIONS.md](DECISION
 
 ## State
 
-- **Master:** CI on it green (the hash is in git, not here). Kit pinned to the v0.69.0 tag, commit `527299aec0d5478b49829977a4a3214e8d7ad678` (the peeled tag) (package.json, the five workflow lines and `ops/kit`). On master:
+- **Master:** CI on it green (the hash is in git, not here). Kit v0.69.0 adopted (PR #157, merge commit a618abe, 2026-12-31), pinned to the tag's commit `527299aec0d5478b49829977a4a3214e8d7ad678` (package.json, the five workflow lines and `ops/kit`); the security updates of #158 (74a53ef) are in. On master:
   the game's own admin area, the real game (accounts, live and asynchronous matches, host console, leaderboards, profiles), the
   install and the `sbr` CLI.
 - **VPS:** v1.2.0 (since 2026-12-05). The server changes only when the owner runs his update; he tests master.

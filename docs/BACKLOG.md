@@ -101,6 +101,10 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   2026-12-30 (which holds all of #153), PR #154, merge commit 23a0b34. The branches `chore/kit-0.68.0`, `chore/night-1229`
   and `chore/night-1230` are deleted on origin. The "Fixed on `chore/night-…`" paragraphs below name the branch each
   change was made on; all of them are in master.
+- On master since 2026-12-31 (owner decisions of 2026-12-31): kit v0.69.0 adopted, PR #157, merge commit a618abe (pinned to
+  the tag's commit 527299a); the security updates (ws 8.23.4, minimatch 11.0.28, testcontainers 12.2.4), PR #158, merge commit
+  74a53ef (Dependabot alert #1 closed). The branches `fix/security-1231` and `chore/kit-0.69.0` are deleted on origin. The
+  "Fixed on `chore/kit-0.69.0`" paragraphs below name the branch each change was made on; all of them are in master.
 
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
 
