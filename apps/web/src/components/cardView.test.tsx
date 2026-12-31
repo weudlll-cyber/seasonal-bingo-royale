@@ -12,8 +12,8 @@
  *                 ../test/quickTestFixture, ../types
  * Spec:           docs/spec/01-game-design.md §4, §5, §13
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { CardGrid } from './CardGrid.js';
 import { DrawTicker } from './DrawTicker.js';
@@ -21,8 +21,6 @@ import { OwnerCard } from './OwnerCard.js';
 import { playbackAt } from '../playback.js';
 import { numberCard, royaleFixture } from '../test/quickTestFixture.js';
 import type { DomainEventLike } from '../types.js';
-
-afterEach(cleanup);
 
 describe('card view (D7)', () => {
   it('shows B I N G O above the five columns, before the first cell', () => {

@@ -15,18 +15,13 @@
  * Depends on:     @testing-library/react, ../test/matchFixture, ./StartMatch, ./startForm
  * Spec:           docs/concepts/admin-area.md §3, §8 (g), (h), §9 piece 4; 01 §7.6 (D16, D21)
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SessionProvider } from '../shell/session.js';
 import { serveWithLimits, show, START_PRESETS } from '../test/matchFixture.js';
 import { startBody, initialValues } from './startForm.js';
 import { StartMatch } from './StartMatch.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const input = (id: string) => screen.getByTestId<HTMLInputElement>(id);
 

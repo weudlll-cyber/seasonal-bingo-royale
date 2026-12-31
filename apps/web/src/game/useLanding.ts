@@ -22,7 +22,7 @@
  *                 render for a timer folded thousands of events again, 2026-12-07).
  * Depends on:     react, @sbr/contracts, ../playback, ../shell/session, ../types (type), ../useReducedMotion,
  *                 ./liveTypes (type), ./useDrawArrival
- * Used by:        ./MatchScreen, ../host/HostConsole
+ * Used by:        ./MatchBody, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import { landingMs } from '@sbr/contracts';
@@ -30,7 +30,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { playbackAt, type PlaybackView } from '../playback.js';
 import { useClockOffset } from '../shell/session.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import { useReducedMotion } from '../useReducedMotion.js';
 import type { MatchSummary } from './liveTypes.js';
 import { useDrawArrival } from './useDrawArrival.js';
@@ -89,11 +89,11 @@ export interface Landed {
   readonly ball: BallFeed;
 }
 
-const NO_EVENTS: QuickTestResult['events'] = [];
+const NO_EVENTS: MatchView['events'] = [];
 
 // The newest draw in the log (index -1: none yet), and whether its round still runs (nothing
 // ended it yet).
-function newestDraw(events: QuickTestResult['events']): {
+function newestDraw(events: MatchView['events']): {
   readonly index: number;
   readonly item: number;
   readonly open: boolean;
@@ -117,7 +117,7 @@ const landingFor = (match: LandingMatch | undefined): number =>
 // `receivedAt`: when the update reached the page (performance.now()), else the render's time;
 // `landsAt`: when its draw lands on the server's clock, when the update said so.
 export function useLanding(
-  result: QuickTestResult | undefined,
+  result: MatchView | undefined,
   match: LandingMatch | undefined,
   receivedAt?: number,
   landsAt?: number,
@@ -168,7 +168,7 @@ function useKnownDraw(loaded: boolean, target: number): boolean {
 // The same for a live screen's state (null while it loads).
 export function useLiveLanding(
   live: {
-    readonly view: QuickTestResult;
+    readonly view: MatchView;
     readonly match: LandingMatch;
     readonly receivedAt?: number;
     readonly landsAt?: number;

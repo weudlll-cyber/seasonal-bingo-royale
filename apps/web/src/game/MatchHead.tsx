@@ -12,7 +12,7 @@
  * Depends on:     react, ../playback (types), ../shell/session (useServerCountdown), ./labels,
  *                 ./useLiveMatch (types)
  * Used by:        ./WideArena, ../host/WideConsole
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
+ * Spec:           docs/spec/01-game-design.md §13
  */
 import type { ReactElement, ReactNode } from 'react';
 

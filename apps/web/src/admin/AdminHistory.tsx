@@ -9,10 +9,11 @@
  *                 server to undo it as a new version (admin-area §6, §8 (k)) and reloads the
  *                 list. The server checks every permission and refuses an undo with nothing
  *                 left to undo, which the page says.
- * Depends on:     react, ../shell/http, ./failure, ./AdminNav, ./changeText, ./admin.css
+ * Depends on:     @seasonal/kit/react, react, ../shell/http, ./failure, ./AdminNav, ./changeText, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (History), §6, §8 (k), §9 piece 2
  */
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
@@ -66,8 +67,10 @@ export function AdminHistory(): ReactElement {
     <div className="admin-page sbr-stack" data-testid="admin-history">
       <h1>History</h1>
       <AdminNav current="history" />
-      {error === null ? null : <p className="lobby-error">{error}</p>}
-      {pages !== null && entries.length === 0 ? <p className="sbr-muted">No change yet.</p> : null}
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
+      {pages !== null && entries.length === 0 ? (
+        <LoadState status="empty">No change yet.</LoadState>
+      ) : null}
       <ol className="admin-history">
         {entries.map((e) => (
           <HistoryItem key={e.id} entry={e} defaults={last?.defaults ?? {}} onUndo={undo} />

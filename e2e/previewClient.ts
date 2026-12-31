@@ -14,7 +14,7 @@
  */
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import type { QuickTestResult } from '@sbr/contracts';
+import type { MatchView } from '@sbr/contracts';
 
 import { GAME_PATH, PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
 
@@ -72,7 +72,7 @@ export async function must(path: string, data: unknown): Promise<string> {
 
 export interface State {
   readonly me: string;
-  readonly view: QuickTestResult;
+  readonly view: MatchView;
 }
 
 export async function stateOf(code: string): Promise<State> {

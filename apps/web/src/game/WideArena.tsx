@@ -19,8 +19,8 @@
  *                 ../shell/sharedCall, ./ArenaCards, ./AwaySummary, ./EndActions, ./HostLink,
  *                 ./Interlude, ./MatchHead, ./fitSignature, ./Registration (whenText), ./ResultCard, ./WideBall, ./labels,
  *                 ./useLanding (type), ./useLiveMatch (types), ./wide.css
- * Used by:        ./MatchScreen
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
+ * Used by:        ./MatchBody
+ * Spec:           docs/spec/01-game-design.md §13
  */
 import { useFitScale } from '@seasonal/kit/react';
 import type { CSSProperties, ReactElement } from 'react';

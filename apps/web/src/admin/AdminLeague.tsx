@@ -9,16 +9,17 @@
  *                 and applies to matches whose points are awarded afterwards; below, the
  *                 corrections (./LeagueCorrections). The server checks every value and
  *                 permission; the page shows what it answered or why it refused.
- * Depends on:     react, ../shell/http, ./failure, ./AdminNav, ./LeagueCorrections,
+ * Depends on:     react, @seasonal/kit/react, ../shell/http, ./failure, ./AdminNav, ./LeagueCorrections,
  *                 ./PresetEditor (Draft), ./SettingsValues, ./ValueField (types), ./useAdminLoad,
  *                 ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (League), §6, §9 piece 5
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useCallback, useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
-import { failure } from './failure.js';
+import { answered, refused, type Note } from './failure.js';
 import { AdminNav } from './AdminNav.js';
 import { LeagueCorrections, type CorrectionView } from './LeagueCorrections.js';
 import type { Draft } from './PresetEditor.js';
@@ -33,27 +34,27 @@ interface LeagueView {
 }
 
 export function AdminLeague(): ReactElement {
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<Note | null>(null);
   const failed = useCallback((e: unknown) => {
-    setMessage(failure(e));
+    setMessage(refused(e));
   }, []);
   const { data: view, version, reload } = useAdminLoad<LeagueView>('/admin/league', failed);
   const save = (values: Draft, comment: string): void => {
     setMessage(null);
     api('/admin/league', { method: 'POST', body: { values: Object.fromEntries(values), comment } })
       .then(() => {
-        setMessage('Saved. It applies to matches that finish from now on.');
+        setMessage(answered('Saved. It applies to matches that finish from now on.'));
         reload();
       })
       .catch((e: unknown) => {
-        setMessage(failure(e));
+        setMessage(refused(e));
       });
   };
   return (
     <div className="admin-page sbr-stack" data-testid="admin-league">
       <h1>League</h1>
       <AdminNav current="league" />
-      {message === null ? null : <p role="status">{message}</p>}
+      {message === null ? null : <ActionMessage tone={message.tone}>{message.text}</ActionMessage>}
       {view === null ? null : (
         <>
           <SettingsValues

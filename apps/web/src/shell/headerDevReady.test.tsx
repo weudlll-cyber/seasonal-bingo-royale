@@ -11,8 +11,8 @@
  * Depends on:     @testing-library/react, ./AppShell, ./session, ./DevTools (held back), ../test/browserStubs
  * Spec:           docs/spec/01-game-design.md §13
  */
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { stubMatchMedia } from '../test/browserStubs.js';
 import { AppShell } from './AppShell.js';
@@ -34,11 +34,6 @@ const devTools = vi.hoisted(() => {
 vi.mock('./DevTools.js', async (original) => {
   await devTools.held;
   return original();
-});
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
 });
 
 describe("the development header's account row", () => {

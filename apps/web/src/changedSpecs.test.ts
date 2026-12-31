@@ -19,7 +19,7 @@ describe("a pull request's browser specs", () => {
   it('are none for documents, unit tests and server operations', () => {
     expect(
       specsFor([
-        'docs/MORNING.md',
+        'docs/HOW-TO-CHECK.md',
         'apps/web/src/shell/shell.test.tsx',
         'ops/lib/backup.sh',
         'e2e/sweep.config.ts',

@@ -9,7 +9,7 @@
  *                 back link with a 44 px tap area, the solid "Sign in") are the kit's (K40, K41,
  *                 K43, K96).
  * Used by:        ./Header
- * Spec:           docs/concepts/fit-audit.md §5 item 7 (O1, O2); owner decisions of 2026-11-20
+ * Spec:           docs/spec/01-game-design.md §13 (the top bar); owner decisions of 2026-11-20
  *                 and 2026-11-21 ("the top bar never takes two rows"), 2026-11-25/26 (one look)
  */
 

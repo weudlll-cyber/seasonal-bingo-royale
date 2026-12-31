@@ -13,7 +13,7 @@
  *                 the page. Hidden while there is no line yet (01 §13).
  * Depends on:     react, ../playback, ../shell/session (useScreens), ../useReducedMotion,
  *                 ./matchSide.css
- * Used by:        ../game/MatchScreen, ./Playback; LogRounds also by ./MatchLogLink
+ * Used by:        ../game/MatchBody, ./Playback; LogRounds also by ./MatchLogLink
  * Spec:           docs/spec/01-game-design.md §13
  */
 import type { ReactElement } from 'react';

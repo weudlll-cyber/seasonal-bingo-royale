@@ -25,7 +25,7 @@ import {
   toMatchRuleset,
   withinDrawRange,
 } from '@sbr/application';
-import type { QuickTestResult, Ruleset } from '@sbr/contracts';
+import type { MatchView, Ruleset } from '@sbr/contracts';
 import {
   SEED_BYTES,
   simulateMatch,
@@ -55,7 +55,7 @@ interface QuickTestInput {
 const OWNER_PREFIX = 'owner-';
 const BOT_PREFIX = 'bot-';
 
-export function runQuickTest(input: QuickTestInput): QuickTestResult {
+export function runQuickTest(input: QuickTestInput): MatchView {
   const seed = seedFromText(input.seedText);
   const ruleset = defaultRulesetFor(input.gameType);
   const missedNumbers = chosenMissedNumbers(input.missedNumbers, ruleset.marking.speedWindowMs);
@@ -107,7 +107,7 @@ interface BuildArgs {
   readonly ownerCount: number;
 }
 
-function buildResult(args: BuildArgs): QuickTestResult {
+function buildResult(args: BuildArgs): MatchView {
   const { input, ruleset, events, state, ownerCount } = args;
   // Internal simulation id (p000, …) → display id (owner-01, bot-02, …).
   const idMap = new Map(

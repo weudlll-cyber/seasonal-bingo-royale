@@ -12,7 +12,7 @@
  *                 call each other by name, nothing from outside this file), `probe` calls it.
  * Depends on:     @playwright/test, ./heldRow
  * Used by:        ./fitAudit.spec, ../playerFit.spec (the round screens in CI)
- * Spec:           docs/concepts/fit-audit.md; docs/spec/01-game-design.md §13
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"; docs/spec/01-game-design.md §13
  */
 import type { Page } from '@playwright/test';
 import { outsideHeld } from './heldRow.js';

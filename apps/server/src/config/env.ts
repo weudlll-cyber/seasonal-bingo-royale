@@ -167,12 +167,7 @@ export type Env = z.infer<typeof envSchema>;
 export const websiteMode = (env: Pick<Env, 'SBR_AUTH_MODE'>): boolean =>
   env.SBR_AUTH_MODE === 'website';
 
-const DEV_ORIGINS = [
-  'http://localhost:5390',
-  'http://127.0.0.1:5390',
-  'http://localhost:5391',
-  'http://127.0.0.1:5391',
-];
+const DEV_ORIGINS = ['http://localhost:5390', 'http://127.0.0.1:5390'];
 
 // The origins allowed to open the WebSocket: the list given, else the public URL's, else
 // the local development clients.

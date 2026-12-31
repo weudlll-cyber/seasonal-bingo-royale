@@ -25,12 +25,6 @@ import { MaintenanceContext, type MaintenanceState } from '../shell/useMaintenan
 import { botLimits, createTestMatch, INITIAL_TEST_MATCH, testMatchBody } from './testMatchSetup.js';
 import { TestMatchSection } from './TestMatch.js';
 
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -215,7 +209,7 @@ describe('section A while it sets the match up', () => {
     await settle();
     expect(window.location.hash).not.toBe('#/match/TEST01');
     expect(screen.getByTestId('test-match-code').textContent).toBe('TEST01');
-    expect(screen.getByTestId('test-match-error').textContent).toContain('Could not set up');
+    expect(screen.getByRole('alert').textContent).toContain('Could not set up');
   });
 });
 

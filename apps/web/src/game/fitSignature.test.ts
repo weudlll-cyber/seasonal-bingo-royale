@@ -4,7 +4,7 @@
  * @brief  The fit signature follows the landed view and only what can change the layout.
  *
  * Depends on:     vitest, ./fitSignature
- * Spec:           docs/concepts/fit-audit.md §12
+ * Spec:           docs/spec/01-game-design.md §13
  */
 import { describe, expect, it } from 'vitest';
 

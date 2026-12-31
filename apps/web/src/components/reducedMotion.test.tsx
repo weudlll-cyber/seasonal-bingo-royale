@@ -11,8 +11,8 @@
  *                 ../playback, ../test/quickTestFixture, ../motion.css, ../motion.css?raw
  * Spec:           docs/spec/01-game-design.md §13
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CutScreen } from './CutScreen.js';
 import { DrawTicker } from './DrawTicker.js';
@@ -21,11 +21,6 @@ import { Playback } from './Playback.js';
 import motionCss from '../motion.css?raw';
 import { playbackAt } from '../playback.js';
 import { numberCard, royaleFixture } from '../test/quickTestFixture.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 function preferReducedMotion(reduce: boolean): void {
   vi.stubGlobal(

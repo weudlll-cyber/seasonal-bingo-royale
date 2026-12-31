@@ -16,7 +16,7 @@
 import type { ReactElement } from 'react';
 
 import { PlacementRule } from '../components/FinalPlacement.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import { EndActions } from './EndActions.js';
 
 export function ResultSide({
@@ -24,7 +24,7 @@ export function ResultSide({
   host,
   code,
 }: {
-  readonly gameType: QuickTestResult['gameType'];
+  readonly gameType: MatchView['gameType'];
   readonly host: boolean;
   readonly code: string;
 }): ReactElement {

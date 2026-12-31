@@ -29,7 +29,7 @@
  *                 @seasonal/kit/testing, ../devStack, ../menu, ./fitProbe, ./scrollScan,
  *                 ./sweepHints
  * Used by:        ./fitAudit.spec (the log's start and end too), ./websiteSweep
- * Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
+ * Spec:           docs/spec/12-testing-strategy.md §4; docs/HOW-TO-CHECK.md "The sweep"
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -142,7 +142,7 @@ const BADGE_OVER_TEXT = ['test-page', 'choose-play'].map((part) => ({
 const badgeOnTestPage = (screen: string, o: { a: string; b: string }): boolean =>
   screen.endsWith('-quicktest') && `${o.a} ${o.b}`.includes('[data-testid="dev-badge"]');
 
-// The header's open menu is a panel over the page (owner-accepted, fit-audit.md §14: under the
+// The header's open menu is a panel over the page (owner-accepted, docs/concepts/arena-look.md "What the owner accepted in the sweep": under the
 // open menu the page counts as covered; kit css/header.css): on that screen no text of the page
 // below counts as covered by it. Anything else on the screen is still judged.
 const menuOverPage = (screen: string): boolean => screen.endsWith('-header-menu');

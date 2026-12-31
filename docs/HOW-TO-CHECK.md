@@ -66,6 +66,15 @@ Scenarios: `royale`, `royale-watched`, `royale-timed`, `classic-timed`, `classic
 once. `pnpm play` (10 to 20 minutes) writes `index.html`, `summary.md`, `compare.md` (NEW / GONE / STAYED) to the pictures folder;
 a NEW finding fails the run. What it proves: docs/concepts/played-match.md.
 
+## The screen bench
+
+    SBR_BENCH=1 SBR_BENCH_OUT=<folder> pnpm exec playwright test -c e2e/playwright.config.ts benchProof --project chromium
+
+Plays a match, reads the arena (after three draws) and the final result from the live page as the played match's recorder does,
+and draws each again from the recording on the bench page (`apps/web/bench.html`, dev server only), in 1279x663@1.5 and
+412x915@2.625. The two pictures of a screen must be the same bytes. About 12 minutes; the test server on 3901 and 5392; the
+folder gets `<screen>/live-*.png`, `bench-*.png`, `result.json`, `take.json`. What it records: docs/concepts/played-match.md.
+
 ## Review pictures and compare
 
     pnpm review-pictures --kit <kit folder or .tgz> --screens <names|all> --windows <a,b,c> --out <folder> --port <port>
@@ -81,6 +90,17 @@ clone, never in the checkout the owner works in; ports other than 4491 and 3903;
     gh workflow run sweep.yml --ref <branch>
     gh workflow run sweep.yml --ref <branch> -f checks=probe,floors,axe -f screens=<names>
     SBR_SWEEP_SCREENS=<names> SBR_SWEEP_SIZES=<WxH,…> SBR_SWEEP_FONTS=16 SBR_SWEEP_CHECKS=probe,floors,axe pnpm sweep --reporter=dot > reports/logs/sweep.log 2>&1
+
+What it looks at: every screen of the audit (`e2e/acceptance/fitAudit.spec.ts`, an acceptance spec: it needs
+`SBR_ACCEPTANCE=1`; `pnpm sweep` sets it) with the kit's `sweep`, at the kit's default walk (1920x950, 1280x720, 1024x600,
+390x844, 320x568 at a root font of 16 and 32 px in light; 1280x720 and 390x844 at 16 px in dark) and Bingo's edges: 1278x629
+(the owner's window) and the kit's switch points 899x600, 1280x759 and 1599x950. Findings of Bingo's own: text under 14 px,
+covered text, and on a screen meant to fit a page or game area that scrolls. Floors: the standings' first 3 rows whole on the
+desktop sizes, the spectator's four cards whole at 1280x720 and 1278x629, the docked result's first 3 places and the own row.
+On GitHub the workflow runs in three parts side by side (`SK_SWEEP_SHARD`); the job `summary` merges them. Findings go to
+`reports/logs/<SBR_FIT_TAG>-kit-sweep.log`. `SBR_SCAN=1` (`e2e/acceptance/scrollScan.ts`) lists every box whose content is
+higher than itself by more than 1 px at 1278x629, 1280x720 and 1024x600. What the owner accepted:
+docs/concepts/arena-look.md "What the owner accepted in the sweep".
 
 At a pixel ratio of 1.5 add `SBR_SWEEP_DPR=1.5 SBR_SWEEP_SIZES=1280x630,1279x663 SBR_FIT_TAG=dpr`. A size or spacing fix re-checks
 `probe,floors,axe`; a colour fix `contrast` only. Fixed data: `e2e/acceptance/hardestData.ts`.

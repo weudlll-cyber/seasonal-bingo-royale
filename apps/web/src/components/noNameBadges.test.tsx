@@ -15,7 +15,7 @@
  */
 import type { Step } from '@sbr/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { MatchScreen } from '../game/MatchScreen.js';
 import { LeaderboardPage } from '../league/LeaderboardPage.js';
@@ -24,17 +24,6 @@ import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { RankRow } from './RankRow.js';
 import { StepsByName } from './StepBadges.js';
-
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const STEPS: readonly Step[] = [
   {

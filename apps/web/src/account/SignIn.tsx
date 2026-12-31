@@ -5,15 +5,16 @@
  *
  * Responsibility: the sign-in form (e-mail, password), the server's refusal in plain words
  *                 (./accountText), then the lobby. A link leads to Register.
- * Depends on:     react, ../shell/session, ../shell/router, ./formParts, ./account.css
+ * Depends on:     @seasonal/kit/react, react, ../shell/session, ../shell/router, ./formParts, ./account.css
  * Used by:        ./WebsiteSignIn
  * Spec:           docs/spec/05-api-design.md §2.1; docs/spec/03-security-architecture.md §2.1
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
-import { ACCOUNT_FORM, AccountField, FormError, useAccountSubmit } from './formParts.js';
+import { ACCOUNT_FORM, AccountField, useAccountSubmit } from './formParts.js';
 import './account.css';
 
 export function SignIn(): ReactElement {
@@ -40,7 +41,7 @@ export function SignIn(): ReactElement {
         testId="sign-in-password"
         onChange={setPassword}
       />
-      <FormError text={error} testId="sign-in-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button
         type="submit"
         className="sk-btn sk-btn--primary"

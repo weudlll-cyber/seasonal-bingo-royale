@@ -20,11 +20,11 @@ import { abortLine, CUT_NOTE, cutLine, roundEndLine } from './game/labels.js';
 import type { CutOutcome, PlaybackView } from './playbackTypes.js';
 import { applyScoring, pushBanner, update, type FoldState } from './playbackScoring.js';
 import { standingsOrder } from './standingsOrder.js';
-import type { Card, DomainEventLike, OwnerStatus, QuickTestResult } from './types.js';
+import type { Card, DomainEventLike, OwnerStatus, MatchView } from './types.js';
 
 export type { Banner, CutView, PlaybackView, PlayerView } from './playbackTypes.js';
 
-export function playbackAt(result: QuickTestResult, step: number): PlaybackView {
+export function playbackAt(result: MatchView, step: number): PlaybackView {
   const consumed = Math.min(step, result.events.length);
   const state = foldEvents(result, consumed);
   const players = [...state.players.values()];
@@ -59,7 +59,7 @@ function statusAt(list: readonly OwnerStatus[] | undefined, step: number): Owner
   return current;
 }
 
-function foldEvents(result: QuickTestResult, step: number): FoldState {
+function foldEvents(result: MatchView, step: number): FoldState {
   const state: FoldState = {
     stageIndex: 0,
     roundIndex: 0,

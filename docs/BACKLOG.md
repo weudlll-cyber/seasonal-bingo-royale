@@ -41,11 +41,10 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   name's K177 ellipsis (screen website-results-divider-player, 1920x950 32 px): the kit's `clippedFits` does not accept an
   ellipsis at the root's edge; the owner decides: kit change or a wrapped name. The "More below" sign, the pinned own row
   and the fade of the older findings are gone with kit v0.68.0 (the own row sticks in the list's box).
-- Open kit finding KF-28, seen on kit v0.68.0 round 5 (pictures of 2026-12-29): a one-device-pixel dark line
-  from the list box's foot shadow (`css/scroll-box.css`, the box's `::after`) under the held own row's plate, in the final
-  result as player at 1280x630@1.5 (the box's bottom edge is at a fractional device pixel; it was there in round 4 too).
-  Owner decision of 2026-12-29: it is fixed in the kit's next version (v0.69.0), not before the tag. Bingo works nothing
-  around it.
+- Kit finding KF-28 (seen on kit v0.68.0 round 5: a one-device-pixel dark line from the list box's foot shadow under the
+  held own row's plate, final result as player at 1280x630@1.5) is closed in the kit v0.69.0 (K304: `clip-path: inset(0)`
+  on the box's `::after`). Bingo took it with the re-pin and worked nothing around it; the final result is re-taken in the
+  played match on the branch of the re-pin (ADOPT-v0.69.0 "A list's foot shadow stays inside its box").
 - NEW findings of a played match are the owner's to decide, each time anew; findings taken while rows move are shown to the
   owner, never dropped by a rule (2026-12-14).
 - Played match 52636262492 on PR #150 (kit v0.68.0, head 2584dc4), owner check of 2026-12-30: 58 findings count as NEW
@@ -89,9 +88,8 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   clipping ancestors, nothing drawn over it is taken away), so the two boxes overlap and the 4 px rule fails; the covered
   row is not judged itself (`partlySeen`, `probeTargets.ts:70-80`). The covered row's visible part is still a live target:
   at 1279x663 24 px, own row top 482.0, a hit-test gives the covered row 1.0 px above the edge and the own row 0.25 px
-  above it and below, a sliver of 3.7 px of the covered link is hit as the covered row. One kit finding is drafted, not
-  sent (`KIT-finding-draft.txt` beside the pictures; pictures p0-14 and p3-58). It goes to the kit through the main planner
-  (the held own row judged against the row it covers); Bingo changes nothing for it and works nothing around it.
+  above it and below, a sliver of 3.7 px of the covered link is hit as the covered row. The kit closed it in v0.69.0 (K318, the probe's reach: a neighbour row's box loses the part the held plate
+  covers); the drafted finding was never sent and Bingo worked nothing around it.
 - The 3 standings scrollbars that are NEW against master (of the six looked at above) are not reproduced; the nightly
   master run shows whether they recur (owner decision of 2026-12-30).
 - Open, for the next round (owner decision of 2026-12-30): the pause screen at 1024x600 as player: the left column is too long,
@@ -103,6 +101,38 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   2026-12-30 (which holds all of #153), PR #154, merge commit 23a0b34. The branches `chore/kit-0.68.0`, `chore/night-1229`
   and `chore/night-1230` are deleted on origin. The "Fixed on `chore/night-…`" paragraphs below name the branch each
   change was made on; all of them are in master.
+
+### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
+
+The owner accepted the look of the base blocks on 2026-12-31 (red error lines with "Try again", the question in the test-round
+confirm, the kit's "Loading...", the kit banner). A block swap never changes a visible word: Bingo's button words stay (the test
+rounds' "Delete", "Yes, delete" and "Keep" are unchanged).
+
+- The kit banner has no gap to the line under it (host error page, picture pair `host-maintenance-banner` in
+  `sbr-review\kit-0.69.0-blocks`). Cosmetic, not on the game screen; fixed with the next rework.
+- The lobby shows "not reachable" and "Loading..." at once (`apps/web/src/game/Lobby.tsx:122`). It was there before; it is the
+  block 4 left-over.
+- `ops/.env.dev.example:11` still names 5391 in a comment. The command guard keeps Claude out of `.env` files, so it is
+  recorded and not changed.
+- Kit findings of the night, which go to the kit through the planner (Bingo works nothing around them): `Confirm` takes no
+  input (`Confirm.tsx:25-31`); `useAction` and `sentenceOf` cannot take Bingo's wording; the kit's messages and banner carry no
+  `data-testid`; `capture` resamples the brand emblem differently by take order (live first: 1555 px differ, wide window only). The tag's
+  K332 (images decoded before the picture) does not close it: on kit 527299a the arena's bench proof (`e2e/benchProof.spec.ts`, bench
+  taken first) fails at 1279x663@1.5 with the same 1555 px in the emblem's box (max channel difference 33), twice in two runs; the
+  other window and the final result at both windows are byte-identical. The spec stays as it is (it is run by hand with `SBR_BENCH=1`, not in CI);
+  pictures in `sbr-review\kit-0.69.0-blocks\bench-tag` and `bench-tag-2`.
+- Kit finding 2 (a game's wording in `LoadState` and `useAction`; planned for kit v0.70.0): until then the kit's "Loading…" stands
+  where Bingo said "Loading the Overview…", "Loading the match…", "Checking the match…", "Loading the board…" and "Loading the
+  profile…" (`AdminOverview.tsx:89`, `Lobby.tsx:122`, `MatchScreen.tsx:28`, `MatchBody.tsx:78`, `HostConsole.tsx:67`,
+  `VerifyMatch.tsx:57`, `LeaderboardPage.tsx:100`, `ProfilePage.tsx:57`), and the kit's own sentence stands where `Simulation.tsx`
+  said "Unknown error" (`Simulation.tsx:85`). The owner accepted both on 2026-12-31 until v0.70.0; the old sentences return then.
+- Kit v0.69.0 tag (commit `527299a`, 2026-12-31): the confirm's `keepLabel` (K333) is not needed: the only confirm that Bingo
+  has on the kit's block (`AdminTestRounds.tsx`) says "Keep", the kit's default word, as master did; the other own confirm
+  (`AccountPage.tsx`, "Keep my account") stays an own form because it takes a password, not for the word. `sk-gate` (K329, K330):
+  Bingo does not run it. `data-sk-fit-pending` (K331): nothing to change. Capture (K332): the bench proof ran again on the tag.
+- Places the base blocks do not cover yet: `testMatchSetup.ts:145-172` (block 1), the AccountPage `DeleteForm` password
+  (block 2), the host-too-few, start-maintenance and test-match-maintenance hints, `DemoMatchChoice.tsx:48` and
+  `OwnerCard.tsx:82` (block 3).
 
 ### Findings of the audit of 2026-12-23 (open ones)
 
@@ -305,39 +335,24 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   `RulesetSchema` is not strict, so a stored preset with the keys still parses and the keys drop on the next parse), and no
   value any screen shows).
   Left: 08-06 (CSS/layout, waits for the kit rebuild); 08-08 (CSS/layout, waits for the kit rebuild).
-- docs-stale (20 open): 04-11, 11-03, 11-04, 11-07, 11-08, 11-09, 11-13, 11-14, 11-16, 11-17, 11-18, 11-19, 11-20, 11-21,
-  11-22, 11-23, 11-25, 11-26, 12-17, 14-06.
-  Fixed on `chore/night-1226-docs`: 01-07 (CONTRIBUTING.md points to the kit's HANDBOOK and docs/HOW-TO-CHECK.md, says what
-  a pull request runs (changed specs in Chromium; three browsers nightly) and names the Node version as `.nvmrc` pins it);
-  01-08 (the README status paragraph is one line with links to TAGS, DECISIONS and OPEN; no dated list); 02-21 (in part:
-  `db/pool.ts` no longer names `./roles` (the file `appRole.ts` does not use the pool); the migrations stay as they are
-  (checksum rule); the note on TRUNCATE is not reached); 11-05 (in part: NIGHT-RUN.md uses `reports/logs/` and points to the
-  HANDBOOK instead of CLAUDE.md "Testing"; shrinking the page or dropping it is the owner's call); 11-06 (in part: OPEN.md
-  carries no master hash and no state date; the hold rule stays in OPEN.md, DECISIONS.md and BACKLOG.md until the owner says
-  where it lives); 11-15 (in part: the sentence about an admin area "with a later version" is gone from operator-guide.md;
-  the legacy upgrade paths and the version text stay (the owner's call)); 12-16 (in part: the pointers into CLAUDE.md in
-  spec 12, the D70 row and fitFixPlay.spec now name the kit's HANDBOOK; spec 10's two empty-shell folders (`apps/admin`,
-  `apps/embed-loader`) are gone from the tree (spec text changed: please read); the port statements and the `Test a match`
-  wording stay (owner)).
-  Left: 04-11 (needs the owner's word: which dev port is current (3900 in env.ts, 3903 in CLAUDE.md) is a configuration
-  question; no config changed); 14-06 (left: ops (`ops/install.sh`, `ops/pull-backups.sh`), listed in #146 for review);
-  11-03 (needs the owner's word: GO-LIVE.md is the release procedure; which dated notes go is his call); 11-04 (needs the
-  owner's word: deleting MORNING.md (a session log) removes a document); 11-07 (needs the owner's word: admin-area.md is the
-  owner's concept; which statement is right (estimated length, WP-19) is his decision); 11-08 (needs the owner's word:
-  moving prod-readiness.md to docs/archive/ or deleting it); 11-09 (needs the owner's word: arena-look.md is the owner's
-  look document; cutting 770 to 250 lines is his decision); 11-13 (needs the owner's word: archiving or deleting
-  fit-audit.md); 11-14 (needs the owner's word: admin-values.md holds the owner's decisions of 2026-11-20; dropping its
-  tables is his call); 11-16 (needs the owner's word: spec 01 contradicts itself on the draw interval, floors and widths;
-  the spec governs, so the owner says which number is right); 11-17 (needs the owner's word: spec 01 section 13 and
-  arena-look.md carry the same rules; which holds them is his call); 11-18 (needs the owner's word: spec 02 describes the
-  planned stack; reducing it to what is built is a spec change); 11-19 (needs the owner's word: spec 03 is the security
-  spec; its unbuilt sections and status table change only with his word); 11-20 (needs the owner's word: spec 04 (tables
-  that do not exist, DB roles) is a spec change); 11-21 (needs the owner's word: spec 05 (the API listed twice, unbuilt
-  endpoints) is a spec change); 11-22 (needs the owner's word: spec 06 (planned versus built realtime) is a spec change);
-  11-23 (needs the owner's word: spec 07 (admin rights, embedding) is a spec change); 11-25 (needs the owner's word: spec 08
-  (plans and the e-mail statement) is a spec change); 11-26 (needs the owner's word: spec 09 (install and layout) is a spec
-  change); 12-17 (needs the owner's word: a status column for specs 13 to 15 marks which threats and work packages still
-  apply).
+- docs-stale (1 open): 14-06. Fixed on `chore/night-1226-docs`: 01-07 (CONTRIBUTING.md points to the kit's
+  HANDBOOK and docs/HOW-TO-CHECK.md, says what a pull request runs (changed specs in Chromium; three browsers
+  nightly) and names the Node version as `.nvmrc` pins it); 01-08 (the README status paragraph is one line with links
+  to TAGS, DECISIONS and OPEN; no dated list); 02-21 (in part: `db/pool.ts` no longer names `./roles` (the file
+  `appRole.ts` does not use the pool); the migrations stay as they are (checksum rule); the note on TRUNCATE is not
+  reached); 11-05 (in part: NIGHT-RUN.md uses `reports/logs/` and points to the HANDBOOK instead of CLAUDE.md
+  "Testing"; shrinking the page or dropping it is the owner's call); 11-06 (in part: OPEN.md carries no master hash
+  and no state date; the hold rule stays in OPEN.md, DECISIONS.md and BACKLOG.md until the owner says where it
+  lives); 11-15 (in part: the sentence about an admin area "with a later version" is gone from operator-guide.md; the
+  legacy upgrade paths and the version text stay (the owner's call)); 12-16 (in part: the pointers into CLAUDE.md in
+  spec 12, the D70 row and fitFixPlay.spec now name the kit's HANDBOOK; spec 10's two empty-shell folders
+  (`apps/admin`, `apps/embed-loader`) are gone from the tree (spec text changed: please read); the port statements
+  and the `Test a match` wording stay (owner)).
+  Fixed on `chore/kit-0.69.0`: 11-04 (docs/MORNING.md deleted; no rule in force was in it); 11-08 (prod-readiness.md deleted; the HSTS and cookie rules are in spec 03 (table row HSTS, section 3 session lengths)); 11-03 (GO-LIVE.md: the dated notes (the 2026-12-01 move results, the 2026-12-07 and 2026-12-08 master notes, the reboot log) are removed; owner decisions stay; TAGS.md owns the release facts); 11-18 (spec 02: Built or Not built per section; the unbuilt stack and contexts are listed in section 10); 11-19 (spec 03: Built or Not built per section; roles, permissions, chat, uploads, JWT, SSRF and the status table now match the code); 11-20 (spec 04 lists the tables the migrations create; the planned ones are in section 7; one statement on the DB roles); 11-21 (spec 05 lists the API once, as built (admin routes, error codes, /me/export, /matches/:code/website); the planned routes are in section 6); 11-22 (spec 06 describes the socket as built (one namespace, the seven intents, the events and own frames, the limits); the plan is in section 9; the dead recovered-connection sentence is gone); 11-23 (spec 07: built and not built separated, admin mapping contradiction settled from the code, security_admin removed, the embedding, webhooks and public API sections are one not-built list); 11-25 (spec 08: the CI jobs that exist, the real ports, the real variables; staging, observability and the planned jobs are in section 9); 04-11 (no contradiction: 3900 is the pnpm dev server (env.ts:48, vite.config.ts:24, HOW-TO-CHECK.md:7), 3903 the preview's game (package.json:15, e2e/previewGame.mjs); spec 08 section 1.1 says so; no configuration changed); 11-26 (spec 09 describes the install and layout as built (app on 3000 in the container, no admin bundle, release images, create-super), the plans are in section 10); 12-17 (specs 13, 14 and 15 carry a status per threat, phase and work package (built, in part, not built)); 11-16 (spec 01 gives the draw interval as 5.5 s and the card floors as the kit's 14 px text and 44 px target floors (audit 11-16)); 11-17 (spec 01 §13 points to arena-look.md for the arena look instead of repeating it; §12a says what is built (no host_call_ref)); 11-07 (admin-area.md no longer says estimated length (§8 (x)) and says the audit log is stored; §7 and §9 stay, about 100 source headers and published migrations cite them); 11-09 (arena-look.md cut from 770 to about 270 lines, what is true today); 11-13 (fit-audit.md deleted; the sweep how-to is in HOW-TO-CHECK.md (The sweep), what the owner accepted in arena-look.md, the switch and floors in spec 01 section 13; about 40 file headers repointed).
+  Fixed on `chore/kit-0.69.0` (owner decision of 2026-12-31): 11-14 (the decisions of 2026-11-20 are in docs/DECISIONS.md, each as the
+  fact; the value tables of docs/concepts/admin-values.md are gone and the page points to DECISIONS.md and to the code files that own the
+  values; admin-area.md and four contracts file headers point there too).
+  Left: 14-06 (left: ops (`ops/install.sh`, `ops/pull-backups.sh`), listed in #146 for review).
 - duplicate-structure (19 open): 01-02, 01-16, 01-24, 03-05, 03-09, 05-04, 06-09, 07-08, 08-12, 09-14, 10-09, 10-15,
   11-10, 12-01, 13-08, 14-11, 15-05, 15-09, 16-02.
   Fixed on `chore/night-1226-copies`: 17-04 (`CutRule` is defined once (royale/cut.ts); the ruleset types use it and the
@@ -397,10 +412,11 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   Decided 2026-12-26, kept as it is (left the list): 02-23 (a socket-peer check instead of the X-Forwarded-For rule would change the documented rule
   of spec 05 and 09), 02-24 (audit first would write entries for changes that then fail), 13-15 (a random preview secret
   would break the stand-in started by hand, CONTRIBUTING.md "Look at website mode locally"). 15-14 (closed 2026-12-30: information only, the audit says "nothing needed"; the test scripts run in disposable privileged containers and the production scripts already pass the token in the environment) and 17-19 (closed 2026-12-30: the audit entry is empty, it names no finding) left the list.
-- special-cases (20 open): 01-04, 02-13, 02-17, 02-30, 03-12, 03-16, 03-19, 03-30, 07-07, 07-19,
+- special-cases (19 open): 01-04, 02-17, 02-30, 03-12, 03-16, 03-19, 03-30, 07-07, 07-19,
   09-12, 09-13, 10-14, 12-10, 13-12, 14-05, 14-07, 16-05, 16-08, 17-10.
   Fixed on `chore/night-1230` (part 4): 02-18 (one `websiteMode(env)` in config/env.ts for the nine places that compared
   `SBR_AUTH_MODE` with 'website' or 'local'; the two values of the setting and the `mode` field of the sign-in deps stay).
+  Fixed on `chore/kit-0.69.0`: 02-13 (`technical` is required in the session-opening, website sign-in, two-factor and dev sign-in deps; no fallback to `TECHNICAL_DEFAULTS` in `openSession`; the dev quick sign-in now opens sessions with the live Technical lengths, as every other sign-in does).
   Fixed on `chore/owner-rows-1226` (commit 3245b40): 05-06 (one `accountError` mapper for every account page, with the
   sentences for a wrong password or name when deleting and for a second-step code that did not match; one "too many tries"
   sentence ("a few minutes": the rules behind these pages release after 15 or 60 minutes); `deleteError` and the page's own
@@ -424,8 +440,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   Left: 01-04 (the command guard and `.claude/settings.json` are not to be touched tonight); 07-19 (CSS/layout, waits for
   the kit rebuild); 09-12 (CSS/layout, waits for the kit rebuild); 09-13 (CSS/layout, waits for the kit rebuild); 03-12
   (checked: the unknown-kind log (once per kind) is behaviour the operator sees; dropping `known()` removes it; not taken);
-  02-13 (checked 2026-12-30: the dev sign-in passes no `technical` and relies on the fallback to the defaults, so a required
-  `technical` would give dev sessions the live lengths: not equal; left); 02-17 (not reached: medium; the
+  02-17 (not reached: medium; the
   create path and the wire body (`testProfile`/`devTools`) change together); 03-19 (not reached: medium; `buildClientView`
   split, covered by integration tests); 10-14 (not reached: the development page's select and field are JSX (needs
   pictures)); 16-05 (not reached: medium; zod internals in presetFields, a zod upgrade question); 17-10 (in part, 2026-12-30: the
@@ -436,8 +451,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   path for both)); 12-10 (not reached: e2e spec, runs only in CI); 13-12 (not reached: e2e spec, runs only in CI); 03-30
   (left: ops (`ops/lib/db-roles.sql`), listed in #146 for review); 14-07 (left: ops (`ops/lib/db-roles.sql`), listed in #146
   for review); 14-05 (left: config file (eslint.config.js), listed in #146 for review).
-- stale-comment (10 open): 01-20, 02-07, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12,
-  16-15.
+- stale-comment (8 open): 02-07, 07-15, 08-14, 09-18, 09-19, 12-13, 14-04, 14-12.
   Fixed on `chore/night-1230` (part 4, server headers): 02-07 (in part: the route and dev headers name `./routeAccess` for `requirePermission`, `../sessionStart` for `openSession`, `./matchRouteDeps` for the deps type; matchInput, matchHost and demoMatch list their real users and imports; the 20-name list of `db/pool.ts` and the Depends-on of `app.ts` stay).
   Fixed on `chore/night-1230` (part 4, e2e headers): 12-18 (the Depends-on and Used-by lines of the named acceptance files list the real imports; no `node:*`).
   Fixed on `chore/night-1230` (part 4, test kit): 15-04 (fakes.ts names `runUntil`; recovery.test.ts has no `randomUUID` spy (nothing calls it) and no `afterEach`; its comment says where the fixed id comes from; the second scheduler loop `runToFailure` stays: it must stop at the first failure, which `runUntil` does not do).
@@ -452,7 +466,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   lobby link's own text, kept); 15-12 (the four contracts-defaults headers are present tense and list their users);
   16-07 (the header of decide.ts says what the file holds; `roundInPlay` is the one "a round is being played" test of four
   handlers); 02-15 (the route header says `SBR_DEV`; the runner trusts the route's 1 to 4 for `ownerCards`, no second clamp; the route's own limits 199, 60 000 and 3 600 000 stay literals: not reached); in part: 13-11 (all four: the
-  full-length comment points to docs/concepts/fit-audit.md, the worker comment names TIMING, preview.config says both specs, ownPorts lists its users); 12-13
+  full-length comment names the task that changes the screens, the worker comment names TIMING, preview.config says both specs, ownPorts lists its users); 12-13
   (the header says the field of ./combos; see Left below).
   Fixed on `chore/night-1226-docs`: 03-11 (the stale first comment above `periodsFor` is gone); 05-13 (the comment sits on
   its own line above the tap it describes); 05-14 (the SettingsValues header names AdminTechnical as its third user); 15-02
@@ -465,12 +479,13 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   facts); 17-11 (roundEnd.ts header names its conditions; poolExhausted helper); 17-16 (tickEffects.ts header true; one
   generic decay); 09-16 (the parameter of lateBehindServer and useArrivedAt is windowMs; landingMs is only the imported
   function).
-  Left: 01-20 (the finding drops two allowed origins (a configuration change), not only the comment); 12-13 (in part, 2026-12-30: the shadowed parameter and the empty expect are gone; `checkCuts` stays once per player, because each player reads their own view of the log; CI only); 14-04 and 14-12 (ops:
-  `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (the lists of `db/pool.ts` and `app.ts`: by hand, medium); 16-15 (renaming
-  `QuickTestResult` touches the contracts, the web and the tests: medium, not reached).
+  Left: 12-13 (in part, 2026-12-30: the shadowed parameter and the empty expect are gone; `checkCuts` stays once per player, because each player reads their own view of the log; CI only); 14-04 and 14-12 (ops:
+  `ops/.env.dev.example` and the shell library, listed in #146 for review); 02-07 (the lists of `db/pool.ts` and `app.ts`: by hand, medium).
   Left: 07-15 (CSS/layout, waits for the kit rebuild); 08-14 (CSS/layout, waits for the kit rebuild); 09-18 (CSS/layout,
   waits for the kit rebuild); 09-19 (CSS/layout, waits for the kit rebuild).
-- test-weight (14 open): 03-20, 03-22, 06-01, 07-14, 08-16, 08-17, 09-20, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21, 17-09.
+  Fixed on `chore/kit-0.69.0`: 16-15 (`QuickTestResult` is `MatchView` in 37 files; names only); 01-20 (the development origins are the two on 5390 only; the 5391 admin client does not exist (spec 08 section 9); `ops/.env.dev.example:11` still names it in a comment and is left for the owner: its file cannot be read here).
+- test-weight (12 open): 03-20, 03-22, 06-01, 07-14, 08-16, 09-21, 10-12, 10-13, 13-14, 16-16, 16-21, 17-09.
+  Fixed on `chore/kit-0.69.0`: 08-17 and 09-20 (one vitest setup file, `apps/web/src/test/setup.ts`, gives every web test the game socket that reaches no server and the clean-up after each test (the `afterEach(cleanup)` and `afterEach(cleanup; vi.unstubAllGlobals)` of 52 more test files are gone: 06-01 and 10-12 in part); the identical copy in 24 test files is gone; the three tests that hear or record events (liveGame, liveFrames, rules) keep their own mock, which takes its place for that file).
   Fixed on `chore/night-1226-tests`: 06-12 (the dev badge test asserts `Bingo · dev` and no longer pins the port; the test
   stays in its file); 15-07 (engine.test and tapRace.test take the next-draw time from `shortestDrawIntervalMs`; timing.test
   and startRules.test pin concrete values on purpose and are left); 17-14 (the oracle comment names tieBreak.ts and says it
@@ -483,9 +498,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   that read CSS text belong with the layout work that waits for the kit rebuild); 09-21 (tests that read CSS text belong
   with the layout work that waits for the kit rebuild); 10-13 (tests that read CSS text belong with the layout work that
   waits for the kit rebuild); 06-01 (in part, 2026-12-30: `settle` and `showIn` live once in test/adminKit.tsx, six admin tests use them; the
-  per-file `serve` (its routes), the step-up responder and the `afterEach` stay: not reached); 08-17 (checked: `vi.mock` is hoisted per file, so the
-  identical socket mock cannot move into a helper function; a shared mock needs a vitest setup file (a config change);
-  left); 09-20 (checked: the same reason as 08-17 (hoisted `vi.mock` in 27 files); left); 16-16 (in part, 2026-12-30: the two identical `marked` helpers of card.test.ts are one, and harvest.test.ts reads `CELL_COUNT`; the
+  per-file `serve` (its routes) and the step-up responder stay: not reached; the `afterEach` is in the setup file, 2026-12-30); 16-16 (in part, 2026-12-30: the two identical `marked` helpers of card.test.ts are one, and harvest.test.ts reads `CELL_COUNT`; the
   duplicate checks stay: removing one of two copies of a property check would weaken a test that guards a rule (the card and
   the draw)); 17-09 (not reached: medium;
   hand-built state fixtures in the lifecycle tests); 03-20 (not reached: the test-only methods return values the integration
@@ -528,7 +541,7 @@ extra)` in test/session.ts build the body of a match the host draws by hand (`cl
   animates, needs a browser check); 09-24 (not reached: medium; the Test-a-match page would build its body from the start
   form's values, which changes that page's markup (needs pictures)); 10-07 (checked: the `dev` prop is how the shell tests
   switch dev on and off; one flag for both needs the tests rebuilt around a mocked module; not reached); 08-18 (checked: the
-  field belongs to `QuickTestResult`, which the simulation also reads and the fixtures of five web tests fill; removing the
+  field belongs to `MatchView`, which the simulation also reads and the fixtures of five web tests fill; removing the
   live copy needs its own view type; not reached).
 - For the kit (14): 01-25, 03-21, 03-26, 04-07, 07-10, 08-09, 10-06, 10-18, 12-05, 12-12, 13-16, 14-08, 14-10, and the note
   "Known K10 confirmed (Bingo side)" of part 05 (it carries no number).

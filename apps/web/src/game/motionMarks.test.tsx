@@ -7,7 +7,7 @@
  * Depends on:     vitest, @testing-library/react, ./ArenaBall, ./BallMachine, ./BallRain
  * Spec:           docs/concepts/played-match.md
  */
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,11 +19,6 @@ import { CurrentBall } from './CurrentBall.js';
 import { useSettle } from './useSettle.js';
 
 const marked = (node: Element | null): boolean => node?.hasAttribute('data-sk-motion') === true;
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 describe('the flying ball', () => {
   const ball = (landed: boolean) => (

@@ -26,7 +26,7 @@ import {
   windowPending,
   type DrawControl,
 } from './drawControl.js';
-import type { QuickTestResult } from './types.js';
+import type { MatchView } from './types.js';
 
 interface DrawTicker {
   readonly step: number;
@@ -35,11 +35,11 @@ interface DrawTicker {
 }
 
 interface Playing {
-  readonly result: QuickTestResult | null;
+  readonly result: MatchView | null;
   readonly step: number;
 }
 
-export function useDrawTicker(result: QuickTestResult | null, control: DrawControl): DrawTicker {
+export function useDrawTicker(result: MatchView | null, control: DrawControl): DrawTicker {
   const [playing, setPlaying] = useState<Playing>({ result: null, step: 0 });
   // When the last draw was shown, and when timed draws were last (re)started.
   const clock = useRef({ drawnAt: Date.now(), resumedAt: Date.now() });

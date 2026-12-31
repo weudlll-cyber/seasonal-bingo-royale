@@ -1,6 +1,6 @@
 # The game's admin area — concept
 
-Status: concept, decided by the owner on 2026-11-20 (§8; D58, D63 in [docs/spec/README.md](../spec/README.md)). The admin area is built before the move to the VPS. The values it is built on are listed in [admin-values.md](admin-values.md).
+Status: concept, decided by the owner on 2026-11-20 (§8; D58, D63 in [docs/spec/README.md](../spec/README.md)). The admin area is built before the move to the VPS. The values it is built on were inventoried that day; the decisions on them are in [DECISIONS.md](../DECISIONS.md) (2026-11-20), the values themselves are in the code.
 
 ## 1. Goal
 
@@ -41,7 +41,7 @@ Website mode has no `super_admin` (D41); the **Technical** section is shown ther
 The most important page, built for someone who starts a match once a week. Three steps on one page, top to bottom, with the start button always visible:
 
 1. **Game type** — three large tiles: _Royale_ (stages and cuts down to a final), _Classic with seasons_, _Classic_. One line under each says what it is.
-2. **Preset** — the cards the Admin published for that game type, e.g. "Evening royale · about 45 min · up to 100 players", "Quick royale · about 20 min". Each card shows the estimated length, the size range and one line of what is special. The first is preselected; with one preset the step is shown as a single line.
+2. **Preset** — the cards the Admin published for that game type, e.g. "Evening royale · up to 100 players". Each card shows the size range and one line of what is special (no estimated length: §8 (x)). The first is preselected; with one preset the step is shown as a single line.
 3. **This match** — only what changes from match to match, each inside the limits the preset allows:
    - title (prefilled "Royale — Fri 21 Nov");
    - start: _now_, _at a time_, or _when full_;
@@ -50,7 +50,7 @@ The most important page, built for someone who starts a match once a week. Three
    - "Show on the Seasonal Entertainment website" (website mode only, D50);
    - "More" (closed): between rounds (wait or host starts the round), missed numbers (marked after a delay, or not), counts for the league.
 
-Then **Open the lobby**. The page shows a one-line summary above the button ("Royale · Evening · up to 100 players · starts at 20:00 · about 45 min"). Everything else (points, seasons, cuts, jackpot) comes from the preset and is not shown to the Organizer.
+Then **Open the lobby**. The page shows a one-line summary above the button ("Royale · Evening · up to 100 players · starts at 20:00"). Everything else (points, seasons, cuts, jackpot) comes from the preset and is not shown to the Organizer.
 
 What changes from today's host form (`apps/web/src/host/CreateMatch.tsx`): draw interval in seconds and the prize checkboxes move into the preset; the Organizer chooses speed in words. "Fill with bots" and the fast test rules stay development only, as today (§8 (o)).
 
@@ -58,7 +58,7 @@ What changes from today's host form (`apps/web/src/host/CreateMatch.tsx`): draw 
 
 Few sections, each one page with groups on it. Every value row shows: its name, the current value with unit, a one-sentence description of what changing it does, min and max (marked "technical limit" where the code, schema or database sets it), the default, and a warning where one is needed. Changing a value shows "applies to matches created from now on" or "applies at once".
 
-| #   | Section                                    | What is in it (groups of [admin-values.md](admin-values.md))                                                                                                                                                                                                                                                                                                                                                                                |
+| #   | Section                                    | What is in it                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | **Overview**                               | Running and waiting matches with **Abort** (reason required, shown to players); **Maintenance** on/off with the reason (today `sbr maintenance on` and `off`); the **switches** (guests, e-mail confirmation for league points, show the leaderboard publicly, password reset); health line (version, last backup age, as `sbr status` shows it).                                                                                           |
 | 2   | **Presets**                                | The published presets per game type: name, description, the Organizer's limits (size range, the three speeds, start rules allowed, the defaults of today's host form), and the full rules of the preset in tabs — draws and timing, marking and speed bonus, scoring and patterns, seasons and effects, stages and cuts (royale), jackpot, lobby. "Duplicate", "Publish", "Retire". A changed preset applies to matches created afterwards. |
@@ -68,7 +68,7 @@ Few sections, each one page with groups on it. Every value row shows: its name, 
 | 6   | **Technical**                              | Session lengths, sign-in and reset-link lifetimes, rate limits, socket caps, mail sender. A separate section with a warning at the top, hard min/max on every value; the owner (`super_admin`) in standalone installs, website admins in website installs (§8 (e)).                                                                                                                                                                         |
 | 7   | **History**                                | Every change of every section: date, who, what (old → new), comment; "Undo this change".                                                                                                                                                                                                                                                                                                                                                    |
 
-Values the inventory marks **server only** (ports, database, secrets, domain, resource limits) never appear here (§5). Values marked **stays fixed** never become settings (§8 (l)); they stay listed in admin-values.md.
+Values the inventory marks **server only** (ports, database, secrets, domain, resource limits) never appear here (§5). Values marked **stays fixed** never become settings (§8 (l)); [DECISIONS.md](../DECISIONS.md) (2026-11-20) names them.
 
 ## 5. What stays on the server, and why
 
@@ -88,8 +88,8 @@ Values the inventory marks **server only** (ports, database, secrets, domain, re
 - Reuse `sbr.settings_documents` and `sbr.settings_versions` (`0001_initial.sql:25-38`): each section's values are one document; every save writes a new version with `created_by`, `created_at` and an optional `comment`, and moves `current_version`. Nothing is overwritten.
 - Presets become versioned documents the same way (a new document kind `preset:<id>`, or one table `presets` with versions, decided when building). A match keeps its own frozen copy of the rules it was opened with (`matches.ruleset`, `0003_matches.sql:19-22`), so an old match always replays with its own rules.
 - **Undo** = a new version whose content is an older version's (never a delete), with the comment "Undo of version N". It changes the setting for matches created afterwards only (§8 (k)). The History page lists changes newest first with old → new per value.
-- Every change also goes into an audit log (who, when, what, from where); the table does not exist yet (WP-19).
-- The settings documents of 11 §4 (`security`, `rate_limits`, `branding`, …) are reused where they fit; the concept's sections map onto them in admin-values.md's "setting key" column.
+- Every change also goes into the audit log, the table `audit_log` (migration `0020_admin_overview.sql`): who, when, what, never an IP address (§8 (v); docs/PRIVACY-DATA.md).
+- The settings documents of 11 §4 (`security`, `rate_limits`, `branding`, …) are reused where they fit; the concept's sections map onto them in `packages/contracts/src/config/` (`technical.ts`, `screens.ts`, `league.ts`, `presetCatalogue.ts`).
 
 ## 7. Where this differs from docs/spec/11 and 15
 
@@ -131,7 +131,7 @@ Values the inventory marks **server only** (ports, database, secrets, domain, re
 - **(q) Development tools** (Test a match defaults, time travel, demo league, fast test rules): not in the admin area; they exist only with `SBR_DEV=1`.
 - **(r) Ruleset values nobody reads** (`lobby.maxPlayers`, `lobby.openMsRealtime`, `lobby.startRule`, `lobby.lateJoin`): the admin area shows only values the game reads; these are wired up or left out.
 
-The file references for (m)–(r) are in [admin-values.md](admin-values.md) §"Open points found while listing".
+(m)–(r) are recorded as facts in [DECISIONS.md](../DECISIONS.md) (2026-11-20).
 
 ### Decided (owner decision of 2026-11-21)
 
@@ -147,9 +147,9 @@ The file references for (m)–(r) are in [admin-values.md](admin-values.md) §"O
 
 ## 9. Build order
 
-The admin area is built before the move (§8 (d)) in pieces. Each piece is finished, testable and mergeable on its own, and sized as one unattended block: one subsystem, at most one new mechanism to design (named in bold). The order brings something the owner can use early (the Admin menu, then presets and the Organizer's page) before the long tail. "Values moved" names the groups of [admin-values.md](admin-values.md) (parts A–D) a piece brings into the admin area.
+The admin area is built before the move (§8 (d)) in pieces. Each piece is finished, testable and mergeable on its own, and sized as one unattended block: one subsystem, at most one new mechanism to design (named in bold). The order brings something the owner can use early (the Admin menu, then presets and the Organizer's page) before the long tail. "Values moved" names the groups of the inventory of 2026-11-20 (parts A to D: A rulesets and contracts, B game engine, C server, D player client) a piece brings into the admin area.
 
-| #   | Piece                      | Delivers                                                                                                                                                                                                                                                                                                                                                                  | The owner can see and try                                                                                                                                 | Values moved (admin-values.md)                                                                                                                               | Depends on |
+| #   | Piece                      | Delivers                                                                                                                                                                                                                                                                                                                                                                  | The owner can see and try                                                                                                                                 | Values moved (inventory groups)                                                                                                                              | Depends on |
 | --- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
 | 0   | Limits from the server     | **The server sends its limits with the session answer**; the client keeps no copies (§8 (m)): title length, players 2–200, password and name lengths, missed-number and round-pause bounds — the host form's round pause gets its maximum of 120 s —, the "10-second countdown" text, the 5 s placeholder. The "within 24 hours" text takes `lobby.openMsAsync` (§8 (n)). | The host form refuses a round pause over 120 s before sending; every form shows the same limits as before, now from the server.                           | None yet as settings; prepares D "Host's new-match form" (rows marked "Duplicates"), D "Account forms", B "Other" (`lobby.tooFewText`)                       | —          |
 | 0b  | Flaky live-match test      | `e2e/realGame.spec.ts:142` (webkit-mobile: "a drawn number on the card to tap") **fixed at its cause**, so the tap step never depends on what the draws and the missed-number auto-mark happen to leave open.                                                                                                                                                             | CI green without re-runs.                                                                                                                                 | —                                                                                                                                                            | —          |

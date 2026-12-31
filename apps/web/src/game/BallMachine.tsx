@@ -14,7 +14,9 @@
  *                 down the tube and jumps up to where the real ball (./CurrentBall, set by
  *                 ./ballMachine.css over the same box) grows; that flight is CSS. No bitmap.
  *                 The drawing's units are fixed (viewBox 330 x 212, the drum 164 wide); the box
- *                 scales it. The balls carry no text.
+ *                 scales it. The balls carry no text. The drum is turned by time, which no recording
+ *                 pins, so the drawing carries the kit's `data-sk-volatile`: the kit's `capture` paints
+ *                 it over and the screen bench (../bench) compares the rest of the screen pixel for pixel.
  * Depends on:     react, ../types (itemTone, columnTone), ../useReducedMotion, ./drumSim,
  *                 ./useDrumMotion, ./ballMachine.css
  * Used by:        ./ArenaBall
@@ -196,6 +198,7 @@ export function BallMachine({
       aria-hidden="true"
       focusable="false"
       data-testid="ball-machine"
+      data-sk-volatile
     >
       <Defs />
       {/* The stage glow lies inside the viewBox (top edge at 0, not 4 units above it): no part of

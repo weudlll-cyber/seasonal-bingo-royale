@@ -20,7 +20,7 @@
  *                 decision of 2026-11-28).
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useLeastRows, useScrollTabStop), ./RankRow, ./useRankMoves,
  *                 ../playback, ../shell/session (useScreens), ../types, ./matchSide.css
- * Used by:        ./Playback, ../game/MatchScreen, ../host/HostConsole
+ * Used by:        ./Playback, ../game/MatchBody, ../host/HostConsole
  * Spec:           docs/spec/01-game-design.md §7.5, §13 (D23, D24), docs/spec/15-implementation-plan.md WP-08
  */
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
@@ -29,13 +29,13 @@ import { CountUp } from './CountUp.js';
 import { GroupLabel, noteFloor, RankRow, type ProfileHref } from './RankRow.js';
 import { useRankMoves } from './useRankMoves.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import './matchSide.css';
 import { useScreens } from '../shell/session.js';
 import { ScrollBox, useLeastRows, useScrollTabStop } from '@seasonal/kit/react';
 
 interface StandingsProps {
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly view: PlaybackView;
   // A watcher follows a player still in (D24).
   readonly onFollow?: ((accountId: string) => void) | undefined;

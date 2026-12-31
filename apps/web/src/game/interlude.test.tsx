@@ -30,12 +30,6 @@ import { Interlude } from './Interlude.js';
 import { CALM_CARD_MS, planInterlude } from './interludePlan.js';
 import { MatchScreen } from './MatchScreen.js';
 
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.useRealTimers();

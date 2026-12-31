@@ -10,7 +10,7 @@
  *                 else nothing. One form for the wide and the stacked screens (owner decisions
  *                 of 2026-11-28 and 2026-11-30).
  * Depends on:     react, ../shell/router, ./useLiveMatch (types)
- * Used by:        ./MatchScreen (the arena; not the waiting room), ./WideArena
+ * Used by:        ./MatchBody (the arena; not the waiting room), ./WideArena
  * Spec:           docs/spec/01-game-design.md §13
  */
 import type { ReactElement } from 'react';

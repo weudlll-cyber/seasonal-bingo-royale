@@ -17,26 +17,15 @@
  */
 import { BUILTIN_PRIZE_KEYS } from '@sbr/contracts';
 import { act, cleanup, render } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Playback } from '../components/Playback.js';
 import { HostConsole } from '../host/HostConsole.js';
 import { playbackAt } from '../playback.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { SessionProvider } from '../shell/session.js';
-import type { DomainEventLike, QuickTestResult } from '../types.js';
+import type { DomainEventLike, MatchView } from '../types.js';
 import { MatchScreen } from './MatchScreen.js';
-
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 // The stacked screens: a phone window, the kit's phone view (useDockView, K155 of 2026-12-08).
 beforeEach(() => {
@@ -74,7 +63,7 @@ const RAW = [...REASONS, ...EVENT_TYPES, ...BUILTIN_PRIZE_KEYS, 'classicSeasons'
 
 // The fixture's match plus every event that makes a line: all reasons, a shield save,
 // Season Complete, the jackpot, every prize and an abort.
-function everyLine(gameType: QuickTestResult['gameType']): QuickTestResult {
+function everyLine(gameType: MatchView['gameType']): MatchView {
   const base = royaleFixture();
   const extra: DomainEventLike[] = [
     {
@@ -111,7 +100,7 @@ function expectPlain(text: string): void {
   for (const raw of RAW) expect(text, `"${raw}" on screen`).not.toContain(raw);
 }
 
-function serveLive(view: QuickTestResult, youHost: boolean): void {
+function serveLive(view: MatchView, youHost: boolean): void {
   const match = {
     id: 'm',
     code: 'PLAIN1',

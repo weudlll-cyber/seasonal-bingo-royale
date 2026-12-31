@@ -15,10 +15,10 @@
  * Used by:        ./components/OwnerCard
  * Spec:           docs/spec/01-game-design.md §6, §8.1; docs/spec/15-implementation-plan.md WP-08
  */
-import { secondsText, type Cell, type MissedNumbers, type QuickTestResult } from './types.js';
+import { secondsText, type Cell, type MissedNumbers, type MatchView } from './types.js';
 
 export interface ManualRules {
-  readonly speedBonusSteps: QuickTestResult['speedBonusSteps'];
+  readonly speedBonusSteps: MatchView['speedBonusSteps'];
   readonly speedWindowMs: number;
   readonly missedNumbers: MissedNumbers;
   // The round has ended: taps are refused and nothing more is marked for the owner.

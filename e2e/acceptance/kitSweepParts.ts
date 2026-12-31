@@ -9,7 +9,7 @@
  *                 kit's 44 px (the 42 px cells of K18 went on 2026-12-08, K155).
  * Depends on:     @seasonal/kit/testing (type)
  * Used by:        ./kitSweep
- * Spec:           docs/concepts/fit-audit.md §11; docs/concepts/arena-look.md
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"; docs/concepts/arena-look.md
  */
 import type { IntendedPart } from '@seasonal/kit/testing';
 

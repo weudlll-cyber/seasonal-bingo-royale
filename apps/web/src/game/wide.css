@@ -10,7 +10,7 @@
  *                 size has rules of its own (kit rule K155 of 2026-12-08). Which page is wide: the
  *                 kit's desktop view (useDockView).
  * Used by:        ./WideArena, ../host/WideConsole (through ./WideArena)
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "Scaling rules"
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "The kit's fit and switch points only"
  */
 
 @import './wideBase.css';

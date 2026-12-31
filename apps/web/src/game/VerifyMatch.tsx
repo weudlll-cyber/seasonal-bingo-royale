@@ -16,39 +16,32 @@
  * Spec:           docs/spec/01-game-design.md §9; docs/spec/05-api-design.md §2.3a
  */
 import type { MatchVerificationView, RoundVerification } from '@sbr/contracts';
-import { useScrollTabStop } from '@seasonal/kit/react';
-import { useEffect, useState, type ReactElement } from 'react';
+import { LoadState, type Load, useLoad, useScrollTabStop } from '@seasonal/kit/react';
+import type { ReactElement } from 'react';
 
 import { api, ApiError } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
 import './game.css';
 
-type Loaded =
-  | { readonly kind: 'loading' }
+// What the server answered: the check, or that there is none to show yet or at all; any other
+// failure is the load's.
+type Answer =
   | { readonly kind: 'notOver' }
-  | { readonly kind: 'failed'; readonly code: string }
+  | { readonly kind: 'missing' }
   | { readonly kind: 'ready'; readonly v: MatchVerificationView };
 
+const fetchVerification = (code: string): Promise<Answer> =>
+  api<MatchVerificationView>(`/matches/${encodeURIComponent(code)}/verify`).then(
+    (v): Answer => ({ kind: 'ready', v }),
+    (error: unknown): Answer => {
+      if (error instanceof ApiError && error.code === 'MATCH_NOT_OVER') return { kind: 'notOver' };
+      if (error instanceof ApiError && error.code === 'NOT_FOUND') return { kind: 'missing' };
+      throw error;
+    },
+  );
+
 export function VerifyMatch({ code }: { readonly code: string }): ReactElement {
-  const [loaded, setLoaded] = useState<Loaded>({ kind: 'loading' });
-  useEffect(() => {
-    let live = true;
-    api<MatchVerificationView>(`/matches/${encodeURIComponent(code)}/verify`).then(
-      (v) => {
-        if (live) setLoaded({ kind: 'ready', v });
-      },
-      (error: unknown) => {
-        if (!live) return;
-        const failed = error instanceof ApiError ? error.code : 'ERROR';
-        setLoaded(
-          failed === 'MATCH_NOT_OVER' ? { kind: 'notOver' } : { kind: 'failed', code: failed },
-        );
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [code]);
+  const loaded = useLoad(() => fetchVerification(code), code);
   return (
     <section className="sk-panel sk-panel--bare sbr-stack verify-page" data-testid="verify-page">
       <h1>Verify this match</h1>
@@ -60,26 +53,26 @@ export function VerifyMatch({ code }: { readonly code: string }): ReactElement {
   );
 }
 
-function VerifyBody({ loaded }: { readonly loaded: Loaded }): ReactElement {
-  switch (loaded.kind) {
-    case 'loading':
-      return <p className="sbr-muted">Checking the match…</p>;
+function VerifyBody({ loaded }: { readonly loaded: Load<Answer> }): ReactElement {
+  if (loaded.kind === 'loading') return <LoadState status="loading" />;
+  if (loaded.kind === 'failed') {
+    return (
+      <LoadState status="failed" onRetry={loaded.retry}>
+        The check could not be loaded.
+      </LoadState>
+    );
+  }
+  switch (loaded.value.kind) {
     case 'notOver':
       return (
         <p data-testid="verify-not-over">
           The seed is revealed once the match is over. Come back after the end.
         </p>
       );
-    case 'failed':
-      return (
-        <p data-testid="verify-failed">
-          {loaded.code === 'NOT_FOUND'
-            ? 'There is no match with this code.'
-            : 'The check could not be loaded.'}
-        </p>
-      );
+    case 'missing':
+      return <LoadState status="unavailable">There is no match with this code.</LoadState>;
     case 'ready':
-      return <VerifyResult v={loaded.v} />;
+      return <VerifyResult v={loaded.value.v} />;
   }
 }
 

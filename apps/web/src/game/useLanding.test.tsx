@@ -17,7 +17,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { royaleFixture } from '../test/quickTestFixture.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import { useLanding } from './useLanding.js';
 
 const full = royaleFixture('manual');
@@ -27,7 +27,7 @@ const second = full.events.findIndex(
 );
 // The index of the draw after `second`.
 const third = full.events.findIndex((e, i) => i > second && e.type === 'drawMade');
-const upTo = (n: number): QuickTestResult => ({ ...full, events: full.events.slice(0, n) });
+const upTo = (n: number): MatchView => ({ ...full, events: full.events.slice(0, n) });
 // The hook reads only the draw mode, the interval and the mode of the match.
 const MATCH = {
   mode: 'realtime',
@@ -109,7 +109,7 @@ describe('the draw that was already there', () => {
 
   it('knows it too when the match arrives after the screen mounted', () => {
     const { result, rerender } = renderHook(({ r, m }) => useLanding(r, m), {
-      initialProps: { r: undefined as QuickTestResult | undefined, m: undefined as typeof MATCH },
+      initialProps: { r: undefined as MatchView | undefined, m: undefined as typeof MATCH },
     });
     rerender({ r: upTo(second + 1), m: MATCH });
     expect(result.current.ball.arrival).toMatchObject({ known: true, fresh: false, landed: true });

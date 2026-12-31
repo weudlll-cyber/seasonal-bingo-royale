@@ -9,11 +9,12 @@
  *                 console tab, or a step after creating failed): the code, "Open host console"
  *                 in a new tab, "Go to the waiting room" and "New test match"; the message of
  *                 a failed setup step. Nothing of the live match is rendered on the test page.
- * Depends on:     react, ../game/labels, ../shell/router, ../shell/session (the countdown from
+ * Depends on:     @seasonal/kit/react, react, ../game/labels, ../shell/router, ../shell/session (the countdown from
  *                 the server's limits), ./testMatchSetup (types)
  * Used by:        ./TestMatch
  * Spec:           docs/spec/01-game-design.md §7.6, §13
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { countdownName } from '../game/labels.js';
@@ -23,11 +24,7 @@ import type { TestMatchValues } from './testMatchSetup.js';
 
 export function SetupError({ error }: { readonly error: string | null }): ReactElement | null {
   if (error === null) return null;
-  return (
-    <p className="lobby-error" role="alert" data-testid="test-match-error">
-      Could not set up the match: {error}
-    </p>
-  );
+  return <ActionMessage tone="error">Could not set up the match: {error}</ActionMessage>;
 }
 
 // The steps the owner will see, in order; with the code once the match exists.

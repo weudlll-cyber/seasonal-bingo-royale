@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest';
 import { ownerRank } from './components/OwnerArea.js';
 import { playbackAt } from './playback.js';
 import { numberCard, royaleFixture } from './test/quickTestFixture.js';
-import type { QuickTestResult } from './types.js';
+import type { MatchView } from './types.js';
 
 const result = royaleFixture();
 
@@ -117,7 +117,7 @@ describe('server facts in the playback (PLAYER-CLARITY)', () => {
     points: firstInRound ? 150 : 100,
     firstInRound,
   });
-  const withEvents = (at: number, extra: QuickTestResult['events']) => ({
+  const withEvents = (at: number, extra: MatchView['events']) => ({
     ...result,
     events: [...result.events.slice(0, at), ...extra, ...result.events.slice(at)],
   });

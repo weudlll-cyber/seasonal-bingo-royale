@@ -32,14 +32,14 @@ import {
   type ManualState,
 } from '../manualMarking.js';
 import { useReducedMotion } from '../useReducedMotion.js';
-import { ballLabel, columnTone, type Card, type QuickTestResult } from '../types.js';
+import { ballLabel, columnTone, type Card, type MatchView } from '../types.js';
 import '../game/arena.css';
 
 interface OwnerCardProps {
   readonly accountId: string;
   readonly card: Card;
   readonly serverMarks: readonly boolean[];
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly drawsSoFar: readonly number[];
   // The round has ended: its last number is shown, but taps are closed (01 §6).
   readonly roundOver: boolean;

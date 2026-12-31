@@ -15,7 +15,7 @@
  *                 cards at 1278x629.
  * Depends on:     @playwright/test
  * Used by:        ./seasonIcons.spec, ./playColumns.spec
- * Spec:           docs/concepts/arena-look.md "Season cells"; docs/spec/01-game-design.md §13
+ * Spec:           docs/concepts/arena-look.md "The cell rule"; docs/spec/01-game-design.md §13
  */
 import type { Page } from '@playwright/test';
 

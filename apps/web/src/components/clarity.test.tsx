@@ -17,8 +17,8 @@
  *                 ./Standings, ../game/WatchCards, ../playback, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §7.5, §8.1, §13 (D23, D24)
  */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { FinalNotice } from './FinalNotice.js';
 import { PatternsPanel } from './PatternsPanel.js';
@@ -29,9 +29,7 @@ import { resultCardHeading } from '../game/ResultCard.js';
 import { HostPatterns } from '../host/HostPatterns.js';
 import { playbackAt, type PlayerView } from '../playback.js';
 import { numberCard, royaleFixture } from '../test/quickTestFixture.js';
-import type { QuickTestResult } from '../types.js';
-
-afterEach(cleanup);
+import type { MatchView } from '../types.js';
 
 const result = royaleFixture();
 const scored = (accountId: string, firstInRound: boolean) => ({
@@ -42,7 +40,7 @@ const scored = (accountId: string, firstInRound: boolean) => ({
   points: 150,
   firstInRound,
 });
-const withEvents = (at: number, extra: QuickTestResult['events']): QuickTestResult => ({
+const withEvents = (at: number, extra: MatchView['events']): MatchView => ({
   ...result,
   events: [...result.events.slice(0, at), ...extra, ...result.events.slice(at)],
 });

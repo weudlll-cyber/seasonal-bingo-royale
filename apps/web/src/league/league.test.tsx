@@ -17,8 +17,8 @@
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/05-api-design.md §2.2, §2.4
  */
 import type { LeaderboardPage as Page, LeaderboardPeriod, PlayerProfile } from '@sbr/contracts';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AccountPage } from '../account/AccountPage.js';
 import { RankRow } from '../components/RankRow.js';
@@ -27,11 +27,6 @@ import { SessionProvider } from '../shell/session.js';
 import { LeaderboardPage } from './LeaderboardPage.js';
 import { playerHref } from './playerHref.js';
 import { ProfilePage } from './ProfilePage.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const SEASON: LeaderboardPeriod = {
   id: 'p-season',
@@ -143,9 +138,23 @@ describe('the leaderboard page (01 §10)', () => {
       '/leaderboards/p-all/me': { period: ALL_TIME, items: [] },
     });
     await show(<LeaderboardPage periodId="p-all" />);
-    expect(screen.getByTestId('leaderboard-empty').textContent).toContain(
-      'at least 8 players with a confirmed e-mail address and no bots',
-    );
+    expect(
+      screen.getByText(/at least 8 players with a confirmed e-mail address and no bots/),
+    ).toBeTruthy();
+  });
+});
+
+describe('a board or a profile that cannot be loaded', () => {
+  it('says so and asks again on "Try again"', async () => {
+    const stub = serve({ '/session': SESSION });
+    await show(<LeaderboardPage periodId={null} />);
+    expect(screen.getByText('The leaderboard could not be loaded.')).toBeTruthy();
+    const asked = stub.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(stub.mock.calls.length).toBeGreaterThan(asked);
   });
 });
 
@@ -187,7 +196,7 @@ describe('the profile page (05 §2.2)', () => {
   it('says when there is no such player', async () => {
     serve({ '/session': SESSION });
     await show(<ProfilePage displayName="nobody" />);
-    expect(screen.getByTestId('profile-missing')).toBeTruthy();
+    expect(screen.getByText('There is no player with this name.')).toBeTruthy();
   });
 });
 
@@ -208,6 +217,33 @@ describe('the account page (05 §2.2)', () => {
       password: 'secret pw',
     });
     expect(screen.getByTestId('account-deleted')).toBeTruthy();
+  });
+
+  it("shows a refused delete in the game's words and lets the password be tried again", async () => {
+    serve({ '/session': SESSION });
+    await show(<AccountPage />);
+    fireEvent.click(screen.getByTestId('delete-account'));
+    fireEvent.change(screen.getByTestId('delete-password'), { target: { value: 'secret pw' } });
+    fireEvent.click(screen.getByTestId('delete-confirm'));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByRole('alert').textContent).toBe('Something went wrong — please try again.');
+    expect(screen.getByRole('button', { name: 'Delete for good' }).hasAttribute('disabled')).toBe(
+      false,
+    );
+  });
+
+  it("says in the game's words when the data could not be downloaded", async () => {
+    serve({ '/session': SESSION });
+    await show(<AccountPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Download my data' }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Your data could not be downloaded. Please try again.',
+    );
   });
 
   it('asks a website account for its name instead of a password (D42)', async () => {

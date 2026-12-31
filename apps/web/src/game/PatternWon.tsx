@@ -19,7 +19,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import type { PlaybackView } from '../playback.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import { prizeName } from './labels.js';
 
 // How long the pill stays.
@@ -29,7 +29,7 @@ export function PatternWon({
   result,
   view,
 }: {
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly view: PlaybackView;
 }): ReactElement {
   const keys = result.stagePlan[view.roundStage]?.activePatterns ?? [];

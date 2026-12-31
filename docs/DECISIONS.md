@@ -113,3 +113,31 @@ The owner's decisions that are still in force, newest first. Settled ones move t
   never cut.
 - Sliding rows that overlap while they move are not a fault. Name targets of 24 px on the phone are not a fault for this release;
   larger ones are an open item in the backlog.
+
+## 2026-11-20
+
+The owner's decisions on the inventory of fixed values (524 values; the inventory itself is gone, the code owns each value).
+
+- Who may change a value, as four classes: organizer per match (27 values, in the preset's "For the organizer" part), admin
+  (229, in the admin area), server only (105: ports, database, secrets, domain, resource limits; never in the admin area) and
+  stays fixed (163, never in the admin area).
+- Where the admin values live: rulesets' groups (draws, marking, scoring, seasons, stages, jackpot, lobby) in Presets; the
+  leaderboard and league in League; sessions, sign-in, rate limits, sockets and mail in Technical; lists, recap, the live
+  screen, timers and host form defaults in Screens and texts. Each value's bounds are the code's technical limits
+  (`ruleset.ts`, `technical.ts`, `screens.ts`, `league.ts`). Development-only values are not in the admin area.
+- Stays fixed (never settings), because a stored match is rebuilt or replayed from them or a decision names them: the card
+  (5 x 5, centre cell, column ranges, numbers 1 to 75, one cell per season, four seasons, a card for every player), the seed
+  length (32 bytes, the fairness proof), the draw and scoring shapes, Season Complete means all four seasons and counts once
+  per match, the shield rules (spec 01 §8.2), the tie-break order (spec 01 §8.4), the final's winners (spec 01 §7.5), the
+  jackpot once per match (spec 01 §8.5), a percentage cut rounds up (D18), equal board rows share a rank and ranks count
+  1, 2, 2, 4 (D28), a match with any bot earns no league points, the recap card order (design decision NIGHT-7), and the
+  intent acknowledgement timeout.
+- The client keeps no copy of a server limit (title length, players 2 to 200, password and name lengths, the countdown text,
+  the draw-interval placeholder): it reads them from the server's `LIMITS`.
+- The text "Too few players joined within 24 hours" takes the value of the ruleset's `lobby.openMsAsync`.
+- Bots (filling a match) stay development only; no preset offers them.
+- Values read at server start (guests switch, e-mail confirmation switch, socket caps, website feed interval) become settings
+  read from the database; the environment value is only the first default.
+- The admin area shows only values the game reads: `lobby.maxPlayers`, `lobby.openMsRealtime`, `lobby.startRule` and
+  `lobby.lateJoin` are wired up when built or left out.
+- Development tools (Test a match defaults, time travel, demo league, fast test rules) are not in the admin area.

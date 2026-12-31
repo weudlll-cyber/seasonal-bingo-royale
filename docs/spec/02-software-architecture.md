@@ -1,8 +1,12 @@
 # 02 — Software Architecture Document
 
 > Part of the Seasonal Bingo Royale specification. Index: [README](README.md).
+>
+> Status of 2026-12-30: each section says **Built** or **Not built**, checked against the code. What is not built is collected in §10.
 
 ## 1. Architectural drivers
+
+Built, except the Redis adapter of the second row (§8).
 
 | Driver | Consequence |
 |---|---|
@@ -10,16 +14,17 @@
 | Future Kubernetes / cloud | The process is stateless apart from the database; in-process state (match timers, socket rooms, rate limits) sits behind ports with a Redis-backed adapter planned for scale-out (§8). |
 | Server-authoritative game | All game rules run on the server in a pure domain layer. The client renders state and sends intents only. |
 | Configurable without code | Rules are data (rulesets) validated by schemas; the domain receives a typed, validated ruleset value. |
-| Standalone and embeddable | Identity is a port with adapters: local accounts (standalone) and the website proxy headers (website installs, D37) are built; OIDC and a signed JWT handoff are later options (07 §2). The player client runs both as its own site and inside an iframe. |
+| Standalone and embeddable | Identity is a port with adapters: local accounts (standalone) and the website proxy headers (website installs, D37). The player client runs as its own site and inside the website (07). |
 | Strict code quality (Clean/Hexagonal, small files) | Layered packages with dependency rules enforced by lint, file-size limits, mandatory file headers. |
 
 ## 2. System context
 
+Built.
+
 ```
                    ┌──────────────────────────────┐
-  Player browser ──►  Caddy (TLS, HTTP/2, limits)  │
-  Admin browser  ──►                              │
-  SE website     ──►   (iframe embed, OIDC)       │
+  Player browser ──►  Caddy or the website's proxy │
+  Admin browser  ──►  (TLS, HTTP/2, limits)        │
                    └──────────────┬───────────────┘
                                   │ HTTP + WebSocket (internal network)
                    ┌──────────────▼───────────────┐
@@ -28,14 +33,15 @@
                    │  match engine · scheduler     │
                    └──────┬───────────────┬────────┘
                           │               │
-                 ┌────────▼──────┐  ┌─────▼─────────────┐
-                 │ PostgreSQL 17 │  │ Object storage dir │
-                 │               │  │ (uploads volume)   │
-                 └───────────────┘  └───────────────────┘
-  External (optional): OIDC provider (e.g. Seasonal Entertainment), SMTP relay, Web Push service.
+                 ┌────────▼──────┐  ┌─────▼─────────┐
+                 │ PostgreSQL 17 │  │ SMTP relay    │
+                 └───────────────┘  │ (reset mail)  │
+                                    └───────────────┘
 ```
 
 ## 3. Layers (hexagonal)
+
+Built.
 
 ```
 packages/domain        Pure TypeScript. Entities, value objects, rules, domain events.
@@ -45,28 +51,29 @@ packages/application   Use cases (commands + queries), ports (interfaces), DTOs.
 packages/contracts     Zod schemas + inferred types shared by server and clients:
                        HTTP DTOs, WS messages, ruleset schema. The single source of truth for shapes.
 apps/server            Adapters: HTTP (Fastify), WS gateway (Socket.IO), Postgres repositories (node-postgres `pg`, parameterized SQL),
-                       identity adapters, scheduler, mailer, file storage, composition root.
-apps/web               Player client (React). Talks only through contracts.
-apps/admin             Admin client (React). Separate bundle, separate origin path, separate CSP.
+                       identity adapters, scheduler, mailer, composition root.
+apps/web               Player client and admin area (React, one bundle). Talks only through contracts.
 ```
 
-**Dependency rule:** `domain ← application ← server`; `contracts` may be imported by `application`, `server`, `web`, `admin`; `domain` imports nothing from the repo except its own files. Enforced with `eslint-plugin-boundaries` (or `dependency-cruiser`) in CI.
+**Dependency rule:** `domain ← application ← server`; `contracts` may be imported by `application`, `server` and `web`; `domain` imports nothing from the repo except its own files. Enforced with `eslint-plugin-boundaries` in lint (CI).
 
 ## 4. Bounded contexts
+
+Built: the five contexts below. Not built: Chat & Moderation and Notification (the game has no chat of its own, D55; reset mail only, no push, D54).
 
 | Context | Responsibility | Key aggregates |
 |---|---|---|
 | **Identity & Access** | Accounts, sessions, external identities, roles, permissions, 2FA. | `Account`, `Session`, `ExternalIdentity`, `RoleAssignment` |
-| **Configuration** | Rulesets, patterns, season effects, feature flags, branding, system settings — versioned. | `Ruleset` (versioned), `Pattern`, `SettingsDocument` |
+| **Configuration** | Presets (rulesets), season effects, system settings: versioned documents. | `Ruleset` (versioned), `SettingsDocument` |
 | **Match** | Lobby, stages, rounds, cards, draws, marks, scoring, cuts, final ranking. | `Match` (aggregate root), `Round`, `Card`, `PlayerEntry` |
 | **Leaderboard** | League points, season boards, all-time board, badges. | `LeaderboardPeriod`, `LeagueEntry`, `Badge` |
-| **Chat & Moderation** | Rooms, messages, filters, mutes, bans, reports. | `Room`, `Message`, `Sanction` |
-| **Notification** | In-app notices, e-mail digest, web push. | `Notification`, `Subscription` |
 | **Audit** | Append-only security and admin log. | `AuditEntry` |
 
-Contexts communicate through **domain events** published on an in-process event bus (port `EventBus`). Example: `MatchFinished` → Leaderboard awards league points; `SeasonCompleted` → Notification + Chat system message.
+Committed match events go over an in-process bus (`MatchEventBus`, `apps/server/src/match/eventBus.ts`) to the WebSocket gateway, which fans them out to the match room.
 
 ## 5. The match engine
+
+Built (the commands, the log and snapshots, the scheduler, the per-match queue).
 
 ### 5.1 Model
 
@@ -101,24 +108,29 @@ markCell(manual), autoMarkMissed, closeSpeedWindow, endRound, applyCut, startSta
 
 ## 6. Configuration model
 
-- **Ruleset** = one JSON document validated by the `RulesetSchema` (zod, in `contracts`). Versioned: editing creates a new draft version; publishing makes it selectable for new matches. Running matches keep the version they were opened with.
-- **System settings** (security, rate limits, branding, notifications, feature flags) = separate typed documents, also versioned with audit trail, effective immediately after publish, cached in memory and invalidated via the event bus.
-- Every setting has: key, schema, default, min/max, description, whether a restart is needed (goal: none), which permission may edit it.
-- Defaults live in one file per document in `contracts` (`defaults/ruleset.default.ts`, …). The DB stores only published versions; a fresh install seeds version 1 from the defaults.
+Built; the admin area (docs/concepts/admin-area.md) is its screen.
+
+- **Ruleset** = one JSON document validated by the `RulesetSchema` (zod, in `contracts`), kept as a preset. Versioned: a save creates a new version. Running matches keep the version they were opened with.
+- **System settings** (technical, screens and texts, league and others) = separate typed documents, also versioned with an audit trail, effective immediately after the save.
+- Defaults live in `packages/contracts/src/config/defaults/`; a fresh install seeds version 1 from them.
 
 ## 7. Cross-cutting concerns
+
+Built, except where a row says otherwise.
 
 | Concern | Approach |
 |---|---|
 | Validation | Zod at every boundary (HTTP body/query, WS message, config). Domain receives branded, validated types only. |
-| Errors | Domain returns typed `Result` errors; adapters map to HTTP problem details (RFC 9457) or WS error frames. No exceptions for control flow. |
+| Errors | The application returns typed refusals; adapters map them to the HTTP error body of 05 §2 or a socket answer. |
 | Time | `Clock` port; tests use a fake clock. |
 | Randomness | `Drbg` port seeded per match; `SecureRandom` port (crypto.randomBytes) for tokens. |
 | Logging | Pino, structured JSON, request ID + match ID + account ID (pseudonymous). No secrets, no message bodies at info level. |
-| i18n | English only; all strings in one `strings.ts` per client so a later translation is a data change. |
-| IDs | UUIDv7 (time-ordered) for all entities; public match codes are short base32 slugs. |
+| i18n | English only. |
+| IDs | Random UUIDs (`gen_random_uuid()`, `randomUUID`) for entities; public match codes are short slugs. |
 
-## 8. Scale path (documented, not built in v1)
+## 8. Scale path
+
+Not built (a plan; the ports that hold in-process state name their Redis adapter).
 
 | Step | Trigger | Change |
 |---|---|---|
@@ -130,22 +142,28 @@ Every v1 port that holds in-process state names its future Redis adapter in its 
 
 ## 9. Technology decisions
 
+Built as listed; the rows marked *not built* are options.
+
 | Area | Choice | Rationale | Rejected alternatives |
 |---|---|---|---|
 | Language | **TypeScript 5 (strict)** everywhere | Strong typing across server, clients and shared contracts; one language for CC and for reviewers. | Plain JS (no types), Go/Rust server (two languages, slower iteration). |
 | Runtime | **Node.js 22 LTS** | Mature, excellent WebSocket ecosystem, LTS until 2027. | Bun/Deno (younger ops story). |
 | HTTP framework | **Fastify 5** | Schema-first, fast, first-class TS, built-in hooks for auth and rate limit, good security plugins (helmet, cookie, csrf). | Express (no schema layer, slower), NestJS (heavy, decorators hide flow). |
-| Realtime | **Socket.IO 4** | Rooms, acknowledgements, reconnection with state recovery, Redis adapter for scale-out, works through restrictive networks. | Raw `ws` (would need to rebuild rooms/reconnect), SSE (one-directional). |
+| Realtime | **Socket.IO 4** | Rooms, acknowledgements, reconnection (state recovery is off since 2026-12-25, 03 §3), Redis adapter for scale-out, works through restrictive networks. | Raw `ws` (would need to rebuild rooms/reconnect), SSE (one-directional). |
 | Database | **PostgreSQL 17** | Transactions + `SKIP LOCKED` scheduling, JSONB for rulesets, row-level safety, standard on every host and every managed cloud — needed for the Kubernetes/cloud requirement. | SQLite (single-node only; would force a migration later), MongoDB (weaker transactional guarantees for scoring). |
 | Data access | **node-postgres (`pg`) with parameterized SQL, and an own migration runner** (built; replaced the planned Drizzle ORM + drizzle-kit) | Parameterized by construction, plain SQL migrations reviewable in PRs, checksummed so an applied migration cannot change (`apps/server/src/db/migrator.ts`); no ORM layer to learn or upgrade. | Prisma (heavy engine binary, weaker raw SQL), raw `pg` (no types). |
-| Cache | **In-process LRU** (v1), Redis 7 (scale step 1) | At 200 players a second service adds operations without benefit. | Redis from day one. |
-| Frontend | **React 19 + Vite + TypeScript**, **TanStack Query**, **Zustand** for live match state, **CSS Modules** + design tokens, **Motion** for animation | Same family as the owner’s other projects, fast builds, small runtime. | Next.js (SSR not needed for a game client, more server surface). |
-| Admin panel | **Separate React app** (same stack) with **React Hook Form + zod** forms generated from config schemas | Isolated bundle and CSP; forms derive from the same schemas the server validates. | Off-the-shelf admin (React-Admin/AdminJS: generic, harder to secure, another dependency tree). |
-| Authentication | **Own session layer** (opaque session ID in httpOnly cookie, server-side session table), **argon2id** passwords, **TOTP** 2FA, **openid-client** for OIDC, **jose** for JWT verification | Opaque sessions are revocable instantly; JWT is used only where a foreign issuer signs it. | JWT access tokens in localStorage (XSS-exfiltratable, not revocable), Auth0/Clerk (external dependency for a self-hosted product). |
+| Cache | **In-process** (v1), Redis 7 (scale step 1, *not built*) | At 200 players a second service adds operations without benefit. | Redis from day one. |
+| Frontend | **React 19 + Vite + TypeScript**, plain CSS files on the kit's tokens. (TanStack Query, Zustand, CSS Modules and Motion were planned and are *not built*.) | Same family as the owner’s other projects, fast builds, small runtime. | Next.js (SSR not needed for a game client, more server surface). |
+| Admin panel | **A menu item of the game** (`apps/web`), forms from the same zod schemas the server validates (docs/concepts/admin-area.md). A separate app with React Hook Form was planned and is *not built*. | One bundle and one CSP; the schemas are shared. | Off-the-shelf admin (React-Admin/AdminJS: generic, harder to secure, another dependency tree). |
+| Authentication | **Own session layer** (opaque session ID in httpOnly cookie, server-side session table), **argon2id** passwords, **TOTP** 2FA, The website's proxy headers for website installs (07). (openid-client and jose were planned for OIDC and a JWT handoff and are *not built*.) | Opaque sessions are revocable instantly. | JWT access tokens in localStorage (XSS-exfiltratable, not revocable), Auth0/Clerk (external dependency for a self-hosted product). |
 | Reverse proxy | **Caddy 2** | Automatic TLS, HTTP/3, simple config, rate-limit module. | nginx (manual cert management). |
 | Logging | **Pino** → stdout → Docker log driver; optional **Loki** | Fast JSON logging; no agent required on a single VPS. | Winston (slower), ELK (too heavy). |
 | Monitoring | **Prometheus metrics** endpoint (prom-client), **Grafana** optional, **Uptime Kuma** (or any external checker) for outside monitoring, **Sentry-compatible** error reporting optional (GlitchTip self-hosted) | Standard, self-hostable, works on one VPS and in Kubernetes. | Datadog/New Relic (cost, data leaves the server). |
-| Testing | **Vitest** (unit/integration), **fast-check** (property tests), **Testcontainers** (Postgres), **Playwright** (E2E + embed), **k6** (load), **OWASP ZAP** baseline (DAST) | One runner for all TS code; property tests fit a rules engine. | Jest (slower with ESM/TS). |
+| Testing | **Vitest** (unit/integration), **fast-check** (property tests), **Testcontainers** (Postgres), **Playwright** (E2E), **OWASP ZAP** baseline (DAST); a k6 load test was planned and is *not built* | One runner for all TS code; property tests fit a rules engine. | Jest (slower with ESM/TS). |
 | Package manager | **pnpm workspaces** | Strict dependency isolation, fast, lockfile integrity. | npm workspaces (hoisting hides missing deps). |
 | CI/CD | **GitHub Actions**, **GHCR** images, **Renovate** or Dependabot, **CodeQL**, **gitleaks**, **Trivy**, **osv-scanner**, **CycloneDX SBOM** | All free for the repo, standard, pinned by SHA. | Self-hosted CI (more to run). |
 | Containers | **Docker** multi-stage, distroless/`node:22-alpine` runtime, non-root | Small attack surface, same image for all environments. | — |
+
+## 10. Not built
+
+Planned in earlier drafts and not in the code: a separate admin app (`apps/admin`) and a loader app (`apps/embed-loader`); the contexts Chat & Moderation and Notification; an uploads volume and object storage; OIDC and a JWT handoff (`openid-client`, `jose`); TanStack Query, Zustand, CSS Modules and Motion in the client; React Hook Form; the Redis adapters and the scale steps 1 and 2 of §8.

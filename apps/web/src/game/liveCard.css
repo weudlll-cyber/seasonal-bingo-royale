@@ -12,7 +12,7 @@
  *                 (./wideCards.css).
  *                 Colours and sizes from @sbr/ui tokens.
  * Used by:        ./arena.css (@import)
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §15
+ * Spec:           docs/spec/01-game-design.md §13
  */
 
 /* The player's card: the hero element. */

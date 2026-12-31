@@ -44,7 +44,7 @@ h3 {
   letter-spacing: -0.01em;
 }
 
-/* Hints in <small>: the small size, never the browser's `smaller` (14 px floor, fit audit F3) */
+/* Hints in <small>: the small size, never the browser's `smaller` (14 px floor) */
 small {
   font-size: var(--sk-font-size-small);
 }

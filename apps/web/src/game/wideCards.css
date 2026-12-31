@@ -14,7 +14,7 @@
  *                 decision of 2026-12-08); the cell is never narrower than its number (the same
  *                 share), so where the floor holds the type, the cell follows the type.
  * Used by:        ./wide.css (@import)
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "Scaling rules"
+ * Spec:           docs/spec/01-game-design.md §13; docs/concepts/arena-look.md "The kit's fit and switch points only"
  */
 
 /* The left column: the ball. */

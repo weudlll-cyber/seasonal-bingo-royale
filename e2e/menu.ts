@@ -12,7 +12,7 @@
  * Used by:        ./realGame, ./acceptance/kitSweep, ./account.spec, ./leaderboard.spec, ./passwordReset.spec,
  *                 ./chatEmbed.spec, ./hostNav.spec, ops/test/realSite.spec (mounted read-only in the
  *                 rehearsal's browser container as /e2e/menu.ts)
- * Spec:           docs/concepts/fit-audit.md §5 item 7
+ * Spec:           docs/spec/01-game-design.md §13 (the top bar)
  */
 import type { Page } from '@playwright/test';
 

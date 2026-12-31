@@ -13,8 +13,8 @@
  *                 ./Playback, ../playback, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §7, §8.2, §13; docs/spec/15-implementation-plan.md WP-08
  */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CardGrid } from './CardGrid.js';
 import { CutScreen } from './CutScreen.js';
@@ -24,8 +24,6 @@ import { playbackAt } from '../playback.js';
 import { SessionProvider } from '../shell/session.js';
 import { serveWithLimits } from '../test/matchFixture.js';
 import { numberCard, royaleFixture, SEASON_EFFECTS } from '../test/quickTestFixture.js';
-
-afterEach(cleanup);
 
 const SPRING = 'var(--sk-color-spring)';
 const WINTER = 'var(--sk-color-winter)';
@@ -120,7 +118,7 @@ describe('OwnerStatusPanel', () => {
     );
     expect(seasons.textContent).not.toContain('–');
     // Each season stays whole, the line may wrap between them: the separators sit outside
-    // the unbreakable items (fit audit F9).
+    // the unbreakable items.
     expect([...seasons.querySelectorAll('.season-item')].map((i) => i.textContent)).toEqual([
       'Spring ✓',
       'Summer ✓',

@@ -97,7 +97,7 @@ async function expectBackLink(page: Page): Promise<void> {
 }
 
 // SBR_E2E_FULL_ROYALE=1: the royale at its full length (the one full-length play-through of a
-// task that changes the screens, docs/concepts/fit-audit.md); otherwise, as in CI, the fast test rules.
+// task that changes the screens); otherwise, as in CI, the fast test rules.
 const FULL = process.env['SBR_E2E_FULL_ROYALE'] === '1';
 
 test('a realtime royale played through, with the way back on the match screen all along', async ({

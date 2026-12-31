@@ -18,7 +18,7 @@
  *                 2026-12-08). Chromium only (CSS rules, one engine measures them). Match
  *                 aborted afterwards, also on failure.
  * Depends on:     @playwright/test, ./realGame, ./layoutChecks, ./roundCells
- * Spec:           docs/concepts/arena-look.md "Season cells"; docs/spec/01-game-design.md §13
+ * Spec:           docs/concepts/arena-look.md "The cell rule"; docs/spec/01-game-design.md §13
  */
 import { expect, test, type Page } from '@playwright/test';
 

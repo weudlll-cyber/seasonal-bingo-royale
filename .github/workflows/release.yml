@@ -47,7 +47,7 @@ jobs:
 
   image:
     needs: check
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@994688dbe78404588ea7b9f5e21eb4cf84bfa80e # v0.68.0 (docs/ADOPT-v0.68.0.md)
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@527299aec0d5478b49829977a4a3214e8d7ad678 # v0.69.0 (docs/ADOPT-v0.69.0.md)
     permissions:
       contents: read
       packages: write # push to GHCR

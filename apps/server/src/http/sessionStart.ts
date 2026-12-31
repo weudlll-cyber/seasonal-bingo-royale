@@ -12,7 +12,6 @@
  * Used by:        ./routes/auth, ./routes/websiteSignIn, ./routes/devSignIn
  * Spec:           docs/spec/03-security-architecture.md §3
  */
-import { TECHNICAL_DEFAULTS } from '@sbr/contracts';
 import { sessionCookieOptions, type SessionCookie, type SessionEnds } from '@seasonal/kit/server';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
@@ -32,7 +31,7 @@ export async function openSession(
     readonly cookie: SessionCookie;
     readonly sessionEnds: SessionEnds;
     readonly playerDays?: number;
-    readonly technical?: LiveTechnical;
+    readonly technical: LiveTechnical;
     // The player figure's code from the website's sign-in, when it sent a valid one.
     readonly figure?: string | null;
   },
@@ -42,7 +41,7 @@ export async function openSession(
     await revokeSession(deps.pool, request.session.id);
     await deps.sessionEnds.end([request.session.id]);
   }
-  const lengths = sessionLengthsOf(deps.technical?.() ?? TECHNICAL_DEFAULTS, deps.playerDays);
+  const lengths = sessionLengthsOf(deps.technical(), deps.playerDays);
   const { token } = await createSession(
     deps.pool,
     accountId,

@@ -11,7 +11,7 @@
  * Depends on:     react, ./ArenaBall, ./LastNumbers, ./liveTypes (type), ./useLanding (type),
  *                 ./useLiveMatch (types), ../playback (types)
  * Used by:        ./WideArena, ../host/WideConsole
- * Spec:           docs/spec/01-game-design.md §6, §13; docs/concepts/fit-audit.md §12
+ * Spec:           docs/spec/01-game-design.md §6, §13
  */
 import type { ReactElement } from 'react';
 

@@ -11,7 +11,7 @@
  *                 cards disappear after the round of the cut. Without an owner card, the
  *                 first bot cards show read-only.
  * Depends on:     react, ./CardGrid, ./OwnerCard, ./OwnerStatusPanel, ../playback, ../types
- * Used by:        ./Playback; OwnerStatusFor and inPlay also by ../game/MatchScreen, ../game/WideArena
+ * Used by:        ./Playback; OwnerStatusFor and inPlay also by ../game/MatchBody, ../game/WideArena
  * Spec:           docs/spec/01-game-design.md §6, §13; docs/spec/15-implementation-plan.md WP-08
  */
 import type { ReactElement } from 'react';
@@ -20,16 +20,16 @@ import { CardGrid } from './CardGrid.js';
 import { OwnerCard } from './OwnerCard.js';
 import { OwnerStatusPanel } from './OwnerStatusPanel.js';
 import type { PlaybackView } from '../playback.js';
-import { secondsText, type QuickTestResult } from '../types.js';
+import { secondsText, type MatchView } from '../types.js';
 
 interface OwnerAreaProps {
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly view: PlaybackView;
 }
 
 // During play: the live standings rank. Once the match is finished: the place in the
 // final placement, so the panel and the final list never disagree.
-export function ownerRank(result: QuickTestResult, view: PlaybackView, accountId: string): number {
+export function ownerRank(result: MatchView, view: PlaybackView, accountId: string): number {
   const place = result.players.find((p) => p.accountId === accountId)?.place;
   if (view.finished && place !== undefined) return place;
   return view.standings.findIndex((p) => p.accountId === accountId) + 1;
@@ -74,7 +74,7 @@ export function OwnerStatusFor({
   owner,
   short = false,
 }: {
-  readonly result: QuickTestResult;
+  readonly result: MatchView;
   readonly view: PlaybackView;
   readonly owner: PlaybackView['owners'][number];
   readonly short?: boolean;
@@ -103,7 +103,7 @@ export function inPlay(owner: PlaybackView['owners'][number], view: PlaybackView
   return owner.eliminatedRound === null || owner.eliminatedRound === view.currentRound;
 }
 
-function LimitationNote({ result }: { result: QuickTestResult }): ReactElement {
+function LimitationNote({ result }: { result: MatchView }): ReactElement {
   const delay = `${secondsText(result.ownerAutoMarkDelayMs)} s`;
   const shows =
     result.missedNumbers.kind === 'autoMarkAfter'

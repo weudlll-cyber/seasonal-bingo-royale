@@ -117,11 +117,3 @@
   margin: var(--sk-space-4) auto;
   text-align: center;
 }
-
-.maintenance-banner {
-  margin: 0 0 var(--sk-space-2);
-  padding: var(--sk-space-1) var(--sk-space-2);
-  border: 1px solid var(--sk-color-autumn);
-  border-radius: var(--sk-radius);
-  background: var(--sk-color-warning-surface);
-}

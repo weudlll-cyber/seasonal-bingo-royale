@@ -14,7 +14,7 @@
  *                 the client under test, folder) and checks the build badge itself.
  *                 The kit compares with the branch's last run and fails on a NEW finding only.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./acceptance/arenaMotion,
- *                 ./acceptance/kitSweepParts, ./devStack, ./realGame
+ *                 ./acceptance/kitSweepParts, ./devStack, ./playScreens, ./realGame
  * Used by:        ./play.config.ts
  * Spec:           docs/concepts/played-match.md
  */
@@ -24,6 +24,7 @@ import { playMatch, type PlayRole, type PlayScript } from '@seasonal/kit/testing
 import { ARENA_MOTION } from './acceptance/arenaMotion.js';
 import { TEXT_SIZES } from './acceptance/kitSweepParts.js';
 import { CLIENT_URL } from './devStack.js';
+import { SCREENS } from './playScreens.js';
 import { signIn, type Who } from './realGame.js';
 
 // Every page of every window by its role: the kit hands `start` only the first window's.
@@ -88,6 +89,8 @@ const script: PlayScript = {
 test('the demo match, played and watched', async ({ browser }) => {
   const { folder, findings } = await playMatch(browser, script, {
     context: { baseURL: CLIENT_URL },
+    // The arena and the final result are recorded for the screen bench (./playScreens).
+    screens: SCREENS,
     // The demo match's length is chance's and the machine's: past the kit's 900 s it ran on and the
     // result was never looked at (played match of 2026-12-13).
     timing: { maxMs: 1_500_000 },

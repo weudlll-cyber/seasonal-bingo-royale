@@ -13,8 +13,8 @@
  * Spec:           docs/concepts/admin-area.md §4 (Screens and texts), §8 (i), §9 piece 6
  */
 import { SCREEN_DEFAULTS, clientScreensOf } from '@sbr/contracts';
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { showIn } from '../test/adminKit.js';
 import { RecentEvents } from '../components/RecentEvents.js';
@@ -22,11 +22,6 @@ import { planInterlude } from '../game/interludePlan.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { AdminScreens } from './AdminScreens.js';
 import { changeLines } from './changeText.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const CARD = {
   path: 'recapCardMs',

@@ -13,12 +13,13 @@
  *                 round carries the kit's TEST badge, and the list of test rounds with their
  *                 delete is ./AdminTestRounds (K139). The server checks every permission and
  *                 writes the audit log.
- * Depends on:     react, ../components/TestMark, ../game/labels, ../host/AbortMatch,
+ * Depends on:     @seasonal/kit/react, react, ../components/TestMark, ../game/labels, ../host/AbortMatch,
  *                 ../shell/http, ../types, ./AdminNav, ./AdminSwitches, ./AdminTestRounds,
  *                 ./failure, ./admin.css
  * Used by:        ./AdminArea
  * Spec:           docs/concepts/admin-area.md §4 (Overview), §9 piece 1
  */
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { TestMark } from '../components/TestMark.js';
@@ -85,13 +86,9 @@ export function AdminOverview(): ReactElement {
       });
   }, []);
   useEffect(reload, [reload]);
-  if (load.kind === 'loading') return <p className="sbr-muted">Loading the Overview…</p>;
+  if (load.kind === 'loading') return <LoadState status="loading" />;
   if (load.kind === 'refused') {
-    return (
-      <p className="sk-panel sk-panel--bare" data-testid="admin-refused">
-        This page is for Admins.
-      </p>
-    );
+    return <LoadState status="unavailable">This page is for Admins.</LoadState>;
   }
   const { matches, testRounds, maintenance, switches, health } = load.value;
   return (
@@ -107,7 +104,9 @@ export function AdminOverview(): ReactElement {
       <AdminSwitches value={switches} />
       <section className="sk-panel sk-panel--bare sbr-stack" aria-labelledby="admin-matches-title">
         <h2 id="admin-matches-title">Open and running matches</h2>
-        {matches.length === 0 ? <p className="sbr-muted">No match is open or running.</p> : null}
+        {matches.length === 0 ? (
+          <LoadState status="empty">No match is open or running.</LoadState>
+        ) : null}
         <ul className="admin-matches">
           {matches.map((m) => (
             <MatchRow key={m.code} match={m} onAborted={reload} />
@@ -184,7 +183,7 @@ function MaintenancePanel({ value }: { readonly value: Maintenance }): ReactElem
           />
         </label>
       )}
-      {error === null ? null : <p className="lobby-error">{error}</p>}
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button
         type="button"
         className={state.on ? 'sk-btn' : 'sk-btn sk-btn--danger'}

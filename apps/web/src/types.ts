@@ -29,7 +29,7 @@ export {
   type MissedNumbers,
   type OwnerStatus,
   type PlayerSummary,
-  type QuickTestResult,
+  type MatchView,
   type RoundEndRule,
   type Season,
   type Step,

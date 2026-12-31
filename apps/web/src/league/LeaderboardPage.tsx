@@ -11,14 +11,14 @@
  *                 with neighbours when it is further down. States the counting rule (03 §11)
  *                 with the period's player minimum. A narrow board (a phone, a large font)
  *                 shows each row's figures as one line under the name (./league.css).
- * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (StepBadges, useApiGet),
+ * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (LoadState, StepBadges, useApiGet, useLoad),
  *                 ../components/PlayerFigure, ../shell/http, ../shell/router, ../shell/session,
  *                 ./league.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/05-api-design.md §2.4;
  *                 docs/spec/03-security-architecture.md §11
  */
-import { StepBadges, useApiGet } from '@seasonal/kit/react';
+import { LoadState, StepBadges, useApiGet, useLoad } from '@seasonal/kit/react';
 import type {
   LeaderboardAround,
   LeaderboardPage as Page,
@@ -35,7 +35,7 @@ import { useSession } from '../shell/session.js';
 import './league.css';
 
 export function LeaderboardPage({ periodId }: { readonly periodId: string | null }): ReactElement {
-  const periods = useApiGet<LeaderboardPeriods>(api, '/leaderboards');
+  const periods = useLoad(() => api<LeaderboardPeriods>('/leaderboards'));
   const items = periods.kind === 'ready' ? periods.value.items : [];
   const period = items.find((p) => p.id === periodId) ?? items[0];
   return (
@@ -50,7 +50,9 @@ export function LeaderboardPage({ periodId }: { readonly periodId: string | null
         ) : null}
       </header>
       {periods.kind === 'failed' ? (
-        <p className="sbr-muted">The leaderboard could not be loaded.</p>
+        <LoadState status="failed" onRetry={periods.retry}>
+          The leaderboard could not be loaded.
+        </LoadState>
       ) : null}
       {period === undefined ? null : <Board key={period.id} period={period} />}
     </section>
@@ -95,17 +97,23 @@ function Board({ period }: { readonly period: LeaderboardPeriod }): ReactElement
   );
   const mine = around.kind === 'ready' ? around.value.items : [];
   const showAround = mine.length > 0 && !rows.some((r) => r.isYou);
-  if (state === 'loading') return <p className="sbr-muted">Loading the board…</p>;
-  if (state === 'failed') return <p className="sbr-muted">The board could not be loaded.</p>;
+  if (state.kind === 'loading') return <LoadState status="loading" />;
+  if (state.kind === 'failed') {
+    return (
+      <LoadState status="failed" onRetry={state.retry}>
+        The board could not be loaded.
+      </LoadState>
+    );
+  }
   return (
     <>
       <p className="sbr-muted league-sub">
         {period.kind === 'season' ? `Season board · ${period.name}` : 'All-time board'}
       </p>
       {rows.length === 0 ? (
-        <p data-testid="leaderboard-empty">
+        <LoadState status="empty">
           Nobody has league points on this board yet. {ruleText(period)}
-        </p>
+        </LoadState>
       ) : (
         <BoardTable rows={rows} testId="leaderboard-rows" />
       )}
@@ -132,7 +140,7 @@ function Board({ period }: { readonly period: LeaderboardPeriod }): ReactElement
 // The first page, and the pages "Show more" added.
 function useBoardRows(periodId: string) {
   const path = `/leaderboards/${encodeURIComponent(periodId)}`;
-  const first = useApiGet<Page>(api, path);
+  const first = useLoad(() => api<Page>(path), path);
   const [added, setAdded] = useState<readonly Page[]>([]);
   const pages = first.kind === 'ready' ? [first.value, ...added] : [];
   const next = pages.at(-1)?.nextCursor ?? null;
@@ -142,8 +150,7 @@ function useBoardRows(periodId: string) {
       setAdded((now) => [...now, p]);
     });
   };
-  const state = first.kind === 'ready' ? 'ready' : first.kind === 'failed' ? 'failed' : 'loading';
-  return { rows: pages.flatMap((p) => p.items), next, loadMore, state };
+  return { rows: pages.flatMap((p) => p.items), next, loadMore, state: first };
 }
 
 const count = (n: number, one: string, many: string): string =>

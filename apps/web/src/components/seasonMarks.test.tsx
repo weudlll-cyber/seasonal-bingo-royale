@@ -12,16 +12,14 @@
  *                 ../playback, ../test/quickTestFixture
  * Spec:           docs/spec/01-game-design.md §7.5, §13
  */
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { FinalPlacement } from './FinalPlacement.js';
 import { SEASON_MARK_SIZE, SeasonIcon } from './SeasonIcon.js';
 import { SeasonSet } from './SeasonSet.js';
 import { playbackAt } from '../playback.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
-
-afterEach(cleanup);
 
 describe('season marks', () => {
   it('renders an earned season as an icon and a season not earned as a disc with a ring', () => {

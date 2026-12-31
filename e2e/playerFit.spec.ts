@@ -436,7 +436,7 @@ for (const { gameType, players } of CASES) {
   });
 }
 
-// Phones, the host console on a phone and larger fonts (fit audit §5 item 8; owner decisions
+// Phones, the host console on a phone and larger fonts (owner decisions
 // of 2026-11-20). Every size at the root font of 16, 20 and 24 px (100, 125, 150 %).
 const SMALL = [
   { name: '360x640', size: { width: 360, height: 640 } },

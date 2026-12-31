@@ -12,8 +12,8 @@
  *                 ../playback, ../test/quickTestFixture, ./DrawTicker
  * Spec:           docs/spec/01-game-design.md §5, §7.5, §13
  */
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { DrawTicker } from './DrawTicker.js';
 import { FinalPlacement } from './FinalPlacement.js';
@@ -21,8 +21,6 @@ import { RecentEvents } from './RecentEvents.js';
 import { Standings } from './Standings.js';
 import { playbackAt } from '../playback.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
-
-afterEach(cleanup);
 
 describe('ranked rows', () => {
   it('lists players still in, a divider, then the out rows dimmed with "out"', () => {

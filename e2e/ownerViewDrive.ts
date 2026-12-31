@@ -14,7 +14,7 @@
  * Spec:           docs/spec/12-testing-strategy.md §4
  */
 import type { APIRequestContext } from '@playwright/test';
-import type { QuickTestResult } from '@sbr/contracts';
+import type { MatchView } from '@sbr/contracts';
 
 import { PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
 import { API, SITE } from './ownerViewPages.js';
@@ -59,7 +59,7 @@ export async function makeMatch(
 interface State {
   readonly me: string;
   // Absent while the match has not started (its countdown runs): no round is open then.
-  readonly view?: QuickTestResult;
+  readonly view?: MatchView;
 }
 
 // A reused connection may have been closed by the server in between (ECONNRESET): read once more.

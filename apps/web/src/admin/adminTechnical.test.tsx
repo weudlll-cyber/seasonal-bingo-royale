@@ -14,17 +14,12 @@
  * Spec:           docs/concepts/admin-area.md §4 (Technical), §7, §8 (c), (e), §9 piece 7
  */
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { settle, showIn } from '../test/adminKit.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { AdminNav } from './AdminNav.js';
 import { AdminTechnical } from './AdminTechnical.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const LOGIN_IP = {
   path: 'loginIp',

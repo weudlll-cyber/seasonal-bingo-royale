@@ -8,7 +8,7 @@
  *                 (./kitSweep) under its website-mode name.
  * Depends on:     @playwright/test, ../signedPost, ../websiteStack (types), ./kitSweep
  * Used by:        ./fitAudit.spec, ../playColumns.spec, ../speedWindowBar.spec
- * Spec:           docs/concepts/fit-audit.md §7; docs/spec/01-game-design.md §13
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"; docs/spec/01-game-design.md §13
  */
 import { expect, type APIResponse, type Page } from '@playwright/test';
 

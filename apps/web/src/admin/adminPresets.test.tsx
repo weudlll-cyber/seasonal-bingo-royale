@@ -14,19 +14,14 @@
  *                 ./changeText
  * Spec:           docs/concepts/admin-area.md §4 (Presets, History), §9 piece 3
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { settle } from '../test/adminKit.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { SessionProvider } from '../shell/session.js';
 import { AdminPresets } from './AdminPresets.js';
 import { changeLines } from './changeText.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const INTERVAL = {
   path: 'draws.intervalMsRealtime',
@@ -148,7 +143,7 @@ describe('the Presets page after a save', () => {
     await settle();
     fireEvent.click(screen.getByTestId('preset-status'));
     await settle();
-    expect(screen.getByRole('status').textContent).toBe(
+    expect(screen.getByRole('alert').textContent).toBe(
       'Publish another preset of this kind first — one must stay published.',
     );
   });

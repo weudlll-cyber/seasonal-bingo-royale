@@ -13,24 +13,13 @@
  * Spec:           docs/spec/01-game-design.md §7.1, §7 (D20), §8.1, §13
  */
 import type { RoundRecap } from '@sbr/contracts';
-import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { numberCard, royaleFixture } from '../test/quickTestFixture.js';
-import type { QuickTestResult } from '../types.js';
+import type { MatchView } from '../types.js';
 import { MatchScreen } from './MatchScreen.js';
-
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 // The recap of round 1: no cut followed it.
 const RECAP: RoundRecap = {
@@ -41,7 +30,7 @@ const RECAP: RoundRecap = {
 
 // The fixture's first round (through its end, index 9) in a qualification of two rounds,
 // with bot-02 first to a row; `next` adds the stage's second round and its first draw.
-function qualification(next: boolean): QuickTestResult {
+function qualification(next: boolean): MatchView {
   const base = royaleFixture();
   const [first, ...rest] = base.stagePlan;
   const scored = {
@@ -55,7 +44,7 @@ function qualification(next: boolean): QuickTestResult {
   const r1 = base.events.slice(0, 8);
   const r1End = base.events.slice(8, 10);
   const all = { 'owner-01': [numberCard(5)], 'bot-02': [numberCard(6)], 'bot-03': [numberCard(7)] };
-  const round2: QuickTestResult['events'] = [
+  const round2: MatchView['events'] = [
     {
       type: 'roundStarted',
       roundIndex: 1,

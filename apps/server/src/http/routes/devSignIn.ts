@@ -23,6 +23,7 @@ import type { FastifyInstance } from 'fastify';
 
 import { deleteAccount, ensureDevAccount } from '../../auth/accounts.js';
 import { accountSessionIds } from '../../auth/sessions.js';
+import { type LiveTechnical } from '../../config/technical.js';
 import type { DbPool } from '../../db/pool.js';
 import { openSession } from '../sessionStart.js';
 
@@ -46,6 +47,7 @@ export function registerDevSignIn(
     readonly pool: DbPool;
     readonly cookie: SessionCookie;
     readonly sessionEnds: SessionEnds;
+    readonly technical: LiveTechnical;
   },
 ): void {
   // Starts a session: no CSRF token yet (../../auth/sessionPlugin).

@@ -14,7 +14,7 @@
  *                 `last` only the newest so many show, the older ones hidden, and nothing
  *                 scrolls (the wide match screens, owner decision of 2026-11-28).
  * Depends on:     react, @seasonal/kit/react (useScrollTabStop), ./SeasonIcon, ../types, ../useReducedMotion
- * Used by:        ./Playback, ../game/MatchScreen, ../game/WideBall
+ * Used by:        ./Playback, ../game/MatchBody, ../game/WideBall
  * Spec:           docs/spec/15-implementation-plan.md WP-08, docs/spec/01-game-design.md §7 (D21), §13
  */
 import { useScrollTabStop } from '@seasonal/kit/react';

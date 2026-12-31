@@ -9,23 +9,12 @@
  * Depends on:     @testing-library/react, ../host/HostConsole, ./MatchScreen, ../test/matchFixture
  * Spec:           docs/spec/05-api-design.md §2.3
  */
-import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { HostConsole } from '../host/HostConsole.js';
 import { show } from '../test/matchFixture.js';
 import { MatchScreen } from './MatchScreen.js';
-
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const SENTENCE = 'We could not find that match. Check the code, or go back to the lobby.';
 

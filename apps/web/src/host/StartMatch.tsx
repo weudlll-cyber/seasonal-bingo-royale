@@ -11,12 +11,13 @@
  *                 and refuses what the preset does not allow; the page shows its refusal.
  *                 Everything else of the preset (points, seasons, cuts, jackpot) is not shown
  *                 (admin-area §3). In place of the host form with seconds and prizes.
- * Depends on:     react, ../game/labels, ../shell/http, ../shell/router, ./StartSteps,
+ * Depends on:     @seasonal/kit/react, react, ../game/labels, ../shell/http, ../shell/router, ./StartSteps,
  *                 ./ThisMatchFields, ./startForm, ./TimingFields, ./YourMatches, ../game/game.css,
  *                 ./host.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/concepts/admin-area.md §3, §8 (g), (h), §9 piece 4; 05 §2.3
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { problemText } from '../game/labels.js';
@@ -138,7 +139,7 @@ function SubmitBar(props: {
           {summaryLine(chosen.values, chosen.preset)}
         </p>
       )}
-      {error !== null ? <p className="lobby-error">{error}</p> : null}
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button
         type="submit"
         className="sk-btn sk-btn--primary sk-btn--big"

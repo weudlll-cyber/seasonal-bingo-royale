@@ -11,7 +11,7 @@
  *                 call it in Node (../layoutChecks).
  * Depends on:     nothing
  * Used by:        ./fitProbe, ../layoutChecks
- * Spec:           docs/concepts/arena-look.md "A list is the kit's scroll box"
+ * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"
  */
 export interface HeldBox {
   top: number;

@@ -15,7 +15,7 @@
  *                 (Manage in the lobby, the test page opens it).
  * Depends on:     react, ../account/WebsiteSignIn, ../components/PlayerFigure, ../components/PlayerPills, ../components/StepBadges, ../shell/http, ../shell/session,
  *                 ../playback (types), ./useLiveMatch, ./labels, ./Registration, ./SeasonsOverview
- * Used by:        ./MatchScreen
+ * Used by:        ./MatchBody
  * Spec:           docs/spec/01-game-design.md §3a, §5, §6; docs/spec/05-api-design.md §2.3
  */
 import type { ReactElement } from 'react';

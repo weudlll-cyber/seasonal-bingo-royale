@@ -72,7 +72,7 @@
 
 /* The name gets the rest of the row: the number columns keep only the width of their
    longest word ("Season" / "Completes" on two lines). max-width: 0 lets the cell take
-   exactly that rest; a name longer than it wraps, it is never cut (fit audit F7). On a
+   exactly that rest; a name longer than it wraps, it is never cut. On a
    narrow board the name has the whole row (below). */
 .league-table th[scope='row'] {
   max-width: 0;
@@ -98,7 +98,7 @@
 
 /* The kit's phone view (K155 of 2026-12-08): the name gets the whole row and the figures go
    under it as one line, so neither the name is cut nor the table is wider than the window
-   (fit audit F7, F11). The hidden cells leave the accessibility tree with their columns; the
+   The hidden cells leave the accessibility tree with their columns; the
    line under the name carries the same figures. */
 :root[data-sk-view='phone'] .league-table td:not(:first-child),
 :root[data-sk-view='phone'] .league-table thead th:nth-child(n + 3) {

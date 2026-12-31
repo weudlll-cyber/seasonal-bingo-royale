@@ -10,17 +10,13 @@
  *                 ../game/useLiveMatch (types)
  * Spec:           docs/spec/01-game-design.md §5, §13
  */
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import type { LiveState } from '../game/useLiveMatch.js';
 import { playbackAt } from '../playback.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { HostDrawControls } from './HostDrawControls.js';
-
-vi.mock('../game/socket.js', () => ({ intent: () => Promise.resolve({ ok: true }) }));
-
-afterEach(cleanup);
 
 describe("the host's draw-mode switch", () => {
   const live = (drawMode: 'auto' | 'host') =>

@@ -11,7 +11,7 @@
  *                 started on a branch); never part of a push or a pull request.
  * Depends on:     ./playwright.config, ./acceptance/sweepLogSetup
  * Used by:        package.json (sweep), .github/workflows/sweep.yml
- * Spec:           docs/spec/12-testing-strategy.md §4; docs/concepts/fit-audit.md §11
+ * Spec:           docs/spec/12-testing-strategy.md §4; docs/HOW-TO-CHECK.md "The sweep"
  */
 import { defineConfig } from '@playwright/test';
 

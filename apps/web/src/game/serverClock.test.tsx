@@ -15,12 +15,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { matchSummary, serveMatch, sessionAt, show } from '../test/matchFixture.js';
 import { MatchScreen } from './MatchScreen.js';
 
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

@@ -8,10 +8,11 @@
  *                 (POST /admin/league/corrections) and the page reloads. The latest
  *                 corrections below, newest first: when, who, +/− points, the reason. A wrong
  *                 correction is undone by one the other way (the server never changes one).
- * Depends on:     react, ../game/labels, ../shell/http, ./changeText (when), ./failure
+ * Depends on:     @seasonal/kit/react, react, ../game/labels, ../shell/http, ./changeText (when), ./failure
  * Used by:        ./AdminLeague
  * Spec:           docs/concepts/admin-area.md §4 (League), §9 piece 5
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { pointsDelta } from '../game/labels.js';
@@ -71,7 +72,7 @@ export function LeagueCorrections(props: {
         onChange={setReason}
         testId="correction-reason"
       />
-      {error === null ? null : <p className="lobby-error">{error}</p>}
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button
         type="button"
         className="sk-btn"

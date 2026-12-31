@@ -12,16 +12,11 @@
  * Spec:           docs/spec/01-game-design.md §9
  */
 import type { MatchVerificationView } from '@sbr/contracts';
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { VerifyMatch } from './VerifyMatch.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 const ANSWER: MatchVerificationView = {
   code: 'MATCH1',
@@ -67,7 +62,7 @@ describe('Verify this match (01 §9)', () => {
     expect(screen.getAllByTestId('verify-round').map((r) => r.textContent)).toEqual([
       '1matches3 · matches4 · matches',
     ]);
-    // On a narrow window the table scrolls inside its own box (fit audit F10); the kit makes it
+    // On a narrow window the table scrolls inside its own box; the kit makes it
     // a named tab stop only while it scrolls, so a test DOM without layout has none.
     const box = screen.getByTestId('verify-rounds').parentElement;
     expect(box?.className).toBe('verify-rounds-box');
@@ -90,9 +85,7 @@ describe('Verify this match (01 §9)', () => {
 
   it('says when there is no such match', async () => {
     await open(404, { code: 'NOT_FOUND' });
-    expect(screen.getByTestId('verify-failed').textContent).toBe(
-      'There is no match with this code.',
-    );
+    expect(screen.getByText('There is no match with this code.')).toBeTruthy();
   });
 
   it('lives at #/verify/<code>', () => {

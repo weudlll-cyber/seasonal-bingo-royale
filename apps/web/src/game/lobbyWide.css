@@ -9,7 +9,7 @@
  *                 LIVE and the buttons, the chips, the rules in small type. The classes come
  *                 with the kit's desktop view (useDockView), so phones keep ./game.css's lobby.
  * Used by:        ./game.css (@import)
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
+ * Spec:           docs/spec/01-game-design.md §13
  */
 
 .lobby--wide .lobby-head {

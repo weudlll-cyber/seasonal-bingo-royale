@@ -11,8 +11,8 @@
  * Depends on:     @testing-library/react, ./Simulation, ../test/quickTestFixture
  * Spec:           docs/spec/15-implementation-plan.md WP-08; docs/spec/01-game-design.md §5
  */
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { renderInSession, serveWithLimits } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
@@ -21,11 +21,6 @@ import { Simulation } from './Simulation.js';
 beforeEach(() => {
   serveWithLimits(() => royaleFixture('manual'));
 });
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
-
 // Draw controls a person can see: the form's draw choice when the form is open, the live one.
 function visibleDrawControls(): string[] {
   const formOpen = screen.getByTestId('start-run').closest('[hidden]') === null;

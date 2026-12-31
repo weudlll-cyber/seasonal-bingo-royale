@@ -9,7 +9,7 @@
  *                 `overflow-y: auto`; `boxesRest()` takes them away again.
  * Depends on:     vitest
  * Used by:        ../components/scrollRegions.test
- * Spec:           docs/concepts/fit-audit.md §7; WCAG 2.1.1
+ * Spec:           docs/concepts/arena-look.md "The scroll rule of 2026-12-10"; WCAG 2.1.1
  */
 import { vi } from 'vitest';
 

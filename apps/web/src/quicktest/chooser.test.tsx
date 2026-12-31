@@ -11,18 +11,12 @@
  * Depends on:     @testing-library/react, ../App, ../shell/session, ../shell/router
  * Spec:           docs/spec/15-implementation-plan.md WP-08; docs/spec/01-game-design.md §13
  */
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App.js';
 import { parseRoute } from '../shell/router.js';
 import { SessionProvider } from '../shell/session.js';
-
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
 
 beforeEach(() => {
   const session = { signedIn: false, account: null, permissions: [], csrfToken: 'x' };
@@ -31,11 +25,6 @@ beforeEach(() => {
     vi.fn(() => Promise.resolve(new Response(JSON.stringify(session)))),
   );
 });
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
-
 async function showPage(view?: 'play' | 'seed'): Promise<void> {
   render(
     <SessionProvider>

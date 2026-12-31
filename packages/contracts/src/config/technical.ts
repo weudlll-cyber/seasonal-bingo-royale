@@ -8,7 +8,7 @@
  *                 validity, the application rate limits per window (sign-in per account and address
  *                 and per address, registration, API, guest sessions, reset requests, second-step
  *                 codes; the windows stay fixed) and the socket caps per address and per session;
- *                 their hard bounds (admin-values.md part C), names, effects with a warning on
+ *                 their hard bounds, names, effects with a warning on
  *                 every value, defaults and `technicalSettingsOf`, the stored document over the
  *                 defaults (the socket caps' first default is the environment).
  * Depends on:     zod, ./presetCatalogue (types), ./settingsDocument

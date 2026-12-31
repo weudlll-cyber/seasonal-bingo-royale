@@ -59,5 +59,8 @@ export default defineConfig({
     // Rendering a whole arena in jsdom takes 0.3 s alone but up to 10 s inside "pnpm verify",
     // beside the simulations and the databases; the 5 s default then failed tests that pass.
     testTimeout: 20_000,
+    // The game socket reaches no server in any test (a test that must hear it mocks its own),
+    // and every test leaves a clean page behind.
+    setupFiles: ['./src/test/setup.ts'],
   },
 });

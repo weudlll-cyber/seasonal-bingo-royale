@@ -5,7 +5,7 @@ Full list: [BACKLOG.md](BACKLOG.md) part one. Decisions: [DECISIONS.md](DECISION
 
 ## State
 
-- **Master:** CI on it green (the hash is in git, not here). Kit pinned to the v0.68.0 tag's commit `994688dbe78404588ea7b9f5e21eb4cf84bfa80e` (package.json, the five workflow lines and `ops/kit`). On master:
+- **Master:** CI on it green (the hash is in git, not here). Kit pinned to the v0.69.0 tag, commit `527299aec0d5478b49829977a4a3214e8d7ad678` (the peeled tag) (package.json, the five workflow lines and `ops/kit`). On master:
   the game's own admin area, the real game (accounts, live and asynchronous matches, host console, leaderboards, profiles), the
   install and the `sbr` CLI.
 - **VPS:** v1.2.0 (since 2026-12-05). The server changes only when the owner runs his update; he tests master.
@@ -28,12 +28,11 @@ Open:
 
 - Pause screen at 1024x600 as player: the left column runs past the foot and the page scrolls (picture m101 in
   `sbr-review\played-0.68.0-new`): next round (owner decision of 2026-12-30).
-- Kit finding draft: the held own row is judged against the row it covers (denseEnough and seenBox); it goes to the kit
-  through the main planner, Bingo works nothing around it. The 3 standings scrollbars are not reproduced: the nightly
-  master run shows whether they recur.
+- The held own row judged against the row it covers (denseEnough and seenBox) is closed in the kit v0.69.0 (K318, the
+  probe's reach): the played match on the re-pin shows whether any `smallTargets` finding stays. The 3 standings scrollbars
+  are not reproduced: the nightly master run shows whether they recur.
 - the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one).
-- kit finding KF-28 (a one-device-pixel line from the box's foot shadow under the held own row, final result as player at
-  1280x630@1.5): decided 2026-12-29, fixed in the kit's v0.69.0, not before the tag; Bingo works nothing around it.
+- KF-28 (the foot shadow under the held own row) is closed in the kit v0.69.0 (K304); Bingo works nothing around it.
 
 ## Where things are
 

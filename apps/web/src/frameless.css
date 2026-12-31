@@ -17,7 +17,7 @@
  *                 2026-12-07). The ring of a scroll box that is a tab stop is the kit's (K291, kit
  *                 v0.68.0: 1 px inside the edge, keyboard focus only).
  * Used by:        ./main.tsx (import, after the kit's CSS and ./typeScale.css)
- * Spec:           docs/concepts/arena-look.md "No frames"
+ * Spec:           docs/concepts/arena-look.md "No frames on any screen"
  */
 
 /* A box that is no tab stop takes focus only from a click on an empty spot: never a ring, not

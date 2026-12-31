@@ -12,17 +12,12 @@
  * Spec:           docs/spec/01-game-design.md §5, docs/spec/11-admin-panel.md §3.2
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { DrawControls } from './DrawControls.js';
 import { StartDrawField } from './StartDrawField.js';
 import { INITIAL_CONTROL, type DrawControl } from '../drawControl.js';
 import { showWithLimits } from '../test/matchFixture.js';
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 function controls(control: DrawControl, canDraw = true) {
   const onChange = vi.fn<(next: DrawControl) => void>();

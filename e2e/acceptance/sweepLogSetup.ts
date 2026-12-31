@@ -8,7 +8,7 @@
  *                 found so far.
  * Depends on:     ./kitSweep
  * Used by:        ../sweep.config
- * Spec:           docs/concepts/fit-audit.md §11
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"
  */
 import { resetSweepLog } from './kitSweep.js';
 

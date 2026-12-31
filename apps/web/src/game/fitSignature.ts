@@ -22,7 +22,7 @@
  *                 or the page scrolling until the next refit).
  * Depends on:     ../playback (type)
  * Used by:        ./WideArena, ../host/WideConsole
- * Spec:           docs/concepts/fit-audit.md §12
+ * Spec:           docs/spec/01-game-design.md §13
  */
 import type { PlaybackView } from '../playback.js';
 

@@ -12,8 +12,8 @@
  * Depends on:     @testing-library/react, ../test/matchFixture, ./StartMatch, ./startForm, ./HostConsole
  * Spec:           kit docs/HANDBOOK.md "Test rounds"
  */
-import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   matchSummary,
@@ -25,17 +25,6 @@ import {
 import { HostConsole } from './HostConsole.js';
 import { initialValues, startBody } from './startForm.js';
 import { StartMatch } from './StartMatch.js';
-
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 interface TestRounds {
   readonly testersOnly: boolean;

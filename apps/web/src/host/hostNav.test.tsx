@@ -17,7 +17,7 @@
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/01-game-design.md §13
  */
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { HostLink } from '../game/HostLink.js';
 import { Lobby } from '../game/Lobby.js';
@@ -28,17 +28,6 @@ import { royaleFixture } from '../test/quickTestFixture.js';
 import { SessionProvider } from '../shell/session.js';
 import { HostConsole } from './HostConsole.js';
 import { YourMatches } from './YourMatches.js';
-
-vi.mock('../game/socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 function summary(code: string, over: Partial<MatchSummary> = {}): MatchSummary {
   return matchSummary({ id: code, code, title: `Match ${code}`, ...over });

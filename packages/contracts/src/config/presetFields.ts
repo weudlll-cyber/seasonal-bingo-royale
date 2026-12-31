@@ -13,8 +13,8 @@
  *                 is the tab "organizer".
  * Depends on:     zod, ./organizer, ./presetCatalogue, ./ruleset
  * Used by:        ../index; apps/server (admin presets), apps/web (types)
- * Spec:           docs/concepts/admin-area.md §4, §8 (j), (r), §9 pieces 3 and 4; admin-values.md
- *                 part A
+ * Spec:           docs/concepts/admin-area.md §4, §8 (j), (r), §9 pieces 3 and 4;
+ *                 docs/DECISIONS.md 2026-11-20
  */
 import { z } from 'zod';
 

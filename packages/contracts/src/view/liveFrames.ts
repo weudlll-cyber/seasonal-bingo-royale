@@ -22,7 +22,7 @@ import type {
   DomainEventLike,
   OwnerStatus,
   PlayerSummary,
-  QuickTestResult,
+  MatchView,
   OwnOneToGo,
   WatchView,
 } from './clientView.js';
@@ -49,7 +49,7 @@ export interface LiveStepFrame<Summary = unknown> {
   readonly view: {
     readonly rankedIn?: readonly string[];
     readonly recaps: readonly RoundRecap[] | null;
-    readonly stagePoints?: QuickTestResult['stagePoints'];
+    readonly stagePoints?: MatchView['stagePoints'];
     readonly cuts?: readonly CutFacts[];
     readonly players?: readonly PlayerSummary[];
   };

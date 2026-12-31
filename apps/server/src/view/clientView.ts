@@ -20,7 +20,7 @@ import {
   BUILTIN_PRIZE_POINTS,
   type Card,
   type PlayerSummary,
-  type QuickTestResult as ClientView,
+  type MatchView as ClientView,
   type Ruleset,
   type Step,
 } from '@sbr/contracts';

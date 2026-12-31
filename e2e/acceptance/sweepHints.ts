@@ -15,7 +15,7 @@
  *                 with the others), so each carries its own small `name`.
  * Depends on:     @playwright/test (types)
  * Used by:        ./kitSweep
- * Spec:           docs/concepts/fit-audit.md; docs/HOW-TO-CHECK.md "The sweep"
+ * Spec:           docs/HOW-TO-CHECK.md "The sweep"
  */
 import type { Page } from '@playwright/test';
 

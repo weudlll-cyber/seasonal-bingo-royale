@@ -11,23 +11,17 @@
  *                 "Start next round" in a column of its own, and fits again when the recap arrives.
  * Depends on:     @testing-library/react, @sbr/contracts (types), ../host/HostConsole,
  *                 ./MatchScreen, ../test/*, ../test/browserStubs
- * Spec:           docs/spec/01-game-design.md §13; docs/concepts/fit-audit.md §12
+ * Spec:           docs/spec/01-game-design.md §13
  */
 import type { RoundRecap } from '@sbr/contracts';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubMatchMedia } from '../test/browserStubs.js';
 import { HostConsole } from '../host/HostConsole.js';
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { MatchScreen } from './MatchScreen.js';
-
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
 
 // What each render told the kit's fit (its signature), the fit itself left as it is.
 const fitted = vi.hoisted(() => [] as string[]);
@@ -54,11 +48,6 @@ beforeEach(() => {
   vi.stubGlobal('innerWidth', 1280);
   vi.stubGlobal('innerHeight', 800);
   stubMatchMedia();
-});
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
 });
 
 function servePause(recaps: readonly RoundRecap[] = [RECAP]): void {

@@ -7,15 +7,16 @@
  *                 (admin-area §4); a comment for the History and Save, which posts both
  *                 switches (POST /admin/switches) and shows what the server stored. A change
  *                 applies at once; the History lists it with "Undo this change".
- * Depends on:     react, ../shell/http, ./failure, ./changeText
+ * Depends on:     react, @seasonal/kit/react, ../shell/http, ./failure, ./changeText
  * Used by:        ./AdminOverview
  * Spec:           docs/concepts/admin-area.md §4 (Overview), §8 (p), §9 piece 2
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
 import { SWITCH_NAMES } from './changeText.js';
-import { failure } from './failure.js';
+import { answered, refused, type Note } from './failure.js';
 
 export interface Switches {
   readonly guests: boolean;
@@ -33,7 +34,7 @@ export function AdminSwitches({ value }: { readonly value: Switches }): ReactEle
   const [saved, setSaved] = useState(value);
   const [draft, setDraft] = useState(value);
   const [comment, setComment] = useState('');
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<Note | null>(null);
   const save = (): void => {
     setMessage(null);
     api<{ switches: Switches }>('/admin/switches', {
@@ -44,10 +45,10 @@ export function AdminSwitches({ value }: { readonly value: Switches }): ReactEle
         setSaved(r.switches);
         setDraft(r.switches);
         setComment('');
-        setMessage('Saved. It applies at once.');
+        setMessage(answered('Saved. It applies at once.'));
       })
       .catch((e: unknown) => {
-        setMessage(failure(e));
+        setMessage(refused(e));
       });
   };
   const changed =
@@ -76,7 +77,7 @@ export function AdminSwitches({ value }: { readonly value: Switches }): ReactEle
           }}
         />
       </label>
-      {message === null ? null : <p role="status">{message}</p>}
+      {message === null ? null : <ActionMessage tone={message.tone}>{message.text}</ActionMessage>}
       <button
         type="button"
         className="sk-btn sk-btn--primary"

@@ -102,8 +102,9 @@ test('a tester plays a test round that is marked, counts nowhere and is deleted 
   const admin = await enter(browser, ADMIN);
   await admin.goto(`${GAME}#/admin`);
   await expect(admin.getByTestId(`admin-test-${code}`)).toBeVisible();
-  await admin.getByTestId(`admin-test-delete-${code}`).click();
-  await admin.getByTestId(`admin-test-delete-${code}-yes`).click();
+  const row = admin.getByTestId(`admin-test-${code}`);
+  await row.getByRole('button', { name: 'Delete' }).click();
+  await row.getByRole('button', { name: 'Yes, delete' }).click();
   await expect(admin.getByTestId(`admin-test-${code}`)).toHaveCount(0);
   expect((await tester.request.get(`${API}/matches/${code}`)).status()).toBe(404);
 });

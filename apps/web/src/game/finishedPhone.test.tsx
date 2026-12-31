@@ -13,24 +13,13 @@
  *                 ../test/quickTestFixture, ../shell/session
  * Spec:           docs/spec/01-game-design.md §13
  */
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SessionProvider } from '../shell/session.js';
 import { matchSummary } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { MatchScreen } from './MatchScreen.js';
-
-vi.mock('./socket.js', () => ({
-  gameSocket: () => ({ on: () => undefined, off: () => undefined, connected: false }),
-  intent: () => Promise.resolve({ ok: true }),
-  resetSocket: () => undefined,
-}));
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
 
 // The stacked screen: a phone window, the kit's phone view (useDockView).
 beforeEach(() => {

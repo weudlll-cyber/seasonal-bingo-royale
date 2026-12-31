@@ -11,16 +11,14 @@
  * Spec:           docs/spec/01-game-design.md §7 (D20)
  */
 import type { RoundRecap } from '@sbr/contracts';
-import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { RecapCardBody } from './InterludeCards.js';
 
 const NAMES = ['Ada', 'Bo', 'Cy', 'Dee', 'Eve', 'Fin', 'Gus', 'Hal'];
 const cutOf = (outCount: number): RoundRecap =>
   ({ cut: { outCount, out: NAMES, saved: [] } }) as unknown as RoundRecap;
-
-afterEach(cleanup);
 
 const items = (): string[] =>
   [...document.querySelectorAll('.interlude-names li')].map((li) => li.textContent);

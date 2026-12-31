@@ -7,11 +7,12 @@
  *                 pause the host may end early (D21): the same intent starts the next round for
  *                 everyone; a refusal is said in words under the button. Nothing outside such a
  *                 pause.
- * Depends on:     react, ../game/labels, ../game/socket, ../game/useLiveMatch (types),
+ * Depends on:     @seasonal/kit/react, react, ../game/labels, ../game/socket, ../game/useLiveMatch (types),
  *                 ../playback (types)
  * Used by:        ./HostConsole, ./WideConsole
  * Spec:           docs/spec/01-game-design.md §7 (D14, D21); docs/spec/05-api-design.md §3
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { problemText } from '../game/labels.js';
@@ -53,7 +54,7 @@ export function StartNextRound({
       >
         {early ? 'Start next round now' : 'Start next round'}
       </button>
-      {note !== null ? <p className="lobby-error">{note}</p> : null}
+      {note === null ? null : <ActionMessage tone="error">{note}</ActionMessage>}
     </section>
   );
 }
