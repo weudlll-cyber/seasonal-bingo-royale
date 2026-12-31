@@ -116,7 +116,20 @@ rounds' "Delete", "Yes, delete" and "Keep" are unchanged).
   recorded and not changed.
 - Kit findings of the night, which go to the kit through the planner (Bingo works nothing around them): `Confirm` takes no
   input (`Confirm.tsx:25-31`); `useAction` and `sentenceOf` cannot take Bingo's wording; the kit's messages and banner carry no
-  `data-testid`; `capture` resamples the brand emblem differently by take order (live first: 1555 px differ, wide window only).
+  `data-testid`; `capture` resamples the brand emblem differently by take order (live first: 1555 px differ, wide window only). The tag's
+  K332 (images decoded before the picture) does not close it: on kit 527299a the arena's bench proof (`e2e/benchProof.spec.ts`, bench
+  taken first) fails at 1279x663@1.5 with the same 1555 px in the emblem's box (max channel difference 33), twice in two runs; the
+  other window and the final result at both windows are byte-identical. The spec stays as it is (it is run by hand with `SBR_BENCH=1`, not in CI);
+  pictures in `sbr-review\kit-0.69.0-blocks\bench-tag` and `bench-tag-2`.
+- Kit finding 2 (a game's wording in `LoadState` and `useAction`; planned for kit v0.70.0): until then the kit's "Loading…" stands
+  where Bingo said "Loading the Overview…", "Loading the match…", "Checking the match…", "Loading the board…" and "Loading the
+  profile…" (`AdminOverview.tsx:89`, `Lobby.tsx:122`, `MatchScreen.tsx:28`, `MatchBody.tsx:78`, `HostConsole.tsx:67`,
+  `VerifyMatch.tsx:57`, `LeaderboardPage.tsx:100`, `ProfilePage.tsx:57`), and the kit's own sentence stands where `Simulation.tsx`
+  said "Unknown error" (`Simulation.tsx:85`). The owner accepted both on 2026-12-31 until v0.70.0; the old sentences return then.
+- Kit v0.69.0 tag (commit `527299a`, 2026-12-31): the confirm's `keepLabel` (K333) is not needed: the only confirm that Bingo
+  has on the kit's block (`AdminTestRounds.tsx`) says "Keep", the kit's default word, as master did; the other own confirm
+  (`AccountPage.tsx`, "Keep my account") stays an own form because it takes a password, not for the word. `sk-gate` (K329, K330):
+  Bingo does not run it. `data-sk-fit-pending` (K331): nothing to change. Capture (K332): the bench proof ran again on the tag.
 - Places the base blocks do not cover yet: `testMatchSetup.ts:145-172` (block 1), the AccountPage `DeleteForm` password
   (block 2), the host-too-few, start-maintenance and test-match-maintenance hints, `DemoMatchChoice.tsx:48` and
   `OwnerCard.tsx:82` (block 3).
