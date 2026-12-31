@@ -7,7 +7,7 @@
  *                 for each band of places (1st, 2nd, 3rd, 4th–10th, 11th–25th; the bands stay
  *                 fixed), the finalist and finish bonus, the fewest distinct players a match
  *                 needs for points and whether only players with a confirmed e-mail count;
- *                 their bounds (admin-values.md part A: 0–1000 points, 2–200 players), the
+ *                 their bounds (0–1000 points, 2–200 players), the
  *                 names and what changing each does, the defaults (today's
  *                 LEADERBOARD_DEFAULTS) and `leagueConfigOf`, the table the award code reads.
  *                 A correction's delta and reason (`CorrectionSchema`) are limited here too.

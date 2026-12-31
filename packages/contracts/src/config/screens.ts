@@ -9,12 +9,12 @@
  *                 polled), sent in the session answer so they apply at the next page load, and the
  *                 server's list sizes (lobby matches, leaderboard page and rows around a player,
  *                 profile matches, the open sign-ups for the website, at most the 20 the website
- *                 takes); their bounds (admin-values.md parts C and D), names, effects, defaults
+ *                 takes); their bounds, names, effects, defaults
  *                 (today's values) and `screenSettingsOf`, the stored document over the defaults.
  * Depends on:     zod, ../http/openRounds (MAX_OPEN_ROUNDS), ./presetCatalogue (types),
  *                 ./settingsDocument
  * Used by:        ../index; apps/server (session answer, lists, admin Screens), apps/web
- * Spec:           docs/concepts/admin-area.md §4, §8 (i), §9 piece 6; admin-values.md C, D
+ * Spec:           docs/concepts/admin-area.md §4, §8 (i), §9 piece 6; docs/DECISIONS.md 2026-11-20
  */
 import { z } from 'zod';
 
