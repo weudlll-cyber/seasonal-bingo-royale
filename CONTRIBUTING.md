@@ -56,6 +56,8 @@ The pre-commit hook formats staged files with Prettier. Lint, typecheck and test
 
 Testing (the kit's HANDBOOK, "How we check"; the commands are in [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md)): before a push run lint, typecheck, `pnpm verify` when the change can affect it, and the e2e and unit specs that read what you changed, in Chromium (`SBR_E2E_BROWSER=chromium pnpm e2e:quiet <spec>`). A pull request runs in CI the browser specs of what changed, in Chromium; the whole suite in three browsers runs nightly (`browsers.yml`). Run a single spec locally only to reproduce a CI failure.
 
+Which heavy run proves what (owner decision of 2027-01-01): a change to how a screen looks is proven with the screen bench against the baseline artifact, every differing picture opened, and needs no Played match and no Sweep; Played match (both modes), Sweep and Browsers run once at the end of a whole rebuild or when the change touches the game's flow, the server, or what a recording contains, never per piece or per fix; a screen without a recording gets its recording and mount first when the task changes it; after a merged visible change the baseline is taken again on master. Details: [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) "Which run proves what".
+
 ## Pull requests and review
 
 Every pull request goes through the [code review checklist](docs/code-review-checklist.md); the PR template links it. The full `verify` runs on GitHub for the pull request ([docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) says what to run locally before a push): ask for review once its run is green.

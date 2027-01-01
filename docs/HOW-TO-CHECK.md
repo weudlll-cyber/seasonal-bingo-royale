@@ -17,6 +17,17 @@ number; a long run is split into parts so that a restart repeats only the stoppe
 to its limit is a fault of the page and is written down with file:line, its limit is not raised. The limits that were hit:
 "Limits that were hit" at the end.
 
+## Which run proves what (owner decision of 2027-01-01: the screen bench replaces big runs for visible changes)
+
+- A change to how a screen looks is proven with the bench: the screen is drawn from its recording at the owner's windows
+  (1279x663@1.5, 1280x630@1.5, 1920x1200) and the phone (412x915@2.625) and compared with the baseline artifact ("The baseline"
+  below). Whoever makes the change opens every picture that differs. No Played match and no Sweep for that.
+- Played match (both modes), Sweep and Browsers run once at the end of a whole rebuild, or when the change touches the game's
+  flow, the server, or what a recording contains. Never per piece, never per fix.
+- A screen that has no recording yet gets its recording and mount first, in the same task, if the task changes that screen.
+- After a merged visible change the baseline is taken again on master (`what=baseline`), so the next comparison starts from
+  today's state.
+
 ## Locally, every change
 
     pnpm exec eslint <files> --max-warnings 0
