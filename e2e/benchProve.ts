@@ -11,7 +11,7 @@
  *                 `~/sbr-review/bench-proof`) with the recording, one folder per screen: `live-<screen>__<window>__light.png`
  *                 against `bench-<screen>__<window>__light.png`. The bench is taken first: with the live screen first
  *                 the emblem was resampled differently (1555 pixels, wide window; a kit finding, BACKLOG).
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./playScreens, ./realGame
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./benchScreens, ./playScreens, ./realGame
  * Used by:        ./benchProof.spec
  * Spec:           kit HANDBOOK "The screen bench"; docs/concepts/played-match.md "The screens it records"
  */
@@ -28,6 +28,7 @@ import {
   type Size,
 } from '@seasonal/kit/testing';
 
+import { benchScreen, READY } from './benchScreens.js';
 import { SCREENS, type MatchScreen } from './playScreens.js';
 import { signIn, type Who } from './realGame.js';
 
@@ -38,31 +39,12 @@ const WINDOWS: readonly Size[] = [
   { width: 412, height: 915, scale: 2.625 },
 ];
 
-// What each screen shows once it is drawn (the page's own test id).
-const READY: Readonly<Record<MatchScreen, string>> = {
-  waiting: 'waiting-room',
-  cancelled: 'match-cancelled',
-  arena: 'arena',
-  spectator: 'arena',
-  interlude: 'arena',
-  result: 'arena',
-};
-
 // The live screen, opened as a reload does: its draws are the screen's own, not arriving.
 const liveScreen = (screen: MatchScreen, code: string): CaptureScreen => ({
   name: `live-${screen}`,
   open: async (page) => {
     await page.goto(`/#/match/${code}`);
     await page.reload();
-    await expect(page.getByTestId(READY[screen])).toBeVisible({ timeout: 20_000 });
-  },
-});
-
-// The bench's drawing of the recording the page route serves.
-const benchScreen = (screen: MatchScreen): CaptureScreen => ({
-  name: `bench-${screen}`,
-  open: async (page) => {
-    await page.goto('/bench.html?recording=/bench-recording.json');
     await expect(page.getByTestId(READY[screen])).toBeVisible({ timeout: 20_000 });
   },
 });
@@ -104,11 +86,15 @@ export async function proveBench(
     (url) => url.pathname === '/bench-recording.json',
     (route) => route.fulfill({ json: recording }),
   );
-  const taken = await capture(page, [benchScreen(screen), liveScreen(screen, code)], {
-    out,
-    sizes: WINDOWS,
-    schemes: ['light'],
-  });
+  const taken = await capture(
+    page,
+    [benchScreen(screen, '/bench-recording.json'), liveScreen(screen, code)],
+    {
+      out,
+      sizes: WINDOWS,
+      schemes: ['light'],
+    },
+  );
   expect(taken.filter((t) => t.notComparable !== undefined)).toEqual([]);
   for (const size of WINDOWS) {
     const window = `${String(size.width)}x${String(size.height)}@${String(size.scale ?? 1)}`;

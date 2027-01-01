@@ -11,7 +11,7 @@ and game 3903 (database `sbr_preview`); pictures `C:\Users\<you>\sbr-review\play
 
 Locally only what takes under 5 minutes and only for what changed: lint, typecheck, the unit tests of the touched package, an
 integration test file of a touched server module. Everything longer runs in a GitHub workflow and is read from there: the
-nightly runs (CI, Browsers, Sweep, Played match), the screen bench (`browsers.yml`, `what: bench`), picture sets and whole-repo gates. Never two
+nightly runs (CI, Browsers, Sweep, Played match), the screen bench and its baseline (`browsers.yml`, `what: bench` and `what: baseline`), picture sets and whole-repo gates. Never two
 heavy commands at once on the owner's PC. A limit is 2 to 3 times the normal time of the thing it guards, never a bare higher
 number; a long run is split into parts so that a restart repeats only the stopped part; a wait for a page "at rest" that runs
 to its limit is a fault of the page and is written down with file:line, its limit is not raised. The limits that were hit:
@@ -86,6 +86,25 @@ recorder does, draws it again from the recording on the bench page (`apps/web/be
 1279x663@1.5 and 412x915@2.625: the two pictures must be the same bytes, with no tolerance. A restart repeats one job
 (`gh run rerun <id> --failed`). The artifact `bench-proof-<n>` holds `<screen>/live-*.png`, `bench-*.png`, the recording and
 `take.json`. Results of 2027-01-01 and the open findings: BACKLOG "The screen bench". What it records: docs/concepts/played-match.md.
+
+## The baseline
+
+    gh workflow run browsers.yml --ref <branch> -f what=baseline
+
+The bench's pictures of every screen it has a recording for (`apps/web/src/bench/recordings/<screen>.json`, checked-in data; a
+unit test reads that each is valid and that the set is the set of mounts), in 1279x663@1.5, 1280x630@1.5, 1920x1200 and
+412x915@2.625, light and dark, at a root font of 16 and of 32 px: `e2e/benchBaseline.spec.ts`, two jobs (one for each text size),
+no match played, about 10 minutes each. The artifacts `baseline-16px` and `baseline-32px` are kept for 90 days. Compare a later
+run with an earlier one (the kit's `compareTakes`; it writes `verdict.md` and the changed pictures side by side):
+
+    gh run download <old run id> -n baseline-16px -D <folder>/old-16
+    gh run download <new run id> -n baseline-16px -D <folder>/new-16
+    pnpm baseline-compare <folder>/old-16 <folder>/new-16 <folder>/compare-16
+
+The same for `baseline-32px`. A screen is added by checking in a recording of it (the proof writes one, `SBR_BENCH_OUT`) and a
+mount (`apps/web/src/bench/mounts.tsx`). A re-check of one screen on this PC: `SBR_BASELINE=1 SBR_BASELINE_SCREENS=<name>
+SBR_BASELINE_OUT=<folder>` with `pnpm exec playwright test -c e2e/playwright.config.ts benchBaseline --project chromium`; a
+screen at eight pictures takes more than 5 minutes there, so it is a check of last resort.
 
 ## Review pictures and compare
 

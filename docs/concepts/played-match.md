@@ -45,10 +45,10 @@ match" page.
 
 `playMatch` is also given a `ScreenRecorder` (`e2e/playScreens.ts`): the data a screen is drawn from, read from the live
 page. The game side is `apps/web/src/bench/shown.ts`: `MatchBody` (the match screen without its live hook) registers what
-it shows under a name (`arena`, `result`) and `window.__game.read(name)` returns it as plain JSON (ids cut to 8 characters,
+it shows under a name (`waiting`, `cancelled`, `arena`, `spectator`, `interlude`, `result`) and `window.__game.read(name)` returns it as plain JSON (ids cut to 8 characters,
 since the kit's `parseRecording` refuses secrets and long tokens). The bench page (`apps/web/bench.html`, development
 server only, `src/bench/main.tsx`) draws a recording with the same `AppFrame` and `MatchBody` the live page uses, so a
-screen can be drawn without a match.
+screen can be drawn without a match. The recordings of the six screens are checked in (`apps/web/src/bench/recordings/`); the baseline draws them in every window (docs/HOW-TO-CHECK.md "The baseline").
 
 Two rules keep the bench true: the drum turns by time, so its SVG carries `data-sk-volatile` (the kit paints it magenta in
 both pictures); and the proof (`e2e/benchProof.spec.ts`, docs/HOW-TO-CHECK.md "The screen bench") takes the bench first and

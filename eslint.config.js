@@ -113,6 +113,7 @@ export default defineConfig(
       'e2e/previewStart.mjs',
       'e2e/previewGame.mjs',
       'e2e/previewConfig.mjs',
+      'e2e/baselineCompare.mjs',
     ],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {

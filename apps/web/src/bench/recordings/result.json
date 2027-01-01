@@ -1,0 +1,5192 @@
+{
+  "version": 1,
+  "screen": "result",
+  "props": {
+    "live": {
+      "match": {
+        "id": "51cb6a46",
+        "code": "83G9B7",
+        "title": "Bench result",
+        "gameType": "classic",
+        "mode": "realtime",
+        "status": "finished",
+        "players": 60,
+        "maxPlayers": 60,
+        "full": true,
+        "prizes": ["rows-1"],
+        "countsForLeaderboard": false,
+        "showOnWebsite": false,
+        "testRound": false,
+        "settings": {
+          "markingMode": "manual",
+          "missedNumbers": {
+            "kind": "noAutoMark"
+          },
+          "drawMode": "auto",
+          "drawIntervalMs": 5500,
+          "roundPause": {
+            "kind": "wait",
+            "ms": 15000
+          },
+          "startRule": {
+            "kind": "host"
+          },
+          "quietHours": null,
+          "timeZone": "UTC"
+        },
+        "startsAt": 1798763860229,
+        "nextRoundAt": null,
+        "nextDrawAt": null,
+        "waitingForHost": false,
+        "minPlayers": 2,
+        "tooFewAtStart": false,
+        "lobbyClosesAt": null,
+        "startHeld": false,
+        "quietUntil": null,
+        "youHost": false
+      },
+      "seq": 567,
+      "me": "dev-player-1",
+      "view": {
+        "markingMode": "manual",
+        "missedNumbers": {
+          "kind": "noAutoMark"
+        },
+        "ownerAutoMarkDelayMs": 0,
+        "drawIntervalMs": 5500,
+        "tickedPrizes": ["rows-1"],
+        "gameType": "classic",
+        "drawIntervalRangeMs": {
+          "min": 5500,
+          "max": 60000
+        },
+        "speedWindowMs": 3000,
+        "pointsPerMark": 10,
+        "speedBonusSteps": [
+          {
+            "untilMs": 150,
+            "bonus": 10
+          },
+          {
+            "untilMs": 450,
+            "bonus": 9
+          },
+          {
+            "untilMs": 750,
+            "bonus": 8
+          },
+          {
+            "untilMs": 1050,
+            "bonus": 7
+          },
+          {
+            "untilMs": 1350,
+            "bonus": 6
+          },
+          {
+            "untilMs": 1650,
+            "bonus": 5
+          },
+          {
+            "untilMs": 1950,
+            "bonus": 4
+          },
+          {
+            "untilMs": 2250,
+            "bonus": 3
+          },
+          {
+            "untilMs": 2550,
+            "bonus": 2
+          },
+          {
+            "untilMs": 2850,
+            "bonus": 1
+          },
+          {
+            "untilMs": 3000,
+            "bonus": 0
+          }
+        ],
+        "events": [
+          {
+            "seed": {},
+            "type": "lobbyOpened",
+            "matchId": "51cb6a46",
+            "ruleset": {
+              "mode": "realtime",
+              "stages": [
+                {
+                  "kind": "final",
+                  "rounds": 1,
+                  "roundEnd": {
+                    "kind": "firstFullHouse"
+                  },
+                  "scoreCarry": {
+                    "kind": "reset"
+                  },
+                  "activePatterns": [],
+                  "stageMultiplier": 1
+                }
+              ],
+              "jackpot": {
+                "base": 0,
+                "growthPerRound": 0
+              },
+              "seasons": {
+                "autumn": {
+                  "effect": {
+                    "type": "harvest",
+                    "scope": "row",
+                    "pointsPerMarked": 15
+                  }
+                },
+                "spring": {
+                  "effect": {
+                    "type": "growth",
+                    "durationDraws": 10,
+                    "pointsPerMark": 2
+                  }
+                },
+                "summer": {
+                  "effect": {
+                    "type": "multiplier",
+                    "factor": 1.5,
+                    "durationDraws": 8
+                  }
+                },
+                "winter": {
+                  "effect": {
+                    "type": "shield",
+                    "charges": 1,
+                    "rankMargin": 3
+                  }
+                }
+              },
+              "freeCenter": true,
+              "markingMode": "manual",
+              "missedNumbers": {
+                "kind": "noAutoMark"
+              },
+              "pointsPerMark": 10,
+              "cardsPerPlayer": 1,
+              "seasonComplete": {
+                "effect": {
+                  "type": "none"
+                },
+                "points": 0
+              },
+              "pointsByPrizeKey": {
+                "rows-1": 100,
+                "rows-2": 200,
+                "rows-3": 300,
+                "rows-4": 400,
+                "rows-5": 500,
+                "fullCard": 500,
+                "columns-1": 100,
+                "columns-2": 200,
+                "columns-3": 300,
+                "columns-4": 400,
+                "columns-5": 500,
+                "fourCorners": 100,
+                "oneDiagonal": 150,
+                "bothDiagonals": 300
+              },
+              "firstToPatternBonusPercent": 50
+            },
+            "gameType": "classic",
+            "stagePlan": [
+              {
+                "kind": "final",
+                "rounds": 1,
+                "roundEnd": {
+                  "kind": "firstFullHouse"
+                },
+                "scoreCarry": {
+                  "kind": "reset"
+                },
+                "activePatterns": [],
+                "stageMultiplier": 1
+              }
+            ],
+            "tickedPrizes": ["rows-1"]
+          },
+          {
+            "type": "playerJoined",
+            "human": true,
+            "joinedAt": 1798763849129,
+            "accountId": "dev-player-1"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849330,
+            "accountId": "bot-01"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849335,
+            "accountId": "bot-02"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849341,
+            "accountId": "bot-03"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849344,
+            "accountId": "bot-04"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849348,
+            "accountId": "bot-05"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849352,
+            "accountId": "bot-06"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849356,
+            "accountId": "bot-07"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849360,
+            "accountId": "bot-08"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849364,
+            "accountId": "bot-09"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849368,
+            "accountId": "bot-10"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849371,
+            "accountId": "bot-11"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849374,
+            "accountId": "bot-12"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849377,
+            "accountId": "bot-13"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849386,
+            "accountId": "bot-14"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849390,
+            "accountId": "bot-15"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849394,
+            "accountId": "bot-16"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849398,
+            "accountId": "bot-17"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849401,
+            "accountId": "bot-18"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849418,
+            "accountId": "bot-19"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849426,
+            "accountId": "bot-20"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849430,
+            "accountId": "bot-21"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849435,
+            "accountId": "bot-22"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849440,
+            "accountId": "bot-23"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849445,
+            "accountId": "bot-24"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849449,
+            "accountId": "bot-25"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849460,
+            "accountId": "bot-26"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849464,
+            "accountId": "bot-27"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849469,
+            "accountId": "bot-28"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849474,
+            "accountId": "bot-29"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849482,
+            "accountId": "bot-30"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849486,
+            "accountId": "bot-31"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849490,
+            "accountId": "bot-32"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849499,
+            "accountId": "bot-33"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849504,
+            "accountId": "bot-34"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849507,
+            "accountId": "bot-35"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849514,
+            "accountId": "bot-36"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849518,
+            "accountId": "bot-37"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849532,
+            "accountId": "bot-38"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849537,
+            "accountId": "bot-39"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849544,
+            "accountId": "bot-40"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849549,
+            "accountId": "bot-41"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849556,
+            "accountId": "bot-42"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849563,
+            "accountId": "bot-43"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849575,
+            "accountId": "bot-44"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849582,
+            "accountId": "bot-45"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849586,
+            "accountId": "bot-46"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849590,
+            "accountId": "bot-47"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849594,
+            "accountId": "bot-48"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849598,
+            "accountId": "bot-49"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849602,
+            "accountId": "bot-50"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849613,
+            "accountId": "bot-51"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849628,
+            "accountId": "bot-52"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849632,
+            "accountId": "bot-53"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849636,
+            "accountId": "bot-54"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849641,
+            "accountId": "bot-55"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849688,
+            "accountId": "bot-56"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849755,
+            "accountId": "bot-57"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849802,
+            "accountId": "bot-58"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798763849820,
+            "accountId": "bot-59"
+          },
+          {
+            "type": "matchStarted"
+          },
+          {
+            "type": "stageStarted",
+            "stageIndex": 0
+          },
+          {
+            "type": "roundStarted",
+            "roundIndex": 0,
+            "stageIndex": 0,
+            "roundInStage": 0,
+            "drawSequence": [],
+            "cardsByPlayer": {
+              "dev-player-1": [
+                {
+                  "cells": [
+                    {
+                      "kind": "number",
+                      "value": 5
+                    },
+                    {
+                      "kind": "number",
+                      "value": 19
+                    },
+                    {
+                      "kind": "number",
+                      "value": 31
+                    },
+                    {
+                      "kind": "number",
+                      "value": 51
+                    },
+                    {
+                      "kind": "number",
+                      "value": 62
+                    },
+                    {
+                      "kind": "number",
+                      "value": 6
+                    },
+                    {
+                      "kind": "number",
+                      "value": 20
+                    },
+                    {
+                      "kind": "number",
+                      "value": 33
+                    },
+                    {
+                      "kind": "number",
+                      "value": 53
+                    },
+                    {
+                      "kind": "number",
+                      "value": 65
+                    },
+                    {
+                      "kind": "number",
+                      "value": 10
+                    },
+                    {
+                      "kind": "number",
+                      "value": 23
+                    },
+                    {
+                      "kind": "free"
+                    },
+                    {
+                      "kind": "number",
+                      "value": 54
+                    },
+                    {
+                      "kind": "number",
+                      "value": 71
+                    },
+                    {
+                      "kind": "number",
+                      "value": 11
+                    },
+                    {
+                      "kind": "number",
+                      "value": 24
+                    },
+                    {
+                      "kind": "number",
+                      "value": 35
+                    },
+                    {
+                      "kind": "number",
+                      "value": 55
+                    },
+                    {
+                      "kind": "number",
+                      "value": 73
+                    },
+                    {
+                      "kind": "number",
+                      "value": 13
+                    },
+                    {
+                      "kind": "number",
+                      "value": 27
+                    },
+                    {
+                      "kind": "number",
+                      "value": 40
+                    },
+                    {
+                      "kind": "number",
+                      "value": 60
+                    },
+                    {
+                      "kind": "number",
+                      "value": 74
+                    }
+                  ],
+                  "seasonCells": null
+                }
+              ]
+            }
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 0,
+            "item": 53
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-14",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-15",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-16",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-20",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-23",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-27",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-28",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-34",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-39",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-42",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-48",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-52",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-54",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-56",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-57",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 0
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 1,
+            "item": 49
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-08",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-13",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-21",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-23",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-24",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-28",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-29",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-34",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-36",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-38",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-39",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-40",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-42",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-45",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-46",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-47",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-48",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-52",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-54",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-59",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 1
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 2,
+            "item": 47
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-11",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-17",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-18",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-22",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-24",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-25",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-32",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-34",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-36",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-40",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-41",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-43",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-45",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-46",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-50",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-55",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 2
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 3,
+            "item": 54
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-12",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-14",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-15",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-20",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-21",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-22",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-28",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-30",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-37",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-42",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-44",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-46",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-47",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-48",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-49",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-52",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-55",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-57",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-59",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 3
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 4,
+            "item": 58
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-10",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-12",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-16",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-18",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-27",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-30",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-37",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-43",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-50",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-51",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-55",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 4
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 5,
+            "item": 15
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-13",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-14",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-15",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-18",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-24",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-25",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-27",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-28",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-29",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-34",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-36",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-39",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-43",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-45",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-48",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 5
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 6,
+            "item": 56
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-09",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-10",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-11",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-12",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-13",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-17",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-23",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-27",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-29",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-30",
+            "cardIndex": 0,
+            "cellIndex": 13,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-32",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-39",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-42",
+            "cardIndex": 0,
+            "cellIndex": 23,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-43",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-44",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-47",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-50",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-58",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 6
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 7,
+            "item": 39
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 22,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-12",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-16",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-36",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-42",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-44",
+            "cardIndex": 0,
+            "cellIndex": 22,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-58",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-59",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 7
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 8,
+            "item": 61
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-11",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-14",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-22",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-37",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-41",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-44",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-45",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-49",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-54",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-56",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-57",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-59",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 8
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 9,
+            "item": 66
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-09",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-10",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-13",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-16",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-21",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-23",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-25",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-27",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-28",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-30",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-31",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-32",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-38",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-39",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-40",
+            "cardIndex": 0,
+            "cellIndex": 19,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-41",
+            "cardIndex": 0,
+            "cellIndex": 19,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-47",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-50",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-51",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-52",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 9
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 10,
+            "item": 40
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-11",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-13",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-16",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-17",
+            "cardIndex": 0,
+            "cellIndex": 22,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-31",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-34",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-40",
+            "cardIndex": 0,
+            "cellIndex": 22,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-42",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-45",
+            "cardIndex": 0,
+            "cellIndex": 22,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-52",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 10
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 11,
+            "item": 7
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 15,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-09",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-12",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-27",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-29",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-30",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-31",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-32",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 15,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-39",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-40",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-52",
+            "cardIndex": 0,
+            "cellIndex": 15,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-55",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-59",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 11
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 12,
+            "item": 28
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-08",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-11",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-15",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-18",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-20",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-25",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-30",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-40",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-42",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-43",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-44",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-49",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 12
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 13,
+            "item": 30
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-11",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-15",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-20",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-22",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-23",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-24",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-34",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-36",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-43",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-45",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-47",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-54",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-58",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-59",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 13
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 14,
+            "item": 21
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-10",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-14",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-15",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-30",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-31",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-40",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-41",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-43",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-44",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-48",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-52",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-54",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-55",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-57",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-58",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 14
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 15,
+            "item": 9
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-09",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-13",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-15",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-17",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-18",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-20",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-21",
+            "cardIndex": 0,
+            "cellIndex": 15,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-22",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-29",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-32",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-37",
+            "cardIndex": 0,
+            "cellIndex": 15,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-38",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-41",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-44",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-48",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-49",
+            "cardIndex": 0,
+            "cellIndex": 15,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-51",
+            "cardIndex": 0,
+            "cellIndex": 15,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 15,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-54",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-58",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 15
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 16,
+            "item": 22
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-09",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-10",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-11",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-18",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-22",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-25",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-28",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-29",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-37",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-38",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-39",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-44",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-46",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-48",
+            "cardIndex": 0,
+            "cellIndex": 21,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-49",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-51",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-58",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 16
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 17,
+            "item": 17
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-15",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-16",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-17",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-18",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-23",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-25",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-28",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-39",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-46",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-48",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-50",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-52",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-55",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-58",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 17
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 18,
+            "item": 31
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-08",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-13",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-16",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-17",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-18",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-24",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-28",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-29",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-31",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-32",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-34",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-36",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-37",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-38",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-45",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-49",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-50",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-56",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-57",
+            "cardIndex": 0,
+            "cellIndex": 2,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 18
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 19,
+            "item": 1
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-08",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-09",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-12",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-21",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-25",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-30",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-34",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-37",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-41",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-42",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-43",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-44",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-45",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-46",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-47",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-52",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-57",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-58",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 19
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 20,
+            "item": 19
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-09",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-17",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-20",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-21",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-22",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-24",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-26",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-27",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-31",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-34",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-36",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-37",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-41",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-42",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-50",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-54",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-56",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-57",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-59",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 20
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 21,
+            "item": 6
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-02",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-14",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-22",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-24",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-33",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-39",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-40",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-46",
+            "cardIndex": 0,
+            "cellIndex": 20,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-47",
+            "cardIndex": 0,
+            "cellIndex": 5,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-50",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-51",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-53",
+            "cardIndex": 0,
+            "cellIndex": 10,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-54",
+            "cardIndex": 0,
+            "cellIndex": 15,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-55",
+            "cardIndex": 0,
+            "cellIndex": 0,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 21
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 22,
+            "item": 69
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 19,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-18",
+            "cardIndex": 0,
+            "cellIndex": 19,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-19",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-22",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-23",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-30",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "classicPrizeAwarded",
+            "accountId": "bot-30",
+            "prizeKey": "rows-1",
+            "drawIndex": 22
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-35",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "classicPrizeAwarded",
+            "accountId": "bot-35",
+            "prizeKey": "rows-1",
+            "drawIndex": 22
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-37",
+            "cardIndex": 0,
+            "cellIndex": 19,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-43",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-47",
+            "cardIndex": 0,
+            "cellIndex": 19,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-48",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-49",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-50",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-55",
+            "cardIndex": 0,
+            "cellIndex": 14,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-57",
+            "cardIndex": 0,
+            "cellIndex": 24,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-58",
+            "cardIndex": 0,
+            "cellIndex": 9,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 22
+          },
+          {
+            "type": "roundEnded",
+            "roundIndex": 0,
+            "reason": "allPrizesAwarded"
+          },
+          {
+            "type": "matchFinished",
+            "placement": [
+              {
+                "accountId": "bot-35",
+                "place": 1
+              },
+              {
+                "accountId": "bot-30",
+                "place": 2
+              },
+              {
+                "accountId": "bot-53",
+                "place": 3
+              },
+              {
+                "accountId": "bot-02",
+                "place": 4
+              },
+              {
+                "accountId": "bot-06",
+                "place": 5
+              },
+              {
+                "accountId": "bot-19",
+                "place": 6
+              },
+              {
+                "accountId": "bot-26",
+                "place": 7
+              },
+              {
+                "accountId": "bot-33",
+                "place": 8
+              },
+              {
+                "accountId": "bot-03",
+                "place": 9
+              },
+              {
+                "accountId": "bot-18",
+                "place": 10
+              },
+              {
+                "accountId": "bot-22",
+                "place": 11
+              },
+              {
+                "accountId": "bot-34",
+                "place": 12
+              },
+              {
+                "accountId": "bot-37",
+                "place": 13
+              },
+              {
+                "accountId": "bot-39",
+                "place": 14
+              },
+              {
+                "accountId": "bot-42",
+                "place": 15
+              },
+              {
+                "accountId": "bot-43",
+                "place": 16
+              },
+              {
+                "accountId": "bot-44",
+                "place": 17
+              },
+              {
+                "accountId": "bot-48",
+                "place": 18
+              },
+              {
+                "accountId": "bot-50",
+                "place": 19
+              },
+              {
+                "accountId": "bot-52",
+                "place": 20
+              },
+              {
+                "accountId": "bot-58",
+                "place": 21
+              },
+              {
+                "accountId": "bot-04",
+                "place": 22
+              },
+              {
+                "accountId": "bot-07",
+                "place": 23
+              },
+              {
+                "accountId": "bot-15",
+                "place": 24
+              },
+              {
+                "accountId": "bot-28",
+                "place": 25
+              },
+              {
+                "accountId": "bot-40",
+                "place": 26
+              },
+              {
+                "accountId": "bot-45",
+                "place": 27
+              },
+              {
+                "accountId": "bot-47",
+                "place": 28
+              },
+              {
+                "accountId": "bot-54",
+                "place": 29
+              },
+              {
+                "accountId": "bot-55",
+                "place": 30
+              },
+              {
+                "accountId": "bot-57",
+                "place": 31
+              },
+              {
+                "accountId": "bot-05",
+                "place": 32
+              },
+              {
+                "accountId": "bot-09",
+                "place": 33
+              },
+              {
+                "accountId": "bot-11",
+                "place": 34
+              },
+              {
+                "accountId": "bot-13",
+                "place": 35
+              },
+              {
+                "accountId": "bot-16",
+                "place": 36
+              },
+              {
+                "accountId": "bot-17",
+                "place": 37
+              },
+              {
+                "accountId": "bot-23",
+                "place": 38
+              },
+              {
+                "accountId": "bot-24",
+                "place": 39
+              },
+              {
+                "accountId": "bot-25",
+                "place": 40
+              },
+              {
+                "accountId": "bot-27",
+                "place": 41
+              },
+              {
+                "accountId": "bot-29",
+                "place": 42
+              },
+              {
+                "accountId": "bot-36",
+                "place": 43
+              },
+              {
+                "accountId": "bot-41",
+                "place": 44
+              },
+              {
+                "accountId": "bot-46",
+                "place": 45
+              },
+              {
+                "accountId": "bot-49",
+                "place": 46
+              },
+              {
+                "accountId": "bot-59",
+                "place": 47
+              },
+              {
+                "accountId": "bot-12",
+                "place": 48
+              },
+              {
+                "accountId": "bot-14",
+                "place": 49
+              },
+              {
+                "accountId": "bot-20",
+                "place": 50
+              },
+              {
+                "accountId": "bot-21",
+                "place": 51
+              },
+              {
+                "accountId": "bot-31",
+                "place": 52
+              },
+              {
+                "accountId": "bot-32",
+                "place": 53
+              },
+              {
+                "accountId": "bot-10",
+                "place": 54
+              },
+              {
+                "accountId": "bot-38",
+                "place": 55
+              },
+              {
+                "accountId": "bot-51",
+                "place": 56
+              },
+              {
+                "accountId": "bot-01",
+                "place": 57
+              },
+              {
+                "accountId": "bot-08",
+                "place": 58
+              },
+              {
+                "accountId": "bot-56",
+                "place": 59
+              },
+              {
+                "accountId": "dev-player-1",
+                "place": 60
+              }
+            ]
+          }
+        ],
+        "stagePlan": [
+          {
+            "kind": "final",
+            "rounds": 1,
+            "roundEnd": {
+              "kind": "firstFullHouse"
+            },
+            "scoreCarry": {
+              "kind": "reset"
+            },
+            "stageMultiplier": 1,
+            "activePatterns": []
+          }
+        ],
+        "ownerAccountIds": ["dev-player-1"],
+        "ownerStatus": {
+          "dev-player-1": [
+            {
+              "step": 2,
+              "multiplier": null,
+              "growth": null,
+              "shieldCharges": 0,
+              "seasons": []
+            }
+          ]
+        },
+        "stagePoints": [
+          {
+            "step": 63,
+            "points": {
+              "dev-player-1": 0,
+              "bot-01": 0,
+              "bot-02": 0,
+              "bot-03": 0,
+              "bot-04": 0,
+              "bot-05": 0,
+              "bot-06": 0,
+              "bot-07": 0,
+              "bot-08": 0,
+              "bot-09": 0,
+              "bot-10": 0,
+              "bot-11": 0,
+              "bot-12": 0,
+              "bot-13": 0,
+              "bot-14": 0,
+              "bot-15": 0,
+              "bot-16": 0,
+              "bot-17": 0,
+              "bot-18": 0,
+              "bot-19": 0,
+              "bot-20": 0,
+              "bot-21": 0,
+              "bot-22": 0,
+              "bot-23": 0,
+              "bot-24": 0,
+              "bot-25": 0,
+              "bot-26": 0,
+              "bot-27": 0,
+              "bot-28": 0,
+              "bot-29": 0,
+              "bot-30": 0,
+              "bot-31": 0,
+              "bot-32": 0,
+              "bot-33": 0,
+              "bot-34": 0,
+              "bot-35": 0,
+              "bot-36": 0,
+              "bot-37": 0,
+              "bot-38": 0,
+              "bot-39": 0,
+              "bot-40": 0,
+              "bot-41": 0,
+              "bot-42": 0,
+              "bot-43": 0,
+              "bot-44": 0,
+              "bot-45": 0,
+              "bot-46": 0,
+              "bot-47": 0,
+              "bot-48": 0,
+              "bot-49": 0,
+              "bot-50": 0,
+              "bot-51": 0,
+              "bot-52": 0,
+              "bot-53": 0,
+              "bot-54": 0,
+              "bot-55": 0,
+              "bot-56": 0,
+              "bot-57": 0,
+              "bot-58": 0,
+              "bot-59": 0
+            }
+          }
+        ],
+        "effectSeasons": {
+          "growth": "spring",
+          "multiplier": "summer",
+          "harvest": "autumn",
+          "shield": "winter"
+        },
+        "seasonEffects": {
+          "spring": {
+            "type": "growth",
+            "durationDraws": 10,
+            "pointsPerMark": 2
+          },
+          "summer": {
+            "type": "multiplier",
+            "factor": 1.5,
+            "durationDraws": 8
+          },
+          "autumn": {
+            "type": "harvest",
+            "scope": "row",
+            "pointsPerMarked": 15
+          },
+          "winter": {
+            "type": "shield",
+            "charges": 1,
+            "rankMargin": 3
+          }
+        },
+        "seasonCompletePoints": 0,
+        "patternPoints": {
+          "rows-1": 100,
+          "columns-1": 100,
+          "rows-2": 200,
+          "columns-2": 200,
+          "rows-3": 300,
+          "columns-3": 300,
+          "rows-4": 400,
+          "columns-4": 400,
+          "rows-5": 500,
+          "columns-5": 500,
+          "fourCorners": 100,
+          "oneDiagonal": 150,
+          "bothDiagonals": 300,
+          "fullCard": 500
+        },
+        "firstBonusPercent": 50,
+        "ownOneToGo": [],
+        "rankedIn": [
+          "bot-53",
+          "bot-35",
+          "bot-26",
+          "bot-02",
+          "bot-06",
+          "bot-33",
+          "bot-19",
+          "bot-44",
+          "bot-52",
+          "bot-34",
+          "bot-42",
+          "bot-03",
+          "bot-39",
+          "bot-18",
+          "bot-22",
+          "bot-30",
+          "bot-37",
+          "bot-43",
+          "bot-48",
+          "bot-50",
+          "bot-58",
+          "bot-07",
+          "bot-15",
+          "bot-28",
+          "bot-45",
+          "bot-40",
+          "bot-54",
+          "bot-04",
+          "bot-47",
+          "bot-55",
+          "bot-57",
+          "bot-11",
+          "bot-13",
+          "bot-16",
+          "bot-29",
+          "bot-25",
+          "bot-09",
+          "bot-17",
+          "bot-27",
+          "bot-36",
+          "bot-41",
+          "bot-59",
+          "bot-24",
+          "bot-46",
+          "bot-05",
+          "bot-23",
+          "bot-49",
+          "bot-32",
+          "bot-12",
+          "bot-20",
+          "bot-21",
+          "bot-31",
+          "bot-14",
+          "bot-10",
+          "bot-38",
+          "bot-51",
+          "bot-01",
+          "bot-08",
+          "bot-56",
+          "dev-player-1"
+        ],
+        "players": [
+          {
+            "accountId": "dev-player-1",
+            "isOwner": true,
+            "card": {
+              "cells": [
+                {
+                  "kind": "number",
+                  "value": 5
+                },
+                {
+                  "kind": "number",
+                  "value": 19
+                },
+                {
+                  "kind": "number",
+                  "value": 31
+                },
+                {
+                  "kind": "number",
+                  "value": 51
+                },
+                {
+                  "kind": "number",
+                  "value": 62
+                },
+                {
+                  "kind": "number",
+                  "value": 6
+                },
+                {
+                  "kind": "number",
+                  "value": 20
+                },
+                {
+                  "kind": "number",
+                  "value": 33
+                },
+                {
+                  "kind": "number",
+                  "value": 53
+                },
+                {
+                  "kind": "number",
+                  "value": 65
+                },
+                {
+                  "kind": "number",
+                  "value": 10
+                },
+                {
+                  "kind": "number",
+                  "value": 23
+                },
+                {
+                  "kind": "free"
+                },
+                {
+                  "kind": "number",
+                  "value": 54
+                },
+                {
+                  "kind": "number",
+                  "value": 71
+                },
+                {
+                  "kind": "number",
+                  "value": 11
+                },
+                {
+                  "kind": "number",
+                  "value": 24
+                },
+                {
+                  "kind": "number",
+                  "value": 35
+                },
+                {
+                  "kind": "number",
+                  "value": 55
+                },
+                {
+                  "kind": "number",
+                  "value": 73
+                },
+                {
+                  "kind": "number",
+                  "value": 13
+                },
+                {
+                  "kind": "number",
+                  "value": 27
+                },
+                {
+                  "kind": "number",
+                  "value": 40
+                },
+                {
+                  "kind": "number",
+                  "value": 60
+                },
+                {
+                  "kind": "number",
+                  "value": 74
+                }
+              ],
+              "seasonCells": null
+            },
+            "place": 60,
+            "points": 0,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "103d4a81304a0005005"
+          },
+          {
+            "accountId": "bot-01",
+            "isOwner": false,
+            "card": null,
+            "place": 57,
+            "points": 40,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11420c710611100300k"
+          },
+          {
+            "accountId": "bot-02",
+            "isOwner": false,
+            "card": null,
+            "place": 4,
+            "points": 100,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "100237112746020800e"
+          },
+          {
+            "accountId": "bot-03",
+            "isOwner": false,
+            "card": null,
+            "place": 9,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11162f303144000a000"
+          },
+          {
+            "accountId": "bot-04",
+            "isOwner": false,
+            "card": null,
+            "place": 22,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "101949d01301203c00l"
+          },
+          {
+            "accountId": "bot-05",
+            "isOwner": false,
+            "card": null,
+            "place": 32,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "111c3c300302002e00l"
+          },
+          {
+            "accountId": "bot-06",
+            "isOwner": false,
+            "card": null,
+            "place": 5,
+            "points": 100,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "104b2961124a0001105"
+          },
+          {
+            "accountId": "bot-07",
+            "isOwner": false,
+            "card": null,
+            "place": 23,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "101f2121250a2001000"
+          },
+          {
+            "accountId": "bot-08",
+            "isOwner": false,
+            "card": null,
+            "place": 58,
+            "points": 40,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "101e1fe0272a0005000"
+          },
+          {
+            "accountId": "bot-09",
+            "isOwner": false,
+            "card": null,
+            "place": 33,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "111c4d512407000a00g"
+          },
+          {
+            "accountId": "bot-10",
+            "isOwner": false,
+            "card": null,
+            "place": 54,
+            "points": 50,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11424cd002730008007"
+          },
+          {
+            "accountId": "bot-11",
+            "isOwner": false,
+            "card": null,
+            "place": 34,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "103840113717000c000"
+          },
+          {
+            "accountId": "bot-12",
+            "isOwner": false,
+            "card": null,
+            "place": 48,
+            "points": 60,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "114d3a803750000b008"
+          },
+          {
+            "accountId": "bot-13",
+            "isOwner": false,
+            "card": null,
+            "place": 35,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "104b2e91074a003b00a"
+          },
+          {
+            "accountId": "bot-14",
+            "isOwner": false,
+            "card": null,
+            "place": 49,
+            "points": 60,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11210b902066000b003"
+          },
+          {
+            "accountId": "bot-15",
+            "isOwner": false,
+            "card": null,
+            "place": 24,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11122cf12609230c00j"
+          },
+          {
+            "accountId": "bot-16",
+            "isOwner": false,
+            "card": null,
+            "place": 36,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "101b4c5030154005000"
+          },
+          {
+            "accountId": "bot-17",
+            "isOwner": false,
+            "card": null,
+            "place": 37,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "100e117116050300003"
+          },
+          {
+            "accountId": "bot-18",
+            "isOwner": false,
+            "card": null,
+            "place": 10,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "102a29302204013900f"
+          },
+          {
+            "accountId": "bot-19",
+            "isOwner": false,
+            "card": null,
+            "place": 6,
+            "points": 100,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "102e04c102680003000"
+          },
+          {
+            "accountId": "bot-20",
+            "isOwner": false,
+            "card": null,
+            "place": 50,
+            "points": 60,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "114f17a11552301a000"
+          },
+          {
+            "accountId": "bot-21",
+            "isOwner": false,
+            "card": null,
+            "place": 51,
+            "points": 60,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "114c1c103089005a000"
+          },
+          {
+            "accountId": "bot-22",
+            "isOwner": false,
+            "card": null,
+            "place": 11,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "100b0d7022990000000"
+          },
+          {
+            "accountId": "bot-23",
+            "isOwner": false,
+            "card": null,
+            "place": 38,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11254b511192021e00g"
+          },
+          {
+            "accountId": "bot-24",
+            "isOwner": false,
+            "card": null,
+            "place": 39,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11174a4130352202000"
+          },
+          {
+            "accountId": "bot-25",
+            "isOwner": false,
+            "card": null,
+            "place": 40,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "114e4e0127930101000"
+          },
+          {
+            "accountId": "bot-26",
+            "isOwner": false,
+            "card": null,
+            "place": 7,
+            "points": 100,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11001cb000260004000"
+          },
+          {
+            "accountId": "bot-27",
+            "isOwner": false,
+            "card": null,
+            "place": 41,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "10393ac00709005f000"
+          },
+          {
+            "accountId": "bot-28",
+            "isOwner": false,
+            "card": null,
+            "place": 25,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11174f210254000200k"
+          },
+          {
+            "accountId": "bot-29",
+            "isOwner": false,
+            "card": null,
+            "place": 42,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "10301d2000503004000"
+          },
+          {
+            "accountId": "bot-30",
+            "isOwner": false,
+            "card": null,
+            "place": 2,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "114c212131210237000"
+          },
+          {
+            "accountId": "bot-31",
+            "isOwner": false,
+            "card": null,
+            "place": 52,
+            "points": 60,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "114b37203360000100b"
+          },
+          {
+            "accountId": "bot-32",
+            "isOwner": false,
+            "card": null,
+            "place": 53,
+            "points": 60,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "10081d902678000d000"
+          },
+          {
+            "accountId": "bot-33",
+            "isOwner": false,
+            "card": null,
+            "place": 8,
+            "points": 100,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "10380a7001020009000"
+          },
+          {
+            "accountId": "bot-34",
+            "isOwner": false,
+            "card": null,
+            "place": 12,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11401ac12703030000h"
+          },
+          {
+            "accountId": "bot-35",
+            "isOwner": false,
+            "card": null,
+            "place": 1,
+            "points": 110,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "113f43603146200900h"
+          },
+          {
+            "accountId": "bot-36",
+            "isOwner": false,
+            "card": null,
+            "place": 43,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "101343b01258330b00b"
+          },
+          {
+            "accountId": "bot-37",
+            "isOwner": false,
+            "card": null,
+            "place": 13,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "110e19701476003c000"
+          },
+          {
+            "accountId": "bot-38",
+            "isOwner": false,
+            "card": null,
+            "place": 55,
+            "points": 50,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "1137482011450305000"
+          },
+          {
+            "accountId": "bot-39",
+            "isOwner": false,
+            "card": null,
+            "place": 14,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "111619510363000400m"
+          },
+          {
+            "accountId": "bot-40",
+            "isOwner": false,
+            "card": null,
+            "place": 26,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11222a2102110302000"
+          },
+          {
+            "accountId": "bot-41",
+            "isOwner": false,
+            "card": null,
+            "place": 44,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "101044303180000b00d"
+          },
+          {
+            "accountId": "bot-42",
+            "isOwner": false,
+            "card": null,
+            "place": 15,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "103d04a030130007000"
+          },
+          {
+            "accountId": "bot-43",
+            "isOwner": false,
+            "card": null,
+            "place": 16,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11242840103a000e000"
+          },
+          {
+            "accountId": "bot-44",
+            "isOwner": false,
+            "card": null,
+            "place": 17,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "110f21700317014c007"
+          },
+          {
+            "accountId": "bot-45",
+            "isOwner": false,
+            "card": null,
+            "place": 27,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "113e267001111048000"
+          },
+          {
+            "accountId": "bot-46",
+            "isOwner": false,
+            "card": null,
+            "place": 45,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "10352fe13191005b00h"
+          },
+          {
+            "accountId": "bot-47",
+            "isOwner": false,
+            "card": null,
+            "place": 28,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "100644101145002b000"
+          },
+          {
+            "accountId": "bot-48",
+            "isOwner": false,
+            "card": null,
+            "place": 18,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "10070b61313a0006000"
+          },
+          {
+            "accountId": "bot-49",
+            "isOwner": false,
+            "card": null,
+            "place": 46,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "101533802296000a000"
+          },
+          {
+            "accountId": "bot-50",
+            "isOwner": false,
+            "card": null,
+            "place": 19,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "103f39e11104300a005"
+          },
+          {
+            "accountId": "bot-51",
+            "isOwner": false,
+            "card": null,
+            "place": 56,
+            "points": 50,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "10460ac115304319005"
+          },
+          {
+            "accountId": "bot-52",
+            "isOwner": false,
+            "card": null,
+            "place": 20,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "100424000237000f00i"
+          },
+          {
+            "accountId": "bot-53",
+            "isOwner": false,
+            "card": null,
+            "place": 3,
+            "points": 110,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "102506400571300c000"
+          },
+          {
+            "accountId": "bot-54",
+            "isOwner": false,
+            "card": null,
+            "place": 29,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "112837a00178000b000"
+          },
+          {
+            "accountId": "bot-55",
+            "isOwner": false,
+            "card": null,
+            "place": 30,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "102e18c01454000b007"
+          },
+          {
+            "accountId": "bot-56",
+            "isOwner": false,
+            "card": null,
+            "place": 59,
+            "points": 40,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "102420913414000700m"
+          },
+          {
+            "accountId": "bot-57",
+            "isOwner": false,
+            "card": null,
+            "place": 31,
+            "points": 80,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "102510c135370253008"
+          },
+          {
+            "accountId": "bot-58",
+            "isOwner": false,
+            "card": null,
+            "place": 21,
+            "points": 90,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "114735b130270043006"
+          },
+          {
+            "accountId": "bot-59",
+            "isOwner": false,
+            "card": null,
+            "place": 47,
+            "points": 70,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "110c3af11128030700f"
+          }
+        ],
+        "cuts": []
+      }
+    },
+    "followed": null,
+    "away": null
+  },
+  "state": {}
+}

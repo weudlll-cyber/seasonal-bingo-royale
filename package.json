@@ -34,6 +34,7 @@
     "e2e:preview": "playwright test -c e2e/preview.config.ts",
     "preview:game-website": "node e2e/previewGame.mjs",
     "preview": "node e2e/previewStart.mjs",
+    "baseline-compare": "node e2e/baselineCompare.mjs",
     "test-server": "pnpm --filter @sbr/server exec tsx ../../e2e/testServer.ts",
     "preview-matches": "pnpm --filter @sbr/server exec tsx ../../e2e/previewMatches.ts",
     "review-pictures": "pnpm --filter @sbr/server exec tsx ../../e2e/reviewPictures.ts",

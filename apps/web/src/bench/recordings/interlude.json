@@ -1,0 +1,1246 @@
+{
+  "version": 1,
+  "screen": "interlude",
+  "props": {
+    "live": {
+      "match": {
+        "id": "1767918e",
+        "code": "QJ9ZQT",
+        "title": "Bench interlude",
+        "gameType": "royale",
+        "mode": "realtime",
+        "status": "running",
+        "players": 8,
+        "maxPlayers": 20,
+        "full": false,
+        "prizes": [],
+        "countsForLeaderboard": true,
+        "showOnWebsite": false,
+        "testRound": false,
+        "settings": {
+          "markingMode": "manual",
+          "missedNumbers": {
+            "kind": "autoMarkAfter",
+            "delayMs": 3000
+          },
+          "drawMode": "auto",
+          "drawIntervalMs": 5500,
+          "roundPause": {
+            "kind": "host"
+          },
+          "startRule": {
+            "kind": "host"
+          },
+          "quietHours": null,
+          "timeZone": "UTC"
+        },
+        "startsAt": 1798761465220,
+        "nextRoundAt": null,
+        "nextDrawAt": null,
+        "waitingForHost": true,
+        "minPlayers": 2,
+        "tooFewAtStart": false,
+        "lobbyClosesAt": null,
+        "startHeld": false,
+        "quietUntil": null,
+        "youHost": false
+      },
+      "seq": 68,
+      "me": "dev-player-1",
+      "view": {
+        "markingMode": "manual",
+        "missedNumbers": {
+          "kind": "autoMarkAfter",
+          "delayMs": 3000
+        },
+        "ownerAutoMarkDelayMs": 3000,
+        "drawIntervalMs": 5500,
+        "tickedPrizes": [],
+        "gameType": "royale",
+        "drawIntervalRangeMs": {
+          "min": 5500,
+          "max": 60000
+        },
+        "speedWindowMs": 3000,
+        "pointsPerMark": 10,
+        "speedBonusSteps": [
+          {
+            "untilMs": 150,
+            "bonus": 10
+          },
+          {
+            "untilMs": 450,
+            "bonus": 9
+          },
+          {
+            "untilMs": 750,
+            "bonus": 8
+          },
+          {
+            "untilMs": 1050,
+            "bonus": 7
+          },
+          {
+            "untilMs": 1350,
+            "bonus": 6
+          },
+          {
+            "untilMs": 1650,
+            "bonus": 5
+          },
+          {
+            "untilMs": 1950,
+            "bonus": 4
+          },
+          {
+            "untilMs": 2250,
+            "bonus": 3
+          },
+          {
+            "untilMs": 2550,
+            "bonus": 2
+          },
+          {
+            "untilMs": 2850,
+            "bonus": 1
+          },
+          {
+            "untilMs": 3000,
+            "bonus": 0
+          }
+        ],
+        "events": [
+          {
+            "seed": {},
+            "type": "lobbyOpened",
+            "matchId": "1767918e",
+            "ruleset": {
+              "mode": "realtime",
+              "stages": [
+                {
+                  "cut": {
+                    "keep": "percent",
+                    "value": 50,
+                    "minSurvivors": 2
+                  },
+                  "kind": "qualification",
+                  "rounds": 1,
+                  "roundEnd": {
+                    "kind": "drawCount",
+                    "draws": 12
+                  },
+                  "cutTiming": "afterStage",
+                  "scoreCarry": {
+                    "kind": "keep"
+                  },
+                  "activePatterns": ["rows-1", "columns-1", "oneDiagonal", "fourCorners"],
+                  "stageMultiplier": 1
+                },
+                {
+                  "cut": {
+                    "keep": "percent",
+                    "value": 50,
+                    "minSurvivors": 2
+                  },
+                  "kind": "elimination",
+                  "rounds": 1,
+                  "roundEnd": {
+                    "kind": "drawCount",
+                    "draws": 12
+                  },
+                  "cutTiming": "afterEachRound",
+                  "scoreCarry": {
+                    "kind": "keep"
+                  },
+                  "activePatterns": [
+                    "rows-1",
+                    "columns-1",
+                    "oneDiagonal",
+                    "bothDiagonals",
+                    "fourCorners"
+                  ],
+                  "stageMultiplier": 1
+                },
+                {
+                  "kind": "final",
+                  "rounds": 1,
+                  "roundEnd": {
+                    "kind": "firstBingo",
+                    "graceDraws": 0
+                  },
+                  "scoreCarry": {
+                    "kind": "reset"
+                  },
+                  "activePatterns": ["rows-1"],
+                  "stageMultiplier": 1
+                }
+              ],
+              "jackpot": {
+                "base": 1000,
+                "growthPerRound": 250
+              },
+              "seasons": {
+                "autumn": {
+                  "effect": {
+                    "type": "harvest",
+                    "scope": "row",
+                    "pointsPerMarked": 15
+                  }
+                },
+                "spring": {
+                  "effect": {
+                    "type": "growth",
+                    "durationDraws": 10,
+                    "pointsPerMark": 2
+                  }
+                },
+                "summer": {
+                  "effect": {
+                    "type": "multiplier",
+                    "factor": 1.5,
+                    "durationDraws": 8
+                  }
+                },
+                "winter": {
+                  "effect": {
+                    "type": "shield",
+                    "charges": 1,
+                    "rankMargin": 3
+                  }
+                }
+              },
+              "freeCenter": true,
+              "markingMode": "manual",
+              "missedNumbers": {
+                "kind": "autoMarkAfter",
+                "delayMs": 3000
+              },
+              "pointsPerMark": 10,
+              "cardsPerPlayer": 1,
+              "seasonComplete": {
+                "effect": {
+                  "type": "none"
+                },
+                "points": 300
+              },
+              "pointsByPrizeKey": {
+                "rows-1": 100,
+                "rows-2": 200,
+                "rows-3": 300,
+                "rows-4": 400,
+                "rows-5": 500,
+                "fullCard": 500,
+                "columns-1": 100,
+                "columns-2": 200,
+                "columns-3": 300,
+                "columns-4": 400,
+                "columns-5": 500,
+                "fourCorners": 100,
+                "oneDiagonal": 150,
+                "bothDiagonals": 300
+              },
+              "firstToPatternBonusPercent": 50
+            },
+            "gameType": "royale",
+            "stagePlan": [
+              {
+                "cut": {
+                  "keep": "percent",
+                  "value": 50,
+                  "minSurvivors": 2
+                },
+                "kind": "qualification",
+                "rounds": 1,
+                "roundEnd": {
+                  "kind": "drawCount",
+                  "draws": 12
+                },
+                "cutTiming": "afterStage",
+                "scoreCarry": {
+                  "kind": "keep"
+                },
+                "activePatterns": ["rows-1", "columns-1", "oneDiagonal", "fourCorners"],
+                "stageMultiplier": 1
+              },
+              {
+                "cut": {
+                  "keep": "percent",
+                  "value": 50,
+                  "minSurvivors": 2
+                },
+                "kind": "elimination",
+                "rounds": 1,
+                "roundEnd": {
+                  "kind": "drawCount",
+                  "draws": 12
+                },
+                "cutTiming": "afterEachRound",
+                "scoreCarry": {
+                  "kind": "keep"
+                },
+                "activePatterns": [
+                  "rows-1",
+                  "columns-1",
+                  "oneDiagonal",
+                  "bothDiagonals",
+                  "fourCorners"
+                ],
+                "stageMultiplier": 1
+              },
+              {
+                "kind": "final",
+                "rounds": 1,
+                "roundEnd": {
+                  "kind": "firstBingo",
+                  "graceDraws": 0
+                },
+                "scoreCarry": {
+                  "kind": "reset"
+                },
+                "activePatterns": ["rows-1"],
+                "stageMultiplier": 1
+              }
+            ],
+            "tickedPrizes": []
+          },
+          {
+            "type": "playerJoined",
+            "human": true,
+            "joinedAt": 1798761452869,
+            "accountId": "dev-player-1"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798761454045,
+            "accountId": "bot-01"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798761454126,
+            "accountId": "bot-02"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798761454181,
+            "accountId": "bot-03"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798761454326,
+            "accountId": "bot-04"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798761454437,
+            "accountId": "bot-05"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798761454504,
+            "accountId": "bot-06"
+          },
+          {
+            "type": "playerJoined",
+            "joinedAt": 1798761454565,
+            "accountId": "bot-07"
+          },
+          {
+            "type": "matchStarted"
+          },
+          {
+            "type": "stageStarted",
+            "stageIndex": 0
+          },
+          {
+            "type": "roundStarted",
+            "roundIndex": 0,
+            "stageIndex": 0,
+            "roundInStage": 0,
+            "drawSequence": [],
+            "cardsByPlayer": {
+              "dev-player-1": [
+                {
+                  "cells": [
+                    {
+                      "kind": "number",
+                      "value": 1
+                    },
+                    {
+                      "kind": "number",
+                      "value": 16
+                    },
+                    {
+                      "kind": "number",
+                      "value": 31
+                    },
+                    {
+                      "kind": "number",
+                      "value": 46
+                    },
+                    {
+                      "kind": "number",
+                      "value": 61
+                    },
+                    {
+                      "kind": "number",
+                      "value": 4
+                    },
+                    {
+                      "kind": "number",
+                      "value": 18
+                    },
+                    {
+                      "kind": "number",
+                      "value": 32
+                    },
+                    {
+                      "kind": "number",
+                      "value": 47
+                    },
+                    {
+                      "kind": "number",
+                      "value": 63
+                    },
+                    {
+                      "kind": "number",
+                      "value": 7
+                    },
+                    {
+                      "kind": "number",
+                      "value": 24
+                    },
+                    {
+                      "kind": "free"
+                    },
+                    {
+                      "kind": "number",
+                      "value": 50
+                    },
+                    {
+                      "kind": "number",
+                      "value": 65
+                    },
+                    {
+                      "kind": "number",
+                      "value": 11
+                    },
+                    {
+                      "kind": "number",
+                      "value": 25
+                    },
+                    {
+                      "kind": "number",
+                      "value": 36
+                    },
+                    {
+                      "kind": "number",
+                      "value": 58
+                    },
+                    {
+                      "kind": "number",
+                      "value": 69
+                    },
+                    {
+                      "kind": "number",
+                      "value": 15
+                    },
+                    {
+                      "kind": "number",
+                      "value": 28
+                    },
+                    {
+                      "kind": "number",
+                      "value": 41
+                    },
+                    {
+                      "kind": "number",
+                      "value": 60
+                    },
+                    {
+                      "kind": "number",
+                      "value": 70
+                    }
+                  ],
+                  "seasonCells": [3, 19, 22, 5]
+                }
+              ]
+            }
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 0,
+            "item": 58
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "dev-player-1",
+            "cardIndex": 0,
+            "cellIndex": 18,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 0
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 1,
+            "item": 20
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 11,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 1
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 2,
+            "item": 26
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "seasonActivated",
+            "accountId": "bot-05",
+            "season": "summer",
+            "instantPoints": 0
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 2
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 3,
+            "item": 71
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 19,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 19,
+            "markPoints": 15
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 19,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 3
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 4,
+            "item": 61
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "dev-player-1",
+            "cardIndex": 0,
+            "cellIndex": 4,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 4
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 5,
+            "item": 46
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "dev-player-1",
+            "cardIndex": 0,
+            "cellIndex": 3,
+            "markPoints": 10
+          },
+          {
+            "type": "seasonActivated",
+            "accountId": "dev-player-1",
+            "season": "spring",
+            "instantPoints": 0
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 5
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 6,
+            "item": 27
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 16,
+            "markPoints": 10
+          },
+          {
+            "type": "seasonActivated",
+            "accountId": "bot-01",
+            "season": "summer",
+            "instantPoints": 0
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 6
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 7,
+            "item": 37
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 17,
+            "markPoints": 15
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 7
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 8,
+            "item": 34
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 7,
+            "markPoints": 10
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 8
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 9,
+            "item": 47
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-04",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "dev-player-1",
+            "cardIndex": 0,
+            "cellIndex": 8,
+            "markPoints": 12
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 9
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 10,
+            "item": 40
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 10
+          },
+          {
+            "type": "drawMade",
+            "drawIndex": 11,
+            "item": 18
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-01",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 15
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-03",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-05",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-06",
+            "cardIndex": 0,
+            "cellIndex": 1,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "bot-07",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 10
+          },
+          {
+            "type": "cellMarked",
+            "accountId": "dev-player-1",
+            "cardIndex": 0,
+            "cellIndex": 6,
+            "markPoints": 14
+          },
+          {
+            "type": "speedWindowClosed",
+            "drawIndex": 11
+          },
+          {
+            "type": "roundEnded",
+            "roundIndex": 0,
+            "reason": "drawCount"
+          },
+          {
+            "type": "cutApplied",
+            "stageIndex": 0,
+            "survivors": ["bot-01", "dev-player-1", "bot-05", "bot-07"],
+            "eliminated": ["bot-04", "bot-03", "bot-06", "bot-02"],
+            "shieldSaves": []
+          },
+          {
+            "type": "stageStarted",
+            "stageIndex": 1
+          }
+        ],
+        "stagePlan": [
+          {
+            "kind": "qualification",
+            "rounds": 1,
+            "roundEnd": {
+              "kind": "drawCount",
+              "draws": 12
+            },
+            "scoreCarry": {
+              "kind": "keep"
+            },
+            "stageMultiplier": 1,
+            "activePatterns": ["rows-1", "columns-1", "oneDiagonal", "fourCorners"],
+            "cut": {
+              "keep": "percent",
+              "value": 50,
+              "minSurvivors": 2
+            },
+            "cutTiming": "afterStage"
+          },
+          {
+            "kind": "elimination",
+            "rounds": 1,
+            "roundEnd": {
+              "kind": "drawCount",
+              "draws": 12
+            },
+            "scoreCarry": {
+              "kind": "keep"
+            },
+            "stageMultiplier": 1,
+            "activePatterns": [
+              "rows-1",
+              "columns-1",
+              "oneDiagonal",
+              "bothDiagonals",
+              "fourCorners"
+            ],
+            "cut": {
+              "keep": "percent",
+              "value": 50,
+              "minSurvivors": 2
+            },
+            "cutTiming": "afterEachRound"
+          },
+          {
+            "kind": "final",
+            "rounds": 1,
+            "roundEnd": {
+              "kind": "firstBingo",
+              "graceDraws": 0
+            },
+            "scoreCarry": {
+              "kind": "reset"
+            },
+            "stageMultiplier": 1,
+            "activePatterns": ["rows-1"]
+          }
+        ],
+        "ownerAccountIds": ["dev-player-1"],
+        "ownerStatus": {
+          "dev-player-1": [
+            {
+              "step": 2,
+              "multiplier": null,
+              "growth": null,
+              "shieldCharges": 0,
+              "seasons": []
+            },
+            {
+              "step": 39,
+              "multiplier": null,
+              "growth": {
+                "pointsPerMark": 2,
+                "remainingDraws": 10
+              },
+              "shieldCharges": 0,
+              "seasons": ["spring"]
+            },
+            {
+              "step": 41,
+              "multiplier": null,
+              "growth": {
+                "pointsPerMark": 2,
+                "remainingDraws": 9
+              },
+              "shieldCharges": 0,
+              "seasons": ["spring"]
+            },
+            {
+              "step": 45,
+              "multiplier": null,
+              "growth": {
+                "pointsPerMark": 2,
+                "remainingDraws": 8
+              },
+              "shieldCharges": 0,
+              "seasons": ["spring"]
+            },
+            {
+              "step": 49,
+              "multiplier": null,
+              "growth": {
+                "pointsPerMark": 2,
+                "remainingDraws": 7
+              },
+              "shieldCharges": 0,
+              "seasons": ["spring"]
+            },
+            {
+              "step": 52,
+              "multiplier": null,
+              "growth": {
+                "pointsPerMark": 2,
+                "remainingDraws": 6
+              },
+              "shieldCharges": 0,
+              "seasons": ["spring"]
+            },
+            {
+              "step": 56,
+              "multiplier": null,
+              "growth": {
+                "pointsPerMark": 2,
+                "remainingDraws": 5
+              },
+              "shieldCharges": 0,
+              "seasons": ["spring"]
+            },
+            {
+              "step": 58,
+              "multiplier": null,
+              "growth": {
+                "pointsPerMark": 2,
+                "remainingDraws": 4
+              },
+              "shieldCharges": 0,
+              "seasons": ["spring"]
+            }
+          ]
+        },
+        "stagePoints": [
+          {
+            "step": 11,
+            "points": {
+              "dev-player-1": 0,
+              "bot-01": 0,
+              "bot-02": 0,
+              "bot-03": 0,
+              "bot-04": 0,
+              "bot-05": 0,
+              "bot-06": 0,
+              "bot-07": 0
+            }
+          },
+          {
+            "step": 68,
+            "points": {
+              "dev-player-1": 56,
+              "bot-01": 70,
+              "bot-02": 0,
+              "bot-03": 30,
+              "bot-04": 30,
+              "bot-05": 45,
+              "bot-06": 10,
+              "bot-07": 40
+            }
+          }
+        ],
+        "effectSeasons": {
+          "growth": "spring",
+          "multiplier": "summer",
+          "harvest": "autumn",
+          "shield": "winter"
+        },
+        "seasonEffects": {
+          "spring": {
+            "type": "growth",
+            "durationDraws": 10,
+            "pointsPerMark": 2
+          },
+          "summer": {
+            "type": "multiplier",
+            "factor": 1.5,
+            "durationDraws": 8
+          },
+          "autumn": {
+            "type": "harvest",
+            "scope": "row",
+            "pointsPerMarked": 15
+          },
+          "winter": {
+            "type": "shield",
+            "charges": 1,
+            "rankMargin": 3
+          }
+        },
+        "seasonCompletePoints": 300,
+        "patternPoints": {
+          "rows-1": 100,
+          "columns-1": 100,
+          "rows-2": 200,
+          "columns-2": 200,
+          "rows-3": 300,
+          "columns-3": 300,
+          "rows-4": 400,
+          "columns-4": 400,
+          "rows-5": 500,
+          "columns-5": 500,
+          "fourCorners": 100,
+          "oneDiagonal": 150,
+          "bothDiagonals": 300,
+          "fullCard": 500
+        },
+        "firstBonusPercent": 50,
+        "recaps": [
+          {
+            "roundIndex": 0,
+            "top": [
+              {
+                "name": "bot-01",
+                "points": 70
+              },
+              {
+                "name": "dev-player-1",
+                "points": 56
+              },
+              {
+                "name": "bot-05",
+                "points": 45
+              }
+            ],
+            "climber": {
+              "name": "bot-07",
+              "from": 8,
+              "to": 4
+            },
+            "cut": {
+              "outCount": 4,
+              "out": ["bot-04", "bot-03", "bot-06", "bot-02"],
+              "saved": []
+            },
+            "facts": {
+              "numbersDrawn": 12,
+              "playersLeft": 4
+            }
+          }
+        ],
+        "ownOneToGo": [],
+        "rankedIn": ["bot-01", "dev-player-1", "bot-05", "bot-07"],
+        "players": [
+          {
+            "accountId": "dev-player-1",
+            "isOwner": true,
+            "card": {
+              "cells": [
+                {
+                  "kind": "number",
+                  "value": 1
+                },
+                {
+                  "kind": "number",
+                  "value": 16
+                },
+                {
+                  "kind": "number",
+                  "value": 31
+                },
+                {
+                  "kind": "number",
+                  "value": 46
+                },
+                {
+                  "kind": "number",
+                  "value": 61
+                },
+                {
+                  "kind": "number",
+                  "value": 4
+                },
+                {
+                  "kind": "number",
+                  "value": 18
+                },
+                {
+                  "kind": "number",
+                  "value": 32
+                },
+                {
+                  "kind": "number",
+                  "value": 47
+                },
+                {
+                  "kind": "number",
+                  "value": 63
+                },
+                {
+                  "kind": "number",
+                  "value": 7
+                },
+                {
+                  "kind": "number",
+                  "value": 24
+                },
+                {
+                  "kind": "free"
+                },
+                {
+                  "kind": "number",
+                  "value": 50
+                },
+                {
+                  "kind": "number",
+                  "value": 65
+                },
+                {
+                  "kind": "number",
+                  "value": 11
+                },
+                {
+                  "kind": "number",
+                  "value": 25
+                },
+                {
+                  "kind": "number",
+                  "value": 36
+                },
+                {
+                  "kind": "number",
+                  "value": 58
+                },
+                {
+                  "kind": "number",
+                  "value": 69
+                },
+                {
+                  "kind": "number",
+                  "value": 15
+                },
+                {
+                  "kind": "number",
+                  "value": 28
+                },
+                {
+                  "kind": "number",
+                  "value": 41
+                },
+                {
+                  "kind": "number",
+                  "value": 60
+                },
+                {
+                  "kind": "number",
+                  "value": 70
+                }
+              ],
+              "seasonCells": [3, 19, 22, 5]
+            },
+            "place": 0,
+            "points": 56,
+            "seasonsActivated": 1,
+            "shieldCharges": 0,
+            "figure": "11304db00430401800l"
+          },
+          {
+            "accountId": "bot-01",
+            "isOwner": false,
+            "card": null,
+            "place": 0,
+            "points": 70,
+            "seasonsActivated": 1,
+            "shieldCharges": 0,
+            "figure": "11420c710611100300k"
+          },
+          {
+            "accountId": "bot-02",
+            "isOwner": false,
+            "card": null,
+            "place": 0,
+            "points": 0,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "100237112746020800e"
+          },
+          {
+            "accountId": "bot-03",
+            "isOwner": false,
+            "card": null,
+            "place": 0,
+            "points": 30,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "11162f303144000a000"
+          },
+          {
+            "accountId": "bot-04",
+            "isOwner": false,
+            "card": null,
+            "place": 0,
+            "points": 30,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "101949d01301203c00l"
+          },
+          {
+            "accountId": "bot-05",
+            "isOwner": false,
+            "card": null,
+            "place": 0,
+            "points": 45,
+            "seasonsActivated": 1,
+            "shieldCharges": 0,
+            "figure": "111c3c300302002e00l"
+          },
+          {
+            "accountId": "bot-06",
+            "isOwner": false,
+            "card": null,
+            "place": 0,
+            "points": 10,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "104b2961124a0001105"
+          },
+          {
+            "accountId": "bot-07",
+            "isOwner": false,
+            "card": null,
+            "place": 0,
+            "points": 40,
+            "seasonsActivated": 0,
+            "shieldCharges": 0,
+            "figure": "101f2121250a2001000"
+          }
+        ],
+        "cuts": [
+          {
+            "out": {
+              "bot-04": 30,
+              "bot-03": 30,
+              "bot-06": 10,
+              "bot-02": 0
+            },
+            "saved": {}
+          }
+        ]
+      }
+    },
+    "followed": null,
+    "away": null
+  },
+  "state": {}
+}
