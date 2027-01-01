@@ -16,16 +16,20 @@
  *                 once, with no entrance motion: a fade from nothing left the box empty under
  *                 its title for its first moments (played match of 2026-12-14). Fun only: it
  *                 shows what the server sent and changes nothing.
- * Depends on:     react, @sbr/contracts (types), ../playback (types), ../shell/session
- *                 (useScreens, the card time), ./interludePlan, ./InterludeCards, ./labels,
+ *                 The card on show is offered to the played match's recorder and, in the screen bench, given by the
+ *                 recording with no timer; the live page's cards turn as they always did.
+ * Depends on:     react, @sbr/contracts (types), ../bench/restingCard, ../bench/shown, ../playback (types),
+ *                 ../shell/session (useScreens, the card time), ./interludePlan, ./InterludeCards, ./labels,
  *                 ./liveTypes (RoundPause),
  *                 ./interlude.css
  * Used by:        ./ArenaNotice, ./WideArena, ../host/HostConsole, ../host/WideConsole, ../components/Playback (Test a match)
  * Spec:           docs/spec/01-game-design.md §7 (D14, D20), §13
  */
 import type { RoundRecap } from '@sbr/contracts';
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useContext, useEffect, useMemo, useState, type ReactElement } from 'react';
 
+import { RestingCard } from '../bench/restingCard.js';
+import { useShownState } from '../bench/shown.js';
 import type { PlaybackView } from '../playback.js';
 import { planInterlude, type InterludePlan } from './interludePlan.js';
 import type { RoundPause } from './liveTypes.js';
@@ -74,6 +78,8 @@ export function Interlude(props: InterludeProps): ReactElement {
   );
   const [step, move] = useCardSequence(plan);
   const index = Math.min(step, plan.cards.length - 1);
+  // The card on show goes into the played match's recording (../bench/shown), so the bench draws the same one.
+  useShownState('recapCard', index);
   const card = plan.cards[index] ?? 'facts';
   // One card has nothing to step to: no buttons, no dots, no "Card 1 of 1".
   const several = plan.cards.length > 1;
@@ -215,22 +221,24 @@ function StepButtons({
 // The card on screen; it advances by itself after the plan's card time (stopping at the
 // last card, or going round when the host starts the next round). A step by hand starts
 // the card's time again.
+// The screen bench draws a recording at rest: the card it names, no timer (../bench/restingCard).
 function useCardSequence(plan: InterludePlan): [number, (by: number) => void] {
+  const resting = useContext(RestingCard);
   const [index, setIndex] = useState(0);
   const count = plan.cards.length;
   const move = (i: number, by: number): number =>
     plan.loop ? (i + by + count) % count : Math.min(count - 1, Math.max(0, i + by));
   useEffect(() => {
-    if (!plan.loop && index >= count - 1) return undefined;
+    if (resting !== null || (!plan.loop && index >= count - 1)) return undefined;
     const timer = window.setTimeout(() => {
       setIndex((i) => (plan.loop ? (i + 1) % count : i + 1));
     }, plan.cardMs);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [index, plan, count]);
+  }, [index, plan, count, resting]);
   return [
-    index,
+    resting ?? index,
     (by) => {
       setIndex((i) => move(i, by));
     },

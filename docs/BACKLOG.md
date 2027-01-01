@@ -111,12 +111,10 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
 - Proof on GitHub (the `bench` jobs of `browsers.yml`, `e2e/benchProof.spec.ts`, `e2e/benchProve.ts`). Screens: waiting room, cancelled page, arena,
   spectator, between two rounds, final result (one `MatchBody` with six names, `apps/web/src/bench/mounts.tsx`). Run on this PC
   on 2027-01-01 (bench-night-0101): waiting room and cancelled page byte-equal in both windows; arena and spectator equal at
-  412x915@2.625 and 1555 px apart at 1279x663@1.5 (the emblem, kit finding above); between two rounds 212,551 px apart at
-  1279x663@1.5 (the recap's cards turn by a timer, below) and equal at 412x915@2.625.
-- The recap carousel never rests: `game/Interlude.tsx:219-231` (`useCardSequence`) advances the card after `plan.cardMs` and goes
-  round while the host holds the pause, also under reduced motion, so a screen taken twice shows two cards and a recording
-  cannot hold it. Proposal for the owner: no automatic advance under reduced motion (WCAG 2.2.2), or the card index in the
-  recording with the timer stopped while the bench draws. The proof of this screen is `test.fixme` until then.
+  412x915@2.625 and 1555 px apart at 1279x663@1.5 (the emblem, kit finding above); between two rounds was 212,551 px apart at
+  1279x663@1.5 while the recap's cards turned by a timer (`game/Interlude.tsx`, `useCardSequence`): the recording now carries the
+  card on show (`state.recapCard`, `bench/shown.ts`) and the bench rests on it with no timer (`bench/restingCard.ts`); the live
+  page's timer is as it was, under reduced motion too (the owner's question about WCAG 2.2.2 is not asked by this change).
 - Host console (four screens, `HostConsoleBody`): recordings from GitHub bench run 53072826775; byte-equal in both windows.
 - Vitest start limit on this PC: 25 to 34 s a file to start, 1 of 9 files failed to start under load on 2027-01-01. Question for the
   owner: `isolate: false` in the web project (shorter start, module state shared between tests).

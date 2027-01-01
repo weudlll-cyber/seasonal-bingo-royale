@@ -10,9 +10,10 @@
  *                 folds them (`useLiveLanding`), so a recorded screen is the live one at rest. The waiting
  *                 room, the cancelled page, the arena, a spectator's arena, the arena between two rounds and the final
  *                 result are the same component with the match at a different point; the host's console (lobby,
- *                 running, result, cancelled) is `HostConsoleBody` given the same live state.
+ *                 running, result, cancelled) is `HostConsoleBody` given the same live state. Every screen is drawn at
+ *                 rest: the recap card the recording's `state` names, and no timer turning it (./restingCard).
  * Depends on:     react, @seasonal/kit/testing (types), ../game/MatchBody, ../host/HostConsole,
- *                 ../game/AwaySummary (type), ../game/liveTypes (type), ../shell/router (type)
+ *                 ../game/AwaySummary (type), ../game/liveTypes (type), ../shell/router (type), ./restingCard
  * Used by:        ./main
  * Spec:           docs/concepts/played-match.md "The screens it records"; kit HANDBOOK "The screen bench"
  */
@@ -24,6 +25,7 @@ import type { LiveState } from '../game/liveTypes.js';
 import { MatchBody } from '../game/MatchBody.js';
 import { HostConsoleBody } from '../host/HostConsole.js';
 import type { Route } from '../shell/router.js';
+import { RestingCard } from './restingCard.js';
 
 const nothing = (): void => undefined;
 
@@ -34,15 +36,32 @@ interface MatchProps {
   readonly away: AwayState[0];
 }
 
+// A screen at rest: the recap card the recording names (the first where it names none) and no timer to turn it, which
+// the live page has and a recording cannot hold (../game/Interlude).
+function atRest(recording: Recording, screen: ReactElement): ReactElement {
+  const card = recording.state['recapCard'];
+  return (
+    <RestingCard.Provider value={typeof card === 'number' ? card : 0}>
+      {screen}
+    </RestingCard.Provider>
+  );
+}
+
 // A recording is what this game's reader wrote (./shown), checked by the kit's `parseRecording` before it gets here.
 function matchScreen(recording: Recording): ReactElement {
   const { live, followed, away } = recording.props as unknown as MatchProps;
-  return <MatchBody live={live} followed={followed} follow={nothing} away={[away, nothing]} />;
+  return atRest(
+    recording,
+    <MatchBody live={live} followed={followed} follow={nothing} away={[away, nothing]} />,
+  );
 }
 
 // The host's console is the same `live` state in another component (../host/HostConsole).
 function hostScreen(recording: Recording): ReactElement {
-  return <HostConsoleBody live={(recording.props as unknown as { live: LiveState }).live} />;
+  return atRest(
+    recording,
+    <HostConsoleBody live={(recording.props as unknown as { live: LiveState }).live} />,
+  );
 }
 
 // The route the top bar shows for a screen: the host's console is its own route, every other screen is a match's.

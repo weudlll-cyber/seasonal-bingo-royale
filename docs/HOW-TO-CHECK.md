@@ -179,6 +179,6 @@ not a wait), `maintenance.spec.ts:90` (2 CI runs: a strict-mode selector, `getBy
 (1 run, fixed by #158), 4 `verify` runs on renovate branches that ended in under a minute.
 
 Still hitting a limit, and why: the bench proof's arena and spectator pictures at 1279x663@1.5 differ from the live ones in the
-brand emblem's box (the kit's capture resamples it, BACKLOG); the recap carousel never rests (`game/Interlude.tsx:219-231`: its
-cards turn by a timer and go round while the host holds the pause), so the bench proof of "between two rounds" is marked
-`test.fixme` until the owner decides (BACKLOG "The recap carousel"). Neither is a wait that a limit would help.
+brand emblem's box (the kit's capture resamples it, BACKLOG). That is not a wait that a limit would help. The recap carousel of
+"between two rounds" turns by a timer on the live page (`game/Interlude.tsx`, `useCardSequence`); the recording carries the card
+on show and the bench rests on it (`bench/restingCard.ts`), so that proof runs like the others.

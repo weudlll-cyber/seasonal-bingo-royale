@@ -5,12 +5,14 @@
  *
  * Responsibility: `useShownScreen(name, props, names)` is called by a screen while it is mounted; the page
  *                 then answers `window.__game.read(name)` with the props the screen was given (plain
- *                 JSON, copied at the reading, ids cut short) and `window.__game.names()` with the real names of the
+ *                 JSON, copied at the reading, ids cut short) and, as `state`, what a part of it holds that it
+ *                 was not given (`useShownState`: the recap card on show, which turns by a timer);
+ *                 `window.__game.names()` answers with the real names of the
  *                 people it shows, in a fixed order. Nothing is sent anywhere and nothing runs on a timer:
  *                 the kit's `playMatch` asks at the lobby and at every change of phase
  *                 (e2e/playScreens.ts). The screens are the ones ./mounts draws from a recording.
  * Depends on:     react
- * Used by:        ../game/MatchBody, e2e/playScreens.ts (the page's side of `window.__game`)
+ * Used by:        ../game/MatchBody, ../game/Interlude, e2e/playScreens.ts (the page's side of `window.__game`)
  * Spec:           docs/concepts/played-match.md "The screens it records"; kit HANDBOOK "The screen bench"
  */
 import { useEffect } from 'react';
@@ -22,11 +24,16 @@ interface Shown {
 
 // The screens that are mounted now, by name.
 const shown = new Map<string, Shown>();
+// What a mounted part of a screen holds that the screen was not given (the recap card on show), by key: a
+// recording's `state`, read with whichever screen is asked for.
+const held = new Map<string, unknown>();
 
 declare global {
   interface Window {
     __game?: {
-      readonly read: (screen: string) => { readonly props: unknown } | undefined;
+      readonly read: (
+        screen: string,
+      ) => { readonly props: unknown; readonly state: unknown } | undefined;
       readonly names: () => readonly string[];
     };
   }
@@ -46,10 +53,23 @@ function offer(): void {
   window.__game ??= {
     read: (screen) => {
       const one = shown.get(screen);
-      return one === undefined ? undefined : { props: plain(one.props) };
+      return one === undefined
+        ? undefined
+        : { props: plain(one.props), state: plain(Object.fromEntries(held)) };
     },
     names: () => [...new Set([...shown.values()].flatMap((one) => one.names))],
   };
+}
+
+// A part of a screen holds `value` under `key` while the caller is mounted (the recording's `state`).
+export function useShownState(key: string, value: unknown): void {
+  useEffect(() => {
+    offer();
+    held.set(key, value);
+    return () => {
+      held.delete(key);
+    };
+  });
 }
 
 // The screen `name` (null: none the recorder knows) is shown with `props` while the caller is mounted.

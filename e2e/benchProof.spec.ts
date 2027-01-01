@@ -98,9 +98,8 @@ test('the arena: the bench draws the recording as the live screen', async ({ bro
 test('between two rounds: the bench draws the recording as the live screen', async ({
   browser,
 }) => {
-  // The recap's cards turn by a timer and go round while the host holds the pause (game/Interlude.tsx, useCardSequence):
-  // the live page is never at rest, so no recording of it can be equal to it (BACKLOG, "The recap carousel").
-  test.fixme(true, 'the recap carousel never rests: BACKLOG "The recap carousel"');
+  // The recap's cards turn by a timer (game/Interlude.tsx, useCardSequence): the recording carries the card on show and
+  // the bench rests on it (bench/restingCard.ts).
   test.setTimeout(600_000);
   const { host, player, code } = await held(browser, {
     title: 'Bench interlude',
