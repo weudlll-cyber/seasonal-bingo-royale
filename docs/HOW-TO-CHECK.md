@@ -17,6 +17,17 @@ number; a long run is split into parts so that a restart repeats only the stoppe
 to its limit is a fault of the page and is written down with file:line, its limit is not raised. The limits that were hit:
 "Limits that were hit" at the end.
 
+## Which run proves what (owner decision of 2027-01-01: the screen bench replaces big runs for visible changes)
+
+- A change to how a screen looks is proven with the bench: the screen is drawn from its recording at the owner's windows
+  (1279x663@1.5, 1280x630@1.5, 1920x1200) and the phone (412x915@2.625) and compared with the baseline artifact ("The baseline"
+  below). Whoever makes the change opens every picture that differs. No Played match and no Sweep for that.
+- Played match (both modes), Sweep and Browsers run once at the end of a whole rebuild, or when the change touches the game's
+  flow, the server, or what a recording contains. Never per piece, never per fix.
+- A screen that has no recording yet gets its recording and mount first, in the same task, if the task changes that screen.
+- After a merged visible change the baseline is taken again on master (`what=baseline`), so the next comparison starts from
+  today's state.
+
 ## Locally, every change
 
     pnpm exec eslint <files> --max-warnings 0
@@ -71,10 +82,11 @@ database: `docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview`. A 
 
     gh workflow run play.yml --ref <branch>
 
-The played match runs on GitHub (10 to 20 minutes). Its pictures, `index.html`, `summary.md` and `compare.md` (NEW / GONE /
+The played match runs on GitHub (10 to 20 minutes) in both modes from one dispatch: the jobs `play (standalone) / played match
+(part i/4)` and `play (website) / played match (part i/4)` (`SBR_PLAY_MODE`, docs/concepts/played-match.md "The two modes"). Its pictures, `index.html`, `summary.md` and `compare.md` (NEW / GONE /
 STAYED) are the run's artifact; a NEW finding fails the run. What it proves: docs/concepts/played-match.md. The owner's view
 (`pnpm e2e:preview -g "owner view: <scenario>$"`, scenarios `royale`, `royale-watched`, `royale-timed`, `classic-timed`,
-`classic`; a royale about 16 minutes) has no workflow yet: it is not run on the owner's PC either (BACKLOG).
+`classic`; a royale about 16 minutes) runs on GitHub: "Heavy specs" below.
 
 ## The screen bench
 
@@ -112,10 +124,21 @@ screen at eight pictures takes more than 5 minutes there, so it is a check of la
     pnpm exec sk-compare --game bingo --build "pnpm build" --base origin/master --run "pnpm compare e2e/acceptance/compareScreens.spec.ts" --root <folder>
     pnpm exec sk-compare --clean bingo --root <folder>
 
-A picture set over several windows takes longer than 5 minutes: it is not run on the owner's PC (no workflow yet, BACKLOG).
+A picture set over several windows takes longer than 5 minutes: it is not run on the owner's PC ("Heavy specs" below).
 Windows: `a` 1280x630@1.5, `b` 1279x663@1.5, `c` 390x844. Screens: `waiting_room`, `lobby`, `player_round`, `host_running`,
 `phone_standings`, `spectator_round`, `between_rounds`, `cut_card`, `result_player`, `result_watcher`, `result_host`. Run in a fresh
 clone, never in the checkout the owner works in; ports other than 4491 and 3903; the dev compose PostgreSQL must run.
+
+## Heavy specs (owner view and review pictures)
+
+    gh workflow run browsers.yml --ref <branch> -f what=heavy
+
+One input of the Browsers workflow, six jobs side by side: `owner view (<scenario>)` for each of the five scenarios of
+`e2e/ownerView.spec.ts` (`royale`, `royale-watched`, `royale-timed`, `classic-timed`, `classic`), each starting `pnpm preview` in the
+job (the game in website mode behind the kit's stand-in, on the job's PostgreSQL) and running `pnpm e2e:preview -g "owner view: <scenario>$"`
+(artifact `owner-view-<scenario>`: `reports/logs/owner-view-<scenario>.log` and the preview's log); and `review pictures`, which is
+`pnpm review-pictures --screens all --windows a,b,c` with the installed kit (artifact `review-pictures`: `<screen>_<window>.png`).
+A restart repeats one job (`gh run rerun <id> --failed`). Nothing of this runs on a schedule or in the suite.
 
 ## The sweep
 
@@ -179,6 +202,6 @@ not a wait), `maintenance.spec.ts:90` (2 CI runs: a strict-mode selector, `getBy
 (1 run, fixed by #158), 4 `verify` runs on renovate branches that ended in under a minute.
 
 Still hitting a limit, and why: the bench proof's arena and spectator pictures at 1279x663@1.5 differ from the live ones in the
-brand emblem's box (the kit's capture resamples it, BACKLOG); the recap carousel never rests (`game/Interlude.tsx:219-231`: its
-cards turn by a timer and go round while the host holds the pause), so the bench proof of "between two rounds" is marked
-`test.fixme` until the owner decides (BACKLOG "The recap carousel"). Neither is a wait that a limit would help.
+brand emblem's box (the kit's capture resamples it, BACKLOG). That is not a wait that a limit would help. The recap carousel of
+"between two rounds" turns by a timer on the live page (`game/Interlude.tsx`, `useCardSequence`); the recording carries the card
+on show and the bench rests on it (`bench/restingCard.ts`), so that proof runs like the others.

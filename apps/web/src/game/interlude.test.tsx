@@ -12,7 +12,8 @@
  *                 no motion under prefers-reduced-motion; an eliminated player and a
  *                 spectator seeing it too; the Test a match showing the same recap at its
  *                 round end.
- * Depends on:     @testing-library/react, @sbr/contracts (types), ./Interlude, ./interludePlan,
+ *                 In the screen bench the card is the recording's and no timer turns it.
+ * Depends on:     @testing-library/react, @sbr/contracts (types), ../bench/restingCard, ./Interlude, ./interludePlan,
  *                 ./MatchScreen, ../host/HostConsole, ../components/Playback, ../playback,
  *                 ../test/*
  * Spec:           docs/spec/01-game-design.md §7 (D14, D20), §13
@@ -21,6 +22,7 @@ import type { RoundRecap } from '@sbr/contracts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { RestingCard } from '../bench/restingCard.js';
 import { Playback } from '../components/Playback.js';
 import { HostConsole } from '../host/HostConsole.js';
 import { playbackAt } from '../playback.js';
@@ -140,6 +142,26 @@ function passCards(count: number): void {
     });
   }
 }
+
+describe('the interlude in the screen bench (K319)', () => {
+  it('rests on the card the bench names and starts no timer; the live page turns its cards', () => {
+    vi.useFakeTimers();
+    motion(false);
+    render(
+      <RestingCard.Provider value={2}>
+        <Interlude recap={RECAP} pause={{ kind: 'host' }} nextRoundAt={null} me={null} />
+      </RestingCard.Provider>,
+    );
+    expect(screen.getByTestId('interlude-step').textContent).toBe('Card 3 of 5');
+    passCards(6);
+    expect(screen.getByTestId('interlude-step').textContent).toBe('Card 3 of 5');
+    expect(vi.getTimerCount()).toBe(0);
+    cleanup();
+    render(<Interlude recap={RECAP} pause={{ kind: 'host' }} nextRoundAt={null} me={null} />);
+    passCards(1);
+    expect(screen.getByTestId('interlude-step').textContent).toBe('Card 2 of 5');
+  });
+});
 
 describe('the interlude over the pause (D14, D20)', () => {
   it('advances by itself in a timed pause and ends with the countdown', async () => {

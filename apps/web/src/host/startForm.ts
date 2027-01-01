@@ -12,7 +12,7 @@
  *                 fast test rules instead of the preset. The one-line summary above the button.
  * Depends on:     @sbr/contracts (types), ../components/StartMarkingField, ../game/labels,
  *                 ./asyncTiming (browserTimeZone), ./TimingFields
- * Used by:        ./StartMatch, ./ThisMatchFields
+ * Used by:        ./StartMatch, ./StartMatchBody, ./ThisMatchFields
  * Spec:           docs/concepts/admin-area.md §3, §8 (g), (h), (o), §9 piece 4; 05 §2.3
  */
 import type { Speed } from '@sbr/contracts';

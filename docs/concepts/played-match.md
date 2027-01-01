@@ -38,8 +38,25 @@ match" page.
 - The script watches for up to 25 minutes (the kit's 15 ended a run before the result on a slow machine).
 - Each run is compared with the run before by the kit (`compare.md`; a NEW finding fails the run;
   docs/HOW-TO-CHECK.md).
-- Nightly on master: `.github/workflows/play.yml` calls the kit's `play.yml` (four parts, each its own match; the
-  pictures are kept one day). A schedule runs from master only, so it starts after the merge.
+- Nightly on master: `.github/workflows/play.yml` calls the kit's `play.yml` once for each mode (below), each in four parts,
+  each part its own match; the pictures are kept one day. A schedule runs from master only, so it starts after the merge.
+
+### The two modes
+
+`SBR_PLAY_MODE` (`e2e/playMode.ts`) is `standalone` (the default) or `website`; `play.yml` runs both, as the matrix of its
+one job, so one dispatch plays the match in both:
+
+- `standalone`: the test server and the player client of the browser tests; a role signs in by the development quick sign-in
+  and the host presses "Start the demo match" on "Test a match". Jobs: `play (standalone) / played match (part 1/4 … 4/4)`.
+- `website`: the game in website mode under `/games/bingo/` behind the kit's stand-in of the website, on the player client's
+  port (the kit measures one fixed port), with its production client and a database of its own. The roles are members of the
+  stand-in (the host may host; `dev-player-1`, whom the demo match seats by that name, so the website's account is the
+  seated player; a watcher the match does not seat) and the demo match is asked of the development route (the production
+  client has no "Test a match" page). Jobs: `play (website) / played match (part 1/4 … 4/4)`.
+
+The script, the phases, the windows and the recordings are the same; only the way in differs. Before 2027-01-01 the nightly
+run played the standalone mode only (run 53075680457: four parts, all `pnpm play` against the player client); the website
+mode was seen by the sweep and the browser suite, not by a played match.
 
 ## The screens it records (kit K319)
 

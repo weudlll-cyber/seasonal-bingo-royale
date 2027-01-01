@@ -11,7 +11,7 @@
  *                 in the waiting room (the console opens in its own tab, QUICKTEST-GUIDE-2); the
  *                 console in the lobby says the match is open and gives its code (LOOK-1);
  *                 a player on #/host/<code> sees no controls.
- * Depends on:     @testing-library/react, ../game/Lobby, ../game/HostLink, ../game/MatchScreen, ./YourMatches,
+ * Depends on:     @testing-library/react, ../game/Lobby, ../game/HostLink, ../game/MatchScreen, ./StartMatch,
  *                 ./HostConsole, ../test/matchFixture, ../game/useLiveMatch,
  *                 ../test/quickTestFixture, ../shell/session
  * Spec:           docs/spec/05-api-design.md §2.3; docs/spec/01-game-design.md §13
@@ -27,7 +27,7 @@ import { matchSummary } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
 import { SessionProvider } from '../shell/session.js';
 import { HostConsole } from './HostConsole.js';
-import { YourMatches } from './YourMatches.js';
+import { StartMatch } from './StartMatch.js';
 
 function summary(code: string, over: Partial<MatchSummary> = {}): MatchSummary {
   return matchSummary({ id: code, code, title: `Match ${code}`, ...over });
@@ -73,14 +73,23 @@ describe('lobby and your matches', () => {
   });
 
   it('lists only open or running matches of the viewer, and hides itself when none', async () => {
-    serve((url) => (url.endsWith('/session') ? session : { matches }));
-    await show(<YourMatches />);
+    // On "Start a match", which asks for the list and the presets.
+    const answer =
+      (list: readonly MatchSummary[]) =>
+      (url: string): unknown =>
+        url.endsWith('/session')
+          ? session
+          : url.endsWith('/presets')
+            ? { presets: [] }
+            : { matches: list };
+    serve(answer(matches));
+    await show(<StartMatch />);
     expect(screen.getByTestId('your-manage-MINE01')).toBeTruthy();
     expect(screen.queryByTestId('your-manage-OTHER1')).toBeNull();
     expect(screen.queryByTestId('your-manage-DONE01')).toBeNull();
     cleanup();
-    serve((url) => (url.endsWith('/session') ? session : { matches: [summary('OTHER1')] }));
-    await show(<YourMatches />);
+    serve(answer([summary('OTHER1')]));
+    await show(<StartMatch />);
     expect(screen.queryByTestId('your-matches')).toBeNull();
   });
 });

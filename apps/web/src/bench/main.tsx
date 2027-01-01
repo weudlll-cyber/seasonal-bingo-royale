@@ -32,10 +32,9 @@ function Bench({ recording }: { readonly recording: Recording }): ReactElement {
       <p data-sk-bench-error>{`The bench has no mount for the screen "${recording.screen}".`}</p>
     );
   }
-  const code = (recording.props['live'] as { match: { code: string } }).match.code;
   return (
     <SessionProvider>
-      <AppFrame route={routeOf(recording.screen, code)} dev={import.meta.env.DEV}>
+      <AppFrame route={routeOf(recording)} dev={import.meta.env.DEV}>
         {mount(recording)}
       </AppFrame>
     </SessionProvider>

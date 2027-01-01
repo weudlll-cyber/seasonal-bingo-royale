@@ -22,8 +22,10 @@ interface GameHook {
   readonly names: () => readonly string[];
 }
 
-// The match screens `MatchBody` names (apps/web/src/game/MatchBody.tsx), each drawn by the bench from its recording.
+// The screens the page names (`MatchBody`, `HostConsoleBody`, `LobbyBody`, `StartMatchBody`), each drawn by the bench from its recording.
 const MATCH_SCREENS = [
+  'lobby',
+  'start',
   'waiting',
   'cancelled',
   'arena',

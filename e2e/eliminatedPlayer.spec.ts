@@ -8,16 +8,17 @@
  *                 which cuts them. Before the cut their card is tappable (`owner-cell-*`, tap
  *                 feedback line). After it the cut screen says "You're out in cut 1"; in the next
  *                 round, with numbers drawn, their screen shows no own card cell and no tap
- *                 feedback, only the watched cards (display only); clicking a watched cell
- *                 changes nothing, and the page sends no `mark` intent at any time after the cut
- *                 (frames of the page's socket). The server refusing the mark is tested there
+ *                 feedback, only the watched cards (display only, no button); clicking a
+ *                 watched cell leaves that cell as it was (a marked one: the only kind a live round cannot change by itself)
+ *                 and sends nothing, and the page sends no `mark` intent at any time
+ *                 after the cut (frames of the page's socket). The server refusing the mark is tested there
  *                 (`MARK_REJECTED`, packages/application engine tests); this is the screen. The
  *                 match is aborted at the end (test cleanup).
  * Depends on:     @playwright/test, ./realGame (signIn, hostMatch, joinFromLobby, fillAndStart,
  *                 stopMatch, closeContexts)
  * Spec:           docs/spec/01-game-design.md §6, §7.4, §13 (D24); docs/BACKLOG.md T4
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import {
   closeContexts,
@@ -43,6 +44,31 @@ function recordMarks(page: Page): { count: () => number } {
     });
   });
   return { count: () => marks };
+}
+
+// A click on one watched cell leaves that cell as it was. The round is live, so the page-wide marks move by themselves
+// (draws add marks, the top 4 change their members: nightly 53076854184, webkit-mobile, 10 marks then 9); the cell is
+// therefore one that cannot change by itself: a marked one. Its number is drawn already and is not drawn twice, and a
+// mark is never taken back. Its card (keyed by its player, ./WatchCards) can still leave the top 4 in between and
+// take the cell with it: then the node is gone, there is nothing to compare, and the check is made again on a cell of
+// the card that is shown now.
+async function clickKeepsTheCell(watched: Locator): Promise<void> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const cell = await watched.locator('[data-marked="true"]').first().elementHandle();
+    // A click on a cell that is removed meanwhile fails; that is the swap, not a fault, unless the cell is still there.
+    const failed = await cell.click({ timeout: 5_000 }).then(
+      () => null,
+      (error: unknown) => (error instanceof Error ? error : new Error(String(error))),
+    );
+    if (await cell.evaluate((node) => node.isConnected)) {
+      if (failed !== null) throw failed;
+      expect(await cell.getAttribute('data-marked'), 'the clicked cell after the click').toBe(
+        'true',
+      );
+      return;
+    }
+  }
+  throw new Error('the watched card left the top 4 at each of 3 tries');
 }
 
 test('an eliminated player has no card to tap and sends no mark', async ({ browser }) => {
@@ -92,11 +118,9 @@ test('an eliminated player has no card to tap and sends no mark', async ({ brows
     const watched = player.locator('[data-testid^="watch-card-"]').first();
     await expect(watched.locator('button')).toHaveCount(0);
 
-    // Clicking a watched cell changes nothing and sends nothing.
-    const markedBefore = await player.locator('[data-marked="true"]').count();
-    await watched.locator('[data-marked]').first().click();
+    // Clicking a watched cell changes that cell and sends nothing.
+    await clickKeepsTheCell(watched);
     await player.waitForTimeout(1_000);
-    expect(await player.locator('[data-marked="true"]').count()).toBe(markedBefore);
     expect(sent.count(), 'mark intents sent from the page after the cut').toBe(atCut);
   } finally {
     await stopMatch(host, code);

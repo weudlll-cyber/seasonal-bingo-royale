@@ -10,7 +10,7 @@
  *                 special, "Counts for the league"; with one preset the step is one line
  *                 (admin-area §3). Both are radio groups.
  * Depends on:     react, ../game/labels, ./startForm (types)
- * Used by:        ./StartMatch
+ * Used by:        ./StartMatchBody
  * Spec:           docs/concepts/admin-area.md §3, §9 piece 4
  */
 import type { ReactElement } from 'react';

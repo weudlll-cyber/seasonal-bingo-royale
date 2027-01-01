@@ -31,7 +31,13 @@ Open:
 - The held own row judged against the row it covers (denseEnough and seenBox) is closed in the kit v0.69.0 (K318, the
   probe's reach): the played match on the re-pin shows whether any `smallTargets` finding stays. The 3 standings scrollbars
   are not reproduced: the nightly master run shows whether they recur.
-- the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one).
+- the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one):
+  the Played match runs both modes since 2027-01-01 (`play.yml`, a matrix of `standalone` and `website`).
+- Owner decisions of 2027-01-01 (details: BACKLOG "The screen bench"): the final-result page at the owner's windows (the docked
+  main scrolls; "Whole match log", "Verify this match" and the back link are cut off, heavy run 53136494116) is fixed with step A,
+  when the result page moves to the kit blocks; the recap carousel pauses under reduced motion (paging by a button), built with
+  the next task that touches the interlude (step A) and proven by the bench; Vitest isolate stays on; the next pages for the
+  data/view split are the leaderboard and the profile (with seeded league rows), then account and admin.
 - KF-28 (the foot shadow under the held own row) is closed in the kit v0.69.0 (K304); Bingo works nothing around it.
 
 ## Where things are

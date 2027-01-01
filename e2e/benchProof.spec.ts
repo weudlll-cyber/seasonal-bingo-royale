@@ -3,8 +3,10 @@
  * @module e2e
  * @brief  The screen bench's proof for the match's screens: a recorded screen is drawn as the live one is (K319).
  *
- * Responsibility: one test for each way a match is seen (and its host's console), each reaching its state with a played match and then
- *                 calling `proveBench` (./benchProve): the waiting room and the cancelled page (a match held in
+ * Responsibility: one test for each way a match is seen (and its host's console, and the lobby that lists it), each reaching its
+ *                 state with a played match and then
+ *                 calling `proveBench` (./benchProve): the lobby (a match held open, the player in it), the host's start page
+ *                 (a match of theirs held open), the waiting room and the cancelled page (a match held in
  *                 its lobby, then aborted), the arena after three draws, a spectator's arena, the arena between
  *                 two rounds (the host starts each round, so it stands still) and the final result. Runs only
  *                 with SBR_BENCH=1. Chromium only (the bench's pictures are the kit's).
@@ -54,6 +56,29 @@ const HOST_DRAWS: Omit<NewMatch, 'title'> = {
   missed: 'noAutoMark',
 };
 
+test('the lobby: the bench draws the recording as the live screen', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { host, player, code } = await held(browser, { title: 'Bench lobby', ...HOST_DRAWS });
+  try {
+    // The player has joined, so the list holds "My matches" too.
+    await joinFromLobby(player, code);
+    await proveBench(browser, code, 'lobby');
+  } finally {
+    await stopMatch(host, code);
+  }
+});
+
+test('the start page: the bench draws the recording as the live screen', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { host, code } = await held(browser, { title: 'Bench start', ...HOST_DRAWS });
+  try {
+    // The host has a match open, so "Your matches" stands above the steps.
+    await proveBench(browser, code, 'start', 'host');
+  } finally {
+    await stopMatch(host, code);
+  }
+});
+
 test('the waiting room: the bench draws the recording as the live screen', async ({ browser }) => {
   test.setTimeout(300_000);
   const { host, player, code } = await held(browser, { title: 'Bench waiting', ...HOST_DRAWS });
@@ -98,10 +123,13 @@ test('the arena: the bench draws the recording as the live screen', async ({ bro
 test('between two rounds: the bench draws the recording as the live screen', async ({
   browser,
 }) => {
-  // The recap's cards turn by a timer and go round while the host holds the pause (game/Interlude.tsx, useCardSequence):
-  // the live page is never at rest, so no recording of it can be equal to it (BACKLOG, "The recap carousel").
-  test.fixme(true, 'the recap carousel never rests: BACKLOG "The recap carousel"');
+  // The recap's cards turn by a timer (game/Interlude.tsx, useCardSequence): the recording carries the card on show and
+  // the bench rests on it (bench/restingCard.ts). The live page's timer still turns its cards, so the proof gives each card its longest
+  // time (15 s, the setting's top): the live picture is taken on the card the recording names.
   test.setTimeout(600_000);
+  const admin = await (await browser.newContext()).newPage();
+  await signIn(admin, 'admin');
+  await post(admin, '/api/v1/admin/screens', { values: { recapCardMs: 15_000 } });
   const { host, player, code } = await held(browser, {
     title: 'Bench interlude',
     gameType: 'royale',
@@ -120,6 +148,7 @@ test('between two rounds: the bench draws the recording as the live screen', asy
     await proveBench(browser, code, 'interlude');
   } finally {
     await stopMatch(host, code);
+    await post(admin, '/api/v1/admin/screens', { values: { recapCardMs: 5_000 } });
   }
 });
 

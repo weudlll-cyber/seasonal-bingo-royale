@@ -18,6 +18,8 @@ import type { MatchScreen } from './playScreens.js';
 
 // What each screen shows once it is drawn (the page's own test id).
 export const READY: Readonly<Record<MatchScreen, string>> = {
+  lobby: 'lobby-list',
+  start: 'create-match',
   waiting: 'waiting-room',
   cancelled: 'match-cancelled',
   arena: 'arena',

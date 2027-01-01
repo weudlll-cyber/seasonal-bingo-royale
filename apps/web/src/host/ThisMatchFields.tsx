@@ -12,7 +12,7 @@
  *                 fast test rules (admin-area §3, §8 (g), (h), (o)).
  * Depends on:     react, @sbr/contracts (SPEEDS), ../components/StartMarkingField,
  *                 @seasonal/kit/react, ../shell/session, ./startForm, ./TimingFields
- * Used by:        ./StartMatch
+ * Used by:        ./StartMatchBody
  * Spec:           docs/concepts/admin-area.md §3, §8 (g), (h), (o), §9 piece 4
  */
 import { SPEEDS, type Speed } from '@sbr/contracts';
