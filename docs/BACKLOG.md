@@ -132,6 +132,15 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   1366x768 and 1280x630 with the 150 px bar ("Whole match log", "Verify this match" and the back link clipped). Not caused by
   the day's changes. Owner decision of 2027-01-01: the final-result page at the owner's windows (1280x630@1.5 and the like) is
   fixed with step A, when the result page moves to the kit blocks (`docs/STEP-A-INVENTORY.md`).
+- Step A (kit v0.70.0, branch `chore/step-a`): heavy run 53168122783 (head e07c4c8) shows the final result with the docked main
+  at rest (root = main = 417/417 at 1280x630 with the 150 px bar, 387/387 at 1024x600) and no clipped "Whole match log" or
+  "Verify this match"; master scrolled 4 to 77 px there. What still scrolls is the prizes box, which keeps three rows in sight
+  and scrolls in its own box (`RESULT_PRIZES`, `WideArena.tsx`): the valve that keeps the page's foot in reach, declared in
+  `e2e/acceptance/noScroll.ts` (`RANKED_LISTS`).
+- Step A, 3c: bench run 53170893173 (head 04ccd2d) on kit v0.70.0: lobby, waiting room, between two rounds, final result, start
+  page and cancelled page byte-equal; arena and spectator 1555 px apart at 1279x663@1.5, all in the emblem's box (32,15)-(78,55).
+  The v0.70.0 `captureStill` (`src/testing/captureStill.ts:23-39`, `capture.ts:203-207`) does not close it: kit finding, not
+  worked around.
 
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
 

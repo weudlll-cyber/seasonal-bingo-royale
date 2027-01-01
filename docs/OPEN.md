@@ -34,8 +34,8 @@ Open:
 - the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one):
   the Played match runs both modes since 2027-01-01 (`play.yml`, a matrix of `standalone` and `website`).
 - Owner decisions of 2027-01-01 (details: BACKLOG "The screen bench"): the final-result page at the owner's windows (the docked
-  main scrolls; "Whole match log", "Verify this match" and the back link are cut off, heavy run 53136494116) is fixed with step A,
-  when the result page moves to the kit blocks; the recap carousel pauses under reduced motion (paging by a button), built in
+  main scrolls; "Whole match log", "Verify this match" and the back link are cut off, heavy run 53136494116) is fixed with step A
+  (the main is at rest in heavy run 53168122783; BACKLOG "The screen bench"); the recap carousel pauses under reduced motion (paging by a button), built in
   step A on `chore/step-a` (2027-01-02); Vitest isolate stays on; the next pages for the
   data/view split are the leaderboard and the profile (with seeded league rows), then account and admin.
 - KF-28 (the foot shadow under the held own row) is closed in the kit v0.69.0 (K304); Bingo works nothing around it.
