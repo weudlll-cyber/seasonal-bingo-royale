@@ -12,7 +12,7 @@
  *                 matches above: ../game/game.css own-matches). On a phone the newest event lines
  *                 stand under the controls, so Draw next never moves with them. Colours and sizes
  *                 from @sbr/ui tokens.
- * Used by:        ./HostConsole, ./StartMatch, ./StartSteps, ./ThisMatchFields, ../quicktest
+ * Used by:        ./HostConsole, ./StartMatchBody, ./StartSteps, ./ThisMatchFields, ../quicktest
  * Spec:           docs/spec/01-game-design.md §13; docs/spec/11-admin-panel.md §3.2
  */
 
@@ -154,7 +154,7 @@
   max-width: 40rem;
 }
 
-/* "Start a match" (./StartMatch): three numbered steps */
+/* "Start a match" (./StartMatchBody): three numbered steps */
 .start-step {
   display: grid;
   gap: var(--sk-space-2);

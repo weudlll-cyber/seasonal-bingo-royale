@@ -3,25 +3,26 @@
  * @module web/host
  * @brief  The host's open and running matches, each with "Manage", above the create form.
  *
- * Responsibility: list the matches the server reports as hosted by the signed-in account
- *                 (`youHost`) that are still open or running, so a host who left the console
- *                 finds it again. Hidden while there are none.
- * Depends on:     react, ../game/Lobby (match list), ../game/LobbyBody (manageable), ../game/labels, ../shell/router
- * Used by:        ./StartMatch
+ * Responsibility: list the matches it is given (the ones the server reports as hosted by the
+ *                 signed-in account (`youHost`) that are still open or running, ./StartMatch picks
+ *                 them), so a host who left the console finds it again. Hidden while there are none.
+ * Depends on:     react, ../game/useLiveMatch (types), ../game/labels, ../shell/router
+ * Used by:        ./StartMatchBody
  * Spec:           docs/spec/11-admin-panel.md §3.2; docs/spec/05-api-design.md §2.3
  */
 import type { ReactElement } from 'react';
 
 import { TestMark } from '../components/TestMark.js';
 import { gameTypeName, statusName } from '../game/labels.js';
-import { useMatchList } from '../game/Lobby.js';
-import { manageable } from '../game/LobbyBody.js';
+import type { MatchSummary } from '../game/useLiveMatch.js';
 import { hrefOf } from '../shell/router.js';
 
-export function YourMatches(): ReactElement | null {
-  const { matches } = useMatchList();
-  const mine = (matches ?? []).filter(manageable);
-  if (mine.length === 0) return null;
+export function YourMatches({
+  matches,
+}: {
+  readonly matches: readonly MatchSummary[];
+}): ReactElement | null {
+  if (matches.length === 0) return null;
   return (
     <section
       className="sk-panel sk-panel--bare sbr-stack"
@@ -30,7 +31,7 @@ export function YourMatches(): ReactElement | null {
     >
       <h2>Your matches</h2>
       <ul className="own-matches">
-        {mine.map((m) => (
+        {matches.map((m) => (
           <li key={m.code} className="own-match">
             <span>
               <strong>{m.title}</strong>

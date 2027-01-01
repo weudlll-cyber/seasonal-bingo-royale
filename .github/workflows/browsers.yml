@@ -152,6 +152,7 @@ jobs:
       matrix:
         part:
           - { name: lobby, grep: 'the lobby' }
+          - { name: start page, grep: 'the start page' }
           - { name: waiting room, grep: 'the waiting room' }
           - { name: cancelled page, grep: 'the cancelled page' }
           - { name: arena and spectator, grep: 'the arena' }

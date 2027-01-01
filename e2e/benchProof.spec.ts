@@ -5,7 +5,8 @@
  *
  * Responsibility: one test for each way a match is seen (and its host's console, and the lobby that lists it), each reaching its
  *                 state with a played match and then
- *                 calling `proveBench` (./benchProve): the lobby (a match held open, the player in it), the waiting room and the cancelled page (a match held in
+ *                 calling `proveBench` (./benchProve): the lobby (a match held open, the player in it), the host's start page
+ *                 (a match of theirs held open), the waiting room and the cancelled page (a match held in
  *                 its lobby, then aborted), the arena after three draws, a spectator's arena, the arena between
  *                 two rounds (the host starts each round, so it stands still) and the final result. Runs only
  *                 with SBR_BENCH=1. Chromium only (the bench's pictures are the kit's).
@@ -62,6 +63,17 @@ test('the lobby: the bench draws the recording as the live screen', async ({ bro
     // The player has joined, so the list holds "My matches" too.
     await joinFromLobby(player, code);
     await proveBench(browser, code, 'lobby');
+  } finally {
+    await stopMatch(host, code);
+  }
+});
+
+test('the start page: the bench draws the recording as the live screen', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { host, code } = await held(browser, { title: 'Bench start', ...HOST_DRAWS });
+  try {
+    // The host has a match open, so "Your matches" stands above the steps.
+    await proveBench(browser, code, 'start', 'host');
   } finally {
     await stopMatch(host, code);
   }

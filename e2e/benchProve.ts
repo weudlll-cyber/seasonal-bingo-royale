@@ -39,9 +39,13 @@ const WINDOWS: readonly Size[] = [
   { width: 412, height: 915, scale: 2.625 },
 ];
 
-// The route a screen is on: the lobby is the page's root, the host's console its own route, every other screen the match's.
-const routeOf = (screen: MatchScreen, code: string): string =>
-  screen === 'lobby' ? '/#/' : `/#/${screen.startsWith('host') ? 'host' : 'match'}/${code}`;
+// The route a screen is on: the lobby is the page's root, the start page `host/new`, the host's console its own route,
+// every other screen the match's.
+function routeOf(screen: MatchScreen, code: string): string {
+  if (screen === 'lobby') return '/#/';
+  if (screen === 'start') return '/#/host/new';
+  return `/#/${screen.startsWith('host') ? 'host' : 'match'}/${code}`;
+}
 
 // The live screen, opened as a reload does: its draws are the screen's own, not arriving.
 const liveScreen = (screen: MatchScreen, code: string): CaptureScreen => ({

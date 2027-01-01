@@ -3,45 +3,30 @@
  * @module web/host
  * @brief  "Start a match": the Organizer's three steps on one page, then Open the lobby.
  *
- * Responsibility: above the steps, the Organizer's open and running matches (./YourMatches);
- *                 then the published presets (GET /presets): 1 game type, 2 preset (the first
- *                 preselected), 3 this match (./ThisMatchFields, reset to the preset's values
- *                 when the preset changes); the summary line and "Open the lobby", which posts
- *                 the match (./startForm) and opens its console. The server decides the rules
- *                 and refuses what the preset does not allow; the page shows its refusal.
- *                 Everything else of the preset (points, seasons, cuts, jackpot) is not shown
- *                 (admin-area §3). In place of the host form with seconds and prizes.
- * Depends on:     @seasonal/kit/react, react, ../game/labels, ../shell/http, ../shell/router, ./StartSteps,
- *                 ./ThisMatchFields, ./startForm, ./TimingFields, ./YourMatches, ../game/game.css,
- *                 ./host.css
+ * Responsibility: the loading half: the Organizer's open and running matches (the lobby's list,
+ *                 `manageable`), the published presets (GET /presets), the chosen one (the first
+ *                 preselected) with this match's values (reset to the preset's values when the preset
+ *                 changes) and a refusal as a sentence; "Open the lobby" posts the match
+ *                 (./startForm) and opens its console. The server decides the rules and refuses what
+ *                 the preset does not allow; the page shows its refusal. What is drawn from them (the
+ *                 three steps, the summary line, the button) is ./StartMatchBody, which the screen
+ *                 bench also draws from a recording. In place of the host form with seconds and prizes.
+ * Depends on:     react, ../game/labels, ../game/Lobby, ../game/LobbyBody, ../shell/http, ../shell/router,
+ *                 ./StartMatchBody, ./startForm, ./TimingFields
  * Used by:        ../shell/AppShell
  * Spec:           docs/concepts/admin-area.md §3, §8 (g), (h), §9 piece 4; 05 §2.3
  */
-import { ActionMessage } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { problemText } from '../game/labels.js';
-import '../game/game.css';
-import './host.css';
+import { useMatchList } from '../game/Lobby.js';
+import { manageable } from '../game/LobbyBody.js';
 import { api, ApiError } from '../shell/http.js';
 import { navigate } from '../shell/router.js';
 import type { GameType } from '../types.js';
-import {
-  initialValues,
-  startBody,
-  summaryLine,
-  type StartPreset,
-  type StartValues,
-} from './startForm.js';
-import { GameTypeStep, PresetStep } from './StartSteps.js';
-import { ThisMatchFields } from './ThisMatchFields.js';
+import { initialValues, startBody, type StartPreset, type StartValues } from './startForm.js';
+import { StartMatchBody, type Chosen } from './StartMatchBody.js';
 import { startTimeProblem } from './TimingFields.js';
-import { YourMatches } from './YourMatches.js';
-
-interface Chosen {
-  readonly preset: StartPreset;
-  readonly values: StartValues;
-}
 
 const choose = (p: StartPreset): Chosen => ({ preset: p, values: initialValues(p, new Date()) });
 
@@ -77,6 +62,8 @@ function useStart() {
 }
 
 export function StartMatch(): ReactElement {
+  // The matches first: their request went out before the presets' when they were asked below this component.
+  const { matches } = useMatchList();
   const { presets, chosen, error, setError, pickType, pickPreset, set } = useStart();
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
@@ -100,54 +87,16 @@ export function StartMatch(): ReactElement {
         );
       });
   };
-  const type = chosen?.preset.gameType ?? 'royale';
   return (
-    <div className="create-page">
-      <YourMatches />
-      <form className="create-form" onSubmit={submit} data-testid="create-match">
-        <h1>Start a match</h1>
-        <p className="sbr-muted">
-          Three choices, then open the lobby. Everything else comes from the preset.
-        </p>
-        {presets === null || chosen === null ? null : (
-          <>
-            <GameTypeStep value={type} presets={presets} onChange={pickType} />
-            <PresetStep
-              presets={presets.filter((p) => p.gameType === type)}
-              value={chosen.preset.id}
-              onChange={pickPreset}
-            />
-            <ThisMatchFields preset={chosen.preset} values={chosen.values} set={set} />
-          </>
-        )}
-        <SubmitBar chosen={chosen} error={error} />
-      </form>
-    </div>
-  );
-}
-
-// Under the steps: the summary, a refusal, Open the lobby.
-function SubmitBar(props: {
-  readonly chosen: Chosen | null;
-  readonly error: string | null;
-}): ReactElement {
-  const { chosen, error } = props;
-  return (
-    <div className="start-submit">
-      {chosen === null ? null : (
-        <p className="start-summary" data-testid="start-summary">
-          {summaryLine(chosen.values, chosen.preset)}
-        </p>
-      )}
-      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
-      <button
-        type="submit"
-        className="sk-btn sk-btn--primary sk-btn--big"
-        disabled={chosen === null}
-        data-testid="create-submit"
-      >
-        Open the lobby
-      </button>
-    </div>
+    <StartMatchBody
+      presets={presets}
+      chosen={chosen}
+      error={error}
+      yours={(matches ?? []).filter(manageable)}
+      onType={pickType}
+      onPreset={pickPreset}
+      onSet={set}
+      onSubmit={submit}
+    />
   );
 }
