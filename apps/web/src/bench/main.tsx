@@ -23,7 +23,7 @@ import { createRoot } from 'react-dom/client';
 
 import { AppFrame } from '../shell/AppShell.js';
 import { SessionProvider } from '../shell/session.js';
-import { MOUNTS } from './mounts.js';
+import { MOUNTS, routeOf } from './mounts.js';
 
 function Bench({ recording }: { readonly recording: Recording }): ReactElement {
   const mount = MOUNTS[recording.screen];
@@ -35,7 +35,7 @@ function Bench({ recording }: { readonly recording: Recording }): ReactElement {
   const code = (recording.props['live'] as { match: { code: string } }).match.code;
   return (
     <SessionProvider>
-      <AppFrame route={{ name: 'match', code }} dev={import.meta.env.DEV}>
+      <AppFrame route={routeOf(recording.screen, code)} dev={import.meta.env.DEV}>
         {mount(recording)}
       </AppFrame>
     </SessionProvider>

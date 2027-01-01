@@ -14,16 +14,17 @@
  *                 async "Jump ahead" (./JumpAhead, lazy). While a match runs and at its end a
  *                 wide page takes ./WideConsole instead. Every player shown has their figure
  *                 (../components/PlayerFigure, 2026-12-08).
- * Depends on:     react, ../playback (types), ../components/* (ScrollBox, PlayerFigure), ../game/* (useLanding:
+ * Depends on:     react, ../bench/shown, ../playback (types), ../components/* (ScrollBox, PlayerFigure), ../game/* (useLanding:
  *                 the newest draw at its landing, 01 §6), ./AbortMatch,
  *                 ./HostDrawControls, ./HostLobby, ./JumpAhead (development only),
  *                 ./StartNextRound, ./WideConsole, ./host.css, ../shell/router,
  *                 ../shell/sharedCall, @seasonal/kit/react (useDockView)
- * Used by:        ../shell/AppShell
+ * Used by:        ../shell/AppShell, ../bench/mounts (HostConsoleBody)
  * Spec:           docs/spec/05-api-design.md §3; docs/spec/11-admin-panel.md §3.2; docs/spec/01-game-design.md §5
  */
 import { lazy, Suspense, type ReactElement } from 'react';
 
+import { useShownScreen } from '../bench/shown.js';
 import { FinalNotice } from '../components/FinalNotice.js';
 import { FinalPlacement } from '../components/FinalPlacement.js';
 import { FiguresProvider } from '../components/PlayerFigure.js';
@@ -58,19 +59,42 @@ const JumpAhead = import.meta.env.DEV
 
 export function HostConsole({ code }: { readonly code: string }): ReactElement {
   const { live, error } = useLiveMatch(code);
-  const wide = useDockView() === 'desktop';
-  // The newest draw reaches everything but the ball when its ball has landed, as on a
-  // player's screen (../game/useLanding, 01 §6).
-  const { view, ball } = useLiveLanding(live);
-  if (live === null || view === null) {
+  if (live === null) {
     return error === null ? (
       <LoadState status="loading" />
     ) : (
       <LoadState status="unavailable">{error}</LoadState>
     );
   }
+  return <HostConsoleBody live={live} />;
+}
+
+// The screen of the console the recorder knows by name (../bench/mounts draws each from this component).
+function screenName(
+  live: LiveState,
+  view: PlaybackView,
+): 'hostLobby' | 'hostCancelled' | 'hostResult' | 'host' {
+  if (live.match.status === 'lobby') return 'hostLobby';
+  if (live.match.status === 'aborted') return 'hostCancelled';
+  return view.finished ? 'hostResult' : 'host';
+}
+
+// What a loaded match shows the host: the live screen (./HostConsole) and the screen bench (../bench/mounts, from a
+// recording) draw this same component, which offers the screen it shows to the played match's recorder.
+export function HostConsoleBody({ live }: { readonly live: LiveState }): ReactElement {
+  const wide = useDockView() === 'desktop';
+  // The newest draw reaches everything but the ball when its ball has landed, as on a
+  // player's screen (../game/useLanding, 01 §6).
+  const { view, ball } = useLiveLanding(live);
+  const hosting = live.match.youHost === true;
+  useShownScreen(
+    view === null || !hosting ? null : screenName(live, view),
+    { live },
+    live.view.players.map((p) => p.accountId),
+  );
+  if (view === null) return <LoadState status="loading" />;
   // Only the match's host gets controls (the server refuses everyone else as well).
-  if (live.match.youHost !== true) return <NotYourMatch code={code} />;
+  if (!hosting) return <NotYourMatch code={live.match.code} />;
   const playing = live.match.status === 'running';
   // Every player shown has their figure (../components/PlayerFigure, 2026-12-08).
   return (

@@ -43,7 +43,8 @@ const WINDOWS: readonly Size[] = [
 const liveScreen = (screen: MatchScreen, code: string): CaptureScreen => ({
   name: `live-${screen}`,
   open: async (page) => {
-    await page.goto(`/#/match/${code}`);
+    // The host's console is its own route; every other screen is the match's.
+    await page.goto(`/#/${screen.startsWith('host') ? 'host' : 'match'}/${code}`);
     await page.reload();
     await expect(page.getByTestId(READY[screen])).toBeVisible({ timeout: 20_000 });
   },

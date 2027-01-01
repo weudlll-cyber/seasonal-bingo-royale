@@ -24,6 +24,10 @@ export const READY: Readonly<Record<MatchScreen, string>> = {
   spectator: 'arena',
   interlude: 'arena',
   result: 'arena',
+  hostLobby: 'host-console',
+  host: 'host-console',
+  hostResult: 'host-console',
+  hostCancelled: 'host-console',
 };
 
 // The bench's drawing of `recording` (an address the test serves, or a checked-in recording's name).

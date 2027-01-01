@@ -30,6 +30,10 @@ const MATCH_SCREENS = [
   'spectator',
   'interlude',
   'result',
+  'hostLobby',
+  'host',
+  'hostResult',
+  'hostCancelled',
 ] as const;
 export type MatchScreen = (typeof MATCH_SCREENS)[number];
 

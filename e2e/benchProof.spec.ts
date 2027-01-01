@@ -3,7 +3,7 @@
  * @module e2e
  * @brief  The screen bench's proof for the match's screens: a recorded screen is drawn as the live one is (K319).
  *
- * Responsibility: one test for each way a match is seen, each reaching its state with a played match and then
+ * Responsibility: one test for each way a match is seen (and its host's console), each reaching its state with a played match and then
  *                 calling `proveBench` (./benchProve): the waiting room and the cancelled page (a match held in
  *                 its lobby, then aborted), the arena after three draws, a spectator's arena, the arena between
  *                 two rounds (the host starts each round, so it stands still) and the final result. Runs only
@@ -60,6 +60,7 @@ test('the waiting room: the bench draws the recording as the live screen', async
   try {
     await joinFromLobby(player, code);
     await proveBench(browser, code, 'waiting');
+    await proveBench(browser, code, 'hostLobby', 'host');
   } finally {
     await stopMatch(host, code);
   }
@@ -74,6 +75,7 @@ test('the cancelled page: the bench draws the recording as the live screen', asy
   const aborted = await post(host, `/api/v1/matches/${code}/abort`, { reason: 'bench proof' });
   expect(aborted.status(), 'abort the match').toBeLessThan(300);
   await proveBench(browser, code, 'cancelled');
+  await proveBench(browser, code, 'hostCancelled', 'host');
 });
 
 test('the arena: the bench draws the recording as the live screen', async ({ browser }) => {
@@ -86,6 +88,8 @@ test('the arena: the bench draws the recording as the live screen', async ({ bro
     await proveBench(browser, code, 'arena');
     // Someone who did not join watches the same match.
     await proveBench(browser, code, 'spectator', 'player-3');
+    // The host's console of the same match.
+    await proveBench(browser, code, 'host', 'host');
   } finally {
     await stopMatch(host, code);
   }
@@ -136,6 +140,7 @@ test('the final result: the bench draws the recording as the live screen', async
     await fillAndStart(host, 60);
     await expect(host.getByTestId('end-actions')).toBeVisible({ timeout: 300_000 });
     await proveBench(browser, code, 'result');
+    await proveBench(browser, code, 'hostResult', 'host');
   } finally {
     await stopMatch(host, code);
   }
