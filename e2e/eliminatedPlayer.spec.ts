@@ -8,9 +8,9 @@
  *                 which cuts them. Before the cut their card is tappable (`owner-cell-*`, tap
  *                 feedback line). After it the cut screen says "You're out in cut 1"; in the next
  *                 round, with numbers drawn, their screen shows no own card cell and no tap
- *                 feedback, only the watched cards (display only); clicking a watched cell
- *                 changes nothing, and the page sends no `mark` intent at any time after the cut
- *                 (frames of the page's socket). The server refusing the mark is tested there
+ *                 feedback, only the watched cards (display only, no button); clicking a
+ *                 watched cell sends nothing, and the page sends no `mark` intent at any time
+ *                 after the cut (frames of the page's socket). The server refusing the mark is tested there
  *                 (`MARK_REJECTED`, packages/application engine tests); this is the screen. The
  *                 match is aborted at the end (test cleanup).
  * Depends on:     @playwright/test, ./realGame (signIn, hostMatch, joinFromLobby, fillAndStart,
@@ -92,11 +92,11 @@ test('an eliminated player has no card to tap and sends no mark', async ({ brows
     const watched = player.locator('[data-testid^="watch-card-"]').first();
     await expect(watched.locator('button')).toHaveCount(0);
 
-    // Clicking a watched cell changes nothing and sends nothing.
-    const markedBefore = await player.locator('[data-marked="true"]').count();
+    // Clicking a watched cell sends nothing. The marks on the page are not compared before and
+    // after: the round is live, so draws add marks and the top 4 change their members, which moves
+    // the page's count by itself (nightly 53076854184, webkit-mobile: 10 marks, then 9).
     await watched.locator('[data-marked]').first().click();
     await player.waitForTimeout(1_000);
-    expect(await player.locator('[data-marked="true"]').count()).toBe(markedBefore);
     expect(sent.count(), 'mark intents sent from the page after the cut').toBe(atCut);
   } finally {
     await stopMatch(host, code);
