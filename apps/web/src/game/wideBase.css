@@ -243,6 +243,13 @@
   container-type: normal;
 }
 
+/* And the kit's row lets its body track shrink to nothing (`minmax(0, 1fr)`, css/ranking.css), so
+   a column sized from its content did not count the name: the names were gone from the standings
+   (bench of 2026-01-01). The body track is at least its content; the place and figure tracks are the kit's. */
+.wide .sk-rank-row {
+  grid-template-columns: 2.5rem minmax(min-content, 1fr) auto;
+}
+
 .wide-col > .sk-result .rank-note {
   /* It gives way in its one-line row, or it cannot wrap and the list cuts it (result at
      1279x663, 2026-12-15). */
