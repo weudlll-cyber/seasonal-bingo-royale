@@ -3,8 +3,9 @@
  * @module e2e
  * @brief  The screen bench's proof for the match's screens: a recorded screen is drawn as the live one is (K319).
  *
- * Responsibility: one test for each way a match is seen (and its host's console), each reaching its state with a played match and then
- *                 calling `proveBench` (./benchProve): the waiting room and the cancelled page (a match held in
+ * Responsibility: one test for each way a match is seen (and its host's console, and the lobby that lists it), each reaching its
+ *                 state with a played match and then
+ *                 calling `proveBench` (./benchProve): the lobby (a match held open, the player in it), the waiting room and the cancelled page (a match held in
  *                 its lobby, then aborted), the arena after three draws, a spectator's arena, the arena between
  *                 two rounds (the host starts each round, so it stands still) and the final result. Runs only
  *                 with SBR_BENCH=1. Chromium only (the bench's pictures are the kit's).
@@ -53,6 +54,18 @@ const HOST_DRAWS: Omit<NewMatch, 'title'> = {
   drawMode: 'host',
   missed: 'noAutoMark',
 };
+
+test('the lobby: the bench draws the recording as the live screen', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { host, player, code } = await held(browser, { title: 'Bench lobby', ...HOST_DRAWS });
+  try {
+    // The player has joined, so the list holds "My matches" too.
+    await joinFromLobby(player, code);
+    await proveBench(browser, code, 'lobby');
+  } finally {
+    await stopMatch(host, code);
+  }
+});
 
 test('the waiting room: the bench draws the recording as the live screen', async ({ browser }) => {
   test.setTimeout(300_000);

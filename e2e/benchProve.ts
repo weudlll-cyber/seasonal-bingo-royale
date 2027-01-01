@@ -39,12 +39,15 @@ const WINDOWS: readonly Size[] = [
   { width: 412, height: 915, scale: 2.625 },
 ];
 
+// The route a screen is on: the lobby is the page's root, the host's console its own route, every other screen the match's.
+const routeOf = (screen: MatchScreen, code: string): string =>
+  screen === 'lobby' ? '/#/' : `/#/${screen.startsWith('host') ? 'host' : 'match'}/${code}`;
+
 // The live screen, opened as a reload does: its draws are the screen's own, not arriving.
 const liveScreen = (screen: MatchScreen, code: string): CaptureScreen => ({
   name: `live-${screen}`,
   open: async (page) => {
-    // The host's console is its own route; every other screen is the match's.
-    await page.goto(`/#/${screen.startsWith('host') ? 'host' : 'match'}/${code}`);
+    await page.goto(routeOf(screen, code));
     await page.reload();
     await expect(page.getByTestId(READY[screen])).toBeVisible({ timeout: 20_000 });
   },

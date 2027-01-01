@@ -10,9 +10,10 @@
  *                 folds them (`useLiveLanding`), so a recorded screen is the live one at rest. The waiting
  *                 room, the cancelled page, the arena, a spectator's arena, the arena between two rounds and the final
  *                 result are the same component with the match at a different point; the host's console (lobby,
- *                 running, result, cancelled) is `HostConsoleBody` given the same live state. Every screen is drawn at
+ *                 running, result, cancelled) is `HostConsoleBody` given the same live state; the lobby is
+ *                 `LobbyBody` given the list and what the session allows. Every screen is drawn at
  *                 rest: the recap card the recording's `state` names, and no timer turning it (./restingCard).
- * Depends on:     react, @seasonal/kit/testing (types), ../game/MatchBody, ../host/HostConsole,
+ * Depends on:     react, @seasonal/kit/testing (types), ../game/LobbyBody, ../game/MatchBody, ../host/HostConsole,
  *                 ../game/AwaySummary (type), ../game/liveTypes (type), ../shell/router (type), ./restingCard
  * Used by:        ./main
  * Spec:           docs/concepts/played-match.md "The screens it records"; kit HANDBOOK "The screen bench"
@@ -22,6 +23,7 @@ import type { ReactElement } from 'react';
 
 import type { AwayState } from '../game/AwaySummary.js';
 import type { LiveState } from '../game/liveTypes.js';
+import { LobbyBody, type LobbyBodyProps } from '../game/LobbyBody.js';
 import { MatchBody } from '../game/MatchBody.js';
 import { HostConsoleBody } from '../host/HostConsole.js';
 import type { Route } from '../shell/router.js';
@@ -64,12 +66,21 @@ function hostScreen(recording: Recording): ReactElement {
   );
 }
 
-// The route the top bar shows for a screen: the host's console is its own route, every other screen is a match's.
-export function routeOf(screen: string, code: string): Route {
-  return screen.startsWith('host') ? { name: 'host', code } : { name: 'match', code };
+// The lobby is the page's own list, drawn from what it was given (../game/LobbyBody).
+function lobbyScreen(recording: Recording): ReactElement {
+  const props = recording.props as unknown as Omit<LobbyBodyProps, 'onJoin'>;
+  return atRest(recording, <LobbyBody {...props} onJoin={nothing} />);
+}
+
+// The route the top bar shows for a screen: the lobby, the host's console (its own route), or a match's.
+export function routeOf(recording: Recording): Route {
+  if (recording.screen === 'lobby') return { name: 'lobby' };
+  const { code } = (recording.props['live'] as { match: { code: string } }).match;
+  return recording.screen.startsWith('host') ? { name: 'host', code } : { name: 'match', code };
 }
 
 export const MOUNTS: Readonly<Record<string, ScreenMount<ReactElement>>> = {
+  lobby: lobbyScreen,
   waiting: matchScreen,
   cancelled: matchScreen,
   arena: matchScreen,
