@@ -11,6 +11,28 @@ different (the new one is given). **Share** is my reading of the real code: WHOL
 stays), STAYS (no block replaces anything), ADOPT (adopt-only, nothing deleted). Where the list's claim of what goes is wrong, the
 Notes column says so.
 
+## What step A did (branch `chore/step-a`, 2027-01-01/02)
+
+The tables below are the read-only inventory as it was written; this section says what became of it.
+
+- **Ranking and Panel:** `components/PlayerRanking.tsx` (new, Bingo's row body inside the kit's `Ranking`) carries the standings, the final
+  placement, the recap's top three and climber; `components/RankRow.tsx` is deleted, `results.css` lost its row rules, and the
+  wide-screen rules follow the kit's classes (`.sk-rank-row`, `[data-sk-own]`). `Standings` is a `Panel` around it. Needs 1 (ids and
+  classes: passed through `attrs`), 2 (test id on a wrapper), 3 (`#n` through `placeText`), 5 (`useRising` in the row body), 6
+  (`--name-floor` on the panel, `--note-floor` on a wrapper), 7 (`names="ellipsis"` plus the name box), 8 (`dividerHidden`), 9 and 12 met
+  with the kit's v0.70.0 options (K364). Need 4 (the moved mark) is the kit's triangle.
+- **Podium:** `components/Podium.tsx` is deleted; the recap uses the kit's `Podium` with `tone`, `figure` and `cheer={false}`;
+  `podium.css` keeps the three step heights. The kit's narrow rows form has no season colours (need 13, stays the kit's look).
+- **Panels:** `PatternsPanel`, `RecentEvents`, `AwaySummary`, `PrizeList` and both forms of the recap are the kit's `Panel`
+  (`scroll={false}` where a body never scrolls, need 10; `aria-label="Round recap"`, need 11). `OwnerStatusPanel` stays (need 12: its root is
+  the tab stop and the id carrier); `DrawControls` has no heading and nothing to delete, left as it is.
+- **Head and bars:** `DockedChat` marks the page with `markPage`; `useDockedPage` is gone.
+- **Stays Bingo's:** the leaderboard table (need 15, B15), `useRankMoves`, the slide and glow CSS, `narrowNames.test`, `slideRows.test`.
+- **Two rules the wide screens needed** (the kit's blocks hide their content's width from a column sized by its content): the kit's
+  `.sk-ranking` is a size container and its row's body track is `minmax(0, 1fr)`, and a panel's scroll box in an `auto` track counts 0
+  wide. `wideBase.css` and `wideColumns.css` carry the three overrides, each with its cause.
+- **Not done in step A:** account and admin pages (no recording yet, adopt-only rows), the leaderboard table.
+
 ## Summary
 
 | Count                      | Panel | Ranking | Podium | Head and bars | All |
