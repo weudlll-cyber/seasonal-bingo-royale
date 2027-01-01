@@ -33,7 +33,9 @@
 .player-ranking .rank-name {
   flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden;
+
+  /* Only the width is cut: `hidden` clipped the descender of a "y" in a one-line box at a 32 px font. */
+  overflow-x: clip;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
