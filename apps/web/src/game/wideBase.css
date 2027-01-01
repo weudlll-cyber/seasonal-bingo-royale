@@ -248,6 +248,11 @@
    (bench of 2026-01-01). The body track is at least its content; the place and figure tracks are the kit's. */
 .wide .sk-rank-row {
   grid-template-columns: 2.5rem minmax(min-content, 1fr) auto;
+
+  /* The row's height is its token's (the button and the gap, above), as master's rows were: the kit's
+     0.25 rem of air above and below does not follow the fit, and at the fit's floor it made a column
+     of eight rows 18 px too high for the smallest window (1024x600 with the website's bar). */
+  padding-block: 0;
 }
 
 .wide-col > .sk-result .rank-note {
