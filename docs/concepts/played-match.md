@@ -84,7 +84,7 @@ picture (cause not proven; the phone pictures were equal either way). The proof 
 | Rain of a win      | while it falls                    | `BallRain.tsx`     |
 | Speed-window bar   | from the landing for the window   | `CurrentBall.tsx`  |
 | Watched cards      | while they fade in at a new order | `useSettle.ts`     |
-| A standings row    | while it slides up, 1.2 s         | `RankRow.tsx`      |
+| A standings row    | while it slides up, 1.2 s         | `Standings.tsx`    |
 
 Under reduced motion the drum, the bar and a row are not marked, nothing glides and no rain is made. The endless
 pulses (`look-pulse`, `look-breathe`) are not marked: a part that is always marked never starts a new sequence. Short

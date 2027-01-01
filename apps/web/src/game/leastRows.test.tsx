@@ -21,15 +21,15 @@ import { royaleFixture } from '../test/quickTestFixture.js';
 
 const asked = vi.hoisted(() => [] as (number | undefined)[]);
 
-// The lists ask in two ways: the standings' panel calls useLeastRows, the players and the prizes
-// give their ScrollBox `leastRows`. Both are recorded; the box itself is the kit's.
+// The lists ask in two ways: the standings' panel gives the kit's `Panel` `leastRows`, the players
+// and the prizes give their ScrollBox `leastRows`. Both are recorded; the box itself is the kit's.
 vi.mock('@seasonal/kit/react', async (original) => {
   const kit = await original<typeof import('@seasonal/kit/react')>();
   return {
     ...kit,
-    useLeastRows: (rows: number | undefined) => {
-      asked.push(rows);
-      return () => undefined;
+    Panel: (props: Parameters<typeof kit.Panel>[0]) => {
+      asked.push(props.leastRows);
+      return kit.Panel(props);
     },
     ScrollBox: (props: Parameters<typeof kit.ScrollBox>[0]) => {
       asked.push(props.leastRows);

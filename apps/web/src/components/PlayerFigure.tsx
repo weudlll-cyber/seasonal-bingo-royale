@@ -16,7 +16,7 @@
  *                 pose stays 'default' (an animation comes later). Light and dark: the kit draws
  *                 an outline and a light rim, so the figure reads on both grounds.
  * Depends on:     react, @seasonal/kit/react (Figure), ./playerFigure.css
- * Used by:        ./RankRow, ./Podium, ./OwnerStatusPanel, ../game/WaitingRoom, ../game/WatchCards,
+ * Used by:        ./PlayerRanking, ./Podium, ./OwnerStatusPanel, ../game/WaitingRoom, ../game/WatchCards,
  *                 ../game/ResultCard, ../game/MatchBody, ../host/HostConsole, ../host/HostLobby,
  *                 ../league/LeaderboardPage, ../league/ProfilePage
  * Spec:           kit docs/HANDBOOK.md "The player figure"; docs/concepts/arena-look.md

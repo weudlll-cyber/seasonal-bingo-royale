@@ -1,0 +1,133 @@
+/**
+ * @file   apps/web/src/components/playerRanking.css
+ * @module web
+ * @brief  Bingo's own parts in the kit's ranked rows: medal, figure, name, points, "out", the rule above the out group.
+ *
+ * Responsibility: what ./PlayerRanking puts into the kit's `Ranking` rows (the kit's `ranking.css` draws the row grid,
+ *                 the own row, the out colour and the dividers). The body is one line: the medal, the player's figure,
+ *                 the name (it is cut with "..." where the column ends, never broken) and the moved mark; the figure
+ *                 box holds the season marks, the points (at least `--note-floor` wide so the marks stand in one
+ *                 column) and "out". Colours, spacing and radii from @sbr/ui tokens only.
+ * Spec:           docs/spec/01-game-design.md §7.5, §13
+ */
+
+.player-ranking-floor {
+  display: contents;
+}
+
+/* The row holds the moved row's opaque layer (../game/arenaStatus.css). */
+.player-ranking .sk-rank-row {
+  position: relative;
+}
+
+.player-ranking .sk-rank-body {
+  /* Holds its visually hidden texts: in a scrolling list they stay clipped with the row. */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* The name gets the body's free width; it is cut where that ends (the kit's `names="ellipsis"` reaches only a
+   body of plain text, this one is a line of parts). */
+.player-ranking .rank-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tappable names (a profile's link, the button that picks the card to follow) sit in the kit's dense
+   list (`.sk-dense-list`, K112, K117): the kit sizes the links, a button's size is the game's. */
+.player-ranking .rank-name-btn {
+  display: block;
+  min-height: var(--sk-min-target);
+  line-height: var(--sk-min-target);
+}
+
+/* A final placement's first three: a small glossy medal before the name (owner decision of
+   2026-12-06, evening); the metals are the kit's season colours and its text colours, no new
+   fixed colour. */
+.rank-medal {
+  --metal: var(--sk-color-autumn);
+
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 36% 26% at 32% 24%, rgb(255 255 255 / 80%), transparent),
+    radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--metal), #fff 45%),
+      var(--metal) 50%,
+      color-mix(in srgb, var(--metal), #000 35%)
+    );
+  box-shadow: 0 0.08em 0.2em rgb(0 0 0 / 30%);
+}
+
+.rank-medal[data-medal='silver'] {
+  --metal: color-mix(in srgb, var(--sk-color-text-muted) 40%, var(--sk-color-on-live));
+}
+
+.rank-medal[data-medal='bronze'] {
+  --metal: var(--sk-color-summer);
+}
+
+/* The moved mark's place in a row that stayed (./PlayerRanking). */
+.rank-moved {
+  flex: none;
+}
+
+.rank-moved:empty::before {
+  content: '▲';
+  visibility: hidden;
+}
+
+/* Seasons, points and "out" are one box, wrapping as one where the row is narrow. */
+.player-ranking .sk-rank-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.player-ranking .rank-seasons {
+  flex: none;
+}
+
+.player-ranking .rank-note {
+  flex: none;
+  text-align: right;
+}
+
+/* The points take the width of the highest (--note-floor, ./PlayerRanking.tsx), so the season marks
+   stand in one column. */
+.player-ranking [data-sk-row]:not([data-sk-out]) .rank-note {
+  min-width: var(--note-floor, 0);
+}
+
+.player-ranking .rank-out {
+  flex: none;
+  padding: 0 0.3rem;
+  border: 1px solid var(--sk-color-border-strong);
+  border-radius: var(--sk-radius-pill);
+  font-size: var(--sk-font-size-small);
+}
+
+/* The rule above the players who are out (the kit's divider has none): the group before an out row. */
+.player-ranking .sk-rank-divider:has(+ [data-sk-out]) {
+  border-top: 1px solid var(--sk-color-border-strong);
+}
+
+/* Phones: the small type size leaves the names room next to icons and points. An out row keeps its
+   name and "out in cut K · P pts"; its seasons no longer count. */
+:root[data-sk-view='phone'] .player-ranking .sk-rank-row {
+  font-size: var(--sk-font-size-small);
+}
+
+:root[data-sk-view='phone'] .player-ranking [data-sk-out] .rank-seasons {
+  display: none;
+}

@@ -40,7 +40,7 @@ import { LastNumbers } from './LastNumbers.js';
 import { PatternWon } from './PatternWon.js';
 import { useDrawArrival } from './useDrawArrival.js';
 import { lateBehindServer } from './useLanding.js';
-import { RankRow } from '../components/RankRow.js';
+import { PlayerRanking } from '../components/PlayerRanking.js';
 
 afterEach(() => {
   cleanup();
@@ -132,18 +132,20 @@ describe('who moved up', () => {
 describe('the place of the moved mark', () => {
   const row = (moved: boolean | undefined) =>
     render(
-      <ol>
-        <RankRow
-          rank={1}
-          name="a"
-          note="0 pts"
-          seasons={null}
-          own={false}
-          out={false}
-          attrs={{}}
-          {...(moved === undefined ? {} : { moved })}
-        />
-      </ol>,
+      <PlayerRanking
+        rows={[
+          {
+            key: 'a',
+            place: 1,
+            name: 'a',
+            note: '0 pts',
+            seasons: null,
+            ...(moved === undefined ? {} : { movedUp: moved }),
+          },
+        ]}
+        label="Standings rows"
+        scroll={false}
+      />,
     ).container.querySelector('.rank-moved');
 
   it('is kept empty in a row that stayed, and only where movement is shown', () => {

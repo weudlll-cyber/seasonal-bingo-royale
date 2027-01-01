@@ -21,7 +21,7 @@ import type { Frame, Page } from '@playwright/test';
 // kind too (owner decision of 2026-12-11); nothing else on a desktop screen scrolls, the lobby's
 // page included.
 const RANKED_LISTS =
-  '.rank-list, .sk-result-places, .log-sheet__lines, [data-testid="match-log"], .waiting-players, .lobby-scroll';
+  '.standings-panel > .sk-panel-body, .sk-result-places, .log-sheet__lines, [data-testid="match-log"], .waiting-players, .lobby-scroll';
 
 // In the page: the page itself and every box that scrolls and is no ranked list.
 function scrollersOf(lists: string): string[] {

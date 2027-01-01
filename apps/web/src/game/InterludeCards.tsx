@@ -14,7 +14,7 @@
  *                 are dense standings rows, the cut names all the server's names, and the cut's
  *                 count leads its card (./Interlude); the climber's row alone says the name and
  *                 the places (owner answer of 2026-12-15).
- * Depends on:     react, @sbr/contracts (types), ../components/Podium, ../components/RankRow,
+ * Depends on:     react, @sbr/contracts (types), ../components/Podium, ../components/PlayerRanking,
  *                 ../components/SeasonIcon, ../components/SeasonSet, ../types, ./labels
  * Used by:        ./Interlude
  * Spec:           docs/spec/01-game-design.md §7 (D20), §13
@@ -23,7 +23,7 @@ import type { RoundRecap } from '@sbr/contracts';
 import type { ReactElement } from 'react';
 
 import { Podium } from '../components/Podium.js';
-import { RankRow } from '../components/RankRow.js';
+import { PlayerRanking } from '../components/PlayerRanking.js';
 import { SeasonIcon } from '../components/SeasonIcon.js';
 import { SeasonSet } from '../components/SeasonSet.js';
 import { SEASON_NAMES } from '../types.js';
@@ -74,39 +74,30 @@ function TopCard({ recap, me, compact }: CardProps): ReactElement {
     attrs: { 'data-testid': `recap-top-${String(i + 1)}`, 'data-points': s.points },
   }));
   if (!compact) return <Podium entries={entries} />;
-  return (
-    <ol className="rank-list sk-dense-list">
-      {entries.map((e) => (
-        <RankRow
-          key={e.name}
-          rank={e.place}
-          name={e.name}
-          note={e.note}
-          seasons={null}
-          own={e.own}
-          out={false}
-          attrs={e.attrs}
-        />
-      ))}
-    </ol>
-  );
+  const rows = entries.map((e) => ({
+    key: e.name,
+    place: e.place,
+    name: e.name,
+    note: e.note,
+    seasons: null,
+    attrs: e.attrs,
+  }));
+  return <PlayerRanking rows={rows} own={me ?? undefined} label="Top three" scroll={false} />;
 }
 
 function ClimberCard({ recap, me }: CardProps): ReactElement | null {
   const c = recap.climber;
   if (c === undefined) return null;
+  const row = {
+    key: c.name,
+    place: c.to,
+    name: c.name,
+    note: climberLine(c.from, c.to),
+    seasons: null,
+    attrs: { 'data-testid': 'recap-climber' },
+  };
   return (
-    <ol className="rank-list sk-dense-list">
-      <RankRow
-        rank={c.to}
-        name={c.name}
-        note={climberLine(c.from, c.to)}
-        seasons={null}
-        own={c.name === me}
-        out={false}
-        attrs={{ 'data-testid': 'recap-climber' }}
-      />
-    </ol>
+    <PlayerRanking rows={[row]} own={me ?? undefined} label="Biggest climber" scroll={false} />
   );
 }
 

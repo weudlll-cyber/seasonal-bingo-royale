@@ -67,7 +67,7 @@ const SCREENS = {
     card: '.own-cards .live-card',
     standings: '[data-testid="standings-panel"]',
     // The row in the list (the kit holds it at the list's edge while it is out of view).
-    'own row': '[data-testid="standings-panel"] .rank-row.is-own',
+    'own row': '[data-testid="standings-panel"] .sk-rank-row[data-sk-own]',
   },
   spectator: {
     ball: '[data-testid="current-ball"]',
@@ -143,7 +143,7 @@ async function withEffects(page: Page): Promise<void> {
 // the points broke at their space, played match of 2026-12-13).
 async function checkRowsSayTheirWidth(page: Page): Promise<void> {
   const short = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('.standings-panel .rank-row')].map((row) => {
+    [...document.querySelectorAll<HTMLElement>('.standings-panel .sk-rank-row')].map((row) => {
       row.style.width = 'min-content';
       const over = row.scrollWidth - row.clientWidth;
       row.style.width = '';
@@ -348,7 +348,7 @@ async function checkPauseColumns(host: Page, watcher: Page): Promise<void> {
           .map((b) => b.textContent),
         // A recap row is one line where the column has room: its points beside its name.
         // Only the current card is in the layout; the others have no box (owner answer of 2026-12-15).
-        broken: [...document.querySelectorAll('.interlude .rank-row')].filter((row) => {
+        broken: [...document.querySelectorAll('.interlude .sk-rank-row')].filter((row) => {
           if (row.getClientRects().length === 0) return false;
           const name = row.querySelector('.rank-name')?.getBoundingClientRect();
           return (

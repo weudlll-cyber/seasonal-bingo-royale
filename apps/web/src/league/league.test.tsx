@@ -12,7 +12,7 @@
  *                 name in website mode, D42); live standings link human players, never bots or
  *                 deleted players.
  * Depends on:     @testing-library/react, @sbr/contracts (types), ./LeaderboardPage, ./ProfilePage,
- *                 ./playerHref, ../account/AccountPage, ../components/RankRow, ../shell/router,
+ *                 ./playerHref, ../account/AccountPage, ../components/PlayerRanking, ../shell/router,
  *                 ../shell/session
  * Spec:           docs/spec/01-game-design.md §10; docs/spec/05-api-design.md §2.2, §2.4
  */
@@ -21,7 +21,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AccountPage } from '../account/AccountPage.js';
-import { RankRow } from '../components/RankRow.js';
+import { PlayerRanking } from '../components/PlayerRanking.js';
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { SessionProvider } from '../shell/session.js';
 import { LeaderboardPage } from './LeaderboardPage.js';
@@ -270,18 +270,20 @@ describe('player links (01 §10)', () => {
 
   it('a ranked row with a link shows the name as a link', () => {
     render(
-      <ol>
-        <RankRow
-          rank={1}
-          name="carla"
-          href="#/players/carla"
-          note="10 pts"
-          seasons={null}
-          own={false}
-          out={false}
-          attrs={{}}
-        />
-      </ol>,
+      <PlayerRanking
+        rows={[
+          {
+            key: 'carla',
+            place: 1,
+            name: 'carla',
+            href: '#/players/carla',
+            note: '10 pts',
+            seasons: null,
+          },
+        ]}
+        label="Standings rows"
+        scroll={false}
+      />,
     );
     expect(screen.getByRole('link', { name: 'carla' }).getAttribute('href')).toBe(
       '#/players/carla',

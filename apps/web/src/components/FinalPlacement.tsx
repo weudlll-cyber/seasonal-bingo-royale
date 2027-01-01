@@ -23,7 +23,7 @@
  *                 decided stands under it, always in view. Its least height is the kit's: the
  *                 first three rows and the own row (owner decision of 2026-12-28, which
  *                 replaced D65's 7 places).
- * Depends on:     react, @seasonal/kit/react (ResultFrame), ./RankRow, ../playbackTypes
+ * Depends on:     react, @seasonal/kit/react (ResultFrame), ./PlayerRanking, ../playbackTypes
  *                 (props), ../game/labels, ../playback, ../types,
  *                 ./results.css
  * Used by:        ./Playback, ../game/ArenaNotice, ../game/WideArena, ../host/HostConsole,
@@ -31,10 +31,10 @@
  * Spec:           docs/spec/01-game-design.md §3a.2, §7.5, §13
  */
 import { ResultFrame } from '@seasonal/kit/react';
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import type { PlaybackProps } from '../playbackTypes.js';
-import { GroupLabel, noteFloor, RankRow, type ProfileHref } from './RankRow.js';
+import { PlayerRanking, type ProfileHref } from './PlayerRanking.js';
 import { prizeName } from '../game/labels.js';
 import type { PlaybackView, PlayerView } from '../playback.js';
 import type { MatchView, Season } from '../types.js';
@@ -112,34 +112,27 @@ function seasonsOf(
 }
 
 // Every shown place as a ranked row, the first three with a medal; in a royale the players out
-// below a divider (D23).
+// below a divider (D23). The frame scrolls, not the list, and holds the own row.
 function RankRows({ shown, result, byId, row }: RankRowsProps): ReactElement {
   const firstOut = shown.findIndex((p) => byId.get(p.accountId)?.eliminated === true);
+  const rows = shown.map((p) => ({
+    key: p.accountId,
+    place: p.place,
+    name: p.accountId,
+    seasons: seasonsOf(result, byId, p),
+    medal: p.place <= 3 ? p.place : undefined,
+    ...row(p),
+  }));
+  const out = shown.slice(firstOut).map((p) => p.accountId);
   return (
-    <ol
-      className="rank-list sk-dense-list"
-      // The points as wide as the highest, so the season marks stand in one column.
-      style={
-        result.gameType === 'royale'
-          ? ({ '--note-floor': noteFloor(shown.map((p) => p.points)) } as CSSProperties)
-          : undefined
-      }
-    >
-      {shown.map((p, i) => [
-        i === firstOut && i > 0 ? (
-          <GroupLabel key="out-divider" text="Out of the match" divider />
-        ) : null,
-        <RankRow
-          key={p.accountId}
-          rank={p.place}
-          name={p.accountId}
-          seasons={seasonsOf(result, byId, p)}
-          own={p.isOwner}
-          medal={p.place <= 3 ? p.place : undefined}
-          {...row(p)}
-        />,
-      ])}
-    </ol>
+    <PlayerRanking
+      rows={rows}
+      own={shown.find((p) => p.isOwner)?.accountId}
+      label="Final placement"
+      groups={firstOut > 0 ? [{ label: 'Out of the match', keys: out }] : undefined}
+      points={result.gameType === 'royale' ? shown.map((p) => p.points) : undefined}
+      scroll={false}
+    />
   );
 }
 

@@ -72,37 +72,18 @@
   margin-block: 0;
 }
 
-.wide-col .standings-panel .rank-list {
-  grid-auto-rows: max-content;
-  gap: var(--w-gap);
+/* A standings row is as high as the name's button (the kit's least target) and the gap, so the
+   buttons keep the kit's dense list's clear space whatever the fit; the kit's row reads the height
+   from its token. */
+.wide-col .standings-panel {
+  --sk-list-row-height: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
 }
 
-/* The standings are as wide as their widest row (the base rule's minmax(0, 1fr) gives the column no
-   least width, so a row was cut at a larger fit: "out in cut 2 · 105 pts" in the console at
-   1280x720); the console's column then takes that as its least, ./wideColumns.css. */
-:is(.arena, .host-console).wide .wide-col .standings-panel .rank-list {
-  grid-template-columns: minmax(max-content, 1fr);
-}
-
-/* Close enough that a long name with its marks and points stays one line; a row is as high as the
-   name's button (the kit's least target) and the gap, so the buttons keep the kit's dense list's
-   clear space whatever the fit. */
-.wide-col .standings-panel .rank-row {
-  gap: var(--w-gap);
-  min-height: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
-  padding: 0 var(--w-gap);
-}
-
-/* Every ranked row is one line on the wide screens (picture review of 2026-12-08): rank, name,
-   marks and points side by side, the rank's column in its own type's steps; the name keeps its
-   whole width (never broken or cut), so the scale alone makes it fit. */
-.wide .rank-row {
+/* Every ranked row is one line on the wide screens (picture review of 2026-12-08): place, name,
+   marks and points side by side; the name keeps its whole width (never broken or cut), so the
+   scale alone makes it fit. */
+.wide .player-ranking .sk-rank-figure {
   flex-wrap: nowrap;
-}
-
-.wide .rank-num {
-  flex-basis: 2.4em;
-  min-width: 2.4em;
 }
 
 /* "1025 pts" counts whole toward the row's smallest width: where it could break at its space, every
@@ -112,15 +93,11 @@
   white-space: nowrap;
 }
 
-.wide .rank-name {
-  max-width: none;
-}
-
-.wide :is(.pattern-name, .pattern-points, .pattern-first, .rank-row) {
+.wide :is(.pattern-name, .pattern-points, .pattern-first, .sk-rank-row) {
   font-size: var(--sk-fit-font-size-body);
 }
 
-.wide :is(.effect-line, .rank-group, .season-marks, .arena-ticker p) {
+.wide :is(.effect-line, .sk-rank-divider, .season-marks, .arena-ticker p) {
   font-size: var(--sk-fit-font-size-small);
 }
 
@@ -143,9 +120,8 @@
   font-size: var(--sk-fit-font-size-small);
 }
 
-.wide .sk-result .rank-row {
-  min-height: max(var(--sk-floor-row), var(--sk-space-3));
-  padding-block: 0;
+.wide .sk-result {
+  --sk-list-row-height: max(var(--sk-floor-row), var(--sk-space-3));
 }
 
 /* The result's buttons stand in one row where they fit (picture review of 2026-12-08): their
@@ -156,7 +132,7 @@
   padding-inline: calc(0.75 * var(--u));
 }
 
-.wide .sk-result .rank-divider {
+.wide .sk-result .sk-rank-divider {
   margin: 0;
   padding-block: 0;
   line-height: 1.15;

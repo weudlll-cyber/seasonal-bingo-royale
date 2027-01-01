@@ -175,11 +175,7 @@
 /* Standings: a plain list, the own row on a light glass. When it scrolls out of view the kit's
    strip below the list shows it (a sticky row would cover the rows it passes: the sweep's
    "text covered"). */
-.arena-look .standings-panel .rank-row:nth-child(odd) {
-  background: none;
-}
-
-.arena-look .standings-panel .rank-row.is-own {
+.arena-look .standings-panel .sk-rank-row[data-sk-own] {
   background: var(--look-own);
   --sk-own-shadow: 0 0 0 0 transparent;
 }
@@ -189,14 +185,14 @@
    the rows it passes (z-index) on an opaque layer under its text (`::before`, hidden at rest and
    under reduced motion), which stays whole for the slide, 0.45 s of the 1.2 s, then fades with
    the glow: no row shows through another while one moves (owner answer of 2026-12-15). */
-.arena-look .rank-row.is-moved {
+.arena-look .sk-rank-row.is-moved {
   z-index: 1;
   animation:
     look-rise 0.45s ease-out,
     look-glow 1.2s ease-out;
 }
 
-.arena-look .rank-list .rank-row.is-moved::before {
+.arena-look .sk-rank-list .sk-rank-row.is-moved::before {
   content: '';
   position: absolute;
   inset: 0;

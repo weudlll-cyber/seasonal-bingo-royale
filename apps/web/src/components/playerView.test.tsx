@@ -239,7 +239,9 @@ describe('spectator view', () => {
     expect(screen.getByTestId('result')).toBeTruthy();
     // Ranked rows: name, points, the collected season lit, "out", own row highlighted.
     const row = screen.getByTestId('standing-owner-01');
-    expect(row.className).toBe('rank-row is-own is-out');
+    expect(row.className).toBe('sk-rank-row');
+    expect(row.hasAttribute('data-sk-own')).toBe(true);
+    expect(row.hasAttribute('data-sk-out')).toBe(true);
     expect(row.textContent).toContain('10 pts');
     expect(row.textContent).toContain('out');
     expect(
@@ -252,7 +254,7 @@ describe('spectator view', () => {
     const ownRow = screen
       .getAllByTestId(/^final-row-/)
       .find((r) => r.getAttribute('data-account') === 'owner-01');
-    expect(ownRow?.className).toContain('is-own');
+    expect(ownRow?.hasAttribute('data-sk-own')).toBe(true);
     expect(ownRow?.textContent).toContain('10 pts');
   });
 });

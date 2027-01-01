@@ -93,15 +93,20 @@ describe('minimum text size', () => {
   });
 
   // Three places shorten a long name, each keeping at least ten characters, the whole name in its
-  // title (owner rules of 2026-12-14 and 2026-12-23): a watched card's name line, the standings and
-  // recap rows (widePanels.css) and the player's own status in the result (matchSide.css).
+  // title (owner rules of 2026-12-14 and 2026-12-23): a watched card's name line, the ranked rows'
+  // names (playerRanking.css, widePanels.css) and the player's own status in the result (matchSide.css).
   it('cuts a name with an ellipsis only in the places the owner named (fit F7)', () => {
     const cut = allSources()
       .filter((file) =>
         stripComments(readFileSync(file, 'utf8')).includes('text-overflow: ellipsis'),
       )
       .map((file) => path.basename(file));
-    expect(cut.sort()).toEqual(['matchSide.css', 'watch.css', 'widePanels.css']);
+    expect(cut.sort()).toEqual([
+      'matchSide.css',
+      'playerRanking.css',
+      'watch.css',
+      'widePanels.css',
+    ]);
   });
 
   it('never breaks a podium name inside its step: the podium turns into rows instead', () => {
