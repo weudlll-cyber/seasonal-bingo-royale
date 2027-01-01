@@ -11,7 +11,11 @@
 #                 it is on master (the bench first had its own file). Or the baseline (`what: baseline`):
 #                 the bench's pictures of every screen in every window, scheme and text size, drawn from
 #                 the checked-in recordings (`e2e/benchBaseline.spec.ts`), kept for 90 days as the artifact
-#                 `baseline-16px` and `baseline-32px` (docs/HOW-TO-CHECK.md "The baseline").
+#                 `baseline-16px` and `baseline-32px` (docs/HOW-TO-CHECK.md "The baseline"). Or the heavy
+#                 specs that have no home on the owner's PC (`what: heavy`): the owner's view, one job for
+#                 each scenario (`e2e/ownerView.spec.ts`, against `pnpm preview` started in the job), and
+#                 the review pictures of every screen in the owner's three windows (`pnpm review-pictures`),
+#                 their logs and pictures as artifacts (docs/HOW-TO-CHECK.md "Heavy specs").
 # Depends on:     .github/actions/setup, e2e/
 # Spec:           docs/spec/08-devops-architecture.md §3, docs/spec/12-testing-strategy.md §4
 name: Browsers
@@ -22,9 +26,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: The whole browser suite, the screen bench's proof, or the baseline pictures (never on a schedule)
+        description: The whole browser suite, the screen bench's proof, the baseline pictures, or the heavy owner-view and review-picture specs (never on a schedule)
         type: choice
-        options: [suite, bench, baseline]
+        options: [suite, bench, baseline, heavy]
         default: suite
 
 permissions:
@@ -46,7 +50,7 @@ jobs:
       matrix:
         browser: [firefox, webkit-mobile]
     name: e2e (${{ matrix.browser }})
-    if: ${{ inputs.what != 'bench' && inputs.what != 'baseline' }}
+    if: ${{ inputs.what == '' || inputs.what == 'suite' }}
     runs-on: ubuntu-latest
     # The longest browser takes about 12 minutes (2 to 3 times the normal time).
     timeout-minutes: 35
@@ -101,7 +105,7 @@ jobs:
           - { name: 2/2, args: --project=chromium --shard=2/2 }
           - { name: timing, args: --project=chromium-timing --no-deps }
     name: e2e (chromium ${{ matrix.part.name }})
-    if: ${{ inputs.what != 'bench' && inputs.what != 'baseline' }}
+    if: ${{ inputs.what == '' || inputs.what == 'suite' }}
     runs-on: ubuntu-latest
     # The longest part takes about 16 minutes (2 to 3 times the normal time).
     timeout-minutes: 40
@@ -129,7 +133,7 @@ jobs:
     # green only when every Chromium part is.
     name: e2e (chromium)
     needs: e2e-chromium-shard
-    if: ${{ always() && inputs.what != 'bench' && inputs.what != 'baseline' }}
+    if: ${{ always() && (inputs.what == '' || inputs.what == 'suite') }}
     runs-on: ubuntu-latest
     # The gate over the parts: seconds.
     timeout-minutes: 10
@@ -229,4 +233,84 @@ jobs:
           name: baseline-${{ matrix.part.font }}px
           path: baseline/
           retention-days: 90
+          if-no-files-found: ignore
+
+  owner-view:
+    name: owner view (${{ matrix.scenario }})
+    if: ${{ inputs.what == 'heavy' }}
+    runs-on: ubuntu-latest
+    # A royale drawn by the host takes about 16 minutes: 2 to 3 times that.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [royale, royale-watched, royale-timed, classic-timed, classic]
+    container: *e2e-container
+    services: *e2e-services
+    env:
+      # The preview stand's game runs on the service's database (e2e/previewConfig.mjs); its `docker exec createdb`
+      # finds no docker here and is ignored, the database `sbr` is there.
+      SBR_PREVIEW_DATABASE_URL: postgres://sbr:ci-only@postgres:5432/sbr
+      SBR_E2E_DATABASE_URL: postgres://sbr:ci-only@postgres:5432/sbr
+      SBR_E2E_SMTP_HOST: mailpit
+      SCENARIO: ${{ matrix.scenario }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The stand the spec plays against (`pnpm preview`: the game in website mode behind the kit's stand-in on
+      # 4491), started in the background and waited for.
+      - name: The preview stand
+        shell: bash
+        run: |
+          mkdir -p reports/logs
+          nohup pnpm preview > reports/logs/preview.log 2>&1 &
+          for _ in $(seq 1 120); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3903/readyz && curl -fsS -o /dev/null http://127.0.0.1:4491/preview/; then exit 0; fi
+            sleep 2
+          done
+          cat reports/logs/preview.log
+          echo 'The preview stand did not come up in 4 minutes.' >&2
+          exit 1
+      - name: The owner's view, ${{ matrix.scenario }}
+        shell: bash
+        run: |
+          pnpm e2e:preview -g "owner view: ${SCENARIO}\$"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: owner-view-${{ matrix.scenario }}
+          path: |
+            reports/logs/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  review-pictures:
+    name: review pictures
+    if: ${{ inputs.what == 'heavy' }}
+    runs-on: ubuntu-latest
+    # Eleven screens in three windows and the matches they need: about 10 minutes, 3 times that.
+    timeout-minutes: 30
+    container: *e2e-container
+    services: *e2e-services
+    env:
+      SBR_E2E_DATABASE_URL: postgres://sbr:ci-only@postgres:5432/sbr
+      SBR_E2E_SMTP_HOST: mailpit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The kit build in use is the installed one (no `--kit`); the stand-in takes a port of its own.
+      - name: The review pictures, every screen in every window
+        shell: bash
+        run: pnpm review-pictures --out "$GITHUB_WORKSPACE/review-pictures" --port 5400 --screens all --windows a,b,c
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: review-pictures
+          path: review-pictures/
+          retention-days: 7
           if-no-files-found: ignore

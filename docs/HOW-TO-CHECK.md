@@ -74,7 +74,7 @@ database: `docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview`. A 
 The played match runs on GitHub (10 to 20 minutes). Its pictures, `index.html`, `summary.md` and `compare.md` (NEW / GONE /
 STAYED) are the run's artifact; a NEW finding fails the run. What it proves: docs/concepts/played-match.md. The owner's view
 (`pnpm e2e:preview -g "owner view: <scenario>$"`, scenarios `royale`, `royale-watched`, `royale-timed`, `classic-timed`,
-`classic`; a royale about 16 minutes) has no workflow yet: it is not run on the owner's PC either (BACKLOG).
+`classic`; a royale about 16 minutes) runs on GitHub: "Heavy specs" below.
 
 ## The screen bench
 
@@ -112,10 +112,21 @@ screen at eight pictures takes more than 5 minutes there, so it is a check of la
     pnpm exec sk-compare --game bingo --build "pnpm build" --base origin/master --run "pnpm compare e2e/acceptance/compareScreens.spec.ts" --root <folder>
     pnpm exec sk-compare --clean bingo --root <folder>
 
-A picture set over several windows takes longer than 5 minutes: it is not run on the owner's PC (no workflow yet, BACKLOG).
+A picture set over several windows takes longer than 5 minutes: it is not run on the owner's PC ("Heavy specs" below).
 Windows: `a` 1280x630@1.5, `b` 1279x663@1.5, `c` 390x844. Screens: `waiting_room`, `lobby`, `player_round`, `host_running`,
 `phone_standings`, `spectator_round`, `between_rounds`, `cut_card`, `result_player`, `result_watcher`, `result_host`. Run in a fresh
 clone, never in the checkout the owner works in; ports other than 4491 and 3903; the dev compose PostgreSQL must run.
+
+## Heavy specs (owner view and review pictures)
+
+    gh workflow run browsers.yml --ref <branch> -f what=heavy
+
+One input of the Browsers workflow, six jobs side by side: `owner view (<scenario>)` for each of the five scenarios of
+`e2e/ownerView.spec.ts` (`royale`, `royale-watched`, `royale-timed`, `classic-timed`, `classic`), each starting `pnpm preview` in the
+job (the game in website mode behind the kit's stand-in, on the job's PostgreSQL) and running `pnpm e2e:preview -g "owner view: <scenario>$"`
+(artifact `owner-view-<scenario>`: `reports/logs/owner-view-<scenario>.log` and the preview's log); and `review pictures`, which is
+`pnpm review-pictures --screens all --windows a,b,c` with the installed kit (artifact `review-pictures`: `<screen>_<window>.png`).
+A restart repeats one job (`gh run rerun <id> --failed`). Nothing of this runs on a schedule or in the suite.
 
 ## The sweep
 
