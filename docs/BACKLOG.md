@@ -108,7 +108,7 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
 
 ### The screen bench (night of 2027-01-01)
 
-- Proof on GitHub (`bench.yml`, `e2e/benchProof.spec.ts`, `e2e/benchProve.ts`). Screens: waiting room, cancelled page, arena,
+- Proof on GitHub (the `bench` jobs of `browsers.yml`, `e2e/benchProof.spec.ts`, `e2e/benchProve.ts`). Screens: waiting room, cancelled page, arena,
   spectator, between two rounds, final result (one `MatchBody` with six names, `apps/web/src/bench/mounts.tsx`). Run on this PC
   on 2027-01-01 (bench-night-0101): waiting room and cancelled page byte-equal in both windows; arena and spectator equal at
   412x915@2.625 and 1555 px apart at 1279x663@1.5 (the emblem, kit finding above); between two rounds 212,551 px apart at

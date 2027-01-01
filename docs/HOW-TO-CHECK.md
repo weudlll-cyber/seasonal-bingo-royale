@@ -11,7 +11,7 @@ and game 3903 (database `sbr_preview`); pictures `C:\Users\<you>\sbr-review\play
 
 Locally only what takes under 5 minutes and only for what changed: lint, typecheck, the unit tests of the touched package, an
 integration test file of a touched server module. Everything longer runs in a GitHub workflow and is read from there: the
-nightly runs (CI, Browsers, Sweep, Played match), the screen bench (`bench.yml`), picture sets and whole-repo gates. Never two
+nightly runs (CI, Browsers, Sweep, Played match), the screen bench (`browsers.yml`, `what: bench`), picture sets and whole-repo gates. Never two
 heavy commands at once on the owner's PC. A limit is 2 to 3 times the normal time of the thing it guards, never a bare higher
 number; a long run is split into parts so that a restart repeats only the stopped part; a wait for a page "at rest" that runs
 to its limit is a fault of the page and is written down with file:line, its limit is not raised. The limits that were hit:
@@ -78,7 +78,7 @@ STAYED) are the run's artifact; a NEW finding fails the run. What it proves: doc
 
 ## The screen bench
 
-    gh workflow run bench.yml --ref <branch>
+    gh workflow run browsers.yml --ref <branch> -f what=bench
 
 Five jobs, one for each way a match is seen (the waiting room, the cancelled page, the arena and a spectator's arena, the arena
 between two rounds, the final result). Each plays its own match, reads the screen from the live page as the played match's
@@ -152,7 +152,7 @@ Counted for the 7 days to 2027-01-01 (this PC: the session logs of 2026-12-25 to
 | The preview stand (`pnpm preview`, `e2e/previewStart.mjs`, `previewGame.mjs`): children that stayed listening on 3903 and 4491 after the stand was stopped                                                 | no limit; the stop ended only the shell of each child | n/a                                                                                 | 23 `taskkill` of left-over servers and 9 task stops in the logs of 2026-12-27 to 2027-01-01                                                                               | `stopTree` (`e2e/previewConfig.mjs`) ends each child with its tree (`taskkill /T`) on Ctrl+C and on a signal; a process killed hard cannot run it: find the pids as under "The preview" |
 | A foreground command longer than the tool's wait (`sleep 540`, `gh run watch`, a proof script)                                                                                                             | the tool's wait (2 to 10 min)                         | n/a                                                                                 | 91 commands went on in the background, 4 were ended by the limit (a 400 s script on 2026-12-27, a 90 s `rg` and a 60 s script on 2026-12-28, a 400 s probe on 2026-12-29) | a run over 5 minutes is a GitHub workflow now (see the top); waiting is `gh run watch <id> --exit-status` in the background, read at once when it ends                                  |
 | CI on a branch, cancelled by the next push (`concurrency`): 14 runs on 2026-12-29 and 2026-12-30 (13 on `chore/kit-0.69.0`, 1 on `renovate/seasonal-kit`)                                                  | n/a                                                   | about 27 to 30 min for a full run (e2e longest)                                     | 14 restarts in 7 days                                                                                                                                                     | stays: a push replaces the run by design; a run that is cancelled is not a fault. A docs-only push runs only the short `docs` job                                                       |
-| CI and Browsers jobs without a limit of their own (GitHub's 6 h)                                                                                                                                           | 6 h                                                   | 1 to 25 min                                                                         | none hit                                                                                                                                                                  | each job has a limit of 2 to 3 times its normal time (`ci.yml`, `browsers.yml`, `bench.yml`)                                                                                            |
+| CI and Browsers jobs without a limit of their own (GitHub's 6 h)                                                                                                                                           | 6 h                                                   | 1 to 25 min                                                                         | none hit                                                                                                                                                                  | each job has a limit of 2 to 3 times its normal time (`ci.yml`, `browsers.yml`)                                                                                                         |
 
 Not limits, counted so they are not taken for them: the Sweep's `fitAudit.spec.ts` "the sweep found nothing" (4 runs: findings,
 not a wait), `maintenance.spec.ts:90` (2 CI runs: a strict-mode selector, `getByText` found two elements), the `ws` advisory
