@@ -38,6 +38,10 @@ Open:
   (the main is at rest in heavy run 53168122783; BACKLOG "The screen bench"); the recap carousel pauses under reduced motion (paging by a button), built in
   step A on `chore/step-a` (2027-01-02); Vitest isolate stays on; the next pages for the
   data/view split are the leaderboard and the profile (with seeded league rows), then account and admin.
+- Step A on `chore/step-a` (draft PR #162, kit v0.70.0): four kit findings stay with the kit, nothing is worked around: the headless
+  Panel (66 px against the probe's 77), the compact recap's ranking row (31 px against 36), the Podium rows form (no season
+  colours, a long name wraps), the emblem in the bench's arena pictures. Details and the fixes of the Sweep's findings: BACKLOG
+  "The screen bench".
 - KF-28 (the foot shadow under the held own row) is closed in the kit v0.69.0 (K304); Bingo works nothing around it.
 
 ## Where things are

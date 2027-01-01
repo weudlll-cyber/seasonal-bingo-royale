@@ -140,7 +140,23 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
 - Step A, 3c: bench run 53170893173 (head 04ccd2d) on kit v0.70.0: lobby, waiting room, between two rounds, final result, start
   page and cancelled page byte-equal; arena and spectator 1555 px apart at 1279x663@1.5, all in the emblem's box (32,15)-(78,55).
   The v0.70.0 `captureStill` (`src/testing/captureStill.ts:23-39`, `capture.ts:203-207`) does not close it: kit finding, not
-  worked around.
+  worked around. The baseline's own still check trips on the same emblem ("it changes by itself and does not come to rest",
+  16 px, runs 53161541608, 53163543232, 53208888384: a restart passes).
+- Step A, the Sweep of 2027-01-01 (runs 53181234655 and 53185937939, master's last one 53077524156 was green) and what was done:
+  - Fixed, Bingo's own: the ranked lists had lost `sk-dense-list` in the conversion, so every name link or button was a small
+    control (about 100 findings): back on `PlayerRanking` (1a99302). The arena and the host console scrolled at 1024x600 in the
+    website's window (spectator-4, interlude-console) and the recap's Previous/Next were clipped on the "cut" and "top" cards
+    (heavy run 53172820079): the kit's row adds 0.25 rem above and below that does not follow the fit, so at the fit's floor a column
+    of eight rows was 18 px too high (bench, interlude at 1024x320: wide grid 380.5 px, master 362.4 px; now 350.5 px; arena floor
+    435 px, master 417 px, now 405 px): a wide screen's row is as high as its token alone (cdb718d, `wideBase.css`). The host's
+    prizes row ran 29 px out of its column at 1279x663 (the play column is a grid with a `min-width: 0` panel and did not count the
+    prize list's 18 units, like the columns of 588e818): `.wide-col.host-play` joined the one rule (d2a93e1, `wideColumns.css`).
+  - Kit findings, sent to the kit by the planner, nothing worked around: the headless Panel is 66 px against the probe's 77
+    (`probeBlocks.ts:35`, `css/panel.css:95`; the "Latest in the match" panel has a label and no head); the compact recap's ranking
+    row is 31 px against the kit's least 36 (`widePanels.css:171-173`, kit `css/ranking.css:57`); the kit's Podium rows form has
+    no season colours (`podium.css:118-119`) and wraps a long name where master ended it with an ellipsis (`podium.css:91-96`); the
+    emblem (above).
+  - What stays Bingo's: the leaderboard table (B15), `OwnerStatusPanel`, `useRankMoves`, the slide and glow CSS.
 
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
 

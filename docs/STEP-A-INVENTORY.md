@@ -31,6 +31,12 @@ The tables below are the read-only inventory as it was written; this section say
 - **Two rules the wide screens needed** (the kit's blocks hide their content's width from a column sized by its content): the kit's
   `.sk-ranking` is a size container and its row's body track is `minmax(0, 1fr)`, and a panel's scroll box in an `auto` track counts 0
   wide. `wideBase.css` and `wideColumns.css` carry the three overrides, each with its cause.
+- **Four more rules the fit needed** (found by the Sweep and the bench, BACKLOG "The screen bench"): the ranked lists carry
+  `sk-dense-list` again (`PlayerRanking.tsx`); a wide screen's row has no padding above and below, its height is its token (`wideBase.css`,
+  `.wide .sk-rank-row`); the host's play column is in the one rule of columns that count their panel's words (`wideColumns.css`);
+  the row keeps master's 0.4 rem at its sides, so places and points stand clear of the own row's plate (`playerRanking.css`).
+- **Kit findings, nothing worked around:** the headless Panel (66 px against the probe's 77), the compact recap's ranking row (31 px
+  against 36), the Podium rows form (no season colours, a long name wraps), the emblem in the bench's arena pictures.
 - **Not done in step A:** account and admin pages (no recording yet, adopt-only rows), the leaderboard table.
 
 ## Summary
