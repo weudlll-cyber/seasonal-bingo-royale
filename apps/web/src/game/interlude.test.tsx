@@ -98,7 +98,7 @@ describe('the recap cards (D20)', () => {
       fireEvent.click(screen.getByTestId('interlude-next'));
     };
     expect(screen.getByTestId('recap-top-1').textContent).toContain('bot-02');
-    expect(screen.getByTestId('recap-top-2').className).toContain('is-own');
+    expect(screen.getByTestId('recap-top-2').hasAttribute('data-sk-viewer')).toBe(true);
     expect(screen.getByTestId('interlude-step').textContent).toBe('Card 1 of 5');
     next();
     expect(screen.getByTestId('recap-climber').textContent).toContain('up from #6 to #2');
@@ -275,7 +275,7 @@ describe('the Test a match round end (D20)', () => {
     const result = { ...royaleFixture(), recaps: [RECAP] };
     render(<Playback result={result} view={playbackAt(result, 11)} />);
     expect(screen.getByTestId('interlude')).toBeTruthy();
-    expect(screen.getByTestId('recap-top-2').className).toContain('is-own');
+    expect(screen.getByTestId('recap-top-2').hasAttribute('data-sk-viewer')).toBe(true);
     cleanup();
     render(<Playback result={result} view={playbackAt(result, 6)} />);
     expect(screen.queryByTestId('interlude')).toBeNull();
