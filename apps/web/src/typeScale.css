@@ -61,6 +61,12 @@
   line-height: var(--sbr-lh-head);
 }
 
+/* A panel's plain heading (`titleLook="plain"`) is a heading in the browser's bold, as the `h2` and
+   `h3` were before the kit's panel; the kit's plain look only keeps the element's own size. */
+.shell-main .sk-panel-title[data-sk-title-look='plain'] {
+  font-weight: var(--sk-font-weight-strong);
+}
+
 .shell-main h1,
 .shell-main :is(.lobby-head, .arena-head, .match-head, .waiting) h1 {
   font-size: var(--sbr-fs-title);
