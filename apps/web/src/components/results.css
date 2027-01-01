@@ -59,6 +59,12 @@
   pointer-events: none;
 }
 
+/* The panel's plain heading takes its weight from the game: the prizes' heading stands in bold, as
+   the `h3` did before the kit's panel. */
+.prizes-panel .sk-panel-title[data-sk-title-look='plain'] {
+  font-weight: var(--sk-font-weight-strong);
+}
+
 /* Prize rows */
 .prize-rows {
   display: grid;
