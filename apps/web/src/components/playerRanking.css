@@ -15,9 +15,11 @@
   display: contents;
 }
 
-/* The row holds the moved row's opaque layer (../game/arenaStatus.css). */
+/* The row holds the moved row's opaque layer (../game/arenaStatus.css). Its sides keep the 0.4 rem of master's
+   rows (the kit's row has none), so the place and the points stand clear of the own row's plate and the list's edge. */
 .player-ranking .sk-rank-row {
   position: relative;
+  padding-inline: 0.4rem;
 }
 
 .player-ranking .sk-rank-body {
