@@ -60,10 +60,19 @@ export interface MatchBodyProps {
   readonly away: AwayState;
 }
 
-// The screen of a match the recorder knows by name: none in the lobby and after an abort.
-function screenName(live: LiveState, view: PlaybackView): 'arena' | 'result' | null {
-  if (live.match.status === 'lobby' || live.match.status === 'aborted') return null;
-  return view.finished ? 'result' : 'arena';
+// The screen of a match the recorder knows by name (../bench/mounts draws each from the same component): the waiting
+// room, the cancelled page, the final result, a spectator's or an out player's arena, the arena between two rounds
+// (the cut, the recap and the pause) and the arena in a round.
+function screenName(
+  live: LiveState,
+  view: PlaybackView,
+): 'waiting' | 'cancelled' | 'result' | 'spectator' | 'interlude' | 'arena' {
+  if (live.match.status === 'lobby') return 'waiting';
+  if (live.match.status === 'aborted') return 'cancelled';
+  if (view.finished) return 'result';
+  const owner = view.owners[0];
+  if (owner === undefined || !inPlay(owner, view)) return 'spectator';
+  return view.roundOver ? 'interlude' : 'arena';
 }
 
 export function MatchBody({ live, followed, follow, away }: MatchBodyProps): ReactElement {

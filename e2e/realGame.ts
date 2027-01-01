@@ -155,9 +155,11 @@ export async function fillAndStart(host: Page, upTo: number): Promise<void> {
   await expect(host.getByTestId('bots-up-to')).toBeVisible();
   await host.getByTestId('bots-up-to').fill(String(upTo));
   await host.getByTestId('fill-bots').click();
-  // Each bot joins on its own; under a full run 8 of them can take longer than 5 s.
+  // The bots join one after the other, each in its own transaction (engine.fillWithBots): the wait grows with
+  // their number. 60 of them took more than 20 s on a loaded machine (58 had joined); 1 s each is three times
+  // what a bot needs when the machine is free (under 0.33 s).
   await expect(host.getByTestId('host-players').locator('li')).toHaveCount(upTo, {
-    timeout: 20_000,
+    timeout: Math.max(20_000, upTo * 1_000),
   });
   await host.getByTestId('start-match').click();
   await expect(host.getByTestId('host-status')).toHaveAttribute('data-status', 'running', {

@@ -1,7 +1,7 @@
 /**
  * @file   e2e/playScreens.ts
  * @module e2e
- * @brief  The screens the played match records for the screen bench (K319): the arena and the final result.
+ * @brief  The screens the played match records for the screen bench (K319): the match's screens (waiting room, cancelled page, arena, spectator, between rounds, final result).
  *
  * Responsibility: `SCREENS` is the kit's `ScreenRecorder` for Bingo. A reader asks the page for one screen by
  *                 name (`window.__game.read`, apps/web/src/bench/shown.ts) and gets what the screen was
@@ -22,6 +22,21 @@ interface GameHook {
   readonly names: () => readonly string[];
 }
 
+// The match screens `MatchBody` names (apps/web/src/game/MatchBody.tsx), each drawn by the bench from its recording.
+const MATCH_SCREENS = [
+  'waiting',
+  'cancelled',
+  'arena',
+  'spectator',
+  'interlude',
+  'result',
+  'hostLobby',
+  'host',
+  'hostResult',
+  'hostCancelled',
+] as const;
+export type MatchScreen = (typeof MATCH_SCREENS)[number];
+
 const reader =
   (screen: string): ScreenReader =>
   (page) =>
@@ -31,7 +46,7 @@ const reader =
     );
 
 export const SCREENS: ScreenRecorder = {
-  screens: { arena: reader('arena'), result: reader('result') },
+  screens: Object.fromEntries(MATCH_SCREENS.map((name) => [name, reader(name)])),
   names: (page) =>
     page.evaluate(() => (window as unknown as { __game?: GameHook }).__game?.names() ?? []),
 };

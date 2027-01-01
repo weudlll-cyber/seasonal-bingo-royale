@@ -4,7 +4,14 @@
 #
 # Responsibility: the Playwright suite in three browsers (Chromium on three runners), which a
 #                 pull request runs only in part (ci.yml). A red night is fixed before the next
-#                 merge.
+#                 merge. On demand it can instead run the screen bench's proof (`what: bench`): the
+#                 matches of `e2e/benchProof.spec.ts`, each as its own job, so a restart repeats only
+#                 the part that stopped, with the recordings and pictures as an artifact. One workflow
+#                 holds both because a workflow file that is new on a branch cannot be started before
+#                 it is on master (the bench first had its own file). Or the baseline (`what: baseline`):
+#                 the bench's pictures of every screen in every window, scheme and text size, drawn from
+#                 the checked-in recordings (`e2e/benchBaseline.spec.ts`), kept for 90 days as the artifact
+#                 `baseline-16px` and `baseline-32px` (docs/HOW-TO-CHECK.md "The baseline").
 # Depends on:     .github/actions/setup, e2e/
 # Spec:           docs/spec/08-devops-architecture.md §3, docs/spec/12-testing-strategy.md §4
 name: Browsers
@@ -13,6 +20,12 @@ on:
   schedule:
     - cron: '30 2 * * *'
   workflow_dispatch:
+    inputs:
+      what:
+        description: The whole browser suite, the screen bench's proof, or the baseline pictures (never on a schedule)
+        type: choice
+        options: [suite, bench, baseline]
+        default: suite
 
 permissions:
   contents: read
@@ -33,7 +46,10 @@ jobs:
       matrix:
         browser: [firefox, webkit-mobile]
     name: e2e (${{ matrix.browser }})
+    if: ${{ inputs.what != 'bench' && inputs.what != 'baseline' }}
     runs-on: ubuntu-latest
+    # The longest browser takes about 12 minutes (2 to 3 times the normal time).
+    timeout-minutes: 35
     container: &e2e-container
       image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
       # The runner's user: Firefox refuses to run as root, and the workspace belongs to it.
@@ -85,7 +101,10 @@ jobs:
           - { name: 2/2, args: --project=chromium --shard=2/2 }
           - { name: timing, args: --project=chromium-timing --no-deps }
     name: e2e (chromium ${{ matrix.part.name }})
+    if: ${{ inputs.what != 'bench' && inputs.what != 'baseline' }}
     runs-on: ubuntu-latest
+    # The longest part takes about 16 minutes (2 to 3 times the normal time).
+    timeout-minutes: 40
     container: *e2e-container
     services: *e2e-services
     env:
@@ -110,7 +129,104 @@ jobs:
     # green only when every Chromium part is.
     name: e2e (chromium)
     needs: e2e-chromium-shard
-    if: always()
+    if: ${{ always() && inputs.what != 'bench' && inputs.what != 'baseline' }}
     runs-on: ubuntu-latest
+    # The gate over the parts: seconds.
+    timeout-minutes: 10
     steps:
       - run: test "${{ needs.e2e-chromium-shard.result }}" = success
+
+  bench:
+    name: bench (${{ matrix.part.name }})
+    if: ${{ inputs.what == 'bench' }}
+    runs-on: ubuntu-latest
+    # The longest part (the final result) takes about 12 minutes: 2 to 3 times that.
+    timeout-minutes: 35
+    strategy:
+      # A screen that differs does not stop the others: each names its own result.
+      fail-fast: false
+      matrix:
+        part:
+          - { name: waiting room, grep: 'the waiting room' }
+          - { name: cancelled page, grep: 'the cancelled page' }
+          - { name: arena and spectator, grep: 'the arena' }
+          - { name: between two rounds, grep: 'between two rounds' }
+          - { name: final result, grep: 'the final result' }
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
+      # The runner's user: the workspace belongs to it.
+      options: --user 1001
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_USER: sbr
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: sbr
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U sbr -d sbr" --health-interval 2s --health-timeout 3s
+          --health-retries 30
+      mailpit:
+        image: ghcr.io/axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    env:
+      SBR_E2E_BROWSER: chromium
+      SBR_E2E_DATABASE_URL: postgres://sbr:ci-only@postgres:5432/sbr
+      SBR_E2E_SMTP_HOST: mailpit
+      SBR_BENCH: '1'
+      SBR_BENCH_OUT: ${{ github.workspace }}/bench-proof
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: The proof, ${{ matrix.part.name }}
+        shell: bash
+        env:
+          PART: ${{ matrix.part.grep }}
+        run: pnpm exec playwright test -c e2e/playwright.config.ts benchProof --project chromium --reporter=list -g "$PART"
+      # Kept also where a screen differed: the pictures are what shows how.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: bench-proof-${{ strategy.job-index }}
+          path: bench-proof/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  baseline:
+    name: baseline (${{ matrix.part.font }} px)
+    if: ${{ inputs.what == 'baseline' }}
+    runs-on: ubuntu-latest
+    # About 10 minutes a text size: 2 to 3 times that.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { font: 16 }
+          - { font: 32 }
+    container: *e2e-container
+    env:
+      SBR_E2E_BROWSER: chromium
+      SBR_E2E_DATABASE_URL: postgres://sbr:ci-only@postgres:5432/sbr
+      SBR_E2E_SMTP_HOST: mailpit
+      SBR_BASELINE: '1'
+      SBR_BASELINE_OUT: ${{ github.workspace }}/baseline
+    services: *e2e-services
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: The baseline at ${{ matrix.part.font }} px
+        shell: bash
+        env:
+          FONT: ${{ matrix.part.font }}
+        run: pnpm exec playwright test -c e2e/playwright.config.ts benchBaseline --project chromium --reporter=list -g "root font of $FONT px"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: baseline-${{ matrix.part.font }}px
+          path: baseline/
+          retention-days: 90
+          if-no-files-found: ignore

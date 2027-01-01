@@ -7,6 +7,16 @@ way that worked here in the same commit.
 Ports: `pnpm dev` 3900 / 5390; browser tests 3901 / 5392 (database `sbr_e2e`); PostgreSQL 5490; Mailpit 1090 / 8490; preview 4491
 and game 3903 (database `sbr_preview`); pictures `C:\Users\<you>\sbr-review\play-latest\`. Never another game's port or folder.
 
+## Where a check runs (owner decision of 2027-01-01)
+
+Locally only what takes under 5 minutes and only for what changed: lint, typecheck, the unit tests of the touched package, an
+integration test file of a touched server module. Everything longer runs in a GitHub workflow and is read from there: the
+nightly runs (CI, Browsers, Sweep, Played match), the screen bench and its baseline (`browsers.yml`, `what: bench` and `what: baseline`), picture sets and whole-repo gates. Never two
+heavy commands at once on the owner's PC. A limit is 2 to 3 times the normal time of the thing it guards, never a bare higher
+number; a long run is split into parts so that a restart repeats only the stopped part; a wait for a page "at rest" that runs
+to its limit is a fault of the page and is written down with file:line, its limit is not raised. The limits that were hit:
+"Limits that were hit" at the end.
+
 ## Locally, every change
 
     pnpm exec eslint <files> --max-warnings 0
@@ -59,21 +69,42 @@ database: `docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview`. A 
 
 ## The owner's view and the played match
 
-    pnpm e2e:preview -g "owner view: royale$" > reports/logs/ov-royale.log 2>&1
-    pnpm play > reports/logs/play.log 2>&1
+    gh workflow run play.yml --ref <branch>
 
-Scenarios: `royale`, `royale-watched`, `royale-timed`, `classic-timed`, `classic`; a royale takes about 16 minutes; never two at
-once. `pnpm play` (10 to 20 minutes) writes `index.html`, `summary.md`, `compare.md` (NEW / GONE / STAYED) to the pictures folder;
-a NEW finding fails the run. What it proves: docs/concepts/played-match.md.
+The played match runs on GitHub (10 to 20 minutes). Its pictures, `index.html`, `summary.md` and `compare.md` (NEW / GONE /
+STAYED) are the run's artifact; a NEW finding fails the run. What it proves: docs/concepts/played-match.md. The owner's view
+(`pnpm e2e:preview -g "owner view: <scenario>$"`, scenarios `royale`, `royale-watched`, `royale-timed`, `classic-timed`,
+`classic`; a royale about 16 minutes) has no workflow yet: it is not run on the owner's PC either (BACKLOG).
 
 ## The screen bench
 
-    SBR_BENCH=1 SBR_BENCH_OUT=<folder> pnpm exec playwright test -c e2e/playwright.config.ts benchProof --project chromium
+    gh workflow run browsers.yml --ref <branch> -f what=bench
 
-Plays a match, reads the arena (after three draws) and the final result from the live page as the played match's recorder does,
-and draws each again from the recording on the bench page (`apps/web/bench.html`, dev server only), in 1279x663@1.5 and
-412x915@2.625. The two pictures of a screen must be the same bytes. About 12 minutes; the test server on 3901 and 5392; the
-folder gets `<screen>/live-*.png`, `bench-*.png`, `result.json`, `take.json`. What it records: docs/concepts/played-match.md.
+Five jobs, one for each way a match is seen (the waiting room, the cancelled page, the arena and a spectator's arena, the arena
+between two rounds, the final result). Each plays its own match, reads the screen from the live page as the played match's
+recorder does, draws it again from the recording on the bench page (`apps/web/bench.html`, dev server only) and takes both in
+1279x663@1.5 and 412x915@2.625: the two pictures must be the same bytes, with no tolerance. A restart repeats one job
+(`gh run rerun <id> --failed`). The artifact `bench-proof-<n>` holds `<screen>/live-*.png`, `bench-*.png`, the recording and
+`take.json`. Results of 2027-01-01 and the open findings: BACKLOG "The screen bench". What it records: docs/concepts/played-match.md.
+
+## The baseline
+
+    gh workflow run browsers.yml --ref <branch> -f what=baseline
+
+The bench's pictures of every screen it has a recording for (`apps/web/src/bench/recordings/<screen>.json`, checked-in data; a
+unit test reads that each is valid and that the set is the set of mounts), in 1279x663@1.5, 1280x630@1.5, 1920x1200 and
+412x915@2.625, light and dark, at a root font of 16 and of 32 px: `e2e/benchBaseline.spec.ts`, two jobs (one for each text size),
+no match played, about 10 minutes each. The artifacts `baseline-16px` and `baseline-32px` are kept for 90 days. Compare a later
+run with an earlier one (the kit's `compareTakes`; it writes `verdict.md` and the changed pictures side by side):
+
+    gh run download <old run id> -n baseline-16px -D <folder>/old-16
+    gh run download <new run id> -n baseline-16px -D <folder>/new-16
+    pnpm baseline-compare <folder>/old-16 <folder>/new-16 <folder>/compare-16
+
+The same for `baseline-32px`. A screen is added by checking in a recording of it (the proof writes one, `SBR_BENCH_OUT`) and a
+mount (`apps/web/src/bench/mounts.tsx`). A re-check of one screen on this PC: `SBR_BASELINE=1 SBR_BASELINE_SCREENS=<name>
+SBR_BASELINE_OUT=<folder>` with `pnpm exec playwright test -c e2e/playwright.config.ts benchBaseline --project chromium`; a
+screen at eight pictures takes more than 5 minutes there, so it is a check of last resort.
 
 ## Review pictures and compare
 
@@ -81,6 +112,7 @@ folder gets `<screen>/live-*.png`, `bench-*.png`, `result.json`, `take.json`. Wh
     pnpm exec sk-compare --game bingo --build "pnpm build" --base origin/master --run "pnpm compare e2e/acceptance/compareScreens.spec.ts" --root <folder>
     pnpm exec sk-compare --clean bingo --root <folder>
 
+A picture set over several windows takes longer than 5 minutes: it is not run on the owner's PC (no workflow yet, BACKLOG).
 Windows: `a` 1280x630@1.5, `b` 1279x663@1.5, `c` 390x844. Screens: `waiting_room`, `lobby`, `player_round`, `host_running`,
 `phone_standings`, `spectator_round`, `between_rounds`, `cut_card`, `result_player`, `result_watcher`, `result_host`. Run in a fresh
 clone, never in the checkout the owner works in; ports other than 4491 and 3903; the dev compose PostgreSQL must run.
@@ -89,7 +121,6 @@ clone, never in the checkout the owner works in; ports other than 4491 and 3903;
 
     gh workflow run sweep.yml --ref <branch>
     gh workflow run sweep.yml --ref <branch> -f checks=probe,floors,axe -f screens=<names>
-    SBR_SWEEP_SCREENS=<names> SBR_SWEEP_SIZES=<WxH,…> SBR_SWEEP_FONTS=16 SBR_SWEEP_CHECKS=probe,floors,axe pnpm sweep --reporter=dot > reports/logs/sweep.log 2>&1
 
 What it looks at: every screen of the audit (`e2e/acceptance/fitAudit.spec.ts`, an acceptance spec: it needs
 `SBR_ACCEPTANCE=1`; `pnpm sweep` sets it) with the kit's `sweep`, at the kit's default walk (1920x950, 1280x720, 1024x600,
@@ -125,3 +156,29 @@ default branch's file. After a merge: `gh run list --branch master --limit 3`, t
     pnpm exec vitest run apps/server/test/websiteRoute.integration.test.ts --reporter=dot > reports/logs/website-route.log 2>&1
 
 The rehearsal needs privileged containers and about an hour per mode; `grep -E "FAIL|STOP"` its log (`reports/logs/real-<mode>.log`).
+
+## Limits that were hit
+
+Counted for the 7 days to 2027-01-01 (this PC: the session logs of 2026-12-25 to 2027-01-01; GitHub: the failed and cancelled runs of
+2026-12-25 to 2026-12-31, job logs read). Today's state: what each is now.
+
+| What ran                                                                                                                                                                                                   | Limit                                                 | Normal time                                                                         | How often                                                                                                                                                                 | What it is now                                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sweep part 3/3 on GitHub (run 52665119322, nightly of 2026-12-30): the website-mode audit stood in "the menu look" (`e2e/acceptance/fitAudit.spec.ts`, test after "a guest in website mode")               | job limit 240 min                                     | a part takes 50 to 55 min                                                           | once                                                                                                                                                                      | Cause fixed in a4f1436 (the sweep opens the menu through `e2e/menu.ts`); the job limit is now 150 min (`sweep.yml`); a part restarts alone (`gh run rerun <id> --failed`)               |
+| Browsers, webkit-mobile (run 52665109656): `e2e/hostNav.spec.ts:130` waited the default 5 s for the arena that came after 5.3 s                                                                            | expect 5 s                                            | a view of the arena 1 to 3 s                                                        | once                                                                                                                                                                      | 20 s as at the spec's other three waits (19dad6d)                                                                                                                                       |
+| Bench proof, the final result, on this PC (this window): `fillAndStart(host, 60)` in `e2e/realGame.ts` waited 20 s for 60 bots, 58 had joined (the bots join one after the other in `engine.fillWithBots`) | expect 20 s                                           | at most 0.33 s a bot                                                                | once                                                                                                                                                                      | the wait is 1 s a bot, at least 20 s (three times the normal)                                                                                                                           |
+| `apps/server/test/authzMatrix.integration.test.ts`, "lets through exactly the callers each route allows"                                                                                                   | test 120 s                                            | 74 s alone, 112 s in another run on this PC, over 120 s in a five-file parallel run | once on 2026-12-30 (timed out in a five-file parallel run), and 112 s of 120 s when timed again on 2027-01-01                                                             | one test for each route (78 tests, a few seconds each, the default limit); a failure names its route and a re-run with `-t "<method> <path>"` repeats only that route                   |
+| The preview stand (`pnpm preview`, `e2e/previewStart.mjs`, `previewGame.mjs`): children that stayed listening on 3903 and 4491 after the stand was stopped                                                 | no limit; the stop ended only the shell of each child | n/a                                                                                 | 23 `taskkill` of left-over servers and 9 task stops in the logs of 2026-12-27 to 2027-01-01                                                                               | `stopTree` (`e2e/previewConfig.mjs`) ends each child with its tree (`taskkill /T`) on Ctrl+C and on a signal; a process killed hard cannot run it: find the pids as under "The preview" |
+| A foreground command longer than the tool's wait (`sleep 540`, `gh run watch`, a proof script)                                                                                                             | the tool's wait (2 to 10 min)                         | n/a                                                                                 | 91 commands went on in the background, 4 were ended by the limit (a 400 s script on 2026-12-27, a 90 s `rg` and a 60 s script on 2026-12-28, a 400 s probe on 2026-12-29) | a run over 5 minutes is a GitHub workflow now (see the top); waiting is `gh run watch <id> --exit-status` in the background, read at once when it ends                                  |
+| Unit tests on this PC with many files at once (`vitest run apps/web/src/host`): `Failed to start forks worker` / `Timeout waiting for worker to respond`                                                   | worker start 60 s                                     | 25 to 34 s a file to start (jsdom is 60 % of it)                                    | once on 2027-01-01 (9 files failed to start; `--maxWorkers=2` left 1)                                                                                                     | run the touched files with `--maxWorkers=2`; `isolate: false` would shorten the start but shares module state between tests, so it is a question for the owner (BACKLOG)                |
+| CI on a branch, cancelled by the next push (`concurrency`): 14 runs on 2026-12-29 and 2026-12-30 (13 on `chore/kit-0.69.0`, 1 on `renovate/seasonal-kit`)                                                  | n/a                                                   | about 27 to 30 min for a full run (e2e longest)                                     | 14 restarts in 7 days                                                                                                                                                     | stays: a push replaces the run by design; a run that is cancelled is not a fault. A docs-only push runs only the short `docs` job                                                       |
+| CI and Browsers jobs without a limit of their own (GitHub's 6 h)                                                                                                                                           | 6 h                                                   | 1 to 25 min                                                                         | none hit                                                                                                                                                                  | each job has a limit of 2 to 3 times its normal time (`ci.yml`, `browsers.yml`)                                                                                                         |
+
+Not limits, counted so they are not taken for them: the Sweep's `fitAudit.spec.ts` "the sweep found nothing" (4 runs: findings,
+not a wait), `maintenance.spec.ts:90` (2 CI runs: a strict-mode selector, `getByText` found two elements), the `ws` advisory
+(1 run, fixed by #158), 4 `verify` runs on renovate branches that ended in under a minute.
+
+Still hitting a limit, and why: the bench proof's arena and spectator pictures at 1279x663@1.5 differ from the live ones in the
+brand emblem's box (the kit's capture resamples it, BACKLOG); the recap carousel never rests (`game/Interlude.tsx:219-231`: its
+cards turn by a timer and go round while the host holds the pause), so the bench proof of "between two rounds" is marked
+`test.fixme` until the owner decides (BACKLOG "The recap carousel"). Neither is a wait that a limit would help.

@@ -106,6 +106,23 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   74a53ef (Dependabot alert #1 closed). The branches `fix/security-1231` and `chore/kit-0.69.0` are deleted on origin. The
   "Fixed on `chore/kit-0.69.0`" paragraphs below name the branch each change was made on; all of them are in master.
 
+### The screen bench (night of 2027-01-01)
+
+- Proof on GitHub (the `bench` jobs of `browsers.yml`, `e2e/benchProof.spec.ts`, `e2e/benchProve.ts`). Screens: waiting room, cancelled page, arena,
+  spectator, between two rounds, final result (one `MatchBody` with six names, `apps/web/src/bench/mounts.tsx`). Run on this PC
+  on 2027-01-01 (bench-night-0101): waiting room and cancelled page byte-equal in both windows; arena and spectator equal at
+  412x915@2.625 and 1555 px apart at 1279x663@1.5 (the emblem, kit finding above); between two rounds 212,551 px apart at
+  1279x663@1.5 (the recap's cards turn by a timer, below) and equal at 412x915@2.625.
+- The recap carousel never rests: `game/Interlude.tsx:219-231` (`useCardSequence`) advances the card after `plan.cardMs` and goes
+  round while the host holds the pause, also under reduced motion, so a screen taken twice shows two cards and a recording
+  cannot hold it. Proposal for the owner: no automatic advance under reduced motion (WCAG 2.2.2), or the card index in the
+  recording with the timer stopped while the bench draws. The proof of this screen is `test.fixme` until then.
+- Host console (four screens, `HostConsoleBody`): recordings from GitHub bench run 53072826775; byte-equal in both windows.
+- Vitest start limit on this PC: 25 to 34 s a file to start, 1 of 9 files failed to start under load on 2027-01-01. Question for the
+  owner: `isolate: false` in the web project (shorter start, module state shared between tests).
+- Pages other than the match's (lobby, start, account, admin, leaderboard, profile) read their data inside the
+  screen (`useMatchList`, `useAdminLoad`, `api` calls): a recording of them needs the data split from the view first.
+
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
 
 The owner accepted the look of the base blocks on 2026-12-31 (red error lines with "Try again", the question in the test-round
@@ -123,7 +140,10 @@ rounds' "Delete", "Yes, delete" and "Keep" are unchanged).
   `data-testid`; `capture` resamples the brand emblem differently by take order (live first: 1555 px differ, wide window only). The tag's
   K332 (images decoded before the picture) does not close it: on kit 527299a the arena's bench proof (`e2e/benchProof.spec.ts`, bench
   taken first) fails at 1279x663@1.5 with the same 1555 px in the emblem's box (max channel difference 33), twice in two runs; the
-  other window and the final result at both windows are byte-identical. The spec stays as it is (it is run by hand with `SBR_BENCH=1`, not in CI);
+  other window and the final result at both windows are byte-identical. Measured on 2027-01-01 (case a): the emblem's box
+  (32, 14.86, 46.59 x 41.48 css px), natural size (420 x 374), drawn size (69.89 x 62.23 device px), scale and frame box are equal in
+  both arenas, no transform anywhere; only the resampled pixels differ, so it is the kit's capture (`testing/captureStill.js:28-39`
+  waits for `decode()`, not for the raster at device scale). Nothing in Bingo's mount differs. The spec stays as it is (it is run by hand with `SBR_BENCH=1`, not in CI);
   pictures in `sbr-review\kit-0.69.0-blocks\bench-tag` and `bench-tag-2`.
 - Kit finding 2 (a game's wording in `LoadState` and `useAction`; planned for kit v0.70.0): until then the kit's "Loading…" stands
   where Bingo said "Loading the Overview…", "Loading the match…", "Checking the match…", "Loading the board…" and "Loading the
