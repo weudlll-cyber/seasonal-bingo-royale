@@ -44,6 +44,6 @@
     "esbuild": "0.28.2",
     "socket.io-client": "4.8.4",
     "testcontainers": "12.2.4",
-    "tsx": "4.23.16"
+    "tsx": "4.23.18"
   }
 }
