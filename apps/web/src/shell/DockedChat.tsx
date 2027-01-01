@@ -13,7 +13,7 @@
  *                 and what was typed. The dock's call slot holds the website's view of the one
  *                 shared call, shown only while it is live (kit K77, ./sharedCall). Standalone:
  *                 no dock, no frame, no request. While docked, the page's root is the kit's
- *                 `sk-docked-page`: the kit sizes the page. The game area is a tab stop only
+ *                 `sk-docked-page` (`markPage`, K325): the kit sizes the page. The game area is a tab stop only
  *                 while it scrolls (the kit, since v0.58.0, K159), so over a live screen
  *                 (`.fit-window`, which never scrolls) no click puts a focus ring around the whole
  *                 play area (owner finding of 2026-12-07).
@@ -24,7 +24,7 @@
  * Spec:           docs/spec/07-integration-architecture.md §6; Seasonal Entertainment docs/EMBED.md
  */
 import { DockedScreen, WebsiteChatFrame } from '@seasonal/kit/react';
-import { useLayoutEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
 
 import type { Route } from './router.js';
 import { useSession } from './session.js';
@@ -44,17 +44,6 @@ export function useChatPlace(route: Route): ChatPlace | null {
   return chat !== null && CHAT_ROUTES.has(route.name) ? chat : null;
 }
 
-// The kit sizes the page around the docked screen (kit v0.65.0): its root says so while it is up.
-function useDockedPage(): void {
-  useLayoutEffect(() => {
-    const root = document.getElementById('root');
-    root?.classList.add('sk-docked-page');
-    return () => {
-      root?.classList.remove('sk-docked-page');
-    };
-  }, []);
-}
-
 export function DockedChat({
   place,
   children,
@@ -64,7 +53,6 @@ export function DockedChat({
 }): ReactElement {
   // The live shared call, as the dock's slot reports it; the results link back to it.
   const [call, setCall] = useState<number | null>(null);
-  useDockedPage();
   return (
     <SharedCallContext.Provider value={call}>
       <DockedScreen
@@ -72,6 +60,7 @@ export function DockedChat({
         bar="line"
         callId={null}
         onSharedCall={setCall}
+        markPage
       >
         {children}
       </DockedScreen>
