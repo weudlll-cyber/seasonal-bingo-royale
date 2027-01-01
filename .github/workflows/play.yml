@@ -1,14 +1,18 @@
 # @file   .github/workflows/play.yml
 # @module ci
-# @brief  The nightly played match: the kit's play.yml with Bingo's `pnpm play` (kit K171, K172).
+# @brief  The nightly played match: the kit's play.yml with Bingo's `pnpm play`, in both modes (kit K171, K172).
 #
-# Responsibility: once a night on master (and by hand), the demo match in the nightly windows, in
-#                 four parts, each with its own match; the picture pages are artifacts kept one day.
-#                 Report only: no pull request calls it and no check requires it. The test server
-#                 starts the dev compose services itself (e2e/testServer.ts), so there is no
-#                 `start` command; their images come from the mirror the workflow names.
-# Bingo's own:    the cron minute (after the sweep's 02:41, apart from the other games).
-# Depends on:     weudlll-cyber/seasonal-kit play.yml, e2e/play.config.ts, package.json (play)
+# Responsibility: once a night on master (and by hand), the demo match in the nightly windows, once for each
+#                 mode of the game (`standalone`, and `website`: the game inside the website's stand-in,
+#                 `SBR_PLAY_MODE`, e2e/playMode.ts), each in four parts with its own match; the picture pages are
+#                 artifacts kept one day. One call of the kit's workflow for each mode (a matrix of the calling
+#                 job): its jobs are `play (standalone) / played match (part i/4)` and `play (website) / played
+#                 match (part i/4)`. Report only: no pull request calls it and no check requires it. The test
+#                 server (standalone) and the website stack (website) start the dev compose services themselves
+#                 (e2e/devStack.ts), so there is no `start` command; their images come from the mirror the
+#                 workflow names.
+# Bingo's own:    the cron minute (after the sweep's 02:41, apart from the other games); the mode.
+# Depends on:     weudlll-cyber/seasonal-kit play.yml, e2e/play.config.ts, e2e/playMode.ts, package.json (play)
 # Spec:           docs/concepts/played-match.md
 name: Played match
 
@@ -23,7 +27,15 @@ permissions:
 
 jobs:
   play:
+    name: play (${{ matrix.mode }})
+    strategy:
+      # A mode that finds something does not stop the other.
+      fail-fast: false
+      matrix:
+        mode: [standalone, website]
     uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@527299aec0d5478b49829977a4a3214e8d7ad678 # v0.69.0 (docs/ADOPT-v0.69.0.md)
     # Docker Hub's pull limit refuses GitHub's shared runners (ops/compose.dev.yml reads this).
     with:
-      env: SBR_REGISTRY=mirror.gcr.io/
+      env: |
+        SBR_REGISTRY=mirror.gcr.io/
+        SBR_PLAY_MODE=${{ matrix.mode }}

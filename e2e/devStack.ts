@@ -7,11 +7,14 @@
  *                 manifest's `port` (./ownPorts): apart from `pnpm dev`'s 3900 and 5390, so a run never meets the developer's
  *                 own server), their database's name and data folder, and the URL of a database
  *                 on the PostgreSQL they use, built from the dev env file so no credentials are
- *                 repeated. CI sets SBR_E2E_DATABASE_URL to its PostgreSQL service instead.
- * Depends on:     ./ownPorts.mjs, ops/.env.dev.example
- * Used by:        ./playwright.config.ts, ./testServer, ./testDatabase, ./screens and the specs
+ *                 repeated. CI sets SBR_E2E_DATABASE_URL to its PostgreSQL service instead. `startServices`
+ *                 starts the dev compose services where there is no such service (the test server and the
+ *                 played match's website mode, ./playMode, both need the database).
+ * Depends on:     node:child_process, ./ownPorts.mjs, ops/.env.dev.example
+ * Used by:        ./playwright.config.ts, ./testServer, ./playMode, ./testDatabase, ./screens and the specs
  * Spec:           docs/spec/08-devops-architecture.md §1.1, §8
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -20,8 +23,8 @@ import { fileURLToPath } from 'node:url';
 import { CLIENT_PORT } from './ownPorts.mjs';
 
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
-export const ENV_FILE = 'ops/.env.dev.example';
-export const COMPOSE_FILE = 'ops/compose.dev.yml';
+const ENV_FILE = 'ops/.env.dev.example';
+const COMPOSE_FILE = 'ops/compose.dev.yml';
 // The played match names Bingo's own game port (./playPorts).
 export const SERVER_URL = `http://127.0.0.1:${process.env['SBR_E2E_GAME_PORT'] ?? '3901'}`;
 export const CLIENT_URL = `http://127.0.0.1:${String(CLIENT_PORT)}`;
@@ -63,13 +66,22 @@ export function mailpit(): { smtpHost: string; smtpPort: string; apiUrl: string 
 }
 
 // The tests' PostgreSQL: CI's service (SBR_E2E_DATABASE_URL), else the dev stack's.
-export const externalDatabase = (): string | undefined => process.env['SBR_E2E_DATABASE_URL'];
+const externalDatabase = (): string | undefined => process.env['SBR_E2E_DATABASE_URL'];
 
 // The URL of the database `name` on it.
 export function databaseUrl(name: string): string {
   const url = new URL(externalDatabase() ?? devStackUrl());
   url.pathname = `/${name}`;
   return url.toString();
+}
+
+// Locally: the dev compose services (PostgreSQL, Mailpit) that are not running. A running one is never recreated, so
+// a changed compose file cannot cut a running dev server off its database. CI has its own services.
+export function startServices(): void {
+  if (externalDatabase() !== undefined) return;
+  const compose = ['compose', '--env-file', ENV_FILE, '-f', COMPOSE_FILE];
+  const up = ['up', '-d', '--wait', '--no-recreate', 'postgres', 'mailpit'];
+  execFileSync('docker', [...compose, ...up], { cwd: REPO_ROOT, stdio: 'inherit' });
 }
 
 function devStackUrl(): string {

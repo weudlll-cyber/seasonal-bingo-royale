@@ -13,8 +13,11 @@
  *                 the folder of the kit's entry in package.json. The kit reads that entry (game, port of
  *                 the client under test, folder) and checks the build badge itself.
  *                 The kit compares with the branch's last run and fails on a NEW finding only.
+ *                 Two modes (`SBR_PLAY_MODE`, ./playMode): standalone, and inside the website, where the same
+ *                 four roles are members of the website's stand-in and the demo match is asked of the
+ *                 development route; the script is the same.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./acceptance/arenaMotion,
- *                 ./acceptance/kitSweepParts, ./devStack, ./playScreens, ./realGame
+ *                 ./acceptance/kitSweepParts, ./playMode, ./playScreens
  * Used by:        ./play.config.ts
  * Spec:           docs/concepts/played-match.md
  */
@@ -23,30 +26,27 @@ import { playMatch, type PlayRole, type PlayScript } from '@seasonal/kit/testing
 
 import { ARENA_MOTION } from './acceptance/arenaMotion.js';
 import { TEXT_SIZES } from './acceptance/kitSweepParts.js';
-import { CLIENT_URL } from './devStack.js';
+import { startPlayMode, type PlayMode, type PlayWho } from './playMode.js';
 import { SCREENS } from './playScreens.js';
-import { signIn, type Who } from './realGame.js';
 
 // Every page of every window by its role: the kit hands `start` only the first window's.
 const pages = new Map<string, Page[]>();
 let code = '';
 
-const role = (name: string, who: Who): PlayRole => ({
+const role = (mode: PlayMode, name: string, who: PlayWho): PlayRole => ({
   name,
   async open(page) {
-    await signIn(page, who);
+    await mode.signIn(page, who);
     pages.set(name, [...(pages.get(name) ?? []), page]);
   },
 });
 
-// The demo button, then everyone to the match: the host to its console.
-async function startDemo(host: Page): Promise<void> {
-  await host.goto('/#/quicktest');
-  await host.getByTestId('choose-demo').click();
-  await host.waitForURL(/#\/match\//);
-  code = host.url().split('/').at(-1) ?? '';
+// The demo match (the mode starts it), then everyone to the match: the host to its console. The addresses are
+// relative to the mode's base (standalone: the client's root, website: the game's path under the site).
+async function startDemo(mode: PlayMode, host: Page): Promise<void> {
+  code = await mode.startDemo(host);
   const opened = [...pages].flatMap(([name, list]) =>
-    list.map((page) => page.goto(`/#/${name === 'host' ? 'host' : 'match'}/${code}`)),
+    list.map((page) => page.goto(`#/${name === 'host' ? 'host' : 'match'}/${code}`)),
   );
   await Promise.all(opened);
 }
@@ -54,7 +54,7 @@ async function startDemo(host: Page): Promise<void> {
 // The phase as the spectator's screen and the match's summary tell it.
 async function phaseOn(spectator: Page): Promise<string> {
   if (code === '') return 'lobby';
-  const summary = await spectator.request.get(`/api/v1/matches/${code}`);
+  const summary = await spectator.request.get(`api/v1/matches/${code}`);
   const { status } = (await summary.json()) as { status: string };
   if (status === 'finished') return 'result';
   if (await spectator.getByTestId('interlude').first().isVisible()) return 'pause';
@@ -64,19 +64,19 @@ async function phaseOn(spectator: Page): Promise<string> {
   return /stage \d+ \((\w+)\)/.exec(progress.join(' '))?.[1] ?? 'lobby';
 }
 
-const script: PlayScript = {
+const scriptOf = (mode: PlayMode): PlayScript => ({
   game: 'bingo',
   roles: [
-    role('host', 'host'),
-    role('player', 'player-1'),
-    role('out', 'host'),
-    role('spectator', 'player-3'),
+    role(mode, 'host', 'host'),
+    role(mode, 'player', 'player-1'),
+    role(mode, 'out', 'host'),
+    role(mode, 'spectator', 'player-3'),
   ],
   phases: ['lobby', 'qualification', 'pause', 'elimination', 'final', 'result'],
   start: async (first) => {
     const host = first['host'];
     if (host === undefined) throw new Error('the script has no host page');
-    await startDemo(host);
+    await startDemo(mode, host);
   },
   phase: async (first) => {
     const spectator = first['spectator'];
@@ -84,18 +84,26 @@ const script: PlayScript = {
   },
   // What Bingo's sweep declares too: its own text sizes and its intended motion.
   declared: { intendedTextSizes: TEXT_SIZES, intendedMotion: ARENA_MOTION },
-};
+});
 
 test('the demo match, played and watched', async ({ browser }) => {
-  const { folder, findings } = await playMatch(browser, script, {
-    context: { baseURL: CLIENT_URL },
-    // The arena and the final result are recorded for the screen bench (./playScreens).
-    screens: SCREENS,
-    // The demo match's length is chance's and the machine's: past the kit's 900 s it ran on and the
-    // result was never looked at (played match of 2026-12-13).
-    timing: { maxMs: 1_500_000 },
-  });
-  console.log(`played match: ${String(findings.length)} findings, pictures in ${folder}`);
-  // A match that never started is a failure of the script, whatever it found.
-  expect(code).not.toBe('');
+  // The mode of the run (`SBR_PLAY_MODE`, ./playMode): standalone, or inside the website.
+  const mode = await startPlayMode();
+  try {
+    const { folder, findings } = await playMatch(browser, scriptOf(mode), {
+      context: { baseURL: mode.baseURL },
+      // The arena and the final result are recorded for the screen bench (./playScreens).
+      screens: SCREENS,
+      // The demo match's length is chance's and the machine's: past the kit's 900 s it ran on and the
+      // result was never looked at (played match of 2026-12-13).
+      timing: { maxMs: 1_500_000 },
+    });
+    console.log(
+      `played match (${mode.name}): ${String(findings.length)} findings, pictures in ${folder}`,
+    );
+    // A match that never started is a failure of the script, whatever it found.
+    expect(code).not.toBe('');
+  } finally {
+    await mode.close();
+  }
 });

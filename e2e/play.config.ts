@@ -7,8 +7,10 @@
  *                 the browser tests (an empty database of its own, thrown away afterwards). The
  *                 kit's `playMatch` opens its own contexts, windows and roles, so there is one
  *                 worker and no project matrix. Run by hand or by .github/workflows/play.yml
- *                 (nightly); never part of a push or a pull request.
- * Depends on:     @playwright/test, ./devStack, ./testServers, ./globalTeardown
+ *                 (nightly, once for each mode: `SBR_PLAY_MODE`, ./playMode); never part of a push or a
+ *                 pull request. Standalone starts the two servers; website starts none here, its stack
+ *                 starts in the spec.
+ * Depends on:     @playwright/test, ./devStack, ./playMode, ./testServers, ./globalTeardown
  * Used by:        package.json (play)
  * Spec:           docs/concepts/played-match.md
  */
@@ -17,6 +19,7 @@ import './playPorts.js';
 import { defineConfig } from '@playwright/test';
 
 import { CLIENT_URL } from './devStack.js';
+import { PLAY_MODE } from './playMode.js';
 import { TEST_SERVERS } from './testServers.js';
 
 export default defineConfig({
@@ -32,5 +35,6 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: { baseURL: CLIENT_URL },
-  webServer: TEST_SERVERS,
+  // Website mode starts its own stack (./playMode), on the player client's port: no test server, no client.
+  webServer: PLAY_MODE === 'website' ? [] : TEST_SERVERS,
 });

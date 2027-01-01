@@ -71,7 +71,8 @@ database: `docker exec sbr-dev-postgres-1 dropdb -U sbr --force sbr_preview`. A 
 
     gh workflow run play.yml --ref <branch>
 
-The played match runs on GitHub (10 to 20 minutes). Its pictures, `index.html`, `summary.md` and `compare.md` (NEW / GONE /
+The played match runs on GitHub (10 to 20 minutes) in both modes from one dispatch: the jobs `play (standalone) / played match
+(part i/4)` and `play (website) / played match (part i/4)` (`SBR_PLAY_MODE`, docs/concepts/played-match.md "The two modes"). Its pictures, `index.html`, `summary.md` and `compare.md` (NEW / GONE /
 STAYED) are the run's artifact; a NEW finding fails the run. What it proves: docs/concepts/played-match.md. The owner's view
 (`pnpm e2e:preview -g "owner view: <scenario>$"`, scenarios `royale`, `royale-watched`, `royale-timed`, `classic-timed`,
 `classic`; a royale about 16 minutes) runs on GitHub: "Heavy specs" below.

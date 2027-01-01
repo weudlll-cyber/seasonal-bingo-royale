@@ -15,31 +15,22 @@
  * Used by:        ./playwright.config.ts, ../package.json (`test-server`, for ../load)
  * Spec:           docs/spec/08-devops-architecture.md §1.1; docs/spec/12-testing-strategy.md §4, §5
  */
-import { execFileSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import {
   CLIENT_URL,
-  COMPOSE_FILE,
-  ENV_FILE,
   REPO_ROOT,
   SERVER_URL,
   TEST_DATABASE,
   TEST_DATA_DIR,
-  externalDatabase,
   mailpit,
+  startServices,
 } from './devStack.js';
 import { dropDatabase, freshDatabase } from './testDatabase.js';
 
-function startServices(): void {
-  const compose = ['compose', '--env-file', ENV_FILE, '-f', COMPOSE_FILE];
-  const up = ['up', '-d', '--wait', '--no-recreate', 'postgres', 'mailpit'];
-  execFileSync('docker', [...compose, ...up], { cwd: REPO_ROOT, stdio: 'inherit' });
-}
-
-if (externalDatabase() === undefined) startServices();
+startServices();
 rmSync(TEST_DATA_DIR, { recursive: true, force: true });
 Object.assign(process.env, {
   DATABASE_URL: freshDatabase(TEST_DATABASE),
