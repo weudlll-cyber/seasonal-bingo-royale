@@ -114,13 +114,15 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   412x915@2.625 and 1555 px apart at 1279x663@1.5 (the emblem, kit finding above); between two rounds was 212,551 px apart at
   1279x663@1.5 while the recap's cards turned by a timer (`game/Interlude.tsx`, `useCardSequence`): the recording now carries the
   card on show (`state.recapCard`, `bench/shown.ts`) and the bench rests on it with no timer (`bench/restingCard.ts`); the live
-  page's timer is as it was, under reduced motion too (the owner's question about WCAG 2.2.2 is not asked by this change).
+  page's timer is as it was, under reduced motion too. Owner decision of 2027-01-01: the recap carousel pauses under reduced
+  motion (paging by a button then); built with the next task that touches the interlude (step A), proven by the bench.
 - Host console (four screens, `HostConsoleBody`): recordings from GitHub bench run 53072826775; byte-equal in both windows.
-- Vitest start limit on this PC: 25 to 34 s a file to start, 1 of 9 files failed to start under load on 2027-01-01. Question for the
-  owner: `isolate: false` in the web project (shorter start, module state shared between tests).
+- Vitest start limit on this PC: 25 to 34 s a file to start, 1 of 9 files failed to start under load on 2027-01-01. Decision of
+  2027-01-01 (planner): isolate stays on in the web project.
 - Pages other than the match's and the host's console: the lobby and the start page are split (a loading half and a
   drawing half, `LobbyBody`, `StartMatchBody`, with a recording and a proof each, 2027-01-01). Account, admin, leaderboard
   and profile still read their data inside the screen (`useAdminLoad`, `api` calls): a recording of them needs the same split.
+  Next, by the owner's decision of 2027-01-01: the leaderboard and the profile (the proof seeds league rows), then account and admin.
 - Bench runs of 2027-01-01 (head 248dc8a, runs 53134517683 and 53135615786): lobby, start page, waiting room, cancelled page,
   between two rounds (each recap card now has its longest time in the proof, `e2e/benchProof.spec.ts`) and final result are
   byte-equal in both windows; arena and spectator are again 1555 px apart at 1279x663@1.5 only, all in the emblem's box
@@ -128,8 +130,8 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
 - The owner view on GitHub (`what=heavy`, run 53136494116, head 248dc8a) reports findings on the final-result screen in every
   scenario (15 classic, 21 classic-timed, 114 royale-timed, 116 royale-watched, 186 royale): the docked main scrolls at 1024x600,
   1366x768 and 1280x630 with the 150 px bar ("Whole match log", "Verify this match" and the back link clipped). Not caused by
-  the day's changes; first time this spec ran on GitHub, so whether the owner's PC reports the same is not known. Question for the
-  owner (proposal in the report): fix the result page's fit, or drop the windows that are not the owner's.
+  the day's changes. Owner decision of 2027-01-01: the final-result page at the owner's windows (1280x630@1.5 and the like) is
+  fixed with step A, when the result page moves to the kit blocks (`docs/STEP-A-INVENTORY.md`).
 
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
 
