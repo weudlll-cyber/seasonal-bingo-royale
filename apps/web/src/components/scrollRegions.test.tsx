@@ -117,8 +117,11 @@ describe('the prizes, a region that scrolls on its own', () => {
     render(<PrizeList result={result} view={playbackAt(result, 11)} />);
     const list = screen.getByRole('list', { name: 'Prizes' });
     expect(list).toBe(screen.getByTestId('prize-list'));
-    expect(list.getAttribute('tabindex')).toBe('0');
-    expect(list.hasAttribute('data-sk-scroll-stop')).toBe(true);
-    expect(list.classList.contains('sk-scroll-box')).toBe(true);
+    // The list keeps its items; the kit's panel body around it is the scroll box and the tab stop.
+    const body = list.closest('.sk-panel-body');
+    expect(body?.getAttribute('tabindex')).toBe('0');
+    expect(body?.getAttribute('aria-label')).toBe('Prizes');
+    expect(body?.hasAttribute('data-sk-scroll-stop')).toBe(true);
+    expect(body?.classList.contains('sk-scroll-box')).toBe(true);
   });
 });

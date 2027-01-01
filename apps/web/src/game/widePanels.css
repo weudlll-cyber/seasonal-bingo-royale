@@ -160,13 +160,8 @@
   margin: 0;
 }
 
-.interlude--compact {
+.interlude--compact > .sk-panel-body {
   gap: var(--w-gap);
-}
-
-.interlude--compact .interlude-head {
-  flex-wrap: nowrap;
-  align-items: center;
 }
 
 .interlude--compact h3 {

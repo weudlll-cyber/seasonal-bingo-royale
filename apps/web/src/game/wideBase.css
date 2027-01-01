@@ -236,6 +236,13 @@
   container-type: normal;
 }
 
+/* The same for the kit's `Ranking` (`.sk-ranking` is a size container, css/ranking.css): it adds nothing to
+   its column's least width, and the wide screens' columns are as wide as their widest row (./wideColumns.css:
+   a row never wraps there, the narrow form of the kit's rows does not apply). */
+.wide .sk-ranking {
+  container-type: normal;
+}
+
 .wide-col > .sk-result .rank-note {
   /* It gives way in its one-line row, or it cannot wrap and the list cuts it (result at
      1279x663, 2026-12-15). */

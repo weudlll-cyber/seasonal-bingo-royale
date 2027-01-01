@@ -13,11 +13,13 @@
  *                 A screen reader hears it whole ("still open, +50 % for the first", "first:
  *                 <name> (+50 %)"). Who completed what comes from the server's patternScored
  *                 events (the fold, ../playbackScoring); nothing is evaluated here. The panel
- *                 never scrolls, so it is a named region and no tab stop.
- * Depends on:     react, ../game/labels, ../playback, ../types, ./matchSide.css
+ *                 never scrolls, so it is a named region and no tab stop (the kit's `Panel` with
+ *                 `scroll={false}`).
+ * Depends on:     react, @seasonal/kit/react (Panel), ../game/labels, ../playback, ../types, ./matchSide.css
  * Used by:        ../game/MatchBody, ../game/WideArena
  * Spec:           docs/spec/01-game-design.md §8.1, §13
  */
+import { Panel } from '@seasonal/kit/react';
 import { Fragment, type ReactElement } from 'react';
 
 import { prizeName } from '../game/labels.js';
@@ -37,18 +39,21 @@ export function PatternsPanel({
   // Patterns one number away on the player's own card (the server says which; none after the round).
   const toGo = new Set(view.roundOver ? [] : (result.ownOneToGo ?? []).map((o) => o.prize));
   return (
-    <section
-      className="sk-panel sk-panel--bare side-panel"
+    // Never scrolls: a named region and no tab stop (owner decision of 2026-12-07).
+    <Panel
+      title="Patterns this round"
+      level={3}
+      look="plain"
+      scroll={false}
+      className="side-panel"
       data-testid="patterns-panel"
-      aria-label="Patterns this round"
     >
-      <h3 className="sk-caption">Patterns this round</h3>
       <ul className="pattern-rows">
         {keys.map((key) => (
           <PatternRow key={key} prize={key} result={result} view={view} toGo={toGo.has(key)} />
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }
 

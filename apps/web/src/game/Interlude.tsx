@@ -16,9 +16,11 @@
  *                 once, with no entrance motion: a fade from nothing left the box empty under
  *                 its title for its first moments (played match of 2026-12-14). Fun only: it
  *                 shows what the server sent and changes nothing.
+ *                 Under reduced motion the cards do not turn by themselves; Previous and Next page
+ *                 them. The recap is the kit's `Panel`, named "Round recap" (its heading is the card's title).
  *                 The card on show is offered to the played match's recorder and, in the screen bench, given by the
  *                 recording with no timer; the live page's cards turn as they always did.
- * Depends on:     react, @sbr/contracts (types), ../bench/restingCard, ../bench/shown, ../playback (types),
+ * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (Panel), ../useReducedMotion, ../bench/restingCard, ../bench/shown, ../playback (types),
  *                 ../shell/session (useScreens, the card time), ./interludePlan, ./InterludeCards, ./labels,
  *                 ./liveTypes (RoundPause),
  *                 ./interlude.css
@@ -26,6 +28,7 @@
  * Spec:           docs/spec/01-game-design.md §7 (D14, D20), §13
  */
 import type { RoundRecap } from '@sbr/contracts';
+import { Panel } from '@seasonal/kit/react';
 import { useContext, useEffect, useMemo, useState, type ReactElement } from 'react';
 
 import { RestingCard } from '../bench/restingCard.js';
@@ -36,6 +39,7 @@ import type { RoundPause } from './liveTypes.js';
 import { RecapCardBody } from './InterludeCards.js';
 import { cutOutLine, nextRoundLine, RECAP_TITLE, recapStep, type RecapCard } from './labels.js';
 import './interlude.css';
+import { useReducedMotion } from '../useReducedMotion.js';
 import { useClockOffset, useScreens, useServerCountdown } from '../shell/session.js';
 
 // The recap of the round just played while the screen is in the pause after it (D20): a
@@ -88,20 +92,25 @@ export function Interlude(props: InterludeProps): ReactElement {
     return <CompactRecap recap={recap} me={me} plan={plan} index={index} steps={steps} />;
   }
   return (
-    <section
-      className="sk-panel sk-panel--bare interlude"
+    // Named "Round recap" whatever the card (the heading is the card's title, which changes).
+    <Panel
+      title={RECAP_TITLE[card]}
+      level={3}
+      titleLook="plain"
+      look="plain"
+      scroll={false}
+      className="interlude"
       data-testid="interlude"
       aria-label="Round recap"
       aria-live="polite"
-    >
-      <header className="interlude-head">
-        <h3>{RECAP_TITLE[card]}</h3>
-        {several ? (
+      aside={
+        several ? (
           <span className="sbr-muted" data-testid="interlude-step">
             {recapStep(index, plan.cards.length)}
           </span>
-        ) : null}
-      </header>
+        ) : undefined
+      }
+    >
       <div key={card} className="interlude-card" data-testid={`interlude-card-${card}`}>
         <RecapCardBody card={card} recap={recap} me={me} />
       </div>
@@ -109,7 +118,7 @@ export function Interlude(props: InterludeProps): ReactElement {
         {steps}
         {pause.kind === 'wait' ? <NextRound at={nextRoundAt} /> : null}
       </nav>
-    </section>
+    </Panel>
   );
 }
 
@@ -127,18 +136,20 @@ interface CompactProps {
 function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactElement {
   const card = plan.cards[index] ?? 'facts';
   return (
-    <section
-      className="sk-panel sk-panel--bare interlude interlude--compact"
+    // The head is the title alone, one line whatever the card (the longest title next to the
+    // buttons wrapped in the narrow column); the cut's count stands in the card itself, so the
+    // box is as high as the current card, lead included (owner decision of 2026-12-10:
+    // nothing is cut, nothing scrolls; owner answer of 2026-12-15: no fixed height).
+    <Panel
+      title={RECAP_TITLE[card]}
+      level={3}
+      titleLook="plain"
+      look="plain"
+      scroll={false}
+      className="interlude interlude--compact"
       data-testid="interlude"
       aria-label="Round recap"
     >
-      {/* The head is the title alone, one line whatever the card (the longest title next to the
-          buttons wrapped in the narrow column); the cut's count stands in the card itself, so the
-          box is as high as the current card, lead included (owner decision of 2026-12-10:
-          nothing is cut, nothing scrolls; owner answer of 2026-12-15: no fixed height). */}
-      <header className="interlude-head">
-        <h3>{RECAP_TITLE[card]}</h3>
-      </header>
       <div className="interlude-cards" aria-live="polite">
         {plan.cards.map((each, i) => {
           const lead = recapLead(each, recap);
@@ -173,7 +184,7 @@ function CompactRecap({ recap, me, plan, index, steps }: CompactProps): ReactEle
           </nav>
         </div>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -220,23 +231,25 @@ function StepButtons({
 
 // The card on screen; it advances by itself after the plan's card time (stopping at the
 // last card, or going round when the host starts the next round). A step by hand starts
-// the card's time again.
+// the card's time again. Under reduced motion the cards do not turn by themselves: the buttons
+// page them (owner decision of 2027-01-01).
 // The screen bench draws a recording at rest: the card it names, no timer (../bench/restingCard).
 function useCardSequence(plan: InterludePlan): [number, (by: number) => void] {
   const resting = useContext(RestingCard);
+  const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   const count = plan.cards.length;
   const move = (i: number, by: number): number =>
     plan.loop ? (i + by + count) % count : Math.min(count - 1, Math.max(0, i + by));
   useEffect(() => {
-    if (resting !== null || (!plan.loop && index >= count - 1)) return undefined;
+    if (resting !== null || reduced || (!plan.loop && index >= count - 1)) return undefined;
     const timer = window.setTimeout(() => {
       setIndex((i) => (plan.loop ? (i + 1) % count : i + 1));
     }, plan.cardMs);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [index, plan, count, resting]);
+  }, [index, plan, count, resting, reduced]);
   return [
     resting ?? index,
     (by) => {

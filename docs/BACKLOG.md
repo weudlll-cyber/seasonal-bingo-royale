@@ -114,8 +114,8 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   412x915@2.625 and 1555 px apart at 1279x663@1.5 (the emblem, kit finding above); between two rounds was 212,551 px apart at
   1279x663@1.5 while the recap's cards turned by a timer (`game/Interlude.tsx`, `useCardSequence`): the recording now carries the
   card on show (`state.recapCard`, `bench/shown.ts`) and the bench rests on it with no timer (`bench/restingCard.ts`); the live
-  page's timer is as it was, under reduced motion too. Owner decision of 2027-01-01: the recap carousel pauses under reduced
-  motion (paging by a button then); built with the next task that touches the interlude (step A), proven by the bench.
+  page's timer is as it was. Owner decision of 2027-01-01, built in step A (2027-01-02): under reduced motion the recap carousel
+  does not turn by itself; Previous and Next page it (`useCardSequence`, test `game/interlude.test.tsx`).
 - Host console (four screens, `HostConsoleBody`): recordings from GitHub bench run 53072826775; byte-equal in both windows.
 - Vitest start limit on this PC: 25 to 34 s a file to start, 1 of 9 files failed to start under load on 2027-01-01. Decision of
   2027-01-01 (planner): isolate stays on in the web project.

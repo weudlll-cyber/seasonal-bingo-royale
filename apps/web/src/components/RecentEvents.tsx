@@ -11,11 +11,12 @@
  *                 lines under a separator naming it once there is more than one round) in a
  *                 closed disclosure that scrolls inside itself when opened, so it never pushes
  *                 the page. Hidden while there is no line yet (01 §13).
- * Depends on:     react, ../playback, ../shell/session (useScreens), ../useReducedMotion,
+ * Depends on:     react, @seasonal/kit/react (Panel), ../playback, ../shell/session (useScreens), ../useReducedMotion,
  *                 ./matchSide.css
  * Used by:        ../game/MatchBody, ./Playback; LogRounds also by ./MatchLogLink
  * Spec:           docs/spec/01-game-design.md §13
  */
+import { Panel } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import type { Banner } from '../playback.js';
@@ -36,7 +37,8 @@ export function RecentEvents({
   if (latest === undefined) return null;
   const mixed = top.some((b) => b.round !== latest);
   return (
-    <section className="recent-events" aria-label="Latest in the match">
+    // No heading, so the panel is named by its label; the log inside scrolls in its own box.
+    <Panel label="Latest in the match" look="plain" scroll={false} className="recent-events">
       <div className="recent-lines" data-testid="recent-events" aria-live="polite">
         {mixed ? <RoundSeparator round={latest} /> : null}
         <ol className="recent-lines__list">
@@ -58,7 +60,7 @@ export function RecentEvents({
           <LogRounds banners={banners} />
         </div>
       </details>
-    </section>
+    </Panel>
   );
 }
 

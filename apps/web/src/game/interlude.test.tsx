@@ -222,6 +222,22 @@ describe('the interlude over the pause (D14, D20)', () => {
   });
 });
 
+// Owner decision of 2027-01-01: under reduced motion nothing turns by itself; the buttons page.
+describe('the interlude under reduced motion', () => {
+  it('does not turn its cards by itself; the buttons page them', () => {
+    vi.useFakeTimers();
+    motion(true);
+    render(<Interlude recap={RECAP} pause={{ kind: 'host' }} nextRoundAt={null} me={null} />);
+    passCards(10);
+    expect(screen.getByTestId('interlude-step').textContent).toBe('Card 1 of 5');
+    expect(vi.getTimerCount()).toBe(0);
+    fireEvent.click(screen.getByTestId('interlude-next'));
+    expect(screen.getByTestId('interlude-step').textContent).toBe('Card 2 of 5');
+    fireEvent.click(screen.getByTestId('interlude-prev'));
+    expect(screen.getByTestId('interlude-step').textContent).toBe('Card 1 of 5');
+  });
+});
+
 // The fixture's royale paused after its first round: owner-01 is out in the cut.
 function servePause(spectator: boolean, waitingForHost = false): void {
   const view = royaleFixture();

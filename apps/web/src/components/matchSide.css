@@ -157,9 +157,12 @@
 
 /* The newest event lines and the whole log */
 .recent-events {
+  min-width: 0;
+}
+
+.recent-events > .sk-panel-body {
   display: grid;
   gap: 0.25rem;
-  min-width: 0;
 }
 
 /* The event lists go by their class, so the kit's markers for lists in prose (plain.css,

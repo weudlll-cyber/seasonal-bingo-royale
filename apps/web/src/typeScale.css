@@ -70,7 +70,7 @@
 .shell-main :is(h2, h3):where(:not(.sk-caption)),
 .shell-main .lobby-item h2,
 .shell-main .interlude--compact h3,
-.shell-main .away-summary__head h2,
+.shell-main .away-summary .sk-panel-title,
 .shell-main .log-sheet__head h2 {
   font-size: var(--sbr-fs-section);
   font-weight: var(--sk-font-weight-strong);
