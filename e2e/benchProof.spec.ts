@@ -124,8 +124,12 @@ test('between two rounds: the bench draws the recording as the live screen', asy
   browser,
 }) => {
   // The recap's cards turn by a timer (game/Interlude.tsx, useCardSequence): the recording carries the card on show and
-  // the bench rests on it (bench/restingCard.ts).
+  // the bench rests on it (bench/restingCard.ts). The live page's timer still turns its cards, so the proof gives each card its longest
+  // time (15 s, the setting's top): the live picture is taken on the card the recording names.
   test.setTimeout(600_000);
+  const admin = await (await browser.newContext()).newPage();
+  await signIn(admin, 'admin');
+  await post(admin, '/api/v1/admin/screens', { values: { recapCardMs: 15_000 } });
   const { host, player, code } = await held(browser, {
     title: 'Bench interlude',
     gameType: 'royale',
@@ -144,6 +148,7 @@ test('between two rounds: the bench draws the recording as the live screen', asy
     await proveBench(browser, code, 'interlude');
   } finally {
     await stopMatch(host, code);
+    await post(admin, '/api/v1/admin/screens', { values: { recapCardMs: 5_000 } });
   }
 });
 

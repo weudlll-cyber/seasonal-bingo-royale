@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "screen": "lobby",
+  "props": {
+    "matches": [
+      {
+        "id": "dd894603",
+        "code": "WYCM7Z",
+        "title": "Bench lobby",
+        "gameType": "classic",
+        "mode": "realtime",
+        "status": "lobby",
+        "players": 1,
+        "maxPlayers": 20,
+        "full": false,
+        "prizes": ["rows-1"],
+        "countsForLeaderboard": false,
+        "showOnWebsite": false,
+        "testRound": false,
+        "settings": {
+          "markingMode": "manual",
+          "missedNumbers": {
+            "kind": "noAutoMark"
+          },
+          "drawMode": "host",
+          "drawIntervalMs": 5500,
+          "roundPause": {
+            "kind": "wait",
+            "ms": 15000
+          },
+          "startRule": {
+            "kind": "host"
+          },
+          "quietHours": null,
+          "timeZone": "UTC"
+        },
+        "startsAt": null,
+        "nextRoundAt": null,
+        "nextDrawAt": null,
+        "waitingForHost": false,
+        "minPlayers": 2,
+        "tooFewAtStart": false,
+        "lobbyClosesAt": null,
+        "startHeld": false,
+        "quietUntil": null,
+        "youHost": false
+      }
+    ],
+    "mine": [
+      {
+        "code": "WYCM7Z",
+        "title": "Bench lobby",
+        "mode": "realtime",
+        "status": "lobby",
+        "testRound": false,
+        "startsAt": null,
+        "startAt": null,
+        "startsWhenFull": false,
+        "full": false,
+        "lobbyClosesAt": null,
+        "roundIndex": null,
+        "cutsSurvived": 0,
+        "outInCut": null,
+        "news": false
+      }
+    ],
+    "error": null,
+    "canJoin": true,
+    "canCreate": false,
+    "signedIn": true,
+    "signIn": null
+  },
+  "state": {}
+}

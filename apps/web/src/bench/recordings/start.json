@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "screen": "start",
+  "props": {
+    "presets": [
+      {
+        "id": "classic-realtime",
+        "name": "Classic",
+        "gameType": "classic",
+        "mode": "realtime",
+        "description": "",
+        "players": {
+          "min": 2,
+          "max": 200,
+          "start": 20
+        },
+        "speedsMs": {
+          "relaxed": 8000,
+          "normal": 5500,
+          "quick": 5500
+        },
+        "starts": {
+          "now": true,
+          "at": true,
+          "whenFull": true
+        },
+        "countsForLeaderboard": false
+      },
+      {
+        "id": "classic-seasons-realtime",
+        "name": "Classic with seasons",
+        "gameType": "classicSeasons",
+        "mode": "realtime",
+        "description": "",
+        "players": {
+          "min": 2,
+          "max": 200,
+          "start": 20
+        },
+        "speedsMs": {
+          "relaxed": 8000,
+          "normal": 5500,
+          "quick": 5500
+        },
+        "starts": {
+          "now": true,
+          "at": true,
+          "whenFull": true
+        },
+        "countsForLeaderboard": false
+      },
+      {
+        "id": "royale-realtime",
+        "name": "Battle royale",
+        "gameType": "royale",
+        "mode": "realtime",
+        "description": "",
+        "players": {
+          "min": 2,
+          "max": 200,
+          "start": 20
+        },
+        "speedsMs": {
+          "relaxed": 8000,
+          "normal": 5500,
+          "quick": 5500
+        },
+        "starts": {
+          "now": true,
+          "at": true,
+          "whenFull": true
+        },
+        "countsForLeaderboard": true
+      },
+      {
+        "id": "royale-async",
+        "name": "Asynchronous battle royale",
+        "gameType": "royale",
+        "mode": "async",
+        "description": "",
+        "players": {
+          "min": 2,
+          "max": 200,
+          "start": 20
+        },
+        "speedsMs": {
+          "relaxed": 1800000,
+          "normal": 900000,
+          "quick": 300000
+        },
+        "starts": {
+          "now": true,
+          "at": true,
+          "whenFull": true
+        },
+        "countsForLeaderboard": true
+      }
+    ],
+    "chosen": {
+      "preset": {
+        "id": "royale-realtime",
+        "name": "Battle royale",
+        "gameType": "royale",
+        "mode": "realtime",
+        "description": "",
+        "players": {
+          "min": 2,
+          "max": 200,
+          "start": 20
+        },
+        "speedsMs": {
+          "relaxed": 8000,
+          "normal": 5500,
+          "quick": 5500
+        },
+        "starts": {
+          "now": true,
+          "at": true,
+          "whenFull": true
+        },
+        "countsForLeaderboard": true
+      },
+      "values": {
+        "title": "Battle royale — Fri 1 Jan",
+        "players": 20,
+        "speed": "normal",
+        "start": {
+          "kind": "host"
+        },
+        "website": false,
+        "testRound": false,
+        "pause": {
+          "kind": "wait",
+          "sec": 15
+        },
+        "missed": {
+          "mode": "manual",
+          "missed": "autoMarkAfter",
+          "delaySec": 3
+        },
+        "leaderboard": null,
+        "fast": false
+      }
+    },
+    "error": null,
+    "yours": [
+      {
+        "id": "ccf58a99",
+        "code": "7GT98Z",
+        "title": "Bench start",
+        "gameType": "classic",
+        "mode": "realtime",
+        "status": "lobby",
+        "players": 0,
+        "maxPlayers": 20,
+        "full": false,
+        "prizes": ["rows-1"],
+        "countsForLeaderboard": false,
+        "showOnWebsite": false,
+        "testRound": false,
+        "settings": {
+          "markingMode": "manual",
+          "missedNumbers": {
+            "kind": "noAutoMark"
+          },
+          "drawMode": "host",
+          "drawIntervalMs": 5500,
+          "roundPause": {
+            "kind": "wait",
+            "ms": 15000
+          },
+          "startRule": {
+            "kind": "host"
+          },
+          "quietHours": null,
+          "timeZone": "UTC"
+        },
+        "startsAt": null,
+        "nextRoundAt": null,
+        "nextDrawAt": null,
+        "waitingForHost": false,
+        "minPlayers": 2,
+        "tooFewAtStart": false,
+        "lobbyClosesAt": null,
+        "startHeld": false,
+        "quietUntil": null,
+        "youHost": true
+      }
+    ]
+  },
+  "state": {}
+}

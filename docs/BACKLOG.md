@@ -118,8 +118,9 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
 - Host console (four screens, `HostConsoleBody`): recordings from GitHub bench run 53072826775; byte-equal in both windows.
 - Vitest start limit on this PC: 25 to 34 s a file to start, 1 of 9 files failed to start under load on 2027-01-01. Question for the
   owner: `isolate: false` in the web project (shorter start, module state shared between tests).
-- Pages other than the match's (lobby, start, account, admin, leaderboard, profile) read their data inside the
-  screen (`useMatchList`, `useAdminLoad`, `api` calls): a recording of them needs the data split from the view first.
+- Pages other than the match's and the host's console: the lobby and the start page are split (a loading half and a
+  drawing half, `LobbyBody`, `StartMatchBody`, with a recording and a proof each, 2027-01-01). Account, admin, leaderboard
+  and profile still read their data inside the screen (`useAdminLoad`, `api` calls): a recording of them needs the same split.
 
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
 

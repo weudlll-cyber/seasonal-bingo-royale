@@ -190,12 +190,14 @@ jobs:
         env:
           PART: ${{ matrix.part.grep }}
         run: pnpm exec playwright test -c e2e/playwright.config.ts benchProof --project chromium --reporter=list -g "$PART"
-      # Kept also where a screen differed: the pictures are what shows how.
+      # Kept also where a screen differed: the pictures are what shows how, and the trace what the page showed.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: bench-proof-${{ strategy.job-index }}
-          path: bench-proof/
+          path: |
+            bench-proof/
+            test-results/
           retention-days: 14
           if-no-files-found: ignore
 
