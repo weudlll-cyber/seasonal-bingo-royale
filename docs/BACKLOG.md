@@ -117,7 +117,10 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   round while the host holds the pause, also under reduced motion, so a screen taken twice shows two cards and a recording
   cannot hold it. Proposal for the owner: no automatic advance under reduced motion (WCAG 2.2.2), or the card index in the
   recording with the timer stopped while the bench draws. The proof of this screen is `test.fixme` until then.
-- Pages other than the match's (lobby, start, host console, account, admin, leaderboard, profile) read their data inside the
+- Host console (four screens, `HostConsoleBody`): recordings from GitHub bench run 53072826775; byte-equal in both windows.
+- Vitest start limit on this PC: 25 to 34 s a file to start, 1 of 9 files failed to start under load on 2027-01-01. Question for the
+  owner: `isolate: false` in the web project (shorter start, module state shared between tests).
+- Pages other than the match's (lobby, start, account, admin, leaderboard, profile) read their data inside the
   screen (`useMatchList`, `useAdminLoad`, `api` calls): a recording of them needs the data split from the view first.
 
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
