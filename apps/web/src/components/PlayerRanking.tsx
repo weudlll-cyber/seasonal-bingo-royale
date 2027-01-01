@@ -87,7 +87,7 @@ export function PlayerRanking(props: PlayerRankingProps): ReactElement {
     // No box of its own: the wrapper only carries the points' least width to every row.
     <div className="player-ranking-floor" style={style as CSSProperties | undefined}>
       <Ranking
-        className="player-ranking"
+        className="player-ranking sk-dense-list"
         rows={rows}
         label={label}
         {...(own === undefined ? {} : { own })}
