@@ -218,12 +218,9 @@
 }
 
 /* A classic round's prizes stand in as many columns as the column is wide (each at least 18 units),
-   so the list is as low as it can be and the column never scrolls (owner decision of 2026-12-10).
-   A column narrower than 18 units gets one column of its own width: a row never runs out of it
-   (at 1279x663 the host's "Open" was cut to "Op" by the old box, and with the kit's panel it ran 9 px
-   into the gap). */
+   so the list is as low as it can be and the column never scrolls (owner decision of 2026-12-10). */
 .wide-col .prize-rows {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(18 * var(--u))), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(18 * var(--u)), 1fr));
 }
 
 .wide-col .prize-rows li {
