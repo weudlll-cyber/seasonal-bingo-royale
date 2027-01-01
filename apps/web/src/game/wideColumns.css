@@ -79,6 +79,7 @@
 .wide-col .sbr-stack,
 .wide-col .interlude--compact,
 .wide-col .interlude-cards,
+.wide-col > .sk-panel-block,
 .wide-col > .sk-result[data-sk-reveal='none'] .sk-result-first {
   grid-template-columns: minmax(min-content, 1fr);
 }
