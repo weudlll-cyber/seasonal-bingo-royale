@@ -74,8 +74,9 @@ jobs:
   sweep:
     name: sweep (part ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    # Several times what a part takes: a hung step must not hold a runner for hours.
-    timeout-minutes: 240
+    # A part takes about 55 minutes: 2 to 3 times that (a hung step held a runner for the old 240
+    # minutes, run 52665119322; the fix is in e2e/menu.ts, the limit is for the next one).
+    timeout-minutes: 150
     strategy:
       # A part that finds something does not stop the others: the summary has every finding.
       fail-fast: false

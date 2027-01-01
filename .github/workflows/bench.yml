@@ -1,0 +1,86 @@
+# @file   .github/workflows/bench.yml
+# @module ci
+# @brief  The screen bench's proof on GitHub, on demand: a recorded screen against the live one, byte for byte (K319).
+#
+# Responsibility: plays the matches of `e2e/benchProof.spec.ts` (waiting room, cancelled page, arena and spectator,
+#                 between two rounds, final result), each as its own job, so a restart repeats only the part that
+#                 stopped. Each job keeps the recordings and the pictures of its screens (`live-*` against `bench-*`)
+#                 as an artifact. It has no `push` and no `pull_request` trigger and no schedule: the proof runs
+#                 when a change touches a screen or the bench, never on the owner's PC (owner decision of 2027-01-01:
+#                 a run over 5 minutes runs here).
+# Depends on:     .github/actions/setup, e2e/benchProof.spec.ts, e2e/benchProve.ts
+# Spec:           docs/concepts/played-match.md "The screens it records"; docs/HOW-TO-CHECK.md "The screen bench"
+name: Bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch to prove (empty, the branch chosen above)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ inputs.branch || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    name: proof (${{ matrix.part.name }})
+    runs-on: ubuntu-latest
+    # The longest part (the final result) takes about 12 minutes: 2 to 3 times that.
+    timeout-minutes: 35
+    strategy:
+      # A screen that differs does not stop the others: each names its own result.
+      fail-fast: false
+      matrix:
+        part:
+          - { name: waiting room, grep: 'the waiting room' }
+          - { name: cancelled page, grep: 'the cancelled page' }
+          - { name: arena and spectator, grep: 'the arena' }
+          - { name: between two rounds, grep: 'between two rounds' }
+          - { name: final result, grep: 'the final result' }
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
+      # The runner's user: the workspace belongs to it.
+      options: --user 1001
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_USER: sbr
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: sbr
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U sbr -d sbr" --health-interval 2s --health-timeout 3s
+          --health-retries 30
+      mailpit:
+        image: ghcr.io/axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    env:
+      SBR_E2E_BROWSER: chromium
+      SBR_E2E_DATABASE_URL: postgres://sbr:ci-only@postgres:5432/sbr
+      SBR_E2E_SMTP_HOST: mailpit
+      SBR_BENCH: '1'
+      SBR_BENCH_OUT: ${{ github.workspace }}/bench-proof
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: The proof, ${{ matrix.part.name }}
+        shell: bash
+        env:
+          PART: ${{ matrix.part.grep }}
+        run: pnpm exec playwright test -c e2e/playwright.config.ts benchProof --project chromium --reporter=list -g "$PART"
+      # Kept also where a screen differed: the pictures are what shows how.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: bench-proof-${{ strategy.job-index }}
+          path: bench-proof/
+          retention-days: 14
+          if-no-files-found: ignore

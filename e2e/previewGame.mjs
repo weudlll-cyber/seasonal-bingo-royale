@@ -8,12 +8,12 @@
  *                 database `sbr_preview` must exist and the client must be built
  *                 (`pnpm --filter @sbr/web build`); see CONTRIBUTING.md "Look at website mode
  *                 locally". It writes nothing of its own. Development only.
- * Depends on:     node:child_process, ./previewConfig.mjs
+ * Depends on:     node:child_process, ./previewConfig.mjs (GAME_ENV, stopTree)
  * Spec:           CONTRIBUTING.md "Look at website mode locally"
  */
 import { spawn } from 'node:child_process';
 
-import { GAME_ENV } from './previewConfig.mjs';
+import { GAME_ENV, stopTree } from './previewConfig.mjs';
 
 // One fixed command line through the shell (pnpm is a .cmd file on Windows); nothing is escaped
 // because nothing comes from outside.
@@ -27,6 +27,6 @@ child.on('exit', (code) => {
 });
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
-    child.kill(signal);
+    stopTree(child, signal);
   });
 }

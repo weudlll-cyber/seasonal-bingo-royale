@@ -328,9 +328,13 @@ describe('the authorization matrix: HTTP routes', () => {
     rmSync(web, { recursive: true, force: true });
   });
 
-  it('lets through exactly the callers each route allows', async () => {
-    const wrong: string[] = [];
-    for (const route of ROUTES.filter((r) => r.web !== true)) {
+  // One test for each route (a few seconds each): the whole loop in one test took 74 to 112 s against a limit of
+  // 120 s, and a timeout ended it without naming the route. A failure now names its route and a re-run of it
+  // repeats only that route (`-t "GET /api/v1/matches"`).
+  it.each(ROUTES.filter((r) => r.web !== true))(
+    'lets through exactly the callers $method $path allows',
+    async (route) => {
+      const wrong: string[] = [];
       for (const role of ROLES) {
         const r = await call(role, route);
         const allowed = route.allow.includes(role);
@@ -341,9 +345,9 @@ describe('the authorization matrix: HTTP routes', () => {
           );
         }
       }
-    }
-    expect(wrong).toEqual([]);
-  }, 120_000);
+      expect(wrong).toEqual([]);
+    },
+  );
 });
 
 // Website mode (D37, D41, D46): a member, a member the website lets host (organizer), a website

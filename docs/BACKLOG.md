@@ -106,6 +106,20 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   74a53ef (Dependabot alert #1 closed). The branches `fix/security-1231` and `chore/kit-0.69.0` are deleted on origin. The
   "Fixed on `chore/kit-0.69.0`" paragraphs below name the branch each change was made on; all of them are in master.
 
+### The screen bench (night of 2027-01-01)
+
+- Proof on GitHub (`bench.yml`, `e2e/benchProof.spec.ts`, `e2e/benchProve.ts`). Screens: waiting room, cancelled page, arena,
+  spectator, between two rounds, final result (one `MatchBody` with six names, `apps/web/src/bench/mounts.tsx`). Run on this PC
+  on 2027-01-01 (bench-night-0101): waiting room and cancelled page byte-equal in both windows; arena and spectator equal at
+  412x915@2.625 and 1555 px apart at 1279x663@1.5 (the emblem, kit finding above); between two rounds 212,551 px apart at
+  1279x663@1.5 (the recap's cards turn by a timer, below) and equal at 412x915@2.625.
+- The recap carousel never rests: `game/Interlude.tsx:219-231` (`useCardSequence`) advances the card after `plan.cardMs` and goes
+  round while the host holds the pause, also under reduced motion, so a screen taken twice shows two cards and a recording
+  cannot hold it. Proposal for the owner: no automatic advance under reduced motion (WCAG 2.2.2), or the card index in the
+  recording with the timer stopped while the bench draws. The proof of this screen is `test.fixme` until then.
+- Pages other than the match's (lobby, start, host console, account, admin, leaderboard, profile) read their data inside the
+  screen (`useMatchList`, `useAdminLoad`, `api` calls): a recording of them needs the data split from the view first.
+
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
 
 The owner accepted the look of the base blocks on 2026-12-31 (red error lines with "Try again", the question in the test-round

@@ -72,6 +72,8 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && github.event_name != 'schedule' && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
+    # About 10 minutes; a hung step must not hold a runner for the 6 hours GitHub allows (2 to 3 times the normal time).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,6 +88,8 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && github.event_name != 'schedule' && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
+    # About 7 minutes (2 to 3 times the normal time).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,6 +101,8 @@ jobs:
 
   security:
     runs-on: ubuntu-latest
+    # About 1 minute (a limit of 10, for a slow scan service).
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -143,6 +149,8 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
+    # Under 1 minute.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -170,6 +178,8 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && github.event_name != 'schedule' && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
+    # About 25 minutes (2 to 3 times the normal time).
+    timeout-minutes: 60
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
       # The runner's user: Firefox refuses to run as root, and the workspace belongs to it.
@@ -230,6 +240,8 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/master') && needs.changes.outputs.image != 'false' }}
     runs-on: ubuntu-latest
+    # Under 1 minute.
+    timeout-minutes: 10
     env:
       IMAGE: sbr:ci
       # Size budget from docs/spec/08-devops-architecture.md §3 (uncompressed, as Docker reports it).

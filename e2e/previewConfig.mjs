@@ -9,10 +9,14 @@
  *                 at website mode locally"), never a real secret; a value already in the
  *                 environment wins. The database is the preview's own (`sbr_preview` on the dev
  *                 compose Postgres), never the development database. Development only.
- * Depends on:     node:os, node:path, ./ownPorts.mjs
+ *                 `stopTree` ends a child with everything it started: the children run through a shell
+ *                 (pnpm is a .cmd file), and on Windows `kill()` ends only that shell, so the game and the
+ *                 stand-in stayed listening on 3903 and 4491 after a stop.
+ * Depends on:     node:child_process, node:os, node:path, ./ownPorts.mjs
  * Used by:        ./previewGame.mjs, ./previewStart.mjs
  * Spec:           CONTRIBUTING.md "Look at website mode locally"
  */
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -43,3 +47,13 @@ export const GAME_ENV = {
   SBR_WEB_DIR: '../web/dist',
   SBR_DATA_DIR: path.join(os.tmpdir(), `sbr-preview-data-${String(GAME_PORT)}`),
 };
+
+// Ends `child` and its whole process tree: `taskkill /T` on Windows, the signal elsewhere.
+export function stopTree(child, signal) {
+  if (child.pid === undefined || child.exitCode !== null) return;
+  if (process.platform === 'win32') {
+    spawnSync(`taskkill /F /T /PID ${String(child.pid)}`, { shell: true, stdio: 'ignore' });
+  } else {
+    child.kill(signal);
+  }
+}

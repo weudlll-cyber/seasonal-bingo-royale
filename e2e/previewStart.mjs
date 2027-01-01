@@ -10,14 +10,14 @@
  *                 three members the preview
  *                 tests use (1001 admin, 1002 tester who may host, 1003 member) and "Coming soon"
  *                 on; the button on `/preview/` switches it (kit v0.53.0). Prints the address to
- *                 open. Stops both with Ctrl+C. The development database is never used.
+ *                 open. Stops both, with everything they started, with Ctrl+C. The development database is never used.
  *                 Development only; no part of CI or of a production build.
- * Depends on:     node:child_process, ./previewConfig.mjs, ./previewGame.mjs, @seasonal/kit (sk-preview)
+ * Depends on:     node:child_process, ./previewConfig.mjs (stopTree), ./previewGame.mjs, @seasonal/kit (sk-preview)
  * Spec:           CONTRIBUTING.md "Look at website mode locally"
  */
 import { spawn, spawnSync } from 'node:child_process';
 
-import { GAME_PORT, PREVIEW_DB, PROXY_SECRET, SITE_PORT } from './previewConfig.mjs';
+import { GAME_PORT, PREVIEW_DB, PROXY_SECRET, SITE_PORT, stopTree } from './previewConfig.mjs';
 
 // One fixed command line through the shell (pnpm and docker are .cmd/.exe files on Windows);
 // nothing is escaped because nothing comes from outside.
@@ -62,12 +62,12 @@ const children = [
 // One of the two ending ends the other.
 for (const child of children) {
   child.on('exit', (code) => {
-    for (const other of children) other.kill('SIGTERM');
+    for (const other of children) stopTree(other, 'SIGTERM');
     process.exit(code ?? 0);
   });
 }
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
-    for (const child of children) child.kill(signal);
+    for (const child of children) stopTree(child, signal);
   });
 }
