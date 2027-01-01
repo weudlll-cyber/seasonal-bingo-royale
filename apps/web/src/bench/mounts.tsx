@@ -7,8 +7,9 @@
  *                 in, the element out (the kit's `ScreenMount`). A match screen is `MatchBody` given what the
  *                 live screen was given (./shown): the live state, the followed player and the "While you
  *                 were away" summary; its view and its ball are folded from the live state as a reloaded page
- *                 folds them (`useLiveLanding`), so a recorded screen is the live one at rest. The arena and
- *                 the final result are the same component with the match at a different point.
+ *                 folds them (`useLiveLanding`), so a recorded screen is the live one at rest. The waiting
+ *                 room, the cancelled page, the arena, a spectator's arena, the arena between two rounds and the final
+ *                 result are the same component with the match at a different point.
  * Depends on:     react, @seasonal/kit/testing (types), ../game/MatchBody, ../game/AwaySummary (type),
  *                 ../game/liveTypes (type)
  * Used by:        ./main
@@ -37,6 +38,10 @@ function matchScreen(recording: Recording): ReactElement {
 }
 
 export const MOUNTS: Readonly<Record<string, ScreenMount<ReactElement>>> = {
+  waiting: matchScreen,
+  cancelled: matchScreen,
   arena: matchScreen,
+  spectator: matchScreen,
+  interlude: matchScreen,
   result: matchScreen,
 };
