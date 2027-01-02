@@ -72,11 +72,12 @@
   margin-block: 0;
 }
 
-/* A standings row is as high as the name's button (the kit's least target) and the gap, so the
-   buttons keep the kit's dense list's clear space whatever the fit; the kit's row reads the height
+/* A standings row is as high as the name's button (the kit's least target) and the dense list's
+   clear space between two buttons (4 px, `.sk-dense-list`'s gap: not the fit's gap, which is 2.4 px
+   at the floor), so the buttons keep that space whatever the fit; the kit's row reads the height
    from its token. */
 .wide-col .standings-panel {
-  --sk-list-row-height: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
+  --sk-list-row-height: max(calc(var(--sk-min-target) + 0.25rem), calc(1.5 * var(--u)));
 }
 
 /* Every ranked row is one line on the wide screens (picture review of 2026-12-08): place, name,
@@ -247,12 +248,23 @@
    a column sized from its content did not count the name: the names were gone from the standings
    (bench of 2026-01-01). The body track is at least its content; the place and figure tracks are the kit's. */
 .wide .sk-rank-row {
-  grid-template-columns: 2.5rem minmax(min-content, 1fr) auto;
+  /* The place's track follows the row's text (the fit's type step), as master's did (2.4em), not the root font. */
+  grid-template-columns: 2.5em minmax(min-content, 1fr) auto;
 
   /* The row's height is its token's (the button and the gap, above), as master's rows were: the kit's
      0.25 rem of air above and below does not follow the fit, and at the fit's floor it made a column
      of eight rows 18 px too high for the smallest window (1024x600 with the website's bar). */
   padding-block: 0;
+}
+
+/* The row's sides and the body's gap follow the fit's gap here, as master's wide rows did; the row's 0.4 rem is
+   for the narrow screens (../components/playerRanking.css). */
+.wide .player-ranking .sk-rank-row {
+  padding-inline: var(--w-gap);
+}
+
+.wide .player-ranking .sk-rank-body {
+  gap: var(--w-gap);
 }
 
 .wide-col > .sk-result .rank-note {
