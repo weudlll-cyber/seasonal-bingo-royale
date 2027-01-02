@@ -4,7 +4,7 @@
  * @brief  The baseline: the bench's pictures of every screen, in every window, scheme and text size (K319).
  *
  * Responsibility: draws each checked-in recording (apps/web/src/bench/recordings) on the bench page in the owner's windows
- *                 (1279x663 and 1280x630 at 1.5, 1920x1200, 412x915 at 2.625), light and dark, at a root font of 16 px (the
+ *                 (1279x663 and 1280x630 at 1.5, 1920x1200, 412x915 at 2.625, 390x844 at 3), light and dark, at a root font of 16 px (the
  *                 kit's `capture`) and of 32 px (the same take by hand: `capture` sets 16 px), into `SBR_BASELINE_OUT`
  *                 (else `~/sbr-review/baseline`) as `bench-<screen>[-32px]__<window>__<scheme>.png`. Every picture is taken
  *                 twice and must be the same bytes, as `capture` does. No match is played: a later run is compared with
@@ -43,6 +43,7 @@ const WINDOWS: readonly Size[] = [
   { width: 1280, height: 630, scale: 1.5 },
   { width: 1920, height: 1200 },
   { width: 412, height: 915, scale: 2.625 },
+  { width: 390, height: 844, scale: 3 },
 ];
 const SCHEMES: readonly Theme[] = ['light', 'dark'];
 const BIG_FONT = 32;
