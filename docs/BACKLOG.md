@@ -164,6 +164,9 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   - Not a fault of a part: the classic 1024x600 floor (final-result, round1-between, round2-running), royale-timed "cut"/"top"
     Previous/Next and the climber scene. Columns are as high as master's (bench, same recordings); at the floor the room is
     290.6 px for columns of 288.0 to 290.4 px, so the kit's fit falls either side from run to run, on master too. Open question in OPEN.md.
+  - Fixed, Bingo's own: the fit audit's "names cut" of the spectator's standings at 1280x720 and a 20 px root font (CI, PR #162):
+    the name button's fixed 24 px line lay inside its text's 26 px box; now the line is the touch target or 1.25 em, whichever is taller
+    (`playerRanking.css`).
   - The owner view prints the boxes, the fit's widths and the kit's last reading behind every window with a finding
     (`e2e/ownerViewTrace.ts`).
 

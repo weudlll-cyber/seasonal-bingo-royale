@@ -43,11 +43,14 @@
 }
 
 /* Tappable names (a profile's link, the button that picks the card to follow) sit in the kit's dense
-   list (`.sk-dense-list`, K112, K117): the kit sizes the links, a button's size is the game's. */
+   list (`.sk-dense-list`, K112, K117): the kit sizes the links, a button's size is the game's. The line is the touch
+   target or the text's own box, whichever is taller, so the name's box (clipped at the sides for the ellipsis) never
+   lies inside the text's: at a fit of 1.07 and a 20 px root font the text box is 26 px, a fixed 24 px line cut it
+   (fit audit, spectator 1280x720 at 20 px, CI of 2027-01-02). */
 .player-ranking .rank-name-btn {
   display: block;
   min-height: var(--sk-min-target);
-  line-height: var(--sk-min-target);
+  line-height: max(var(--sk-min-target), 1.25em);
 }
 
 /* A final placement's first three: a small glossy medal before the name (owner decision of

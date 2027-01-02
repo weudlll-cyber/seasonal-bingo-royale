@@ -73,6 +73,15 @@ judges, and the kit's last "least rows" reading taken by hand at the floor).
 - **`final-result | in | 1280x720 / 1920x950` (royale, royale-timed): the docked main scrolls 0/2 to 0/6 px**: new windows against
   master, whose run has the 1366x768 one only (0/6). Fit 1.16 to 1.28, root 497 px in the main of 497 px. Sub-pixel scroll of the
   main by the kit's fit (tolerance 0.05 px), recorded, not changed.
+- **Fit audit, spectator 1280x720 at 20 px: names "cut"** (CI `e2e (chromium)`, runs 53292647538 and 53297572038; it showed on the
+  branch since the name button became the kit row's body, the PR's own CI, not a nightly): FIXED, Bingo's own. Cause: the name
+  button's line was the touch target, a fixed 24 px (`playerRanking.css`, `.rank-name-btn`, `line-height: var(--sk-min-target)`),
+  while the fit sets the text to 21.4 px (fit 1.07 at a 20 px root font) whose text box is 26.0 px; the button also clips its
+  sides (`overflow-x: clip`, for the ellipsis), so the probe reads the 1 px over the button at top and bottom as cut text (all 11
+  standings rows). Master's standings button was `inline-flex` with a minimum height of 24 px, so it grew with its text and no
+  clip lay over it. Now `line-height: max(var(--sk-min-target), 1.25em)`: the touch target or the text's own box. Measured in
+  the real match (11 players) at every size and font of the spec: no scrollWidth cut at any step, the text box 24.0 / 26.0 px
+  against the button's 24.0 px at 16 / 20 px; after the change `playerFit.spec.ts` "round screens" passes locally.
 
 ## Summary
 
