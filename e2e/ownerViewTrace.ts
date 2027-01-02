@@ -14,6 +14,43 @@
  */
 import type { Frame, Page } from '@playwright/test';
 
+// The kit's last reading at the floor (`fit` in fitSettle.ts), made again by hand: the marks of the fitting off, the lists as
+// low as their least rows, then what each column and part reaches, and the marks put back. One text line; the tallest column's
+// parts tell which one the box is too small for. It changes nothing that lasts.
+export function leastTrace(target: Page | Frame): Promise<string> {
+  return target.evaluate(() => {
+    const fit = document.querySelector<HTMLElement>('[data-sk-fit-scale]');
+    const main = document.querySelector<HTMLElement>('.sk-docked-main');
+    if (fit === null || main === null) return 'least -';
+    const [rootMark, boxMark] = [fit.dataset['skFit'], main.dataset['skFit']];
+    delete fit.dataset['skFit'];
+    delete main.dataset['skFit'];
+    fit.setAttribute('data-sk-reading', 'least');
+    const tag = (el: Element): string =>
+      `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ').slice(0, 2).join('.')}`;
+    const room = main.clientHeight;
+    const top = main.getBoundingClientRect().top;
+    const parts = Array.from(fit.querySelectorAll('[data-sk-fit-fixed]'));
+    const reach = (parts.length > 0 ? parts : Array.from(fit.children)).map(
+      (p) => `${tag(p)} bottom+${(p.getBoundingClientRect().bottom - top).toFixed(1)}`,
+    );
+    const cols = Array.from(document.querySelectorAll('.wide-col'), (col) => {
+      const kids = Array.from(
+        col.children,
+        (k) => `${tag(k)} ${k.getBoundingClientRect().height.toFixed(1)}`,
+      );
+      return `col ${col.getBoundingClientRect().height.toFixed(1)} [${kids.join(' | ')}]`;
+    });
+    const far = Math.max(...Array.from(fit.children, (p) => p.getBoundingClientRect().right));
+    const wide = `far=${far.toFixed(2)} boxRight=${main.getBoundingClientRect().right.toFixed(2)}`;
+    const text = `least room=${String(room)} ${wide} parts[${reach.join(' | ')}] ${cols.join(' ;; ')}`;
+    fit.removeAttribute('data-sk-reading');
+    if (rootMark !== undefined) fit.dataset['skFit'] = rootMark;
+    if (boxMark !== undefined) main.dataset['skFit'] = boxMark;
+    return text;
+  });
+}
+
 // One text line of the widths the kit's fit judges (`measure`, fitMeasure.ts: the fixed parts' right edge against the box's
 // width, within 0.05 px): the fit's root and box, the parts, the grid, each column, and the widest ranked row's boxes.
 export function widthTrace(target: Page | Frame): Promise<string> {
