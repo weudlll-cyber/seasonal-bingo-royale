@@ -21,7 +21,7 @@ import type { APIRequestContext, Browser, Frame, Page } from '@playwright/test';
 
 import { pageScrolls, unwantedScroll } from './acceptance/noScroll.js';
 import { GAME_PATH, PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
-import { boxTrace } from './ownerViewTrace.js';
+import { boxTrace, widthTrace } from './ownerViewTrace.js';
 
 // The game's address under the preview's site (no trailing slash).
 export const SITE = `${ORIGIN}${GAME_PATH}`;
@@ -211,6 +211,7 @@ async function checkWindow(
     if (what.length > 0) {
       found.push(`${label}${at} | trace ${await diagnose(target)}`);
       found.push(`${label}${at} | ${await boxTrace(target)}`);
+      found.push(`${label}${at} | widths ${await widthTrace(target)}`);
     }
     if (cards > 1) {
       await target
