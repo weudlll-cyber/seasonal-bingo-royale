@@ -42,6 +42,11 @@ Open:
   Panel (66 px against the probe's 77), the compact recap's ranking row (31 px against 36), the Podium rows form (no season
   colours, a long name wraps), the emblem in the bench's arena pictures. Details and the fixes of the Sweep's findings: BACKLOG
   "The screen bench".
+- Step A, question for the owner: at 1024x600 in the website (docked main 337 px, 387 px on the final result) the classic columns
+  stand 0.2 px from the fit's floor, on master as on the branch, so the owner view is green or red from run to run (classic 15
+  findings on master, 0 to 198 on the branch); the final result is over at the floor on master as well, and the climber scene is
+  too wide there on master. No part is taller than master's. Proposal: leave it, as the window is below the owner's windows
+  (1280x630, 1279x663, 390x844); or ask the kit for a fit that keeps its decision between two runs at the floor (a kit finding).
 - KF-28 (the foot shadow under the held own row) is closed in the kit v0.69.0 (K304); Bingo works nothing around it.
 
 ## Where things are

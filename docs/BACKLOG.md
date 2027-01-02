@@ -157,6 +157,15 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
     no season colours (`podium.css:118-119`) and wraps a long name where master ended it with an ellipsis (`podium.css:91-96`); the
     emblem (above).
   - What stays Bingo's: the leaderboard table (B15), `OwnerStatusPanel`, `useRankMoves`, the slide and glow CSS.
+- Step A, the clean-up of 2027-01-02 (draft PR #162; details and numbers: `docs/STEP-A-INVENTORY.md` "The heavy findings of step A"):
+  - Kit v0.70.1 only adds `Panel` options (`look`, `band`, `wash`); none of the four kit findings changes; the pin stays v0.70.0.
+  - Fixed, Bingo's own: the one new ellipsis line of royale-watched (round2-between, 1920x950, own row "Preview_Member (you)"): a
+    wide row took the kit's 12 px column gap and a 2.5 em place track where master had 6.4 px and 2.4 em (`wideBase.css`).
+  - Not a fault of a part: the classic 1024x600 floor (final-result, round1-between, round2-running), royale-timed "cut"/"top"
+    Previous/Next and the climber scene. Columns are as high as master's (bench, same recordings); at the floor the room is
+    290.6 px for columns of 288.0 to 290.4 px, so the kit's fit falls either side from run to run, on master too. Open question in OPEN.md.
+  - The owner view prints the boxes, the fit's widths and the kit's last reading behind every window with a finding
+    (`e2e/ownerViewTrace.ts`).
 
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
 

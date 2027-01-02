@@ -35,12 +35,44 @@ The tables below are the read-only inventory as it was written; this section say
   `sk-dense-list` again (`PlayerRanking.tsx`); a wide screen's row has no padding above and below, its height is its token (`wideBase.css`,
   `.wide .sk-rank-row`); the host's play column is in the one rule of columns that count their panel's words (`wideColumns.css`);
   the row keeps master's 0.4 rem at its sides, so places and points stand clear of the own row's plate (`playerRanking.css`); on the
-  wide screens its place track, its sides and its body's gap are the fit's steps (`2.5em`, `--w-gap`), not rem, because the kit's fit
+  wide screens its place track, its sides and its body's gap are the fit's steps (`2.4em`, `--w-gap`, as master's), not rem, because the kit's fit
   judges a screen's width too (at 1024x600 the rows were too wide and the whole screen scrolled), and its height keeps the dense
   list's 4 px (`0.25rem`), not the fit's gap (`wideBase.css`, `widePanels.css`).
 - **Kit findings, nothing worked around:** the headless Panel (66 px against the probe's 77), the compact recap's ranking row (31 px
   against 36), the Podium rows form (no season colours, a long name wraps), the emblem in the bench's arena pictures.
 - **Not done in step A:** account and admin pages (no recording yet, adopt-only rows), the leaderboard table.
+
+## The heavy findings of step A
+
+The owner's view (`what=heavy`) on head 7d3fc7d against master's run 53136494116. The owner view now prints a trace behind every
+window with a finding (`e2e/ownerViewTrace.ts`: each column's parts, texts cut by an ellipsis, Previous/Next, the widths the fit
+judges, and the kit's last "least rows" reading taken by hand at the floor).
+
+- **Ellipsis in royale-watched** (round2-between, 1920x950, interlude-card-top, "Preview_Member (you)", fit 1.43): FIXED, Bingo's own.
+  Cause: a wide ranked row took the kit's column gap (`var(--sk-space-1)`, 12 px at fit 1.5) and a 2.5 em place track; master's row
+  has a 6.4 px gap and a 2.4 em track, so the row had 14 px more chrome and the name box (text 169 px) got 166 px: cut by 3 px
+  (`span.sk-rank-body`, the kit's `overflow: hidden; text-overflow: ellipsis`). Now `.wide .sk-rank-row` has `2.4em minmax(min-content,
+1fr) auto` and `column-gap: var(--w-gap)` (`wideBase.css`). Bench (1920x950, interlude, row 345 px): name box 167 px before,
+  181 px after. Heavy runs 53288469943 and later: the line is gone.
+- **Classic at 1024x600, final-result, round1-between, round2-running** (the website window; docked main 337 px, 387 px on the
+  final result): NOT a fault of a part. Measured with the bench at 1024x337 and with the trace on GitHub (runs 53286145719 to
+  53292640414): the columns' least heights are equal on master and on the branch for every recording (result 193.4, host result
+  191.0, interlude 187.0, arena 193.4, host 191.0; the bench at master b8e849e and at the branch give the same numbers), and the
+  grid's room at the floor is 290.6 px against columns of 288.0 and 290.4 px: 0.2 px of slack, on master as on the branch. With no
+  slack the kit's fit lands on either side of the floor from one run to the next: classic was red, green, green, partial, green, red
+  on identical code (53249831412, 53247599724, 53286145719, 53288469943, 53290578875, 53292640414); master had one sample (15
+  findings, all final-result). The final result is over at the floor on master too (the main scrolls 34/31/77 px at 1024x600 in
+  host/in/spectator). The change 5d86b13 (`flex: none`) is not the cause (it was reverted in 7d3fc7d and is not re-applied). No
+  column part of Bingo is taller than master's; nothing is changed for it. Open question with a proposal: OPEN.md.
+- **royale-timed "cut"/"top": Previous/Next clipped** appears only on the runs where the whole scene is in scroll mode at 1024x600
+  (runs 53247599724, 53288469943; not in 53286145719, 53290578875, 53292640414): the same knife-edge (left column 287.6 px against
+  a grid room of about 282 px in the "top" trace). Same decision as the classic floor.
+- **Climber scene, round2-between at 1024x600 (royale, royale-timed, royale-watched): master's own behaviour** (STAYED). At the floor
+  the three columns' widths (278 + 263 + 402 + gaps) exceed the room of 952 px (names up to `--name-room`, four 16 px season rings,
+  a note, the moved mark); master's trace has the same root 530 px against 337 px.
+- **`final-result | in | 1280x720 / 1920x950` (royale, royale-timed): the docked main scrolls 0/2 to 0/6 px**: new windows against
+  master, whose run has the 1366x768 one only (0/6). Fit 1.16 to 1.28, root 497 px in the main of 497 px. Sub-pixel scroll of the
+  main by the kit's fit (tolerance 0.05 px), recorded, not changed.
 
 ## Summary
 
