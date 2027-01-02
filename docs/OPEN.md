@@ -47,6 +47,11 @@ Open:
   findings on master, 0 to 198 on the branch); the final result is over at the floor on master as well, and the climber scene is
   too wide there on master. No part is taller than master's. Proposal: leave it, as the window is below the owner's windows
   (1280x630, 1279x663, 390x844); or ask the kit for a fit that keeps its decision between two runs at the floor (a kit finding).
+- Step A, question for the owner: the owner view's one recap ellipsis ("Preview_Member (you)", round2-between, 1920x950, 4 px) came
+  back in one of four runs: the compact recap's name ends in "…" by the rule of 2026-12-14 when the columns lack room, and the
+  probe flags it when a scene has the moved mark and both notices. The branch's row has as much room as master's. Proposal: leave
+  it (the rule is the owner's); or decide that the recap's name may never be cut at the owner's windows and give the recap column
+  more width than the mid column there (a layout change, not for step A).
 - KF-28 (the foot shadow under the held own row) is closed in the kit v0.69.0 (K304); Bingo works nothing around it.
 
 ## Where things are

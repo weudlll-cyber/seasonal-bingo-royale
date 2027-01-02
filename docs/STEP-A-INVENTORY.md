@@ -73,6 +73,22 @@ judges, and the kit's last "least rows" reading taken by hand at the floor).
 - **`final-result | in | 1280x720 / 1920x950` (royale, royale-timed): the docked main scrolls 0/2 to 0/6 px**: new windows against
   master, whose run has the 1366x768 one only (0/6). Fit 1.16 to 1.28, root 497 px in the main of 497 px. Sub-pixel scroll of the
   main by the kit's fit (tolerance 0.05 px), recorded, not changed.
+- **The ellipsis of royale-watched came back once** (heavy run 53305736214 on 149416b; round2-between, 1920x950, `in`, "Preview_Member
+  (you)"; absent in the runs 53288469943, 53290578875 and 53292640414, after the fix of the row's tracks). Trace: fit 1.29 (the
+  scene had both cut-screen notices, so the left column is 623 px high), recap row 428.8 px = place 48.0 + figure about 165 + gaps, the
+  body 195.2 px for a 200 px content (figure 25, name 169, moved mark), the name box 165 px for a 169 px text: cut by 4 px in
+  `span.rank-name` (`.interlude--compact .rank-name`, `widePanels.css`: `flex: 1 1 0; min-width: 11ch; contain: inline-size;
+overflow-x: clip; text-overflow: ellipsis`, the owner rule of 2026-12-14: where the columns lack room a recap name ends in "…"). The
+  row's budget is not smaller than master's: master's recap row was `flex` with `gap` and `padding` of 0.4 rem (6.4 px fixed) and a
+  2.4 em place; the branch's is a grid with `--w-gap` (5.2 px at fit 1.29), 2.4 em, and the same figure parts. So this is the
+  designed ellipsis at a knife-edge of 4 px with that run's data (a climber with the moved mark, both notices), not a fault of a
+  part; master's one sample did not have that scene. Not changed (a change would be a second mechanism on the owner's rule). Open
+  question with a proposal: OPEN.md.
+- **Heavy run 53305736214, the rest**: the 1024x600 floor scenes flip again (royale, royale-timed and royale-watched round2-running
+  `host`: 15, 15 and 16 clipped spans; the same scenes were red in the earlier runs and the floor analysis above covers them: the
+  same 0.2 px knife-edge, master had a round2-between host one), and `final-result | in | 1366x768` stays (master has it too). New
+  windows against master with 0 to 6 px of main scroll: `final-result | in | 1920x950` (royale, royale-timed), `final-result | out |
+1280x720` (royale-timed).
 - **Fit audit, spectator 1280x720 at 20 px: names "cut"** (CI `e2e (chromium)`, runs 53292647538 and 53297572038; it showed on the
   branch since the name button became the kit row's body, the PR's own CI, not a nightly): FIXED, Bingo's own. Cause: the name
   button's line was the touch target, a fixed 24 px (`playerRanking.css`, `.rank-name-btn`, `line-height: var(--sk-min-target)`),
