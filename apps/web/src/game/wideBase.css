@@ -129,8 +129,15 @@
   font-size: var(--sk-fit-font-size-small);
 }
 
+/* A place's row keeps the dense list's 4 px clear between two names' links: master's list had that gap
+   between its rows (`gap: 0.25rem`), the kit's rows have none, so the row itself is the link and the gap high
+   (the Sweep saw two 24 px links in rows 4 and 5 stand flush, standalone-results-spectator, 2027-01-02). */
 .wide .sk-result {
-  --sk-list-row-height: max(var(--sk-floor-row), var(--sk-space-3));
+  --sk-list-row-height: max(
+    var(--sk-floor-row),
+    var(--sk-space-3),
+    calc(var(--sk-min-target) + 0.25rem)
+  );
 }
 
 /* The result's buttons stand in one row where they fit (picture review of 2026-12-08): their
