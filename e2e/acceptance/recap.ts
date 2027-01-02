@@ -59,7 +59,7 @@ export async function checkRecap(
   }
   const out = await Promise.all(
     players.map((p) =>
-      p.page.locator('[data-testid^="standing-"].is-own').getAttribute('data-eliminated'),
+      p.page.locator('[data-testid^="standing-"][data-sk-own]').getAttribute('data-eliminated'),
     ),
   );
   return { screens: players.length + 1, outPlayers: out.filter((o) => o === 'true').length };

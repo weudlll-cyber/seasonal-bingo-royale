@@ -86,9 +86,9 @@ export async function layoutReport(
           return [name, el === undefined ? null : rect(el)];
         }),
       ),
-      rows: rows('[data-testid="standings-panel"] .rank-row'),
-      listRows: rows('[data-testid="standings"] .rank-row'),
-      ownRows: rows('[data-testid="standings-panel"] .rank-row.is-own'),
+      rows: rows('[data-testid="standings-panel"] .sk-rank-row'),
+      listRows: rows('[data-testid="standings"] .sk-rank-row'),
+      ownRows: rows('[data-testid="standings-panel"] .sk-rank-row[data-sk-own]'),
       ball:
         ball === null
           ? null

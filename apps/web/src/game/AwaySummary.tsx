@@ -10,11 +10,13 @@
  *                 numbers drawn, own marks, patterns, seasons, Season Complete, points, rank,
  *                 cuts survived or out, the end — until the player dismisses it. The server
  *                 computes every number; this file only words them.
- * Depends on:     react, @sbr/contracts (types), ../shell/http
+ *                 The summary is the kit's `Panel` (Dismiss in its head).
+ * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (Panel), ../shell/http
  * Used by:        ./MatchScreen, ./MatchBody
  * Spec:           docs/spec/01-game-design.md §11; docs/spec/06-realtime-architecture.md §6
  */
 import type { AwaySummary as Summary } from '@sbr/contracts';
+import { Panel } from '@seasonal/kit/react';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
@@ -102,23 +104,27 @@ export function AwaySummary({ away }: { readonly away: AwayState }): ReactElemen
   const [summary, dismiss] = away;
   if (summary === null) return null;
   return (
-    <section
-      className="sk-panel sk-panel--bare away-summary"
+    // Not a scroll box of its own: on the wide screens the whole panel scrolls, head included.
+    <Panel
+      title="While you were away"
+      level={2}
+      titleLook="plain"
+      look="plain"
+      scroll={false}
+      className="away-summary"
       data-testid="away-summary"
       data-draws={summary.draws}
-      aria-label="While you were away"
-    >
-      <div className="away-summary__head">
-        <h2>While you were away</h2>
+      aside={
         <button type="button" className="sk-btn" data-testid="away-dismiss" onClick={dismiss}>
           Dismiss
         </button>
-      </div>
+      }
+    >
       <ul>
         {awayLines(summary).map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }

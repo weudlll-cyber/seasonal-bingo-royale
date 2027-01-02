@@ -21,6 +21,7 @@ import type { APIRequestContext, Browser, Frame, Page } from '@playwright/test';
 
 import { pageScrolls, unwantedScroll } from './acceptance/noScroll.js';
 import { GAME_PATH, PREVIEW_ORIGIN as ORIGIN } from './ownPorts.mjs';
+import { boxTrace, leastTrace, widthTrace } from './ownerViewTrace.js';
 
 // The game's address under the preview's site (no trailing slash).
 export const SITE = `${ORIGIN}${GAME_PATH}`;
@@ -207,7 +208,12 @@ async function checkWindow(
     for (const line of what) {
       found.push(`${label}${at} | ${line}`);
     }
-    if (what.length > 0) found.push(`${label}${at} | trace ${await diagnose(target)}`);
+    if (what.length > 0) {
+      found.push(`${label}${at} | trace ${await diagnose(target)}`);
+      found.push(`${label}${at} | ${await boxTrace(target)}`);
+      found.push(`${label}${at} | widths ${await widthTrace(target)}`);
+      found.push(`${label}${at} | ${await leastTrace(target)}`);
+    }
     if (cards > 1) {
       await target
         .getByTestId('interlude-next')

@@ -29,11 +29,11 @@ function rule(css: string, selector: string): string {
 
 describe('the row that slides up', () => {
   it('stands above its neighbours', () => {
-    expect(rule(status, '.arena-look .rank-row.is-moved')).toMatch(/z-index:\s*1;/);
+    expect(rule(status, '.arena-look .sk-rank-row.is-moved')).toMatch(/z-index:\s*1;/);
   });
 
   it('has an opaque layer behind its text during the slide, none at rest', () => {
-    const layer = rule(status, '.arena-look .rank-list .rank-row.is-moved::before');
+    const layer = rule(status, '.arena-look .sk-rank-list .sk-rank-row.is-moved::before');
     // The colour mixes into the surface, which is opaque in both themes: no alpha anywhere.
     expect(layer).toMatch(/background:\s*var\(--look-slide\);/);
     expect(layer).toMatch(/opacity:\s*0;/);

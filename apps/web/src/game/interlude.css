@@ -12,22 +12,14 @@
  * Used by:        ./Interlude
  * Spec:           docs/spec/01-game-design.md §7 (D20), §13
  */
+/* The kit's panel: its head holds the title and the step; its body the card and the buttons. */
 .interlude {
-  display: grid;
   grid-template-columns: minmax(0, 1fr);
+}
+
+.interlude > .sk-panel-body {
+  display: grid;
   gap: var(--sk-space-2);
-}
-
-.interlude-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sk-space-1);
-}
-
-.interlude-head h3 {
-  margin: 0;
 }
 
 /* No fixed or least height: a card is as high as its lines. */

@@ -103,8 +103,8 @@ const wideBars = (page: Page) =>
 // The viewer's own standings row, with its points, whole in its list (none for a spectator).
 const ownRowCut = (page: Page) =>
   page.evaluate(() => {
-    const own = document.querySelector('.standings-panel .rank-row.is-own');
-    const box = own?.closest('.rank-list, .sk-scroll-box') ?? null;
+    const own = document.querySelector('.standings-panel .sk-rank-row[data-sk-own]');
+    const box = own?.closest('.sk-scroll-box') ?? null;
     if (own === null || box === null) return [];
     const r = own.getBoundingClientRect();
     const b = box.getBoundingClientRect();
@@ -118,14 +118,14 @@ const ownRowCut = (page: Page) =>
 // (picture review of 2026-12-08: "35 pts" under the own row with "▲").
 const rowsOnTwoLines = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll('.standings-panel .rank-row')]
+    [...document.querySelectorAll('.standings-panel .sk-rank-row')]
       .filter((row) => row.checkVisibility())
       .flatMap((row) => {
         const middle = (el: Element | null) => {
           const r = el?.getBoundingClientRect();
           return r === undefined ? null : r.top + r.height / 2;
         };
-        const num = middle(row.querySelector('.rank-num'));
+        const num = middle(row.querySelector('.sk-rank-place'));
         const note = middle(row.querySelector('.rank-note'));
         if (num === null || note === null || Math.abs(num - note) <= 2) return [];
         // What the row held: its classes, the name's size, the row's width and each part's.
@@ -246,7 +246,7 @@ async function firstPlacesWhole(page: Page, what: string): Promise<void> {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(700);
     const cut = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll('.sk-result-places .rank-row')].slice(0, 3);
+      const rows = [...document.querySelectorAll('.sk-result-places .sk-rank-row')].slice(0, 3);
       const list = document.querySelector('.sk-result-places')?.getBoundingClientRect();
       return rows
         .filter((row) => {

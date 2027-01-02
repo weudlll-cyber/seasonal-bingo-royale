@@ -51,11 +51,6 @@
   );
 }
 
-/* Outside the arena look (a test match's result) the standings' heading stands closer to its list. */
-.shell-main .standings-panel:not(.arena-look *) > .sk-caption {
-  --sk-caption-space-below: 0.2rem;
-}
-
 .shell-main p.sk-caption {
   line-height: var(--sbr-lh-body);
 }
@@ -64,6 +59,12 @@
 .shell-main :is(h1, h2, h3, h4):where(:not(.sk-caption)) {
   margin-block: 0 var(--sbr-gap-row);
   line-height: var(--sbr-lh-head);
+}
+
+/* A panel's plain heading (`titleLook="plain"`) is a heading in the browser's bold, as the `h2` and
+   `h3` were before the kit's panel; the kit's plain look only keeps the element's own size. */
+.shell-main .sk-panel-title[data-sk-title-look='plain'] {
+  font-weight: var(--sk-font-weight-strong);
 }
 
 .shell-main h1,
@@ -75,7 +76,7 @@
 .shell-main :is(h2, h3):where(:not(.sk-caption)),
 .shell-main .lobby-item h2,
 .shell-main .interlude--compact h3,
-.shell-main .away-summary__head h2,
+.shell-main .away-summary .sk-panel-title,
 .shell-main .log-sheet__head h2 {
   font-size: var(--sbr-fs-section);
   font-weight: var(--sk-font-weight-strong);

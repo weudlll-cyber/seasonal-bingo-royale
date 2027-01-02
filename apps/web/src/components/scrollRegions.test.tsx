@@ -8,8 +8,8 @@
  *                 the drawn numbers (results screens, interludes) and the standings list
  *                 (interlude, console round) scrolling inside the arena without a way for a
  *                 keyboard to reach them (docs/concepts/arena-look.md "The scroll rule of 2026-12-10"). The drawn numbers
- *                 are a named region and a tab stop; the standings stay a list (a region role
- *                 would take its items out of it) with a name and a tab stop; under the docked
+ *                 are a named region and a tab stop; the standings stay a named list inside the
+ *                 kit's panel body, which is the named tab stop; under the docked
  *                 chat the status panel scrolls too (the same). The patterns panel never scrolls
  *                 and is no tab stop (owner decision of 2026-12-07). The stop is the kit's
  *                 (`useScrollTabStop`, K291 draws its ring by `data-sk-scroll-stop`); a test box
@@ -50,15 +50,6 @@ describe('regions that scroll on their own', () => {
     expect(region).toBe(screen.getByTestId('draw-ticker'));
     expect(region.getAttribute('tabindex')).toBe('0');
     expect(region.hasAttribute('data-sk-scroll-stop')).toBe(true);
-  });
-
-  it('the standings list is a named list a keyboard can reach', () => {
-    const result = royaleFixture();
-    render(<Standings result={result} view={playbackAt(result, 11)} />);
-    const list = screen.getByRole('list', { name: 'Standings rows' });
-    expect(list).toBe(screen.getByTestId('standings'));
-    expect(list.getAttribute('tabindex')).toBe('0');
-    expect(list.hasAttribute('data-sk-scroll-stop')).toBe(true);
   });
 
   // The only list on an open match's screens that may scroll (owner decision of 2026-12-10).
@@ -104,6 +95,20 @@ describe('regions that scroll on their own', () => {
   });
 });
 
+describe('the standings, a region that scrolls on its own', () => {
+  it('are a named list in a panel body a keyboard can reach', () => {
+    const result = royaleFixture();
+    render(<Standings result={result} view={playbackAt(result, 11)} />);
+    // The list keeps its items (a named list); the kit's panel body around it scrolls and is the stop.
+    const list = screen.getByRole('list', { name: 'Standings rows' });
+    const body = screen.getByTestId('standings').closest('.sk-panel-body');
+    expect(body?.contains(list)).toBe(true);
+    expect(body?.getAttribute('tabindex')).toBe('0');
+    expect(body?.getAttribute('aria-label')).toBe('Standings');
+    expect(body?.hasAttribute('data-sk-scroll-stop')).toBe(true);
+  });
+});
+
 describe('the prizes, a region that scrolls on its own', () => {
   // The list is the scroll box (a half prize at its edge is normal); the panel around
   // it keeps its heading in place (fault of 2026-12-15: the classic result scrolled as a whole).
@@ -112,8 +117,11 @@ describe('the prizes, a region that scrolls on its own', () => {
     render(<PrizeList result={result} view={playbackAt(result, 11)} />);
     const list = screen.getByRole('list', { name: 'Prizes' });
     expect(list).toBe(screen.getByTestId('prize-list'));
-    expect(list.getAttribute('tabindex')).toBe('0');
-    expect(list.hasAttribute('data-sk-scroll-stop')).toBe(true);
-    expect(list.classList.contains('sk-scroll-box')).toBe(true);
+    // The list keeps its items; the kit's panel body around it is the scroll box and the tab stop.
+    const body = list.closest('.sk-panel-body');
+    expect(body?.getAttribute('tabindex')).toBe('0');
+    expect(body?.getAttribute('aria-label')).toBe('Prizes');
+    expect(body?.hasAttribute('data-sk-scroll-stop')).toBe(true);
+    expect(body?.classList.contains('sk-scroll-box')).toBe(true);
   });
 });

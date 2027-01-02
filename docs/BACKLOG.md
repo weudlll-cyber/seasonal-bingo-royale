@@ -114,8 +114,8 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   412x915@2.625 and 1555 px apart at 1279x663@1.5 (the emblem, kit finding above); between two rounds was 212,551 px apart at
   1279x663@1.5 while the recap's cards turned by a timer (`game/Interlude.tsx`, `useCardSequence`): the recording now carries the
   card on show (`state.recapCard`, `bench/shown.ts`) and the bench rests on it with no timer (`bench/restingCard.ts`); the live
-  page's timer is as it was, under reduced motion too. Owner decision of 2027-01-01: the recap carousel pauses under reduced
-  motion (paging by a button then); built with the next task that touches the interlude (step A), proven by the bench.
+  page's timer is as it was. Owner decision of 2027-01-01, built in step A (2027-01-02): under reduced motion the recap carousel
+  does not turn by itself; Previous and Next page it (`useCardSequence`, test `game/interlude.test.tsx`).
 - Host console (four screens, `HostConsoleBody`): recordings from GitHub bench run 53072826775; byte-equal in both windows.
 - Vitest start limit on this PC: 25 to 34 s a file to start, 1 of 9 files failed to start under load on 2027-01-01. Decision of
   2027-01-01 (planner): isolate stays on in the web project.
@@ -132,6 +132,43 @@ v1.2.0 -- <file>` is empty; of the other 26 published files none differs). A sta
   1366x768 and 1280x630 with the 150 px bar ("Whole match log", "Verify this match" and the back link clipped). Not caused by
   the day's changes. Owner decision of 2027-01-01: the final-result page at the owner's windows (1280x630@1.5 and the like) is
   fixed with step A, when the result page moves to the kit blocks (`docs/STEP-A-INVENTORY.md`).
+- Step A (kit v0.70.0, branch `chore/step-a`): heavy run 53168122783 (head e07c4c8) shows the final result with the docked main
+  at rest (root = main = 417/417 at 1280x630 with the 150 px bar, 387/387 at 1024x600) and no clipped "Whole match log" or
+  "Verify this match"; master scrolled 4 to 77 px there. What still scrolls is the prizes box, which keeps three rows in sight
+  and scrolls in its own box (`RESULT_PRIZES`, `WideArena.tsx`): the valve that keeps the page's foot in reach, declared in
+  `e2e/acceptance/noScroll.ts` (`RANKED_LISTS`).
+- Step A, 3c: bench run 53170893173 (head 04ccd2d) on kit v0.70.0: lobby, waiting room, between two rounds, final result, start
+  page and cancelled page byte-equal; arena and spectator 1555 px apart at 1279x663@1.5, all in the emblem's box (32,15)-(78,55).
+  The v0.70.0 `captureStill` (`src/testing/captureStill.ts:23-39`, `capture.ts:203-207`) does not close it: kit finding, not
+  worked around. The baseline's own still check trips on the same emblem ("it changes by itself and does not come to rest",
+  16 px, runs 53161541608, 53163543232, 53208888384: a restart passes).
+- Step A, the Sweep of 2027-01-01 (runs 53181234655 and 53185937939, master's last one 53077524156 was green) and what was done:
+  - Fixed, Bingo's own: the ranked lists had lost `sk-dense-list` in the conversion, so every name link or button was a small
+    control (about 100 findings): back on `PlayerRanking` (1a99302). The arena and the host console scrolled at 1024x600 in the
+    website's window (spectator-4, interlude-console) and the recap's Previous/Next were clipped on the "cut" and "top" cards
+    (heavy run 53172820079): the kit's row adds 0.25 rem above and below that does not follow the fit, so at the fit's floor a column
+    of eight rows was 18 px too high (bench, interlude at 1024x320: wide grid 380.5 px, master 362.4 px; now 350.5 px; arena floor
+    435 px, master 417 px, now 405 px): a wide screen's row is as high as its token alone (cdb718d, `wideBase.css`). The host's
+    prizes row ran 29 px out of its column at 1279x663 (the play column is a grid with a `min-width: 0` panel and did not count the
+    prize list's 18 units, like the columns of 588e818): `.wide-col.host-play` joined the one rule (d2a93e1, `wideColumns.css`).
+  - Kit findings, sent to the kit by the planner, nothing worked around: the headless Panel is 66 px against the probe's 77
+    (`probeBlocks.ts:35`, `css/panel.css:95`; the "Latest in the match" panel has a label and no head); the compact recap's ranking
+    row is 31 px against the kit's least 36 (`widePanels.css:171-173`, kit `css/ranking.css:57`); the kit's Podium rows form has
+    no season colours (`podium.css:118-119`) and wraps a long name where master ended it with an ellipsis (`podium.css:91-96`); the
+    emblem (above).
+  - What stays Bingo's: the leaderboard table (B15), `OwnerStatusPanel`, `useRankMoves`, the slide and glow CSS.
+- Step A, the clean-up of 2027-01-02 (draft PR #162; details and numbers: `docs/STEP-A-INVENTORY.md` "The heavy findings of step A"):
+  - Kit v0.70.1 only adds `Panel` options (`look`, `band`, `wash`); none of the four kit findings changes; the pin stays v0.70.0.
+  - Fixed, Bingo's own: the one new ellipsis line of royale-watched (round2-between, 1920x950, own row "Preview_Member (you)"): a
+    wide row took the kit's 12 px column gap and a 2.5 em place track where master had 6.4 px and 2.4 em (`wideBase.css`).
+  - Not a fault of a part: the classic 1024x600 floor (final-result, round1-between, round2-running), royale-timed "cut"/"top"
+    Previous/Next and the climber scene. Columns are as high as master's (bench, same recordings); at the floor the room is
+    290.6 px for columns of 288.0 to 290.4 px, so the kit's fit falls either side from run to run, on master too. Open question in OPEN.md.
+  - Fixed, Bingo's own: the fit audit's "names cut" of the spectator's standings at 1280x720 and a 20 px root font (CI, PR #162):
+    the name button's fixed 24 px line lay inside its text's 26 px box; now the line is the touch target or 1.25 em, whichever is taller
+    (`playerRanking.css`).
+  - The owner view prints the boxes, the fit's widths and the kit's last reading behind every window with a finding
+    (`e2e/ownerViewTrace.ts`).
 
 ### Left over from the kit v0.69.0 adoption (night of 2026-12-30/31)
 

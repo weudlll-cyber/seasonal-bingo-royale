@@ -8,7 +8,7 @@
  * Responsibility: with every player's Discord steps in what the server sends, a running round's
  *                 standings and the final placement show the names alone, while the waiting room,
  *                 the leaderboard and a profile keep the badges (the header's are its own test).
- * Depends on:     @testing-library/react, @sbr/contracts (types), ./RankRow, ./StepBadges, ../game/MatchScreen,
+ * Depends on:     @testing-library/react, @sbr/contracts (types), ./PlayerRanking, ./StepBadges, ../game/MatchScreen,
  *                 ../league/LeaderboardPage, ../league/ProfilePage, ../test/matchFixture,
  *                 ../test/quickTestFixture
  * Spec:           docs/spec/07-integration-architecture.md §2.3
@@ -22,7 +22,7 @@ import { LeaderboardPage } from '../league/LeaderboardPage.js';
 import { ProfilePage } from '../league/ProfilePage.js';
 import { matchSummary, serveMatch, show } from '../test/matchFixture.js';
 import { royaleFixture } from '../test/quickTestFixture.js';
-import { RankRow } from './RankRow.js';
+import { PlayerRanking } from './PlayerRanking.js';
 import { StepsByName } from './StepBadges.js';
 
 const STEPS: readonly Step[] = [
@@ -83,7 +83,7 @@ describe('step badges beside names', () => {
   it('shows none in the standings of a running round', async () => {
     serveMatch(matchSummary({ status: 'running' }), badged(2));
     await show(<MatchScreen code="MATCH1" />);
-    expect(document.querySelectorAll('.standings-panel .rank-row').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.standings-panel .sk-rank-row').length).toBeGreaterThan(0);
     expect(badges()).toBe(0);
   });
 
@@ -91,17 +91,20 @@ describe('step badges beside names', () => {
     // The ranked rows below the podium are the same row as the standings'.
     render(
       <StepsByName players={badged(0).players}>
-        <ul>
-          <RankRow
-            rank={4}
-            name="owner-01"
-            note="10 pts"
-            seasons={null}
-            own={false}
-            out
-            attrs={{}}
-          />
-        </ul>
+        <PlayerRanking
+          rows={[
+            {
+              key: 'owner-01',
+              place: 4,
+              name: 'owner-01',
+              note: '10 pts',
+              seasons: null,
+              out: true,
+            },
+          ]}
+          label="Standings rows"
+          scroll={false}
+        />
       </StepsByName>,
     );
     expect(badges()).toBe(0);

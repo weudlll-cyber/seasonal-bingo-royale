@@ -20,7 +20,7 @@
 import type { IntendedMotion } from '@seasonal/kit/testing';
 
 // What the first look (2026-12-05) already moved, kept for the parts that still do.
-const SINCE_FIRST_LOOK = ['.pattern-won', '.rank-row.is-moved'];
+const SINCE_FIRST_LOOK = ['.pattern-won', '.sk-rank-row.is-moved'];
 
 // The drum (2026-12-07): the turning spokes and the tumbling balls, moved by script.
 const DRUM = ['.machine-spokes', '.machine-ball'];

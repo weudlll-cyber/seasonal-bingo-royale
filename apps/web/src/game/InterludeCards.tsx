@@ -14,16 +14,18 @@
  *                 are dense standings rows, the cut names all the server's names, and the cut's
  *                 count leads its card (./Interlude); the climber's row alone says the name and
  *                 the places (owner answer of 2026-12-15).
- * Depends on:     react, @sbr/contracts (types), ../components/Podium, ../components/RankRow,
+ * Depends on:     react, @sbr/contracts (types), @seasonal/kit/react (Podium), ../components/PlayerRanking, ../components/podium.css,
  *                 ../components/SeasonIcon, ../components/SeasonSet, ../types, ./labels
  * Used by:        ./Interlude
  * Spec:           docs/spec/01-game-design.md §7 (D20), §13
  */
 import type { RoundRecap } from '@sbr/contracts';
+import { Podium } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
-import { Podium } from '../components/Podium.js';
-import { RankRow } from '../components/RankRow.js';
+import '../components/podium.css';
+import { PlayerBust } from '../components/PlayerFigure.js';
+import { PlayerRanking } from '../components/PlayerRanking.js';
 import { SeasonIcon } from '../components/SeasonIcon.js';
 import { SeasonSet } from '../components/SeasonSet.js';
 import { SEASON_NAMES } from '../types.js';
@@ -38,6 +40,9 @@ import {
   shieldSavedLine,
   type RecapCard,
 } from './labels.js';
+
+// The podium's steps in season colours: first autumn, second winter, third spring.
+const PODIUM_TONES = ['autumn', 'winter', 'spring'] as const;
 
 interface CardProps {
   readonly recap: RoundRecap;
@@ -66,47 +71,57 @@ export function RecapCardBody({ card, ...props }: CardProps & { readonly card: R
 }
 
 function TopCard({ recap, me, compact }: CardProps): ReactElement {
-  const entries = (recap.top ?? []).map((s, i) => ({
+  const top = recap.top ?? [];
+  const own = me ?? undefined;
+  const attrs = (i: number) => ({
+    'data-testid': `recap-top-${String(i + 1)}`,
+    'data-points': top[i]?.points ?? 0,
+  });
+  if (compact) {
+    const rows = top.map((s, i) => ({
+      key: s.name,
+      place: i + 1,
+      name: s.name,
+      note: `${String(s.points)} pts`,
+      seasons: null,
+      attrs: attrs(i),
+    }));
+    return <PlayerRanking rows={rows} own={own} label="Top three" scroll={false} />;
+  }
+  // The first place laughs; the kit's cheer of the viewer's step is off (its motion is not marked).
+  const placed = top.map((s, i) => ({
+    key: s.name,
     place: i + 1,
     name: s.name,
+    figure: <PlayerBust name={s.name} happy={i === 0} />,
     note: `${String(s.points)} pts`,
-    own: s.name === me,
-    attrs: { 'data-testid': `recap-top-${String(i + 1)}`, 'data-points': s.points },
+    tone: PODIUM_TONES[i] ?? 'spring',
+    attrs: attrs(i),
   }));
-  if (!compact) return <Podium entries={entries} />;
   return (
-    <ol className="rank-list sk-dense-list">
-      {entries.map((e) => (
-        <RankRow
-          key={e.name}
-          rank={e.place}
-          name={e.name}
-          note={e.note}
-          seasons={null}
-          own={e.own}
-          out={false}
-          attrs={e.attrs}
-        />
-      ))}
-    </ol>
+    <Podium
+      className="recap-podium"
+      placed={placed}
+      label="Top three"
+      cheer={false}
+      {...(own === undefined ? {} : { own })}
+    />
   );
 }
 
 function ClimberCard({ recap, me }: CardProps): ReactElement | null {
   const c = recap.climber;
   if (c === undefined) return null;
+  const row = {
+    key: c.name,
+    place: c.to,
+    name: c.name,
+    note: climberLine(c.from, c.to),
+    seasons: null,
+    attrs: { 'data-testid': 'recap-climber' },
+  };
   return (
-    <ol className="rank-list sk-dense-list">
-      <RankRow
-        rank={c.to}
-        name={c.name}
-        note={climberLine(c.from, c.to)}
-        seasons={null}
-        own={c.name === me}
-        out={false}
-        attrs={{ 'data-testid': 'recap-climber' }}
-      />
-    </ol>
+    <PlayerRanking rows={[row]} own={me ?? undefined} label="Biggest climber" scroll={false} />
   );
 }
 

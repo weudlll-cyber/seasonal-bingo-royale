@@ -11,6 +11,94 @@ different (the new one is given). **Share** is my reading of the real code: WHOL
 stays), STAYS (no block replaces anything), ADOPT (adopt-only, nothing deleted). Where the list's claim of what goes is wrong, the
 Notes column says so.
 
+## What step A did (branch `chore/step-a`, 2027-01-01/02)
+
+The tables below are the read-only inventory as it was written; this section says what became of it.
+
+- **Ranking and Panel:** `components/PlayerRanking.tsx` (new, Bingo's row body inside the kit's `Ranking`) carries the standings, the final
+  placement, the recap's top three and climber; `components/RankRow.tsx` is deleted, `results.css` lost its row rules, and the
+  wide-screen rules follow the kit's classes (`.sk-rank-row`, `[data-sk-own]`). `Standings` is a `Panel` around it. Needs 1 (ids and
+  classes: passed through `attrs`), 2 (test id on a wrapper), 3 (`#n` through `placeText`), 5 (`useRising` in the row body), 6
+  (`--name-floor` on the panel, `--note-floor` on a wrapper), 7 (`names="ellipsis"` plus the name box), 8 (`dividerHidden`), 9 and 12 met
+  with the kit's v0.70.0 options (K364). Need 4 (the moved mark) is the kit's triangle.
+- **Podium:** `components/Podium.tsx` is deleted; the recap uses the kit's `Podium` with `tone`, `figure` and `cheer={false}`;
+  `podium.css` keeps the three step heights. The kit's narrow rows form has no season colours (need 13, stays the kit's look).
+- **Panels:** `PatternsPanel`, `RecentEvents`, `AwaySummary`, `PrizeList` and both forms of the recap are the kit's `Panel`
+  (`scroll={false}` where a body never scrolls, need 10; `aria-label="Round recap"`, need 11). `OwnerStatusPanel` stays (need 12: its root is
+  the tab stop and the id carrier); `DrawControls` has no heading and nothing to delete, left as it is.
+- **Head and bars:** `DockedChat` marks the page with `markPage`; `useDockedPage` is gone.
+- **Stays Bingo's:** the leaderboard table (need 15, B15), `useRankMoves`, the slide and glow CSS, `narrowNames.test`, `slideRows.test`.
+- **Two rules the wide screens needed** (the kit's blocks hide their content's width from a column sized by its content): the kit's
+  `.sk-ranking` is a size container and its row's body track is `minmax(0, 1fr)`, and a panel's scroll box in an `auto` track counts 0
+  wide. `wideBase.css` and `wideColumns.css` carry the three overrides, each with its cause.
+- **Four more rules the fit needed** (found by the Sweep and the bench, BACKLOG "The screen bench"): the ranked lists carry
+  `sk-dense-list` again (`PlayerRanking.tsx`); a wide screen's row has no padding above and below, its height is its token (`wideBase.css`,
+  `.wide .sk-rank-row`); the host's play column is in the one rule of columns that count their panel's words (`wideColumns.css`);
+  the row keeps master's 0.4 rem at its sides, so places and points stand clear of the own row's plate (`playerRanking.css`); on the
+  wide screens its place track, its sides and its body's gap are the fit's steps (`2.4em`, `--w-gap`, as master's), not rem, because the kit's fit
+  judges a screen's width too (at 1024x600 the rows were too wide and the whole screen scrolled), and its height keeps the dense
+  list's 4 px (`0.25rem`), not the fit's gap (`wideBase.css`, `widePanels.css`).
+- **Kit findings, nothing worked around:** the headless Panel (66 px against the probe's 77), the compact recap's ranking row (31 px
+  against 36), the Podium rows form (no season colours, a long name wraps), the emblem in the bench's arena pictures.
+- **Not done in step A:** account and admin pages (no recording yet, adopt-only rows), the leaderboard table.
+
+## The heavy findings of step A
+
+The owner's view (`what=heavy`) on head 7d3fc7d against master's run 53136494116. The owner view now prints a trace behind every
+window with a finding (`e2e/ownerViewTrace.ts`: each column's parts, texts cut by an ellipsis, Previous/Next, the widths the fit
+judges, and the kit's last "least rows" reading taken by hand at the floor).
+
+- **Ellipsis in royale-watched** (round2-between, 1920x950, interlude-card-top, "Preview_Member (you)", fit 1.43): FIXED, Bingo's own.
+  Cause: a wide ranked row took the kit's column gap (`var(--sk-space-1)`, 12 px at fit 1.5) and a 2.5 em place track; master's row
+  has a 6.4 px gap and a 2.4 em track, so the row had 14 px more chrome and the name box (text 169 px) got 166 px: cut by 3 px
+  (`span.sk-rank-body`, the kit's `overflow: hidden; text-overflow: ellipsis`). Now `.wide .sk-rank-row` has `2.4em minmax(min-content,
+1fr) auto` and `column-gap: var(--w-gap)` (`wideBase.css`). Bench (1920x950, interlude, row 345 px): name box 167 px before,
+  181 px after. Heavy runs 53288469943 and later: the line is gone.
+- **Classic at 1024x600, final-result, round1-between, round2-running** (the website window; docked main 337 px, 387 px on the
+  final result): NOT a fault of a part. Measured with the bench at 1024x337 and with the trace on GitHub (runs 53286145719 to
+  53292640414): the columns' least heights are equal on master and on the branch for every recording (result 193.4, host result
+  191.0, interlude 187.0, arena 193.4, host 191.0; the bench at master b8e849e and at the branch give the same numbers), and the
+  grid's room at the floor is 290.6 px against columns of 288.0 and 290.4 px: 0.2 px of slack, on master as on the branch. With no
+  slack the kit's fit lands on either side of the floor from one run to the next: classic was red, green, green, partial, green, red
+  on identical code (53249831412, 53247599724, 53286145719, 53288469943, 53290578875, 53292640414); master had one sample (15
+  findings, all final-result). The final result is over at the floor on master too (the main scrolls 34/31/77 px at 1024x600 in
+  host/in/spectator). The change 5d86b13 (`flex: none`) is not the cause (it was reverted in 7d3fc7d and is not re-applied). No
+  column part of Bingo is taller than master's; nothing is changed for it. Open question with a proposal: OPEN.md.
+- **royale-timed "cut"/"top": Previous/Next clipped** appears only on the runs where the whole scene is in scroll mode at 1024x600
+  (runs 53247599724, 53288469943; not in 53286145719, 53290578875, 53292640414): the same knife-edge (left column 287.6 px against
+  a grid room of about 282 px in the "top" trace). Same decision as the classic floor.
+- **Climber scene, round2-between at 1024x600 (royale, royale-timed, royale-watched): master's own behaviour** (STAYED). At the floor
+  the three columns' widths (278 + 263 + 402 + gaps) exceed the room of 952 px (names up to `--name-room`, four 16 px season rings,
+  a note, the moved mark); master's trace has the same root 530 px against 337 px.
+- **`final-result | in | 1280x720 / 1920x950` (royale, royale-timed): the docked main scrolls 0/2 to 0/6 px**: new windows against
+  master, whose run has the 1366x768 one only (0/6). Fit 1.16 to 1.28, root 497 px in the main of 497 px. Sub-pixel scroll of the
+  main by the kit's fit (tolerance 0.05 px), recorded, not changed.
+- **The ellipsis of royale-watched came back once** (heavy run 53305736214 on 149416b; round2-between, 1920x950, `in`, "Preview_Member
+  (you)"; absent in the runs 53288469943, 53290578875 and 53292640414, after the fix of the row's tracks). Trace: fit 1.29 (the
+  scene had both cut-screen notices, so the left column is 623 px high), recap row 428.8 px = place 48.0 + figure about 165 + gaps, the
+  body 195.2 px for a 200 px content (figure 25, name 169, moved mark), the name box 165 px for a 169 px text: cut by 4 px in
+  `span.rank-name` (`.interlude--compact .rank-name`, `widePanels.css`: `flex: 1 1 0; min-width: 11ch; contain: inline-size;
+overflow-x: clip; text-overflow: ellipsis`, the owner rule of 2026-12-14: where the columns lack room a recap name ends in "…"). The
+  row's budget is not smaller than master's: master's recap row was `flex` with `gap` and `padding` of 0.4 rem (6.4 px fixed) and a
+  2.4 em place; the branch's is a grid with `--w-gap` (5.2 px at fit 1.29), 2.4 em, and the same figure parts. So this is the
+  designed ellipsis at a knife-edge of 4 px with that run's data (a climber with the moved mark, both notices), not a fault of a
+  part; master's one sample did not have that scene. Not changed (a change would be a second mechanism on the owner's rule). Open
+  question with a proposal: OPEN.md.
+- **Heavy run 53305736214, the rest**: the 1024x600 floor scenes flip again (royale, royale-timed and royale-watched round2-running
+  `host`: 15, 15 and 16 clipped spans; the same scenes were red in the earlier runs and the floor analysis above covers them: the
+  same 0.2 px knife-edge, master had a round2-between host one), and `final-result | in | 1366x768` stays (master has it too). New
+  windows against master with 0 to 6 px of main scroll: `final-result | in | 1920x950` (royale, royale-timed), `final-result | out |
+1280x720` (royale-timed).
+- **Fit audit, spectator 1280x720 at 20 px: names "cut"** (CI `e2e (chromium)`, runs 53292647538 and 53297572038; it showed on the
+  branch since the name button became the kit row's body, the PR's own CI, not a nightly): FIXED, Bingo's own. Cause: the name
+  button's line was the touch target, a fixed 24 px (`playerRanking.css`, `.rank-name-btn`, `line-height: var(--sk-min-target)`),
+  while the fit sets the text to 21.4 px (fit 1.07 at a 20 px root font) whose text box is 26.0 px; the button also clips its
+  sides (`overflow-x: clip`, for the ellipsis), so the probe reads the 1 px over the button at top and bottom as cut text (all 11
+  standings rows). Master's standings button was `inline-flex` with a minimum height of 24 px, so it grew with its text and no
+  clip lay over it. Now `line-height: max(var(--sk-min-target), 1.25em)`: the touch target or the text's own box. Measured in
+  the real match (11 players) at every size and font of the spec: no scrollWidth cut at any step, the text box 24.0 / 26.0 px
+  against the button's 24.0 px at 16 / 20 px; after the change `playerFit.spec.ts` "round screens" passes locally.
+
 ## Summary
 
 | Count                      | Panel | Ranking | Podium | Head and bars | All |

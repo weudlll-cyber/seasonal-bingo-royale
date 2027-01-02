@@ -1,133 +1,16 @@
 /**
  * @file   apps/web/src/components/podium.css
  * @module web
- * @brief  Places 1–3 as a podium in season colours (./Podium).
+ * @brief  The recap's podium: the step heights (the kit's `Podium` draws the rest).
  *
- * Responsibility: three steps side by side, the first in the middle and tallest, each with
- *                 place, name and note; a name stays on one line and is never broken inside;
- *                 on the kit's phone view the steps are rows in place order (K155 of
- *                 2026-12-08). Colours, spacing and radii from @sbr/ui tokens only.
- * Used by:        ./Podium
+ * Responsibility: the three step heights as the kit's tokens (`--sk-podium-h-1` to `-3`: first in the middle
+ *                 and tallest, as before); the season colours are the steps' `tone` (../game/InterludeCards).
+ * Used by:        ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7.5, §13
  */
 
-.podium {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: var(--sk-space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.podium-step {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.15rem;
-  min-width: 0;
-  padding: var(--sk-space-1) 0.4rem var(--sk-space-2);
-  border-radius: var(--sk-radius) var(--sk-radius) 0 0;
-  color: var(--sk-color-on-season);
-  text-align: center;
-}
-
-/* Second left, first in the middle and tallest, third right */
-.podium-step--1 {
-  order: 2;
-  min-height: 9rem;
-  background: var(--sk-color-autumn);
-}
-
-.podium-step--2 {
-  order: 1;
-  min-height: 7.5rem;
-  background: var(--sk-color-winter);
-}
-
-.podium-step--3 {
-  order: 3;
-  min-height: 6.5rem;
-  background: var(--sk-color-spring);
-}
-
-.podium-step.is-own {
-  outline: 3px solid var(--sk-color-text);
-  outline-offset: 2px;
-}
-
-.podium-place {
-  font-size: var(--sk-font-size-title);
-  font-weight: var(--sk-font-weight-heading);
-  line-height: 1;
-}
-
-.podium-name {
-  /* One line, never broken inside the name ("dev-" / "player-2"); on a phone the steps are
-     rows instead (below). */
-  white-space: nowrap;
-  font-weight: var(--sk-font-weight-strong);
-}
-
-/* The kit's phone view (K155 of 2026-12-08) shows the steps as rows in place order: place, name, note. The name gets the row's
-   width first and the note wraps under it; only a name longer than the whole row wraps, at its
-   own break points. */
-:root[data-sk-view='phone'] .podium {
-  grid-template-columns: minmax(0, 1fr);
-  align-items: stretch;
-}
-
-:root[data-sk-view='phone'] .podium-step {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--sk-space-1);
-  min-height: 0;
-  padding: var(--sk-space-1) var(--sk-space-2);
-  border-radius: var(--sk-radius);
-  text-align: left;
-}
-
-:root[data-sk-view='phone'] .podium-step--1,
-:root[data-sk-view='phone'] .podium-step--2,
-:root[data-sk-view='phone'] .podium-step--3 {
-  min-height: 0;
-}
-
-:root[data-sk-view='phone'] .podium-step--1 {
-  order: 1;
-}
-
-:root[data-sk-view='phone'] .podium-step--2 {
-  order: 2;
-}
-
-:root[data-sk-view='phone'] .podium-step--3 {
-  order: 3;
-}
-
-:root[data-sk-view='phone'] .podium-place {
-  font-size: var(--sk-font-size-lead);
-}
-
-:root[data-sk-view='phone'] .podium-name {
-  flex: 1 0 auto;
-  max-width: calc(100% - 3rem);
-  white-space: normal;
-}
-
-:root[data-sk-view='phone'] .podium-note {
-  margin-left: auto;
-}
-
-.podium-note {
-  font-size: var(--sk-font-size-small);
-}
-
-/* Season marks on a coloured step: each earned mark gets a white ring (--sk-color-on-live, white in both
-   themes) so an orange mark stays visible on the orange step; a season not earned is the same disc with a
-   ring as everywhere. */
-.podium-seasons [data-earned='true'] {
-  box-shadow: 0 0 0 calc(var(--sk-space-1) / 4) var(--sk-color-on-live);
+.recap-podium {
+  --sk-podium-h-1: 9rem;
+  --sk-podium-h-2: 7.5rem;
+  --sk-podium-h-3: 6.5rem;
 }

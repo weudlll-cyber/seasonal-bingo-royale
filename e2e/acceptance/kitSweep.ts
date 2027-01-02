@@ -169,7 +169,7 @@ const DESKTOPS = ['1920x950', '1280x720', '1024x600', '1278x629'].map(sizeOf);
 const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
   {
     on: /console-round|player-royale|player-classic|(?<!results-)spectator|interlude/,
-    selector: '.standings-panel .rank-list > .rank-row',
+    selector: '.standings-panel .sk-rank-list > .sk-rank-row',
     least: 3,
     first: true,
     decision: 'owner decision of 2026-11-28',
@@ -193,7 +193,7 @@ const FLOORS: readonly (VisibleFloor & { readonly on: RegExp })[] = [
   },
   {
     on: /^website-results-/,
-    selector: '.sk-result .rank-row',
+    selector: '.sk-result .sk-rank-row',
     least: 3,
     // The kit's own floor of a result (the first 3 places and the own row, owner decision of
     // 2026-12-28), counted after the result's own scroller has brought them into view (kit v0.50.1,

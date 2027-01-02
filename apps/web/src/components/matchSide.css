@@ -157,9 +157,12 @@
 
 /* The newest event lines and the whole log */
 .recent-events {
+  min-width: 0;
+}
+
+.recent-events > .sk-panel-body {
   display: grid;
   gap: 0.25rem;
-  min-width: 0;
 }
 
 /* The event lists go by their class, so the kit's markers for lists in prose (plain.css,
@@ -229,28 +232,11 @@
   list-style: none;
 }
 
-/* Standings: rows scroll inside the panel; the own row stays at its edge */
-.standings-panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-/* Dense rows (the kit's dense list: 24 px rows, 4 px apart) and the list takes the panel down
-   to its end, so no empty band stays under the last row (owner decision of 2026-12-06). It is the
-   kit's scroll box, which scrolls. */
-.standings-panel .rank-list {
-  flex: 1 1 auto;
-  align-content: start;
+/* Standings: rows scroll inside the kit's panel (its body, the kit's scroll box, down to the
+   panel's end, so no empty band stays under the last row: owner decision of 2026-12-06); the own
+   row stays at its edge. */
+.standings-panel > .sk-panel-body {
   overscroll-behavior: contain;
-}
-
-.rank-group {
-  padding: 0 0.4rem 2px;
-  color: var(--sk-color-text-muted);
-  font-size: var(--sk-font-size-small);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .rank-name-btn {

@@ -27,7 +27,7 @@ describe('ranked rows', () => {
     const result = royaleFixture();
     // After the cut: owner-01 is out, both bots go on.
     render(<Standings result={result} view={playbackAt(result, 11)} />);
-    const items = [...screen.getByTestId('standings').children];
+    const items = [...screen.getByRole('list', { name: 'Standings rows' }).children];
     expect(items.map((li) => li.getAttribute('data-testid') ?? li.textContent)).toEqual([
       'Still in',
       'standing-bot-02',
@@ -36,7 +36,7 @@ describe('ranked rows', () => {
       'standing-owner-01',
     ]);
     const out = screen.getByTestId('standing-owner-01');
-    expect(out.className).toContain('is-out');
+    expect(out.hasAttribute('data-sk-out')).toBe(true);
     expect(within(out).getByText('out')).toBeTruthy();
     expect(within(out).getAllByRole('img')).toHaveLength(4);
   });
@@ -62,7 +62,7 @@ describe('ranked rows', () => {
       'silver',
       'bronze',
     ]);
-    expect(rows[2]?.className).toContain('is-own');
+    expect(rows[2]?.hasAttribute('data-sk-own')).toBe(true);
   });
 
   it('names a season draw in the ticker next to its icon', () => {

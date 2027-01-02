@@ -60,9 +60,7 @@
    which also holds the rules line and the buttons. */
 .wide-right > .prizes-panel:has(li:nth-child(4)),
 .wide-console--result > .wide-col > .prizes-panel:has(li:nth-child(4)) {
-  display: flex;
   flex: 0 1 auto;
-  flex-direction: column;
 }
 
 .wide-right > .prizes-panel:has(li:nth-child(4)) .prize-rows,

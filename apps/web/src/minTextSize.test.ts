@@ -8,8 +8,7 @@
  *                 check the floor: text keeps 0.875rem (14 px; the kit's `findSmallText`), card
  *                 numbers (--cell-font) 1rem; sizes computed from a box are left to the e2e fit
  *                 checks. `small` gets the small size, never `smaller`. No text is cut with an
- *                 ellipsis, and a podium name never breaks inside its step (the podium turns into
- *                 rows).
+ *                 ellipsis but where the owner named it (the podium's names are the kit's).
  * Depends on:     @seasonal/kit/testing (reads the source files)
  * Spec:           docs/spec/01-game-design.md §13 (the type scale)
  */
@@ -93,27 +92,20 @@ describe('minimum text size', () => {
   });
 
   // Three places shorten a long name, each keeping at least ten characters, the whole name in its
-  // title (owner rules of 2026-12-14 and 2026-12-23): a watched card's name line, the standings and
-  // recap rows (widePanels.css) and the player's own status in the result (matchSide.css).
+  // title (owner rules of 2026-12-14 and 2026-12-23): a watched card's name line, the ranked rows'
+  // names (playerRanking.css, widePanels.css) and the player's own status in the result (matchSide.css).
   it('cuts a name with an ellipsis only in the places the owner named (fit F7)', () => {
     const cut = allSources()
       .filter((file) =>
         stripComments(readFileSync(file, 'utf8')).includes('text-overflow: ellipsis'),
       )
       .map((file) => path.basename(file));
-    expect(cut.sort()).toEqual(['matchSide.css', 'watch.css', 'widePanels.css']);
-  });
-
-  it('never breaks a podium name inside its step: the podium turns into rows instead', () => {
-    const podium = stripComments(readFileSync(here('components/podium.css'), 'utf8'));
-    const name = /\n\.podium-name \{([^}]*)\}/.exec(podium)?.[1] ?? '';
-    expect(name).toContain('white-space: nowrap;');
-    expect(podium).not.toContain('overflow-wrap: anywhere');
-    // Rows on the kit's phone view, the one switch of the layout (K155 of 2026-12-08; it was a
-    // container width of the game's own).
-    const rows = /\n:root\[data-sk-view='phone'\] \.podium \{([^}]*)\}/.exec(podium)?.[1] ?? '';
-    expect(rows).toContain('grid-template-columns: minmax(0, 1fr);');
-    expect(podium).not.toContain('@container');
+    expect(cut.sort()).toEqual([
+      'matchSide.css',
+      'playerRanking.css',
+      'watch.css',
+      'widePanels.css',
+    ]);
   });
 
   it('gives `small` the small size', () => {

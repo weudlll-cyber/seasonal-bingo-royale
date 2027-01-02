@@ -8,10 +8,12 @@
  * Spec:           docs/concepts/played-match.md
  */
 import { act, render, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RankRow } from '../components/RankRow.js';
+import { PlayerRanking } from '../components/PlayerRanking.js';
+import { useRising } from '../components/useRankMoves.js';
 import { ArenaBall } from './ArenaBall.js';
 import { BallMachine } from './BallMachine.js';
 import { BallRain } from './BallRain.js';
@@ -201,24 +203,21 @@ describe('the watched cards that settle', () => {
   });
 });
 
+// The standings' row as ../components/Standings gives it: marked while `useRising` names it.
+const MOVED: ReadonlySet<string> = new Set(['Ann']);
+
+function MovedRow(): ReactElement {
+  const rising = useRising(MOVED);
+  const attrs = { 'data-sk-motion': rising.has('Ann') ? '' : undefined };
+  const rows = [{ key: 'Ann', place: 2, name: 'Ann', note: '10 pts', seasons: null, attrs }];
+  return <PlayerRanking rows={rows} label="Standings rows" scroll={false} />;
+}
+
 describe('a standings row that moved up', () => {
   it('is marked while it slides and glows, not for as long as it stays moved', () => {
     vi.useFakeTimers();
-    render(
-      <ol>
-        <RankRow
-          rank={2}
-          name="Ann"
-          note="10 pts"
-          seasons={null}
-          own={false}
-          out={false}
-          attrs={{}}
-          moved
-        />
-      </ol>,
-    );
-    const row = () => document.querySelector('.rank-row');
+    render(<MovedRow />);
+    const row = () => document.querySelector('.sk-rank-row');
     expect(marked(row())).toBe(true);
     act(() => {
       vi.advanceTimersByTime(1_200);
@@ -230,20 +229,7 @@ describe('a standings row that moved up', () => {
   // The slide starts with the class `is-moved`; a mark that came one effect later left a frame of
   // sliding rows that the played match took for rows at rest (run of 2026-12-22, 80 s).
   it('carries the mark in the very render that gives it the slide', () => {
-    const html = renderToStaticMarkup(
-      <ol>
-        <RankRow
-          rank={2}
-          name="Ann"
-          note="10 pts"
-          seasons={null}
-          own={false}
-          out={false}
-          attrs={{}}
-          moved
-        />
-      </ol>,
-    );
+    const html = renderToStaticMarkup(<MovedRow />);
     expect(html).toContain('data-sk-motion');
   });
 });

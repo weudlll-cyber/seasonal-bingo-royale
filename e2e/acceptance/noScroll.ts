@@ -19,9 +19,10 @@ import type { Frame, Page } from '@playwright/test';
 
 // The ranked lists: the only boxes that may scroll, each the kit's scroll box. The lobby's list of matches and the joined players of an open match are lists of this
 // kind too (owner decision of 2026-12-11); nothing else on a desktop screen scrolls, the lobby's
-// page included.
+// page included. The prizes of a result keep three in sight and scroll the rest in their own box
+// (`RESULT_PRIZES`, ../../apps/web/src/game/WideArena.tsx): it is the valve that keeps the page's foot in reach.
 const RANKED_LISTS =
-  '.rank-list, .sk-result-places, .log-sheet__lines, [data-testid="match-log"], .waiting-players, .lobby-scroll';
+  '.standings-panel > .sk-panel-body, :is(.wide-grid--result, .wide-console--result) .prizes-panel > .sk-panel-body, .sk-result-places, .log-sheet__lines, [data-testid="match-log"], .waiting-players, .lobby-scroll';
 
 // In the page: the page itself and every box that scrolls and is no ranked list.
 function scrollersOf(lists: string): string[] {

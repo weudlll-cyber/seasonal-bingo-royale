@@ -5,7 +5,7 @@ Full list: [BACKLOG.md](BACKLOG.md) part one. Decisions: [DECISIONS.md](DECISION
 
 ## State
 
-- **Master:** CI on it green (the hash is in git, not here). Kit v0.69.0 adopted (PR #157, merge commit a618abe, 2026-12-31), pinned to the tag's commit `527299aec0d5478b49829977a4a3214e8d7ad678` (package.json, the five workflow lines and `ops/kit`); the security updates of #158 (74a53ef) are in. On master:
+- **Master:** CI on it green (the hash is in git, not here). Kit v0.70.0 pinned on `chore/step-a` (2027-01-02; master has v0.69.0, adopted in PR #157, merge commit a618abe, 2026-12-31), pinned to the tag's commit `b8b6fc1030d673672a9afac25c5a992207d38722` (package.json, the five workflow lines and `ops/kit`, which the v0.70.0 ops folder leaves as it was); the security updates of #158 (74a53ef) are in. On master:
   the game's own admin area, the real game (accounts, live and asynchronous matches, host console, leaderboards, profiles), the
   install and the `sbr` CLI.
 - **VPS:** v1.2.0 (since 2026-12-05). The server changes only when the owner runs his update; he tests master.
@@ -34,10 +34,24 @@ Open:
 - the nightly run gains website mode, at the latest with kit step 2 (both modes: game and website; other checks in one):
   the Played match runs both modes since 2027-01-01 (`play.yml`, a matrix of `standalone` and `website`).
 - Owner decisions of 2027-01-01 (details: BACKLOG "The screen bench"): the final-result page at the owner's windows (the docked
-  main scrolls; "Whole match log", "Verify this match" and the back link are cut off, heavy run 53136494116) is fixed with step A,
-  when the result page moves to the kit blocks; the recap carousel pauses under reduced motion (paging by a button), built with
-  the next task that touches the interlude (step A) and proven by the bench; Vitest isolate stays on; the next pages for the
+  main scrolls; "Whole match log", "Verify this match" and the back link are cut off, heavy run 53136494116) is fixed with step A
+  (the main is at rest in heavy run 53168122783; BACKLOG "The screen bench"); the recap carousel pauses under reduced motion (paging by a button), built in
+  step A on `chore/step-a` (2027-01-02); Vitest isolate stays on; the next pages for the
   data/view split are the leaderboard and the profile (with seeded league rows), then account and admin.
+- Step A on `chore/step-a` (draft PR #162, kit v0.70.0): four kit findings stay with the kit, nothing is worked around: the headless
+  Panel (66 px against the probe's 77), the compact recap's ranking row (31 px against 36), the Podium rows form (no season
+  colours, a long name wraps), the emblem in the bench's arena pictures. Details and the fixes of the Sweep's findings: BACKLOG
+  "The screen bench".
+- Step A, question for the owner: at 1024x600 in the website (docked main 337 px, 387 px on the final result) the classic columns
+  stand 0.2 px from the fit's floor, on master as on the branch, so the owner view is green or red from run to run (classic 15
+  findings on master, 0 to 198 on the branch); the final result is over at the floor on master as well, and the climber scene is
+  too wide there on master. No part is taller than master's. Proposal: leave it, as the window is below the owner's windows
+  (1280x630, 1279x663, 390x844); or ask the kit for a fit that keeps its decision between two runs at the floor (a kit finding).
+- Step A, question for the owner: the owner view's one recap ellipsis ("Preview_Member (you)", round2-between, 1920x950, 4 px) came
+  back in one of four runs: the compact recap's name ends in "…" by the rule of 2026-12-14 when the columns lack room, and the
+  probe flags it when a scene has the moved mark and both notices. The branch's row has as much room as master's. Proposal: leave
+  it (the rule is the owner's); or decide that the recap's name may never be cut at the owner's windows and give the recap column
+  more width than the mid column there (a layout change, not for step A).
 - KF-28 (the foot shadow under the held own row) is closed in the kit v0.69.0 (K304); Bingo works nothing around it.
 
 ## Where things are

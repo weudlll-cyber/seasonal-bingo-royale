@@ -4,11 +4,11 @@
  * @brief  A player's four season marks, earned ones as icons, the others as white discs with a ring.
  *
  * Responsibility: the one set every screen uses where a player's seasons show (ranked rows,
- *                 standings, the podium): the four seasons in their fixed order at the one mark
+ *                 standings): the four seasons in their fixed order at the one mark
  *                 size (./SeasonIcon), each earned or not, with the accessible label
- *                 "N of 4 seasons" (the marks name themselves). Extracted from ./RankRow.
+ *                 "N of 4 seasons" (the marks name themselves). Extracted from the ranked row (./PlayerRanking).
  * Depends on:     react, ./SeasonIcon, ../types, ./seasonMark.css
- * Used by:        ./RankRow, ./Podium, ../game/InterludeCards
+ * Used by:        ./PlayerRanking, ../game/InterludeCards
  * Spec:           docs/spec/01-game-design.md §7.5, §13
  */
 import type { ReactElement } from 'react';
@@ -19,7 +19,7 @@ import './seasonMark.css';
 
 interface SeasonSetProps {
   readonly seasons: readonly Season[];
-  // Extra class of the screen that places the set (a row's right edge, a podium step).
+  // Extra class of the screen that places the set (a row's right edge).
   readonly className?: string;
 }
 

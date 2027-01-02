@@ -72,37 +72,19 @@
   margin-block: 0;
 }
 
-.wide-col .standings-panel .rank-list {
-  grid-auto-rows: max-content;
-  gap: var(--w-gap);
+/* A standings row is as high as the name's button (the kit's least target) and the dense list's
+   clear space between two buttons (4 px, `.sk-dense-list`'s gap: not the fit's gap, which is 2.4 px
+   at the floor), so the buttons keep that space whatever the fit; the kit's row reads the height
+   from its token. */
+.wide-col .standings-panel {
+  --sk-list-row-height: max(calc(var(--sk-min-target) + 0.25rem), calc(1.5 * var(--u)));
 }
 
-/* The standings are as wide as their widest row (the base rule's minmax(0, 1fr) gives the column no
-   least width, so a row was cut at a larger fit: "out in cut 2 · 105 pts" in the console at
-   1280x720); the console's column then takes that as its least, ./wideColumns.css. */
-:is(.arena, .host-console).wide .wide-col .standings-panel .rank-list {
-  grid-template-columns: minmax(max-content, 1fr);
-}
-
-/* Close enough that a long name with its marks and points stays one line; a row is as high as the
-   name's button (the kit's least target) and the gap, so the buttons keep the kit's dense list's
-   clear space whatever the fit. */
-.wide-col .standings-panel .rank-row {
-  gap: var(--w-gap);
-  min-height: max(calc(var(--sk-min-target) + var(--w-gap)), calc(1.5 * var(--u)));
-  padding: 0 var(--w-gap);
-}
-
-/* Every ranked row is one line on the wide screens (picture review of 2026-12-08): rank, name,
-   marks and points side by side, the rank's column in its own type's steps; the name keeps its
-   whole width (never broken or cut), so the scale alone makes it fit. */
-.wide .rank-row {
+/* Every ranked row is one line on the wide screens (picture review of 2026-12-08): place, name,
+   marks and points side by side; the name keeps its whole width (never broken or cut), so the
+   scale alone makes it fit. */
+.wide .player-ranking .sk-rank-figure {
   flex-wrap: nowrap;
-}
-
-.wide .rank-num {
-  flex-basis: 2.4em;
-  min-width: 2.4em;
 }
 
 /* "1025 pts" counts whole toward the row's smallest width: where it could break at its space, every
@@ -112,15 +94,11 @@
   white-space: nowrap;
 }
 
-.wide .rank-name {
-  max-width: none;
-}
-
-.wide :is(.pattern-name, .pattern-points, .pattern-first, .rank-row) {
+.wide :is(.pattern-name, .pattern-points, .pattern-first, .sk-rank-row) {
   font-size: var(--sk-fit-font-size-body);
 }
 
-.wide :is(.effect-line, .rank-group, .season-marks, .arena-ticker p) {
+.wide :is(.effect-line, .sk-rank-divider, .season-marks, .arena-ticker p) {
   font-size: var(--sk-fit-font-size-small);
 }
 
@@ -143,9 +121,15 @@
   font-size: var(--sk-fit-font-size-small);
 }
 
-.wide .sk-result .rank-row {
-  min-height: max(var(--sk-floor-row), var(--sk-space-3));
-  padding-block: 0;
+/* A place's row keeps the dense list's 4 px clear between two names' links: master's list had that gap
+   between its rows (`gap: 0.25rem`), the kit's rows have none, so the row itself is the link and the gap high
+   (the Sweep saw two 24 px links in rows 4 and 5 stand flush, standalone-results-spectator, 2027-01-02). */
+.wide .sk-result {
+  --sk-list-row-height: max(
+    var(--sk-floor-row),
+    var(--sk-space-3),
+    calc(var(--sk-min-target) + 0.25rem)
+  );
 }
 
 /* The result's buttons stand in one row where they fit (picture review of 2026-12-08): their
@@ -156,7 +140,7 @@
   padding-inline: calc(0.75 * var(--u));
 }
 
-.wide .sk-result .rank-divider {
+.wide .sk-result .sk-rank-divider {
   margin: 0;
   padding-block: 0;
   line-height: 1.15;
@@ -258,6 +242,39 @@
    container queries ask for a narrow result and change nothing in this list. */
 .wide-col > .sk-result {
   container-type: normal;
+}
+
+/* The same for the kit's `Ranking` (`.sk-ranking` is a size container, css/ranking.css): it adds nothing to
+   its column's least width, and the wide screens' columns are as wide as their widest row (./wideColumns.css:
+   a row never wraps there, the narrow form of the kit's rows does not apply). */
+.wide .sk-ranking {
+  container-type: normal;
+}
+
+/* And the kit's row lets its body track shrink to nothing (`minmax(0, 1fr)`, css/ranking.css), so
+   a column sized from its content did not count the name: the names were gone from the standings
+   (bench of 2026-01-01). The body track is at least its content; the place and figure tracks are the kit's. */
+.wide .sk-rank-row {
+  /* The place's track follows the row's text (the fit's type step), as master's did (2.4em), not the root font; the
+     tracks stand the fit's gap apart, as master's wide rows did (the kit's gap is 12 px at a fit of 1.5, master's was
+     6: a recap's name lost its last 3 px at 1920x950, "cut by an ellipsis", heavy run of 2027-01-02). */
+  grid-template-columns: 2.4em minmax(min-content, 1fr) auto;
+  column-gap: var(--w-gap);
+
+  /* The row's height is its token's (the button and the gap, above), as master's rows were: the kit's
+     0.25 rem of air above and below does not follow the fit, and at the fit's floor it made a column
+     of eight rows 18 px too high for the smallest window (1024x600 with the website's bar). */
+  padding-block: 0;
+}
+
+/* The row's sides and the body's gap follow the fit's gap here, as master's wide rows did; the row's 0.4 rem is
+   for the narrow screens (../components/playerRanking.css). */
+.wide .player-ranking .sk-rank-row {
+  padding-inline: var(--w-gap);
+}
+
+.wide .player-ranking .sk-rank-body {
+  gap: var(--w-gap);
 }
 
 .wide-col > .sk-result .rank-note {

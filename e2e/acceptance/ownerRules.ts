@@ -70,7 +70,7 @@ export async function startNextRoundByHost(
 export async function checkCutButton(p: LivePlayer): Promise<void> {
   const seen = await p.page.evaluate(() => {
     const button = document.querySelector('[data-testid="cut-screen"] button');
-    const own = document.querySelector('[data-testid^="standing-"].is-own');
+    const own = document.querySelector('[data-testid^="standing-"][data-sk-own]');
     if (button === null) return null;
     return {
       text: button.textContent.trim(),

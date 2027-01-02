@@ -76,12 +76,12 @@
    `packages/ui`, the recap, the kit's result), or a panel's `min-width: 0` in a column that is a
    grid, hid them, and words ran out of their button, their box or their column. */
 .wide-col.host-controls,
+.wide-col.host-play,
 .wide-col .sbr-stack,
 .wide-col .interlude--compact,
 .wide-col .interlude-cards,
-.wide-col .interlude--compact .rank-list,
-.wide-col > .sk-result[data-sk-reveal='none'] .sk-result-first,
-.wide-col > .sk-result .rank-list {
+.wide-col > .sk-panel-block,
+.wide-col > .sk-result[data-sk-reveal='none'] .sk-result-first {
   grid-template-columns: minmax(min-content, 1fr);
 }
 

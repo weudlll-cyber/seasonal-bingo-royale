@@ -182,7 +182,7 @@ describe("the final's fresh start (D23)", () => {
 
 describe('grouped standings (D23)', () => {
   const labels = () =>
-    [...screen.getByTestId('standings').children].map(
+    [...screen.getByRole('list', { name: 'Standings rows' }).children].map(
       (li) => li.getAttribute('data-testid') ?? li.textContent,
     );
 
@@ -211,11 +211,11 @@ describe('grouped standings (D23)', () => {
 });
 
 describe('the standings rows (D24)', () => {
-  // The kit's scroll box holds the row marked `data-sk-own` at the list's edge: it is the one own row.
+  // The kit's scroll box (the panel's body) holds the row marked `data-sk-own` at the list's edge: it is the one own row.
   it('has one own row, in the list box, marked for the kit and saying "out" with its cut', () => {
     render(<Standings result={result} view={playbackAt(result, 13)} />);
     const box = screen.getByTestId('standings');
-    expect(box.className).toContain('sk-scroll-box');
+    expect(box.closest('.sk-scroll-box')).not.toBeNull();
     expect([...box.querySelectorAll('[data-sk-own]')]).toEqual([
       screen.getByTestId('standing-owner-01'),
     ]);
@@ -257,7 +257,7 @@ describe("the standings' least widths", () => {
   it('gives the points one least width, by the digits of the highest', () => {
     const view = playbackAt(result, 11);
     const floor = () =>
-      screen.getByTestId('standings-panel').style.getPropertyValue('--note-floor');
+      screen.getByTestId('standings').parentElement?.style.getPropertyValue('--note-floor');
     const at = (points: number) => ({
       ...view,
       standings: view.standings.map((p, i) => (i === 0 ? { ...p, points } : { ...p, points: 0 })),

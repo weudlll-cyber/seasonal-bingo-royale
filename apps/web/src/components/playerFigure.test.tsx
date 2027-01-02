@@ -9,7 +9,7 @@
  *                 differs (the laugh); a name without a code shows no figure; a row that carries
  *                 its own code (league) needs no provider; the full figure beside a name.
  * Depends on:     @seasonal/kit (figureCode, randomFigure), @testing-library/react,
- *                 ./PlayerFigure, ./RankRow
+ *                 ./PlayerFigure, ./PlayerRanking
  * Spec:           kit docs/HANDBOOK.md "The player figure"; docs/concepts/arena-look.md
  */
 import { figureCode, randomFigure } from '@seasonal/kit';
@@ -18,7 +18,7 @@ import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { FiguresProvider, PlayerBust, PlayerFull } from './PlayerFigure.js';
-import { RankRow } from './RankRow.js';
+import { PlayerRanking } from './PlayerRanking.js';
 
 const code = figureCode(randomFigure('member-7'));
 const players = [{ accountId: 'Ada', figure: code }, { accountId: 'Bob' }];
@@ -26,18 +26,11 @@ const players = [{ accountId: 'Ada', figure: code }, { accountId: 'Bob' }];
 function row(name: string, medal?: number): ReactElement {
   return (
     <FiguresProvider players={players}>
-      <ul>
-        <RankRow
-          rank={1}
-          name={name}
-          note="10 pts"
-          seasons={null}
-          own={false}
-          out={false}
-          attrs={{}}
-          medal={medal}
-        />
-      </ul>
+      <PlayerRanking
+        rows={[{ key: name, place: 1, name, note: '10 pts', seasons: null, medal }]}
+        label="Standings rows"
+        scroll={false}
+      />
     </FiguresProvider>
   );
 }

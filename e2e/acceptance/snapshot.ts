@@ -76,7 +76,7 @@ export async function snapshot(page: Page): Promise<Snap> {
     const chip = /^Signed in as (.+) \((?:host|player)\)$/.exec(
       text('[data-testid="signed-in-as"]') ?? '',
     );
-    const own = data('[data-testid^="standing-"].is-own', 'testid') ?? '';
+    const own = data('[data-testid^="standing-"][data-sk-own]', 'testid') ?? '';
     return {
       round: banner('round'),
       draws: banner('draws'),

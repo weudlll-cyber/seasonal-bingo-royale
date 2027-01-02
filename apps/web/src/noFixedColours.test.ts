@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
 
 // The fixed colours the stylesheets keep. Drawing, not theme; a new one is a new decision.
 // Whole files: the gloss of balls and medals, the rain and the ball machine's palette.
-const ART_FILES = ['glossBall.css', 'arenaRain.css', 'ballMachineArt.css', 'results.css'];
+const ART_FILES = ['glossBall.css', 'arenaRain.css', 'ballMachineArt.css', 'playerRanking.css'];
 // By file and value: white discs under the marks and the lilac of the chat look.
 const ART_COLOURS = [
   'account.css #fff',
