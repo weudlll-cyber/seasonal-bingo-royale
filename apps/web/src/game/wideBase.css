@@ -87,6 +87,14 @@
   flex-wrap: nowrap;
 }
 
+/* A name in the standings and the final placement never gives way to its row (master's `flex: 1 0 auto`): where
+   the fit has grown the screen to its last step, a column a pixel or two short squeezed the name under its text
+   and it ended in "…" (heavy run of 2027-01-02, 1920x950, "Preview_Member"). The recap's names end in "…" by design
+   (./widePanels.css) and are not in these two. */
+.wide :is(.standings-panel, .sk-result) .rank-name {
+  flex: none;
+}
+
 /* "1025 pts" counts whole toward the row's smallest width: where it could break at its space, every
    column sized from its rows was up to 31 px too narrow (played match of 2026-12-13). A final
    placement's long note still wraps (below). */
