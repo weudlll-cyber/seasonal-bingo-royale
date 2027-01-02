@@ -50,6 +50,8 @@ export function boxTrace(target: Page | Frame): Promise<string> {
     });
     const recap = document.querySelector('[data-testid="interlude"]');
     const recapBox = recap === null ? '-' : part(recap);
-    return `boxes ${cols.join(' ;; ')} ;; cut[${cut.join(' | ')}] nav[${nav.join(' | ')}] recap ${recapBox}`;
+    const fit = document.querySelector<HTMLElement>('[data-sk-fit-scale]');
+    const mode = `fit[${fit?.dataset['skFit'] ?? '-'} scale=${fit?.dataset['skFitScale'] ?? '-'} attrs=${Object.keys(fit?.dataset ?? {}).join(',')}]`;
+    return `boxes ${mode} ${cols.join(' ;; ')} ;; cut[${cut.join(' | ')}] nav[${nav.join(' | ')}] recap ${recapBox}`;
   });
 }
