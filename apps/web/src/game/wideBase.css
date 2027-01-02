@@ -255,8 +255,11 @@
    a column sized from its content did not count the name: the names were gone from the standings
    (bench of 2026-01-01). The body track is at least its content; the place and figure tracks are the kit's. */
 .wide .sk-rank-row {
-  /* The place's track follows the row's text (the fit's type step), as master's did (2.4em), not the root font. */
-  grid-template-columns: 2.5em minmax(min-content, 1fr) auto;
+  /* The place's track follows the row's text (the fit's type step), as master's did (2.4em), not the root font; the
+     tracks stand the fit's gap apart, as master's wide rows did (the kit's gap is 12 px at a fit of 1.5, master's was
+     6: a recap's name lost its last 3 px at 1920x950, "cut by an ellipsis", heavy run of 2027-01-02). */
+  grid-template-columns: 2.4em minmax(min-content, 1fr) auto;
+  column-gap: var(--w-gap);
 
   /* The row's height is its token's (the button and the gap, above), as master's rows were: the kit's
      0.25 rem of air above and below does not follow the fit, and at the fit's floor it made a column
